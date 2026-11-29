@@ -150,7 +150,7 @@
     "createAnAccount": "Załóż konto",
     "backToVerifier": "← Powrót na stronę główną",
     "createYourAccount": "Załóż konto Cloud",
-    "signupSubtitle": "Jedno konto BiVelio dla całej suity. Załóż je, by korzystać z chmury: panel zespołu, wspólne pomiary, stanowiska i licencje. Sam pakiet nie wymaga konta — open core działa bez klucza.",
+    "signupSubtitle": "Jedno konto BiVelio do chmury: panel zespołu, wspólne pomiary, stanowiska i licencje.",
     "alreadyHaveAccount": "Masz już konto BiVelio?",
     "signIn": "Zaloguj się",
     "workEmail": "Służbowy e-mail",
@@ -196,10 +196,17 @@
       "missingFields": "Wpisz e-mail i hasło."
     },
     "signupMedir": "Albo zacznij za darmo z Measure: darmowy plan chmurowy dla małych zespołów, bez karty, do {seats} stanowisk i {requests} żądań dziennie, z dokładnie tymi samymi dźwigniami co bez klucza i Twoimi rzeczywistymi oszczędnościami w panelu. Oszczędza od @bivelio/savings-layer {saves}; starsze wersje tylko obserwują.",
-    "signupPlanPro": "Wybrano {plan} — {price} za stanowisko miesięcznie. Załóż konto, potwierdź e-mail, a zapłacisz w panelu przez Stripe.",
-    "signupPlanTeam": "Wybrano {plan} — {price} miesięcznie, {seats} stanowisk w cenie. Załóż konto, potwierdź e-mail, a zapłacisz w panelu przez Stripe.",
-    "signupPlanProOffer": "Wybrano {plan} — z ofertą Black Friday {price} za stanowisko miesięcznie {months, plural, one {przez pierwszy miesiąc} few {przez pierwsze # miesiące} many {przez pierwsze # miesięcy} other {przez pierwsze # miesiąca}}; potem {after}. Oferta ważna do {until} czasu madryckiego; kwoty bez VAT. Załóż konto, potwierdź e-mail, a zapłacisz w panelu przez Stripe.",
-    "signupPlanTeamOffer": "Wybrano {plan} — z ofertą Black Friday {price} miesięcznie {months, plural, one {przez pierwszy miesiąc} few {przez pierwsze # miesiące} many {przez pierwsze # miesięcy} other {przez pierwsze # miesiąca}}, {seats} stanowisk w cenie; potem {after}. Oferta ważna do {until} czasu madryckiego; kwoty bez VAT. Załóż konto, potwierdź e-mail, a zapłacisz w panelu przez Stripe.",
+    "signupPlan": {
+      "chosen": "Wybrano {plan}",
+      "proMonthly": "{price} / stanowisko / miesiąc",
+      "proYearly": "{price} / stanowisko / rok",
+      "teamMonthly": "{price} / miesiąc z {seats} stanowiskami",
+      "teamYearly": "{price} / rok z {seats} stanowiskami",
+      "offerMonthly": "{months, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}}, potem {after}",
+      "offerYearly": "pierwszy rok, potem {after}",
+      "offerFine": "Do {until} (czas madrycki) · bez VAT",
+      "offerTerms": "Warunki"
+    },
     "openSourceQuestion": "Chcesz tylko silnik open source?",
     "openSourceLink": "Zainstaluj go bez konta",
     "showPassword": "Pokaż hasło",
@@ -289,10 +296,10 @@
       },
       "planChosen": {
         "title": "Wybrany plan: {plan}",
-        "body": "Nic jeszcze nie zostało kupione. Potwierdź plan i liczbę stanowisk w sekcji Konto; płatność odbywa się w Stripe.",
+        "body": "Nic jeszcze nie zostało kupione. Potwierdź plan i liczbę stanowisk w sekcji Konto.",
         "cta": "Potwierdź w sekcji Konto",
         "askOwner": "Twoja rola nie pozwala wykupić planu. Poproś osobę z rolą właściciela, administratora lub rozliczeń, aby potwierdziła go w sekcji Konto.",
-        "offer": "Oferta Black Friday: −{pct} {months, plural, one {przez pierwszy miesiąc} few {przez pierwsze # miesiące} many {przez pierwsze # miesięcy} other {przez pierwsze # miesiąca}} przy płatności miesięcznej lub przez pierwszy rok przy płatności rocznej, jeśli plan zostanie zamówiony do {until} czasu madryckiego."
+        "offer": "{months, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}} przy płatności miesięcznej lub pierwszy rok przy rocznej · do {until} (czas madrycki) · <terms>Warunki</terms>"
       },
       "pulse": {
         "chartTitle": "Linia bazowa i koszt rzeczywisty, dzień po dniu",

@@ -150,7 +150,7 @@
     "createAnAccount": "Create an account",
     "backToVerifier": "← Back to home",
     "createYourAccount": "Create your Cloud account",
-    "signupSubtitle": "One BiVelio account across the suite. Create yours to use the cloud: team dashboard, shared measurement, seats and licences. The package itself needs no account — open core runs without a key.",
+    "signupSubtitle": "One BiVelio account for the cloud: team dashboard, shared measurement, seats and licences.",
     "alreadyHaveAccount": "Already have a BiVelio account?",
     "signIn": "Sign in",
     "workEmail": "Work email",
@@ -196,10 +196,17 @@
       "missingFields": "Enter your email and password."
     },
     "signupMedir": "Or start free with Measure: the free cloud plan for small teams, no card, up to {seats} seats and {requests} requests a day, with exactly the same levers as with no key and your real savings in the dashboard. It saves with @bivelio/savings-layer {saves} or later; older versions only observe.",
-    "signupPlanPro": "You chose {plan} — {price} per seat per month. Create your account, confirm your email, and you'll pay in your dashboard through Stripe.",
-    "signupPlanTeam": "You chose {plan} — {price} per month, {seats} seats included. Create your account, confirm your email, and you'll pay in your dashboard through Stripe.",
-    "signupPlanProOffer": "You chose {plan} — with the Black Friday offer, {price} per seat per month for the {months, plural, one {first month} other {first # months}}; then {after}. Offer valid until {until}, Madrid time; prices exclude VAT. Create your account, confirm your email, and you'll pay in your dashboard through Stripe.",
-    "signupPlanTeamOffer": "You chose {plan} — with the Black Friday offer, {price} per month for the {months, plural, one {first month} other {first # months}}, {seats} seats included; then {after}. Offer valid until {until}, Madrid time; prices exclude VAT. Create your account, confirm your email, and you'll pay in your dashboard through Stripe.",
+    "signupPlan": {
+      "chosen": "You chose {plan}",
+      "proMonthly": "{price} / seat / month",
+      "proYearly": "{price} / seat / year",
+      "teamMonthly": "{price} / month with {seats} seats",
+      "teamYearly": "{price} / year with {seats} seats",
+      "offerMonthly": "{months, plural, one {# month} other {# months}}, then {after}",
+      "offerYearly": "first year, then {after}",
+      "offerFine": "Until {until} (Madrid) · excl. VAT",
+      "offerTerms": "Terms"
+    },
     "openSourceQuestion": "Only want the open-source engine?",
     "openSourceLink": "Install it without an account",
     "showPassword": "Show password",
@@ -289,10 +296,10 @@
       },
       "planChosen": {
         "title": "You chose {plan}",
-        "body": "Nothing has been bought yet. Confirm the plan and the seats under Account; payment happens on Stripe.",
+        "body": "Nothing has been bought yet. Confirm the plan and the seats under Account.",
         "cta": "Confirm under Account",
         "askOwner": "Your role can't buy a plan. Ask someone with the owner, admin or billing role to confirm it under Account.",
-        "offer": "Black Friday offer: {pct} off for the {months, plural, one {first month} other {first # months}} on monthly billing, or the first year on yearly billing, if you subscribe by {until}, Madrid time."
+        "offer": "{months, plural, one {# month} other {# months}} on monthly billing, or the first year on yearly · until {until} (Madrid) · <terms>Terms</terms>"
       },
       "pulse": {
         "chartTitle": "Baseline and actual cost, day by day",

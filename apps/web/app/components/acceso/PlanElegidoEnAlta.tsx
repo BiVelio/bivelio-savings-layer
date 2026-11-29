@@ -2,78 +2,143 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 
+import { Link } from "@/i18n/navigation";
+import type { PeriodoDePago } from "@/lib/billing/planes";
+import { Badge } from "@/vendor/affectui/badge-clean";
+
 import { Icono } from "./iconos";
-import { planDelDestino, type PlanDeAlta } from "./plan-de-alta";
+import { eleccionDelDestino, type EleccionDeAlta, type PlanDeAlta } from "./plan-de-alta";
 
 /**
- * EL ALTA DICE QUÉ PLAN SE ELIGIÓ (m26).
+ * EL ALTA DICE QUÉ PLAN SE ELIGIÓ (m26), EN TRES LÍNEAS.
  *
  * LO QUE PASABA. Quien pulsaba «Elegir Pro» o «Elegir Team» llegaba a un alta
  * que no nombraba ni el plan ni su precio y, en cambio, le ofrecía empezar
- * gratis con Measure. El plan viajaba en el `next` y el panel lo recogía, pero
- * nadie se lo decía a la persona en el paso de crear la cuenta.
+ * gratis con Measure. Después, con la oferta Black Friday, el aviso pasó a ser
+ * un párrafo de siete u ocho líneas (precio, plazo con segundos, IVA y el
+ * camino del pago) que empujaba el botón de crear cuenta fuera de la pantalla
+ * de un portátil (dueño, 29-11-2026: «la pantalla no se adapta y hay demasiado
+ * texto»).
+ *
+ * AHORA, de un vistazo:
+ *   1. el plan elegido y, con la oferta, el MISMO distintivo de las tarjetas;
+ *   2. el importe, con la oferta su duración y el precio de después;
+ *   3. en pequeño, solo con la oferta: hasta cuándo, sin IVA y el enlace a las
+ *      condiciones (/pricing#oferta), donde sigue todo lo legal.
+ * Sin oferta, las dos primeras líneas y sin distintivo.
  *
  * CÓMO. /signup sigue siendo estática (ver AuthForm y EnlaceConDestino): el
  * HTML del servidor es el de siempre, sin plan. Al montar se lee
  * `window.location.search` y, SOLO si el `next` trae un plan en venta, sale
- * la línea del plan y se retira la nota de Measure. Sin plan, nada cambia.
+ * el aviso y se retira la nota de Measure. Sin plan, nada cambia.
  *
  * Los textos llegan ya escritos desde el servidor, con el precio que lee
- * /pricing (`terminosDeLosPlanes(locale, await tarifasDeLosPlanes())`): aquí
- * no se formatea ni se escribe ninguna cifra.
+ * /pricing (`terminosDeLosPlanes(locale, await tarifasDeLosPlanes())`) y la
+ * oferta de `terminosDeLaOferta`: aquí no se formatea ni se escribe ninguna
+ * cifra.
  */
-function usePlanDeAlta(): PlanDeAlta | null {
-  const [plan, setPlan] = useState<PlanDeAlta | null>(null);
-  useEffect(() => {
-    setPlan(planDelDestino(window.location.search));
-  }, []);
-  return plan;
+
+/** Un texto por periodo de pago, ya escrito. */
+export type PorPeriodo = Record<PeriodoDePago, string>;
+
+/** Lo que dice el aviso sin la oferta: el plan y su precio. */
+export interface AvisosDelAlta {
+  /** «Has elegido Pro», «Has elegido Team». */
+  titulo: Record<PlanDeAlta, string>;
+  /** «15 € / asiento / mes», «129 € / mes con 10 asientos»… */
+  precio: Record<PlanDeAlta, PorPeriodo>;
 }
 
-/** La línea del plan elegido, o nada. */
-export function AvisoDelPlan({ plan, textos }: { plan: PlanDeAlta | null; textos: Record<PlanDeAlta, string> }) {
-  if (!plan) return null;
+/** Lo que dice el aviso con la oferta en plazo. */
+export interface OfertaDelAlta {
+  /** Su primer instante SIN oferta (`FIN_DE_LA_OFERTA` de lib/billing/oferta.ts). */
+  hasta: number;
+  /** «Black Friday · −85 %»: el distintivo de las tarjetas. */
+  distintivo: string;
+  /** «2,25 € / asiento / mes · 6 meses, después 15 €»… */
+  precio: Record<PlanDeAlta, PorPeriodo>;
+  /** «Hasta el 31 dic, 23:59 (Madrid) · sin IVA». */
+  letra: string;
+  /** El texto del enlace a las condiciones de la oferta. */
+  condiciones: string;
+}
+
+function useEleccionDeAlta(): EleccionDeAlta | null {
+  const [eleccion, setEleccion] = useState<EleccionDeAlta | null>(null);
+  useEffect(() => {
+    setEleccion(eleccionDelDestino(window.location.search));
+  }, []);
+  return eleccion;
+}
+
+/** El aviso del plan elegido, o nada. `oferta`: la que toca AHORA (ver `ofertaQueToca`), o `null`. */
+export function AvisoDelPlan({
+  eleccion,
+  avisos,
+  oferta,
+}: {
+  eleccion: EleccionDeAlta | null;
+  avisos: AvisosDelAlta;
+  oferta: OfertaDelAlta | null;
+}) {
+  if (!eleccion) return null;
+  const { plan, periodo } = eleccion;
   return (
     <div className="auth-msg info acc-plan-elegido" role="status">
       <Icono nombre="info" />
-      <span>{textos[plan]}</span>
+      <div className="acc-plan">
+        <p className="acc-plan-nombre">
+          <span>{avisos.titulo[plan]}</span>
+          {/* El espacio no se ve (es una fila flex), pero separa las dos
+              piezas al copiar el texto y para un lector de pantalla. */}
+          {oferta ? (
+            <>
+              {" "}
+              <Badge tone="neutral" className="bf-distintivo">
+                {oferta.distintivo}
+              </Badge>
+            </>
+          ) : null}
+        </p>
+        <p className="acc-plan-precio">{(oferta ?? avisos).precio[plan][periodo]}</p>
+        {oferta ? (
+          <p className="acc-plan-letra">
+            {oferta.letra} · <Link href="/pricing#oferta">{oferta.condiciones}</Link>
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }
 
 /** Lo que solo se enseña a quien no ha elegido plan (la oferta de Measure). */
-export function SinPlan({ plan, children }: { plan: PlanDeAlta | null; children: ReactNode }) {
-  return plan ? null : <>{children}</>;
+export function SinPlan({ eleccion, children }: { eleccion: EleccionDeAlta | null; children: ReactNode }) {
+  return eleccion ? null : <>{children}</>;
 }
 
 /**
- * Los textos que tocan en `ahora`: los de la oferta Black Friday mientras dure
- * (`hasta` es su primer instante SIN oferta, de lib/billing/oferta.ts) y los de
- * siempre después. El alta es estática con ISR: una página generada antes del
- * fin y abierta después vuelve sola al precio normal, con el reloj del navegador.
+ * La oferta, si en `ahora` sigue en plazo (`hasta` es su primer instante SIN
+ * oferta). El alta es estática con ISR: una página generada antes del fin y
+ * abierta después vuelve sola al precio normal, con el reloj del navegador.
  */
-export function textosQueTocan(
-  textos: Record<PlanDeAlta, string>,
-  oferta: { textos: Record<PlanDeAlta, string>; hasta: number } | null | undefined,
-  ahora: number,
-): Record<PlanDeAlta, string> {
-  return oferta && ahora < oferta.hasta ? oferta.textos : textos;
+export function ofertaQueToca(oferta: OfertaDelAlta | null | undefined, ahora: number): OfertaDelAlta | null {
+  return oferta && ahora < oferta.hasta ? oferta : null;
 }
 
 export function PlanElegidoEnAlta({
-  textos,
+  avisos,
   oferta = null,
 }: {
-  textos: Record<PlanDeAlta, string>;
+  avisos: AvisosDelAlta;
   /** La oferta en curso cuando se generó la página, con sus textos ya escritos. */
-  oferta?: { textos: Record<PlanDeAlta, string>; hasta: number } | null;
+  oferta?: OfertaDelAlta | null;
 }) {
-  const plan = usePlanDeAlta();
-  // El plan se lee al montar, así que la línea solo existe en el navegador:
+  const eleccion = useEleccionDeAlta();
+  // El plan se lee al montar, así que el aviso solo existe en el navegador:
   // elegir aquí con su reloj no puede romper la hidratación.
-  return <AvisoDelPlan plan={plan} textos={plan ? textosQueTocan(textos, oferta, Date.now()) : textos} />;
+  return <AvisoDelPlan eleccion={eleccion} avisos={avisos} oferta={eleccion ? ofertaQueToca(oferta, Date.now()) : null} />;
 }
 
 export function SoloSinPlanElegido({ children }: { children: ReactNode }) {
-  return <SinPlan plan={usePlanDeAlta()}>{children}</SinPlan>;
+  return <SinPlan eleccion={useEleccionDeAlta()}>{children}</SinPlan>;
 }

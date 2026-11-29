@@ -150,7 +150,7 @@
     "createAnAccount": "Hesap oluştur",
     "backToVerifier": "← Ana sayfaya dön",
     "createYourAccount": "Cloud hesabınızı oluşturun",
-    "signupSubtitle": "Tüm süit için tek BiVelio hesabı. Bulutu kullanmak için oluşturun: ekip paneli, ortak ölçüm, koltuklar ve lisanslar. Paketin kendisi hesap gerektirmez — açık çekirdek anahtarsız çalışır.",
+    "signupSubtitle": "Bulut için tek BiVelio hesabı: ekip paneli, ortak ölçüm, koltuklar ve lisanslar.",
     "alreadyHaveAccount": "Zaten bir BiVelio hesabınız var mı?",
     "signIn": "Giriş yap",
     "workEmail": "İş e-postası",
@@ -196,10 +196,17 @@
       "missingFields": "E-postanızı ve şifrenizi girin."
     },
     "signupMedir": "Ya da Measure ile ücretsiz başlayın: küçük ekipler için ücretsiz bulut planı, kartsız, {seats} koltuğa ve günde {requests} isteğe kadar; anahtarsız kullanımdaki kolların birebir aynısı ve panelde gerçek tasarrufunuz. @bivelio/savings-layer {saves} ve üzeriyle tasarruf eder; eski sürümler yalnızca gözlemler.",
-    "signupPlanPro": "{plan} planını seçtiniz — koltuk başına aylık {price}. Hesabınızı oluşturun, e-postanızı onaylayın; ödemeyi panelde Stripe üzerinden yaparsınız.",
-    "signupPlanTeam": "{plan} planını seçtiniz — aylık {price}, {seats} koltuk dahil. Hesabınızı oluşturun, e-postanızı onaylayın; ödemeyi panelde Stripe üzerinden yaparsınız.",
-    "signupPlanProOffer": "{plan} planını seçtiniz — Black Friday kampanyasıyla ilk {months, plural, one {# ay} other {# ay}} koltuk başına aylık {price}; sonrasında {after}. Kampanya {until} tarihine kadar (Madrid saati) geçerlidir; tutarlara KDV dahil değildir. Hesabınızı oluşturun, e-postanızı onaylayın; ödemeyi panelde Stripe üzerinden yaparsınız.",
-    "signupPlanTeamOffer": "{plan} planını seçtiniz — Black Friday kampanyasıyla ilk {months, plural, one {# ay} other {# ay}} aylık {price}, {seats} koltuk dahil; sonrasında {after}. Kampanya {until} tarihine kadar (Madrid saati) geçerlidir; tutarlara KDV dahil değildir. Hesabınızı oluşturun, e-postanızı onaylayın; ödemeyi panelde Stripe üzerinden yaparsınız.",
+    "signupPlan": {
+      "chosen": "{plan} planını seçtiniz",
+      "proMonthly": "{price} / koltuk / ay",
+      "proYearly": "{price} / koltuk / yıl",
+      "teamMonthly": "{price} / ay, {seats} koltuk dahil",
+      "teamYearly": "{price} / yıl, {seats} koltuk dahil",
+      "offerMonthly": "ilk {months, plural, one {# ay} other {# ay}}, sonrasında {after}",
+      "offerYearly": "ilk yıl, sonrasında {after}",
+      "offerFine": "{until} tarihine kadar (Madrid) · KDV hariç",
+      "offerTerms": "Koşullar"
+    },
     "openSourceQuestion": "Yalnızca açık kaynak motoru mu istiyorsunuz?",
     "openSourceLink": "Hesap açmadan kurun",
     "showPassword": "Parolayı göster",
@@ -289,10 +296,10 @@
       },
       "planChosen": {
         "title": "{plan} planını seçtiniz",
-        "body": "Henüz hiçbir şey satın alınmadı. Planı ve koltuk sayısını Hesap bölümünde onaylayın; ödeme Stripe’ta yapılır.",
+        "body": "Henüz hiçbir şey satın alınmadı. Planı ve koltuk sayısını Hesap bölümünde onaylayın.",
         "cta": "Hesap bölümünde onayla",
         "askOwner": "Rolünüz plan satın almaya izin vermiyor. Sahip, yönetici veya faturalandırma rolündeki birinden Hesap bölümünde onaylamasını isteyin.",
-        "offer": "Black Friday kampanyası: {until} tarihine kadar (Madrid saati) abone olursanız aylık ödemede ilk {months, plural, one {# ay} other {# ay}}, yıllık ödemede ilk yıl {pct} indirim."
+        "offer": "aylık ödemede ilk {months, plural, one {# ay} other {# ay}}, yıllık ödemede ilk yıl · {until} tarihine kadar (Madrid) · <terms>Koşullar</terms>"
       },
       "pulse": {
         "chartTitle": "Taban ve gerçek maliyet, gün gün",

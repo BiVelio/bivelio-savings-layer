@@ -126,6 +126,18 @@
 .acc-card .auth-msg.error svg { color: var(--danger); }
 .acc-card .auth-msg.info { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 18%, transparent); }
 .acc-card .auth-msg.info svg { color: var(--brand); }
+/* El plan elegido en el alta (PlanElegidoEnAlta): tres líneas que se leen de
+   un vistazo — el plan con el distintivo de la oferta (`.bf-distintivo`, el de
+   las tarjetas), el importe y, en la letra de las notas, el plazo, el IVA y
+   el enlace a las condiciones. */
+.acc-plan { display: grid; gap: 2px; min-width: 0; }
+.acc-plan > p { margin: 0; overflow-wrap: anywhere; }
+.acc-plan-nombre { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-weight: 600; }
+/* Si el importe parte en dos líneas (Team, o un idioma largo), que no deje una palabra sola. */
+.acc-plan-precio { text-wrap: pretty; }
+.acc-plan-letra { font-size: var(--fs-note); line-height: 1.5; color: var(--ink-soft); }
+.acc-plan-letra a { color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.acc-plan-letra a:hover { text-decoration-color: currentColor; }
 .acc-card .auth-alt { margin: 20px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); text-align: center; text-wrap: balance; }
 .acc-card .auth-alt a, .acc-card .auth-link { color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line-strong); text-underline-offset: 3px; transition: text-decoration-color var(--dur-1) var(--ease-out); }
 .acc-card .auth-alt a:hover, .acc-card .auth-link:hover { text-decoration-color: currentColor; text-decoration-thickness: 1px; }

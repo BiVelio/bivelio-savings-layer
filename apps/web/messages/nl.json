@@ -150,7 +150,7 @@
     "createAnAccount": "Een account aanmaken",
     "backToVerifier": "← Terug naar de startpagina",
     "createYourAccount": "Maak je Cloud-account aan",
-    "signupSubtitle": "Eén BiVelio-account voor de hele suite. Maak het aan voor de cloud: teamdashboard, gedeelde meting, seats en licenties. Het pakket zelf heeft geen account nodig — open core draait zonder sleutel.",
+    "signupSubtitle": "Eén BiVelio-account voor de cloud: teamdashboard, gedeelde meting, seats en licenties.",
     "alreadyHaveAccount": "Heb je al een BiVelio-account?",
     "signIn": "Inloggen",
     "workEmail": "Zakelijk e-mailadres",
@@ -196,10 +196,17 @@
       "missingFields": "Vul je e-mailadres en wachtwoord in."
     },
     "signupMedir": "Of start gratis met Measure: het gratis cloud-plan voor kleine teams, zonder kaart, tot {seats} seats en {requests} verzoeken per dag, met precies dezelfde hendels als zonder sleutel en je echte besparing in het dashboard. Het bespaart vanaf @bivelio/savings-layer {saves}; oudere versies kijken alleen mee.",
-    "signupPlanPro": "Je hebt {plan} gekozen — {price} per seat per maand. Maak je account aan, bevestig je e-mailadres en je betaalt in je dashboard via Stripe.",
-    "signupPlanTeam": "Je hebt {plan} gekozen — {price} per maand, inclusief {seats} seats. Maak je account aan, bevestig je e-mailadres en je betaalt in je dashboard via Stripe.",
-    "signupPlanProOffer": "Je hebt {plan} gekozen — met de Black Friday-aanbieding {price} per seat per maand {months, plural, one {de eerste maand} other {de eerste # maanden}}; daarna {after}. Aanbieding geldig tot {until}, Madrid-tijd; bedragen exclusief btw. Maak je account aan, bevestig je e-mailadres en je betaalt in je dashboard via Stripe.",
-    "signupPlanTeamOffer": "Je hebt {plan} gekozen — met de Black Friday-aanbieding {price} per maand {months, plural, one {de eerste maand} other {de eerste # maanden}}, {seats} seats inbegrepen; daarna {after}. Aanbieding geldig tot {until}, Madrid-tijd; bedragen exclusief btw. Maak je account aan, bevestig je e-mailadres en je betaalt in je dashboard via Stripe.",
+    "signupPlan": {
+      "chosen": "Je hebt {plan} gekozen",
+      "proMonthly": "{price} / seat / maand",
+      "proYearly": "{price} / seat / jaar",
+      "teamMonthly": "{price} / maand met {seats} seats",
+      "teamYearly": "{price} / jaar met {seats} seats",
+      "offerMonthly": "{months, plural, one {# maand} other {# maanden}}, daarna {after}",
+      "offerYearly": "het eerste jaar, daarna {after}",
+      "offerFine": "Tot {until} (Madrid) · excl. btw",
+      "offerTerms": "Voorwaarden"
+    },
     "openSourceQuestion": "Wil je alleen de open-source-engine?",
     "openSourceLink": "Installeer hem zonder account",
     "showPassword": "Wachtwoord tonen",
@@ -289,10 +296,10 @@
       },
       "planChosen": {
         "title": "Je hebt {plan} gekozen",
-        "body": "Er is nog niets gekocht. Bevestig het abonnement en de seats onder Account; betalen doe je bij Stripe.",
+        "body": "Er is nog niets gekocht. Bevestig het abonnement en de seats onder Account.",
         "cta": "Bevestigen onder Account",
         "askOwner": "Met jouw rol kun je geen abonnement afsluiten. Vraag iemand met de rol eigenaar, beheerder of facturatie om het onder Account te bevestigen.",
-        "offer": "Black Friday-aanbieding: {pct} korting {months, plural, one {de eerste maand} other {de eerste # maanden}} bij maandelijkse betaling, of het eerste jaar bij jaarlijkse betaling, als je het afsluit tot {until}, Madrid-tijd."
+        "offer": "{months, plural, one {# maand} other {# maanden}} bij maandelijkse betaling, of het eerste jaar bij jaarlijkse · tot {until} (Madrid) · <terms>Voorwaarden</terms>"
       },
       "pulse": {
         "chartTitle": "Basislijn en werkelijke kosten, dag voor dag",

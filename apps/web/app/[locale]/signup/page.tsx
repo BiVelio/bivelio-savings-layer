@@ -37,37 +37,52 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
   // El plan elegido en la portada o en /pricing, con el precio de donde lo lee
   // /pricing. Se pinta en el navegador, y solo si el `next` trae ese plan.
   const planes = terminosDeLosPlanes(locale, await tarifasDeLosPlanes());
-  const planElegido = {
-    pro: t("signupPlanPro", { plan: tp("plans.pro.name"), price: planes.pro.mensual }),
-    equipo: t("signupPlanTeam", { plan: tp("plans.team.name"), price: planes.equipo.mensual, seats: planes.equipo.incluidos }),
+  const seats = planes.equipo.incluidos;
+  /** El precio de cada plan y periodo, con los importes que se le pasen (los normales o los de la oferta). */
+  const precios = (p: { pro: { mensual: string; anual: string }; equipo: { mensual: string; anual: string } }) => ({
+    pro: {
+      monthly: t("signupPlan.proMonthly", { price: p.pro.mensual }),
+      yearly: t("signupPlan.proYearly", { price: p.pro.anual }),
+    },
+    equipo: {
+      monthly: t("signupPlan.teamMonthly", { price: p.equipo.mensual, seats }),
+      yearly: t("signupPlan.teamYearly", { price: p.equipo.anual, seats }),
+    },
+  });
+  const avisos = {
+    titulo: {
+      pro: t("signupPlan.chosen", { plan: tp("plans.pro.name") }),
+      equipo: t("signupPlan.chosen", { plan: tp("plans.team.name") }),
+    },
+    precio: precios(planes),
   };
-  // Con la oferta Black Friday en plazo, la línea dice el precio con la oferta,
-  // cuánto dura y el de después; el componente vuelve a la de arriba si se abre
-  // pasado el fin (lib/billing/oferta.ts).
+  // Con la oferta Black Friday en plazo: el distintivo de las tarjetas, el
+  // importe con la oferta, cuánto dura y el precio de después y, en pequeño,
+  // hasta cuándo (hora de Madrid), sin IVA y el enlace a sus condiciones. El
+  // componente vuelve al aviso normal si se abre pasado el fin (lib/billing/oferta.ts).
   const oferta = terminosDeLaOferta(locale, await tarifasDeLosPlanes(), Date.now());
   const conOferta = oferta
-    ? {
-        hasta: oferta.hasta,
-        textos: {
-          // Hasta cuándo (hora de Madrid) y sin IVA, como todas las demás
-          // superficies con importes de la oferta.
-          pro: t("signupPlanProOffer", {
-            plan: tp("plans.pro.name"),
-            price: oferta.pro.mensual,
-            months: oferta.meses,
-            after: planes.pro.mensual,
-            until: oferta.fecha,
-          }),
-          equipo: t("signupPlanTeamOffer", {
-            plan: tp("plans.team.name"),
-            price: oferta.equipo.mensual,
-            months: oferta.meses,
-            after: planes.equipo.mensual,
-            seats: planes.equipo.incluidos,
-            until: oferta.fecha,
-          }),
-        },
-      }
+    ? (() => {
+        const rebajado = precios(oferta);
+        const durante = (precio: string, despues: string) => `${precio} · ${t("signupPlan.offerMonthly", { months: oferta.meses, after: despues })}`;
+        const primerAno = (precio: string, despues: string) => `${precio} · ${t("signupPlan.offerYearly", { after: despues })}`;
+        return {
+          hasta: oferta.hasta,
+          distintivo: tp("cards.offer.badge", { pct: oferta.pct }),
+          precio: {
+            pro: {
+              monthly: durante(rebajado.pro.monthly, planes.pro.mensual),
+              yearly: primerAno(rebajado.pro.yearly, planes.pro.anual),
+            },
+            equipo: {
+              monthly: durante(rebajado.equipo.monthly, planes.equipo.mensual),
+              yearly: primerAno(rebajado.equipo.yearly, planes.equipo.anual),
+            },
+          },
+          letra: t("signupPlan.offerFine", { until: oferta.fechaCorta }),
+          condiciones: t("signupPlan.offerTerms"),
+        };
+      })()
     : null;
   return (
     <AccesoShell
@@ -83,7 +98,7 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
         <h1>{t("createYourAccount")}</h1>
         <p className="sub">{t("signupSubtitle")}</p>
       </div>
-      <PlanElegidoEnAlta textos={planElegido} oferta={conOferta} />
+      <PlanElegidoEnAlta avisos={avisos} oferta={conOferta} />
       <AuthForm mode="signup" />
       {/* Estático en el HTML; en el navegador conserva el `next` (el plan
           elegido en la portada o la invitación) al pasar al login. */}

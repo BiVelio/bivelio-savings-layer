@@ -819,6 +819,8 @@
 .ov-attention > .card { margin-top: 0 !important; }
 .ov-banner code { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
 .ov-errors .notice-title { font-size: 14px; }
+/* El plan elegido (PlanElegidoNotice): la oferta en la letra de las notas, tras su distintivo. */
+.notice-body > p.ov-plan-oferta { margin-top: 4px; font-size: var(--fs-note); line-height: 1.5; color: var(--ink-soft); }
 .ov-errors-list { margin: 8px 0 0; padding-inline-start: 18px; display: grid; gap: 2px; }
 .ov .app-section.ov-result { margin-top: 0; }
 .verdict-empty .verdict-main { align-self: start; }

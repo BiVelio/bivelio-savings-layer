@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { PLANES_EN_VENTA } from "@/lib/billing/planes";
 import { plazoDeLaOferta } from "@/lib/legal/precios-publicados";
 import { puede } from "@/lib/org/permisos";
+import { Badge } from "@/vendor/affectui/badge-clean";
 
 /** El plan de `?plan=`, solo si es uno de los que se venden; cualquier otra cosa es `null`. */
 export function planElegidoDe(pedido: string | string[] | undefined): "pro" | "equipo" | null {
@@ -45,6 +46,11 @@ export function sobraElPlanElegido(ctx: {
  * Solo ENLAZA a `/dashboard/account?plan=…`: no compra nada ni abre el
  * checkout. A quien no puede comprar (lib/org/permisos) se le dice a quién
  * pedírselo. Rol desconocido (`null`): se le deja el enlace — decide el servidor.
+ *
+ * Corto, con el mismo criterio que el aviso del alta (PlanElegidoEnAlta): el
+ * botón ya dice adónde se va, así que el camino del pago no se cuenta; la
+ * oferta va en una línea pequeña tras su distintivo, con la fecha corta y el
+ * enlace a sus condiciones (/pricing#oferta), donde sigue todo lo legal.
  */
 export async function PlanElegidoNotice({ plan, role }: { plan: "pro" | "equipo"; role: string | null }) {
   const t = await getTranslations("dashboard");
@@ -67,8 +73,19 @@ export async function PlanElegidoNotice({ plan, role }: { plan: "pro" | "equipo"
         ) : undefined
       }
     >
-      {puedeComprar ? t("overview.planChosen.body") : t("overview.planChosen.askOwner")}
-      {oferta ? <> {t("overview.planChosen.offer", { pct: oferta.pct, months: oferta.meses, until: oferta.fecha })}</> : null}
+      <p>{puedeComprar ? t("overview.planChosen.body") : t("overview.planChosen.askOwner")}</p>
+      {oferta ? (
+        <p className="ov-plan-oferta">
+          <Badge tone="neutral" className="bf-distintivo">
+            {t("accountPlanStrip.offerBadge", { pct: oferta.pct })}
+          </Badge>{" "}
+          {t.rich("overview.planChosen.offer", {
+            months: oferta.meses,
+            until: oferta.fechaCorta,
+            terms: (c) => <Link href="/pricing#oferta">{c}</Link>,
+          })}
+        </p>
+      ) : null}
     </Notice>
   );
 }

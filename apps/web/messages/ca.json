@@ -150,7 +150,7 @@
     "createAnAccount": "Crea un compte",
     "backToVerifier": "← Torna a l'inici",
     "createYourAccount": "Crea el teu compte Cloud",
-    "signupSubtitle": "Un compte BiVelio per a tota la suite. Crea'l per fer servir el núvol: tauler d'equip, mesurament compartit, seients i llicències. El paquet no necessita compte — l'open core corre sense clau.",
+    "signupSubtitle": "Un compte BiVelio per al núvol: tauler d'equip, mesurament compartit, seients i llicències.",
     "alreadyHaveAccount": "Ja tens un compte de BiVelio?",
     "signIn": "Inicia la sessió",
     "workEmail": "Correu de la feina",
@@ -196,10 +196,17 @@
       "missingFields": "Escriu el teu correu i la contrasenya."
     },
     "signupMedir": "O comença gratis amb Measure: el pla de núvol gratuït per a equips petits, sense targeta, fins a {seats} seients i {requests} peticions al dia, amb exactament les mateixes palanques que sense clau i el teu estalvi real al tauler. Estalvia amb @bivelio/savings-layer {saves} o posterior; les versions anteriors només observen.",
-    "signupPlanPro": "Has triat {plan} — {price} per seient i mes. Crea el compte, confirma el correu i pagaràs des del panell, amb Stripe.",
-    "signupPlanTeam": "Has triat {plan} — {price} al mes, amb {seats} seients inclosos. Crea el compte, confirma el correu i pagaràs des del panell, amb Stripe.",
-    "signupPlanProOffer": "Has triat {plan} — amb l’oferta Black Friday, {price} per seient i mes {months, plural, one {el primer mes} other {els # primers mesos}}; després, {after}. Oferta fins al {until}, hora de Madrid; imports sense IVA. Crea el compte, confirma el correu i pagaràs des del panell, amb Stripe.",
-    "signupPlanTeamOffer": "Has triat {plan} — amb l’oferta Black Friday, {price} al mes {months, plural, one {el primer mes} other {els # primers mesos}}, amb {seats} seients inclosos; després, {after}. Oferta fins al {until}, hora de Madrid; imports sense IVA. Crea el compte, confirma el correu i pagaràs des del panell, amb Stripe.",
+    "signupPlan": {
+      "chosen": "Has triat {plan}",
+      "proMonthly": "{price} / seient / mes",
+      "proYearly": "{price} / seient / any",
+      "teamMonthly": "{price} / mes amb {seats} seients",
+      "teamYearly": "{price} / any amb {seats} seients",
+      "offerMonthly": "{months, plural, one {# mes} other {# mesos}}, després {after}",
+      "offerYearly": "el primer any, després {after}",
+      "offerFine": "Fins al {until} (Madrid) · sense IVA",
+      "offerTerms": "Condicions"
+    },
     "openSourceQuestion": "Només vols el motor open source?",
     "openSourceLink": "Instal·la'l sense compte",
     "showPassword": "Mostra la contrasenya",
@@ -289,10 +296,10 @@
       },
       "planChosen": {
         "title": "Has triat {plan}",
-        "body": "Encara no s'ha comprat res. Confirma el pla i els seients a Compte; el pagament es fa a Stripe.",
+        "body": "Encara no s'ha comprat res. Confirma el pla i els seients a Compte.",
         "cta": "Confirma-ho a Compte",
         "askOwner": "El teu perfil no pot contractar un pla. Demana a una persona amb perfil de propietari, administrador o facturació que el confirmi a Compte.",
-        "offer": "Oferta Black Friday: −{pct} {months, plural, one {el primer mes} other {els # primers mesos}} amb pagament mensual, o el primer any amb pagament anual, si el contractes fins al {until}, hora de Madrid."
+        "offer": "{months, plural, one {# mes} other {# mesos}} amb pagament mensual, o el primer any amb l’anual · fins al {until} (Madrid) · <terms>Condicions</terms>"
       },
       "pulse": {
         "chartTitle": "Línia base i cost real, dia a dia",
