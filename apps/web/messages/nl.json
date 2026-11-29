@@ -198,6 +198,8 @@
     "signupMedir": "Of start gratis met Measure: het gratis cloud-plan voor kleine teams, zonder kaart, tot {seats} seats en {requests} verzoeken per dag, met precies dezelfde hendels als zonder sleutel en je echte besparing in het dashboard. Het bespaart vanaf @bivelio/savings-layer {saves}; oudere versies kijken alleen mee.",
     "signupPlanPro": "Je hebt {plan} gekozen — {price} per seat per maand. Maak je account aan, bevestig je e-mailadres en je betaalt in je dashboard via Stripe.",
     "signupPlanTeam": "Je hebt {plan} gekozen — {price} per maand, inclusief {seats} seats. Maak je account aan, bevestig je e-mailadres en je betaalt in je dashboard via Stripe.",
+    "signupPlanProOffer": "Je hebt {plan} gekozen — met de Black Friday-aanbieding {price} per seat per maand {months, plural, one {de eerste maand} other {de eerste # maanden}}; daarna {after}. Maak je account aan, bevestig je e-mailadres en je betaalt in je dashboard via Stripe.",
+    "signupPlanTeamOffer": "Je hebt {plan} gekozen — met de Black Friday-aanbieding {price} per maand {months, plural, one {de eerste maand} other {de eerste # maanden}}, {seats} seats inbegrepen; daarna {after}. Maak je account aan, bevestig je e-mailadres en je betaalt in je dashboard via Stripe.",
     "openSourceQuestion": "Wil je alleen de open-source-engine?",
     "openSourceLink": "Installeer hem zonder account",
     "showPassword": "Wachtwoord tonen",
@@ -289,7 +291,8 @@
         "title": "Je hebt {plan} gekozen",
         "body": "Er is nog niets gekocht. Bevestig het abonnement en de seats onder Account; betalen doe je bij Stripe.",
         "cta": "Bevestigen onder Account",
-        "askOwner": "Met jouw rol kun je geen abonnement afsluiten. Vraag iemand met de rol eigenaar, beheerder of facturatie om het onder Account te bevestigen."
+        "askOwner": "Met jouw rol kun je geen abonnement afsluiten. Vraag iemand met de rol eigenaar, beheerder of facturatie om het onder Account te bevestigen.",
+        "offer": "Black Friday-aanbieding: {pct} korting {months, plural, one {de eerste maand} other {de eerste # maanden}} bij maandelijkse betaling, of het eerste jaar bij jaarlijkse betaling, als je het afsluit tot {until}, Madrid-tijd."
       },
       "pulse": {
         "chartTitle": "Basislijn en werkelijke kosten, dag voor dag",
@@ -834,7 +837,17 @@
       "seatsFree": "Vrij",
       "seatsExtra": "Boven wat is afgenomen",
       "seatsMore": "Een seat toevoegen",
-      "seatsLess": "Een seat verwijderen"
+      "seatsLess": "Een seat verwijderen",
+      "offerBadge": "Black Friday · −{pct}",
+      "offerProPrice": "{monthly} per seat per maand {months, plural, one {de eerste maand} other {de eerste # maanden}} (daarna {afterMonthly}) · {yearly} per seat het eerste jaar (daarna {afterYearly})",
+      "offerTeamPrice": "{monthly} per maand {months, plural, one {de eerste maand} other {de eerste # maanden}} (daarna {afterMonthly}) · {yearly} het eerste jaar (daarna {afterYearly}) · {included} seats inbegrepen",
+      "offerTeamHint": "Team bevat {included} seats; elke extra seat kost {extra} per maand {months, plural, one {de eerste maand} other {de eerste # maanden}} (daarna {after}). Minder dan {included} kun je niet kopen.",
+      "offerCheckoutMonthly": "Abonneren — {monthly}/seat/mnd gedurende {months, plural, one {# maand} other {# maanden}} →",
+      "offerCheckoutYearly": "Abonneren — {yearly}/seat het eerste jaar →",
+      "offerCheckoutTeamMonthly": "Neem Team — vanaf {monthly}/mnd gedurende {months, plural, one {# maand} other {# maanden}} →",
+      "offerCheckoutTeamYearly": "Neem Team — vanaf {yearly} het eerste jaar →",
+      "offerNote": "<b>Black Friday:</b> {pct} korting op {months, plural, one {de eerste maandfactuur} other {de eerste # maandfacturen}} of op de eerste jaarfactuur; daarna de normale prijs. Af te sluiten tot {until}, Madrid-tijd. Niet te combineren met andere codes. <terms>Voorwaarden van de aanbieding</terms>",
+      "offerCodeIgnored": "Tijdens de Black Friday-aanbieding gelden geen andere codes: bij het betalen wordt de aanbieding toegepast, niet de code {codigo}."
     },
     "referenceLedgerCards": {
       "proven": "bewezen",
@@ -1418,7 +1431,9 @@
       ],
       "taxNote": "Exclusief btw. Heeft uw bedrijf een EU-btw-nummer, dan geldt de verleggingsregeling.",
       "community": "<b>Community is geen abonnement.</b> De open-source-engine is gratis en werkt zonder account: <install>installeer hem</install> wanneer je wilt. De vier abonnementen hieronder zijn van Savings Cloud.",
-      "fullTerms": "Gepubliceerde prijzen bekijken"
+      "fullTerms": "Gepubliceerde prijzen bekijken",
+      "offer": "<b>Black Friday:</b> {pct} korting op Pro en Team, {months, plural, one {de eerste maand} other {de eerste # maanden}} bij maandelijkse betaling of het eerste jaar bij jaarlijkse betaling; daarna de normale prijs. Af te sluiten tot {until}, Madrid-tijd. Exclusief btw. <terms>Voorwaarden van de aanbieding</terms>",
+      "offerPill": "{amount} {per} · {months, plural, one {# maand} other {# maanden}}"
     },
     "footer": {
       "ctaTitle": "Meet het op je eigen verkeer",
@@ -2315,6 +2330,15 @@
       },
       "termsTitle": "Voorwaarden per abonnement"
     },
+    "offer": {
+      "title": "Black Friday-aanbieding",
+      "what": "<b>Wat het inhoudt:</b> {pct} korting op Pro en Team, ook op elke extra Team-seat. Measure blijft gratis en Enterprise verandert niet.",
+      "amounts": "<b>Met de aanbieding:</b> Pro kost {proMonthly} per seat per maand of {proYearly} per seat het eerste jaar. Team kost {teamMonthly} per maand of {teamYearly} het eerste jaar, met {included} seats inbegrepen; elke extra seat kost {extraMonthly} per maand of {extraYearly} het eerste jaar. In {currency}.",
+      "duration": "<b>Hoe lang het geldt:</b> bij maandelijkse betaling geldt de korting voor {months, plural, one {de eerste factuur} other {de eerste # facturen}}; bij jaarlijkse betaling voor de eerste factuur, die van het eerste jaar. Daarna betaal je de normale prijs: bij Pro {proMonthly} per seat per maand of {proYearly} per seat per jaar; bij Team {teamMonthly} per maand of {teamYearly} per jaar, plus {extraMonthly} per maand of {extraYearly} per jaar voor elke extra seat.",
+      "until": "<b>Tot wanneer:</b> de aanbieding geldt voor nieuwe Pro- of Team-abonnementen die je tot {until} (Madrid-tijd, {utc} UTC) via je account afsluit. Vanaf dat moment gaan de website en de betaling vanzelf terug naar de normale prijzen. Wie met de aanbieding een abonnement nam, houdt wat er over is van {months, plural, one {de eerste maand} other {de eerste # maanden}} of van het eerste jaar.",
+      "rules": "<b>Niet met terugwerkende kracht:</b> de prijs van abonnementen die vóór de aanbieding zijn afgesloten, verandert niet. <b>Niet te combineren</b> met andere promotiecodes: zolang de aanbieding loopt, past de betaling deze aanbieding toe en accepteert ze geen andere code.",
+      "scope": "De korting geldt voor de abonnementsprijs. De verrekening voor extra gebruikte seats in een afgesloten maand (zie ‘Hoe een seat wordt geteld en gefactureerd’) wordt tegen de normale prijs gefactureerd. <b>Alle bedragen zijn exclusief btw.</b>"
+    },
     "seat": {
       "title": "Hoe een seat wordt geteld en gefactureerd",
       "cycle": "De vergoeding per seat wordt via Stripe gefactureerd voor elke maandelijkse of jaarlijkse cyclus van je abonnement, gerekend vanaf de dag waarop het begint.",
@@ -2428,6 +2452,14 @@
         "unit": "Voor wat online afrekenen niet dekt.",
         "summary": "Meer seats, een eigen contract of afgesproken factuurvoorwaarden.",
         "cta": "Neem contact op"
+      },
+      "offer": {
+        "badge": "Black Friday · −{pct}",
+        "monthly": "{months, plural, one {De eerste maand} other {De eerste # maanden}}; daarna {amount}",
+        "yearly": "Het eerste jaar; daarna {amount}",
+        "extraMonthly": "{amount} per maand {months, plural, one {de eerste maand} other {de eerste # maanden}}; daarna {after}",
+        "extraYearly": "{amount} het eerste jaar; daarna {after}",
+        "terms": "Voorwaarden van de aanbieding"
       }
     },
     "legacy": {

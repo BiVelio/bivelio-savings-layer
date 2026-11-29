@@ -198,6 +198,8 @@
     "signupMedir": "Hoặc bắt đầu miễn phí với Measure: gói cloud miễn phí cho nhóm nhỏ, không cần thẻ, tối đa {seats} chỗ và {requests} yêu cầu mỗi ngày, với các đòn bẩy y hệt như khi không có khóa và khoản tiết kiệm thực trong bảng điều khiển. Tiết kiệm từ @bivelio/savings-layer {saves} trở lên; các phiên bản cũ hơn chỉ quan sát.",
     "signupPlanPro": "Bạn đã chọn {plan} — {price} mỗi chỗ mỗi tháng. Tạo tài khoản, xác nhận email, rồi bạn sẽ thanh toán trong bảng điều khiển qua Stripe.",
     "signupPlanTeam": "Bạn đã chọn {plan} — {price} mỗi tháng, bao gồm {seats} chỗ. Tạo tài khoản, xác nhận email, rồi bạn sẽ thanh toán trong bảng điều khiển qua Stripe.",
+    "signupPlanProOffer": "Bạn đã chọn {plan} — với ưu đãi Black Friday, {price} mỗi ghế mỗi tháng trong {months, plural, other {# tháng đầu}}; sau đó {after}. Tạo tài khoản, xác nhận email, rồi bạn sẽ thanh toán trong bảng điều khiển qua Stripe.",
+    "signupPlanTeamOffer": "Bạn đã chọn {plan} — với ưu đãi Black Friday, {price} mỗi tháng trong {months, plural, other {# tháng đầu}}, đã gồm {seats} ghế; sau đó {after}. Tạo tài khoản, xác nhận email, rồi bạn sẽ thanh toán trong bảng điều khiển qua Stripe.",
     "openSourceQuestion": "Chỉ muốn dùng engine mã nguồn mở?",
     "openSourceLink": "Cài đặt không cần tài khoản",
     "showPassword": "Hiện mật khẩu",
@@ -289,7 +291,8 @@
         "title": "Bạn đã chọn {plan}",
         "body": "Chưa có gì được mua. Hãy xác nhận gói và số ghế trong mục Tài khoản; việc thanh toán diễn ra trên Stripe.",
         "cta": "Xác nhận trong Tài khoản",
-        "askOwner": "Vai trò của bạn không thể mua gói. Hãy nhờ người có vai trò chủ sở hữu, quản trị viên hoặc thanh toán xác nhận trong mục Tài khoản."
+        "askOwner": "Vai trò của bạn không thể mua gói. Hãy nhờ người có vai trò chủ sở hữu, quản trị viên hoặc thanh toán xác nhận trong mục Tài khoản.",
+        "offer": "Ưu đãi Black Friday: giảm {pct} trong {months, plural, other {# tháng đầu}} khi thanh toán hằng tháng, hoặc năm đầu tiên khi thanh toán hằng năm, nếu bạn đăng ký đến {until} giờ Madrid."
       },
       "pulse": {
         "chartTitle": "Đường cơ sở và chi phí thực, theo từng ngày",
@@ -834,7 +837,17 @@
       "seatsFree": "Còn trống",
       "seatsExtra": "Vượt số đã đăng ký",
       "seatsMore": "Thêm một ghế",
-      "seatsLess": "Bớt một ghế"
+      "seatsLess": "Bớt một ghế",
+      "offerBadge": "Black Friday · −{pct}",
+      "offerProPrice": "{monthly} mỗi ghế mỗi tháng trong {months, plural, other {# tháng đầu}} (sau đó {afterMonthly}) · {yearly} mỗi ghế cho năm đầu tiên (sau đó {afterYearly})",
+      "offerTeamPrice": "{monthly} mỗi tháng trong {months, plural, other {# tháng đầu}} (sau đó {afterMonthly}) · {yearly} cho năm đầu tiên (sau đó {afterYearly}) · đã gồm {included} ghế",
+      "offerTeamHint": "Team bao gồm {included} ghế; mỗi ghế thêm {extra} mỗi tháng trong {months, plural, other {# tháng đầu}} (sau đó {after}). Không thể mua ít hơn {included}.",
+      "offerCheckoutMonthly": "Đăng ký — {monthly}/ghế/tháng trong {months, plural, other {# tháng}} →",
+      "offerCheckoutYearly": "Đăng ký — {yearly}/ghế cho năm đầu tiên →",
+      "offerCheckoutTeamMonthly": "Đăng ký Team — từ {monthly}/tháng trong {months, plural, other {# tháng}} →",
+      "offerCheckoutTeamYearly": "Đăng ký Team — từ {yearly} cho năm đầu tiên →",
+      "offerNote": "<b>Black Friday:</b> giảm {pct} cho {months, plural, other {# hóa đơn tháng đầu tiên}} hoặc hóa đơn năm đầu tiên; sau đó là giá thông thường. Áp dụng đến {until} giờ Madrid. Không cộng dồn với mã khác. <terms>Điều khoản ưu đãi</terms>",
+      "offerCodeIgnored": "Trong thời gian ưu đãi Black Friday, các mã khác không được áp dụng: khi thanh toán, hệ thống áp dụng ưu đãi chứ không phải mã {codigo}."
     },
     "referenceLedgerCards": {
       "proven": "đã chứng minh",
@@ -1418,7 +1431,9 @@
       ],
       "taxNote": "Chưa bao gồm VAT. Nếu công ty của quý vị có mã số VAT của EU, cơ chế reverse charge sẽ được áp dụng.",
       "community": "<b>Community không phải là một gói.</b> Engine mã nguồn mở miễn phí và chạy không cần tài khoản: <install>cài đặt</install> bất cứ lúc nào. Bốn gói bên dưới thuộc Savings Cloud.",
-      "fullTerms": "Xem bảng giá đã công bố"
+      "fullTerms": "Xem bảng giá đã công bố",
+      "offer": "<b>Black Friday:</b> giảm {pct} cho Pro và Team, trong {months, plural, other {# tháng đầu}} khi thanh toán hằng tháng hoặc năm đầu tiên khi thanh toán hằng năm; sau đó là giá thông thường. Áp dụng đến {until} giờ Madrid. Chưa bao gồm VAT. <terms>Điều khoản ưu đãi</terms>",
+      "offerPill": "{amount} {per} · {months, plural, other {# tháng}}"
     },
     "footer": {
       "ctaTitle": "Đo trên chính lưu lượng của bạn",
@@ -2315,6 +2330,15 @@
       },
       "termsTitle": "Điều khoản của từng gói"
     },
+    "offer": {
+      "title": "Ưu đãi Black Friday",
+      "what": "<b>Áp dụng cho:</b> giảm {pct} cho Pro và Team, kể cả từng ghế bổ sung của Team. Measure vẫn miễn phí và Enterprise không thay đổi.",
+      "amounts": "<b>Với ưu đãi:</b> Pro {proMonthly} mỗi ghế mỗi tháng hoặc {proYearly} mỗi ghế cho năm đầu tiên. Team {teamMonthly} mỗi tháng hoặc {teamYearly} cho năm đầu tiên, đã gồm {included} ghế; mỗi ghế bổ sung {extraMonthly} mỗi tháng hoặc {extraYearly} cho năm đầu tiên. Tính bằng {currency}.",
+      "duration": "<b>Thời hạn:</b> với thanh toán hằng tháng, mức giảm áp dụng cho {months, plural, other {# hóa đơn đầu tiên}}; với thanh toán hằng năm, cho hóa đơn đầu tiên, tức hóa đơn của năm đầu. Sau đó bạn trả giá thông thường: Pro {proMonthly} mỗi ghế mỗi tháng hoặc {proYearly} mỗi ghế mỗi năm; Team {teamMonthly} mỗi tháng hoặc {teamYearly} mỗi năm, cộng {extraMonthly} mỗi tháng hoặc {extraYearly} mỗi năm cho mỗi ghế bổ sung.",
+      "until": "<b>Đến khi nào:</b> áp dụng cho các gói đăng ký Pro hoặc Team mới được tạo từ tài khoản của bạn đến {until} giờ Madrid ({utc} UTC). Từ thời điểm đó, trang web và thanh toán tự quay về giá thông thường. Ai đã đăng ký với ưu đãi vẫn giữ phần còn lại của {months, plural, other {# tháng đầu}} hoặc của năm đầu tiên.",
+      "rules": "<b>Không hồi tố:</b> không thay đổi giá của các gói đăng ký tạo trước khi có ưu đãi. <b>Không cộng dồn</b> với mã khuyến mãi khác: trong thời gian ưu đãi, thanh toán áp dụng ưu đãi này và không nhận mã nào khác.",
+      "scope": "Mức giảm áp dụng cho phí đăng ký. Khoản điều chỉnh cho số ghế dùng vượt gói đăng ký trong một tháng đã khóa sổ (xem “Cách đếm và tính phí một chỗ”) được tính theo giá thông thường. <b>Giá chưa bao gồm VAT.</b>"
+    },
     "seat": {
       "title": "Cách đếm và tính phí một chỗ",
       "cycle": "Phí theo ghế được tính qua Stripe cho mỗi chu kỳ tháng hoặc năm của gói đăng ký, tính từ ngày gói đăng ký của bạn bắt đầu.",
@@ -2428,6 +2452,14 @@
         "unit": "Dành cho nhu cầu vượt ngoài thanh toán trực tuyến.",
         "summary": "Nhiều ghế hơn, hợp đồng riêng hoặc điều khoản hóa đơn theo thỏa thuận.",
         "cta": "Liên hệ với chúng tôi"
+      },
+      "offer": {
+        "badge": "Black Friday · −{pct}",
+        "monthly": "{months, plural, other {# tháng đầu}}; sau đó {amount}",
+        "yearly": "Năm đầu tiên; sau đó {amount}",
+        "extraMonthly": "{amount} mỗi tháng trong {months, plural, other {# tháng đầu}}; sau đó {after}",
+        "extraYearly": "{amount} cho năm đầu tiên; sau đó {after}",
+        "terms": "Điều khoản ưu đãi"
       }
     },
     "legacy": {

@@ -8,6 +8,13 @@ import {
   REGLA_REFERENCIA,
   TRAMOS,
 } from "@/lib/billing/tarifa";
+import {
+  FIN_DE_LA_OFERTA,
+  FRACCION_DE_DESCUENTO,
+  OFERTA_BLACK_FRIDAY,
+  importeConOferta,
+  ofertaActiva,
+} from "@/lib/billing/oferta";
 import { formatearPrecio } from "@/lib/format/precio";
 import { ETIQUETAS_DE_BASIS } from "@/lib/metering/usage";
 import type { PreciosDelPlan, TarifasDeLosPlanes } from "@/lib/stripe/pricing";
@@ -161,5 +168,87 @@ export function terminosDeLosPlanes(locale: string, t: TarifasDeLosPlanes): Term
       extraAnual: f(ey.asientoCentimos, ey.currency),
     },
     moneda: t.pro.monthly.currency.toUpperCase(),
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LA OFERTA BLACK FRIDAY (lib/billing/oferta.ts)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** El plazo y el descuento de la oferta, formateados: lo que dicen los avisos que no enseñan importes. */
+export interface PlazoDeLaOferta {
+  /** El primer instante SIN oferta (ms UTC): lo usan el guion del navegador y el alta. */
+  hasta: number;
+  /** El descuento, como porcentaje del idioma («85 %», «85%»). */
+  pct: string;
+  /** Las facturas mensuales que cubre (para el plural ICU de los mensajes). */
+  meses: number;
+  /** El último momento para contratar, en la hora de Madrid y en el formato del idioma. */
+  fecha: string;
+  /** Ese mismo momento en UTC (solo la hora). */
+  horaUtc: string;
+}
+
+export interface TerminosDeLaOferta extends PlazoDeLaOferta {
+  /** Lo que se paga con la oferta: Pro por asiento; Team la cuota y el asiento adicional. */
+  pro: { mensual: string; anual: string };
+  equipo: { mensual: string; anual: string; extraMensual: string; extraAnual: string };
+}
+
+/** El plazo de la oferta en el idioma de la página, o `null` si en `ahora` no se vende con ella. */
+export function plazoDeLaOferta(
+  locale: string,
+  ahora: number | Date,
+  entorno?: Record<string, string | undefined>,
+): PlazoDeLaOferta | null {
+  if (!ofertaActiva(ahora, entorno)) return null;
+  const pct = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
+  const ultimo = Date.parse(OFERTA_BLACK_FRIDAY.ultimoSegundoUtc);
+  return {
+    hasta: FIN_DE_LA_OFERTA,
+    pct: pct.format(FRACCION_DE_DESCUENTO),
+    meses: OFERTA_BLACK_FRIDAY.mesesEnMensual,
+    fecha: new Intl.DateTimeFormat(locale, {
+      dateStyle: "long",
+      timeStyle: "medium",
+      timeZone: OFERTA_BLACK_FRIDAY.zonaHoraria,
+    }).format(ultimo),
+    horaUtc: new Intl.DateTimeFormat(locale, { timeStyle: "medium", timeZone: "UTC" }).format(ultimo),
+  };
+}
+
+/**
+ * Las cifras de la oferta, formateadas — o `null` si en `ahora` no se vende con
+ * ella. Salen de las MISMAS tarifas que pinta la página (las de los Prices de
+ * Stripe, o `PRECIOS_DE_LOS_PLANES` de respaldo) con el descuento de
+ * `importeConOferta`: ni una cifra escrita a mano, tampoco aquí.
+ *
+ * NO hay precio tachado (decisión documentada en el PR de la oferta, directiva
+ * 98/6/CE art. 6 bis): se enseña lo que se paga con la oferta, cuánto dura y el
+ * precio de después.
+ */
+export function terminosDeLaOferta(
+  locale: string,
+  t: TarifasDeLosPlanes,
+  ahora: number | Date,
+  entorno?: Record<string, string | undefined>,
+): TerminosDeLaOferta | null {
+  const plazo = plazoDeLaOferta(locale, ahora, entorno);
+  if (!plazo) return null;
+  const f = (amount: number, currency: string) => formatearPrecio(locale, { amount: importeConOferta(amount), currency });
+  const em = t.equipo.monthly;
+  const ey = t.equipo.yearly;
+  return {
+    ...plazo,
+    pro: {
+      mensual: f(t.pro.monthly.asientoCentimos, t.pro.monthly.currency),
+      anual: f(t.pro.yearly.asientoCentimos, t.pro.yearly.currency),
+    },
+    equipo: {
+      mensual: f(em.fijaCentimos, em.currency),
+      anual: f(ey.fijaCentimos, ey.currency),
+      extraMensual: f(em.asientoCentimos, em.currency),
+      extraAnual: f(ey.asientoCentimos, ey.currency),
+    },
   };
 }

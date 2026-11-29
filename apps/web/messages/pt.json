@@ -198,6 +198,8 @@
     "signupMedir": "Ou comece grátis com o Measure: o plano de nuvem gratuito para equipas pequenas, sem cartão, até {seats} lugares e {requests} pedidos por dia, com exatamente as mesmas alavancas que sem chave e a sua poupança real no painel. Poupa com @bivelio/savings-layer {saves} ou posterior; as versões anteriores só observam.",
     "signupPlanPro": "Escolheste {plan} — {price} por lugar e mês. Cria a tua conta, confirma o teu e-mail e pagas no painel, através da Stripe.",
     "signupPlanTeam": "Escolheste {plan} — {price} por mês, com {seats} lugares incluídos. Cria a tua conta, confirma o teu e-mail e pagas no painel, através da Stripe.",
+    "signupPlanProOffer": "Escolheste {plan} — com a oferta Black Friday, {price} por lugar e mês {months, plural, one {no primeiro mês} other {nos # primeiros meses}}; depois, {after}. Cria a tua conta, confirma o teu e-mail e pagas no painel, através da Stripe.",
+    "signupPlanTeamOffer": "Escolheste {plan} — com a oferta Black Friday, {price} por mês {months, plural, one {no primeiro mês} other {nos # primeiros meses}}, com {seats} lugares incluídos; depois, {after}. Cria a tua conta, confirma o teu e-mail e pagas no painel, através da Stripe.",
     "openSourceQuestion": "Só queres o motor open source?",
     "openSourceLink": "Instala-o sem conta",
     "showPassword": "Mostrar a palavra-passe",
@@ -289,7 +291,8 @@
         "title": "Escolheste {plan}",
         "body": "Ainda não foi comprado nada. Confirma o plano e os lugares em Conta; o pagamento é feito no Stripe.",
         "cta": "Confirmar em Conta",
-        "askOwner": "O teu perfil não pode contratar um plano. Pede a uma pessoa com perfil de proprietário, administrador ou faturação que o confirme em Conta."
+        "askOwner": "O teu perfil não pode contratar um plano. Pede a uma pessoa com perfil de proprietário, administrador ou faturação que o confirme em Conta.",
+        "offer": "Oferta Black Friday: −{pct} {months, plural, one {no primeiro mês} other {nos # primeiros meses}} com pagamento mensal, ou no primeiro ano com pagamento anual, se subscreveres até {until}, hora de Madrid."
       },
       "pulse": {
         "chartTitle": "Linha de base e custo real, dia a dia",
@@ -834,7 +837,17 @@
       "seatsFree": "Livres",
       "seatsExtra": "Acima do contratado",
       "seatsMore": "Adicionar um lugar",
-      "seatsLess": "Remover um lugar"
+      "seatsLess": "Remover um lugar",
+      "offerBadge": "Black Friday · −{pct}",
+      "offerProPrice": "{monthly} por lugar por mês {months, plural, one {no primeiro mês} other {nos # primeiros meses}} (depois, {afterMonthly}) · {yearly} por lugar no primeiro ano (depois, {afterYearly})",
+      "offerTeamPrice": "{monthly} por mês {months, plural, one {no primeiro mês} other {nos # primeiros meses}} (depois, {afterMonthly}) · {yearly} no primeiro ano (depois, {afterYearly}) · {included} lugares incluídos",
+      "offerTeamHint": "Team inclui {included} lugares; cada lugar a mais custa {extra} por mês {months, plural, one {no primeiro mês} other {nos # primeiros meses}} (depois, {after}). Não é possível comprar menos de {included}.",
+      "offerCheckoutMonthly": "Subscrever — {monthly}/lugar/mês durante {months, plural, one {# mês} other {# meses}} →",
+      "offerCheckoutYearly": "Subscrever — {yearly}/lugar no primeiro ano →",
+      "offerCheckoutTeamMonthly": "Subscrever Team — a partir de {monthly}/mês durante {months, plural, one {# mês} other {# meses}} →",
+      "offerCheckoutTeamYearly": "Subscrever Team — a partir de {yearly} no primeiro ano →",
+      "offerNote": "<b>Black Friday:</b> −{pct} {months, plural, one {na primeira fatura mensal} other {nas # primeiras faturas mensais}} ou na primeira anual; depois, o preço normal. Podes subscrevê-la até {until}, hora de Madrid. Não é acumulável com outros códigos. <terms>Condições da oferta</terms>",
+      "offerCodeIgnored": "Durante a oferta Black Friday não se aplicam outros códigos: ao pagar será aplicada a oferta, não o código {codigo}."
     },
     "referenceLedgerCards": {
       "proven": "comprovado",
@@ -1418,7 +1431,9 @@
       ],
       "taxNote": "IVA não incluído. Se a sua empresa tiver número de IVA intracomunitário, aplica-se a autoliquidação.",
       "community": "<b>O Community não é um plano.</b> O motor open source é gratuito e funciona sem conta: <install>instala-o</install> quando quiseres. Os quatro planos abaixo são do Savings Cloud.",
-      "fullTerms": "Ver os preços publicados"
+      "fullTerms": "Ver os preços publicados",
+      "offer": "<b>Black Friday:</b> −{pct} no Pro e no Team, {months, plural, one {no primeiro mês} other {nos # primeiros meses}} com pagamento mensal ou no primeiro ano com pagamento anual; depois, o preço normal. Podes subscrevê-la até {until}, hora de Madrid. IVA não incluído. <terms>Condições da oferta</terms>",
+      "offerPill": "{amount} {per} · {months, plural, one {# mês} other {# meses}}"
     },
     "footer": {
       "ctaTitle": "Meça-o com o seu próprio tráfego",
@@ -2315,6 +2330,15 @@
       },
       "termsTitle": "Condições de cada plano"
     },
+    "offer": {
+      "title": "Oferta Black Friday",
+      "what": "<b>O que inclui:</b> {pct} de desconto no Pro e no Team, também em cada lugar adicional do Team. O Measure continua gratuito e o Enterprise não muda.",
+      "amounts": "<b>Com a oferta:</b> Pro, {proMonthly} por lugar e mês ou {proYearly} por lugar no primeiro ano. Team, {teamMonthly} por mês ou {teamYearly} no primeiro ano, com {included} lugares incluídos; cada lugar adicional, {extraMonthly} por mês ou {extraYearly} no primeiro ano. Em {currency}.",
+      "duration": "<b>Quanto dura:</b> com pagamento mensal, o desconto aplica-se {months, plural, one {à primeira fatura} other {às # primeiras faturas}}; com pagamento anual, à primeira, a do primeiro ano. Depois pagas o preço normal: no Pro, {proMonthly} por lugar e mês ou {proYearly} por lugar e ano; no Team, {teamMonthly} por mês ou {teamYearly} por ano, mais {extraMonthly} por mês ou {extraYearly} por ano por cada lugar adicional.",
+      "until": "<b>Até quando:</b> vale para as novas subscrições do Pro ou do Team feitas a partir da tua conta até {until}, hora de Madrid ({utc} UTC). A partir desse momento, o site e o pagamento voltam sozinhos aos preços normais. Quem subscreveu com a oferta mantém o que lhe resta {months, plural, one {do primeiro mês} other {dos # primeiros meses}} ou do primeiro ano.",
+      "rules": "<b>Não é retroativa:</b> não altera o preço das subscrições feitas antes da oferta. <b>Não é acumulável</b> com outros códigos promocionais: enquanto dura, o pagamento aplica esta oferta e não aceita outro código.",
+      "scope": "O desconto aplica-se à quota da subscrição. O acerto pelos lugares usados a mais num mês já fechado (ver «Como se conta e se cobra um assento») é faturado ao preço normal. <b>Os valores não incluem IVA.</b>"
+    },
     "seat": {
       "title": "Como se conta e se cobra um assento",
       "cycle": "A taxa por lugar é cobrada através da Stripe em cada ciclo mensal ou anual da sua subscrição, contado a partir do dia em que começa.",
@@ -2428,6 +2452,14 @@
         "unit": "Para o que não cabe no pagamento online.",
         "summary": "Mais lugares, um contrato próprio ou condições de faturação acordadas.",
         "cta": "Escreve-nos"
+      },
+      "offer": {
+        "badge": "Black Friday · −{pct}",
+        "monthly": "{months, plural, one {O primeiro mês} other {Os # primeiros meses}}; depois, {amount}",
+        "yearly": "O primeiro ano; depois, {amount}",
+        "extraMonthly": "{amount} por mês {months, plural, one {no primeiro mês} other {nos # primeiros meses}}; depois, {after}",
+        "extraYearly": "{amount} no primeiro ano; depois, {after}",
+        "terms": "Condições da oferta"
       }
     },
     "legacy": {

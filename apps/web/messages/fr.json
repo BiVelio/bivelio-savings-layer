@@ -198,6 +198,8 @@
     "signupMedir": "Ou démarrez gratuitement avec Measure : le plan cloud gratuit pour les petites équipes, sans carte, jusqu'à {seats} sièges et {requests} requêtes par jour, avec exactement les mêmes leviers que sans clé et vos économies réelles dans le tableau de bord. Il économise avec @bivelio/savings-layer {saves} ou plus récent ; les versions antérieures ne font qu’observer.",
     "signupPlanPro": "Vous avez choisi {plan} — {price} par siège et par mois. Créez votre compte, confirmez votre e-mail, et vous paierez dans votre tableau de bord via Stripe.",
     "signupPlanTeam": "Vous avez choisi {plan} — {price} par mois, {seats} sièges inclus. Créez votre compte, confirmez votre e-mail, et vous paierez dans votre tableau de bord via Stripe.",
+    "signupPlanProOffer": "Vous avez choisi {plan} — avec l’offre Black Friday, {price} par siège et par mois {months, plural, one {le premier mois} other {les # premiers mois}} ; ensuite {after}. Créez votre compte, confirmez votre e-mail, et vous paierez dans votre tableau de bord via Stripe.",
+    "signupPlanTeamOffer": "Vous avez choisi {plan} — avec l’offre Black Friday, {price} par mois {months, plural, one {le premier mois} other {les # premiers mois}}, {seats} sièges inclus ; ensuite {after}. Créez votre compte, confirmez votre e-mail, et vous paierez dans votre tableau de bord via Stripe.",
     "openSourceQuestion": "Vous voulez seulement le moteur open source ?",
     "openSourceLink": "Installez-le sans compte",
     "showPassword": "Afficher le mot de passe",
@@ -289,7 +291,8 @@
         "title": "Vous avez choisi {plan}",
         "body": "Rien n'a encore été acheté. Confirmez le forfait et les sièges dans Compte ; le paiement se fait sur Stripe.",
         "cta": "Confirmer dans Compte",
-        "askOwner": "Votre profil ne permet pas de souscrire un forfait. Demandez à une personne ayant le profil propriétaire, administrateur ou facturation de le confirmer dans Compte."
+        "askOwner": "Votre profil ne permet pas de souscrire un forfait. Demandez à une personne ayant le profil propriétaire, administrateur ou facturation de le confirmer dans Compte.",
+        "offer": "Offre Black Friday : −{pct} {months, plural, one {le premier mois} other {les # premiers mois}} en paiement mensuel, ou la première année en paiement annuel, si vous souscrivez jusqu’au {until}, heure de Madrid."
       },
       "pulse": {
         "chartTitle": "Référence et coût réel, jour après jour",
@@ -834,7 +837,17 @@
       "seatsFree": "Libres",
       "seatsExtra": "Au-delà du contrat",
       "seatsMore": "Ajouter un siège",
-      "seatsLess": "Retirer un siège"
+      "seatsLess": "Retirer un siège",
+      "offerBadge": "Black Friday · −{pct}",
+      "offerProPrice": "{monthly} par siège et par mois {months, plural, one {le premier mois} other {les # premiers mois}} (ensuite {afterMonthly}) · {yearly} par siège la première année (ensuite {afterYearly})",
+      "offerTeamPrice": "{monthly} par mois {months, plural, one {le premier mois} other {les # premiers mois}} (ensuite {afterMonthly}) · {yearly} la première année (ensuite {afterYearly}) · {included} sièges inclus",
+      "offerTeamHint": "Team inclut {included} sièges ; chaque siège supplémentaire coûte {extra} par mois {months, plural, one {le premier mois} other {les # premiers mois}} (ensuite {after}). On ne peut pas en acheter moins de {included}.",
+      "offerCheckoutMonthly": "S’abonner — {monthly}/siège/mois pendant {months, plural, one {# mois} other {# mois}} →",
+      "offerCheckoutYearly": "S’abonner — {yearly}/siège la première année →",
+      "offerCheckoutTeamMonthly": "S’abonner à Team — à partir de {monthly}/mois pendant {months, plural, one {# mois} other {# mois}} →",
+      "offerCheckoutTeamYearly": "S’abonner à Team — à partir de {yearly} la première année →",
+      "offerNote": "<b>Black Friday :</b> −{pct} sur {months, plural, one {la première facture mensuelle} other {les # premières factures mensuelles}} ou sur la première facture annuelle ; ensuite, le prix normal. À souscrire jusqu’au {until}, heure de Madrid. Non cumulable avec d’autres codes. <terms>Conditions de l’offre</terms>",
+      "offerCodeIgnored": "Pendant l’offre Black Friday, aucun autre code ne s’applique : au paiement, c’est l’offre qui sera appliquée, pas le code {codigo}."
     },
     "referenceLedgerCards": {
       "proven": "prouvé",
@@ -1418,7 +1431,9 @@
       ],
       "taxNote": "TVA non comprise. Si votre entreprise a un numéro de TVA intracommunautaire, l'autoliquidation s'applique.",
       "community": "<b>Community n’est pas une formule.</b> Le moteur open source est gratuit et fonctionne sans compte : <install>installez-le</install> quand vous voulez. Les quatre formules ci-dessous sont celles de Savings Cloud.",
-      "fullTerms": "Voir les tarifs publiés"
+      "fullTerms": "Voir les tarifs publiés",
+      "offer": "<b>Black Friday :</b> −{pct} sur Pro et Team, {months, plural, one {le premier mois} other {les # premiers mois}} en paiement mensuel ou la première année en paiement annuel ; ensuite, le prix normal. À souscrire jusqu’au {until}, heure de Madrid. TVA non comprise. <terms>Conditions de l’offre</terms>",
+      "offerPill": "{amount} {per} · {months, plural, one {# mois} other {# mois}}"
     },
     "footer": {
       "ctaTitle": "Mesurez-le sur votre propre trafic",
@@ -2315,6 +2330,15 @@
       },
       "termsTitle": "Conditions de chaque formule"
     },
+    "offer": {
+      "title": "Offre Black Friday",
+      "what": "<b>Ce qu’elle comprend :</b> {pct} de réduction sur Pro et Team, y compris sur chaque siège supplémentaire de Team. Measure reste gratuit et Enterprise ne change pas.",
+      "amounts": "<b>Avec l’offre :</b> Pro, {proMonthly} par siège et par mois ou {proYearly} par siège la première année. Team, {teamMonthly} par mois ou {teamYearly} la première année, avec {included} sièges inclus ; chaque siège supplémentaire, {extraMonthly} par mois ou {extraYearly} la première année. En {currency}.",
+      "duration": "<b>Durée :</b> en paiement mensuel, la réduction s’applique {months, plural, one {à la première facture} other {aux # premières factures}} ; en paiement annuel, à la première, celle de la première année. Ensuite, vous payez le prix normal : pour Pro, {proMonthly} par siège et par mois ou {proYearly} par siège et par an ; pour Team, {teamMonthly} par mois ou {teamYearly} par an, plus {extraMonthly} par mois ou {extraYearly} par an pour chaque siège supplémentaire.",
+      "until": "<b>Jusqu’à quand :</b> elle vaut pour les nouveaux abonnements Pro ou Team souscrits depuis votre compte jusqu’au {until}, heure de Madrid ({utc} UTC). À partir de ce moment, le site et le paiement reviennent d’eux-mêmes aux prix normaux. Si vous vous êtes abonné avec l’offre, vous conservez ce qui reste {months, plural, one {de votre premier mois} other {de vos # premiers mois}} ou de votre première année.",
+      "rules": "<b>Elle n’est pas rétroactive :</b> elle ne change pas le prix des abonnements souscrits avant l’offre. <b>Elle ne se cumule pas</b> avec d’autres codes promotionnels : tant qu’elle dure, le paiement applique cette offre et n’accepte aucun autre code.",
+      "scope": "La réduction s’applique à l’abonnement. L’ajustement pour les sièges utilisés en plus au cours d’un mois clôturé (voir « Comment un siège est compté et facturé ») est facturé au prix normal. <b>Les montants s’entendent hors TVA.</b>"
+    },
     "seat": {
       "title": "Comment un siège est compté et facturé",
       "cycle": "La redevance par siège est facturée via Stripe pour chaque cycle mensuel ou annuel de votre abonnement, compté à partir du jour où il commence.",
@@ -2428,6 +2452,14 @@
         "unit": "Pour ce que le paiement en ligne ne couvre pas.",
         "summary": "Plus de sièges, un contrat dédié ou des conditions de facturation convenues.",
         "cta": "Nous écrire"
+      },
+      "offer": {
+        "badge": "Black Friday · −{pct}",
+        "monthly": "{months, plural, one {Le premier mois} other {Les # premiers mois}} ; ensuite {amount}",
+        "yearly": "La première année ; ensuite {amount}",
+        "extraMonthly": "{amount} par mois {months, plural, one {le premier mois} other {les # premiers mois}} ; ensuite {after}",
+        "extraYearly": "{amount} la première année ; ensuite {after}",
+        "terms": "Conditions de l’offre"
       }
     },
     "legacy": {

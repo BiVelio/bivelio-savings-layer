@@ -1,4 +1,5 @@
 import type { PlanDePago, PreciosConfigurados } from "@/lib/billing/planes";
+import { idsDePreciosAnteriores, unirIds } from "@/lib/billing/precios-anteriores";
 
 // Stripe configuration, read from the environment (mirrors lib/supabase/env.ts).
 // The secret + webhook signing secret are SERVER-ONLY; the publishable key is
@@ -19,6 +20,11 @@ export const STRIPE_PRICE_ID_PRO_MONTHLY = process.env.STRIPE_PRICE_ID_PRO_MONTH
 export const STRIPE_PRICE_ID_PRO_YEARLY = process.env.STRIPE_PRICE_ID_PRO_YEARLY ?? "";
 export const STRIPE_PRICE_ID_TEAM_MONTHLY = process.env.STRIPE_PRICE_ID_TEAM_MONTHLY ?? "";
 export const STRIPE_PRICE_ID_TEAM_YEARLY = process.env.STRIPE_PRICE_ID_TEAM_YEARLY ?? "";
+// LA OFERTA BLACK FRIDAY (30-11-2026) va en STRIPE_PROMO_BLACK_FRIDAY: el id
+// `promo_…` del código promocional de su cupón. NO se exporta desde aquí: la
+// lee lib/billing/oferta.ts en cada llamada, para que la fecha de fin y la
+// variable se decidan juntas y para no tocar los dobles de este módulo que
+// usan las pruebas de las rutas.
 export const NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "";
 
 /** True once the server-side Stripe secret is present. */
@@ -48,10 +54,16 @@ export function priceIdForPlan(plan: PlanDePago, period: BillingPeriod): string 
   return priceIdFor(period);
 }
 
-/** Los Prices de los planes SIN comisión que tiene este despliegue (para `planDelPrecio`). */
+/**
+ * Los Prices de los planes SIN comisión (para `planDelPrecio`): los que
+ * configura este despliegue MÁS los anteriores de Pro y Equipo
+ * (lib/billing/precios-anteriores.ts). Sin estos últimos, al pasar las
+ * variables a los productos nuevos, la suscripción Pro viva de 15 € volvería a
+ * contar como de la modalidad con comisión.
+ */
 export function preciosSinComision(): PreciosConfigurados {
   return {
-    pro: [STRIPE_PRICE_ID_PRO_MONTHLY, STRIPE_PRICE_ID_PRO_YEARLY].filter(Boolean),
-    equipo: [STRIPE_PRICE_ID_TEAM_MONTHLY, STRIPE_PRICE_ID_TEAM_YEARLY].filter(Boolean),
+    pro: unirIds([STRIPE_PRICE_ID_PRO_MONTHLY, STRIPE_PRICE_ID_PRO_YEARLY], idsDePreciosAnteriores("pro")),
+    equipo: unirIds([STRIPE_PRICE_ID_TEAM_MONTHLY, STRIPE_PRICE_ID_TEAM_YEARLY], idsDePreciosAnteriores("equipo")),
   };
 }

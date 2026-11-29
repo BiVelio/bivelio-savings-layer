@@ -198,6 +198,8 @@
     "signupMedir": "Oppure parti gratis con Measure: il piano cloud gratuito per team piccoli, senza carta, fino a {seats} postazioni e {requests} richieste al giorno, con esattamente le stesse leve che senza chiave e il tuo risparmio reale nella dashboard. Risparmia con @bivelio/savings-layer {saves} o successivo; le versioni precedenti osservano soltanto.",
     "signupPlanPro": "Hai scelto {plan} — {price} per postazione al mese. Crea il tuo account, conferma la tua email e pagherai nella dashboard tramite Stripe.",
     "signupPlanTeam": "Hai scelto {plan} — {price} al mese, {seats} postazioni incluse. Crea il tuo account, conferma la tua email e pagherai nella dashboard tramite Stripe.",
+    "signupPlanProOffer": "Hai scelto {plan} — con l’offerta Black Friday, {price} per postazione al mese {months, plural, one {il primo mese} other {i primi # mesi}}; poi {after}. Crea il tuo account, conferma la tua email e pagherai nella dashboard tramite Stripe.",
+    "signupPlanTeamOffer": "Hai scelto {plan} — con l’offerta Black Friday, {price} al mese {months, plural, one {il primo mese} other {i primi # mesi}}, con {seats} postazioni incluse; poi {after}. Crea il tuo account, conferma la tua email e pagherai nella dashboard tramite Stripe.",
     "openSourceQuestion": "Vuoi solo il motore open source?",
     "openSourceLink": "Installalo senza account",
     "showPassword": "Mostra la password",
@@ -289,7 +291,8 @@
         "title": "Hai scelto {plan}",
         "body": "Non è ancora stato acquistato nulla. Conferma il piano e le postazioni in Account; il pagamento avviene su Stripe.",
         "cta": "Conferma in Account",
-        "askOwner": "Il tuo profilo non può sottoscrivere un piano. Chiedi a una persona con profilo di proprietario, amministratore o fatturazione di confermarlo in Account."
+        "askOwner": "Il tuo profilo non può sottoscrivere un piano. Chiedi a una persona con profilo di proprietario, amministratore o fatturazione di confermarlo in Account.",
+        "offer": "Offerta Black Friday: −{pct} {months, plural, one {il primo mese} other {i primi # mesi}} con pagamento mensile, o il primo anno con pagamento annuale, se lo sottoscrivi entro il {until}, ora di Madrid."
       },
       "pulse": {
         "chartTitle": "Base di riferimento e costo reale, giorno per giorno",
@@ -834,7 +837,17 @@
       "seatsFree": "Libere",
       "seatsExtra": "Oltre quelle sottoscritte",
       "seatsMore": "Aggiungi una postazione",
-      "seatsLess": "Rimuovi una postazione"
+      "seatsLess": "Rimuovi una postazione",
+      "offerBadge": "Black Friday · −{pct}",
+      "offerProPrice": "{monthly} per postazione al mese {months, plural, one {il primo mese} other {i primi # mesi}} (poi {afterMonthly}) · {yearly} per postazione il primo anno (poi {afterYearly})",
+      "offerTeamPrice": "{monthly} al mese {months, plural, one {il primo mese} other {i primi # mesi}} (poi {afterMonthly}) · {yearly} il primo anno (poi {afterYearly}) · {included} postazioni incluse",
+      "offerTeamHint": "Team include {included} postazioni; ogni postazione in più costa {extra} al mese {months, plural, one {il primo mese} other {i primi # mesi}} (poi {after}). Non se ne possono comprare meno di {included}.",
+      "offerCheckoutMonthly": "Abbonati — {monthly}/postazione/mese per {months, plural, one {# mese} other {# mesi}} →",
+      "offerCheckoutYearly": "Abbonati — {yearly}/postazione il primo anno →",
+      "offerCheckoutTeamMonthly": "Abbonati a Team — da {monthly}/mese per {months, plural, one {# mese} other {# mesi}} →",
+      "offerCheckoutTeamYearly": "Abbonati a Team — da {yearly} il primo anno →",
+      "offerNote": "<b>Black Friday:</b> −{pct} {months, plural, one {sulla prima fattura mensile} other {sulle prime # fatture mensili}} o sulla prima annuale; poi il prezzo normale. Puoi sottoscriverla fino al {until}, ora di Madrid. Non cumulabile con altri codici. <terms>Condizioni dell’offerta</terms>",
+      "offerCodeIgnored": "Durante l’offerta Black Friday non si applicano altri codici: al pagamento verrà applicata l’offerta, non il codice {codigo}."
     },
     "referenceLedgerCards": {
       "proven": "comprovato",
@@ -1418,7 +1431,9 @@
       ],
       "taxNote": "IVA esclusa. Se la Sua azienda ha una partita IVA intracomunitaria, si applica l'inversione contabile.",
       "community": "<b>Community non è un piano.</b> Il motore open source è gratuito e funziona senza account: <install>installalo</install> quando vuoi. I quattro piani qui sotto sono di Savings Cloud.",
-      "fullTerms": "Vedi i prezzi pubblicati"
+      "fullTerms": "Vedi i prezzi pubblicati",
+      "offer": "<b>Black Friday:</b> −{pct} su Pro e Team, {months, plural, one {il primo mese} other {i primi # mesi}} con pagamento mensile o il primo anno con pagamento annuale; poi il prezzo normale. Puoi sottoscriverla fino al {until}, ora di Madrid. IVA esclusa. <terms>Condizioni dell’offerta</terms>",
+      "offerPill": "{amount} {per} · {months, plural, one {# mese} other {# mesi}}"
     },
     "footer": {
       "ctaTitle": "Misuralo sul tuo traffico",
@@ -2315,6 +2330,15 @@
       },
       "termsTitle": "Condizioni di ogni piano"
     },
+    "offer": {
+      "title": "Offerta Black Friday",
+      "what": "<b>Cosa include:</b> uno sconto del {pct} su Pro e Team, anche su ogni postazione aggiuntiva di Team. Measure resta gratuito ed Enterprise non cambia.",
+      "amounts": "<b>Con l’offerta:</b> Pro, {proMonthly} per postazione al mese o {proYearly} per postazione il primo anno. Team, {teamMonthly} al mese o {teamYearly} il primo anno, con {included} postazioni incluse; ogni postazione aggiuntiva, {extraMonthly} al mese o {extraYearly} il primo anno. In {currency}.",
+      "duration": "<b>Quanto dura:</b> con pagamento mensile, lo sconto si applica {months, plural, one {alla prima fattura} other {alle prime # fatture}}; con pagamento annuale, alla prima, quella del primo anno. Dopo paghi il prezzo normale: per Pro, {proMonthly} per postazione al mese o {proYearly} per postazione all’anno; per Team, {teamMonthly} al mese o {teamYearly} all’anno, più {extraMonthly} al mese o {extraYearly} all’anno per ogni postazione aggiuntiva.",
+      "until": "<b>Fino a quando:</b> vale per i nuovi abbonamenti Pro o Team sottoscritti dal tuo account fino al {until}, ora di Madrid ({utc} UTC). Da quel momento il sito e il pagamento tornano da soli ai prezzi normali. Chi si è abbonato con l’offerta conserva ciò che gli resta {months, plural, one {del primo mese} other {dei primi # mesi}} o del primo anno.",
+      "rules": "<b>Non è retroattiva:</b> non cambia il prezzo degli abbonamenti sottoscritti prima dell’offerta. <b>Non è cumulabile</b> con altri codici promozionali: finché dura, il pagamento applica questa offerta e non accetta altri codici.",
+      "scope": "Lo sconto si applica alla quota dell’abbonamento. Il conguaglio per le postazioni usate in più in un mese chiuso (vedi «Come si conta e si fattura una postazione») si fattura al prezzo normale. <b>Gli importi non includono l’IVA.</b>"
+    },
     "seat": {
       "title": "Come si conta e si fattura una postazione",
       "cycle": "La quota per postazione viene addebitata tramite Stripe per ogni ciclo mensile o annuale del tuo abbonamento, contato dal giorno in cui inizia.",
@@ -2428,6 +2452,14 @@
         "unit": "Per ciò che il pagamento online non copre.",
         "summary": "Più postazioni, un contratto dedicato o condizioni di fatturazione concordate.",
         "cta": "Scrivici"
+      },
+      "offer": {
+        "badge": "Black Friday · −{pct}",
+        "monthly": "{months, plural, one {Il primo mese} other {I primi # mesi}}; poi {amount}",
+        "yearly": "Il primo anno; poi {amount}",
+        "extraMonthly": "{amount} al mese {months, plural, one {il primo mese} other {i primi # mesi}}; poi {after}",
+        "extraYearly": "{amount} il primo anno; poi {after}",
+        "terms": "Condizioni dell’offerta"
       }
     },
     "legacy": {

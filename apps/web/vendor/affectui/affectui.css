@@ -2108,6 +2108,13 @@
   line-height: 18px;
   color: var(--ui-pp-accent-text);
 }
+/* A time-limited offer: ink on the card colour, so it never reads as the accent ("featured") cue */
+.ui-pp__badge[data-tone="offer"] {
+  background: var(--ui-pp-ink);
+  color: var(--ui-pp-card);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
 .ui-pp__price {
   display: flex;
   flex-wrap: wrap;
@@ -2140,6 +2147,15 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ui-pp-text);
+}
+.ui-pp__note {
+  flex-basis: 100%;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--ui-pp-ink);
+  overflow-wrap: anywhere;
 }
 .ui-pp__unit {
   margin: 6px 0 0;
@@ -2201,6 +2217,7 @@
 }
 @media (forced-colors: active) {
   .ui-pp__thumb { display: none; }
+  .ui-pp__badge[data-tone="offer"] { border: 1px solid CanvasText; }
   .ui-pp__option:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 

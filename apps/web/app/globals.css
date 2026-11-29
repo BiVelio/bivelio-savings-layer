@@ -2679,6 +2679,17 @@ textarea.proj-ta:focus { outline: none; border-color: var(--brand); box-shadow: 
 .plan-terms:hover { text-decoration-color: currentColor; }
 .plan-nota { display: block; margin-bottom: 4px; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); overflow-wrap: anywhere; }
 @media (pointer: coarse) { .plan-terms { min-height: 44px; } }
+/* LA OFERTA BLACK FRIDAY (lib/billing/oferta.ts). `.bf-normal` envuelve el
+   gemelo con el precio normal y no se ve mientras dura la oferta; si la página
+   se generó antes del fin y se abre después, `guionFinDeOferta` adopta una hoja
+   que lo pasa a `display: contents` y esconde `.bf-oferta`. Por eso
+   `.bf-normal` es SIEMPRE un envoltorio sin estilo propio. */
+.bf-normal { display: none; }
+/* El distintivo de la oferta fuera de las tarjetas (condiciones y panel): la
+   misma píldora de tinta que `.ui-pp__badge[data-tone="offer"]`. */
+.ui-bdgc.bf-distintivo { --bg: var(--ink); --fg: var(--surface); font-weight: 600; }
+.planes-oferta { margin: 18px 0 0; max-width: 84ch; font-size: 14px; line-height: 1.55; color: var(--ink); }
+.planes-oferta b { font-weight: 600; }
 /* Community NO es una de las cuatro tarjetas: una línea propia, encima. */
 .lp .planes-community {
   margin: 0 0 22px; padding: 14px 18px; border: 1px dashed var(--line-strong); border-radius: var(--r-card);
@@ -4366,6 +4377,8 @@ a.card:active, button.card:active, .card-link:active { transform: translateY(0);
   font: 600 15px/1.2 var(--font-sans); letter-spacing: -.012em; white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+/* Con la oferta la píldora dice también cuánto dura: puede partir línea en un móvil. */
+.pildora-precio[data-oferta] { white-space: normal; text-align: center; }
 
 /* ── La firma: dominio a la izquierda, píldora a la derecha, sobre un filete. ── */
 .firma-campana {
