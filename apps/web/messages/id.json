@@ -150,7 +150,7 @@
     "createAnAccount": "Buat akun",
     "backToVerifier": "← Kembali ke beranda",
     "createYourAccount": "Buat akun Cloud Anda",
-    "signupSubtitle": "Satu akun BiVelio untuk seluruh suite. Buat untuk memakai cloud: dasbor tim, pengukuran bersama, kursi, dan lisensi. Paketnya sendiri tidak butuh akun — open core berjalan tanpa kunci.",
+    "signupSubtitle": "Satu akun BiVelio untuk cloud: dasbor tim, pengukuran bersama, kursi, dan lisensi.",
     "alreadyHaveAccount": "Sudah punya akun BiVelio?",
     "signIn": "Masuk",
     "workEmail": "Email kerja",
@@ -196,10 +196,18 @@
       "missingFields": "Masukkan email dan kata sandi Anda."
     },
     "signupMedir": "Atau mulai gratis dengan Measure: paket cloud gratis untuk tim kecil, tanpa kartu, hingga {seats} kursi dan {requests} permintaan per hari, dengan tuas yang persis sama seperti tanpa kunci dan penghematan nyata Anda di dasbor. Berhemat dengan @bivelio/savings-layer {saves} atau lebih baru; versi lama hanya mengamati.",
-    "signupPlanPro": "Anda memilih {plan} — {price} per kursi per bulan. Buat akun Anda, konfirmasikan email Anda, lalu bayar di dasbor melalui Stripe.",
-    "signupPlanTeam": "Anda memilih {plan} — {price} per bulan, termasuk {seats} kursi. Buat akun Anda, konfirmasikan email Anda, lalu bayar di dasbor melalui Stripe.",
-    "signupPlanProOffer": "Anda memilih {plan} — dengan penawaran Black Friday, {price} per kursi per bulan selama {months, plural, other {# bulan pertama}}; setelah itu {after}. Penawaran berlaku hingga {until} waktu Madrid; harga belum termasuk PPN. Buat akun Anda, konfirmasikan email Anda, lalu bayar di dasbor melalui Stripe.",
-    "signupPlanTeamOffer": "Anda memilih {plan} — dengan penawaran Black Friday, {price} per bulan selama {months, plural, other {# bulan pertama}}, termasuk {seats} kursi; setelah itu {after}. Penawaran berlaku hingga {until} waktu Madrid; harga belum termasuk PPN. Buat akun Anda, konfirmasikan email Anda, lalu bayar di dasbor melalui Stripe.",
+    "signupPlan": {
+      "chosen": "Anda memilih {plan}",
+      "proMonthly": "{price} / kursi / bulan",
+      "proYearly": "{price} / kursi / tahun",
+      "teamMonthly": "{price} / bulan dengan {seats} kursi",
+      "teamYearly": "{price} / tahun dengan {seats} kursi",
+      "offerMonthly": "{months, plural, other {# bulan}}, setelah itu {after}",
+      "offerYearly": "tahun pertama, setelah itu {after}",
+      "offerFine": "Hingga {until} (Madrid)",
+      "exclVat": "belum termasuk PPN",
+      "offerTerms": "Ketentuan"
+    },
     "openSourceQuestion": "Hanya ingin mesin open source?",
     "openSourceLink": "Pasang tanpa akun",
     "showPassword": "Tampilkan kata sandi",
@@ -289,10 +297,10 @@
       },
       "planChosen": {
         "title": "Anda memilih {plan}",
-        "body": "Belum ada yang dibeli. Konfirmasikan paket dan jumlah kursi di Akun; pembayaran dilakukan di Stripe.",
+        "body": "Belum ada yang dibeli. Konfirmasikan paket dan jumlah kursi di Akun.",
         "cta": "Konfirmasi di Akun",
         "askOwner": "Peran Anda tidak dapat membeli paket. Mintalah seseorang dengan peran pemilik, administrator, atau penagihan untuk mengonfirmasinya di Akun.",
-        "offer": "Penawaran Black Friday: diskon {pct} selama {months, plural, other {# bulan pertama}} dengan pembayaran bulanan, atau tahun pertama dengan pembayaran tahunan, jika Anda berlangganan hingga {until} waktu Madrid."
+        "offer": "{months, plural, other {# bulan}} untuk pembayaran bulanan, atau tahun pertama untuk tahunan · hingga {until} (Madrid) · <terms>Ketentuan</terms>"
       },
       "pulse": {
         "chartTitle": "Baseline dan biaya aktual, hari demi hari",

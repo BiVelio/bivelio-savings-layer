@@ -126,9 +126,22 @@
 .acc-card .auth-msg.error svg { color: var(--danger); }
 .acc-card .auth-msg.info { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 18%, transparent); }
 .acc-card .auth-msg.info svg { color: var(--brand); }
+/* El plan elegido en el alta (PlanElegidoEnAlta): tres líneas que se leen de
+   un vistazo — el plan con el distintivo de la oferta (`.bf-distintivo`, el de
+   las tarjetas), el importe y, en la letra de las notas, el plazo, el IVA y
+   el enlace a las condiciones (con el estilo de los enlaces de la tarjeta,
+   dos reglas más abajo). */
+.acc-plan { display: grid; gap: 2px; min-width: 0; }
+.acc-plan > p { margin: 0; overflow-wrap: anywhere; }
+.acc-plan-nombre { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-weight: 600; }
+/* Si el importe o la letra parten en dos líneas (Team, o un idioma largo), que
+   no dejen una palabra sola. Los espacios duros de los mensajes («6 months»,
+   «excl. VAT») y el de tras el último «·» hacen el resto. */
+.acc-plan-precio { text-wrap: pretty; }
+.acc-plan-letra { font-size: var(--fs-note); line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
 .acc-card .auth-alt { margin: 20px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); text-align: center; text-wrap: balance; }
-.acc-card .auth-alt a, .acc-card .auth-link { color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line-strong); text-underline-offset: 3px; transition: text-decoration-color var(--dur-1) var(--ease-out); }
-.acc-card .auth-alt a:hover, .acc-card .auth-link:hover { text-decoration-color: currentColor; text-decoration-thickness: 1px; }
+.acc-card .auth-alt a, .acc-card .auth-link, .acc-card .acc-plan-letra a { color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line-strong); text-underline-offset: 3px; transition: text-decoration-color var(--dur-1) var(--ease-out); }
+.acc-card .auth-alt a:hover, .acc-card .auth-link:hover, .acc-card .acc-plan-letra a:hover { text-decoration-color: currentColor; text-decoration-thickness: 1px; }
 .acc-card .auth-link { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 4px 8px; font-size: 14px; }
 .acc-card .acc-olvido { margin-top: 10px; }
 .acc-otro-enlace { margin: 0 0 16px; }
@@ -255,6 +268,23 @@
   .auth-card.acc-card h1 { font-size: 1.45rem; }
   .acc-intro { gap: 4px; }
   .auth-card.acc-card .sub { font-size: 13.5px; line-height: 1.45; }
+}
+/* Con un plan elegido en el alta, su aviso (PlanElegidoEnAlta, 90–130 px)
+   ADELANTA la escalera: el logo de la tarjeta se va ya por debajo de 760 px
+   (el escalón 2; el logo sigue en la cabecera) y, entre 601 y 680, la tarjeta
+   se recoge como en el escalón 4, que por debajo de 600 ya rige para todos.
+   Así el formulario entero, también la línea legal bajo el botón, cabe en la
+   ventana de un portátil de 1280×800 o 1366×768 con el navegador abierto
+   (dueño, 29-11-2026: «la pantalla no se adapta»). */
+@media (max-height: 760px) {
+  .acc-card:has(> .acc-plan-elegido) > .auth-brand { display: none; }
+}
+@media (min-height: 601px) and (max-height: 680px) {
+  .acc-main:has(> .acc-card > .acc-plan-elegido) { padding-block: clamp(6px, 1.6vh, 12px); }
+  .auth-card.acc-card:has(> .acc-plan-elegido) { padding-block: clamp(12px, 2.2vh, 20px); }
+  .auth-card.acc-card:has(> .acc-plan-elegido) h1 { font-size: 1.45rem; }
+  .acc-card:has(> .acc-plan-elegido) > .acc-intro { gap: 4px; }
+  .auth-card.acc-card:has(> .acc-plan-elegido) .sub { font-size: 13.5px; line-height: 1.45; }
 }
 /* Móvil en horizontal (ancho y muy bajo): sin la barra de aviso y la tarjeta en
    dos columnas — el texto a un lado, el formulario al otro. */

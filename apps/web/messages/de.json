@@ -150,7 +150,7 @@
     "createAnAccount": "Konto erstellen",
     "backToVerifier": "← Zurück zur Startseite",
     "createYourAccount": "Erstelle dein Cloud-Konto",
-    "signupSubtitle": "Ein BiVelio-Konto für die ganze Suite. Erstelle es für die Cloud: Team-Dashboard, gemeinsame Messung, Seats und Lizenzen. Das Paket selbst braucht kein Konto — Open Core läuft ohne Schlüssel.",
+    "signupSubtitle": "Ein BiVelio-Konto für die Cloud: Team-Dashboard, gemeinsame Messung, Seats und Lizenzen.",
     "alreadyHaveAccount": "Du hast bereits ein BiVelio-Konto?",
     "signIn": "Anmelden",
     "workEmail": "Geschäftliche E-Mail",
@@ -196,10 +196,18 @@
       "missingFields": "Gib deine E-Mail und dein Passwort ein."
     },
     "signupMedir": "Oder starte gratis mit Measure: der kostenlose Cloud-Plan für kleine Teams, ohne Karte, bis zu {seats} Seats und {requests} Anfragen pro Tag, mit genau denselben Hebeln wie ohne Schlüssel und deiner echten Ersparnis im Dashboard. Er spart ab @bivelio/savings-layer {saves}; ältere Versionen beobachten nur.",
-    "signupPlanPro": "Du hast {plan} gewählt — {price} pro Seat und Monat. Erstelle dein Konto, bestätige deine E-Mail, und du bezahlst im Dashboard über Stripe.",
-    "signupPlanTeam": "Du hast {plan} gewählt — {price} pro Monat, {seats} Seats inklusive. Erstelle dein Konto, bestätige deine E-Mail, und du bezahlst im Dashboard über Stripe.",
-    "signupPlanProOffer": "Du hast {plan} gewählt — mit dem Black-Friday-Angebot {price} pro Seat und Monat {months, plural, one {im ersten Monat} other {in den ersten # Monaten}}; danach {after}. Angebot bis zum {until}, Madrider Zeit; Beträge zzgl. MwSt. Erstelle dein Konto, bestätige deine E-Mail, und du bezahlst im Dashboard über Stripe.",
-    "signupPlanTeamOffer": "Du hast {plan} gewählt — mit dem Black-Friday-Angebot {price} pro Monat {months, plural, one {im ersten Monat} other {in den ersten # Monaten}}, {seats} Seats inklusive; danach {after}. Angebot bis zum {until}, Madrider Zeit; Beträge zzgl. MwSt. Erstelle dein Konto, bestätige deine E-Mail, und du bezahlst im Dashboard über Stripe.",
+    "signupPlan": {
+      "chosen": "Du hast {plan} gewählt",
+      "proMonthly": "{price} / Seat / Monat",
+      "proYearly": "{price} / Seat / Jahr",
+      "teamMonthly": "{price} / Monat mit {seats} Seats",
+      "teamYearly": "{price} / Jahr mit {seats} Seats",
+      "offerMonthly": "{months, plural, one {# Monat} other {# Monate}}, danach {after}",
+      "offerYearly": "erstes Jahr, danach {after}",
+      "offerFine": "Bis zum {until} (Madrid)",
+      "exclVat": "zzgl. MwSt.",
+      "offerTerms": "Bedingungen"
+    },
     "openSourceQuestion": "Du willst nur die Open-Source-Engine?",
     "openSourceLink": "Installiere sie ohne Konto",
     "showPassword": "Passwort anzeigen",
@@ -289,10 +297,10 @@
       },
       "planChosen": {
         "title": "Du hast {plan} gewählt",
-        "body": "Gekauft wurde noch nichts. Bestätige Plan und Seats unter Konto; bezahlt wird bei Stripe.",
+        "body": "Gekauft wurde noch nichts. Bestätige Plan und Seats unter Konto.",
         "cta": "Unter Konto bestätigen",
         "askOwner": "Mit deiner Rolle kannst du keinen Plan buchen. Bitte eine Person mit der Rolle Inhaber, Administrator oder Buchhaltung, ihn unter Konto zu bestätigen.",
-        "offer": "Black-Friday-Angebot: {pct} Rabatt {months, plural, one {im ersten Monat} other {in den ersten # Monaten}} bei monatlicher oder im ersten Jahr bei jährlicher Zahlung, wenn du bis zum {until} (Madrider Zeit) abschließt."
+        "offer": "{months, plural, one {# Monat} other {# Monate}} bei monatlicher, das erste Jahr bei jährlicher Zahlung · bis zum {until} (Madrid) · <terms>Bedingungen</terms>"
       },
       "pulse": {
         "chartTitle": "Baseline und tatsächliche Kosten, Tag für Tag",

@@ -185,6 +185,12 @@ export interface PlazoDeLaOferta {
   meses: number;
   /** El último momento para contratar, en la hora de Madrid y en el formato del idioma. */
   fecha: string;
+  /**
+   * El mismo momento en el formato CORTO del idioma, sin año ni segundos
+   * («31 dic, 23:59», «Dec 31, 11:59 PM»): lo dicen los avisos compactos (el
+   * alta y el panel), que enlazan a /pricing#oferta, donde va `fecha` entera.
+   */
+  fechaCorta: string;
   /** Ese mismo momento en UTC (solo la hora). */
   horaUtc: string;
 }
@@ -211,6 +217,15 @@ export function plazoDeLaOferta(
     fecha: new Intl.DateTimeFormat(locale, {
       dateStyle: "long",
       timeStyle: "medium",
+      timeZone: OFERTA_BLACK_FRIDAY.zonaHoraria,
+    }).format(ultimo),
+    fechaCorta: new Intl.DateTimeFormat(locale, {
+      day: "numeric",
+      month: "short",
+      hour: "numeric",
+      // «numeric» y no «2-digit» (este módulo no lleva cifras): los minutos
+      // salen igual con dos dígitos en los doce idiomas.
+      minute: "numeric",
       timeZone: OFERTA_BLACK_FRIDAY.zonaHoraria,
     }).format(ultimo),
     horaUtc: new Intl.DateTimeFormat(locale, { timeStyle: "medium", timeZone: "UTC" }).format(ultimo),

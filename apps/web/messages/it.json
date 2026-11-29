@@ -150,7 +150,7 @@
     "createAnAccount": "Crea un account",
     "backToVerifier": "← Torna alla home",
     "createYourAccount": "Crea il tuo account Cloud",
-    "signupSubtitle": "Un account BiVelio per tutta la suite. Crealo per il cloud: dashboard di team, misurazione condivisa, postazioni e licenze. Il pacchetto non ha bisogno di account — l'open core gira senza chiave.",
+    "signupSubtitle": "Un account BiVelio per il cloud: dashboard di team, misurazione condivisa, postazioni e licenze.",
     "alreadyHaveAccount": "Hai già un account BiVelio?",
     "signIn": "Accedi",
     "workEmail": "Email di lavoro",
@@ -196,10 +196,18 @@
       "missingFields": "Inserisci email e password."
     },
     "signupMedir": "Oppure parti gratis con Measure: il piano cloud gratuito per team piccoli, senza carta, fino a {seats} postazioni e {requests} richieste al giorno, con esattamente le stesse leve che senza chiave e il tuo risparmio reale nella dashboard. Risparmia con @bivelio/savings-layer {saves} o successivo; le versioni precedenti osservano soltanto.",
-    "signupPlanPro": "Hai scelto {plan} — {price} per postazione al mese. Crea il tuo account, conferma la tua email e pagherai nella dashboard tramite Stripe.",
-    "signupPlanTeam": "Hai scelto {plan} — {price} al mese, {seats} postazioni incluse. Crea il tuo account, conferma la tua email e pagherai nella dashboard tramite Stripe.",
-    "signupPlanProOffer": "Hai scelto {plan} — con l’offerta Black Friday, {price} per postazione al mese {months, plural, one {il primo mese} other {i primi # mesi}}; poi {after}. Offerta valida fino al {until}, ora di Madrid; importi IVA esclusa. Crea il tuo account, conferma la tua email e pagherai nella dashboard tramite Stripe.",
-    "signupPlanTeamOffer": "Hai scelto {plan} — con l’offerta Black Friday, {price} al mese {months, plural, one {il primo mese} other {i primi # mesi}}, con {seats} postazioni incluse; poi {after}. Offerta valida fino al {until}, ora di Madrid; importi IVA esclusa. Crea il tuo account, conferma la tua email e pagherai nella dashboard tramite Stripe.",
+    "signupPlan": {
+      "chosen": "Hai scelto {plan}",
+      "proMonthly": "{price} / postazione / mese",
+      "proYearly": "{price} / postazione / anno",
+      "teamMonthly": "{price} / mese con {seats} postazioni",
+      "teamYearly": "{price} / anno con {seats} postazioni",
+      "offerMonthly": "{months, plural, one {# mese} other {# mesi}}, poi {after}",
+      "offerYearly": "il primo anno, poi {after}",
+      "offerFine": "Fino al {until} (Madrid)",
+      "exclVat": "IVA esclusa",
+      "offerTerms": "Condizioni"
+    },
     "openSourceQuestion": "Vuoi solo il motore open source?",
     "openSourceLink": "Installalo senza account",
     "showPassword": "Mostra la password",
@@ -289,10 +297,10 @@
       },
       "planChosen": {
         "title": "Hai scelto {plan}",
-        "body": "Non è ancora stato acquistato nulla. Conferma il piano e le postazioni in Account; il pagamento avviene su Stripe.",
+        "body": "Non è ancora stato acquistato nulla. Conferma il piano e le postazioni in Account.",
         "cta": "Conferma in Account",
         "askOwner": "Il tuo profilo non può sottoscrivere un piano. Chiedi a una persona con profilo di proprietario, amministratore o fatturazione di confermarlo in Account.",
-        "offer": "Offerta Black Friday: −{pct} {months, plural, one {il primo mese} other {i primi # mesi}} con pagamento mensile, o il primo anno con pagamento annuale, se lo sottoscrivi entro il {until}, ora di Madrid."
+        "offer": "{months, plural, one {# mese} other {# mesi}} con pagamento mensile, o il primo anno con quello annuale · fino al {until} (Madrid) · <terms>Condizioni</terms>"
       },
       "pulse": {
         "chartTitle": "Base di riferimento e costo reale, giorno per giorno",

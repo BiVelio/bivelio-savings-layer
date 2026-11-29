@@ -231,23 +231,19 @@ describe("los demás textos de la oferta se formatean en los 12 idiomas", () => 
           afterYearly: p.pro.anual,
         } as never),
       ).toContain(p.pro.anual);
-      expect(ta("overview.planChosen.offer" as never, { pct: o.pct, months: o.meses, until: o.fecha } as never)).toContain(o.fecha);
+      // El aviso del plan elegido en el panel: la fecha corta y el enlace a las condiciones.
+      const panel = ta.markup("overview.planChosen.offer" as never, { ...etiquetas, months: o.meses, until: o.fechaCorta } as never);
+      expect(panel).toContain(o.fechaCorta);
+      expect(panel).toMatch(/\[[^\]]+\]$/);
 
-      const tu = createTranslator({ locale: loc, messages: m, namespace: "auth" as never, onError: lanzar });
-      // El alta dice también hasta cuándo (hora de Madrid) y que no lleva IVA.
-      const altaPro = tu("signupPlanProOffer" as never, { plan: "Pro", price: o.pro.mensual, months: o.meses, after: p.pro.mensual, until: o.fecha } as never);
-      expect(altaPro).toContain(p.pro.mensual);
-      expect(altaPro).toContain(o.fecha);
-      const altaTeam = tu("signupPlanTeamOffer" as never, {
-        plan: "Team",
-        price: o.equipo.mensual,
-        months: o.meses,
-        after: p.equipo.mensual,
-        seats: p.equipo.incluidos,
-        until: o.fecha,
-      } as never);
-      expect(altaTeam).toContain(o.equipo.mensual);
-      expect(altaTeam).toContain(o.fecha);
+      const tu = createTranslator({ locale: loc, messages: m, namespace: "auth.signupPlan" as never, onError: lanzar });
+      // El alta: el importe con la oferta, cuánto dura y el de después; en
+      // pequeño, hasta cuándo (hora de Madrid) y que no lleva IVA.
+      expect(tu("teamMonthly" as never, { price: o.equipo.mensual, seats: p.equipo.incluidos } as never)).toContain(o.equipo.mensual);
+      expect(tu("offerMonthly" as never, { months: o.meses, after: p.pro.mensual } as never)).toContain(p.pro.mensual);
+      expect(tu("offerYearly" as never, { after: p.equipo.anual } as never)).toContain(p.equipo.anual);
+      expect(tu("offerFine" as never, { until: o.fechaCorta } as never)).toContain(o.fechaCorta);
+      expect(tu("exclVat" as never)).toMatch(/IVA|VAT|MwSt|TVA|PPN|btw|KDV/);
     });
   }
 });
