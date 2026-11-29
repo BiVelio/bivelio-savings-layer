@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { tarifasDeLosPlanes } from "@/lib/stripe/pricing";
 import { formatearPrecio } from "@/lib/format/precio";
+import { terminosDeLaOferta } from "@/lib/legal/precios-publicados";
 
 import { ArrowRightIcon, CloudIcon, CodeIcon, KeyIcon, LaptopIcon, TerminalIcon } from "@/app/components/icons";
 import { SnippetPorSistema } from "@/app/components/SnippetPorSistema";
@@ -186,9 +187,14 @@ export async function InstallLicensePanel({ ctx }: { ctx: OrgContext }) {
   // hecho al botón, que es de cliente.
   const locale = await getLocale();
   // Pro (2026-09-29): la modalidad con comisión ya no se vende a clientes nuevos.
-  const pro = (await tarifasDeLosPlanes()).pro;
+  const tarifas = await tarifasDeLosPlanes();
+  const pro = tarifas.pro;
   const precioMensual = formatearPrecio(locale, { amount: pro.monthly.asientoCentimos, currency: pro.monthly.currency });
   const precioAnual = formatearPrecio(locale, { amount: pro.yearly.asientoCentimos, currency: pro.yearly.currency });
+  // La oferta Black Friday, con el reloj de esta petición (el panel es
+  // dinámico): la nota del botón dice la MISMA cifra que la tarjeta de Cuenta a
+  // la que manda. `null` fuera de plazo o sin STRIPE_PROMO_BLACK_FRIDAY.
+  const oferta = terminosDeLaOferta(locale, tarifas, Date.now());
   const copiar = (texto: string) => ({ texto, etiqueta: t("copyButton.copy"), etiquetaCopiado: t("copyButton.copied") });
   const terminal = t("installLicensePanel.terminal");
   const u = await getTranslations("ui");
@@ -281,7 +287,11 @@ export async function InstallLicensePanel({ ctx }: { ctx: OrgContext }) {
               code: (chunks) => <code>{chunks}</code>,
             })}
           </p>
-          <TrialKeyButton monthly={precioMensual} yearly={precioAnual} />
+          <TrialKeyButton
+            monthly={precioMensual}
+            yearly={precioAnual}
+            oferta={oferta ? { monthly: oferta.pro.mensual, yearly: oferta.pro.anual, meses: oferta.meses } : null}
+          />
 
           {/* La alternativa gratuita y sin tarjeta: la licencia Medir (ahorra igual que sin clave).
               No se le ofrece a quien ya paga. */}

@@ -8,7 +8,7 @@ import { EnlaceConDestino } from "@/app/components/acceso/EnlaceConDestino";
 import { Icono } from "@/app/components/acceso/iconos";
 import { PanelDeMarca } from "@/app/components/acceso/PanelDeMarca";
 import { PlanElegidoEnAlta, SoloSinPlanElegido } from "@/app/components/acceso/PlanElegidoEnAlta";
-import { terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
+import { terminosDeLaOferta, terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
 import { LIMITES_MEDIR, VERSION_MEDIR_AHORRA } from "@/lib/license/medir-publico";
 import { tarifasDeLosPlanes } from "@/lib/stripe/pricing";
 
@@ -41,6 +41,34 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
     pro: t("signupPlanPro", { plan: tp("plans.pro.name"), price: planes.pro.mensual }),
     equipo: t("signupPlanTeam", { plan: tp("plans.team.name"), price: planes.equipo.mensual, seats: planes.equipo.incluidos }),
   };
+  // Con la oferta Black Friday en plazo, la línea dice el precio con la oferta,
+  // cuánto dura y el de después; el componente vuelve a la de arriba si se abre
+  // pasado el fin (lib/billing/oferta.ts).
+  const oferta = terminosDeLaOferta(locale, await tarifasDeLosPlanes(), Date.now());
+  const conOferta = oferta
+    ? {
+        hasta: oferta.hasta,
+        textos: {
+          // Hasta cuándo (hora de Madrid) y sin IVA, como todas las demás
+          // superficies con importes de la oferta.
+          pro: t("signupPlanProOffer", {
+            plan: tp("plans.pro.name"),
+            price: oferta.pro.mensual,
+            months: oferta.meses,
+            after: planes.pro.mensual,
+            until: oferta.fecha,
+          }),
+          equipo: t("signupPlanTeamOffer", {
+            plan: tp("plans.team.name"),
+            price: oferta.equipo.mensual,
+            months: oferta.meses,
+            after: planes.equipo.mensual,
+            seats: planes.equipo.incluidos,
+            until: oferta.fecha,
+          }),
+        },
+      }
+    : null;
   return (
     <AccesoShell
       lateral={<PanelDeMarca locale={locale} />}
@@ -55,7 +83,7 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
         <h1>{t("createYourAccount")}</h1>
         <p className="sub">{t("signupSubtitle")}</p>
       </div>
-      <PlanElegidoEnAlta textos={planElegido} />
+      <PlanElegidoEnAlta textos={planElegido} oferta={conOferta} />
       <AuthForm mode="signup" />
       {/* Estático en el HTML; en el navegador conserva el `next` (el plan
           elegido en la portada o la invitación) al pasar al login. */}

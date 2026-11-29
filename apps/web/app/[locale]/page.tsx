@@ -30,7 +30,7 @@ import Footer from "@/app/components/Footer";
 import { Link } from "@/i18n/navigation";
 import { IMAGEN_AL_COMPARTIR, absolute, languageAlternates } from "@/i18n/site";
 import { tarifasDeLosPlanes } from "@/lib/stripe/pricing";
-import { terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
+import { terminosDeLaOferta, terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
 import { LIMITES_MEDIR, VERSION_MINIMA_MEDIR } from "@/lib/license/medir-publico";
 import { BANCO_EN_VIVO } from "@/lib/portada/banco-en-vivo";
 import { textosDeTarjeta, type Traductor } from "@/lib/plataformas-de-lanzamiento";
@@ -167,6 +167,10 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   // comisión ya no se vende a clientes nuevos).
   const planes = terminosDeLosPlanes(locale, await tarifasDeLosPlanes());
   const moneda = planes.moneda;
+  // LA OFERTA BLACK FRIDAY (lib/billing/oferta.ts), con el reloj de esta
+  // regeneración; `null` fuera de plazo o sin STRIPE_PROMO_BLACK_FRIDAY. Si la
+  // página se abre ya pasado el fin, el guion de PlanesCloud la retira.
+  const oferta = terminosDeLaOferta(locale, await tarifasDeLosPlanes(), Date.now());
 
   // La captura del panel del héroe (el LCP en escritorio): `priority` pone
   // carga inmediata y prioridad alta. Las dos tomas salen de la misma ruta con
@@ -768,6 +772,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               en él. */}
           <PlanesCloud
             grupo="periodo-portada"
+            oferta={oferta}
             planes={planes}
             medir={medir}
             nombres={{
@@ -782,6 +787,19 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             }}
           />
           <div className="plan-foot rv">
+            {/* La oferta en una línea: cuánto, cuánto dura y hasta cuándo, con
+                el enlace a sus condiciones completas en /pricing#oferta. */}
+            {oferta ? (
+              <p className="bf-oferta">
+                {t.rich("pricing.offer", {
+                  b: (c) => <b>{c}</b>,
+                  pct: oferta.pct,
+                  months: oferta.meses,
+                  until: oferta.fecha,
+                  terms: (c) => <Link href="/pricing#oferta">{c}</Link>,
+                })}
+              </p>
+            ) : null}
             <p>
               {/* Se cobran los asientos de la suscripción (la `quantity` de Stripe); los
                   días activos solo cuentan cuántos hubo en uso, y el panel lo compara
@@ -861,9 +879,32 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             firma={
               /* La firma de la pieza: el dominio y el precio de Pro, leído de
                  Stripe (`planes.pro.mensual`) como el resto de la página. */
-              <span className="pildora-precio">
-                Pro · {planes.pro.mensual} {t("pricing.per")}
-              </span>
+              oferta ? (
+                <>
+                  {/* Con el distintivo y el precio de DESPUÉS: es la pieza que se
+                      captura y se comparte, y un precio de oferta sin lo que se paga
+                      luego omite justo la condición esencial. */}
+                  <span className="pildora-precio bf-oferta" data-oferta="">
+                    Pro ·{" "}
+                    {t("pricing.offerPill", {
+                      pct: oferta.pct,
+                      amount: oferta.pro.mensual,
+                      per: t("pricing.per"),
+                      months: oferta.meses,
+                      after: planes.pro.mensual,
+                    })}
+                  </span>
+                  <span className="bf-normal">
+                    <span className="pildora-precio">
+                      Pro · {planes.pro.mensual} {t("pricing.per")}
+                    </span>
+                  </span>
+                </>
+              ) : (
+                <span className="pildora-precio">
+                  Pro · {planes.pro.mensual} {t("pricing.per")}
+                </span>
+              )
             }
           />
         </section>

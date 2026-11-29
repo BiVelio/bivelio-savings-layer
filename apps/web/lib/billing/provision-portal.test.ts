@@ -1,4 +1,8 @@
+import { readFileSync } from "node:fs";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { idsDePreciosAnteriores } from "./precios-anteriores";
 
 /**
  * A2-20 · EL PORTAL DE STRIPE OFRECE LOS PLANES EN VENTA, NO EL CERRADO.
@@ -15,6 +19,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const creadas: Record<string, unknown>[] = [];
 const actualizadas: Record<string, unknown>[] = [];
 let hecho: () => void = () => {};
+/** El script aprovisiona DOS configuraciones: la de siempre y la de la oferta. */
+const CONFIGURACIONES = 2;
+const archivados = new Set<string>();
+const contar = () => {
+  if (creadas.length + actualizadas.length >= CONFIGURACIONES) hecho();
+};
 
 /** Pro y Team cuelgan del MISMO producto que el precio de siempre (provision-planes.mjs). */
 const PRODUCTO_DE: Record<string, string> = {
@@ -24,6 +34,9 @@ const PRODUCTO_DE: Record<string, string> = {
   price_team_anio: "prod_bvsala",
   price_legado_mes: "prod_bvsala",
   price_legado_anio: "prod_bvsala_anual",
+  // El Pro ANTERIOR de Savings (lib/billing/precios-anteriores.ts), en sus productos viejos.
+  price_1UcOYr5lUVVCfG5dCXDOXGKS: "prod_V2XQ3HkuqepJ2O",
+  price_1UcOYt5lUVVCfG5dgUbUUMeA: "prod_V2XSsOHaWcyKrZ",
 };
 
 vi.mock("stripe", () => ({
@@ -31,7 +44,7 @@ vi.mock("stripe", () => ({
     prices = {
       retrieve: async (id: string) => {
         if (!PRODUCTO_DE[id]) throw new Error(`precio desconocido ${id}`);
-        return { id, product: PRODUCTO_DE[id] };
+        return { id, product: PRODUCTO_DE[id], active: !archivados.has(id) };
       },
     };
     billingPortal = {
@@ -39,12 +52,12 @@ vi.mock("stripe", () => ({
         list: async () => ({ data: [] }),
         create: async (c: Record<string, unknown>) => {
           creadas.push(c);
-          hecho();
-          return { id: "bpc_falsa" };
+          contar();
+          return { id: `bpc_falsa_${creadas.length}` };
         },
         update: async (_id: string, c: Record<string, unknown>) => {
           actualizadas.push(c);
-          hecho();
+          contar();
           return { id: "bpc_falsa" };
         },
       },
@@ -73,6 +86,7 @@ async function ejecutar(entorno: Record<string, string>) {
 beforeEach(() => {
   creadas.length = 0;
   actualizadas.length = 0;
+  archivados.clear();
   vi.resetModules();
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -87,17 +101,54 @@ const productosDe = (c: Record<string, unknown>) =>
   (c.features as { subscription_update: { products: Producto[] } }).subscription_update.products;
 
 describe("A2-20 · provision-portal.mjs ofrece Pro y Team y deja fuera el plan cerrado", () => {
-  it("⛔ el portal lista exactamente los cuatro precios en venta, y ninguno del plan cerrado", async () => {
+  it("⛔ el portal lista los cuatro precios en venta y los Pro anteriores, y ninguno del plan cerrado", async () => {
     await ejecutar(ENTORNO);
-    expect(creadas).toHaveLength(1);
+    expect(creadas).toHaveLength(2);
     const productos = productosDe(creadas[0]!);
     const precios = productos.flatMap((p) => p.prices).sort();
-    expect(precios).toEqual(["price_pro_anio", "price_pro_mes", "price_team_anio", "price_team_mes"]);
+    expect(precios).toEqual(
+      ["price_1UcOYr5lUVVCfG5dCXDOXGKS", "price_1UcOYt5lUVVCfG5dgUbUUMeA", "price_pro_anio", "price_pro_mes", "price_team_anio", "price_team_mes"].sort(),
+    );
     expect(precios).not.toContain("price_legado_mes");
     expect(precios).not.toContain("price_legado_anio");
-    // Agrupados por producto (Stripe exige un producto por entrada).
-    expect(productos).toHaveLength(1);
-    expect(productos[0]!.product).toBe("prod_bvsala");
+    // Agrupados por producto (Stripe exige un producto por entrada): el de
+    // siempre y los dos viejos del Pro anterior.
+    expect(productos.map((p) => p.product).sort()).toEqual(["prod_V2XQ3HkuqepJ2O", "prod_V2XSsOHaWcyKrZ", "prod_bvsala"].sort());
+  });
+
+  it("⛔ el cliente Pro anterior de 15 € sigue pudiendo cambiar asientos: su precio está en la lista mientras siga activo", async () => {
+    await ejecutar(ENTORNO);
+    for (const conf of creadas) {
+      const viejo = productosDe(conf).find((p) => p.product === "prod_V2XQ3HkuqepJ2O");
+      expect(viejo?.prices).toEqual(["price_1UcOYr5lUVVCfG5dCXDOXGKS"]);
+    }
+  });
+
+  it("un precio Pro anterior ya ARCHIVADO se salta (y el script no falla)", async () => {
+    archivados.add("price_1UcOYt5lUVVCfG5dgUbUUMeA");
+    await ejecutar(ENTORNO);
+    const precios = productosDe(creadas[0]!).flatMap((p) => p.prices);
+    expect(precios).toContain("price_1UcOYr5lUVVCfG5dCXDOXGKS");
+    expect(precios).not.toContain("price_1UcOYt5lUVVCfG5dgUbUUMeA");
+  });
+
+  it("⛔ la configuración de la OFERTA solo deja cambiar asientos: ni mensual <-> anual ni de plan", async () => {
+    await ejecutar(ENTORNO);
+    const marcas = creadas.map((c) => (c.metadata as Record<string, string>).bvsala_portal);
+    expect(marcas).toEqual(["v1", "v1-oferta"]);
+    const su = (c: Record<string, unknown>) =>
+      (c.features as { subscription_update: { default_allowed_updates: string[]; proration_behavior: string; products: Producto[] } }).subscription_update;
+    expect(su(creadas[1]!).default_allowed_updates).toEqual(["quantity"]);
+    // Los mismos productos y el mismo cobro en el acto que la de siempre.
+    expect(su(creadas[1]!).products).toEqual(su(creadas[0]!).products);
+    expect(su(creadas[1]!).proration_behavior).toBe("always_invoice");
+  });
+
+  it("los Pro anteriores del script son exactamente los de lib/billing/precios-anteriores.ts", () => {
+    const fuente = readFileSync(new URL("../../scripts/provision-portal.mjs", import.meta.url), "utf8");
+    const lista = /const PRECIOS_PRO_ANTERIORES = \[([^\]]*)\]/.exec(fuente)?.[1] ?? "";
+    const ids = [...lista.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    expect(ids.sort()).toEqual(idsDePreciosAnteriores("pro").sort());
   });
 
   it("se pueden cambiar asientos (el mínimo del portal es por producto: el suelo de Team lo pone el webhook)", async () => {

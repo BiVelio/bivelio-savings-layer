@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { OrgContext } from "../data";
 import { BillingButtons } from "./BillingButtons";
 import { tarifasDeLosPlanes } from "@/lib/stripe/pricing";
-import { terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
+import { terminosDeLaOferta, terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
 import { avisoDeAsientos, DIAS_ACTIVOS_PARA_CONTAR_ASIENTO } from "@/lib/billing/asientos";
 import type { AjusteDeAsientosVisible } from "@/lib/billing/asientos-usados";
 import { formatearPrecio } from "@/lib/format/precio";
@@ -48,6 +48,9 @@ export async function AccountPlanStrip({
   // cerrada a clientes nuevos. Las cifras, de sus Prices (o del respaldo).
   const tarifas = await tarifasDeLosPlanes();
   const planes = terminosDeLosPlanes(locale, tarifas);
+  // La oferta Black Friday, con el reloj de ESTA petición (la página es
+  // dinámica): `null` fuera de plazo o sin STRIPE_PROMO_BLACK_FRIDAY.
+  const oferta = terminosDeLaOferta(locale, tarifas, Date.now());
   const incluidos = tarifas.equipo.monthly.asientosIncluidos;
   const plan = ctx.org?.plan;
   const isActive = plan === "pro" || plan === "enterprise";
@@ -214,6 +217,21 @@ export async function AccountPlanStrip({
           <BillingButtons
             codigo={codigo}
             isActive={isActive}
+            oferta={
+              oferta
+                ? {
+                    pct: oferta.pct,
+                    meses: oferta.meses,
+                    fecha: oferta.fecha,
+                    pro: { monthly: oferta.pro.mensual, yearly: oferta.pro.anual },
+                    equipo: {
+                      monthly: oferta.equipo.mensual,
+                      yearly: oferta.equipo.anual,
+                      extraMonthly: oferta.equipo.extraMensual,
+                    },
+                  }
+                : null
+            }
             precios={{
               pro: { monthly: planes.pro.mensual, yearly: planes.pro.anual },
               equipo: {
@@ -240,6 +258,19 @@ export async function AccountPlanStrip({
               included: incluidos,
             })}
           </p>
+          {/* Mientras dura la oferta, estos son los precios de DESPUÉS: se dice,
+              con el enlace a sus condiciones, para que el panel no dé dos cifras
+              sin explicar cuál es cuál. */}
+          {oferta ? (
+            <p>
+              {t.rich("accountPlanStrip.planBodyOffer", {
+                pct: oferta.pct,
+                months: oferta.meses,
+                until: oferta.fecha,
+                terms: (c) => <Link href="/pricing#oferta">{c}</Link>,
+              })}
+            </p>
+          ) : null}
         </details>
       </section>
 

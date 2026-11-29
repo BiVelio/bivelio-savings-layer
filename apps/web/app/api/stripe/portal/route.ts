@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { resolverOrgSiExiste } from "@/lib/org/resolver";
 import { getStripe } from "@/lib/stripe/client";
 import { billingFullyConfigured } from "@/lib/stripe/env";
+import { portalSinCambioDePrecio } from "@/lib/billing/oferta";
 import { puede, NO_AUTORIZADO } from "@/lib/org/permisos";
 
 /**
@@ -67,7 +68,26 @@ export async function POST(req: Request): Promise<NextResponse> {
     // Si falta la variable NO se rompe la ruta: abrir el portal por defecto es
     // mucho mejor que no abrir ninguno —ahí es donde el cliente arregla su
     // tarjeta cuando le falla el cobro—, así que se avisa y se sigue.
-    const configuration = process.env.STRIPE_PORTAL_CONFIGURATION_ID;
+    let configuration = process.env.STRIPE_PORTAL_CONFIGURATION_ID;
+    // LA OFERTA BLACK FRIDAY (lib/billing/oferta.ts#portalSinCambioDePrecio). Su
+    // cupón cuenta tiempo, no facturas, y el portal factura en el acto: un
+    // mensual con la oferta que pasara a anual dentro de sus 6 meses se llevaría
+    // el −85 % sobre un año entero. Mientras dura lo rebajado, quien entró con la
+    // oferta abre la configuración SIN cambio de precio (solo asientos), que
+    // crea el mismo script. Sin la variable, todo como antes.
+    const configuracionOferta = process.env.STRIPE_PORTAL_CONFIGURATION_ID_OFERTA;
+    if (configuracionOferta) {
+      try {
+        const subs = await getStripe().subscriptions.list({ customer, status: "all", limit: 10 });
+        if (subs.data.some((sub) => portalSinCambioDePrecio(sub, Date.now()))) configuration = configuracionOferta;
+      } catch (err) {
+        // Si no se puede mirar, la restringida: deja la tarjeta, las facturas,
+        // cancelar y los asientos —lo que de verdad hace falta aquí— y solo
+        // quita, por esta vez, el cambio de precio.
+        console.error("[stripe/portal] subscription lookup failed, using the offer configuration:", err);
+        configuration = configuracionOferta;
+      }
+    }
     if (!configuration) {
       console.warn(
         "[stripe/portal] STRIPE_PORTAL_CONFIGURATION_ID sin definir: se usa la configuración por " +

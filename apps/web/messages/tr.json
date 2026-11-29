@@ -198,6 +198,8 @@
     "signupMedir": "Ya da Measure ile ücretsiz başlayın: küçük ekipler için ücretsiz bulut planı, kartsız, {seats} koltuğa ve günde {requests} isteğe kadar; anahtarsız kullanımdaki kolların birebir aynısı ve panelde gerçek tasarrufunuz. @bivelio/savings-layer {saves} ve üzeriyle tasarruf eder; eski sürümler yalnızca gözlemler.",
     "signupPlanPro": "{plan} planını seçtiniz — koltuk başına aylık {price}. Hesabınızı oluşturun, e-postanızı onaylayın; ödemeyi panelde Stripe üzerinden yaparsınız.",
     "signupPlanTeam": "{plan} planını seçtiniz — aylık {price}, {seats} koltuk dahil. Hesabınızı oluşturun, e-postanızı onaylayın; ödemeyi panelde Stripe üzerinden yaparsınız.",
+    "signupPlanProOffer": "{plan} planını seçtiniz — Black Friday kampanyasıyla ilk {months, plural, one {# ay} other {# ay}} koltuk başına aylık {price}; sonrasında {after}. Kampanya {until} tarihine kadar (Madrid saati) geçerlidir; tutarlara KDV dahil değildir. Hesabınızı oluşturun, e-postanızı onaylayın; ödemeyi panelde Stripe üzerinden yaparsınız.",
+    "signupPlanTeamOffer": "{plan} planını seçtiniz — Black Friday kampanyasıyla ilk {months, plural, one {# ay} other {# ay}} aylık {price}, {seats} koltuk dahil; sonrasında {after}. Kampanya {until} tarihine kadar (Madrid saati) geçerlidir; tutarlara KDV dahil değildir. Hesabınızı oluşturun, e-postanızı onaylayın; ödemeyi panelde Stripe üzerinden yaparsınız.",
     "openSourceQuestion": "Yalnızca açık kaynak motoru mu istiyorsunuz?",
     "openSourceLink": "Hesap açmadan kurun",
     "showPassword": "Parolayı göster",
@@ -289,7 +291,8 @@
         "title": "{plan} planını seçtiniz",
         "body": "Henüz hiçbir şey satın alınmadı. Planı ve koltuk sayısını Hesap bölümünde onaylayın; ödeme Stripe’ta yapılır.",
         "cta": "Hesap bölümünde onayla",
-        "askOwner": "Rolünüz plan satın almaya izin vermiyor. Sahip, yönetici veya faturalandırma rolündeki birinden Hesap bölümünde onaylamasını isteyin."
+        "askOwner": "Rolünüz plan satın almaya izin vermiyor. Sahip, yönetici veya faturalandırma rolündeki birinden Hesap bölümünde onaylamasını isteyin.",
+        "offer": "Black Friday kampanyası: {until} tarihine kadar (Madrid saati) abone olursanız aylık ödemede ilk {months, plural, one {# ay} other {# ay}}, yıllık ödemede ilk yıl {pct} indirim."
       },
       "pulse": {
         "chartTitle": "Taban ve gerçek maliyet, gün gün",
@@ -639,7 +642,8 @@
       "pasteHint": "SDK'yı Cloud planınıza bağlamak için <code></code> içine yapıştırın. Faturalandırma döneminin sonunda süresi dolar: aşağıdan bir servis hesabı anahtarı ekleyin, SDK onu kendi başına yenilesin.",
       "issuing": "Veriliyor…",
       "getKey": "Lisans anahtarınızı alın →",
-      "priceNote": "Koltuk başına aylık {monthly} veya koltuk başına yıllık {yearly}. Bu hesapta henüz abonelik yok mu? Hesap'tan başlatın."
+      "priceNote": "Koltuk başına aylık {monthly} veya koltuk başına yıllık {yearly}. Bu hesapta henüz abonelik yok mu? Hesap'tan başlatın.",
+      "priceNoteOffer": "Black Friday kampanyasıyla ilk {months, plural, one {# ay} other {# ay}} koltuk başına aylık {monthly} veya ilk yıllık faturada koltuk başına {yearly}; sonrasında aylık {afterMonthly} veya yıllık {afterYearly}. Bu hesapta henüz abonelik yok mu? Hesap'tan başlatın."
     },
     "serviceAccountKeySection": {
       "errCreate": "Anahtar oluşturulamadı.",
@@ -777,6 +781,7 @@
       "personalNote": "Kişisel — henüz bağlı bir kuruluş yok. Tek bir BiVelio hesabı, tüm paket boyunca paylaşılır.",
       "plan": "plan",
       "planBody": "BV-SALA açık çekirdektir — anahtar olmadan Community modunda çalışır; ayarlanmış ama geçersiz bir anahtar yine de fail-closed kalır. Bulut; ekip panelini, ortak ölçümü, koltukları ve lisansları ekler. Pro: ayda koltuk başına {monthly} veya yılda koltuk başına {yearly}. Team: ayda {teamMonthly}, {included} koltuk dahil. Tasarrufunuz üzerinden komisyon yok. Koltuk; kişi değil, aktif bir makine veya hizmet kimliğidir.",
+      "planBodyOffer": "<terms>Black Friday kampanyası</terms>: {until} tarihine kadar (Madrid saati) abone olursanız bu fiyatlara aylık ödemede ilk {months, plural, one {# ay} other {# ay}}, yıllık ödemede ilk yıllık faturada {pct} indirim.",
       "managePlan": "Planı yönet →",
       "subscribe": "Abone ol →",
       "checkoutMonthly": "Abone ol — {monthly}/koltuk/ay →",
@@ -834,7 +839,17 @@
       "seatsFree": "Boş",
       "seatsExtra": "Abone olunanın üzerinde",
       "seatsMore": "Bir koltuk ekle",
-      "seatsLess": "Bir koltuk çıkar"
+      "seatsLess": "Bir koltuk çıkar",
+      "offerBadge": "Black Friday · −{pct}",
+      "offerProPrice": "İlk {months, plural, one {# ay} other {# ay}} koltuk başına aylık {monthly} (sonrasında {afterMonthly}) · ilk yıllık faturada koltuk başına {yearly} (sonrasında {afterYearly})",
+      "offerTeamPrice": "İlk {months, plural, one {# ay} other {# ay}} aylık {monthly} (sonrasında {afterMonthly}) · ilk yıl {yearly} (sonrasında {afterYearly}) · {included} koltuk dahil",
+      "offerTeamHint": "Team {included} koltuk içerir; her ek koltuk ilk {months, plural, one {# ay} other {# ay}} aylık {extra} (sonrasında {after}). {included} koltuktan azı satın alınamaz.",
+      "offerCheckoutMonthly": "Abone ol — ilk {months, plural, one {# ay} other {# ay}} {monthly}/koltuk/ay →",
+      "offerCheckoutYearly": "Abone ol — ilk yıl {yearly}/koltuk →",
+      "offerCheckoutTeamMonthly": "Team’e abone olun — ilk {months, plural, one {# ay} other {# ay}} başlangıç: {monthly}/ay →",
+      "offerCheckoutTeamYearly": "Team’e abone olun — ilk yıl başlangıç: {yearly} →",
+      "offerNote": "<b>Black Friday:</b> ilk {months, plural, one {# aylık faturada} other {# aylık faturada}} ya da ilk yıllık faturada {pct} indirim; sonrasında normal fiyat. {until} tarihine kadar (Madrid saati) geçerlidir. Başka kodlarla birleştirilemez. <terms>Kampanya koşulları</terms>",
+      "offerWithCode": "İndirimler birleştirilemez: {codigo} kodu hesabınıza özelse ya da en az aynı süre boyunca en az aynı indirimi sağlıyorsa, ödemede sizin kodunuz uygulanır; yoksa Black Friday kampanyası."
     },
     "referenceLedgerCards": {
       "proven": "kanıtlandı",
@@ -1418,7 +1433,9 @@
       ],
       "taxNote": "KDV hariçtir. Şirketinizin AB KDV numarası varsa tersine ödeme (reverse charge) uygulanır.",
       "community": "<b>Community bir plan değildir.</b> Açık kaynak motor ücretsizdir ve hesap olmadan çalışır: dilediğiniz zaman <install>kurun</install>. Aşağıdaki dört plan Savings Cloud'a aittir.",
-      "fullTerms": "Yayımlanan fiyatları görün"
+      "fullTerms": "Yayımlanan fiyatları görün",
+      "offer": "<b>Black Friday:</b> Pro ve Team’de {pct} indirim; aylık ödemede ilk {months, plural, one {# ay} other {# ay}}, yıllık ödemede ilk yıl; sonrasında normal fiyat. {until} tarihine kadar (Madrid saati) geçerlidir. <terms>Kampanya koşulları</terms>",
+      "offerPill": "Black Friday −{pct} · ilk {months, plural, one {# ay} other {# ay}} {amount} {per}; sonrasında {after}"
     },
     "footer": {
       "ctaTitle": "Kendi trafiğinde ölç",
@@ -2315,6 +2332,15 @@
       },
       "termsTitle": "Her planın koşulları"
     },
+    "offer": {
+      "title": "Black Friday kampanyası",
+      "what": "<b>Kapsam:</b> Pro ve Team’de {pct} indirim; Team’in her ek koltuğu da dahil. Measure ücretsiz kalır, Enterprise değişmez.",
+      "amounts": "<b>Kampanyayla:</b> Pro, koltuk başına aylık {proMonthly} ya da ilk yıllık faturada koltuk başına {proYearly}. Team, aylık {teamMonthly} ya da ilk yıl {teamYearly}, {included} koltuk dahil; her ek koltuk aylık {extraMonthly} ya da ilk yıllık faturada {extraYearly}. Para birimi: {currency}.",
+      "duration": "<b>Ne kadar sürer:</b> indirim abone olduğunuz günden itibaren {months, plural, one {# ay} other {# ay}} sürer. Aylık ödemede ilk {months, plural, one {# ödemeyi} other {# ödemeyi}}, yıllık ödemede ilk yılın ödemesini kapsar. Bu süre içinde eklediğiniz koltuklar da indirimlidir; sonradan eklenen koltuklar orantılı olarak normal fiyattan faturalandırılır. Sonrasında normal fiyatı ödersiniz: Pro’da koltuk başına aylık {proMonthly} ya da yıllık {proYearly}; Team’de aylık {teamMonthly} ya da yıllık {teamYearly}, ayrıca her ek koltuk için aylık {extraMonthly} ya da yıllık {extraYearly}.",
+      "until": "<b>Ne zamana kadar:</b> hesabınızdan {until} (Madrid saati, {utc} UTC) tarihine kadar başlatılan yeni Pro veya Team abonelikleri için geçerlidir. O andan itibaren site ve ödeme kendiliğinden normal fiyatlara döner. Kampanyayla abone olanlar, ilk {months, plural, one {# ayından} other {# ayından}} ya da ilk yılından kalan kısmı korur.",
+      "rules": "<b>Geriye dönük değildir:</b> kampanyadan önce başlatılan aboneliklerin fiyatını değiştirmez. <b>Başka promosyon kodlarıyla birleştirilemez:</b> yalnızca bir indirim uygulanır. Hesabınıza özel ya da en az aynı süre boyunca en az aynı indirimi sağlayan kendi kodunuz varsa, kampanya yerine sizin kodunuz uygulanır; yoksa bu kampanya.",
+      "scope": "İndirim abonelik ücretine uygulanır. Kapanmış bir ayda aboneliğin üzerinde kullanılan koltuklar için yapılan ek faturalama (bkz. “Bir koltuk nasıl sayılır ve faturalanır”) normal fiyattan yapılır. <b>Fiyatlara KDV dahil değildir.</b>"
+    },
     "seat": {
       "title": "Bir koltuk nasıl sayılır ve faturalanır",
       "cycle": "Koltuk başına ücret, aboneliğinin başladığı günden itibaren sayılan her aylık ya da yıllık döngü için Stripe üzerinden faturalanır.",
@@ -2428,6 +2454,14 @@
         "unit": "Çevrimiçi ödemenin karşılamadığı durumlar için.",
         "summary": "Daha fazla koltuk, size özel bir sözleşme ya da üzerinde anlaşılmış fatura koşulları.",
         "cta": "Bize yazın"
+      },
+      "offer": {
+        "badge": "Black Friday · −{pct}",
+        "monthly": "İlk {months, plural, one {# ay} other {# ay}}; sonrasında {amount}",
+        "yearly": "İlk yıl; sonrasında {amount}",
+        "extraMonthly": "İlk {months, plural, one {# ay} other {# ay}} aylık {amount}; sonrasında {after}",
+        "extraYearly": "İlk yıllık faturada {amount}; sonrasında {after}",
+        "terms": "Kampanya koşulları"
       }
     },
     "legacy": {

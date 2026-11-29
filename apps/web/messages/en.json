@@ -198,6 +198,8 @@
     "signupMedir": "Or start free with Measure: the free cloud plan for small teams, no card, up to {seats} seats and {requests} requests a day, with exactly the same levers as with no key and your real savings in the dashboard. It saves with @bivelio/savings-layer {saves} or later; older versions only observe.",
     "signupPlanPro": "You chose {plan} — {price} per seat per month. Create your account, confirm your email, and you'll pay in your dashboard through Stripe.",
     "signupPlanTeam": "You chose {plan} — {price} per month, {seats} seats included. Create your account, confirm your email, and you'll pay in your dashboard through Stripe.",
+    "signupPlanProOffer": "You chose {plan} — with the Black Friday offer, {price} per seat per month for the {months, plural, one {first month} other {first # months}}; then {after}. Offer valid until {until}, Madrid time; prices exclude VAT. Create your account, confirm your email, and you'll pay in your dashboard through Stripe.",
+    "signupPlanTeamOffer": "You chose {plan} — with the Black Friday offer, {price} per month for the {months, plural, one {first month} other {first # months}}, {seats} seats included; then {after}. Offer valid until {until}, Madrid time; prices exclude VAT. Create your account, confirm your email, and you'll pay in your dashboard through Stripe.",
     "openSourceQuestion": "Only want the open-source engine?",
     "openSourceLink": "Install it without an account",
     "showPassword": "Show password",
@@ -289,7 +291,8 @@
         "title": "You chose {plan}",
         "body": "Nothing has been bought yet. Confirm the plan and the seats under Account; payment happens on Stripe.",
         "cta": "Confirm under Account",
-        "askOwner": "Your role can't buy a plan. Ask someone with the owner, admin or billing role to confirm it under Account."
+        "askOwner": "Your role can't buy a plan. Ask someone with the owner, admin or billing role to confirm it under Account.",
+        "offer": "Black Friday offer: {pct} off for the {months, plural, one {first month} other {first # months}} on monthly billing, or the first year on yearly billing, if you subscribe by {until}, Madrid time."
       },
       "pulse": {
         "chartTitle": "Baseline and actual cost, day by day",
@@ -639,7 +642,8 @@
       "pasteHint": "Paste it into <code></code> to connect the SDK to your Cloud plan. It expires at the end of the billing period: add a service-account key below and the SDK renews it by itself.",
       "issuing": "Issuing…",
       "getKey": "Get your license key →",
-      "priceNote": "{monthly} per seat per month or {yearly} per seat per year. No subscription on this account yet? Start one from Account."
+      "priceNote": "{monthly} per seat per month or {yearly} per seat per year. No subscription on this account yet? Start one from Account.",
+      "priceNoteOffer": "With the Black Friday offer, {monthly} per seat per month for the {months, plural, one {first month} other {first # months}} or {yearly} per seat on the first yearly invoice; then {afterMonthly} per month or {afterYearly} per year. No subscription on this account yet? Start one from Account."
     },
     "serviceAccountKeySection": {
       "errCreate": "Could not create a key.",
@@ -777,6 +781,7 @@
       "personalNote": "Personal — no organization linked yet. One BiVelio account, shared across the suite.",
       "plan": "plan",
       "planBody": "BV-SALA is open core — with no key it runs in COMMUNITY mode; a key that is set but invalid fails closed. The cloud adds the team dashboard, shared measurement, seats and licences. Pro: {monthly} per seat per month or {yearly} per seat per year. Team: {teamMonthly} per month with {included} seats included. No commission on your savings. A seat is one active machine or service identity, not a person.",
+      "planBodyOffer": "<terms>Black Friday offer</terms>: {pct} off these prices for the {months, plural, one {first month} other {first # months}} on monthly billing, or on the first yearly invoice, if you subscribe by {until}, Madrid time.",
       "managePlan": "Manage plan →",
       "subscribe": "Subscribe →",
       "checkoutMonthly": "Subscribe — {monthly}/seat/mo →",
@@ -834,7 +839,17 @@
       "seatsFree": "Available",
       "seatsExtra": "Above what is contracted",
       "seatsMore": "Add a seat",
-      "seatsLess": "Remove a seat"
+      "seatsLess": "Remove a seat",
+      "offerBadge": "Black Friday · −{pct}",
+      "offerProPrice": "{monthly} per seat per month for the {months, plural, one {first month} other {first # months}} (then {afterMonthly}) · {yearly} per seat on the first yearly invoice (then {afterYearly})",
+      "offerTeamPrice": "{monthly} per month for the {months, plural, one {first month} other {first # months}} (then {afterMonthly}) · {yearly} for the first year (then {afterYearly}) · {included} seats included",
+      "offerTeamHint": "Team includes {included} seats; each extra seat is {extra} per month for the {months, plural, one {first month} other {first # months}} (then {after}). You can't buy fewer than {included}.",
+      "offerCheckoutMonthly": "Subscribe — {monthly}/seat/mo for {months, plural, one {# month} other {# months}} →",
+      "offerCheckoutYearly": "Subscribe — {yearly}/seat for the first year →",
+      "offerCheckoutTeamMonthly": "Subscribe to Team — from {monthly}/mo for {months, plural, one {# month} other {# months}} →",
+      "offerCheckoutTeamYearly": "Subscribe to Team — from {yearly} for the first year →",
+      "offerNote": "<b>Black Friday:</b> {pct} off the {months, plural, one {first monthly invoice} other {first # monthly invoices}} or the first yearly one; then the regular price. Available until {until}, Madrid time. Does not stack with other codes. <terms>Offer terms</terms>",
+      "offerWithCode": "Discounts don’t stack: if the code {codigo} is personal to your account, or takes off at least as much for at least as long, checkout will apply your code; otherwise, the Black Friday offer."
     },
     "referenceLedgerCards": {
       "proven": "proven",
@@ -1418,7 +1433,9 @@
       ],
       "taxNote": "VAT not included. If your company has an EU VAT number, the reverse charge applies.",
       "community": "<b>Community is not a plan.</b> The open-source engine is free and runs without an account: <install>install it</install> whenever you like. The four plans below are Savings Cloud.",
-      "fullTerms": "See the published pricing"
+      "fullTerms": "See the published pricing",
+      "offer": "<b>Black Friday:</b> {pct} off Pro and Team, for the {months, plural, one {first month} other {first # months}} on monthly billing or the first year on yearly billing; then the regular price. Available until {until}, Madrid time. <terms>Offer terms</terms>",
+      "offerPill": "Black Friday −{pct} · {amount} {per} for the {months, plural, one {first month} other {first # months}}; then {after}"
     },
     "footer": {
       "ctaTitle": "Measure it on your own traffic",
@@ -2315,6 +2332,15 @@
       },
       "termsTitle": "Terms of each plan"
     },
+    "offer": {
+      "title": "Black Friday offer",
+      "what": "<b>What it covers:</b> {pct} off Pro and Team, including each additional Team seat. Measure stays free and Enterprise does not change.",
+      "amounts": "<b>With the offer:</b> Pro is {proMonthly} per seat per month, or {proYearly} per seat on the first yearly invoice. Team is {teamMonthly} per month, or {teamYearly} for the first year, with {included} seats included; each additional seat is {extraMonthly} per month, or {extraYearly} on the first yearly invoice. In {currency}.",
+      "duration": "<b>How long it lasts:</b> the discount lasts {months, plural, one {one month} other {# months}} from the day you subscribe. On monthly billing it covers the {months, plural, one {first payment} other {first # payments}}; on yearly billing, the payment for the first year. Seats you add within {months, plural, one {that month} other {those # months}} are discounted too; seats you add later are billed, prorated, at the regular price. After that you pay the regular price: Pro is {proMonthly} per seat per month or {proYearly} per seat per year; Team is {teamMonthly} per month or {teamYearly} per year, plus {extraMonthly} per month or {extraYearly} per year for each additional seat.",
+      "until": "<b>Until when:</b> it applies to new Pro or Team subscriptions started from your account until {until}, Madrid time ({utc} UTC). From then on, the site and checkout go back to regular prices on their own. If you subscribed with the offer, you keep whatever is left of your {months, plural, one {first month} other {first # months}} or your first year.",
+      "rules": "<b>Not retroactive:</b> it does not change the price of subscriptions started before the offer. <b>It does not stack</b> with other promotion codes: only one discount applies. If you bring a code of your own that is personal to your account, or that takes off at least as much for at least as long, yours applies instead of the offer; otherwise, this offer does.",
+      "scope": "The discount applies to the subscription fee. The adjustment for seats used above your subscription in a closed month (see “How a seat is counted and billed”) is billed at the regular price. <b>Prices exclude VAT.</b>"
+    },
     "seat": {
       "title": "How a seat is counted and billed",
       "cycle": "The seat fee is billed through Stripe for each monthly or yearly cycle of your subscription, counted from the day it starts.",
@@ -2428,6 +2454,14 @@
         "unit": "For what online checkout cannot cover.",
         "summary": "More seats, a contract of your own or agreed invoicing terms.",
         "cta": "Contact us"
+      },
+      "offer": {
+        "badge": "Black Friday · −{pct}",
+        "monthly": "{months, plural, one {First month} other {First # months}}; then {amount}",
+        "yearly": "First year; then {amount}",
+        "extraMonthly": "{amount} per month for the {months, plural, one {first month} other {first # months}}; then {after}",
+        "extraYearly": "{amount} on the first yearly invoice; then {after}",
+        "terms": "Offer terms"
       }
     },
     "legacy": {

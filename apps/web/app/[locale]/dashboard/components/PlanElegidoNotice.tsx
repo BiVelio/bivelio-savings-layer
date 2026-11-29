@@ -1,8 +1,9 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { Notice } from "@/app/components/ui";
 import { Link } from "@/i18n/navigation";
 import { PLANES_EN_VENTA } from "@/lib/billing/planes";
+import { plazoDeLaOferta } from "@/lib/legal/precios-publicados";
 import { puede } from "@/lib/org/permisos";
 
 /** El plan de `?plan=`, solo si es uno de los que se venden; cualquier otra cosa es `null`. */
@@ -48,6 +49,9 @@ export function sobraElPlanElegido(ctx: {
 export async function PlanElegidoNotice({ plan, role }: { plan: "pro" | "equipo"; role: string | null }) {
   const t = await getTranslations("dashboard");
   const puedeComprar = role == null || puede(role, "comprar");
+  // La oferta Black Friday, si está en plazo: se nombra aquí y sus importes se
+  // ven en Cuenta, donde se paga (lib/billing/oferta.ts).
+  const oferta = plazoDeLaOferta(await getLocale(), Date.now());
   return (
     <Notice
       tono="info"
@@ -64,6 +68,7 @@ export async function PlanElegidoNotice({ plan, role }: { plan: "pro" | "equipo"
       }
     >
       {puedeComprar ? t("overview.planChosen.body") : t("overview.planChosen.askOwner")}
+      {oferta ? <> {t("overview.planChosen.offer", { pct: oferta.pct, months: oferta.meses, until: oferta.fecha })}</> : null}
     </Notice>
   );
 }

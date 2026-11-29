@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { Link } from "@/i18n/navigation";
 import { MAX_ASIENTOS, normalizarAsientos } from "@/lib/billing/asientos";
+import { Badge } from "@/vendor/affectui/badge-clean";
 import { NumberInput } from "@/vendor/affectui/number-input";
 import { Spinner } from "@/vendor/affectui/spinner-clean";
 
@@ -33,6 +35,19 @@ export interface PreciosDelPanel {
 }
 
 /**
+ * LA OFERTA BLACK FRIDAY (lib/billing/oferta.ts), ya formateada en el servidor:
+ * lo que se paga con ella, cuántas facturas mensuales cubre y hasta cuándo se
+ * contrata. `null` fuera de plazo. El precio de después es el de `precios`.
+ */
+export interface OfertaDelPanel {
+  pct: string;
+  meses: number;
+  fecha: string;
+  pro: { monthly: string; yearly: string };
+  equipo: { monthly: string; yearly: string; extraMonthly: string };
+}
+
+/**
  * Billing CTAs on the Account card. Users without a plan pick Pro or Team and
  * get monthly/yearly Checkout buttons for it; active subscribers (including
  * those who keep the commission plan) get a Manage-plan button that opens the
@@ -46,11 +61,18 @@ export function BillingButtons({
   // diferencia de texto es la que rompe la hidratación (error #418).
   precios,
   codigo = null,
+  oferta = null,
 }: {
   isActive: boolean;
   precios: PreciosDelPanel;
   /** Código de promoción pre-aplicado al pagar (enlace de los probadores). */
   codigo?: string | null;
+  /**
+   * La oferta Black Friday en curso. Con ella no se acumulan: el checkout aplica
+   * el `codigo` solo si es personal o no deja peor al comprador, y si no la
+   * oferta. El panel dice esa regla en vez de prometer el código.
+   */
+  oferta?: OfertaDelPanel | null;
 }) {
   const t = useTranslations("dashboard");
   const locale = useLocale();
@@ -147,15 +169,40 @@ export function BillingButtons({
                 <span className="acct-opt-body">
                   <span className="acct-opt-name">
                     {p === "pro" ? t("accountPlanStrip.planPro") : t("accountPlanStrip.planTeam")}
+                    {oferta ? (
+                      <>
+                        {" "}
+                        <Badge tone="neutral" className="bf-distintivo">
+                          {t("accountPlanStrip.offerBadge", { pct: oferta.pct })}
+                        </Badge>
+                      </>
+                    ) : null}
                   </span>
                   <span className="acct-opt-price">
-                    {p === "pro"
-                      ? t("accountPlanStrip.planProPrice", { monthly: precios.pro.monthly, yearly: precios.pro.yearly })
-                      : t("accountPlanStrip.planTeamPrice", {
-                          monthly: precios.equipo.monthly,
-                          yearly: precios.equipo.yearly,
-                          included: precios.equipo.incluidos,
-                        })}
+                    {oferta
+                      ? p === "pro"
+                        ? t("accountPlanStrip.offerProPrice", {
+                            monthly: oferta.pro.monthly,
+                            yearly: oferta.pro.yearly,
+                            months: oferta.meses,
+                            afterMonthly: precios.pro.monthly,
+                            afterYearly: precios.pro.yearly,
+                          })
+                        : t("accountPlanStrip.offerTeamPrice", {
+                            monthly: oferta.equipo.monthly,
+                            yearly: oferta.equipo.yearly,
+                            months: oferta.meses,
+                            afterMonthly: precios.equipo.monthly,
+                            afterYearly: precios.equipo.yearly,
+                            included: precios.equipo.incluidos,
+                          })
+                      : p === "pro"
+                        ? t("accountPlanStrip.planProPrice", { monthly: precios.pro.monthly, yearly: precios.pro.yearly })
+                        : t("accountPlanStrip.planTeamPrice", {
+                            monthly: precios.equipo.monthly,
+                            yearly: precios.equipo.yearly,
+                            included: precios.equipo.incluidos,
+                          })}
                   </span>
                 </span>
               </label>
@@ -163,7 +210,14 @@ export function BillingButtons({
           </div>
           {plan === "equipo" ? (
             <p className="ck-note acct-line">
-              {t("accountPlanStrip.teamHint", { included: precios.equipo.incluidos, extra: precios.equipo.extraMonthly })}
+              {oferta
+                ? t("accountPlanStrip.offerTeamHint", {
+                    included: precios.equipo.incluidos,
+                    extra: oferta.equipo.extraMonthly,
+                    months: oferta.meses,
+                    after: precios.equipo.extraMonthly,
+                  })
+                : t("accountPlanStrip.teamHint", { included: precios.equipo.incluidos, extra: precios.equipo.extraMonthly })}
             </p>
           ) : null}
           {/* LA UNIDAD, JUNTO AL SELECTOR: lo que se compra son máquinas o
@@ -214,7 +268,13 @@ export function BillingButtons({
           </p>
           {codigo ? (
             <p className="ck-note acct-line">
-              {t("accountPlanStrip.codigoAplicado", { codigo })}
+              {/* Con la oferta, el checkout elige UNO: el código si es personal
+                  o no deja peor al comprador, si no la oferta
+                  (lib/billing/oferta.ts#codigoPropioGanaALaOferta). El panel no
+                  puede saberlo sin preguntar a Stripe, así que dice la regla. */}
+              {oferta
+                ? t("accountPlanStrip.offerWithCode", { codigo })
+                : t("accountPlanStrip.codigoAplicado", { codigo })}
             </p>
           ) : null}
           {/* EL RESUMEN no multiplica nada: el importe lo calcula y lo enseña
@@ -229,6 +289,19 @@ export function BillingButtons({
             </span>
             <span className="acct-summary-n">{t("accountPlanStrip.summaryNote")}</span>
           </div>
+          {/* La oferta, junto a los botones que la aplican: cuánto, cuánto dura,
+              hasta cuándo y que no se acumula, con sus condiciones completas. */}
+          {oferta ? (
+            <p className="ck-note acct-line">
+              {t.rich("accountPlanStrip.offerNote", {
+                b: (c) => <b>{c}</b>,
+                pct: oferta.pct,
+                months: oferta.meses,
+                until: oferta.fecha,
+                terms: (c) => <Link href="/pricing#oferta">{c}</Link>,
+              })}
+            </p>
+          ) : null}
           <div className="acct-buy">
             <button
               type="button"
@@ -237,7 +310,11 @@ export function BillingButtons({
               onClick={() => go("/api/stripe/checkout", { plan, period: "monthly", seats: asientos }, "m")}
             >
               {loading === "m" ? <Spinner size={15} /> : null}
-              {plan === "equipo"
+              {oferta
+                ? plan === "equipo"
+                  ? t("accountPlanStrip.offerCheckoutTeamMonthly", { monthly: oferta.equipo.monthly, months: oferta.meses })
+                  : t("accountPlanStrip.offerCheckoutMonthly", { monthly: oferta.pro.monthly, months: oferta.meses })
+                : plan === "equipo"
                   ? t("accountPlanStrip.checkoutTeamMonthly", { monthly: precios.equipo.monthly, included: precios.equipo.incluidos })
                   : t("accountPlanStrip.checkoutMonthly", { monthly: precios.pro.monthly })}
             </button>
@@ -248,7 +325,11 @@ export function BillingButtons({
               onClick={() => go("/api/stripe/checkout", { plan, period: "yearly", seats: asientos }, "y")}
             >
               {loading === "y" ? <Spinner size={15} /> : null}
-              {plan === "equipo"
+              {oferta
+                ? plan === "equipo"
+                  ? t("accountPlanStrip.offerCheckoutTeamYearly", { yearly: oferta.equipo.yearly })
+                  : t("accountPlanStrip.offerCheckoutYearly", { yearly: oferta.pro.yearly })
+                : plan === "equipo"
                   ? t("accountPlanStrip.checkoutTeamYearly", { yearly: precios.equipo.yearly, included: precios.equipo.incluidos })
                   : t("accountPlanStrip.checkoutYearly", { yearly: precios.pro.yearly })}
             </button>

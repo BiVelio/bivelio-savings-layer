@@ -46,8 +46,32 @@ export function SinPlan({ plan, children }: { plan: PlanDeAlta | null; children:
   return plan ? null : <>{children}</>;
 }
 
-export function PlanElegidoEnAlta({ textos }: { textos: Record<PlanDeAlta, string> }) {
-  return <AvisoDelPlan plan={usePlanDeAlta()} textos={textos} />;
+/**
+ * Los textos que tocan en `ahora`: los de la oferta Black Friday mientras dure
+ * (`hasta` es su primer instante SIN oferta, de lib/billing/oferta.ts) y los de
+ * siempre después. El alta es estática con ISR: una página generada antes del
+ * fin y abierta después vuelve sola al precio normal, con el reloj del navegador.
+ */
+export function textosQueTocan(
+  textos: Record<PlanDeAlta, string>,
+  oferta: { textos: Record<PlanDeAlta, string>; hasta: number } | null | undefined,
+  ahora: number,
+): Record<PlanDeAlta, string> {
+  return oferta && ahora < oferta.hasta ? oferta.textos : textos;
+}
+
+export function PlanElegidoEnAlta({
+  textos,
+  oferta = null,
+}: {
+  textos: Record<PlanDeAlta, string>;
+  /** La oferta en curso cuando se generó la página, con sus textos ya escritos. */
+  oferta?: { textos: Record<PlanDeAlta, string>; hasta: number } | null;
+}) {
+  const plan = usePlanDeAlta();
+  // El plan se lee al montar, así que la línea solo existe en el navegador:
+  // elegir aquí con su reloj no puede romper la hidratación.
+  return <AvisoDelPlan plan={plan} textos={plan ? textosQueTocan(textos, oferta, Date.now()) : textos} />;
 }
 
 export function SoloSinPlanElegido({ children }: { children: ReactNode }) {

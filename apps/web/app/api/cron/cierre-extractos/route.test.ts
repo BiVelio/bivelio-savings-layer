@@ -48,6 +48,10 @@ function builder(tabla: string) {
       return b;
     },
     eq: encadenar,
+    // `.in()`: la exención por plan (Pro y Equipo) consulta SIEMPRE desde el
+    // 30-11-2026, porque los precios anteriores de Savings (lib/billing/
+    // precios-anteriores.ts) se reconocen aunque el entorno no configure ninguno.
+    in: encadenar,
     gte: encadenar,
     lt: encadenar,
     order: encadenar,

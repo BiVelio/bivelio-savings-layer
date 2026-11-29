@@ -4,7 +4,13 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe/client";
 import { billingFullyConfigured, priceIdForPlan, type BillingPeriod } from "@/lib/stripe/env";
-import { preciosPropios, productosPropios } from "@/lib/stripe/atribucion";
+import { preciosReconocidos, productosReconocidos } from "@/lib/stripe/atribucion";
+import {
+  OFERTA_BLACK_FRIDAY,
+  codigoPropioGanaALaOferta,
+  esLaPromocionDeLaOferta,
+  promocionDeLaOferta,
+} from "@/lib/billing/oferta";
 import {
   ASIENTOS_INCLUIDOS_EQUIPO,
   PLANES_DE_PAGO,
@@ -244,13 +250,18 @@ export async function POST(req: Request): Promise<NextResponse> {
     // segunda red contra el doble cobro, por un `org_id` que sea de verdad una
     // organización NUESTRA — eso cubre una suscripción nuestra sobre un precio
     // que este despliegue ya no conoce, y un uuid del otro producto no casa.
+    //
+    // EL CATÁLOGO ANTERIOR TAMBIÉN (30-11-2026): con las variables apuntando a
+    // los productos nuevos, la suscripción viva de un precio o producto viejo
+    // (lib/billing/precios-anteriores.ts) tiene que seguir bloqueando una
+    // segunda compra. `preciosReconocidos` y `productosReconocidos` los suman.
     const nuestrosPrecios = new Set(
       [
         ...PLANES_DE_PAGO.flatMap((p) => [priceIdForPlan(p, "monthly"), priceIdForPlan(p, "yearly")]),
-        ...preciosPropios(),
+        ...preciosReconocidos(),
       ].filter(Boolean),
     );
-    const nuestrosProductos = new Set(productosPropios());
+    const nuestrosProductos = new Set(productosReconocidos());
     const orgEsNuestra = new Map<string, boolean>();
     const esNuestra = async (sub: Stripe.Subscription): Promise<boolean> => {
       const porCatalogo = sub.items.data.some((it) => {
@@ -345,9 +356,26 @@ export async function POST(req: Request): Promise<NextResponse> {
     );
   }
 
+  // LA OFERTA BLACK FRIDAY (lib/billing/oferta.ts). Dentro de plazo y con
+  // STRIPE_PROMO_BLACK_FRIDAY configurada, TODO checkout de Pro o Team —
+  // mensual o anual, el único que se vende— lleva su código promocional, sin
+  // que el comprador teclee nada. Fuera de plazo, o sin la variable, no se
+  // añade y el checkout es exactamente el de antes.
+  //
+  // NO SE ACUMULA: Stripe aplica un solo `discounts` y, con él puesto, no
+  // admite `allow_promotion_codes` (tampoco se puede teclear otro en su
+  // página). Si el comprador trae su PROPIO código, gana el suyo solo si no le
+  // deja peor: personal para su cuenta, o al menos el mismo porcentaje durante
+  // al menos el mismo tiempo (`codigoPropioGanaALaOferta`; el de los probadores,
+  // 100 % «para siempre», gana). Si no, la oferta. /pricing#oferta y el panel lo
+  // dicen. Esta prioridad NO venía en el encargo: la fija esta ruta para no
+  // romper lo pactado antes con probadores y socios.
+  const promocionOferta = PLANES_EN_VENTA.includes(plan) ? promocionDeLaOferta(Date.now()) : null;
+
   // El código, resuelto ANTES de crear la sesión: uno inexistente o apagado es
   // un 400 con su propio `code`, no una sesión sin descuento que sorprenda al
-  // probador con 4 € en la pantalla de pago.
+  // probador con 4 € en la pantalla de pago. Con la oferta en plazo, un código
+  // que no vale no es un 400: se aplica la oferta.
   let promotionCodeId: string | null = null;
   if (codigo) {
     try {
@@ -369,7 +397,18 @@ export async function POST(req: Request): Promise<NextResponse> {
           stripe.prices.retrieve(price),
         ]);
         const producto = typeof precio.product === "string" ? precio.product : precio.product.id;
-        if (cupon?.applies_to?.products?.includes(producto)) promotionCodeId = candidato.id;
+        const personal = candidato.customer != null;
+        if (esLaPromocionDeLaOferta(candidato, cupon)) {
+          // EL CÓDIGO DE LA OFERTA, A MANO (`?codigo=BLACKFRIDAY85`). En plazo es
+          // la oferta misma. PASADO EL PLAZO NO VALE, aunque Stripe lo siga
+          // dando por activo: su cupón cubre los productos nuevos y, sin esta
+          // verja, el código legible que circula desde el lanzamiento seguiría
+          // dando el −85 % durante 6 meses para siempre. (Tecleado en la página
+          // de Stripe solo lo cierra Stripe: el `expires_at` del traspaso.)
+          promotionCodeId = promocionOferta;
+        } else if (cupon?.applies_to?.products?.includes(producto)) {
+          if (!promocionOferta || codigoPropioGanaALaOferta(cupon, personal)) promotionCodeId = candidato.id;
+        }
       }
     } catch (err) {
       console.error("[stripe/checkout] promotion code lookup failed:", err);
@@ -378,13 +417,17 @@ export async function POST(req: Request): Promise<NextResponse> {
         { status: 503 },
       );
     }
-    if (!promotionCodeId) {
+    if (!promotionCodeId && !promocionOferta) {
       return NextResponse.json(
         { code: "codigo_invalido", error: "That promotion code does not exist, is no longer active, or is not for this product." },
         { status: 400 },
       );
     }
   }
+  if (!promotionCodeId) promotionCodeId = promocionOferta;
+  // ¿Entra con la oferta? Solo si lo que se aplica es SU código: un código
+  // propio que gana no deja la marca `oferta` en la suscripción.
+  const conLaOferta = promocionOferta != null && promotionCodeId === promocionOferta;
 
   const origin = new URL(req.url).origin;
   try {
@@ -426,8 +469,18 @@ export async function POST(req: Request): Promise<NextResponse> {
       // `user_id` es el que el webhook prefiere (`webhook:281`) y `client_reference_id`
       // su respaldo, que cubre las sesiones creadas con el código viejo y todavía en
       // vuelo — un adeudo SEPA tarda días en liquidar.
-      metadata: { org_id: orgId, user_id: user.id, email: user.email ?? "", plan },
-      subscription_data: { metadata: { org_id: orgId, user_id: user.id, plan } },
+      // `oferta` solo cuando se aplica: deja en la suscripción, para soporte y
+      // para el informe, quién entró con la oferta Black Friday.
+      metadata: {
+        org_id: orgId,
+        user_id: user.id,
+        email: user.email ?? "",
+        plan,
+        ...(conLaOferta ? { oferta: OFERTA_BLACK_FRIDAY.id } : {}),
+      },
+      subscription_data: {
+        metadata: { org_id: orgId, user_id: user.id, plan, ...(conLaOferta ? { oferta: OFERTA_BLACK_FRIDAY.id } : {}) },
+      },
       ...(promotionCodeId ? { discounts: [{ promotion_code: promotionCodeId }] } : { allow_promotion_codes: true }),
       // SIN TARJETA CUANDO NO HACE FALTA. Con un código del 100 % (los
       // probadores, 2026-09-12) el total es 0 y Stripe, por defecto, sigue
@@ -448,7 +501,10 @@ export async function POST(req: Request): Promise<NextResponse> {
     await alertar({
       nivel: "critico",
       asunto: "No se pudo crear la sesión de Checkout: un cliente no ha podido comprar",
-      detalle: { orgId, seats, period, motivo: err instanceof Error ? err.message : String(err) },
+      // `oferta`: si Stripe rechaza el código de la oferta (archivado, caducado,
+      // otra cuenta), aquí se ve. El checkout falla CERRADO: no se cobra el
+      // precio normal a quien la web le anunciaba el de la oferta.
+      detalle: { orgId, seats, period, oferta: conLaOferta, motivo: err instanceof Error ? err.message : String(err) },
     });
     return NextResponse.json({ error: "Could not start checkout." }, { status: 502 });
   }

@@ -228,6 +228,11 @@ arriba.
   (`subgrid`) para que la misma línea de cada tarjeta quede a la misma altura.
   El texto contractual parte línea; nada depende del hover. El precio anual se
   rotula como cargo anual: el componente nunca divide ni multiplica importes.
+  Añadido para la oferta Black Friday (30-11-2026): `price.note`, una línea
+  bajo el cargo que dice cuánto dura un precio temporal y qué se paga después
+  (`.ui-pp__note`), y `badgeTone: "offer"`, la píldora del nombre en tinta
+  sobre el color de la tarjeta, para que una oferta no se confunda con el
+  acento de la tarjeta destacada.
 - **gradient-text** (Pro; F1, una frase del héroe) — colores a azul de marca →
   verde azulado (todas las paradas ≥ 3:1 sobre marfil), barrido de 900 ms,
   `-webkit-user-select`, y un bloque `forced-colors` que deja solo el texto
