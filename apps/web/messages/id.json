@@ -202,9 +202,10 @@
       "proYearly": "{price} / kursi / tahun",
       "teamMonthly": "{price} / bulan dengan {seats} kursi",
       "teamYearly": "{price} / tahun dengan {seats} kursi",
-      "offerMonthly": "{months, plural, other {# bulan}}, setelah itu {after}",
+      "offerMonthly": "{months, plural, other {# bulan}}, setelah itu {after}",
       "offerYearly": "tahun pertama, setelah itu {after}",
-      "offerFine": "Hingga {until} (Madrid) · belum termasuk PPN",
+      "offerFine": "Hingga {until} (Madrid)",
+      "exclVat": "belum termasuk PPN",
       "offerTerms": "Ketentuan"
     },
     "openSourceQuestion": "Hanya ingin mesin open source?",

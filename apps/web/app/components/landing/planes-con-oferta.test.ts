@@ -243,7 +243,7 @@ describe("los demás textos de la oferta se formatean en los 12 idiomas", () => 
       expect(tu("offerMonthly" as never, { months: o.meses, after: p.pro.mensual } as never)).toContain(p.pro.mensual);
       expect(tu("offerYearly" as never, { after: p.equipo.anual } as never)).toContain(p.equipo.anual);
       expect(tu("offerFine" as never, { until: o.fechaCorta } as never)).toContain(o.fechaCorta);
-      expect(tu("offerFine" as never, { until: o.fechaCorta } as never)).toMatch(/IVA|VAT|MwSt|TVA|PPN|btw|KDV/);
+      expect(tu("exclVat" as never)).toMatch(/IVA|VAT|MwSt|TVA|PPN|btw|KDV/);
     });
   }
 });

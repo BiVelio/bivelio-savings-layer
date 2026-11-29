@@ -34,19 +34,22 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
   setRequestLocale(locale);
   const t = await getTranslations("auth");
   const tp = await getTranslations("pricingPage");
+  const tn = await getTranslations("nav");
   // El plan elegido en la portada o en /pricing, con el precio de donde lo lee
   // /pricing. Se pinta en el navegador, y solo si el `next` trae ese plan.
   const planes = terminosDeLosPlanes(locale, await tarifasDeLosPlanes());
   const seats = planes.equipo.incluidos;
-  /** El precio de cada plan y periodo, con los importes que se le pasen (los normales o los de la oferta). */
-  const precios = (p: { pro: { mensual: string; anual: string }; equipo: { mensual: string; anual: string } }) => ({
+  /** «sin IVA»: tras el precio sin la oferta y en la letra pequeña con ella. */
+  const sinIva = t("signupPlan.exclVat");
+  /** El precio de cada plan y periodo, con los importes que se le pasen (los normales o los de la oferta) y lo que vaya detrás. */
+  const precios = (p: { pro: { mensual: string; anual: string }; equipo: { mensual: string; anual: string } }, cola = "") => ({
     pro: {
-      monthly: t("signupPlan.proMonthly", { price: p.pro.mensual }),
-      yearly: t("signupPlan.proYearly", { price: p.pro.anual }),
+      monthly: t("signupPlan.proMonthly", { price: p.pro.mensual }) + cola,
+      yearly: t("signupPlan.proYearly", { price: p.pro.anual }) + cola,
     },
     equipo: {
-      monthly: t("signupPlan.teamMonthly", { price: p.equipo.mensual, seats }),
-      yearly: t("signupPlan.teamYearly", { price: p.equipo.anual, seats }),
+      monthly: t("signupPlan.teamMonthly", { price: p.equipo.mensual, seats }) + cola,
+      yearly: t("signupPlan.teamYearly", { price: p.equipo.anual, seats }) + cola,
     },
   });
   const avisos = {
@@ -54,11 +57,15 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
       pro: t("signupPlan.chosen", { plan: tp("plans.pro.name") }),
       equipo: t("signupPlan.chosen", { plan: tp("plans.team.name") }),
     },
-    precio: precios(planes),
+    // Sin la oferta (sin la variable, o pasado el plazo), el «sin IVA» va tras
+    // el precio: si no, el alta dejaría de decirlo justo cuando se apaga la oferta.
+    precio: precios(planes, ` · ${sinIva}`),
   };
   // Con la oferta Black Friday en plazo: el distintivo de las tarjetas, el
   // importe con la oferta, cuánto dura y el precio de después y, en pequeño,
-  // hasta cuándo (hora de Madrid), sin IVA y el enlace a sus condiciones. El
+  // hasta cuándo (hora de Madrid), sin IVA y el enlace a sus condiciones, en
+  // otra pestaña y con el nombre de las tarjetas para un lector de pantalla
+  // («Condiciones de la oferta»: «Condiciones» a secas no dice cuáles). El
   // componente vuelve al aviso normal si se abre pasado el fin (lib/billing/oferta.ts).
   const oferta = terminosDeLaOferta(locale, await tarifasDeLosPlanes(), Date.now());
   const conOferta = oferta
@@ -79,8 +86,9 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
               yearly: primerAno(rebajado.equipo.yearly, planes.equipo.anual),
             },
           },
-          letra: t("signupPlan.offerFine", { until: oferta.fechaCorta }),
+          letra: `${t("signupPlan.offerFine", { until: oferta.fechaCorta })} · ${sinIva}`,
           condiciones: t("signupPlan.offerTerms"),
+          nombreDeCondiciones: `${tp("cards.offer.terms")} ${tn("newTab")}`,
         };
       })()
     : null;

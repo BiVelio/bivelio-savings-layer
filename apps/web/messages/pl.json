@@ -202,9 +202,10 @@
       "proYearly": "{price} / stanowisko / rok",
       "teamMonthly": "{price} / miesiąc z {seats} stanowiskami",
       "teamYearly": "{price} / rok z {seats} stanowiskami",
-      "offerMonthly": "{months, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}}, potem {after}",
+      "offerMonthly": "{months, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}}, potem {after}",
       "offerYearly": "pierwszy rok, potem {after}",
-      "offerFine": "Do {until} (czas madrycki) · bez VAT",
+      "offerFine": "Do {until} (czas madrycki)",
+      "exclVat": "bez VAT",
       "offerTerms": "Warunki"
     },
     "openSourceQuestion": "Chcesz tylko silnik open source?",

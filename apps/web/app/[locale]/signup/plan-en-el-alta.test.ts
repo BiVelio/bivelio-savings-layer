@@ -31,6 +31,10 @@ import { LIMITES_MEDIR, VERSION_MEDIR_AHORRA } from "@/lib/license/medir-publico
  * para Pro y Team, mensual y anual, con oferta y sin ella. Las tarifas que
  * devuelve el lector de Stripe son a propósito DISTINTAS de las de respaldo:
  * si alguien escribiera el precio a mano, esto fallaría.
+ *
+ * El aviso del navegador corre de verdad (`montajeDelNavegador` y
+ * `AvisoAlMontar`): solo se sustituye el hook que lo monta, con una
+ * `window.location.search` y un reloj del navegador fijados desde aquí.
  */
 
 const LOCALES = ["ca", "de", "en", "es", "fr", "id", "it", "nl", "pl", "pt", "tr", "vi"] as const;
@@ -60,10 +64,7 @@ const PROMO = "promo_PruebaAlta85";
 const estado = vi.hoisted(() => ({
   locale: "en",
   messages: {} as Record<string, unknown>,
-  eleccion: null as EleccionDeAlta | null,
   tarifas: null as unknown,
-  /** El reloj del NAVEGADOR al montar el aviso (el del servidor es `Date.now()`). */
-  ahoraEnElNavegador: 0,
 }));
 const lanzar = (e: Error) => {
   throw e;
@@ -87,7 +88,8 @@ vi.mock("next-intl/server", () => ({
 vi.mock("@/lib/stripe/pricing", () => ({ tarifasDeLosPlanes: async () => estado.tarifas }));
 // Lo que necesita el runtime de Next o un navegador: fuera.
 vi.mock("@/i18n/navigation", () => ({
-  Link: ({ children, href }: { children: ReactNode; href?: unknown }) => createElement("a", { href: typeof href === "string" ? href : undefined }, children),
+  Link: ({ children, href, ...resto }: { children: ReactNode; href?: unknown }) =>
+    createElement("a", { href: typeof href === "string" ? href : undefined, ...resto }, children),
 }));
 vi.mock("@/app/components/AuthForm", () => ({ default: () => createElement("form") }));
 vi.mock("@/app/components/acceso/PanelDeMarca", () => ({ PanelDeMarca: () => null }));
@@ -98,15 +100,17 @@ vi.mock("@/app/components/acceso/AccesoShell", () => ({
   AccesoShell: ({ children }: { children: ReactNode }) => createElement("main", null, children),
 }));
 // El plan lo lee el navegador al montar (`window.location.search`) y elige la
-// oferta con SU reloj; aquí se fijan los dos desde el test y se pintan las
-// piezas de verdad.
+// oferta con SU reloj. Sin DOM no corren los efectos, así que aquí se sustituye
+// SOLO el hook: la lectura (`montajeDelNavegador`) y la decisión
+// (`AvisoAlMontar` → `ofertaQueToca`) son las de verdad, con la `window` y el
+// reloj que fija `pintar`.
 vi.mock("@/app/components/acceso/PlanElegidoEnAlta", async (original) => {
   const real = await original<typeof import("@/app/components/acceso/PlanElegidoEnAlta")>();
   return {
     ...real,
-    PlanElegidoEnAlta: ({ avisos, oferta }: { avisos: AvisosDelAlta; oferta?: OfertaDelAlta | null }) =>
-      real.AvisoDelPlan({ eleccion: estado.eleccion, avisos, oferta: real.ofertaQueToca(oferta, estado.ahoraEnElNavegador) }),
-    SoloSinPlanElegido: ({ children }: { children: ReactNode }) => real.SinPlan({ eleccion: estado.eleccion, children }),
+    PlanElegidoEnAlta: ({ avisos, oferta = null }: { avisos: AvisosDelAlta; oferta?: OfertaDelAlta | null }) =>
+      real.AvisoAlMontar({ montaje: real.montajeDelNavegador(), avisos, oferta }),
+    SoloSinPlanElegido: ({ children }: { children: ReactNode }) => real.SinPlan({ eleccion: real.montajeDelNavegador().eleccion, children }),
   };
 });
 
@@ -119,6 +123,12 @@ afterAll(() => {
   vi.unstubAllEnvs();
 });
 
+/** La query con la que llega el alta desde «Elegir …» (la de `consulta`), o ninguna. */
+const queryDe = (locale: string, eleccion: EleccionDeAlta | null) =>
+  eleccion
+    ? `?${new URLSearchParams({ next: `/${locale}/dashboard?plan=${eleccion.plan}${eleccion.periodo === "yearly" ? "&period=yearly" : ""}` })}`
+    : "";
+
 async function pintar(
   locale: string,
   eleccion: EleccionDeAlta | null,
@@ -126,12 +136,20 @@ async function pintar(
 ) {
   estado.locale = locale;
   estado.messages = mensajesDe(locale);
-  estado.eleccion = eleccion;
   estado.tarifas = tarifas;
-  estado.ahoraEnElNavegador = ahoraEnElNavegador;
   vi.stubEnv("STRIPE_PROMO_BLACK_FRIDAY", oferta ? PROMO : "");
   const { default: SignupPage } = await import("./page.js");
-  return renderToStaticMarkup(await SignupPage({ params: Promise.resolve({ locale }) }));
+  // El servidor genera la página con SU reloj (EN_PLAZO)…
+  const arbol = await SignupPage({ params: Promise.resolve({ locale }) });
+  // …y el aviso se monta después en el navegador, con su query y su reloj.
+  vi.stubGlobal("window", { location: { search: queryDe(locale, eleccion) } });
+  vi.setSystemTime(ahoraEnElNavegador);
+  try {
+    return renderToStaticMarkup(arbol);
+  } finally {
+    vi.setSystemTime(EN_PLAZO);
+    vi.unstubAllGlobals();
+  }
 }
 
 /** El texto tal como lo escapa React en el HTML. */
@@ -205,7 +223,14 @@ describe("el aviso, tal como lo lee quien llega desde las tarjetas (tarifas de s
     expect(pro.nombre).toContain('class="ui-bdgc bf-distintivo"');
     expect(legible(pro.precio!)).toBe("2,25 € / asiento / mes · 6 meses, después 15 €");
     expect(legible(pro.letra!)).toBe("Hasta el 31 dic, 23:59 (Madrid) · sin IVA · Condiciones");
-    expect(pro.letra).toContain('<a href="/pricing#oferta">Condiciones</a>');
+    // En otra pestaña (como los dos legales de debajo) y con el nombre de las
+    // tarjetas: «Condiciones» a secas no dice cuáles, y debajo están las de Savings Cloud.
+    expect(pro.letra).toContain(
+      '<a href="/pricing#oferta" target="_blank" rel="noopener noreferrer" aria-label="Condiciones de la oferta (se abre en una pestaña nueva)">Condiciones</a>',
+    );
+    // Ni «sin / IVA» ni «· / Condiciones» se separan al partir la línea.
+    expect(pro.letra).toContain("sin\u00a0IVA ·\u00a0<a ");
+    expect(pro.precio).toContain("6\u00a0meses");
 
     const team = lineas(await pintar("es", { plan: "equipo", periodo: "monthly" }, { oferta: true, tarifas: RESPALDO }));
     expect(legible(team.nombre!)).toBe("Has elegido Team Black Friday · −85 %");
@@ -221,28 +246,41 @@ describe("el aviso, tal como lo lee quien llega desde las tarjetas (tarifas de s
     const pro = lineas(await pintar("en", { plan: "pro", periodo: "monthly" }, { oferta: true, tarifas: RESPALDO }));
     expect(legible(pro.precio!)).toBe("€2.25 / seat / month · 6 months, then €15");
     expect(legible(pro.letra!)).toBe("Until Dec 31, 11:59 PM (Madrid) · excl. VAT · Terms");
+    expect(pro.letra).toContain('aria-label="Offer terms (opens in a new tab)">Terms</a>');
     const team = lineas(await pintar("en", { plan: "equipo", periodo: "monthly" }, { oferta: true, tarifas: RESPALDO }));
     expect(legible(team.nombre!)).toBe("You chose Team Black Friday · −85%");
     expect(legible(team.precio!)).toBe("€19.35 / month with 10 seats · 6 months, then €129");
   });
 
-  it("sin la oferta: el plan y su precio, en dos líneas, sin distintivo ni letra pequeña", async () => {
+  it("sin la oferta: el plan y su precio sin IVA, en dos líneas, sin distintivo ni letra pequeña", async () => {
     const pro = lineas(await pintar("es", { plan: "pro", periodo: "monthly" }, { tarifas: RESPALDO }));
     expect(legible(pro.nombre!)).toBe("Has elegido Pro");
-    expect(legible(pro.precio!)).toBe("15 € / asiento / mes");
+    expect(legible(pro.precio!)).toBe("15 € / asiento / mes · sin IVA");
     expect(pro.letra).toBeNull();
     const team = lineas(await pintar("en", { plan: "equipo", periodo: "yearly" }, { tarifas: RESPALDO }));
     expect(legible(team.nombre!)).toBe("You chose Team");
-    expect(legible(team.precio!)).toBe("€1,290 / year with 10 seats");
+    expect(legible(team.precio!)).toBe("€1,290 / year with 10 seats · excl. VAT");
     expect(team.letra).toBeNull();
   });
 
   it("una página generada con la oferta y abierta pasado el fin vuelve sola al precio normal", async () => {
     const html = await pintar("es", { plan: "pro", periodo: "monthly" }, { oferta: true, tarifas: RESPALDO, ahoraEnElNavegador: FIN_DE_LA_OFERTA });
     const l = lineas(html);
-    expect(legible(l.precio!)).toBe("15 € / asiento / mes");
+    expect(legible(l.precio!)).toBe("15 € / asiento / mes · sin IVA");
     expect(l.letra).toBeNull();
     expect(html).not.toContain("Black Friday");
+    // Un milisegundo antes del fin, todavía con la oferta: el reloj que decide es el del navegador.
+    const antes = lineas(await pintar("es", { plan: "pro", periodo: "monthly" }, { oferta: true, tarifas: RESPALDO, ahoraEnElNavegador: FIN_DE_LA_OFERTA - 1 }));
+    expect(legible(antes.precio!)).toBe("2,25 € / asiento / mes · 6 meses, después 15 €");
+  });
+
+  it("el aviso lo monta el componente real: lee la query y el reloj del navegador al montar", () => {
+    const fuente = readFileSync(new URL("../../components/acceso/PlanElegidoEnAlta.tsx", import.meta.url), "utf8");
+    // Lo único que no corre aquí (no hay DOM): el hook que guarda esa lectura al montar.
+    expect(fuente).toMatch(/useEffect\(\(\) => \{\s*setMontaje\(montajeDelNavegador\(\)\);\s*\}, \[\]\);/);
+    expect(fuente).toContain("return { eleccion: eleccionDelDestino(window.location.search), ahora: Date.now() };");
+    expect(fuente).toContain("return <AvisoAlMontar montaje={useMontaje()} avisos={avisos} oferta={oferta} />;");
+    expect(fuente).toContain("oferta={ofertaQueToca(oferta, montaje.ahora)}");
   });
 });
 
@@ -251,6 +289,7 @@ describe("m26 · /signup con y sin plan elegido, en los 12 idiomas", () => {
     const m = mensajesDe(loc);
     const t = traductor(loc, m, "auth");
     const tc = traductor(loc, m, "pricingPage.cards");
+    const tn = traductor(loc, m, "nav");
     const planes = terminosDeLosPlanes(loc, TARIFAS);
     const oferta = terminosDeLaOferta(loc, TARIFAS, EN_PLAZO, { STRIPE_PROMO_BLACK_FRIDAY: PROMO })!;
     const nombres = { pro: m.pricingPage.plans.pro!.name, equipo: m.pricingPage.plans.team!.name };
@@ -259,7 +298,8 @@ describe("m26 · /signup con y sin plan elegido, en los 12 idiomas", () => {
     const clave = (plan: "pro" | "equipo", periodo: PeriodoDePago) => `signupPlan.${plan === "pro" ? "pro" : "team"}${periodo === "monthly" ? "Monthly" : "Yearly"}`;
     const importe = (de: typeof planes | typeof oferta, plan: "pro" | "equipo", periodo: PeriodoDePago) => de[plan][periodo === "monthly" ? "mensual" : "anual"];
     /** La línea del precio que tiene que salir, con los mismos mensajes y cifras que la página. */
-    const precioSin = (plan: "pro" | "equipo", periodo: PeriodoDePago) => t(clave(plan, periodo), { price: importe(planes, plan, periodo), seats });
+    const sinIva = t("signupPlan.exclVat");
+    const precioSin = (plan: "pro" | "equipo", periodo: PeriodoDePago) => `${t(clave(plan, periodo), { price: importe(planes, plan, periodo), seats })} · ${sinIva}`;
     const precioCon = (plan: "pro" | "equipo", periodo: PeriodoDePago) =>
       `${t(clave(plan, periodo), { price: importe(oferta, plan, periodo), seats })} · ${
         periodo === "monthly"
@@ -302,9 +342,12 @@ describe("m26 · /signup con y sin plan elegido, en los 12 idiomas", () => {
           expect(l.precio).toBe(enHtml(precioCon(plan, periodo)));
           expect(l.precio).toContain(enHtml(importe(oferta, plan, periodo)));
           expect(l.precio).toContain(enHtml(importe(planes, plan, periodo)));
-          // Línea 3: hasta cuándo, con la fecha corta del idioma, y el enlace a las condiciones.
-          expect(l.letra).toContain(enHtml(t("signupPlan.offerFine", { until: oferta.fechaCorta })));
-          expect(l.letra).toContain(`<a href="/pricing#oferta">${enHtml(t("signupPlan.offerTerms"))}</a>`);
+          // Línea 3: hasta cuándo, con la fecha corta del idioma, sin IVA y el
+          // enlace a las condiciones, en otra pestaña y con el nombre de las tarjetas.
+          expect(l.letra).toContain(enHtml(`${t("signupPlan.offerFine", { until: oferta.fechaCorta })} · ${sinIva} ·\u00a0`));
+          expect(l.letra).toContain(
+            `<a href="/pricing#oferta" target="_blank" rel="noopener noreferrer" aria-label="${enHtml(`${tc("offer.terms")} ${tn("newTab")}`)}">${enHtml(t("signupPlan.offerTerms"))}</a>`,
+          );
           expect(html).not.toContain(enHtml(medir));
           // COMPACTO: ni el camino del pago, ni la fecha larga con segundos.
           expect(l.todo).not.toMatch(/Stripe/);
@@ -324,6 +367,14 @@ describe("m26 · /signup con y sin plan elegido, en los 12 idiomas", () => {
       expect(a.offerYearly).toContain("{after}");
       expect(a.offerFine).toContain("{until}");
       for (const [k, v] of Object.entries(a)) expect(v, `${loc} signupPlan.${k}`).not.toMatch(/[0-9€$]/);
+      // Lo que no se parte al final de una línea: «excl. VAT», «zzgl. MwSt.»… y «6 months».
+      expect(a.exclVat).toMatch(/IVA|VAT|MwSt|TVA|PPN|btw|KDV/);
+      expect(a.exclVat).not.toContain(" ");
+      expect(a.offerMonthly).not.toMatch(/# /);
+      expect(a.offerMonthly).toMatch(/#\u00a0/);
+      // El nombre accesible del enlace contiene su texto visible (WCAG 2.5.3).
+      const visible = a.offerTerms!.toLocaleLowerCase(loc);
+      expect(tc("offer.terms").toLocaleLowerCase(loc), `${loc}: «${a.offerTerms}» en «${tc("offer.terms")}»`).toContain(visible);
       // Los textos largos de antes no vuelven.
       for (const k of ["signupPlanPro", "signupPlanTeam", "signupPlanProOffer", "signupPlanTeamOffer"]) expect(m.auth, `${loc} ${k}`).not.toHaveProperty(k);
     });

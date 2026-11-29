@@ -202,9 +202,10 @@
       "proYearly": "{price} / seat / jaar",
       "teamMonthly": "{price} / maand met {seats} seats",
       "teamYearly": "{price} / jaar met {seats} seats",
-      "offerMonthly": "{months, plural, one {# maand} other {# maanden}}, daarna {after}",
+      "offerMonthly": "{months, plural, one {# maand} other {# maanden}}, daarna {after}",
       "offerYearly": "het eerste jaar, daarna {after}",
-      "offerFine": "Tot {until} (Madrid) · excl. btw",
+      "offerFine": "Tot {until} (Madrid)",
+      "exclVat": "excl. btw",
       "offerTerms": "Voorwaarden"
     },
     "openSourceQuestion": "Wil je alleen de open-source-engine?",

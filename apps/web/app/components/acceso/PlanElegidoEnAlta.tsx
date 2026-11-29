@@ -24,8 +24,9 @@ import { eleccionDelDestino, type EleccionDeAlta, type PlanDeAlta } from "./plan
  *   1. el plan elegido y, con la oferta, el MISMO distintivo de las tarjetas;
  *   2. el importe, con la oferta su duración y el precio de después;
  *   3. en pequeño, solo con la oferta: hasta cuándo, sin IVA y el enlace a las
- *      condiciones (/pricing#oferta), donde sigue todo lo legal.
- * Sin oferta, las dos primeras líneas y sin distintivo.
+ *      condiciones (/pricing#oferta, en otra pestaña), donde sigue todo lo legal.
+ * Sin oferta, las dos primeras líneas y sin distintivo; el «sin IVA» va
+ * entonces tras el precio.
  *
  * CÓMO. /signup sigue siendo estática (ver AuthForm y EnlaceConDestino): el
  * HTML del servidor es el de siempre, sin plan. Al montar se lee
@@ -45,7 +46,7 @@ export type PorPeriodo = Record<PeriodoDePago, string>;
 export interface AvisosDelAlta {
   /** «Has elegido Pro», «Has elegido Team». */
   titulo: Record<PlanDeAlta, string>;
-  /** «15 € / asiento / mes», «129 € / mes con 10 asientos»… */
+  /** «15 € / asiento / mes · sin IVA», «129 € / mes con 10 asientos · sin IVA»… */
   precio: Record<PlanDeAlta, PorPeriodo>;
 }
 
@@ -59,16 +60,34 @@ export interface OfertaDelAlta {
   precio: Record<PlanDeAlta, PorPeriodo>;
   /** «Hasta el 31 dic, 23:59 (Madrid) · sin IVA». */
   letra: string;
-  /** El texto del enlace a las condiciones de la oferta. */
+  /** El texto VISIBLE del enlace a las condiciones de la oferta: «Condiciones». */
   condiciones: string;
+  /**
+   * Su nombre para un lector de pantalla: «Condiciones de la oferta (se abre
+   * en una pestaña nueva)». Contiene el texto visible (WCAG 2.5.3) y lo
+   * distingue de «condiciones de Savings Cloud», que va justo debajo.
+   */
+  nombreDeCondiciones: string;
 }
 
-function useEleccionDeAlta(): EleccionDeAlta | null {
-  const [eleccion, setEleccion] = useState<EleccionDeAlta | null>(null);
+/** Lo que se lee del navegador al montar: el plan del `next` y su reloj. */
+export interface Montaje {
+  eleccion: EleccionDeAlta | null;
+  /** `Date.now()` del navegador, con el que se decide si la oferta sigue en plazo. */
+  ahora: number;
+}
+
+/** La lectura del navegador, aparte del hook para que las pruebas la ejecuten de verdad. */
+export function montajeDelNavegador(): Montaje {
+  return { eleccion: eleccionDelDestino(window.location.search), ahora: Date.now() };
+}
+
+function useMontaje(): Montaje | null {
+  const [montaje, setMontaje] = useState<Montaje | null>(null);
   useEffect(() => {
-    setEleccion(eleccionDelDestino(window.location.search));
+    setMontaje(montajeDelNavegador());
   }, []);
-  return eleccion;
+  return montaje;
 }
 
 /** El aviso del plan elegido, o nada. `oferta`: la que toca AHORA (ver `ofertaQueToca`), o `null`. */
@@ -101,9 +120,16 @@ export function AvisoDelPlan({
           ) : null}
         </p>
         <p className="acc-plan-precio">{(oferta ?? avisos).precio[plan][periodo]}</p>
+        {/* El enlace abre en otra pestaña, como los dos legales de debajo
+            (AuthForm): leer las condiciones no saca del alta ni borra lo
+            tecleado. El espacio duro tras «·» lleva el separador con el
+            enlace a la línea siguiente: nunca queda «·» solo al final. */}
         {oferta ? (
           <p className="acc-plan-letra">
-            {oferta.letra} · <Link href="/pricing#oferta">{oferta.condiciones}</Link>
+            {oferta.letra} ·{"\u00a0"}
+            <Link href="/pricing#oferta" target="_blank" rel="noopener noreferrer" aria-label={oferta.nombreDeCondiciones}>
+              {oferta.condiciones}
+            </Link>
           </p>
         ) : null}
       </div>
@@ -125,6 +151,24 @@ export function ofertaQueToca(oferta: OfertaDelAlta | null | undefined, ahora: n
   return oferta && ahora < oferta.hasta ? oferta : null;
 }
 
+/**
+ * El aviso tal como sale al montar: el plan que trae el `next` y la oferta
+ * solo si, con el reloj del NAVEGADOR, sigue en plazo. Antes de montar
+ * (`montaje` nulo, el HTML del servidor), nada.
+ */
+export function AvisoAlMontar({
+  montaje,
+  avisos,
+  oferta,
+}: {
+  montaje: Montaje | null;
+  avisos: AvisosDelAlta;
+  oferta: OfertaDelAlta | null;
+}) {
+  if (!montaje?.eleccion) return null;
+  return <AvisoDelPlan eleccion={montaje.eleccion} avisos={avisos} oferta={ofertaQueToca(oferta, montaje.ahora)} />;
+}
+
 export function PlanElegidoEnAlta({
   avisos,
   oferta = null,
@@ -133,12 +177,11 @@ export function PlanElegidoEnAlta({
   /** La oferta en curso cuando se generó la página, con sus textos ya escritos. */
   oferta?: OfertaDelAlta | null;
 }) {
-  const eleccion = useEleccionDeAlta();
   // El plan se lee al montar, así que el aviso solo existe en el navegador:
   // elegir aquí con su reloj no puede romper la hidratación.
-  return <AvisoDelPlan eleccion={eleccion} avisos={avisos} oferta={eleccion ? ofertaQueToca(oferta, Date.now()) : null} />;
+  return <AvisoAlMontar montaje={useMontaje()} avisos={avisos} oferta={oferta} />;
 }
 
 export function SoloSinPlanElegido({ children }: { children: ReactNode }) {
-  return <SinPlan eleccion={useEleccionDeAlta()}>{children}</SinPlan>;
+  return <SinPlan eleccion={useMontaje()?.eleccion ?? null}>{children}</SinPlan>;
 }

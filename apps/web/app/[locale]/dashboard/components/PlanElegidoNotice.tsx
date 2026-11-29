@@ -54,6 +54,7 @@ export function sobraElPlanElegido(ctx: {
  */
 export async function PlanElegidoNotice({ plan, role }: { plan: "pro" | "equipo"; role: string | null }) {
   const t = await getTranslations("dashboard");
+  const tp = await getTranslations("pricingPage");
   const puedeComprar = role == null || puede(role, "comprar");
   // La oferta Black Friday, si está en plazo: se nombra aquí y sus importes se
   // ven en Cuenta, donde se paga (lib/billing/oferta.ts).
@@ -82,7 +83,14 @@ export async function PlanElegidoNotice({ plan, role }: { plan: "pro" | "equipo"
           {t.rich("overview.planChosen.offer", {
             months: oferta.meses,
             until: oferta.fechaCorta,
-            terms: (c) => <Link href="/pricing#oferta">{c}</Link>,
+            // «Condiciones de la oferta», el nombre de las tarjetas, para un
+            // lector de pantalla: «Condiciones» a secas no dice cuáles. Aquí,
+            // en la misma pestaña: en el panel no hay nada tecleado que perder.
+            terms: (c) => (
+              <Link href="/pricing#oferta" aria-label={tp("cards.offer.terms")}>
+                {c}
+              </Link>
+            ),
           })}
         </p>
       ) : null}

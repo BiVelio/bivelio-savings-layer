@@ -202,9 +202,10 @@
       "proYearly": "{price} / asiento / año",
       "teamMonthly": "{price} / mes con {seats} asientos",
       "teamYearly": "{price} / año con {seats} asientos",
-      "offerMonthly": "{months, plural, one {# mes} other {# meses}}, después {after}",
+      "offerMonthly": "{months, plural, one {# mes} other {# meses}}, después {after}",
       "offerYearly": "el primer año, después {after}",
-      "offerFine": "Hasta el {until} (Madrid) · sin IVA",
+      "offerFine": "Hasta el {until} (Madrid)",
+      "exclVat": "sin IVA",
       "offerTerms": "Condiciones"
     },
     "openSourceQuestion": "¿Solo quieres el motor open source?",

@@ -202,9 +202,10 @@
       "proYearly": "{price} / ghế / năm",
       "teamMonthly": "{price} / tháng, gồm {seats} ghế",
       "teamYearly": "{price} / năm, gồm {seats} ghế",
-      "offerMonthly": "{months, plural, other {# tháng đầu}}, sau đó {after}",
-      "offerYearly": "năm đầu tiên, sau đó {after}",
-      "offerFine": "Đến {until} (giờ Madrid) · chưa gồm VAT",
+      "offerMonthly": "{months, plural, other {# tháng đầu}}, sau đó {after}",
+      "offerYearly": "năm đầu tiên, sau đó {after}",
+      "offerFine": "Đến {until} (giờ Madrid)",
+      "exclVat": "chưa gồm VAT",
       "offerTerms": "Điều khoản"
     },
     "openSourceQuestion": "Chỉ muốn dùng engine mã nguồn mở?",

@@ -202,9 +202,10 @@
       "proYearly": "{price} / seient / any",
       "teamMonthly": "{price} / mes amb {seats} seients",
       "teamYearly": "{price} / any amb {seats} seients",
-      "offerMonthly": "{months, plural, one {# mes} other {# mesos}}, després {after}",
+      "offerMonthly": "{months, plural, one {# mes} other {# mesos}}, després {after}",
       "offerYearly": "el primer any, després {after}",
-      "offerFine": "Fins al {until} (Madrid) · sense IVA",
+      "offerFine": "Fins al {until} (Madrid)",
+      "exclVat": "sense IVA",
       "offerTerms": "Condicions"
     },
     "openSourceQuestion": "Només vols el motor open source?",

@@ -202,9 +202,10 @@
       "proYearly": "{price} / koltuk / yıl",
       "teamMonthly": "{price} / ay, {seats} koltuk dahil",
       "teamYearly": "{price} / yıl, {seats} koltuk dahil",
-      "offerMonthly": "ilk {months, plural, one {# ay} other {# ay}}, sonrasında {after}",
+      "offerMonthly": "ilk {months, plural, one {# ay} other {# ay}}, sonrasında {after}",
       "offerYearly": "ilk yıl, sonrasında {after}",
-      "offerFine": "{until} tarihine kadar (Madrid) · KDV hariç",
+      "offerFine": "{until} tarihine kadar (Madrid)",
+      "exclVat": "KDV hariç",
       "offerTerms": "Koşullar"
     },
     "openSourceQuestion": "Yalnızca açık kaynak motoru mu istiyorsunuz?",

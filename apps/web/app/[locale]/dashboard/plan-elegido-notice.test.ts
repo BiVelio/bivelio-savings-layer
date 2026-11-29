@@ -42,8 +42,8 @@ vi.mock("next-intl/server", () => ({
   getLocale: async () => estado.locale,
 }));
 vi.mock("@/i18n/navigation", () => ({
-  Link: ({ children, href, className }: { children: ReactNode; href: unknown; className?: string }) =>
-    createElement("a", { className, href: typeof href === "string" ? href : "#cuenta" }, children),
+  Link: ({ children, href, className, ...resto }: { children: ReactNode; href: unknown; className?: string }) =>
+    createElement("a", { className, href: typeof href === "string" ? href : "#cuenta", ...resto }, children),
 }));
 
 type Traductor = (clave: string, valores?: Record<string, string | number>) => string;
@@ -86,7 +86,8 @@ describe("el aviso del plan elegido en el panel", () => {
         "Confirmar en Cuenta",
     );
     expect(html).toContain('<p class="ov-plan-oferta"><span class="ui-bdgc bf-distintivo"');
-    expect(html).toContain('<a href="/pricing#oferta">Condiciones</a>');
+    // Con el nombre de las tarjetas para un lector de pantalla: «Condiciones» a secas no dice cuáles.
+    expect(html).toContain('<a href="/pricing#oferta" aria-label="Condiciones de la oferta">Condiciones</a>');
   });
 
   it("es · sin la oferta: el título, una frase y el botón", async () => {
@@ -104,7 +105,7 @@ describe("el aviso del plan elegido en el panel", () => {
       expect(legible(con)).toContain(legible(o.fechaCorta));
       expect(legible(con)).not.toContain(legible(o.fecha));
       expect(con).toContain(`<span class="ui-bdgc__label">${t("accountPlanStrip.offerBadge", { pct: o.pct })}</span>`);
-      expect(con).toContain('href="/pricing#oferta"');
+      expect(con).toContain(`href="/pricing#oferta" aria-label="${traductor(loc, "pricingPage")("cards.offer.terms")}"`);
       expect(legible(con).length, legible(con)).toBeLessThanOrEqual(260);
 
       const sin = await pintar(loc, "equipo", "member", false);
