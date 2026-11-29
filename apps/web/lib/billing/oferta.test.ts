@@ -5,15 +5,22 @@ import { terminosDeLaOferta, plazoDeLaOferta } from "@/lib/legal/precios-publica
 import { TARIFAS_RESPALDO } from "@/lib/stripe/pricing";
 
 import {
+  CLAVE_FIN_DE_OFERTA,
   CLASE_SIN_OFERTA,
   CLASE_SOLO_OFERTA,
+  ESPERA_MAXIMA_MS,
   FIN_DE_LA_OFERTA,
   OFERTA_BLACK_FRIDAY,
+  adoptarHojaDelFin,
   codigoDeLaOferta,
+  codigoPropioGanaALaOferta,
   dentroDelPlazo,
+  esLaPromocionDeLaOferta,
   guionFinDeOferta,
   importeConOferta,
   ofertaActiva,
+  portalSinCambioDePrecio,
+  programarFinDeOferta,
   promocionDeLaOferta,
   tarifaConOferta,
 } from "./oferta";
@@ -154,15 +161,26 @@ describe("el guion del navegador retira la oferta de una página generada antes 
     }
     const documento = { adoptedStyleSheets: adoptadas as unknown[] };
     const DateFalso = { now: () => ahora };
-    new Function("Date", "CSSStyleSheet", "document", guionFinDeOferta())(DateFalso, HojaFalsa, documento);
+    new Function("Date", "CSSStyleSheet", "document", "window", guionFinDeOferta())(DateFalso, HojaFalsa, documento, ventana);
     return (documento.adoptedStyleSheets as { css: string }[]).map((h) => h.css);
   }
+  let ventana: Record<string, unknown> = {};
 
   it("antes del fin no toca nada", () => {
+    ventana = {};
     expect(ejecutar(ULTIMO_MS)).toEqual([]);
+    expect(ventana[CLAVE_FIN_DE_OFERTA]).toBeUndefined();
+  });
+
+  it("apunta en la ventana que ya adoptó la hoja, y si ya estaba no la adopta otra vez", () => {
+    ventana = {};
+    expect(ejecutar(PRIMERO_SIN)).toHaveLength(1);
+    expect(ventana[CLAVE_FIN_DE_OFERTA]).toBe(1);
+    expect(ejecutar(PRIMERO_SIN)).toHaveLength(0);
   });
 
   it("desde el fin esconde lo que es solo de la oferta y enseña su gemelo con el precio normal", () => {
+    ventana = {};
     const [hoja] = ejecutar(PRIMERO_SIN);
     expect(hoja).toContain(`.${CLASE_SOLO_OFERTA}{display:none!important}`);
     expect(hoja).toContain(`.${CLASE_SIN_OFERTA}{display:contents!important}`);
@@ -170,7 +188,133 @@ describe("el guion del navegador retira la oferta de una página generada antes 
 
   it("si el navegador no sabe adoptar hojas, no rompe la página", () => {
     expect(() =>
-      new Function("Date", "CSSStyleSheet", "document", guionFinDeOferta())({ now: () => PRIMERO_SIN }, undefined, {}),
+      new Function("Date", "CSSStyleSheet", "document", "window", guionFinDeOferta())({ now: () => PRIMERO_SIN }, undefined, {}, {}),
     ).not.toThrow();
+  });
+});
+
+describe("el fin en el cliente: también en una navegación con <Link> y en una pestaña abierta a caballo de la hora", () => {
+  function relojFalso(inicio: number) {
+    let ahora = inicio;
+    const pendientes: { id: number; fn: () => void; ms: number }[] = [];
+    let siguiente = 1;
+    return {
+      reloj: {
+        ahora: () => ahora,
+        setTimeout: (fn: () => void, ms: number) => {
+          const id = siguiente++;
+          pendientes.push({ id, fn, ms });
+          return id;
+        },
+        clearTimeout: (id: unknown) => {
+          const i = pendientes.findIndex((p) => p.id === id);
+          if (i >= 0) pendientes.splice(i, 1);
+        },
+      },
+      pendientes,
+      avanzar(ms: number) {
+        ahora += ms;
+        const p = pendientes.shift();
+        p?.fn();
+      },
+    };
+  }
+
+  it("ya pasado el fin (una carga de antes del fin abierta después): adopta la hoja al montar", () => {
+    const r = relojFalso(PRIMERO_SIN + 20 * 60_000);
+    const aplicar = vi.fn();
+    programarFinDeOferta(aplicar, r.reloj);
+    expect(aplicar).toHaveBeenCalledTimes(1);
+    expect(r.pendientes).toHaveLength(0);
+  });
+
+  it("antes del fin: programa el temporizador justo hasta el fin, y al cruzarlo adopta la hoja", () => {
+    const r = relojFalso(PRIMERO_SIN - 10 * 60_000);
+    const aplicar = vi.fn();
+    programarFinDeOferta(aplicar, r.reloj);
+    expect(aplicar).not.toHaveBeenCalled();
+    expect(r.pendientes[0]!.ms).toBe(10 * 60_000);
+    r.avanzar(10 * 60_000);
+    expect(aplicar).toHaveBeenCalledTimes(1);
+  });
+
+  it("⛔ con más de 24,8 días por delante no desborda setTimeout (que dispararía en el acto): espera el tope y vuelve a mirar", () => {
+    const r = relojFalso(EN_PLAZO);
+    const aplicar = vi.fn();
+    programarFinDeOferta(aplicar, r.reloj);
+    expect(FIN_DE_LA_OFERTA - EN_PLAZO).toBeGreaterThan(ESPERA_MAXIMA_MS);
+    expect(r.pendientes[0]!.ms).toBe(ESPERA_MAXIMA_MS);
+    r.avanzar(ESPERA_MAXIMA_MS);
+    expect(aplicar).not.toHaveBeenCalled();
+    expect(r.pendientes[0]!.ms).toBe(FIN_DE_LA_OFERTA - EN_PLAZO - ESPERA_MAXIMA_MS);
+  });
+
+  it("adoptarHojaDelFin adopta la hoja una sola vez por documento, aunque la haya puesto ya el guion", () => {
+    class HojaFalsa {
+      css = "";
+      replaceSync(css: string) {
+        this.css = css;
+      }
+    }
+    const doc = { adoptedStyleSheets: [] as CSSStyleSheet[] };
+    const win: Record<string, unknown> = {};
+    const crear = () => new HojaFalsa() as unknown as CSSStyleSheet;
+    adoptarHojaDelFin(doc, win, crear);
+    adoptarHojaDelFin(doc, win, crear);
+    expect(doc.adoptedStyleSheets).toHaveLength(1);
+    expect((doc.adoptedStyleSheets[0] as unknown as HojaFalsa).css).toContain(`.${CLASE_SOLO_OFERTA}{display:none!important}`);
+    const yaPuesta = { adoptedStyleSheets: [] as CSSStyleSheet[] };
+    adoptarHojaDelFin(yaPuesta, { [CLAVE_FIN_DE_OFERTA]: 1 }, crear);
+    expect(yaPuesta.adoptedStyleSheets).toHaveLength(0);
+  });
+});
+
+describe("el código de la oferta se reconoce aunque se borre la variable", () => {
+  it("por su id, o por la marca oferta=black_friday_2026 en el código o en su cupón", () => {
+    expect(esLaPromocionDeLaOferta({ id: "promo_1BlackFriday85" }, null, CON_VARIABLE)).toBe(true);
+    expect(esLaPromocionDeLaOferta({ id: "promo_otro", metadata: { oferta: "black_friday_2026" } }, null, SIN_VARIABLE)).toBe(true);
+    expect(esLaPromocionDeLaOferta({ id: "promo_otro" }, { metadata: { oferta: "black_friday_2026" } }, SIN_VARIABLE)).toBe(true);
+    expect(esLaPromocionDeLaOferta({ id: "promo_probadores" }, { percent_off: 100, duration: "forever" }, CON_VARIABLE)).toBe(false);
+  });
+});
+
+describe("un código propio gana a la oferta solo si no deja peor al comprador", () => {
+  it("personal (restringido a ese cliente): gana siempre", () => {
+    expect(codigoPropioGanaALaOferta({ percent_off: 10, duration: "once" }, true)).toBe(true);
+    expect(codigoPropioGanaALaOferta(null, true)).toBe(true);
+  });
+  it("el de los probadores (100 %, para siempre) gana; uno igual de 6 meses también", () => {
+    expect(codigoPropioGanaALaOferta({ percent_off: 100, duration: "forever" }, false)).toBe(true);
+    expect(codigoPropioGanaALaOferta({ percent_off: 85, duration: "repeating", duration_in_months: 6 }, false)).toBe(true);
+  });
+  it("uno peor, más corto, de una sola factura o de importe fijo: gana la oferta", () => {
+    expect(codigoPropioGanaALaOferta({ percent_off: 20, duration: "forever" }, false)).toBe(false);
+    expect(codigoPropioGanaALaOferta({ percent_off: 100, duration: "once" }, false)).toBe(false);
+    expect(codigoPropioGanaALaOferta({ percent_off: 90, duration: "repeating", duration_in_months: 3 }, false)).toBe(false);
+    expect(codigoPropioGanaALaOferta({ percent_off: null, duration: "forever" }, false)).toBe(false);
+  });
+});
+
+describe("el portal sin cambio de precio, mientras dura lo rebajado de una suscripción con la oferta", () => {
+  const ALTA = Date.parse("2026-12-01T10:00:00Z") / 1000;
+  const conOferta = (interval: "month" | "year") => ({
+    status: "active",
+    start_date: ALTA,
+    metadata: { oferta: "black_friday_2026" },
+    items: { data: [{ price: { recurring: { interval } } }] },
+  });
+  it("mensual: dentro de sus 6 meses, sí; pasados (más un día de margen), no", () => {
+    expect(portalSinCambioDePrecio(conOferta("month"), Date.parse("2027-04-25T10:00:00Z"))).toBe(true);
+    expect(portalSinCambioDePrecio(conOferta("month"), Date.parse("2027-06-01T12:00:00Z"))).toBe(true);
+    expect(portalSinCambioDePrecio(conOferta("month"), Date.parse("2027-06-02T10:00:01Z"))).toBe(false);
+  });
+  it("anual: todo el primer año que cubrió su primera factura", () => {
+    expect(portalSinCambioDePrecio(conOferta("year"), Date.parse("2027-08-01T10:00:00Z"))).toBe(true);
+    expect(portalSinCambioDePrecio(conOferta("year"), Date.parse("2027-12-02T10:00:01Z"))).toBe(false);
+  });
+  it("sin la oferta, o ya cancelada: el portal de siempre; sin fecha de alta, restringido", () => {
+    expect(portalSinCambioDePrecio({ ...conOferta("month"), metadata: {} }, Date.parse("2027-01-01T00:00:00Z"))).toBe(false);
+    expect(portalSinCambioDePrecio({ ...conOferta("month"), status: "canceled" }, Date.parse("2027-01-01T00:00:00Z"))).toBe(false);
+    expect(portalSinCambioDePrecio({ ...conOferta("month"), start_date: null }, Date.parse("2030-01-01T00:00:00Z"))).toBe(true);
   });
 });

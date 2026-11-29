@@ -49,11 +49,14 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
     ? {
         hasta: oferta.hasta,
         textos: {
+          // Hasta cuándo (hora de Madrid) y sin IVA, como todas las demás
+          // superficies con importes de la oferta.
           pro: t("signupPlanProOffer", {
             plan: tp("plans.pro.name"),
             price: oferta.pro.mensual,
             months: oferta.meses,
             after: planes.pro.mensual,
+            until: oferta.fecha,
           }),
           equipo: t("signupPlanTeamOffer", {
             plan: tp("plans.team.name"),
@@ -61,6 +64,7 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
             months: oferta.meses,
             after: planes.equipo.mensual,
             seats: planes.equipo.incluidos,
+            until: oferta.fecha,
           }),
         },
       }

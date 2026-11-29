@@ -790,7 +790,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             {/* La oferta en una línea: cuánto, cuánto dura y hasta cuándo, con
                 el enlace a sus condiciones completas en /pricing#oferta. */}
             {oferta ? (
-              <p className="planes-oferta bf-oferta">
+              <p className="bf-oferta">
                 {t.rich("pricing.offer", {
                   b: (c) => <b>{c}</b>,
                   pct: oferta.pct,
@@ -881,8 +881,18 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                  Stripe (`planes.pro.mensual`) como el resto de la página. */
               oferta ? (
                 <>
+                  {/* Con el distintivo y el precio de DESPUÉS: es la pieza que se
+                      captura y se comparte, y un precio de oferta sin lo que se paga
+                      luego omite justo la condición esencial. */}
                   <span className="pildora-precio bf-oferta" data-oferta="">
-                    Pro · {t("pricing.offerPill", { amount: oferta.pro.mensual, per: t("pricing.per"), months: oferta.meses })}
+                    Pro ·{" "}
+                    {t("pricing.offerPill", {
+                      pct: oferta.pct,
+                      amount: oferta.pro.mensual,
+                      per: t("pricing.per"),
+                      months: oferta.meses,
+                      after: planes.pro.mensual,
+                    })}
                   </span>
                   <span className="bf-normal">
                     <span className="pildora-precio">

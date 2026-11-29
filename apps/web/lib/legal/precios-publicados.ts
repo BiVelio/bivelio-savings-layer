@@ -225,7 +225,12 @@ export function plazoDeLaOferta(
  *
  * NO hay precio tachado (decisión documentada en el PR de la oferta, directiva
  * 98/6/CE art. 6 bis): se enseña lo que se paga con la oferta, cuánto dura y el
- * precio de después.
+ * precio de después. La referencia del «−85 %» es el precio normal de planes.ts
+ * (Pro 15 €, Team 129 €), el ofrecido a clientes nuevos sin interrupción desde
+ * el 29-09-2026 (#411, 51f9a6ab): más de 30 días antes de la rebaja. Los 4 € por
+ * asiento son OTRA modalidad, con comisión y cerrada a clientes nuevos desde esa
+ * fecha, y no cuentan como precio anterior de Pro. Sin tachado por prudencia, no
+ * porque la referencia no valga.
  */
 export function terminosDeLaOferta(
   locale: string,

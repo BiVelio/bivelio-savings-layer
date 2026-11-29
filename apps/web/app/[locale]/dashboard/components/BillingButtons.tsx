@@ -68,8 +68,9 @@ export function BillingButtons({
   /** Código de promoción pre-aplicado al pagar (enlace de los probadores). */
   codigo?: string | null;
   /**
-   * La oferta Black Friday en curso. Con ella el checkout aplica SU código y
-   * no el de `codigo` (no se acumulan): el panel lo dice en vez de prometer el otro.
+   * La oferta Black Friday en curso. Con ella no se acumulan: el checkout aplica
+   * el `codigo` solo si es personal o no deja peor al comprador, y si no la
+   * oferta. El panel dice esa regla en vez de prometer el código.
    */
   oferta?: OfertaDelPanel | null;
 }) {
@@ -267,8 +268,12 @@ export function BillingButtons({
           </p>
           {codigo ? (
             <p className="ck-note acct-line">
+              {/* Con la oferta, el checkout elige UNO: el código si es personal
+                  o no deja peor al comprador, si no la oferta
+                  (lib/billing/oferta.ts#codigoPropioGanaALaOferta). El panel no
+                  puede saberlo sin preguntar a Stripe, así que dice la regla. */}
               {oferta
-                ? t("accountPlanStrip.offerCodeIgnored", { codigo })
+                ? t("accountPlanStrip.offerWithCode", { codigo })
                 : t("accountPlanStrip.codigoAplicado", { codigo })}
             </p>
           ) : null}

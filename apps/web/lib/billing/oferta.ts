@@ -94,6 +94,98 @@ export function promocionDeLaOferta(ahora: number | Date = Date.now(), entorno: 
   return dentroDelPlazo(ahora) ? codigoDeLaOferta(entorno) : null;
 }
 
+/** Lo que hace falta de un código promocional de Stripe para reconocer el de la oferta. */
+export interface PromocionVista {
+  id: string;
+  metadata?: Record<string, string> | null;
+}
+/** Lo que hace falta de un cupón de Stripe para compararlo con la oferta. */
+export interface CuponVisto {
+  percent_off?: number | null;
+  duration?: string | null;
+  duration_in_months?: number | null;
+  metadata?: Record<string, string> | null;
+}
+
+/**
+ * ¿Es este el código de la oferta? Por su id (STRIPE_PROMO_BLACK_FRIDAY) o por
+ * la marca `oferta=black_friday_2026` en la metadata del código o de su cupón.
+ * La marca se comprueba aunque alguien borre la variable: sin ella, pasado el
+ * plazo, un `?codigo=` con el código legible de la oferta (el que circula desde
+ * el lanzamiento) seguiría valiendo, porque su cupón cubre los productos nuevos.
+ */
+export function esLaPromocionDeLaOferta(
+  promocion: PromocionVista,
+  cupon: CuponVisto | null,
+  entorno: Entorno = process.env,
+): boolean {
+  if (promocion.id === codigoDeLaOferta(entorno)) return true;
+  return promocion.metadata?.oferta === OFERTA_BLACK_FRIDAY.id || cupon?.metadata?.oferta === OFERTA_BLACK_FRIDAY.id;
+}
+
+/**
+ * ¿Gana el código PROPIO del comprador a la oferta? No se acumulan (Stripe aplica
+ * un solo descuento), así que hay que elegir uno, y la oferta no puede dejar
+ * peor a quien ya tenía algo mejor pactado:
+ *
+ *   · un código PERSONAL (restringido a ese cliente de Stripe) es un trato hecho
+ *     a mano para él: gana siempre;
+ *   · un código general gana si descuenta AL MENOS el mismo porcentaje durante AL
+ *     MENOS el mismo tiempo: «para siempre», o «repeating» de 6 meses o más. El
+ *     de los probadores (100 %, «para siempre») gana; uno del 100 % de un solo
+ *     mes, no (es una factura frente a seis).
+ *
+ * Todo lo demás —un código peor, uno de importe fijo, uno que no existe— deja la
+ * oferta. Lo dicen /pricing#oferta y el panel.
+ */
+export function codigoPropioGanaALaOferta(cupon: CuponVisto | null, personal: boolean): boolean {
+  if (personal) return true;
+  if (!cupon || cupon.percent_off == null || cupon.percent_off < OFERTA_BLACK_FRIDAY.porcentaje) return false;
+  if (cupon.duration === "forever") return true;
+  return cupon.duration === "repeating" && (cupon.duration_in_months ?? 0) >= OFERTA_BLACK_FRIDAY.mesesEnMensual;
+}
+
+/** Lo que hace falta de una suscripción de Stripe para decidir el portal. */
+export interface SuscripcionVista {
+  status: string;
+  start_date?: number | null;
+  metadata?: Record<string, string> | null;
+  items?: { data: { price?: { recurring?: { interval?: string | null } | null } | null }[] } | null;
+}
+
+const ESTADOS_TERMINADOS: ReadonlySet<string> = new Set(["canceled", "incomplete_expired"]);
+
+/** `ms` más `meses` meses de calendario, en UTC (como cuenta Stripe la duración de un cupón). */
+function sumarMeses(ms: number, meses: number): number {
+  const d = new Date(ms);
+  d.setUTCMonth(d.getUTCMonth() + meses);
+  return d.getTime();
+}
+
+/**
+ * ¿Hay que abrirle a esta suscripción el portal SIN cambio de precio?
+ *
+ * El cupón cuenta TIEMPO (6 meses desde el alta), no facturas, y el portal
+ * factura en el acto (`always_invoice`). Así que un cliente mensual con la
+ * oferta que pasa a anual dentro de sus 6 meses se llevaría el −85 % sobre un
+ * año entero, y uno anual que pasa a mensual se llevaría un crédito calculado
+ * sobre un año que pagó rebajado. Ninguna de las dos cosas es lo publicado ni
+ * lo decidido.
+ *
+ * Mientras dure lo rebajado —6 meses desde el alta en mensual; el primer año
+ * entero en anual, que es lo que cubrió su primera factura—, más un día de
+ * margen, la suscripción con la oferta (`metadata.oferta`) solo puede cambiar
+ * de asientos en el portal. Sin `start_date` se restringe: lo prudente.
+ */
+export function portalSinCambioDePrecio(sub: SuscripcionVista, ahora: number | Date = Date.now()): boolean {
+  if (sub.metadata?.oferta !== OFERTA_BLACK_FRIDAY.id) return false;
+  if (ESTADOS_TERMINADOS.has(sub.status)) return false;
+  if (sub.start_date == null) return true;
+  const anual = sub.items?.data.some((it) => it.price?.recurring?.interval === "year") ?? false;
+  const hasta = sumarMeses(sub.start_date * 1000, anual ? 12 : OFERTA_BLACK_FRIDAY.mesesEnMensual) + 24 * 3600 * 1000;
+  return instante(ahora) < hasta;
+}
+
 /**
  * Un importe (en céntimos) con el descuento de la oferta, redondeado al
  * céntimo como lo redondea Stripe. Los de hoy son exactos: 1.500 → 225,
@@ -127,11 +219,76 @@ export function tarifaConOferta(tarifa: TarifaDePlan): TarifaDePlan {
  */
 export const CLASE_SOLO_OFERTA = "bf-oferta";
 export const CLASE_SIN_OFERTA = "bf-normal";
+/** La hoja del fin: esconde lo de la oferta y enseña su gemelo con el precio normal. */
+export const HOJA_FIN_DE_OFERTA = `.${CLASE_SOLO_OFERTA}{display:none!important}.${CLASE_SIN_OFERTA}{display:contents!important}`;
+/** Dónde apunta la página que ya adoptó la hoja (el guion o el componente), para no adoptarla dos veces. */
+export const CLAVE_FIN_DE_OFERTA = "__bfFinDeOferta";
 
 export function guionFinDeOferta(): string {
-  const hoja = `.${CLASE_SOLO_OFERTA}{display:none!important}.${CLASE_SIN_OFERTA}{display:contents!important}`;
   return (
-    `try{if(Date.now()>=${FIN_DE_LA_OFERTA}){var s=new CSSStyleSheet();s.replaceSync(${JSON.stringify(hoja)});` +
-    `document.adoptedStyleSheets=document.adoptedStyleSheets.concat(s)}}catch(e){}`
+    `try{if(Date.now()>=${FIN_DE_LA_OFERTA}&&!window.${CLAVE_FIN_DE_OFERTA}){var s=new CSSStyleSheet();s.replaceSync(${JSON.stringify(HOJA_FIN_DE_OFERTA)});` +
+    `document.adoptedStyleSheets=document.adoptedStyleSheets.concat(s);window.${CLAVE_FIN_DE_OFERTA}=1}}catch(e){}`
   );
+}
+
+/**
+ * EL FIN EN EL CLIENTE, además del guion. El guion en línea solo corre cuando el
+ * HTML se carga entero: React no ejecuta un `<script>` que inserta él, así que
+ * en una navegación con `<Link>` hacia una carga RSC de antes del fin, o en una
+ * pestaña abierta a caballo de la hora, la oferta se seguiría viendo. Esto lo
+ * monta la barra de navegación (todas las páginas públicas): al montar adopta
+ * la hoja si ya pasó el fin y, si no, programa un temporizador hasta el fin.
+ *
+ * `setTimeout` desborda por encima de 2^31-1 ms (unos 24,8 días) y dispara EN
+ * EL ACTO: con más espera que eso se programa el tope y se vuelve a mirar.
+ */
+export const ESPERA_MAXIMA_MS = 2 ** 31 - 1;
+
+export interface RelojDelFin {
+  ahora: () => number;
+  setTimeout: (fn: () => void, ms: number) => unknown;
+  clearTimeout: (id: unknown) => void;
+}
+
+export function programarFinDeOferta(aplicar: () => void, reloj: RelojDelFin): { reevaluar: () => void; cancelar: () => void } {
+  let id: unknown;
+  let hecho = false;
+  const reevaluar = () => {
+    if (hecho) return;
+    if (id !== undefined) reloj.clearTimeout(id);
+    id = undefined;
+    const ahora = reloj.ahora();
+    if (Number.isNaN(ahora) || ahora >= FIN_DE_LA_OFERTA) {
+      hecho = true;
+      aplicar();
+      return;
+    }
+    id = reloj.setTimeout(reevaluar, Math.min(FIN_DE_LA_OFERTA - ahora, ESPERA_MAXIMA_MS));
+  };
+  reevaluar();
+  return {
+    reevaluar,
+    cancelar: () => {
+      hecho = true;
+      if (id !== undefined) reloj.clearTimeout(id);
+      id = undefined;
+    },
+  };
+}
+
+/** Adopta la hoja del fin, una sola vez por documento (la haya puesto o no el guion). */
+export function adoptarHojaDelFin(
+  doc: { adoptedStyleSheets: CSSStyleSheet[] } = document,
+  win: Record<string, unknown> = window as unknown as Record<string, unknown>,
+  crearHoja: () => CSSStyleSheet = () => new CSSStyleSheet(),
+): void {
+  if (win[CLAVE_FIN_DE_OFERTA]) return;
+  try {
+    const hoja = crearHoja();
+    hoja.replaceSync(HOJA_FIN_DE_OFERTA);
+    doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, hoja];
+    win[CLAVE_FIN_DE_OFERTA] = 1;
+  } catch {
+    /* sin hojas construidas (navegadores de antes de 2023): el panel y el pago ya cobran el precio normal */
+  }
 }

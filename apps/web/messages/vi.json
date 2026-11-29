@@ -198,8 +198,8 @@
     "signupMedir": "Hoặc bắt đầu miễn phí với Measure: gói cloud miễn phí cho nhóm nhỏ, không cần thẻ, tối đa {seats} chỗ và {requests} yêu cầu mỗi ngày, với các đòn bẩy y hệt như khi không có khóa và khoản tiết kiệm thực trong bảng điều khiển. Tiết kiệm từ @bivelio/savings-layer {saves} trở lên; các phiên bản cũ hơn chỉ quan sát.",
     "signupPlanPro": "Bạn đã chọn {plan} — {price} mỗi chỗ mỗi tháng. Tạo tài khoản, xác nhận email, rồi bạn sẽ thanh toán trong bảng điều khiển qua Stripe.",
     "signupPlanTeam": "Bạn đã chọn {plan} — {price} mỗi tháng, bao gồm {seats} chỗ. Tạo tài khoản, xác nhận email, rồi bạn sẽ thanh toán trong bảng điều khiển qua Stripe.",
-    "signupPlanProOffer": "Bạn đã chọn {plan} — với ưu đãi Black Friday, {price} mỗi ghế mỗi tháng trong {months, plural, other {# tháng đầu}}; sau đó {after}. Tạo tài khoản, xác nhận email, rồi bạn sẽ thanh toán trong bảng điều khiển qua Stripe.",
-    "signupPlanTeamOffer": "Bạn đã chọn {plan} — với ưu đãi Black Friday, {price} mỗi tháng trong {months, plural, other {# tháng đầu}}, đã gồm {seats} ghế; sau đó {after}. Tạo tài khoản, xác nhận email, rồi bạn sẽ thanh toán trong bảng điều khiển qua Stripe.",
+    "signupPlanProOffer": "Bạn đã chọn {plan} — với ưu đãi Black Friday, {price} mỗi ghế mỗi tháng trong {months, plural, other {# tháng đầu}}; sau đó {after}. Ưu đãi áp dụng đến {until} giờ Madrid; giá chưa gồm VAT. Tạo tài khoản, xác nhận email, rồi bạn sẽ thanh toán trong bảng điều khiển qua Stripe.",
+    "signupPlanTeamOffer": "Bạn đã chọn {plan} — với ưu đãi Black Friday, {price} mỗi tháng trong {months, plural, other {# tháng đầu}}, đã gồm {seats} ghế; sau đó {after}. Ưu đãi áp dụng đến {until} giờ Madrid; giá chưa gồm VAT. Tạo tài khoản, xác nhận email, rồi bạn sẽ thanh toán trong bảng điều khiển qua Stripe.",
     "openSourceQuestion": "Chỉ muốn dùng engine mã nguồn mở?",
     "openSourceLink": "Cài đặt không cần tài khoản",
     "showPassword": "Hiện mật khẩu",
@@ -642,7 +642,8 @@
       "pasteHint": "Dán nó vào <code></code> để kết nối SDK với gói Cloud của bạn. Nó hết hạn vào cuối kỳ thanh toán: hãy thêm một khóa tài khoản dịch vụ bên dưới và SDK sẽ tự mình gia hạn nó.",
       "issuing": "Đang cấp…",
       "getKey": "Nhận khóa cấp phép của bạn →",
-      "priceNote": "{monthly} mỗi ghế mỗi tháng hoặc {yearly} mỗi ghế mỗi năm. Tài khoản này chưa có gói đăng ký? Hãy bắt đầu ở mục Tài khoản."
+      "priceNote": "{monthly} mỗi ghế mỗi tháng hoặc {yearly} mỗi ghế mỗi năm. Tài khoản này chưa có gói đăng ký? Hãy bắt đầu ở mục Tài khoản.",
+      "priceNoteOffer": "Với ưu đãi Black Friday, {monthly} mỗi ghế mỗi tháng trong {months, plural, other {# tháng đầu}} hoặc {yearly} mỗi ghế trên hóa đơn năm đầu tiên; sau đó {afterMonthly} mỗi tháng hoặc {afterYearly} mỗi năm. Tài khoản này chưa có gói đăng ký? Hãy bắt đầu ở mục Tài khoản."
     },
     "serviceAccountKeySection": {
       "errCreate": "Không thể tạo khóa.",
@@ -780,6 +781,7 @@
       "personalNote": "Cá nhân — chưa có tổ chức nào được liên kết. Một tài khoản BiVelio, dùng chung cho cả bộ sản phẩm.",
       "plan": "gói",
       "planBody": "BV-SALA là open core — không khóa nó chạy ở chế độ Community; khóa được đặt nhưng không hợp lệ vẫn fail-closed. Cloud thêm bảng điều khiển nhóm, đo lường dùng chung, chỗ và giấy phép. Pro: {monthly} mỗi chỗ mỗi tháng hoặc {yearly} mỗi chỗ mỗi năm. Team: {teamMonthly} mỗi tháng với {included} chỗ kèm theo. Không hoa hồng trên khoản tiết kiệm của bạn. Một chỗ là một máy hoặc danh tính dịch vụ đang hoạt động, không phải một người.",
+      "planBodyOffer": "<terms>Ưu đãi Black Friday</terms>: giảm {pct} trên các mức giá này trong {months, plural, other {# tháng đầu}} khi thanh toán hằng tháng, hoặc trên hóa đơn năm đầu tiên, nếu bạn đăng ký đến {until} giờ Madrid.",
       "managePlan": "Quản lý gói →",
       "subscribe": "Đăng ký →",
       "checkoutMonthly": "Đăng ký — {monthly}/ghế/tháng →",
@@ -839,7 +841,7 @@
       "seatsMore": "Thêm một ghế",
       "seatsLess": "Bớt một ghế",
       "offerBadge": "Black Friday · −{pct}",
-      "offerProPrice": "{monthly} mỗi ghế mỗi tháng trong {months, plural, other {# tháng đầu}} (sau đó {afterMonthly}) · {yearly} mỗi ghế cho năm đầu tiên (sau đó {afterYearly})",
+      "offerProPrice": "{monthly} mỗi ghế mỗi tháng trong {months, plural, other {# tháng đầu}} (sau đó {afterMonthly}) · {yearly} mỗi ghế trên hóa đơn năm đầu tiên (sau đó {afterYearly})",
       "offerTeamPrice": "{monthly} mỗi tháng trong {months, plural, other {# tháng đầu}} (sau đó {afterMonthly}) · {yearly} cho năm đầu tiên (sau đó {afterYearly}) · đã gồm {included} ghế",
       "offerTeamHint": "Team bao gồm {included} ghế; mỗi ghế thêm {extra} mỗi tháng trong {months, plural, other {# tháng đầu}} (sau đó {after}). Không thể mua ít hơn {included}.",
       "offerCheckoutMonthly": "Đăng ký — {monthly}/ghế/tháng trong {months, plural, other {# tháng}} →",
@@ -847,7 +849,7 @@
       "offerCheckoutTeamMonthly": "Đăng ký Team — từ {monthly}/tháng trong {months, plural, other {# tháng}} →",
       "offerCheckoutTeamYearly": "Đăng ký Team — từ {yearly} cho năm đầu tiên →",
       "offerNote": "<b>Black Friday:</b> giảm {pct} cho {months, plural, other {# hóa đơn tháng đầu tiên}} hoặc hóa đơn năm đầu tiên; sau đó là giá thông thường. Áp dụng đến {until} giờ Madrid. Không cộng dồn với mã khác. <terms>Điều khoản ưu đãi</terms>",
-      "offerCodeIgnored": "Trong thời gian ưu đãi Black Friday, các mã khác không được áp dụng: khi thanh toán, hệ thống áp dụng ưu đãi chứ không phải mã {codigo}."
+      "offerWithCode": "Các mức giảm không cộng dồn: nếu mã {codigo} dành riêng cho tài khoản của bạn, hoặc giảm ít nhất bằng ưu đãi trong ít nhất cùng thời gian, khi thanh toán mã của bạn sẽ được áp dụng; nếu không, áp dụng ưu đãi Black Friday."
     },
     "referenceLedgerCards": {
       "proven": "đã chứng minh",
@@ -1432,8 +1434,8 @@
       "taxNote": "Chưa bao gồm VAT. Nếu công ty của quý vị có mã số VAT của EU, cơ chế reverse charge sẽ được áp dụng.",
       "community": "<b>Community không phải là một gói.</b> Engine mã nguồn mở miễn phí và chạy không cần tài khoản: <install>cài đặt</install> bất cứ lúc nào. Bốn gói bên dưới thuộc Savings Cloud.",
       "fullTerms": "Xem bảng giá đã công bố",
-      "offer": "<b>Black Friday:</b> giảm {pct} cho Pro và Team, trong {months, plural, other {# tháng đầu}} khi thanh toán hằng tháng hoặc năm đầu tiên khi thanh toán hằng năm; sau đó là giá thông thường. Áp dụng đến {until} giờ Madrid. Chưa bao gồm VAT. <terms>Điều khoản ưu đãi</terms>",
-      "offerPill": "{amount} {per} · {months, plural, other {# tháng}}"
+      "offer": "<b>Black Friday:</b> giảm {pct} cho Pro và Team, trong {months, plural, other {# tháng đầu}} khi thanh toán hằng tháng hoặc năm đầu tiên khi thanh toán hằng năm; sau đó là giá thông thường. Áp dụng đến {until} giờ Madrid. <terms>Điều khoản ưu đãi</terms>",
+      "offerPill": "Black Friday −{pct} · {amount} {per} trong {months, plural, other {# tháng đầu}}; sau đó {after}"
     },
     "footer": {
       "ctaTitle": "Đo trên chính lưu lượng của bạn",
@@ -2333,10 +2335,10 @@
     "offer": {
       "title": "Ưu đãi Black Friday",
       "what": "<b>Áp dụng cho:</b> giảm {pct} cho Pro và Team, kể cả từng ghế bổ sung của Team. Measure vẫn miễn phí và Enterprise không thay đổi.",
-      "amounts": "<b>Với ưu đãi:</b> Pro {proMonthly} mỗi ghế mỗi tháng hoặc {proYearly} mỗi ghế cho năm đầu tiên. Team {teamMonthly} mỗi tháng hoặc {teamYearly} cho năm đầu tiên, đã gồm {included} ghế; mỗi ghế bổ sung {extraMonthly} mỗi tháng hoặc {extraYearly} cho năm đầu tiên. Tính bằng {currency}.",
-      "duration": "<b>Thời hạn:</b> với thanh toán hằng tháng, mức giảm áp dụng cho {months, plural, other {# hóa đơn đầu tiên}}; với thanh toán hằng năm, cho hóa đơn đầu tiên, tức hóa đơn của năm đầu. Sau đó bạn trả giá thông thường: Pro {proMonthly} mỗi ghế mỗi tháng hoặc {proYearly} mỗi ghế mỗi năm; Team {teamMonthly} mỗi tháng hoặc {teamYearly} mỗi năm, cộng {extraMonthly} mỗi tháng hoặc {extraYearly} mỗi năm cho mỗi ghế bổ sung.",
+      "amounts": "<b>Với ưu đãi:</b> Pro {proMonthly} mỗi ghế mỗi tháng hoặc {proYearly} mỗi ghế trên hóa đơn năm đầu tiên. Team {teamMonthly} mỗi tháng hoặc {teamYearly} cho năm đầu tiên, đã gồm {included} ghế; mỗi ghế bổ sung {extraMonthly} mỗi tháng hoặc {extraYearly} trên hóa đơn năm đầu tiên. Tính bằng {currency}.",
+      "duration": "<b>Thời hạn:</b> mức giảm kéo dài {months, plural, other {# tháng}} kể từ khi bạn đăng ký. Với thanh toán hằng tháng, mức giảm áp dụng cho {months, plural, other {# kỳ thanh toán đầu tiên}}; với thanh toán hằng năm, cho khoản thanh toán của năm đầu tiên. Các ghế bạn thêm trong {months, plural, other {# tháng}} đó cũng được giảm; các ghế thêm sau đó được tính theo tỷ lệ với giá thông thường. Sau đó bạn trả giá thông thường: Pro {proMonthly} mỗi ghế mỗi tháng hoặc {proYearly} mỗi ghế mỗi năm; Team {teamMonthly} mỗi tháng hoặc {teamYearly} mỗi năm, cộng {extraMonthly} mỗi tháng hoặc {extraYearly} mỗi năm cho mỗi ghế bổ sung.",
       "until": "<b>Đến khi nào:</b> áp dụng cho các gói đăng ký Pro hoặc Team mới được tạo từ tài khoản của bạn đến {until} giờ Madrid ({utc} UTC). Từ thời điểm đó, trang web và thanh toán tự quay về giá thông thường. Ai đã đăng ký với ưu đãi vẫn giữ phần còn lại của {months, plural, other {# tháng đầu}} hoặc của năm đầu tiên.",
-      "rules": "<b>Không hồi tố:</b> không thay đổi giá của các gói đăng ký tạo trước khi có ưu đãi. <b>Không cộng dồn</b> với mã khuyến mãi khác: trong thời gian ưu đãi, thanh toán áp dụng ưu đãi này và không nhận mã nào khác.",
+      "rules": "<b>Không hồi tố:</b> không thay đổi giá của các gói đăng ký tạo trước khi có ưu đãi. <b>Không cộng dồn</b> với mã khuyến mãi khác: chỉ áp dụng một mức giảm. Nếu bạn có mã riêng dành cho tài khoản của bạn, hoặc giảm ít nhất bằng ưu đãi trong ít nhất cùng thời gian, mã của bạn sẽ được áp dụng thay cho ưu đãi; nếu không, áp dụng ưu đãi này.",
       "scope": "Mức giảm áp dụng cho phí đăng ký. Khoản điều chỉnh cho số ghế dùng vượt gói đăng ký trong một tháng đã khóa sổ (xem “Cách đếm và tính phí một chỗ”) được tính theo giá thông thường. <b>Giá chưa bao gồm VAT.</b>"
     },
     "seat": {
@@ -2458,7 +2460,7 @@
         "monthly": "{months, plural, other {# tháng đầu}}; sau đó {amount}",
         "yearly": "Năm đầu tiên; sau đó {amount}",
         "extraMonthly": "{amount} mỗi tháng trong {months, plural, other {# tháng đầu}}; sau đó {after}",
-        "extraYearly": "{amount} cho năm đầu tiên; sau đó {after}",
+        "extraYearly": "{amount} trên hóa đơn năm đầu tiên; sau đó {after}",
         "terms": "Điều khoản ưu đãi"
       }
     },

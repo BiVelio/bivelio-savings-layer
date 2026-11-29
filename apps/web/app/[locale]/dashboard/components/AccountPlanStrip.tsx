@@ -258,6 +258,19 @@ export async function AccountPlanStrip({
               included: incluidos,
             })}
           </p>
+          {/* Mientras dura la oferta, estos son los precios de DESPUÉS: se dice,
+              con el enlace a sus condiciones, para que el panel no dé dos cifras
+              sin explicar cuál es cuál. */}
+          {oferta ? (
+            <p>
+              {t.rich("accountPlanStrip.planBodyOffer", {
+                pct: oferta.pct,
+                months: oferta.meses,
+                until: oferta.fecha,
+                terms: (c) => <Link href="/pricing#oferta">{c}</Link>,
+              })}
+            </p>
+          ) : null}
         </details>
       </section>
 

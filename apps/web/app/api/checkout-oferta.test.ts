@@ -6,7 +6,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
  *  · Dentro de plazo y con STRIPE_PROMO_BLACK_FRIDAY, TODO checkout de Pro o
  *    Team, mensual o anual, lleva `discounts: [{ promotion_code }]` con el
  *    código de la oferta, sin que el comprador teclee nada.
- *  · Si trae su propio código, gana la oferta: no se suman y el suyo ni se busca.
+ *  · Si trae su propio código, no se suman: gana el suyo solo si es personal o
+ *    no le deja peor (lib/billing/oferta.ts#codigoPropioGanaALaOferta).
+ *  · Pasado el plazo, el código de la oferta puesto a mano no vale.
  *  · Fuera de plazo o sin la variable, el checkout es exactamente el de antes.
  *  · Y la guardia anti-doble-cobro sigue reconociendo las suscripciones del
  *    catálogo ANTERIOR (lib/billing/precios-anteriores.ts) cuando las variables
@@ -86,6 +88,34 @@ const consulta = (tabla: string) => {
   return q;
 };
 
+/**
+ * Los códigos y cupones del Stripe falso. Los productos viejos de Savings son
+ * prod_V2XQ3HkuqepJ2O / prod_V2XSsOHaWcyKrZ; los nuevos, prod_pro_nuevo y
+ * prod_team_nuevo. En Stripe `applies_to` NO se edita: un cupón de antes del
+ * cambio solo cubre los viejos, y para que valga hay que crear otro.
+ */
+const VIEJOS = ["prod_V2XQ3HkuqepJ2O", "prod_V2XSsOHaWcyKrZ"];
+const NUEVOS = ["prod_pro_nuevo", "prod_team_nuevo"];
+const CUPONES: Record<string, Record<string, unknown>> = {
+  cup_probadores_viejo: { percent_off: 100, duration: "forever", applies_to: { products: VIEJOS } },
+  cup_probadores_nuevo: { percent_off: 100, duration: "forever", applies_to: { products: [...VIEJOS, ...NUEVOS] } },
+  cup_diez: { percent_off: 10, duration: "forever", applies_to: { products: NUEVOS } },
+  cup_un_mes: { percent_off: 100, duration: "once", applies_to: { products: NUEVOS } },
+  cup_oferta: { percent_off: 85, duration: "repeating", duration_in_months: 6, applies_to: { products: NUEVOS }, metadata: { oferta: "black_friday_2026" } },
+  cup_shield: { percent_off: 50, duration: "forever", applies_to: { products: ["prod_shield"] } },
+};
+const CODIGOS: Record<string, { id: string; customer: string | null; promotion: { type: string; coupon: string } }> = {
+  "PROBADORES-SEPT": { id: "promo_probadores", customer: null, promotion: { type: "coupon", coupon: "cup_probadores_viejo" } },
+  "PROBADORES-NUEVO": { id: "promo_probadores_nuevo", customer: null, promotion: { type: "coupon", coupon: "cup_probadores_nuevo" } },
+  DIEZ: { id: "promo_diez", customer: null, promotion: { type: "coupon", coupon: "cup_diez" } },
+  "UN-MES": { id: "promo_un_mes", customer: null, promotion: { type: "coupon", coupon: "cup_un_mes" } },
+  "SOCIO-PERSONAL": { id: "promo_socio", customer: "cus_stripe", promotion: { type: "coupon", coupon: "cup_diez" } },
+  BLACKFRIDAY85: { id: "promo_1BlackFriday85", customer: null, promotion: { type: "coupon", coupon: "cup_oferta" } },
+  // Otro código del MISMO cupón de la oferta, con otro id: lo reconoce la marca del cupón.
+  "BLACKFRIDAY-BIS": { id: "promo_otro_de_la_oferta", customer: null, promotion: { type: "coupon", coupon: "cup_oferta" } },
+  "SHIELD-50": { id: "promo_shield", customer: null, promotion: { type: "coupon", coupon: "cup_shield" } },
+};
+
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ from: consulta }) }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
@@ -115,21 +145,21 @@ vi.mock("@/lib/stripe/client", () => ({
       list: async ({ code, active }: { code: string; active?: boolean }) => {
         busquedasDeCodigo.push(code);
         if (active === false) return { data: [] };
-        if (code === "PROBADORES-SEPT") return { data: [{ id: "promo_probadores", code, active: true, customer: null, promotion: { type: "coupon", coupon: "cup_savings" } }] };
-        if (code === "SHIELD-50") return { data: [{ id: "promo_shield", code, active: true, customer: null, promotion: { type: "coupon", coupon: "cup_shield" } }] };
-        if (code === "SOLO-OTRO") return { data: [{ id: "promo_ajeno", code, active: true, customer: "cus_otra_persona", promotion: { type: "coupon", coupon: "cup_savings" } }] };
-        return { data: [] };
+        const pc = CODIGOS[code];
+        return { data: pc ? [{ code, active: true, metadata: {}, ...pc }] : [] };
       },
     },
     coupons: {
+      retrieve: async (id: string) => ({ id, metadata: {}, ...CUPONES[id] }),
+    },
+    // Las variables YA apuntan a los productos NUEVOS de Savings (lo que se
+    // encenderá en producción): un cupón acotado a los viejos no los cubre.
+    prices: {
       retrieve: async (id: string) => ({
         id,
-        percent_off: 100,
-        duration: "forever",
-        applies_to: { products: id === "cup_savings" ? ["prod_savings_mensual", "prod_savings_anual"] : ["prod_shield"] },
+        product: id === "price_pro" ? "prod_pro_nuevo" : id === "price_equipo" ? "prod_team_nuevo" : "prod_V2XQ3HkuqepJ2O",
       }),
     },
-    prices: { retrieve: async (id: string) => ({ id, product: "prod_savings_mensual" }) },
     customers: {
       list: async ({ email }: { email: string }) => {
         if (e.fallar === "stripe") throw new Error("stripe caído");
@@ -224,14 +254,42 @@ describe("la oferta Black Friday se aplica sola, y solo cuando toca", () => {
     expect(sesion!.allow_promotion_codes).toBe(true);
   });
 
-  it("⛔ no se acumula: con un código propio válido, gana la oferta y el suyo ni se busca", async () => {
+  it("⛔ no se acumula: con un código propio PEOR que la oferta (10 % para siempre), gana la oferta", async () => {
     reloj(EN_PLAZO);
     vi.stubEnv("STRIPE_PROMO_BLACK_FRIDAY", PROMO);
     const { POST } = await import("./stripe/checkout/route");
-    const res = await POST(peticion({ plan: "pro", period: "monthly", codigo: "PROBADORES-SEPT" }));
+    const res = await POST(peticion({ plan: "pro", period: "monthly", codigo: "DIEZ" }));
     expect(res.status).toBe(200);
     expect(sesion!.discounts).toEqual([{ promotion_code: PROMO }]);
-    expect(busquedasDeCodigo).toEqual([]);
+    expect((sesion!.metadata as Record<string, string>).oferta).toBe("black_friday_2026");
+  });
+
+  it("un 100 % de UNA sola factura tampoco gana a la oferta (es una factura frente a seis)", async () => {
+    reloj(EN_PLAZO);
+    vi.stubEnv("STRIPE_PROMO_BLACK_FRIDAY", PROMO);
+    const { POST } = await import("./stripe/checkout/route");
+    expect((await POST(peticion({ plan: "pro", period: "monthly", codigo: "UN-MES" }))).status).toBe(200);
+    expect(sesion!.discounts).toEqual([{ promotion_code: PROMO }]);
+  });
+
+  it("el de los probadores (100 %, para siempre) gana a la oferta: no se le cobra lo que antes era gratis", async () => {
+    reloj(EN_PLAZO);
+    vi.stubEnv("STRIPE_PROMO_BLACK_FRIDAY", PROMO);
+    const { POST } = await import("./stripe/checkout/route");
+    expect((await POST(peticion({ plan: "pro", period: "monthly", codigo: "PROBADORES-NUEVO" }))).status).toBe(200);
+    expect(sesion!.discounts).toEqual([{ promotion_code: "promo_probadores_nuevo" }]);
+    // No entró con la oferta: la suscripción no lleva su marca.
+    expect((sesion!.metadata as Record<string, string>).oferta).toBeUndefined();
+    expect((sesion!.subscription_data as { metadata: Record<string, string> }).metadata.oferta).toBeUndefined();
+  });
+
+  it("un código PERSONAL (restringido a este cliente) gana a la oferta aunque descuente menos", async () => {
+    reloj(EN_PLAZO);
+    vi.stubEnv("STRIPE_PROMO_BLACK_FRIDAY", PROMO);
+    e.orgs = [{ id: ORG_NUEVA, stripe_customer_id: CLIENTE.id }];
+    const { POST } = await import("./stripe/checkout/route");
+    expect((await POST(peticion({ plan: "pro", period: "monthly", codigo: "SOCIO-PERSONAL" }))).status).toBe(200);
+    expect(sesion!.discounts).toEqual([{ promotion_code: "promo_socio" }]);
   });
 
   it("con un código propio que no existe, tampoco hay 400: se aplica la oferta", async () => {
@@ -243,13 +301,65 @@ describe("la oferta Black Friday se aplica sola, y solo cuando toca", () => {
     expect(sesion!.discounts).toEqual([{ promotion_code: PROMO }]);
   });
 
+  it("en plazo, el código de la oferta puesto a mano en ?codigo= es la oferta misma", async () => {
+    reloj(EN_PLAZO);
+    vi.stubEnv("STRIPE_PROMO_BLACK_FRIDAY", PROMO);
+    const { POST } = await import("./stripe/checkout/route");
+    expect((await POST(peticion({ plan: "equipo", period: "yearly", seats: 10, codigo: "BLACKFRIDAY85" }))).status).toBe(200);
+    expect(sesion!.discounts).toEqual([{ promotion_code: PROMO }]);
+    expect((sesion!.metadata as Record<string, string>).oferta).toBe("black_friday_2026");
+  });
+
   it("pasada la oferta, el código propio vuelve a ser el de siempre (se busca y se aplica)", async () => {
     reloj(FUERA_DE_PLAZO);
     vi.stubEnv("STRIPE_PROMO_BLACK_FRIDAY", PROMO);
     const { POST } = await import("./stripe/checkout/route");
+    expect((await POST(peticion({ plan: "pro", period: "monthly", codigo: "PROBADORES-NUEVO" }))).status).toBe(200);
+    expect(sesion!.discounts).toEqual([{ promotion_code: "promo_probadores_nuevo" }]);
+    expect(busquedasDeCodigo).toEqual(["PROBADORES-NUEVO"]);
+  });
+
+  it("⛔ pasado el plazo, el código de la oferta tecleado en ?codigo= es un 400, aunque Stripe lo dé por activo", async () => {
+    reloj(FUERA_DE_PLAZO);
+    vi.stubEnv("STRIPE_PROMO_BLACK_FRIDAY", PROMO);
+    const { POST } = await import("./stripe/checkout/route");
+    const res = await POST(peticion({ plan: "pro", period: "monthly", codigo: "BLACKFRIDAY85" }));
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as { code: string }).code).toBe("codigo_invalido");
+    expect(sesion).toBeNull();
+  });
+
+  it("⛔ y lo mismo con la variable ya borrada: lo reconoce la marca oferta=black_friday_2026 del cupón", async () => {
+    reloj(FUERA_DE_PLAZO);
+    const { POST } = await import("./stripe/checkout/route");
+    for (const codigo of ["BLACKFRIDAY85", "BLACKFRIDAY-BIS"]) {
+      sesion = null;
+      const res = await POST(peticion({ plan: "equipo", period: "monthly", seats: 10, codigo }));
+      expect(res.status, codigo).toBe(400);
+      expect(sesion, codigo).toBeNull();
+    }
+  });
+
+  it("⛔ con las variables en los productos NUEVOS, un cupón acotado a los VIEJOS ya no vale: 400 (hay que recrearlo en Stripe)", async () => {
+    reloj(FUERA_DE_PLAZO);
+    const { POST } = await import("./stripe/checkout/route");
+    const res = await POST(peticion({ plan: "pro", period: "monthly", codigo: "PROBADORES-SEPT" }));
+    expect(res.status).toBe(400);
+    expect(sesion).toBeNull();
+  });
+
+  it("y durante la oferta, ese mismo cupón viejo deja la oferta (no un 400)", async () => {
+    reloj(EN_PLAZO);
+    vi.stubEnv("STRIPE_PROMO_BLACK_FRIDAY", PROMO);
+    const { POST } = await import("./stripe/checkout/route");
     expect((await POST(peticion({ plan: "pro", period: "monthly", codigo: "PROBADORES-SEPT" }))).status).toBe(200);
-    expect(sesion!.discounts).toEqual([{ promotion_code: "promo_probadores" }]);
-    expect(busquedasDeCodigo).toEqual(["PROBADORES-SEPT"]);
+    expect(sesion!.discounts).toEqual([{ promotion_code: PROMO }]);
+  });
+
+  it("un código de otro producto de la cuenta (Shield) no descuenta Savings, con o sin oferta", async () => {
+    reloj(FUERA_DE_PLAZO);
+    const { POST } = await import("./stripe/checkout/route");
+    expect((await POST(peticion({ plan: "pro", period: "monthly", codigo: "SHIELD-50" }))).status).toBe(400);
   });
 
   it("si Stripe rechaza el código de la oferta, falla CERRADO (502) y la alerta lo dice", async () => {

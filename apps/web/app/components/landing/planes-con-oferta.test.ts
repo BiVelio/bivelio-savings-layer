@@ -84,7 +84,9 @@ describe("las tarjetas de la portada y de /pricing, en español", () => {
     expect(h).toContain('<span class="ui-pp__amount">193,50 €</span>');
     expect(h).toContain(`El primer año; después, ${legible(planes.equipo.anual)}`);
     expect(h).toContain("1,80 € al mes los 6 primeros meses; después, 12 €");
-    expect(h).toContain("18 € el primer año; después, 120 €");
+    // El asiento adicional anual: el de la primera factura anual. Uno añadido
+    // pasados los 6 meses del cupón se prorratea al precio normal.
+    expect(h).toContain("18 € en la primera factura anual; después, 120 €");
     // Y el enlace a sus condiciones.
     expect(h).toContain('href="/pricing#oferta"');
   });
@@ -188,7 +190,15 @@ describe("los demás textos de la oferta se formatean en los 12 idiomas", () => 
 
       const tl = createTranslator({ locale: loc, messages: m, namespace: "landing.pricing" as never, onError: lanzar });
       expect(tl.markup("offer" as never, { ...etiquetas, pct: o.pct, months: o.meses, until: o.fecha } as never)).toContain(o.fecha);
-      expect(tl("offerPill" as never, { amount: o.pro.mensual, per: tl("per" as never), months: o.meses } as never)).toContain(o.pro.mensual);
+      // La píldora del cierre lleva el distintivo y el precio de DESPUÉS.
+      const pildora = tl("offerPill" as never, { pct: o.pct, amount: o.pro.mensual, per: tl("per" as never), months: o.meses, after: p.pro.mensual } as never);
+      expect(pildora).toContain(o.pro.mensual);
+      expect(pildora).toContain(p.pro.mensual);
+      expect(pildora).toContain("Black Friday");
+      expect(pildora).toContain(o.pct);
+      // El IVA lo dice el `taxNote` de justo debajo: la línea de la oferta no lo repite.
+      const linea = tl.markup("offer" as never, { ...etiquetas, pct: o.pct, months: o.meses, until: o.fecha } as never);
+      expect(linea).not.toMatch(/IVA|VAT|MwSt|TVA|PPN|btw|KDV/);
 
       const ta = createTranslator({ locale: loc, messages: m, namespace: "dashboard" as never, onError: lanzar });
       const k = (s: string) => `accountPlanStrip.${s}` as never;
@@ -210,14 +220,34 @@ describe("los demás textos de la oferta se formatean en los 12 idiomas", () => 
       expect(ta(k("offerCheckoutTeamMonthly"), { monthly: o.equipo.mensual, months: o.meses } as never)).toContain(o.equipo.mensual);
       expect(ta(k("offerCheckoutTeamYearly"), { yearly: o.equipo.anual } as never)).toContain(o.equipo.anual);
       expect(ta.markup(k("offerNote"), { ...etiquetas, pct: o.pct, months: o.meses, until: o.fecha } as never)).toContain(o.fecha);
-      expect(ta(k("offerCodeIgnored"), { codigo: "PROBADORES" } as never)).toContain("PROBADORES");
+      expect(ta(k("offerWithCode"), { codigo: "PROBADORES" } as never)).toContain("PROBADORES");
+      expect(ta.markup(k("planBodyOffer"), { ...etiquetas, pct: o.pct, months: o.meses, until: o.fecha } as never)).toContain(o.fecha);
+      expect(
+        ta("trialKeyButton.priceNoteOffer" as never, {
+          monthly: o.pro.mensual,
+          yearly: o.pro.anual,
+          months: o.meses,
+          afterMonthly: p.pro.mensual,
+          afterYearly: p.pro.anual,
+        } as never),
+      ).toContain(p.pro.anual);
       expect(ta("overview.planChosen.offer" as never, { pct: o.pct, months: o.meses, until: o.fecha } as never)).toContain(o.fecha);
 
       const tu = createTranslator({ locale: loc, messages: m, namespace: "auth" as never, onError: lanzar });
-      expect(tu("signupPlanProOffer" as never, { plan: "Pro", price: o.pro.mensual, months: o.meses, after: p.pro.mensual } as never)).toContain(p.pro.mensual);
-      expect(
-        tu("signupPlanTeamOffer" as never, { plan: "Team", price: o.equipo.mensual, months: o.meses, after: p.equipo.mensual, seats: p.equipo.incluidos } as never),
-      ).toContain(o.equipo.mensual);
+      // El alta dice también hasta cuándo (hora de Madrid) y que no lleva IVA.
+      const altaPro = tu("signupPlanProOffer" as never, { plan: "Pro", price: o.pro.mensual, months: o.meses, after: p.pro.mensual, until: o.fecha } as never);
+      expect(altaPro).toContain(p.pro.mensual);
+      expect(altaPro).toContain(o.fecha);
+      const altaTeam = tu("signupPlanTeamOffer" as never, {
+        plan: "Team",
+        price: o.equipo.mensual,
+        months: o.meses,
+        after: p.equipo.mensual,
+        seats: p.equipo.incluidos,
+        until: o.fecha,
+      } as never);
+      expect(altaTeam).toContain(o.equipo.mensual);
+      expect(altaTeam).toContain(o.fecha);
     });
   }
 });
@@ -263,9 +293,10 @@ describe("el panel (BillingButtons) con y sin la oferta", () => {
     expect(h).toContain('href="/pricing#oferta"');
   });
 
-  it("con la oferta y un código propio, dice que se aplica la oferta y no el código", async () => {
+  it("con la oferta y un código propio, dice la regla (no se acumulan; gana el suyo si es personal o no le deja peor)", async () => {
     const h = await pintarPanel(delPanel, "PROBADORES");
-    expect(h).toContain("al pagar se aplicará la oferta, no el código PROBADORES.");
+    expect(h).toContain("si el código PROBADORES es personal para tu cuenta");
+    expect(h).toContain("si no, la oferta Black Friday.");
     expect(h).not.toContain("Al pagar se aplicará el código PROBADORES.");
   });
 
@@ -286,6 +317,22 @@ describe("cada página lee la oferta del mismo sitio, con el reloj de su render"
     expect(leer("app/[locale]/dashboard/components/AccountPlanStrip.tsx")).toContain("terminosDeLaOferta(locale, tarifas, Date.now())");
   });
 
+  it("el fin de la oferta corre en TODAS las páginas públicas: guion y componente de cliente en la barra de navegación", () => {
+    const barra = leer("app/components/NavBar.tsx");
+    expect(barra).toContain("guionFinDeOferta()");
+    expect(barra).toContain("<FinDeOferta />");
+    expect(leer("app/components/FinDeOferta.tsx")).toContain("programarFinDeOferta(");
+  });
+
+  it("la píldora del cierre de la portada pasa el distintivo y el precio de después", () => {
+    const portada = leer("app/[locale]/page.tsx");
+    const i = portada.indexOf('t("pricing.offerPill"');
+    expect(i).toBeGreaterThan(0);
+    const llamada = portada.slice(i, portada.indexOf("})", i));
+    expect(llamada).toContain("pct: oferta.pct");
+    expect(llamada).toContain("after: planes.pro.mensual");
+  });
+
   it("/pricing publica las condiciones en #oferta y las enlaza desde el índice", () => {
     const pagina = leer("app/[locale]/pricing/page.tsx");
     expect(pagina).toContain('<h2 id="oferta">');
@@ -293,5 +340,19 @@ describe("cada página lee la oferta del mismo sitio, con el reloj de su render"
     for (const k of ["offer.what", "offer.amounts", "offer.duration", "offer.until", "offer.rules", "offer.scope"]) {
       expect(pagina).toContain(`"${k}"`);
     }
+  });
+});
+
+describe("los textos que prometían el «primer año» a cada asiento añadido", () => {
+  it("es: el asiento anual es el de la primera factura anual, y la duración dice qué pasa con los que se añaden después", () => {
+    const m = mensajesDe("es") as unknown as { pricingPage: { offer: { duration: string; amounts: string } } };
+    expect(m.pricingPage.offer.amounts).toContain("{extraYearly} en la primera factura anual");
+    expect(m.pricingPage.offer.amounts).not.toContain("{extraYearly} el primer año");
+    expect(m.pricingPage.offer.duration).toContain("los que añadas después se facturan, prorrateados, al precio normal");
+  });
+
+  it("it: «dell’85 %», no «del 85 %»", () => {
+    const m = mensajesDe("it") as unknown as { pricingPage: { offer: { what: string } } };
+    expect(m.pricingPage.offer.what).toContain("uno sconto dell’{pct}");
   });
 });

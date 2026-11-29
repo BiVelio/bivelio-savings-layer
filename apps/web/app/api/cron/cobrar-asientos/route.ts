@@ -586,6 +586,13 @@ async function cobrar(
           subscription: subId,
           amount: a.centimos,
           currency: "eur",
+          // AL PRECIO NORMAL, sea cual sea el cupón de la suscripción (oferta
+          // Black Friday, 30-11-2026). /pricing#oferta dice que el ajuste por los
+          // asientos usados de más se factura al precio normal; sin esto, eso
+          // dependía de que el cupón se creara con `applies_to` (un item sin
+          // producto no casa con él). Con un cupón sin `applies_to`, el −85 % de
+          // la suscripción rebajaba también este ajuste.
+          discountable: false,
           description: descripcionDelAjuste(a),
           metadata: metadataDelAjuste(a),
         },

@@ -20,9 +20,12 @@ export function TrialKeyButton({
   // lib/format/precio.ts: formatear también aquí reabriría el error #418.
   monthly,
   yearly,
+  oferta = null,
 }: {
   monthly: string;
   yearly: string;
+  /** La oferta Black Friday en curso (Pro, ya formateada en el servidor); `null` fuera de plazo. */
+  oferta?: { monthly: string; yearly: string; meses: number } | null;
 }) {
   const t = useTranslations("dashboard");
   const locale = useLocale();
@@ -116,7 +119,15 @@ export function TrialKeyButton({
         <p className="ck-note sak-err" role="alert">{msg}</p>
       ) : (
         <p className="ck-note sak-hint">
-          {t("trialKeyButton.priceNote", { monthly, yearly })}
+          {oferta
+            ? t("trialKeyButton.priceNoteOffer", {
+                monthly: oferta.monthly,
+                yearly: oferta.yearly,
+                months: oferta.meses,
+                afterMonthly: monthly,
+                afterYearly: yearly,
+              })
+            : t("trialKeyButton.priceNote", { monthly, yearly })}
         </p>
       )}
     </div>
