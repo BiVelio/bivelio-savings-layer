@@ -48,7 +48,7 @@ function acento(loc: string) {
   const marcado = Marcado({ texto: titleAccent, marca: titleMark });
   return {
     texto: titleAccent,
-    html: renderToStaticMarkup(h(GradientText, { className: "hero-acento" }, h("span", { className: "u" }, marcado))),
+    html: renderToStaticMarkup(h(GradientText, { className: "hero-acento", children: h("span", { className: "u" }, marcado) })),
   };
 }
 
