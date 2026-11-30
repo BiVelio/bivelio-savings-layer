@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { BancoPublico, type Traductor } from "@/app/components/BancoPublico";
+import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
 import { TarjetaPaper } from "@/app/components/campana/TarjetaPaper";
 import { CentroDeEvidencia, type SeccionDelIndice } from "@/app/components/evidencia/CentroDeEvidencia";
 import { ComparacionAB } from "@/app/components/evidencia/ComparacionAB";
@@ -139,6 +140,8 @@ export default async function BenchmarksPage({ params }: { params: Promise<{ loc
         locale={locale}
         palancaTtl={PALANCA_TTL}
         etiquetas={{ abSdk: tUi("evidence.abSdk"), replayGateway: tUi("evidence.replayGateway") }}
+        // El aviso de cookies va bajo el héroe, no bajo la cabecera (CEO, 30-11).
+        trasElHeroe={<AvisoCookiesBajoElHeroe />}
         indice={
           <>
             <CentroDeEvidencia secciones={secciones} />

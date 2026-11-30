@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { HeroeDeCampana } from "@/app/components/campana/HeroeDeCampana";
+import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
 import { DocIndice } from "@/app/components/docs/DocIndice";
 import { Migas } from "@/app/components/docs/Migas";
 import Footer from "@/app/components/Footer";
@@ -246,6 +247,8 @@ export default async function MigrateTo05Page({ params }: { params: Promise<{ lo
         </section>
         </GridBackground>
         </HeroeDeCampana>
+        {/* El aviso de cookies va bajo el héroe, no bajo la cabecera (CEO, 30-11). */}
+        <AvisoCookiesBajoElHeroe />
         <div className="doc-grid">
           <DocIndice titulo={t("contents")} entradas={indice} lang="en" />
           <div className="doc-body">

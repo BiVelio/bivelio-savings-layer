@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { Marcado } from "@/app/components/campana/Marcado";
 import { HeroeDeCampana } from "@/app/components/campana/HeroeDeCampana";
+import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
 import { Migas } from "@/app/components/docs/Migas";
 import Footer from "@/app/components/Footer";
 import { PlanesCloud } from "@/app/components/landing/PlanesCloud";
@@ -135,6 +136,8 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
         </section>
         </GridBackground>
         </HeroeDeCampana>
+        {/* El aviso de cookies va bajo el héroe, no bajo la cabecera (CEO, 30-11). */}
+        <AvisoCookiesBajoElHeroe />
 
         {/* COMMUNITY FRENTE A CLOUD, antes de ningún importe: el motor es
             gratis y no es un plan; lo que tiene precio es la nube opcional. */}
