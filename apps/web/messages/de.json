@@ -1264,6 +1264,7 @@
       "titleMark": "Ersparnis",
       "sub": "Betreibe die Open-Source-Engine in deiner eigenen Infrastruktur. Verbinde Savings Cloud, um Messung und Verwaltung für dein Team zu bündeln – zu festen Gebühren.",
       "ctaStart": "Mit Measure starten",
+      "ctaStartNote": "Measure ist der kostenlose Savings-Cloud-Plan: {orgs, plural, one {# Organisation} other {# Organisationen}}, {seats} Seats und {requests} Anfragen pro Tag.",
       "ctaBench": "Reproduzierbare Ergebnisse ansehen",
       "panelAlt": "Das Savings-Cloud-Dashboard mit den Daten des öffentlichen Benchmarks: die gemessene Einsparung und ihre Aufteilung nach Modell.",
       "panelCaption": "Demo-Dashboard mit dem {bateria}-Lauf des öffentlichen Benchmarks: Die {titular} beziehen sich auf alle vier Modelle zusammen. Der Beleg zeigt nur {modelo}.",

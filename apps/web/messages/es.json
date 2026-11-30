@@ -1264,6 +1264,7 @@
       "titleMark": "ahorro",
       "sub": "Ejecuta el motor open source en tu infraestructura. Conecta Savings Cloud para centralizar la medición y la gestión de tu equipo, con planes de cuota fija.",
       "ctaStart": "Empezar con Measure",
+      "ctaStartNote": "Measure es el plan gratis de Savings Cloud: {orgs, plural, one {# organización} other {# organizaciones}}, {seats} asientos y {requests} peticiones al día.",
       "ctaBench": "Ver resultados reproducibles",
       "panelAlt": "El panel de Savings Cloud con los datos del banco público: el ahorro medido y su reparto por modelo.",
       "panelCaption": "Panel de demostración con la tirada {bateria} del banco público: el {titular} es el de los cuatro modelos juntos. El recibo es solo {modelo}.",

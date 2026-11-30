@@ -1264,6 +1264,7 @@
       "titleMark": "tasarrufu",
       "sub": "Açık kaynak motoru kendi altyapınızda çalıştırın. Ekibinizin ölçümünü ve yönetimini tek yerde toplamak için Savings Cloud'u bağlayın, sabit ücretli planlarla.",
       "ctaStart": "Measure ile başlayın",
+      "ctaStartNote": "Measure, Savings Cloud'un ücretsiz planıdır: {orgs} kuruluş, {seats} koltuk ve günde {requests} istek.",
       "ctaBench": "Tekrarlanabilir sonuçları görün",
       "panelAlt": "Herkese açık test tezgâhının verileriyle Savings Cloud paneli: ölçülen tasarruf ve modele göre dağılımı.",
       "panelCaption": "Herkese açık test tezgâhının {bateria} koşusuyla demo paneli: {titular} dört modelin birlikte sonucudur. Fiş yalnızca {modelo} içindir.",

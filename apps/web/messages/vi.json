@@ -1264,6 +1264,7 @@
       "titleMark": "tiết kiệm",
       "sub": "Chạy engine mã nguồn mở trên hạ tầng của chính bạn. Kết nối Savings Cloud để tập trung việc đo lường và quản lý cho cả nhóm, với các gói phí cố định.",
       "ctaStart": "Bắt đầu với Measure",
+      "ctaStartNote": "Measure là gói miễn phí của Savings Cloud: {orgs} tổ chức, {seats} chỗ và {requests} yêu cầu mỗi ngày.",
       "ctaBench": "Xem kết quả có thể tái lập",
       "panelAlt": "Bảng điều khiển Savings Cloud với dữ liệu của băng thử công khai: khoản tiết kiệm đo được và phân bổ theo mô hình.",
       "panelCaption": "Bảng điều khiển demo với lượt {bateria} của băng thử công khai: {titular} là của cả bốn mô hình gộp lại. Biên lai chỉ là của {modelo}.",

@@ -1264,6 +1264,7 @@
       "titleMark": "estalvi",
       "sub": "Executa el motor open source a la teva infraestructura. Connecta Savings Cloud per centralitzar el mesurament i la gestió del teu equip, amb plans de quota fixa.",
       "ctaStart": "Comença amb Measure",
+      "ctaStartNote": "Measure és el pla gratuït de Savings Cloud: {orgs, plural, one {# organització} other {# organitzacions}}, {seats} seients i {requests} peticions al dia.",
       "ctaBench": "Veure resultats reproduïbles",
       "panelAlt": "El tauler de Savings Cloud amb les dades del banc públic: l'estalvi mesurat i el seu repartiment per model.",
       "panelCaption": "Tauler de demostració amb la tirada {bateria} del banc públic: el {titular} és el dels quatre models junts. El rebut és només {modelo}.",

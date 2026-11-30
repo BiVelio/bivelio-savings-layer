@@ -1264,6 +1264,7 @@
       "titleMark": "poupança",
       "sub": "Executa o motor open source na tua infraestrutura. Liga o Savings Cloud para centralizar a medição e a gestão da tua equipa, com planos de mensalidade fixa.",
       "ctaStart": "Começar com o Measure",
+      "ctaStartNote": "O Measure é o plano gratuito do Savings Cloud: {orgs, plural, one {# organização} other {# organizações}}, {seats} lugares e {requests} pedidos por dia.",
       "ctaBench": "Ver resultados reproduzíveis",
       "panelAlt": "O painel do Savings Cloud com os dados do banco público: a poupança medida e a sua repartição por modelo.",
       "panelCaption": "Painel de demonstração com a rodada {bateria} do banco público: os {titular} são dos quatro modelos juntos. O recibo é só do {modelo}.",

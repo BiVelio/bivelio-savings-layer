@@ -84,7 +84,9 @@ describe("portada: dos ofertas, cada una con su bloque", () => {
     expect(cta).toMatch(/<Link className="btn ghost hero-oss" href="\/signup">\s*\{t\("hero\.ctaStart"\)\}/);
     expect(cta.indexOf('href="#sdk-install"')).toBeLessThan(cta.indexOf('href="/signup"'));
     // Las clases, en el mismo orden que antes del cambio: solo se movieron texto y destino.
-    expect([...cta.matchAll(/className="([^"]+)"/g)].map((m) => m[1])).toEqual(["hero-cta", "btn", "btn ghost hero-oss", "hero-apoyo", "btn ghost"]);
+    // Desde el 30-11-2026, tras los dos botones, la línea que dice qué es Measure
+    // (measure-en-el-heroe.test.ts); los botones conservan sus clases y su orden.
+    expect([...cta.matchAll(/className="([^"]+)"/g)].map((m) => m[1])).toEqual(["hero-cta", "btn", "btn ghost hero-oss", "hero-measure", "hero-apoyo", "btn ghost"]);
     expect(cta).toMatch(/className="btn ghost" href="\/benchmarks">\s*\{t\("hero\.ctaBench"\)\}/);
     expect(PAGINA).not.toContain("hero.ctaRun");
     expect(PAGINA).not.toContain("hero.ctaOffers");

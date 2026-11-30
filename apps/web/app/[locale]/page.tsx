@@ -281,6 +281,12 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               <Link className="btn ghost hero-oss" href="/signup">
                 {t("hero.ctaStart")}
               </Link>
+              {/* QUÉ ES MEASURE (auditoría del 30-11-2026): quien llega en frío
+                  no sabía que es el plan gratis de Savings Cloud hasta #pricing.
+                  Una línea bajo los dos botones, con los topes de LIMITES_MEDIR. */}
+              <p className="hero-measure">
+                {t("hero.ctaStartNote", { orgs: LIMITES_MEDIR.orgsPorCuenta, seats: medir.seats, requests: medir.requests })}
+              </p>
               <span className="hero-apoyo">
                 <Link className="btn ghost" href="/benchmarks">
                   {t("hero.ctaBench")}
