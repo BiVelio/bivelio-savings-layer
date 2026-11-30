@@ -1264,6 +1264,7 @@
       "titleMark": "saving",
       "sub": "Run the open-source engine on your own infrastructure. Connect Savings Cloud to centralize measurement and management for your team, on flat-fee plans.",
       "ctaStart": "Start with Measure",
+      "ctaStartNote": "Measure is the free Savings Cloud plan: {orgs, plural, one {# organization} other {# organizations}}, {seats} seats and {requests} requests a day.",
       "ctaBench": "See reproducible results",
       "panelAlt": "The Savings Cloud dashboard with the public bench's data: the measured saving and its split by model.",
       "panelCaption": "Demo dashboard with the public bench's {bateria} run: {titular} is for the four models together. The receipt is {modelo} alone.",

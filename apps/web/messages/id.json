@@ -1264,6 +1264,7 @@
       "titleMark": "penghematan",
       "sub": "Jalankan mesin open source di infrastruktur Anda sendiri. Hubungkan Savings Cloud untuk memusatkan pengukuran dan pengelolaan tim Anda, dengan paket bertarif tetap.",
       "ctaStart": "Mulai dengan Measure",
+      "ctaStartNote": "Measure adalah paket gratis Savings Cloud: {orgs} organisasi, {seats} kursi, dan {requests} permintaan per hari.",
       "ctaBench": "Lihat hasil yang dapat direproduksi",
       "panelAlt": "Dasbor Savings Cloud dengan data bangku uji publik: penghematan yang diukur dan pembagiannya per model.",
       "panelCaption": "Dasbor demo dengan putaran {bateria} bangku uji publik: {titular} adalah gabungan keempat model. Struknya hanya untuk {modelo}.",

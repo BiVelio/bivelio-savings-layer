@@ -1264,6 +1264,7 @@
       "titleMark": "besparing",
       "sub": "Draai de open-source-engine op je eigen infrastructuur. Koppel Savings Cloud om meting en beheer voor je team te centraliseren, met vaste tarieven.",
       "ctaStart": "Starten met Measure",
+      "ctaStartNote": "Measure is het gratis plan van Savings Cloud: {orgs, plural, one {# organisatie} other {# organisaties}}, {seats} seats en {requests} verzoeken per dag.",
       "ctaBench": "Reproduceerbare resultaten bekijken",
       "panelAlt": "Het Savings Cloud-dashboard met de gegevens van de publieke benchmark: de gemeten besparing en de verdeling per model.",
       "panelCaption": "Demodashboard met de {bateria}-run van de publieke benchmark: {titular} geldt voor de vier modellen samen. De bon gaat alleen over {modelo}.",

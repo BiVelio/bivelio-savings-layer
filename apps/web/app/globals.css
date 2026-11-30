@@ -2523,6 +2523,10 @@ textarea.proj-ta:focus { outline: none; border-color: var(--brand); box-shadow: 
 .lp .hero-panel .hero-cta { gap: 12px; row-gap: 6px; }
 .lp .hero-panel .hero-cta .btn { min-height: 46px; padding: 12px 22px; font-size: 15px; }
 .lp .hero-panel .hero-cta .hero-oss { border-color: var(--btn-ghost-line); }
+/* QUÉ ES MEASURE (auditoría del 30-11-2026): la línea bajo los dos botones
+   (en móvil, justo bajo el de Measure), en gris y corta para que el héroe
+   apenas crezca: dos líneas como mucho a 360 px en inglés y en español. */
+.lp .hero-panel .hero-cta .hero-measure { flex: 1 0 100%; margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink-soft); text-align: center; text-wrap: balance; }
 /* El enlace de apoyo (resultados reproducibles) baja a su propia línea y se
    lee como enlace, no como tercer botón. */
 .lp .hero-apoyo { flex: 1 0 100%; display: flex; justify-content: center; }
