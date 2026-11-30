@@ -506,6 +506,10 @@ input[type="range"] { accent-color: var(--brand); }
 }
 .announce-close:hover { color: #fff; }
 .announce-close svg { width: 16px; height: 16px; }
+/* OBJETIVO TÁCTIL (auditoría externa del 30-11): en móvil y con puntero grueso
+   la ✕ mide 44×44 (medía 44×36), y la franja de una sola línea, al menos eso,
+   para que la ✕ no se salga de ella. En escritorio con ratón, como siempre. */
+@media (pointer: coarse), (max-width: 639.98px) { .announce { min-height: 44px; } .announce-close { height: 44px; } }
 /* El botón de cerrar es absoluto: ocupa los últimos 52px de la franja (44 de
    caja + 8 de inset) pero NO reserva sitio, así que el texto centrado se le
    mete debajo. Con las cadenas largas —«Savings Layer forma parte de la
@@ -622,7 +626,10 @@ picture > source { display: none; }
 /* En pantallas estrechas el CTA se queda, pero sin la flecha: sigue siendo la
    vía directa a la cuenta aunque exista el menú hamburguesa. */
 @media (max-width: 480px) { .nav-cta { padding: 7px 12px; } .nav-cta svg { display: none; } }
-@media (pointer: coarse) { .nav-cta { min-height: 40px; } }
+/* OBJETIVO TÁCTIL (auditoría externa del 30-11): 44px en móvil y con puntero
+   grueso, el alto del hamburguesa y del idioma que tiene al lado (medía 36 en
+   un móvil sin `pointer: coarse` y 40 con él). En escritorio con ratón, 36. */
+@media (pointer: coarse), (max-width: 639.98px) { .nav-cta { min-height: 44px; } }
 
 /* El logotipo «BiVelio.» dentro del botón puente y de la fila del menú móvil:
    texto en la familia de titulares con los puntos pintados a mano
@@ -4669,6 +4676,16 @@ a.ph-insignia:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px
 .lz-punto[aria-current]::before { width: 20px; background: var(--ink); }
 .lz-punto[aria-current] { width: 36px; }
 .lz-pausa:focus-visible, .lz-punto:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+/* OBJETIVO TÁCTIL (auditoría externa del 30-11): en móvil y con puntero grueso
+   cada mando es una zona de 44×44 sin que cambie lo que se ve: el punto sigue
+   midiendo 8 (20 el actual) y el círculo de la pausa 28 (sus 8px de relleno
+   quedan fuera del fondo, `background-clip: content-box`). La fila crece de 28
+   a 44 y su margen baja de 12 a 4: los mandos no se mueven de sitio. */
+@media (pointer: coarse), (max-width: 639.98px) {
+  .lz-mandos { height: 44px; margin-top: 4px; }
+  .lz-pausa, .lz-punto, .lz-punto[aria-current] { width: 44px; height: 44px; }
+  .lz-pausa, .lz-pausa:hover { padding: 8px; background-clip: content-box; }
+}
 /* Por debajo de 760 px el botón baja bajo el texto (en tres columnas el lema
    se quedaba en un hilo); por debajo de 480, a todo el ancho de la tarjeta. */
 @media (max-width: 760px) {
@@ -4718,20 +4735,20 @@ a.ph-insignia:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px
 .aviso-cookies-acciones { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .aviso-cookies-acciones .btn { min-width: 104px; }
 .aviso-cookies-corto { display: none; }
-/* Pantallas estrechas: la versión compacta (unos 100 px a 390 px). Texto corto
+/* Pantallas estrechas: la versión compacta (107 px a 360–390 px). Texto corto
    a la izquierda y los dos botones, iguales, uno sobre otro a la derecha: el
-   mismo `.btn.ghost`, más bajo, como los del menú (`.nav-cta`: 40 px con
-   puntero grueso). */
+   mismo `.btn.ghost`, a 44 px como el acceso de la cabecera (`.nav-cta`): el
+   mínimo táctil (auditoría externa del 30-11: medían 36, y 40 con puntero
+   grueso). Para que el aviso apenas crezca (4 px con puntero grueso, 12 con
+   ratón) y empuje lo mínimo el botón principal del héroe en un 360×640, sus
+   márgenes verticales bajan de 8 a 6 px. */
 @media (max-width: 639.98px) {
   .aviso-cookies { font-size: 12.5px; line-height: 1.4; }
   .aviso-cookies-largo { display: none; }
   .aviso-cookies-corto { display: inline; }
-  .aviso-cookies-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 16px; }
+  .aviso-cookies-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 6px 16px; }
   .aviso-cookies-acciones { grid-template-columns: 1fr; gap: 6px; }
-  .aviso-cookies-acciones .btn { min-width: 88px; min-height: 36px; padding: 6px 12px; font-size: 13.5px; }
-}
-@media (max-width: 639.98px) and (pointer: coarse) {
-  .aviso-cookies-acciones .btn { min-height: 40px; }
+  .aviso-cookies-acciones .btn { min-width: 88px; min-height: 44px; padding: 6px 12px; font-size: 13.5px; }
 }
 /* «Ajustes de cookies» en la fila final del pie: un botón con cara de enlace,
    como sus vecinos. */
