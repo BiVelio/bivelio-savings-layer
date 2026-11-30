@@ -98,11 +98,13 @@ describe("hreflang x-default → /en", () => {
     }
   });
 
-  it("⛔ en la cabecera Link que el middleware pone en cada página", async () => {
-    const res = await pedir({ "accept-language": "ja" }, "/es");
-    const link = res.headers.get("link") ?? "";
-    const xDefault = link.split(",").find((l) => l.includes('hreflang="x-default"'));
-    expect(xDefault, link).toBeDefined();
-    expect(xDefault!).toMatch(/<https:\/\/savings\.bivelio\.com\/(en)?>/);
+  it("⛔ el middleware NO pone cabecera Link de hreflang: el único juego es el del <head> y el sitemap", async () => {
+    // next-intl la ponía por defecto con `x-default` en la URL sin prefijo (un
+    // 307) y, en /paper, doce idiomas cuyo canonical es /en/paper: otro juego
+    // de hreflang distinto del de la página (i18n/routing.ts, `alternateLinks`).
+    for (const ruta of ["/es", "/en", "/en/paper", "/es/paper", "/fr/pricing", "/en/guides", "/en/migrate-to-0.5"]) {
+      const res = await pedir({ "accept-language": "ja" }, ruta);
+      expect(res.headers.get("link"), ruta).toBeNull();
+    }
   });
 });

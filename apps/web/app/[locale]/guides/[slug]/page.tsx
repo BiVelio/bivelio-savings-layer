@@ -25,8 +25,8 @@ import { alternativasDe, canonicalDe, GUIAS, guiaEnIdioma, guiaPorSlug } from ".
  *
  * Si a un idioma le falta la traducción de una guía, ese prefijo sirve el
  * original inglés como antes: `lang="en"` en el artículo, una línea que lo
- * dice y el `canonical` en /en. Así ni el selector de idioma ni la cabecera
- * `Link:` del middleware de next-intl llevan nunca a un 404.
+ * dice y el `canonical` en /en. Así el selector de idioma no lleva nunca a
+ * un 404.
  * `dynamicParams = false` deja en 404 cualquier slug que no esté en el registro.
  *
  * La forma es la de la guía de migración (cabecera con la firma de campaña,

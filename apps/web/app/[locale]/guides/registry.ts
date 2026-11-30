@@ -87,8 +87,8 @@ export function idiomasDe(slug?: string): string[] {
 /**
  * El mapa `hreflang` → URL de una guía (o del índice): una entrada por cada
  * edición que existe y `x-default` en /en. Es el MISMO en la página y en el
- * sitemap; con las doce traducciones, coincide en idiomas con la cabecera
- * `Link:` que pone el middleware de next-intl.
+ * sitemap, y es el único: el middleware no pone cabecera `Link:` de hreflang
+ * (`alternateLinks: false` en i18n/routing.ts).
  */
 export function alternativasDe(slug?: string): Record<string, string> {
   const mapa: Record<string, string> = {};

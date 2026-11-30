@@ -38,7 +38,7 @@ const pasaPorElMiddleware = (ruta: string) => matcher().test(ruta);
 
 describe("el matcher del middleware", () => {
   it("las URL con punto que NO son ficheros pasan por next-intl (antes, 500)", () => {
-    for (const ruta of ["/foo.png", "/foo.bar", "/favicon.ico", "/apple-touch-icon.png", "/migrate-to-0.5", "/x.y/z"]) {
+    for (const ruta of ["/foo.png", "/foo.bar", "/favicon.png", "/apple-touch-icon.png", "/migrate-to-0.5", "/x.y/z"]) {
       expect(pasaPorElMiddleware(ruta), ruta).toBe(true);
     }
   });
@@ -74,6 +74,13 @@ describe("el matcher del middleware", () => {
       "/llms-full.txt",
     ]) {
       expect(pasaPorElMiddleware(ruta), ruta).toBe(false);
+    }
+  });
+
+  it("/favicon.ico es un fichero de public/ y queda fuera, por su ruta exacta (antes: 307 a /en/favicon.ico, un 404)", () => {
+    expect(pasaPorElMiddleware("/favicon.ico")).toBe(false);
+    for (const ruta of ["/favicon.icox", "/favicon.ico/x", "/en/favicon.ico"]) {
+      expect(pasaPorElMiddleware(ruta), ruta).toBe(true);
     }
   });
 
