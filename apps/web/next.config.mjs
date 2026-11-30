@@ -171,10 +171,20 @@ const nextConfig = {
    * era un 500. Es la URL corta que se comparte en notas de versión y correos, y
    * la guía solo existe en inglés con su `canonical` en /en: va ahí directamente.
    */
+  /*
+   * `/.well-known/llms.txt` y `/.well-known/llms-full.txt` (auditoría SEO,
+   * 2026-11-30). La propuesta de llmstxt.org pone los ficheros en la raíz, pero
+   * algunos comprobadores y agentes los buscan también ahí. Sin esto, next-intl
+   * los llevaba a `/en/.well-known/llms.txt`, que es un 404: una redirección que
+   * acaba en 404 es peor que un 404. Las redirecciones de aquí corren ANTES del
+   * middleware, así que su `matcher` no cambia.
+   */
   async redirects() {
     return [
       { source: "/landing.html", destination: "/", statusCode: 301 },
       { source: "/migrate-to-0.5", destination: "/en/migrate-to-0.5", statusCode: 301 },
+      { source: "/.well-known/llms.txt", destination: "/llms.txt", statusCode: 308 },
+      { source: "/.well-known/llms-full.txt", destination: "/llms-full.txt", statusCode: 308 },
     ];
   },
 };

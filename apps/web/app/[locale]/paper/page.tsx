@@ -4,12 +4,14 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { HeroeDeCampana } from "@/app/components/campana/HeroeDeCampana";
 import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
+import { DatosEstructurados } from "@/app/components/DatosEstructurados";
 import { BotonImprimir } from "@/app/components/docs/BotonImprimir";
 import { DocIndice } from "@/app/components/docs/DocIndice";
 import { Migas } from "@/app/components/docs/Migas";
 import Footer from "@/app/components/Footer";
 import { Link } from "@/i18n/navigation";
 import { absolute, tarjetaSocial } from "@/i18n/site";
+import { articuloAcademico, metaDeCitacion } from "@/lib/paper/citacion";
 import { EDICION_PAPER } from "@/lib/paper/edicion";
 import { formulaHtml } from "@/lib/paper/formulas";
 import { DataTable } from "@/vendor/affectui/data-table-clean";
@@ -52,14 +54,17 @@ const URL_LATEX = "https://github.com/BiVelio/bivelio-savings-layer/blob/main/do
  */
 const E = EDICION_PAPER;
 
-export async function generateMetadata(): Promise<Metadata> {
+const DESCRIPCION =
+  "Preprint on measuring LLM API cost savings you can verify: paired live A/B runs on the provider's own usage counter, cluster-bootstrap intervals and four never-summed ledgers.";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
   // El título del navegador y del buscador es el CORTO con el que el README
   // cita el artículo («…in LLM Applications»): «LLM» es lo que se busca, y el
   // completo («…in Large Language Model Applications — Open-Core Edition»)
   // pasaba de 100 caracteres. El H1 de la página sigue siendo el completo.
   const title = "Verifiable Measurement of Cost Savings in LLM Applications — Preprint";
-  const description =
-    "Preprint on measuring LLM API cost savings you can verify: paired live A/B runs on the provider's own usage counter, cluster-bootstrap intervals and four never-summed ledgers.";
+  const description = DESCRIPCION;
   const url = absolute("/en/paper");
   const social = tarjetaSocial("en", CABECERA.titulo);
   return {
@@ -68,6 +73,9 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: url, languages: { en: url, "x-default": url } },
     openGraph: { title, description, url, siteName: "BiVelio Savings Layer", type: "article", ...social.openGraph },
     twitter: { ...social.twitter, title, description },
+    // Las etiquetas `citation_*` de Google Scholar (lib/paper/citacion.ts), solo
+    // en la edición indexable: las otras once URL tienen su canonical en /en.
+    ...(locale === "en" ? { other: metaDeCitacion() } : {}),
   };
 }
 
@@ -190,6 +198,7 @@ export default async function PaperPage({ params }: { params: Promise<{ locale: 
 
   return (
     <div className="lp doc-page paper-page">
+      {locale === "en" ? <DatosEstructurados datos={articuloAcademico(DESCRIPCION)} /> : null}
       <main className="wrap paper-shell">
         {/* FIRMA DE CAMPAÑA: solo el cielo y el mosaico. El título científico
             no lleva marcador ni cambia una letra. */}

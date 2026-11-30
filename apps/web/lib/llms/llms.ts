@@ -1,16 +1,20 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { GUIAS, INDICE, urlDeGuia } from "@/app/[locale]/guides/registry";
 import { URL_DEL_CODIGO } from "@/app/components/sitio";
 import { absolute } from "@/i18n/site";
-import { VERSION_MEDIR_AHORRA } from "@/lib/license/medir-publico";
+import { PRECIOS_DE_LOS_PLANES } from "@/lib/billing/planes";
+import { formatearPrecio } from "@/lib/format/precio";
+import { LIMITES_MEDIR, VERSION_MEDIR_AHORRA } from "@/lib/license/medir-publico";
 
 /**
  * /llms.txt y /llms-full.txt (formato de llmstxt.org): lo que lee un asistente
  * cuando alguien le pregunta cómo bajar la factura de su API de LLM.
  *
  * - `llms.txt` es el ÍNDICE: un H1, un resumen en cita y secciones cortas de
- *   enlaces (instalar, cómo funciona, banco, precios, paper, GitHub, npm, PyPI).
+ *   enlaces (instalar, cómo funciona, banco, precios, paper, GitHub, npm, PyPI
+ *   y las guías).
  * - `llms-full.txt` es la SUSTANCIA DEL README del repositorio, copiada al pie
  *   de la letra AL CONSTRUIR (las dos rutas son `force-static`): instalación,
  *   los dos modos (SDK y gateway local), proveedores, y qué es gratis y qué
@@ -47,7 +51,10 @@ export const VERSION_EN_NPM = "1.2.5";
  * el gateway local MIDE (no tiene caché exacta, la coalescencia va apagada salvo
  * `BVSALA_GATEWAY_COALESCE=1` y su única palanca por defecto, el TTL de
  * Anthropic, solo ahorra si el cliente pide la caché de una hora); el paquete de
- * Python solo mide, a través de ese gateway. Proveedores, los de cada parte:
+ * Python solo mide, a través de ese gateway. Los agentes de código, los nueve
+ * envoltorios de `bvsala` (TERMINALES_CON_ENVOLTORIO en gateway/envoltorios.ts,
+ * los mismos en la 1.2.5 publicada); Copilot CLI solo con clave propia de
+ * Anthropic, como dice el README. Proveedores, los de cada parte:
  * el gateway solo mide modelos con precio de lista en su catálogo, así que un
  * servidor local (Ollama, vLLM, LM Studio) se reenvía pero no se mide en
  * dólares (lo dice `bvsala doctor`). Y el informe no siempre sale del contador
@@ -61,7 +68,8 @@ export const RESUMEN =
   "any OpenAI-compatible endpoint (DeepSeek, Qwen, GLM, Moonshot, a local server), plus prompt-cache placement " +
   "on Anthropic. Its per-request report labels every figure `measured`, `reference` or `estimated`; only " +
   "measured and reference figures come from the provider's own usage counter. The same package ships a local " +
-  "gateway that meters coding agents (Claude Code, Codex, Gemini CLI, Qwen Code, Aider) and any SDK that lets " +
+  "gateway that meters coding agents (Claude Code, Codex, Gemini CLI, Qwen Code, Goose, opencode, Kilo, Aider, " +
+  "and GitHub Copilot CLI with your own Anthropic key) and any SDK that lets " +
   "you set a base URL, in any language, in front of Anthropic, OpenAI, Gemini, DeepSeek, Qwen, GLM, Moonshot, " +
   "MiniMax or OpenRouter, for models with a list price in its catalog; it also forwards to a local server " +
   "(Ollama, vLLM, LM Studio), whose models have no list price and are not metered in dollars. The Python " +
@@ -79,6 +87,47 @@ export const MEASURE_EN_EL_INDICE =
   `With @bivelio/savings-layer ${VERSION_MEDIR_AHORRA} or later a Measure key applies exactly the same levers ` +
   `as no key and adds the dashboard; older versions only observe with it.`;
 
+/** Un importe de `PRECIOS_DE_LOS_PLANES` (céntimos) como lo lee una persona: «€15», «€1,290». */
+const importe = (centimos: number, currency: string) => formatearPrecio("en", { amount: centimos, currency });
+const cantidad = (n: number) => n.toLocaleString("en-US");
+
+/**
+ * LAS CIFRAS DE LOS PLANES, en la línea de precios del índice (auditoría SEO,
+ * 2026-11-30): muchos asistentes solo leen llms.txt, y sin cifras contestan
+ * «¿cuánto cuesta?» sin números o inventándolos. Precios de LISTA y topes, y
+ * nada escrito a mano: salen de `PRECIOS_DE_LOS_PLANES` (lib/billing/planes.ts,
+ * el respaldo de /pricing y la referencia del Price de Stripe) y de
+ * `LIMITES_MEDIR`. ⛔ Ninguna oferta con fecha: la ruta es `force-static` y una
+ * promoción seguiría publicada (y en las cachés de los asistentes) después de
+ * caducar.
+ */
+export function preciosEnElIndice(): string {
+  const { pro, equipo } = PRECIOS_DE_LOS_PLANES;
+  const m = LIMITES_MEDIR;
+  return (
+    `Measure (free: ${cantidad(m.orgsPorCuenta)} organization per account, up to ${cantidad(m.asientos)} seats and ` +
+    `${cantidad(m.peticionesDiarias)} requests a day), Pro (${importe(pro.monthly.asientoCentimos, pro.monthly.currency)} ` +
+    `per seat per month or ${importe(pro.yearly.asientoCentimos, pro.yearly.currency)} per seat per year), Team ` +
+    `(${importe(equipo.monthly.fijaCentimos, equipo.monthly.currency)} per month with ${cantidad(equipo.monthly.asientosIncluidos)} ` +
+    `seats included, then ${importe(equipo.monthly.asientoCentimos, equipo.monthly.currency)} per extra seat; ` +
+    `${importe(equipo.yearly.fijaCentimos, equipo.yearly.currency)} per year with ${cantidad(equipo.yearly.asientosIncluidos)} ` +
+    `seats, then ${importe(equipo.yearly.asientoCentimos, equipo.yearly.currency)} per extra seat) and Enterprise ` +
+    `(by contract)`
+  );
+}
+
+/**
+ * Las guías (/en/guides): el índice y cada guía del registro, con su titular y
+ * su descripción inglesas. Salen de `GUIAS` (registry.ts, la única fuente de
+ * las guías publicadas): una guía nueva entra sola.
+ */
+function guiasEnElIndice(): string {
+  return [
+    `- [${INDICE.title}](${urlDeGuia()}): ${INDICE.description}`,
+    ...GUIAS.map((g) => `- [${g.title}](${urlDeGuia(g.slug)}): ${g.description}`),
+  ].join("\n");
+}
+
 export function llmsTxt(): string {
   return `# BiVelio Savings Layer
 
@@ -86,7 +135,7 @@ export function llmsTxt(): string {
 
 How much the SDK saves depends on your traffic. Identical requests are not paid twice, and neither are simultaneous ones unless the first is streamed; on Anthropic, a long, stable system prompt is billed at the cached rate. Traffic that never repeats saves about 0 % by default, with one exception that costs more: on Anthropic, a long system prompt that changes on every request (a timestamp, a user id), or is reused only after its 5-minute cache expired, costs about 20 % more than no layer. Put what changes in the user message, or pass \`maxCacheBreakpoints: 0\` to \`AnthropicProvider\`.
 
-The local gateway measures by default. It has no exact cache, coalescing of identical requests is off unless you set \`BVSALA_GATEWAY_COALESCE=1\`, and its one default lever (the Anthropic cache-write TTL) saves only when your client pays per token and asks for the one-hour cache. Install: \`npm i @bivelio/savings-layer\` (the SDK, in your TypeScript/JavaScript app) or \`npx @bivelio/savings-layer claude\` (the gateway for Claude Code; also codex, gemini, qwen, aider). Your LLM traffic goes straight to your provider (the gateway is a local proxy on your own machine); with no key, nothing is sent to BiVelio.
+The local gateway measures by default. It has no exact cache, coalescing of identical requests is off unless you set \`BVSALA_GATEWAY_COALESCE=1\`, and its one default lever (the Anthropic cache-write TTL) saves only when your client pays per token and asks for the one-hour cache. Install: \`npm i @bivelio/savings-layer\` (the SDK, in your TypeScript/JavaScript app) or \`npx @bivelio/savings-layer claude\` (the gateway for Claude Code; also codex, goose, qwen, opencode, kilo, gemini, aider, and copilot with your own Anthropic key). Your LLM traffic goes straight to your provider (the gateway is a local proxy on your own machine); with no key, nothing is sent to BiVelio.
 
 ## Get started
 
@@ -99,9 +148,13 @@ The local gateway measures by default. It has no exact cache, coalescing of iden
 
 - [How it works](${absolute("/en/how-it-works")}): where the layer runs (inside your app or as a local gateway), what it saves, its limits and how it is measured
 - [Benchmarks](${absolute("/en/benchmarks")}): the public A/B bench, metered with the provider's own usage counter, every run with its raw JSON report
-- [Pricing](${absolute("/en/pricing")}): the open-source engine is free; the optional Savings Cloud has a free plan (Measure) and flat-fee plans with no commission on your savings. ${MEASURE_EN_EL_INDICE}
+- [Pricing](${absolute("/en/pricing")}): the open-source engine is free; the optional Savings Cloud has ${preciosEnElIndice()}. List prices, VAT not included; the paid plans are a fixed fee, with no commission on your savings. ${MEASURE_EN_EL_INDICE}
 - [Paper](${absolute("/en/paper")}): Verifiable Measurement of Cost Savings in LLM Applications — the method, the results and every limitation
 - [README as plain text](${absolute("/llms-full.txt")}): install, both modes, providers, and what is free and what the Cloud adds
+
+## Guides
+
+${guiasEnElIndice()}
 
 ## Optional
 
@@ -234,6 +287,11 @@ const PIEZAS: readonly Pieza[] = [
     titulo: "Python and any other language: the local gateway",
     lineas: (l) => porEncabezado(l, "Python and any other language: the local gateway"),
   },
+  // Los agentes de código por el gateway, con las palabras del README: los
+  // nueve envoltorios de `bvsala` (Goose, opencode, Kilo y Copilot CLI
+  // incluidos), qué cuenta al salir y por qué, por defecto, la palanca del TTL
+  // no ahorra nada en Claude Code con clave de API.
+  { titulo: "Coding agents through the local gateway", lineas: (l) => porParrafo(l, "**A coding agent with an API key?**") },
   { titulo: "Inside your framework", lineas: (l) => porEncabezado(l, "Inside your framework") },
   {
     titulo: "Community vs Cloud",
@@ -273,6 +331,10 @@ export function llmsFull(readme: string): string {
 This file carries the substance of the repository README (${URL_DEL_CODIGO}), copied when this site was built: install, the SDK and the local gateway, providers, and what is free and what the Cloud adds. The README is the reference; the index of this site is at ${absolute("/llms.txt")}.
 
 ${secciones.join("\n\n")}
+
+## Guides
+
+${guiasEnElIndice()}
 
 ## Links
 

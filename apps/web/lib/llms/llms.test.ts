@@ -2,11 +2,14 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
+import { GUIAS, INDICE, urlDeGuia } from "@/app/[locale]/guides/registry";
 import { URL_DEL_CODIGO } from "@/app/components/sitio";
-import { VERSION_MEDIR_AHORRA } from "@/lib/license/medir-publico";
+import { PRECIOS_DE_LOS_PLANES } from "@/lib/billing/planes";
+import { formatearPrecio } from "@/lib/format/precio";
+import { LIMITES_MEDIR, VERSION_MEDIR_AHORRA } from "@/lib/license/medir-publico";
 import { compararVersiones } from "@/lib/version/semver";
 
-import { MEASURE_EN_EL_INDICE, RESUMEN, VERSION_EN_NPM, leerReadme, llmsFull, llmsTxt } from "./llms";
+import { MEASURE_EN_EL_INDICE, RESUMEN, VERSION_EN_NPM, leerReadme, llmsFull, llmsTxt, preciosEnElIndice } from "./llms";
 
 /**
  * /llms.txt y /llms-full.txt dicen lo mismo que el README, y llms-full.txt SE
@@ -100,6 +103,67 @@ describe("llms.txt (formato de llmstxt.org)", () => {
     expect(readFileSync(`${RAIZ}src/providers/anthropic.ts`, "utf8")).toContain("maxCacheBreakpoints");
   });
 
+  it("⛔ los agentes de código: los nueve envoltorios de `bvsala`, en el resumen y en la línea de instalación", () => {
+    // gateway/envoltorios.ts es la fuente (los mismos nueve en la 1.2.5
+    // publicada). Un envoltorio nuevo pone esto en rojo hasta que se nombre aquí.
+    const NOMBRES: Record<string, string> = {
+      claude: "Claude Code",
+      codex: "Codex",
+      gemini: "Gemini CLI",
+      qwen: "Qwen Code",
+      goose: "Goose",
+      opencode: "opencode",
+      kilo: "Kilo",
+      aider: "Aider",
+      copilot: "GitHub Copilot CLI with your own Anthropic key",
+    };
+    const fuente = readFileSync(`${RAIZ}gateway/envoltorios.ts`, "utf8");
+    const lista = /TERMINALES_CON_ENVOLTORIO = \[([^\]]+)\]/.exec(fuente)?.[1];
+    expect(lista, "TERMINALES_CON_ENVOLTORIO en gateway/envoltorios.ts").toBeDefined();
+    const envoltorios = [...lista!.matchAll(/"([a-z]+)"/g)].map((m) => m[1]!);
+    expect([...envoltorios].sort()).toEqual(Object.keys(NOMBRES).sort());
+    const agentes = /meters coding agents \(([^)]+)\)/.exec(RESUMEN)?.[1] ?? "";
+    for (const [bin, nombre] of Object.entries(NOMBRES)) {
+      expect(agentes, bin).toContain(nombre);
+      if (bin !== "claude") expect(indice, bin).toMatch(new RegExp(`the gateway for Claude Code; also [^)]*\\b${bin}\\b`));
+    }
+    // El README los nombra igual (Copilot, solo con clave propia de Anthropic).
+    expect(readme).toContain("`copilot` with your own Anthropic key");
+    // llms-full.txt lleva el párrafo del README que los cuenta.
+    const agentesFull = completo.slice(completo.indexOf("## Coding agents through the local gateway"), completo.indexOf("## Inside your framework"));
+    expect(agentesFull).toContain("**A coding agent with an API key?**");
+    for (const bin of envoltorios) expect(agentesFull, bin).toMatch(new RegExp(`\`(?:bvsala )?${bin}\``));
+  });
+
+  it("los precios del índice salen de las constantes que cobran: Measure, Pro, Team y Enterprise, sin oferta", () => {
+    const { pro, equipo } = PRECIOS_DE_LOS_PLANES;
+    const eur = (c: number) => formatearPrecio("en", { amount: c, currency: "eur" });
+    const linea = indice.split("\n").find((l) => l.startsWith("- [Pricing]("))!;
+    expect(linea).toContain(preciosEnElIndice());
+    for (const cifra of [
+      `up to ${LIMITES_MEDIR.asientos} seats`,
+      `${LIMITES_MEDIR.peticionesDiarias.toLocaleString("en-US")} requests a day`,
+      `${eur(pro.monthly.asientoCentimos)} per seat per month`,
+      `${eur(pro.yearly.asientoCentimos)} per seat per year`,
+      `${eur(equipo.monthly.fijaCentimos)} per month with ${equipo.monthly.asientosIncluidos} seats included`,
+      `then ${eur(equipo.monthly.asientoCentimos)} per extra seat`,
+      `${eur(equipo.yearly.fijaCentimos)} per year`,
+      `then ${eur(equipo.yearly.asientoCentimos)} per extra seat`,
+      "Enterprise (by contract)",
+      "VAT not included",
+    ]) {
+      expect(linea, cifra).toContain(cifra);
+    }
+    // Y son las del README (y de la LICENSE-CLOUD §6, a la que remite): «€15», «€1,290»…
+    const precios = readme.slice(readme.indexOf("**Pricing.**"), readme.indexOf("<summary><b>Cloud pricing"));
+    for (const c of [pro.monthly.asientoCentimos, pro.yearly.asientoCentimos, equipo.monthly.fijaCentimos, equipo.monthly.asientoCentimos, equipo.yearly.fijaCentimos, equipo.yearly.asientoCentimos]) {
+      expect(precios, eur(c)).toContain(eur(c));
+    }
+    expect(readme).toContain(`up to ${LIMITES_MEDIR.asientos} seats and ${LIMITES_MEDIR.peticionesDiarias.toLocaleString("en-US")}\nrequests a day`);
+    // ⛔ Ninguna promoción con fecha: la ruta es estática y la oferta caduca.
+    expect(indice).not.toMatch(/Black Friday|discount|coupon|promo|offer|−\s?\d+\s?%|-\d+\s?%|first (?:6|six) months/i);
+  });
+
   it("Measure (1.2.5 en npm): las mismas palancas que sin clave, desde la versión que lee /pricing; ningún aviso de modo sombra", () => {
     // Hasta la 1.2.3 una clave Measure ponía el SDK y el gateway en modo sombra,
     // y el índice y llms-full.txt llevaban un aviso («To save, leave the key
@@ -128,6 +192,30 @@ describe("llms.txt (formato de llmstxt.org)", () => {
   });
 });
 
+describe("llms.txt se anuncia", () => {
+  it("la portada lo enlaza desde el <head> (`<link rel=\"alternate\" type=\"text/plain\">`)", () => {
+    const portada = readFileSync(`${RAIZ}apps/web/app/[locale]/page.tsx`, "utf8");
+    expect(portada).toMatch(/alternates:\s*\{[^\n]*types:\s*\{\s*"text\/plain":\s*absolute\("\/llms\.txt"\)\s*\}/);
+  });
+});
+
+describe("las guías, en los dos ficheros", () => {
+  it("⛔ el índice /en/guides y CADA guía del registro, con su titular y su descripción inglesas", () => {
+    expect(GUIAS.length).toBeGreaterThan(0);
+    for (const t of [indice, completo]) {
+      expect(t).toContain("\n## Guides\n");
+      expect(t).toContain(`- [${INDICE.title}](${urlDeGuia()}): ${INDICE.description}`);
+      for (const g of GUIAS) {
+        expect(urlDeGuia(g.slug)).toBe(`https://savings.bivelio.com/en/guides/${g.slug}`);
+        expect(t, g.slug).toContain(`- [${g.title}](${urlDeGuia(g.slug)}): ${g.description}`);
+      }
+    }
+    // En el índice, entre «Docs» y «Optional».
+    expect(indice.indexOf("\n## Guides\n")).toBeGreaterThan(indice.indexOf("\n## Docs\n"));
+    expect(indice.indexOf("\n## Guides\n")).toBeLessThan(indice.indexOf("\n## Optional\n"));
+  });
+});
+
 describe("llms-full.txt sale del README", () => {
   it("lleva instalación, los dos modos, proveedores y qué es gratis y qué añade la nube", () => {
     for (const trozo of [
@@ -147,7 +235,9 @@ describe("llms-full.txt sale del README", () => {
 
   it("cada línea copiada está en el README tal cual (salvo los enlaces relativos, hechos absolutos)", () => {
     const desde = completo.indexOf("## Overview");
-    const hasta = completo.indexOf("\n## Links\n");
+    // Hasta las guías: esas líneas salen del registro de guías, no del README.
+    const hasta = completo.indexOf("\n## Guides\n");
+    expect(hasta).toBeGreaterThan(desde);
     const copiado = completo.slice(desde, hasta).split("\n");
     for (const l of copiado) {
       // Nada escrito aquí: todo lo que va entre los encabezados sale del README.

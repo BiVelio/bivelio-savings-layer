@@ -112,7 +112,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description,
     // `canonical` por idioma + `hreflang` de los 12 (con x-default). Sin esto,
     // doce traducciones de esta misma página compiten entre sí como duplicados.
-    alternates: { canonical: url, languages: languageAlternates() },
+    // `types`: el índice para asistentes (/llms.txt), anunciado desde el <head>
+    // como `<link rel="alternate" type="text/plain">` (auditoría SEO, 2026-11-30).
+    alternates: { canonical: url, languages: languageAlternates(), types: { "text/plain": absolute("/llms.txt") } },
     // Sin Open Graph, compartir el enlace en LinkedIn, X, Slack o WhatsApp
     // producía una URL pelada, sin título ni imagen. Para un producto cuyo gancho
     // es "entra y verifica tu ahorro", esa tarjeta es la primera impresión.
