@@ -4606,6 +4606,20 @@ a.ph-insignia:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px
 /* En el pie, cerrando la columna de marca después de NVIDIA. */
 .lp .ftr-brand > .ph-insignia { align-self: flex-start; }
 @media (prefers-reduced-motion: reduce) { a.ph-insignia:hover { transform: none; } }
+/* LA DE PEERLIST (InsigniaDeCampana.tsx; 30-11 a 6-12-2026), en el mismo hueco:
+   la imagen viva de Peerlist (296×72), con el hueco reservado por la proporción
+   también cuando está vacío (`data-pl-espera`, que solo enseña el guion
+   previo). Encoge sin deformarse si no cabe (320–360 px). En el pie, al ancho
+   de la de Product Hunt (250 px) para que la columna de marca no crezca. */
+.pl-insignia { display: block; flex: none; align-self: center; width: 296px; max-width: 100%; aspect-ratio: 296 / 72; line-height: 0; border-radius: 12px; transition: transform .2s ease; }
+.pl-insignia img { display: block; width: 100%; height: auto; }
+.pl-insignia[data-pl-espera] { display: none; }
+.pl-insignia[data-oculta] { visibility: hidden; }
+a.pl-insignia:hover { transform: scale(1.02); text-decoration: none; }
+a.pl-insignia:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.lp .hero-panel .hpanel-copy > .pl-insignia { margin-top: clamp(18px, 2.2vw, 26px); }
+.lp .ftr-brand > .pl-insignia { align-self: flex-start; width: 250px; }
+@media (prefers-reduced-motion: reduce) { a.pl-insignia:hover { transform: none; } }
 
 /* LA TARJETA «FIND US ON …» (TarjetaLanzamiento.tsx), al final de la portada:
    discreta, una tarjeta blanca con hairline sobre el marfil, el cielo cian

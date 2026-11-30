@@ -84,6 +84,12 @@ const gtagPing = [...gtagScript, "https://www.google.com", "https://ad.doublecli
 // en connect-src (la insignia no ejecuta nada ni hace fetch).
 const productHuntImg = ["https://api.producthunt.com"];
 
+// 30-11: la insignia oficial de Peerlist (lanzamiento del 30-11-2026), en el
+// héroe de la portada y en el pie mientras dura su campaña. Como la de Product
+// Hunt, es una IMAGEN —un SVG con el recuento de votos— que se pide a
+// peerlist.io: solo en img-src. Nunca en script-src, connect-src ni frame-src.
+const peerlistImg = ["https://peerlist.io"];
+
 // Solo en desarrollo: el runtime de `next dev` (React Refresh y los source
 // maps) evalúa cadenas y, con la CSP de producción, el navegador lo bloqueaba
 // en silencio — ningún componente de cliente llegaba a hidratarse en
@@ -95,7 +101,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${evalEnDesarrollo} ${gtagScript.join(" ")}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: ${gtagPing.join(" ")} ${productHuntImg.join(" ")}`,
+  `img-src 'self' data: ${gtagPing.join(" ")} ${productHuntImg.join(" ")} ${peerlistImg.join(" ")}`,
   "font-src 'self'",
   `connect-src 'self' ${authOrigins.join(" ")} ${gtagPing.join(" ")}`,
   "base-uri 'self'",

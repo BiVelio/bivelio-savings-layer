@@ -7,10 +7,12 @@
  * y fija lo decidido el 16-09: `ad.doubleclick.net` puede recibir pings (fetch
  * e imagen) pero nunca ejecutar script; lo del 17-11: la imagen de remarketing
  * a www.google.<país> de los mercados pasa, también sin script; lo del 18-11:
- * la insignia de Product Hunt pasa como imagen y solo como imagen; y los candados
- * estructurales no se relajan por accidente.
+ * la insignia de Product Hunt pasa como imagen y solo como imagen; lo del 30-11:
+ * la de Peerlist, igual; y los candados estructurales no se relajan por accidente.
  */
 import { describe, expect, it } from "vitest";
+
+import { PLATAFORMAS } from "./plataformas-de-lanzamiento";
 
 // El config exporta el resultado de withNextIntl(nextConfig); `headers()` sigue
 // siendo la función nuestra.
@@ -67,14 +69,35 @@ describe("CSP de la web", () => {
     expect(d["img-src"]!.filter((v) => /producthunt/.test(v))).toEqual([host]);
   });
 
-  it("las plataformas de lanzamiento no abren nada (20-11): ni DevHunt ni ningún otro host nuevo", async () => {
+  it("deja pasar la insignia de Peerlist solo como imagen (30-11, su lanzamiento)", async () => {
+    const d = await csp();
+    const host = "https://peerlist.io";
+    expect(d["img-src"], `img-src debe incluir ${host}`).toContain(host);
+    // Una imagen, nada más: ni script, ni fetch, ni marcos, ni ningún otro host de Peerlist.
+    for (const dir of ["script-src", "connect-src", "default-src", "style-src", "font-src", "frame-src"]) {
+      expect(d[dir] ?? [], `${dir} no debe nombrar Peerlist`).not.toEqual(expect.arrayContaining([expect.stringMatching(/peerlist/)]));
+    }
+    expect(d["img-src"]!.filter((v) => /peerlist/.test(v))).toEqual([host]);
+  });
+
+  it("cada insignia viva del registro de plataformas se pide a un host que img-src deja pasar", async () => {
+    const d = await csp();
+    const vivas = PLATAFORMAS.flatMap((p) => (p.insigniaEnVivo ? [p.insigniaEnVivo.claro, p.insigniaEnVivo.oscuro] : []));
+    expect(vivas.length).toBeGreaterThan(0);
+    for (const url of vivas) expect(d["img-src"], url).toContain(new URL(url).origin);
+  });
+
+  it("las plataformas de lanzamiento no abren nada más (20-11 y 30-11): ni DevHunt ni ningún otro host nuevo", async () => {
     const d = await csp();
     // La franja y el carrusel no cargan nada de las plataformas (iconos en
     // línea, miniatura propia); su guion en línea entra por el 'unsafe-inline'
-    // que ya había, sin nonce ni hash.
+    // que ya había, sin nonce ni hash. Lo único que se pide fuera son las
+    // insignias vivas (Product Hunt y Peerlist), como imagen.
     for (const valores of Object.values(d)) expect(valores.join(" ")).not.toMatch(/devhunt/i);
     expect(d["script-src"]).toContain("'unsafe-inline'");
     expect(d["img-src"]!.filter((v) => /producthunt/.test(v))).toEqual(["https://api.producthunt.com"]);
+    const deTerceros = d["img-src"]!.filter((v) => /^https:/.test(v) && !/google|doubleclick|googletagmanager|googleadservices/.test(v));
+    expect(deTerceros).toEqual(["https://api.producthunt.com", "https://peerlist.io"]);
   });
 
   it("ad.doubleclick.net solo recibe pings: nunca sirve script", async () => {
