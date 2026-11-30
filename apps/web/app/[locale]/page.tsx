@@ -20,6 +20,7 @@ import { CodeFrame, Recibo } from "@/app/components/ui";
 import { Marcado } from "@/app/components/campana/Marcado";
 import { MosaicoDeLlamadas } from "@/app/components/campana/MosaicoDeLlamadas";
 import { CursorGrid } from "@/app/components/CursorGrid";
+import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
 import { DatosEstructurados } from "@/app/components/DatosEstructurados";
 import { RevealObserver } from "@/app/components/RevealObserver";
 import { LogoProveedor } from "@/app/components/LogoProveedor";
@@ -383,6 +384,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           {/* El mosaico de llamadas al pie del héroe: cada casilla, una llamada. */}
           <MosaicoDeLlamadas semilla={11} filas={4} className="mosaico--sangre hero-mosaico" />
         </section>
+        {/* El aviso de cookies va bajo el héroe, no bajo la cabecera (CEO, 30-11). */}
+        <AvisoCookiesBajoElHeroe />
 
         {/* 2 · SAVINGS LAYER, EN ACCIÓN (#data). Lo primero bajo el héroe: qué
             es la capa y por dónde viaja cada cosa. SDK o gateway local → el

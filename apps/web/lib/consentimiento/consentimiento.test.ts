@@ -219,7 +219,9 @@ describe("revisión del PR #622", () => {
     expect(bloque).toMatch(/@media \(max-width: 639\.98px\) \{[^]*\.aviso-cookies-largo \{ display: none; \}[^]*\.aviso-cookies-corto \{ display: inline; \}/);
     const aviso = leer("app/components/AvisoCookies.tsx");
     expect(aviso).toContain("RUTAS_CON_GOOGLE_ADS");
-    // Va en el layout tras la cabecera y antes de la página; el guion previo, en el <head>.
+    // El del layout (lugar «cabecera»: donde no hay héroe) va tras la cabecera y antes de la
+    // página; el de las páginas con héroe, justo tras él (lugar-del-aviso.test.ts, CEO 30-11).
+    // El guion previo, en el <head>.
     const layout = leer("app/[locale]/layout.tsx");
     expect(layout.indexOf("</SiteNavGate>")).toBeLessThan(layout.indexOf("<AvisoCookies"));
     expect(layout.indexOf("<AvisoCookies")).toBeLessThan(layout.indexOf("{children}"));

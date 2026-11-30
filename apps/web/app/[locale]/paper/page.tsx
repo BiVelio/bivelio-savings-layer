@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { HeroeDeCampana } from "@/app/components/campana/HeroeDeCampana";
+import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
 import { BotonImprimir } from "@/app/components/docs/BotonImprimir";
 import { DocIndice } from "@/app/components/docs/DocIndice";
 import { Migas } from "@/app/components/docs/Migas";
@@ -233,6 +234,8 @@ export default async function PaperPage({ params }: { params: Promise<{ locale: 
         </header>
         </GridBackground>
         </HeroeDeCampana>
+        {/* El aviso de cookies va bajo el héroe, no bajo la cabecera (CEO, 30-11). */}
+        <AvisoCookiesBajoElHeroe />
 
         <div className="doc-grid">
           <DocIndice titulo={t("contents")} entradas={secciones.map((s) => ({ id: s.id, texto: s.texto }))} lang="en" />

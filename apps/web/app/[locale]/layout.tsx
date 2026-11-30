@@ -13,6 +13,7 @@ import "../globals.css";
 // las del acceso (login, alta, invitación), cada una de sus páginas.
 import "@/vendor/affectui/affectui.css";
 import { AvisoCookies } from "@/app/components/AvisoCookies";
+import { textosDelAviso } from "@/app/components/AvisoCookiesBajoElHeroe";
 import { EtiquetaGoogleAds } from "@/app/components/EtiquetaGoogleAds";
 import { MedicionWeb } from "@/app/components/MedicionWeb";
 import { NavBar } from "@/app/components/NavBar";
@@ -42,7 +43,6 @@ export default async function LocaleLayout({
 
   const dir = metaFor(locale).dir;
   const tc = await getTranslations({ locale, namespace: "cookieBanner" });
-  const textosDelAviso = { titulo: tc("title"), cuerpo: tc("body"), cuerpoCorto: tc("bodyShort"), aceptar: tc("accept"), rechazar: tc("reject"), privacidad: tc("privacy") };
 
   return (
     // Superficie light-only, igual que bivelio.com: no hay script de tema, ni
@@ -85,11 +85,13 @@ export default async function LocaleLayout({
             <SkipTarget />
           </SiteNavGate>
           {/* El aviso de cookies de publicidad (23-11): sin «Aceptar», Google
-              Ads no se carga (EtiquetaGoogleAds). Va aquí, tras la cabecera y
-              antes de la página, para que el teclado lo encuentre pronto
-              (abajo se pinta igual: es fijo). Los textos llegan del servidor:
-              el aviso no pide mensajes al cliente. */}
-          <AvisoCookies textos={textosDelAviso} idContenido={ID_DEL_CONTENIDO} />
+              Ads no se carga (EtiquetaGoogleAds). Desde el 30-11 (pedido del
+              CEO) las páginas con héroe lo pintan bajo su héroe
+              (AvisoCookiesBajoElHeroe); este, tras la cabecera y antes de la
+              página, solo pinta donde no hay héroe —la confirmación del alta—
+              y al reabrirlo en las páginas sin Google Ads. Los textos llegan
+              del servidor: el aviso no pide mensajes al cliente. */}
+          <AvisoCookies lugar="cabecera" textos={textosDelAviso(tc)} idContenido={ID_DEL_CONTENIDO} />
           {children}
           {/* Medición de la WEB, no del paquete (que sigue sin telemetría):
               Vercel Web Analytics, sin cookies y en agregado — vistas de

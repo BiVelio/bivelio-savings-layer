@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { HeroeDeCampana } from "@/app/components/campana/HeroeDeCampana";
+import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
 import { DocIndice } from "@/app/components/docs/DocIndice";
 import Footer from "@/app/components/Footer";
 import { Link } from "@/i18n/navigation";
@@ -147,6 +148,8 @@ export default async function GuidePage({ params }: Params) {
             </section>
           </GridBackground>
         </HeroeDeCampana>
+        {/* El aviso de cookies va bajo el héroe, no bajo la cabecera (CEO, 30-11). */}
+        <AvisoCookiesBajoElHeroe />
         <div className="doc-grid">
           <DocIndice titulo={t("contents")} entradas={indice} lang={lang} />
           <div className="doc-body">

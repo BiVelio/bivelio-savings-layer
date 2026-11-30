@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { HeroeDeCampana } from "@/app/components/campana/HeroeDeCampana";
+import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
 import Footer from "@/app/components/Footer";
 import { FormatVerifier } from "@/app/components/FormatVerifier";
 import { HowItWorks } from "@/app/components/HowItWorks";
@@ -88,6 +89,8 @@ export default async function HowItWorksPage({ params }: { params: Promise<{ loc
         />
         </GridBackground>
         </HeroeDeCampana>
+        {/* El aviso de cookies va bajo el héroe, no bajo la cabecera (CEO, 30-11). */}
+        <AvisoCookiesBajoElHeroe />
         <HowItWorks
           variant="landing"
           profundiza={

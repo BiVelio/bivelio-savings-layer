@@ -4728,12 +4728,15 @@ a.pl-insignia:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px
 /* ==== FIN SLOT PRODUCT HUNT ==== */
 
 
-/* ==== AVISO DE COOKIES (AvisoCookies.tsx, 23-11) ============================
-   Una franja EN EL FLUJO, bajo la cabecera, con el material de las tarjetas
-   del sitio (superficie blanca, línea fina): no es fija, así que nunca tapa el
-   botón principal del héroe ni un control con el foco (WCAG 2.4.11). Los dos
-   botones son el mismo `.btn.ghost`, en una rejilla de dos columnas iguales.
-   La web es solo clara (`color-scheme: light`), así que el aviso también. */
+/* ==== AVISO DE COOKIES (AvisoCookies.tsx, 23-11; bajo el héroe, 30-11) =======
+   Una franja EN EL FLUJO con el material de las tarjetas del sitio
+   (superficie blanca, línea fina): no es fija, así que nunca tapa el botón
+   principal del héroe ni un control con el foco (WCAG 2.4.11). Desde el 30-11
+   (pedido del CEO) va bajo el héroe en las páginas que lo tienen
+   (`data-lugar="heroe"`, más abajo); bajo la cabecera, solo donde no hay
+   héroe. Los dos botones son el mismo `.btn.ghost`, en una rejilla de dos
+   columnas iguales. La web es solo clara (`color-scheme: light`), así que el
+   aviso también. */
 .aviso-cookies {
   position: relative; z-index: 1;
   background: var(--surface); color: var(--ink);
@@ -4753,6 +4756,28 @@ a.pl-insignia:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px
 .aviso-cookies-acciones { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .aviso-cookies-acciones .btn { min-width: 104px; }
 .aviso-cookies-corto { display: none; }
+/* BAJO EL HÉROE (pedido del CEO, 30-11; `data-lugar="heroe"`): el mismo aviso,
+   como una tarjeta del sitio en la columna de la página, entre el héroe y la
+   sección siguiente. Su margen colapsa con el del héroe: donde el héroe ya
+   deja aire debajo (/paper, /benchmarks, «Cómo funciona»), no se suma. En
+   /benchmarks, a partir de 1100 px, va en la columna del contenido, junto al
+   índice. Es un <div role="region">, no un <section>: las reglas de
+   `.lp section` (relleno de sección, filete entre secciones) no le tocan. */
+.aviso-cookies[data-lugar="heroe"] {
+  margin-block: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--line); border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+}
+.aviso-cookies[data-lugar="heroe"] .aviso-cookies-in { max-width: none; padding: 14px clamp(16px, 2.2vw, 24px); }
+/* Las páginas de documento con firma de campaña siguen con un solo filete
+   entre la cabecera y el índice (el del mosaico): el aviso no lo duplica. */
+.lp.terms-page.doc-page .heroe-campana + .aviso-cookies + .doc-grid { border-top: 0; }
+/* Al elegir con el teclado, el foco pasa a lo que seguía al aviso (sección o
+   rejilla entera, con `tabindex="-1"` mientras lo tiene): sin anillo, como el
+   destino de «Saltar al contenido». */
+[data-tras-aviso-cookies]:focus { outline: none; }
+/* No se imprime (el paper tiene «Imprimir»): como la cabecera y el pie. */
+@media print { .aviso-cookies { display: none !important; } }
 /* Pantallas estrechas: la versión compacta (107 px a 360–390 px). Texto corto
    a la izquierda y los dos botones, iguales, uno sobre otro a la derecha: el
    mismo `.btn.ghost`, a 44 px como el acceso de la cabecera (`.nav-cta`): el
@@ -4767,6 +4792,12 @@ a.pl-insignia:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px
   .aviso-cookies-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 6px 16px; }
   .aviso-cookies-acciones { grid-template-columns: 1fr; gap: 6px; }
   .aviso-cookies-acciones .btn { min-width: 88px; min-height: 44px; padding: 6px 12px; font-size: 13.5px; }
+}
+/* La tarjeta bajo el héroe, en móvil: la misma versión compacta (los botones
+   de 44 px no cambian), con algo menos de relleno lateral para que el texto
+   no se estreche dentro de la columna de la página. */
+@media (max-width: 639.98px) {
+  .aviso-cookies[data-lugar="heroe"] .aviso-cookies-in { padding: 12px 14px; }
 }
 /* «Ajustes de cookies» en la fila final del pie: un botón con cara de enlace,
    como sus vecinos. */
