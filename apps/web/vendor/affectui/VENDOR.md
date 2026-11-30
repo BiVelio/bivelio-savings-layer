@@ -241,7 +241,15 @@ arriba.
   flujo sin fin (8 s por ciclo); aquí da UNA pasada de 4 s como mucho
   (`FLOW_MAX_S`, `speed` queda acotado), que empieza con el barrido al verse la
   frase y termina en el degradado quieto. Con `prefers-reduced-motion` no se
-  mueve nada.
+  mueve nada. **La copia coloreada no lleva texto** (30-11-2026, auditoría
+  externa): `aria-hidden` la apartaba del lector de pantalla, pero quien saca
+  el texto de la página (buscadores, lectores de IA) leía la frase dos veces.
+  Upstream repite los hijos tal cual; aquí `paintedCopy` copia los mismos
+  elementos y clases (mismas fuentes, mismos cortes de línea) y pasa cada trozo
+  de texto a un `<span data-gt="…">` vacío, que pinta
+  `.ui-gt__fill [data-gt]::before { content: attr(data-gt) }`. Un componente
+  de cliente dentro de la frase (aún sin pintar) se copia como upstream. Lo
+  fija `gradient-text.test.ts`.
 - **gradient-floor** (Pro; F1, cierre de la landing) — `speed` por defecto `0`
   (la forma no se mueve), deriva lateral de 18 s (antes 2,5 s) ajustable con
   `--ui-gf-drift`, intensidad con `--ui-gf-strength`, fondo desde

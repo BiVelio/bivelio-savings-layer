@@ -40,6 +40,12 @@
   /* A little room around the box, so overhanging glyphs are not cut by the sweep */
   clip-path: inset(-0.25em -0.25em -0.25em -0.25em);
 }
+/* BiVelio: the coloured copy has no text of its own (paintedCopy in the .tsx), so the phrase is in the HTML
+   once. Each piece of text is an empty span that paints it here; generated text is laid out, broken into lines
+   and clipped by `background-clip: text` like the real text. Without this rule the copy would be blank. */
+.ui-gt__fill [data-gt]::before {
+  content: attr(data-gt);
+}
 /* BiVelio (WCAG 2.2.2): the flow is NOT a loop. It starts when the phrase is seen, makes one pass and comes to
    rest on the same picture it started from (0% and 100% of the keyframes are the resting positions). The
    component caps --ui-gt-speed so sweep and flow are over in under five seconds: motion that long, next to
