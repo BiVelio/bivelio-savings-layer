@@ -14,7 +14,7 @@ import { PlanesCloud } from "@/app/components/landing/PlanesCloud";
 import { PreguntasDeCompra } from "@/app/components/landing/PreguntasDeCompra";
 import { TarjetaLanzamiento } from "@/app/components/landing/TarjetaLanzamiento";
 import { elegirVariante } from "@/app/components/franja-lanzamiento";
-import { InsigniaProductHunt } from "@/app/components/ProductHunt";
+import { InsigniaDeCampana } from "@/app/components/InsigniaDeCampana";
 import { URL_DEL_CODIGO } from "@/app/components/sitio";
 import { CodeFrame, Recibo } from "@/app/components/ui";
 import { Marcado } from "@/app/components/campana/Marcado";
@@ -293,10 +293,11 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 </Link>
               </span>
             </div>
-            {/* La insignia oficial de Product Hunt, bajo los botones, SOLO la
-                semana del lanzamiento (22–29-11-2026). Fuera de ella no hay
-                imagen ni hueco. */}
-            <InsigniaProductHunt lugar="heroe" inicial={ventanaPh} nuevaPestana={tn("newTab")} />
+            {/* La insignia de campaña, bajo los botones: la de Peerlist (tema
+                claro) del 30-11 al 6-12-2026, en el hueco que tuvo la de
+                Product Hunt del 22 al 30. Fuera de campaña no hay imagen ni
+                hueco (InsigniaDeCampana.tsx). */}
+            <InsigniaDeCampana lugar="heroe" inicial={ventanaPh} nuevaPestana={tn("newTab")} />
           </div>
 
           <figure className="hpanel-shot">

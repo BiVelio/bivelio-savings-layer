@@ -11,6 +11,8 @@ import { AnnouncementBar } from "./AnnouncementBar";
 import {
   CLAVE_HOJA_PREVIA,
   FIN_CAMPANA,
+  FRONTERAS,
+  INICIO_PEERLIST,
   LANZAMIENTO,
   VARIANTES,
   fechaAtada,
@@ -34,8 +36,8 @@ import {
 /**
  * LA FRANJA DURANTE EL LANZAMIENTO (desde el 22-11-2026).
  *
- * Las tres ventanas de Product Hunt (aviso, en vivo dos semanas, BiVelio), sus
- * fronteras al milisegundo y el temporizador que las cruza; lo que pinta la
+ * Las cuatro ventanas (aviso, en vivo en Product Hunt, Peerlist desde el 30-11,
+ * BiVelio), sus fronteras al milisegundo y el temporizador que las cruza; lo que pinta la
  * franja en el servidor con las plataformas del registro; los cortes de línea
  * y el guion previo de la insignia. El reparto al azar entre la franja y la
  * tarjeta se prueba en lib/plataformas-de-lanzamiento.test.ts.
@@ -45,14 +47,20 @@ const MIN = 60_000;
 const HORA = 60 * MIN;
 const DIA = 24 * HORA;
 
-describe("elegirVariante: las tres ventanas", () => {
+describe("elegirVariante: las cuatro ventanas", () => {
   it("el lanzamiento es el domingo 22 a las 9:00 de Andorra = 08:00Z = 00:00 PT", () => {
     expect(new Date(LANZAMIENTO).toISOString()).toBe("2026-11-22T08:00:00.000Z");
     // Dos semanas justas (decisión del dueño, 20-11): hasta el domingo 6 de diciembre.
     expect(new Date(FIN_CAMPANA).toISOString()).toBe("2026-12-06T08:00:00.000Z");
     expect(FIN_CAMPANA - LANZAMIENTO).toBe(14 * 24 * 60 * 60 * 1000);
-    // Las fechas son las del registro de plataformas.
-    expect([LANZAMIENTO, FIN_CAMPANA]).toEqual([plataforma("product-hunt")!.desde, plataforma("product-hunt")!.hasta]);
+    // El lunes 30-11 a las 00:00Z, Peerlist (decisión del dueño de ese día).
+    expect(new Date(INICIO_PEERLIST).toISOString()).toBe("2026-11-30T00:00:00.000Z");
+    // Las fechas son las del registro de plataformas. El final ya no es el
+    // `hasta` de Product Hunt (acaba el 30-11) sino el de la última campaña, Peerlist.
+    expect([LANZAMIENTO, INICIO_PEERLIST, FIN_CAMPANA]).toEqual([plataforma("product-hunt")!.desde, plataforma("peerlist")!.desde, plataforma("peerlist")!.hasta]);
+    expect(FIN_CAMPANA).toBe(finDeTodas());
+    expect(plataforma("product-hunt")!.hasta).toBe(INICIO_PEERLIST);
+    expect(FRONTERAS).toEqual([LANZAMIENTO, INICIO_PEERLIST, FIN_CAMPANA]);
     const hora = (tz: string) =>
       new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(LANZAMIENTO);
     expect(hora("Europe/Andorra")).toBe("Sunday 09:00");
@@ -69,7 +77,13 @@ describe("elegirVariante: las tres ventanas", () => {
     expect(elegirVariante(LANZAMIENTO)).toBe("en-vivo");
     expect(elegirVariante(new Date("2026-11-22T08:00:00Z"))).toBe("en-vivo");
     expect(elegirVariante(LANZAMIENTO + 3 * DIA)).toBe("en-vivo");
-    expect(elegirVariante(FIN_CAMPANA - 1)).toBe("en-vivo");
+    expect(elegirVariante(INICIO_PEERLIST - 1)).toBe("en-vivo");
+  });
+
+  it("del 30-11 a las 00:00Z al 6-12 a las 08:00Z, la de Peerlist (hoy, 30-11 a las 9:05 de Andorra, también)", () => {
+    expect(elegirVariante(INICIO_PEERLIST)).toBe("peerlist");
+    expect(elegirVariante(new Date("2026-11-30T08:05:00Z"))).toBe("peerlist");
+    expect(elegirVariante(FIN_CAMPANA - 1)).toBe("peerlist");
   });
 
   it("desde el 6-12 a las 08:00Z, la franja de BiVelio de siempre", () => {
@@ -88,13 +102,15 @@ describe("elegirVariante: las tres ventanas", () => {
 describe("el temporizador cruza la frontera justo", () => {
   it("la siguiente frontera es estrictamente posterior", () => {
     expect(siguienteFrontera(LANZAMIENTO - 1)).toBe(LANZAMIENTO);
-    expect(siguienteFrontera(LANZAMIENTO)).toBe(FIN_CAMPANA);
+    expect(siguienteFrontera(LANZAMIENTO)).toBe(INICIO_PEERLIST);
+    expect(siguienteFrontera(INICIO_PEERLIST - 1)).toBe(INICIO_PEERLIST);
+    expect(siguienteFrontera(INICIO_PEERLIST)).toBe(FIN_CAMPANA);
     expect(siguienteFrontera(FIN_CAMPANA - 1)).toBe(FIN_CAMPANA);
     expect(siguienteFrontera(FIN_CAMPANA)).toBeNull();
   });
 
   it("la espera cae 1 ms DENTRO de la ventana nueva", () => {
-    for (const ahora of [LANZAMIENTO - 5 * MIN, LANZAMIENTO - 1, FIN_CAMPANA - HORA]) {
+    for (const ahora of [LANZAMIENTO - 5 * MIN, LANZAMIENTO - 1, INICIO_PEERLIST - MIN, FIN_CAMPANA - HORA]) {
       const espera = esperaHastaLaFrontera(ahora)!;
       expect(elegirVariante(ahora + espera)).not.toBe(elegirVariante(ahora));
       expect(elegirVariante(ahora + espera - 2)).toBe(elegirVariante(ahora));
@@ -115,11 +131,14 @@ describe("el render del servidor no depende del reloj del cliente", () => {
     expect(laMasAvanzada("en-vivo", "aviso")).toBe("en-vivo");
     expect(laMasAvanzada("aviso", "en-vivo")).toBe("en-vivo");
     expect(laMasAvanzada("bivelio", "aviso")).toBe("bivelio");
+    expect(laMasAvanzada("en-vivo", "peerlist")).toBe("peerlist");
+    expect(laMasAvanzada("peerlist", "en-vivo")).toBe("peerlist");
   });
 
   it("solo se apilan las variantes que aún pueden llegar", () => {
-    expect(alcanzables("aviso")).toEqual(["aviso", "en-vivo", "bivelio"]);
-    expect(alcanzables("en-vivo")).toEqual(["en-vivo", "bivelio"]);
+    expect(alcanzables("aviso")).toEqual(["aviso", "en-vivo", "peerlist", "bivelio"]);
+    expect(alcanzables("en-vivo")).toEqual(["en-vivo", "peerlist", "bivelio"]);
+    expect(alcanzables("peerlist")).toEqual(["peerlist", "bivelio"]);
     expect(alcanzables("bivelio")).toEqual(["bivelio"]);
   });
 
@@ -143,20 +162,22 @@ describe("el render del servidor no depende del reloj del cliente", () => {
     expect(html).toContain('class="announce announce--lz"');
     expect(html).toContain('data-variante="product-hunt:antes"');
     expect(html).toContain('style="--lz-fondo:#FF6154;--lz-texto:#0F1218"');
-    expect(html.match(/data-lz="[^"]+"/g)).toEqual(['data-lz="product-hunt:antes"', 'data-lz="product-hunt:durante"', 'data-lz="devhunt:durante"']);
+    expect(html.match(/data-lz="[^"]+"/g)).toEqual(['data-lz="product-hunt:antes"', 'data-lz="product-hunt:durante"', 'data-lz="devhunt:durante"', 'data-lz="peerlist:durante"']);
     expect(html).toContain(atado(`We're launching on Product Hunt ${fechaAtada("Sunday, November 22")} — get `).replace("'", "&#x27;"));
     expect(html).toContain(atado("Savings Layer is live on Product Hunt — support "));
     expect(html).toContain("Savings Layer is live on DevHunt\u00A0— support ");
+    expect(html).toContain("Savings Layer is live on Peerlist\u00A0— support ");
     expect(html).toContain("Savings Layer is part of the BiVelio platform");
-    // Cuatro enlaces apilados, uno visible: los otros tres, fuera del foco y del árbol accesible.
+    // Cinco enlaces apilados, uno visible: los otros cuatro, fuera del foco y del árbol accesible.
     const as = enlaces(html);
-    expect(as).toHaveLength(4);
-    expect(as.filter((a) => a.includes('data-oculta="true"') && a.includes('aria-hidden="true"'))).toHaveLength(3);
+    expect(as).toHaveLength(5);
+    expect(as.filter((a) => a.includes('data-oculta="true"') && a.includes('aria-hidden="true"'))).toHaveLength(4);
     expect(as.find((a) => !a.includes("data-oculta"))).toContain('data-lz="product-hunt:antes"');
     // La última palabra y la flecha van juntas, sin poder partir.
     expect(html).toMatch(/get <span class="announce-cola">notified(<!-- -->)?\u00A0<svg/);
     expect(html).toContain(URL_PRODUCT_HUNT.replace(/&/g, "&amp;"));
     expect(html).toContain('href="https://devhunt.org/tool/bivelio-savings-layer"');
+    expect(html).toContain('href="https://peerlist.io/bivelio/project/bivelio-savings-layer"');
     expect(html).toContain('target="_blank" rel="noopener"');
     expect(html).toContain("(opens in a new tab)");
     // El botón de cerrar sigue ahí, con su nombre.
@@ -165,9 +186,21 @@ describe("el render del servidor no depende del reloj del cliente", () => {
 
   it("durante la campaña: el «avísame» de Product Hunt ya no está en la pila", () => {
     const html = pinta({ construido: LANZAMIENTO + DIA, fechas: {} });
-    expect(html.match(/data-lz="[^"]+"/g)).toEqual(['data-lz="product-hunt:durante"', 'data-lz="devhunt:durante"']);
+    expect(html.match(/data-lz="[^"]+"/g)).toEqual(['data-lz="product-hunt:durante"', 'data-lz="devhunt:durante"', 'data-lz="peerlist:durante"']);
     expect(html).toContain('data-variante="product-hunt:durante"');
     expect(html).not.toContain("get notified");
+  });
+
+  it("desde el 30-11 (decisión del dueño): una sola pieza, la de Peerlist, visible y en su verde; sin Product Hunt ni DevHunt", () => {
+    const html = pinta({ construido: INICIO_PEERLIST + HORA, fechas: fechasDeAviso(INICIO_PEERLIST + HORA, "en") });
+    expect(html.match(/data-lz="[^"]+"/g)).toEqual(['data-lz="peerlist:durante"']);
+    expect(html).toContain('class="announce announce--lz"');
+    expect(html).toContain('data-variante="peerlist:durante"');
+    expect(html).toContain('style="--lz-fondo:#00AA45;--lz-texto:#0F1218"');
+    expect(html).toContain("Savings Layer is live on Peerlist\u00A0— support ");
+    expect(html).not.toMatch(/Product.Hunt|DevHunt/);
+    const as = enlaces(html);
+    expect(as.find((a) => !a.includes("data-oculta"))).toContain('href="https://peerlist.io/bivelio/project/bivelio-savings-layer"');
   });
 
   it("cada plataforma lleva su icono, sus trazos tal cual", () => {
@@ -176,13 +209,14 @@ describe("el render del servidor no depende del reloj del cliente", () => {
       expect(html).toContain(`viewBox="${p.icono.viewBox}"`);
       for (const d of p.icono.trazos) expect(html).toContain(`d="${d}"`);
     }
-    expect(html.match(/class="announce-voto"/g)).toHaveLength(3);
+    // Una por pieza de la pila: Product Hunt (antes y durante), DevHunt y Peerlist.
+    expect(html.match(/class="announce-voto"/g)).toHaveLength(4);
   });
 
   it("después de la campaña la franja es la de siempre: sin rastro de las plataformas", () => {
     const html = pinta({ construido: finDeTodas() });
     expect(html).toContain('class="announce"');
-    expect(html).not.toMatch(/Product.Hunt|DevHunt/);
+    expect(html).not.toMatch(/Product.Hunt|DevHunt|Peerlist/);
     expect(html).not.toContain("data-oculta");
     expect(html).not.toContain("data-lz=");
     expect(html).not.toContain("style=");
@@ -338,12 +372,12 @@ describe("el motor del cliente (programarFranja), con relojes falsos", () => {
     franja.cancelar();
   });
 
-  it("encadena la espera por encima del máximo de setTimeout y llega al 6 de diciembre", () => {
+  it("encadena la espera por encima del máximo de setTimeout y llega al 6 de diciembre (pasando por Peerlist el 30-11)", () => {
     vi.setSystemTime(Date.UTC(2026, 9, 1));
     const vistas: Variante[] = [];
     const franja = programarFranja("aviso", (v) => vistas.push(v), reloj());
     vi.advanceTimersByTime(FIN_CAMPANA - Date.UTC(2026, 9, 1) + 1);
-    expect(vistas).toEqual(["en-vivo", "bivelio"]);
+    expect(vistas).toEqual(["en-vivo", "peerlist", "bivelio"]);
     // Con la de BiVelio ya no queda nada programado.
     expect(vi.getTimerCount()).toBe(0);
     franja.cancelar();
@@ -417,9 +451,9 @@ describe("el primer pintado de la insignia en las páginas sin ISR (guion previo
     return { doc, win, previa, css: puestas.map((h) => h.css) };
   };
 
-  const instantes = [0, LANZAMIENTO - 1, LANZAMIENTO, LANZAMIENTO + DIA, FIN_CAMPANA - 1, FIN_CAMPANA, FIN_CAMPANA + 30 * DIA, NaN];
+  const instantes = [0, LANZAMIENTO - 1, LANZAMIENTO, LANZAMIENTO + DIA, INICIO_PEERLIST - 1, INICIO_PEERLIST, INICIO_PEERLIST + DIA, FIN_CAMPANA - 1, FIN_CAMPANA, FIN_CAMPANA + 30 * DIA, NaN];
 
-  it.each(["aviso", "en-vivo"] as const)("build en «%s»: en cada frontera pinta lo mismo que elegirá el cliente", (inicial) => {
+  it.each(["aviso", "en-vivo", "peerlist"] as const)("build en «%s»: en cada frontera pinta lo mismo que elegirá el cliente", (inicial) => {
     const guion = guionPrevio(inicial)!;
     for (const t of instantes) {
       const toca = laMasAvanzada(inicial, elegirVariante(t));
@@ -436,8 +470,8 @@ describe("el primer pintado de la insignia en las páginas sin ISR (guion previo
   it("la hoja solo toca la insignia; nada que cierre la etiqueta <script> ni abra un comentario HTML", () => {
     expect(hojaDelGuion("aviso", "aviso")).toBe("");
     expect(hojaDelGuion("en-vivo", "aviso")).toBe("");
-    for (const [de, a] of [["aviso", "en-vivo"], ["aviso", "bivelio"], ["en-vivo", "bivelio"]] as const) {
-      expect(hojaDelGuion(de, a)).toMatch(/^(\.ph-insignia\[data-ph(-espera)?="(heroe|pie)"\]\{display:(block|none)\})+$/);
+    for (const [de, a] of [["aviso", "en-vivo"], ["aviso", "peerlist"], ["aviso", "bivelio"], ["en-vivo", "peerlist"], ["en-vivo", "bivelio"], ["peerlist", "bivelio"]] as const) {
+      expect(hojaDelGuion(de, a)).toMatch(/^(\.(ph|pl)-insignia\[data-(ph|pl)(-espera)?="(heroe|pie)"\]\{display:(block|none)\})+$/);
     }
     for (const v of VARIANTES) expect(guionPrevio(v) ?? "").not.toMatch(/<\/|<!--|announce/);
   });

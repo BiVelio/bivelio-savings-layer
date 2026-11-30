@@ -7,7 +7,7 @@ import { corporateUrl, LEGAL_DOCS } from "@/lib/corporate";
 import { AjustesCookies } from "./AjustesCookies";
 import { NvidiaFooterCard } from "./NvidiaInception";
 import { elegirVariante } from "./franja-lanzamiento";
-import { InsigniaProductHunt } from "./ProductHunt";
+import { InsigniaDeCampana } from "./InsigniaDeCampana";
 
 import { ArrowRightIcon, GitHubIcon, LinkedInIcon } from "./icons";
 import { SavingsLogo } from "./SavingsLogo";
@@ -222,13 +222,13 @@ export default async function Footer({ sinGitHub = false }: { sinGitHub?: boolea
                     la misma clave que la banda, en los 12 idiomas. El programa
                     se dice UNA vez en el pie. */}
                 <NvidiaFooterCard line={t("nvidia.title")} />
-                {/* La insignia oficial de Product Hunt, desde el lanzamiento
-                    (22-11-2026, 08:00Z) y para siempre. En las páginas sin ISR
-                    el HTML lleva la ventana del despliegue: antes del 22 solo un
-                    hueco escondido, sin imagen, que el guion previo de NavBar
-                    enseña antes del primer pintado si el reloj ya cruzó
-                    (ProductHunt.tsx). */}
-                <InsigniaProductHunt lugar="pie" inicial={elegirVariante(Date.now())} nuevaPestana={tn("newTab")} />
+                {/* La insignia de campaña: la de Product Hunt desde el
+                    lanzamiento (22-11-2026, 08:00Z) y para siempre, salvo del
+                    30-11 al 6-12, cuando su hueco es de la de Peerlist (tema
+                    oscuro). En las páginas sin ISR el HTML lleva la ventana del
+                    despliegue; el guion previo de NavBar corrige antes del
+                    primer pintado lo que ya cambió (InsigniaDeCampana.tsx). */}
+                <InsigniaDeCampana lugar="pie" inicial={elegirVariante(Date.now())} nuevaPestana={tn("newTab")} />
               </div>
               <div className="ftr-cols">
                 <Column head={t("footer.colSavings")} links={savings} />
