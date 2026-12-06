@@ -8,7 +8,6 @@ import { plataforma } from "@/lib/plataformas-de-lanzamiento";
 
 import { InsigniaDeCampana, InsigniaPeerlist } from "./InsigniaDeCampana";
 import {
-  CLAVE_HOJA_PREVIA,
   FIN_CAMPANA,
   INICIO_PEERLIST,
   INSIGNIAS,
@@ -48,13 +47,16 @@ const peerlist = (lugar: LugarInsignia, inicial: Variante) => renderToString(cre
 const hueco = (lugar: LugarInsignia, inicial: Variante) => renderToString(createElement(InsigniaDeCampana, { lugar, inicial, nuevaPestana: NUEVA }));
 
 describe("cuándo va cada insignia", () => {
-  it("Peerlist: en el héroe y en el pie, solo en su ventana (30-11 00:00Z → 6-12 08:00Z)", () => {
+  // 6-12-2026 (decisión del dueño): la de Peerlist se queda sin fecha de fin,
+  // «hasta que te diga que la quites». La franja sí acaba en FIN_CAMPANA.
+  it("Peerlist: en el héroe y en el pie desde el 30-11 00:00Z, sin fecha de fin", () => {
     for (const lugar of LUGARES_INSIGNIA) {
-      expect(VARIANTES.map((v) => tocaInsignia(lugar, v, "peerlist"))).toEqual([false, false, true, false]);
+      expect(VARIANTES.map((v) => tocaInsignia(lugar, v, "peerlist"))).toEqual([false, false, true, true]);
       expect(tocaInsignia(lugar, elegirVariante(INICIO_PEERLIST - 1), "peerlist")).toBe(false);
       expect(tocaInsignia(lugar, elegirVariante(INICIO_PEERLIST), "peerlist")).toBe(true);
       expect(tocaInsignia(lugar, elegirVariante(FIN_CAMPANA - 1), "peerlist")).toBe(true);
-      expect(tocaInsignia(lugar, elegirVariante(FIN_CAMPANA), "peerlist")).toBe(false);
+      expect(tocaInsignia(lugar, elegirVariante(FIN_CAMPANA), "peerlist")).toBe(true);
+      expect(tocaInsignia(lugar, elegirVariante(FIN_CAMPANA + 365 * DIA), "peerlist")).toBe(true);
     }
     // Sus fechas son las del registro.
     expect([INICIO_PEERLIST, FIN_CAMPANA]).toEqual([plataforma("peerlist")!.desde, plataforma("peerlist")!.hasta]);
@@ -62,8 +64,8 @@ describe("cuándo va cada insignia", () => {
 
   it("en cada sitio y en cada ventana, como mucho UNA: comparten el hueco", () => {
     const quien = (lugar: LugarInsignia, v: Variante) => INSIGNIAS.filter((de) => tocaInsignia(lugar, v, de));
-    expect(VARIANTES.map((v) => quien("heroe", v))).toEqual([[], ["product-hunt"], ["peerlist"], []]);
-    expect(VARIANTES.map((v) => quien("pie", v))).toEqual([[], ["product-hunt"], ["peerlist"], ["product-hunt"]]);
+    expect(VARIANTES.map((v) => quien("heroe", v))).toEqual([[], ["product-hunt"], ["peerlist"], ["peerlist"]]);
+    expect(VARIANTES.map((v) => quien("pie", v))).toEqual([[], ["product-hunt"], ["peerlist"], ["peerlist"]]);
   });
 
   it("qué puede llegar a enseñar una página según su build", () => {
@@ -71,7 +73,7 @@ describe("cuándo va cada insignia", () => {
       expect(insigniaAlcanzable(lugar, "aviso", "peerlist")).toBe(true);
       expect(insigniaAlcanzable(lugar, "en-vivo", "peerlist")).toBe(true);
       expect(insigniaAlcanzable(lugar, "peerlist", "peerlist")).toBe(true);
-      expect(insigniaAlcanzable(lugar, "bivelio", "peerlist")).toBe(false);
+      expect(insigniaAlcanzable(lugar, "bivelio", "peerlist")).toBe(true);
     }
   });
 });
@@ -123,28 +125,28 @@ describe("el HTML del servidor de la de Peerlist", () => {
     }
   });
 
-  it("después de la campaña: nada", () => {
-    for (const lugar of LUGARES_INSIGNIA) expect(peerlist(lugar, "bivelio")).toBe("");
+  it("después de la campaña: sigue igual, con su imagen y su tema", () => {
+    for (const lugar of LUGARES_INSIGNIA) expect(peerlist(lugar, "bivelio")).toBe(peerlist(lugar, "peerlist"));
   });
 });
 
 describe("el hueco de campaña: una imagen como mucho, la que toca", () => {
   const imagenes = (html: string) => [...html.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1]!.replace(/&amp;/g, "&"));
 
-  it("héroe: Product Hunt del 22 al 30-11, Peerlist (clara) hasta el 6-12, después nada", () => {
+  it("héroe: Product Hunt del 22 al 30-11; desde el 30-11, Peerlist (clara), sin fecha de fin", () => {
     expect(imagenes(hueco("heroe", "aviso"))).toEqual([]);
     expect(imagenes(hueco("heroe", "en-vivo"))).toEqual([INSIGNIA_PH.src]);
     expect(imagenes(hueco("heroe", "peerlist"))).toEqual([INSIGNIA_PEERLIST.claro]);
-    expect(hueco("heroe", "bivelio")).toBe("");
+    expect(imagenes(hueco("heroe", "bivelio"))).toEqual([INSIGNIA_PEERLIST.claro]);
   });
 
-  it("pie: Product Hunt; del 30-11 al 6-12, Peerlist (oscura); después, Product Hunt otra vez", () => {
+  it("pie: Product Hunt del 22 al 30-11; desde el 30-11, Peerlist (oscura), sin fecha de fin", () => {
     expect(imagenes(hueco("pie", "aviso"))).toEqual([]);
     expect(imagenes(hueco("pie", "en-vivo"))).toEqual([INSIGNIA_PH.src]);
     expect(imagenes(hueco("pie", "peerlist"))).toEqual([INSIGNIA_PEERLIST.oscuro]);
-    expect(imagenes(hueco("pie", "bivelio"))).toEqual([INSIGNIA_PH.src]);
-    // Durante la de Peerlist, la de Product Hunt deja su hueco esperando, para volver el 6-12.
-    expect(hueco("pie", "peerlist")).toContain('<span class="ph-insignia" data-ph-espera="pie" aria-hidden="true"></span>');
+    expect(imagenes(hueco("pie", "bivelio"))).toEqual([INSIGNIA_PEERLIST.oscuro]);
+    // La de Product Hunt ya no vuelve: ni imagen ni hueco esperando.
+    for (const v of ["peerlist", "bivelio"] as const) expect(hueco("pie", v)).not.toContain("ph-insignia");
   });
 });
 
@@ -172,13 +174,10 @@ describe("el guion previo pasa de una a otra antes del primer pintado", () => {
     expect(css[0]).toContain('.pl-insignia[data-pl-espera="pie"]{display:block}');
   });
 
-  it("de Peerlist al final (un build de hoy, abierto después del 6-12): fuera las de Peerlist y el pie vuelve a Product Hunt", () => {
-    expect(hojaDeInsignia("peerlist", "peerlist", "bivelio")).toBe('.pl-insignia[data-pl="heroe"]{display:none}.pl-insignia[data-pl="pie"]{display:none}');
-    const guion = guionPrevio("peerlist")!;
-    expect(ejecutar(guion, FIN_CAMPANA - 1).css).toEqual([]);
-    const { css, win } = ejecutar(guion, FIN_CAMPANA);
-    expect(css).toEqual(['.ph-insignia[data-ph-espera="pie"]{display:block}.pl-insignia[data-pl="heroe"]{display:none}.pl-insignia[data-pl="pie"]{display:none}']);
-    expect(win[CLAVE_HOJA_PREVIA]).toBeDefined();
+  it("de Peerlist a después de la campaña (un build de la campaña, abierto después del 6-12): nada que cambiar, no hay guion", () => {
+    expect(hojaDeInsignia("peerlist", "peerlist", "bivelio")).toBe("");
+    expect(hojaDelGuion("peerlist", "bivelio")).toBe("");
+    expect(guionPrevio("peerlist")).toBeNull();
   });
 
   it("los huecos que enseña el guion son los que pinta el servidor", () => {
@@ -186,7 +185,7 @@ describe("el guion previo pasa de una a otra antes del primer pintado", () => {
       expect(hueco(lugar, "en-vivo")).toContain(`data-pl-espera="${lugar}"`);
       expect(hojaDelGuion("en-vivo", "peerlist")).toContain(`.pl-insignia[data-pl-espera="${lugar}"]{display:block}`);
       expect(hueco(lugar, "peerlist")).toContain(`data-pl="${lugar}"`);
-      expect(hojaDelGuion("peerlist", "bivelio")).toContain(`.pl-insignia[data-pl="${lugar}"]{display:none}`);
+      expect(hueco(lugar, "bivelio")).toContain(`data-pl="${lugar}"`);
     }
   });
 });

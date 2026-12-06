@@ -297,9 +297,9 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               </span>
             </div>
             {/* La insignia de campaña, bajo los botones: la de Peerlist (tema
-                claro) del 30-11 al 6-12-2026, en el hueco que tuvo la de
-                Product Hunt del 22 al 30. Fuera de campaña no hay imagen ni
-                hueco (InsigniaDeCampana.tsx). */}
+                claro) desde el 30-11-2026 y sin fecha de fin (decisión del
+                dueño, 6-12), en el hueco que tuvo la de Product Hunt del 22
+                al 30 (InsigniaDeCampana.tsx). */}
             <InsigniaDeCampana lugar="heroe" inicial={ventanaPh} nuevaPestana={tn("newTab")} />
           </div>
 
