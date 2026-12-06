@@ -222,10 +222,9 @@ export default async function Footer({ sinGitHub = false }: { sinGitHub?: boolea
                     la misma clave que la banda, en los 12 idiomas. El programa
                     se dice UNA vez en el pie. */}
                 <NvidiaFooterCard line={t("nvidia.title")} />
-                {/* La insignia de campaña: la de Product Hunt desde el
-                    lanzamiento (22-11-2026, 08:00Z) y para siempre, salvo del
-                    30-11 al 6-12, cuando su hueco es de la de Peerlist (tema
-                    oscuro). En las páginas sin ISR el HTML lleva la ventana del
+                {/* La insignia de campaña: la de Product Hunt del 22 al
+                    30-11-2026; desde el 30-11, la de Peerlist (tema oscuro),
+                    sin fecha de fin por decisión del dueño (6-12). En las páginas sin ISR el HTML lleva la ventana del
                     despliegue; el guion previo de NavBar corrige antes del
                     primer pintado lo que ya cambió (InsigniaDeCampana.tsx). */}
                 <InsigniaDeCampana lugar="pie" inicial={elegirVariante(Date.now())} nuevaPestana={tn("newTab")} />

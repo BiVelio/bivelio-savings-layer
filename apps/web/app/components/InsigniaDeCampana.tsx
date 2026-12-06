@@ -50,13 +50,14 @@ function useVariante(inicial: Variante): { base: Variante; activa: Variante } {
 /**
  * LA INSIGNIA OFICIAL DE PEERLIST (lanzamiento del 30-11-2026), con el recuento
  * de votos EN VIVO: la clara en el héroe de la portada y la oscura en el pie
- * (decisión del dueño), solo durante su campaña (hasta el 6-12, 08:00Z).
+ * (decisión del dueño), desde el 30-11 y SIN FECHA DE FIN: sigue hasta que el
+ * dueño diga que se quite (decisión del 6-12-2026; ver `tocaInsignia`).
  *
  * Mismo mecanismo que la de Product Hunt, para que funcione en páginas
  * estáticas: según la ventana de la CARGA, el enlace con la imagen, un hueco
  * vacío y escondido (`data-pl-espera`, sin <img>) que el guion previo de NavBar
- * enseña antes del primer pintado si el reloj ya cruzó, o nada. Al acabar la
- * campaña con la pestaña abierta se vuelve invisible SIN soltar su sitio.
+ * enseña antes del primer pintado si el reloj ya cruzó, o nada. Si alguna vez
+ * deja de tocar con la pestaña abierta, se vuelve invisible SIN soltar su sitio.
  *
  * Cada SVG pesa ~1,4 MB (Peerlist incrusta el logotipo en base64), así que se
  * pide SIEMPRE en diferido y con prioridad baja: no compite con el LCP y en el
@@ -107,8 +108,8 @@ export function InsigniaPeerlist({ lugar, inicial, nuevaPestana }: { lugar: Luga
  * pie (cerrando la columna de marca): la de Product Hunt y la de Peerlist se
  * turnan en el MISMO sitio, como mucho una a la vez (`tocaInsignia`):
  *
- *   · héroe: Product Hunt del 22 al 30-11; Peerlist del 30-11 al 6-12; después, nada;
- *   · pie: Product Hunt desde el 22; Peerlist del 30-11 al 6-12; después, Product Hunt otra vez.
+ *   · héroe y pie: Product Hunt del 22 al 30-11; Peerlist desde el 30-11, sin
+ *     fecha de fin (decisión del dueño del 6-12-2026).
  */
 export function InsigniaDeCampana({ lugar, inicial, nuevaPestana }: { lugar: LugarInsignia; inicial: Variante; nuevaPestana: string }) {
   return (

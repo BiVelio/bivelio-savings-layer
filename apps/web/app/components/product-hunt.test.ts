@@ -40,12 +40,13 @@ const leer = (ruta: string) => readFileSync(`${WEB}${ruta}`, "utf8");
 const amp = (s: string) => s.replace(/&/g, "&amp;");
 
 describe("cuándo va la insignia", () => {
-  // 30-11 (decisión del dueño): Peerlist ocupa su hueco del héroe y del pie
-  // hasta el final de la campaña; en el pie, Product Hunt vuelve después.
-  it("héroe: del lanzamiento al 30-11; pie: desde el lanzamiento, para siempre, salvo la campaña de Peerlist", () => {
+  // 30-11 (decisión del dueño): Peerlist ocupa su hueco del héroe y del pie;
+  // 6-12 (decisión del dueño): Peerlist se queda sin fecha de fin, así que la
+  // de Product Hunt ya no vuelve al pie.
+  it("héroe y pie: solo del lanzamiento al 30-11; desde ahí el hueco es de Peerlist, sin fecha de fin", () => {
     expect(VARIANTES).toEqual(["aviso", "en-vivo", "peerlist", "bivelio"]);
     expect(VARIANTES.map((v) => tocaInsignia("heroe", v))).toEqual([false, true, false, false]);
-    expect(VARIANTES.map((v) => tocaInsignia("pie", v))).toEqual([false, true, false, true]);
+    expect(VARIANTES.map((v) => tocaInsignia("pie", v))).toEqual([false, true, false, false]);
     expect(tocaInsignia("pie", elegirVariante(LANZAMIENTO - 1))).toBe(false);
     expect(tocaInsignia("pie", elegirVariante(LANZAMIENTO))).toBe(true);
     expect(tocaInsignia("heroe", elegirVariante(INICIO_PEERLIST - 1))).toBe(true);
@@ -53,8 +54,8 @@ describe("cuándo va la insignia", () => {
     expect(tocaInsignia("pie", elegirVariante(INICIO_PEERLIST))).toBe(false);
     expect(tocaInsignia("pie", elegirVariante(FIN_CAMPANA - 1))).toBe(false);
     expect(tocaInsignia("heroe", elegirVariante(FIN_CAMPANA))).toBe(false);
-    expect(tocaInsignia("pie", elegirVariante(FIN_CAMPANA))).toBe(true);
-    expect(tocaInsignia("pie", elegirVariante(FIN_CAMPANA + 365 * DIA))).toBe(true);
+    expect(tocaInsignia("pie", elegirVariante(FIN_CAMPANA))).toBe(false);
+    expect(tocaInsignia("pie", elegirVariante(FIN_CAMPANA + 365 * DIA))).toBe(false);
   });
 
   it("qué puede llegar a enseñar una página según su build", () => {
@@ -62,8 +63,8 @@ describe("cuándo va la insignia", () => {
     expect(insigniaAlcanzable("heroe", "en-vivo")).toBe(true);
     expect(insigniaAlcanzable("heroe", "peerlist")).toBe(false);
     expect(insigniaAlcanzable("heroe", "bivelio")).toBe(false);
-    // En el pie siempre: durante la de Peerlist, porque vuelve el 6-12.
-    for (const v of VARIANTES) expect(insigniaAlcanzable("pie", v)).toBe(true);
+    // En el pie, igual: desde la de Peerlist ya no vuelve.
+    expect(VARIANTES.map((v) => insigniaAlcanzable("pie", v))).toEqual([true, true, false, false]);
   });
 });
 
@@ -113,14 +114,11 @@ describe("el HTML del servidor de la insignia", () => {
     }
   });
 
-  it("durante la campaña de Peerlist: en el pie, un hueco escondido sin imagen (vuelve el 6-12); en el héroe, nada", () => {
-    expect(insignia("pie", "peerlist")).toBe('<span class="ph-insignia" data-ph-espera="pie" aria-hidden="true"></span>');
-    expect(insignia("heroe", "peerlist")).toBe("");
-  });
-
-  it("después de la campaña: en el pie sigue; en el héroe no queda nada", () => {
-    expect(insignia("pie", "bivelio")).toContain(`src="${amp(INSIGNIA_PH.src)}"`);
-    expect(insignia("heroe", "bivelio")).toBe("");
+  it("desde la campaña de Peerlist: nada, ni en el pie ni en el héroe (el hueco es de Peerlist)", () => {
+    for (const v of ["peerlist", "bivelio"] as const) {
+      expect(insignia("pie", v)).toBe("");
+      expect(insignia("heroe", v)).toBe("");
+    }
   });
 });
 
@@ -172,14 +170,14 @@ describe("con qué variante arranca un componente cliente", () => {
 describe("el guion previo corrige la insignia", () => {
   it("cada regla apunta a lo que pintan los componentes", () => {
     expect(hojaProductHunt("aviso", "en-vivo")).toBe('.ph-insignia[data-ph-espera="heroe"]{display:block}.ph-insignia[data-ph-espera="pie"]{display:block}');
-    // Del aviso a después de la campaña: el héroe sigue sin insignia; el pie la enseña.
-    expect(hojaProductHunt("aviso", "bivelio")).toBe('.ph-insignia[data-ph-espera="pie"]{display:block}');
-    // De en vivo a después: fuera la del héroe.
-    expect(hojaProductHunt("en-vivo", "bivelio")).toBe('.ph-insignia[data-ph="heroe"]{display:none}');
+    // Del aviso a después de la campaña: sin insignia de Product Hunt en ningún sitio.
+    expect(hojaProductHunt("aviso", "bivelio")).toBe("");
+    // De en vivo a después: fuera las dos (Peerlist se queda con sus huecos).
+    expect(hojaProductHunt("en-vivo", "bivelio")).toBe('.ph-insignia[data-ph="heroe"]{display:none}.ph-insignia[data-ph="pie"]{display:none}');
     // De en vivo a la de Peerlist: fuera las dos (Peerlist ocupa sus huecos).
     expect(hojaProductHunt("en-vivo", "peerlist")).toBe('.ph-insignia[data-ph="heroe"]{display:none}.ph-insignia[data-ph="pie"]{display:none}');
-    // De la de Peerlist a después: la del pie vuelve.
-    expect(hojaProductHunt("peerlist", "bivelio")).toBe('.ph-insignia[data-ph-espera="pie"]{display:block}');
+    // De la de Peerlist a después: nada cambia (Peerlist sigue).
+    expect(hojaProductHunt("peerlist", "bivelio")).toBe("");
     expect(hojaProductHunt("aviso", "peerlist")).toBe("");
     expect(hojaProductHunt("en-vivo", "aviso")).toBe("");
     expect(hojaProductHunt("bivelio", "bivelio")).toBe("");

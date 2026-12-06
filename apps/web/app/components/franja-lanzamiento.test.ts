@@ -453,7 +453,7 @@ describe("el primer pintado de la insignia en las páginas sin ISR (guion previo
 
   const instantes = [0, LANZAMIENTO - 1, LANZAMIENTO, LANZAMIENTO + DIA, INICIO_PEERLIST - 1, INICIO_PEERLIST, INICIO_PEERLIST + DIA, FIN_CAMPANA - 1, FIN_CAMPANA, FIN_CAMPANA + 30 * DIA, NaN];
 
-  it.each(["aviso", "en-vivo", "peerlist"] as const)("build en «%s»: en cada frontera pinta lo mismo que elegirá el cliente", (inicial) => {
+  it.each(["aviso", "en-vivo"] as const)("build en «%s»: en cada frontera pinta lo mismo que elegirá el cliente", (inicial) => {
     const guion = guionPrevio(inicial)!;
     for (const t of instantes) {
       const toca = laMasAvanzada(inicial, elegirVariante(t));
@@ -465,12 +465,16 @@ describe("el primer pintado de la insignia en las páginas sin ISR (guion previo
 
   it("después de la campaña no hay guion: la página es la de siempre", () => {
     expect(guionPrevio("bivelio")).toBeNull();
+    // Desde el 6-12 (decisión del dueño) la de Peerlist sigue después de la
+    // campaña: un build en «peerlist» ya no tiene insignias que cambiar.
+    expect(guionPrevio("peerlist")).toBeNull();
   });
 
   it("la hoja solo toca la insignia; nada que cierre la etiqueta <script> ni abra un comentario HTML", () => {
     expect(hojaDelGuion("aviso", "aviso")).toBe("");
     expect(hojaDelGuion("en-vivo", "aviso")).toBe("");
-    for (const [de, a] of [["aviso", "en-vivo"], ["aviso", "peerlist"], ["aviso", "bivelio"], ["en-vivo", "peerlist"], ["en-vivo", "bivelio"], ["peerlist", "bivelio"]] as const) {
+    expect(hojaDelGuion("peerlist", "bivelio")).toBe("");
+    for (const [de, a] of [["aviso", "en-vivo"], ["aviso", "peerlist"], ["aviso", "bivelio"], ["en-vivo", "peerlist"], ["en-vivo", "bivelio"]] as const) {
       expect(hojaDelGuion(de, a)).toMatch(/^(\.(ph|pl)-insignia\[data-(ph|pl)(-espera)?="(heroe|pie)"\]\{display:(block|none)\})+$/);
     }
     for (const v of VARIANTES) expect(guionPrevio(v) ?? "").not.toMatch(/<\/|<!--|announce/);

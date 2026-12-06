@@ -85,7 +85,7 @@ const gtagPing = [...gtagScript, "https://www.google.com", "https://ad.doublecli
 const productHuntImg = ["https://api.producthunt.com"];
 
 // 30-11: la insignia oficial de Peerlist (lanzamiento del 30-11-2026), en el
-// héroe de la portada y en el pie mientras dura su campaña. Como la de Product
+// héroe de la portada y en el pie, sin fecha de fin (dueño, 6-12). Como la de Product
 // Hunt, es una IMAGEN —un SVG con el recuento de votos— que se pide a
 // peerlist.io: solo en img-src. Nunca en script-src, connect-src ni frame-src.
 const peerlistImg = ["https://peerlist.io"];

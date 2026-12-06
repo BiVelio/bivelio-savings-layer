@@ -270,10 +270,9 @@ export function retirarHojaPrevia(
 /*
  * LA INSIGNIA DE PRODUCT HUNT (con las ventanas de arriba).
  *
- * La INSIGNIA oficial (tema light) va en el PIE de todas las páginas desde el
- * lanzamiento y para siempre, salvo durante la campaña de Peerlist (30-11 a
- * 6-12), que ocupa su hueco; y en el HÉROE de la portada solo del 22 al 30-11,
- * cuando se lo cede a Peerlist. Antes del 22 no aparece y su imagen no se pide:
+ * La INSIGNIA oficial (tema light) fue en el HÉROE de la portada y en el PIE
+ * de todas las páginas del 22 al 30-11. Desde el 30-11 los dos huecos son de
+ * la de Peerlist, sin fecha de fin (ver abajo). Antes del 22 no aparece y su imagen no se pide:
  * el HTML de un build de antes no lleva <img>, solo un hueco vacío de 250×54
  * escondido (`data-ph-espera`) que el guion previo enseña si el reloj ya
  * cruzó; al montar, el componente pone la imagen dentro del hueco.
@@ -300,8 +299,14 @@ export type LugarInsignia = (typeof LUGARES_INSIGNIA)[number];
 /*
  * LA INSIGNIA DE PEERLIST (lanzamiento del 30-11-2026; decisión del dueño de
  * ese día). Del registro (`insigniaEnVivo`): la clara en el héroe y la oscura
- * en el pie, SOLO en su ventana («peerlist», hasta FIN_CAMPANA). En los dos
- * sitios ocupa el hueco de la de Product Hunt, que en el pie vuelve después.
+ * en el pie, en el hueco que fue de la de Product Hunt.
+ *
+ * SIN FECHA DE FIN (decisión del dueño, 6-12-2026: «la quiero hasta que te
+ * diga que la quites»). Iba a salir con la campaña, el 6-12 a las 08:00Z, y
+ * salió; ahora sigue en la ventana «peerlist» y en la de siempre («bivelio»).
+ * La franja de arriba sí vuelve a la de BiVelio en FIN_CAMPANA. Para quitarla:
+ * en `tocaInsignia`, Peerlist vuelve a `v === "peerlist"` y Product Hunt al pie
+ * en «bivelio» (`v === "en-vivo" || v === "bivelio"`), como estaba.
  */
 export const INSIGNIA_PEERLIST = plataforma("peerlist")!.insigniaEnVivo!;
 export const TEMA_PEERLIST: Record<LugarInsignia, "claro" | "oscuro"> = { heroe: "claro", pie: "oscuro" };
@@ -319,13 +324,15 @@ export const MARCA_INSIGNIA: Record<DeInsignia, { clase: string; dato: string }>
 /**
  * ¿Va la insignia `de` en `lugar` durante la ventana `v`? En cada lugar, como
  * mucho una a la vez:
- *   · Product Hunt: en el héroe, solo en vivo (22–30-11); en el pie, en vivo y,
- *     acabada la campaña, para siempre. Durante la de Peerlist, le cede el pie.
- *   · Peerlist: en el héroe y en el pie, solo en su ventana.
+ *   · Product Hunt: en el héroe y en el pie, solo en vivo (22–30-11).
+ *   · Peerlist: en el héroe y en el pie desde el 30-11, sin fecha de fin
+ *     (decisión del dueño del 6-12-2026; ver arriba cómo quitarla).
+ * Hoy es igual en los dos lugares; `lugar` se queda para cuando vuelvan a
+ * diferir.
  */
 export function tocaInsignia(lugar: LugarInsignia, v: Variante, de: DeInsignia = "product-hunt"): boolean {
-  if (de === "peerlist") return v === "peerlist";
-  return lugar === "heroe" ? v === "en-vivo" : v === "en-vivo" || v === "bivelio";
+  if (de === "peerlist") return v === "peerlist" || v === "bivelio";
+  return lugar === "heroe" ? v === "en-vivo" : v === "en-vivo";
 }
 
 /** ¿Puede llegar a ir la insignia `de` en `lugar` en una página construida en `desde`? */
