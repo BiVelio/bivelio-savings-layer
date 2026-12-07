@@ -262,6 +262,13 @@ con `?periodo=` del mes que tocaba.
   más; si es un precio de comisión que el despliegue no conoce, añadirlo a
   `STRIPE_PRICE_IDS_EXTRA` y relanzar `facturar-extractos?periodo=`.
   `?seco=1` lo enseña antes como «revisar».
+  Una suscripción **cancelada de inmediato** termina el día de la baja
+  (`last_event_at`), no en el fin de ciclo que tenía pagado: el mes siguiente
+  ya no cuenta como de comisión. Y desde que el **cierre** sella a 0 a quien
+  solo tiene filas de Pro o Equipo (y de comisión que no llegan al mes), un Pro
+  cancelado o impagado ya no llega aquí: su extracto sale «exento», con la
+  comisión de referencia. Esta alerta queda para lo que deja duda: un precio
+  sin listar o nulo, sin ninguna suscripción, o un extracto sellado antes.
 - **«La facturación de la comisión está fallando»**: una org falló y el cron
   siguió con las demás. `motivo` trae el error de Stripe; arreglar y relanzar
   el período: las ya facturadas no se tocan.

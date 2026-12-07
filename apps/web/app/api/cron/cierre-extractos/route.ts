@@ -5,17 +5,21 @@ import { cerrarPeriodo, periodoAnterior, resumenDelCierre, type UsoDeOrg } from 
 import type { FilaDiaria } from "@/lib/billing/extracto";
 import { obtenerFxCierre, type Fx } from "@/lib/billing/fx";
 import {
+  COLUMNAS_DE_LA_TERCERA_VERJA,
+  idsConComision,
   idsSinComision,
   orgsExentasPorMedir,
+  orgsSinComisionEnElPeriodo,
   orgsSinComisionPorPlan,
   ESTADOS_CON_PLAN,
   type LicenciaMedirDeOrg,
   type SuscripcionConPrecio,
   type SuscripcionDeOrg,
+  type SuscripcionDeOrgConFin,
 } from "@/lib/billing/plan-de-la-org";
 import { PLAN_MEDIR } from "@/lib/license/medir";
 import { alertar } from "@/lib/observabilidad/alerta";
-import { preciosSinComision } from "@/lib/stripe/env";
+import { preciosSinComision, STRIPE_PRICE_ID_MONTHLY, STRIPE_PRICE_ID_YEARLY } from "@/lib/stripe/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { esColumnaInexistente, type ErrorDePostgrest } from "@/lib/supabase/esquema-pendiente";
 import { leerTodo } from "@/lib/supabase/leer-todo";
@@ -212,6 +216,21 @@ export async function GET(req: Request): Promise<NextResponse> {
           .order("org_id", { ascending: true }),
       );
       for (const id of orgsSinComisionPorPlan(subs, precios)) exentas.add(id);
+      // Y LOS QUE YA NO ESTÁN VIVOS: Pro o Equipo cancelado a mitad de mes, o
+      // impagado, sin ninguna suscripción de comisión que llegue al período.
+      // La tercera verja de facturar-extractos ya no les factura; sin esto el
+      // extracto se sellaba con un cargo que nadie iba a cobrar. Solo entra
+      // quien no deja ninguna duda (todas sus filas con Price conocido): lo
+      // demás sigue como antes. Ver `orgsSinComisionEnElPeriodo`.
+      const conFin = await leerTodo<SuscripcionDeOrgConFin>(() =>
+        supabase
+          .schema("bvsala")
+          .from("subscriptions")
+          .select(`id, org_id, ${COLUMNAS_DE_LA_TERCERA_VERJA}`)
+          .order("id", { ascending: true }),
+      );
+      const idsComision = idsConComision(STRIPE_PRICE_ID_MONTHLY, STRIPE_PRICE_ID_YEARLY, process.env.STRIPE_PRICE_IDS_EXTRA);
+      for (const id of orgsSinComisionEnElPeriodo(conFin, precios, idsComision, periodo)) exentas.add(id);
     }
     // LA LICENCIA GRATUITA MEDIR: cargo 0, SIEMPRE (lib/billing/plan-de-la-org.ts).
     // Desde la 1.2.4 su ahorro medido se guarda para el panel, así que es aquí

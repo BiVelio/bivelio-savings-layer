@@ -140,6 +140,51 @@ export function orgsExentasPorMedir(
 export interface SuscripcionConFinDePeriodo {
   price_id?: string | null;
   current_period_end?: string | null;
+  /**
+   * Para fijar CUÁNDO TERMINÓ una cancelada (ver `finDeLaSuscripcion`): el
+   * estado, el día de la baja (0004) y el `event.created` del último evento de
+   * Stripe aplicado a la fila (0012). Sin ellos la regla es la de siempre.
+   */
+  status?: string | null;
+  canceled_at?: string | null;
+  last_event_at?: string | null;
+}
+
+/** Las columnas que la tercera verja y el panel leen de `subscriptions`. */
+export const COLUMNAS_DE_LA_TERCERA_VERJA = "price_id, current_period_end, status, canceled_at, last_event_at";
+
+/**
+ * Hasta cuándo llegó una suscripción (ms UTC), o `null` si no hay fecha.
+ *
+ * Por defecto, su `current_period_end`. Pero una CANCELADA DE INMEDIATO conserva
+ * el `current_period_end` del ciclo que tenía pagado —a menudo del mes
+ * siguiente, o de meses después si era anual—, aunque terminó el día de la
+ * baja. Con la fecha de fin de ciclo a secas, la tercera verja la daba por viva
+ * el mes siguiente y facturaba comisión sobre los días en que la organización
+ * ya estaba en Pro o en Equipo (que sí miden ahorro). Por eso, para una fila
+ * `canceled` con `last_event_at`:
+ *
+ *   fin = min(current_period_end, max(canceled_at, min(current_period_end, last_event_at)))
+ *
+ * · `canceled` solo lo escribe el evento de baja, que Stripe emite cuando la
+ *   suscripción TERMINA; `canceled` es terminal (el webhook no lo pisa), así que
+ *   `last_event_at` es ese instante o uno posterior: el fin real nunca queda
+ *   antes de lo que dice la fórmula.
+ * · Cancelada a fin de ciclo: el evento llega en `current_period_end` y el fin
+ *   es esa fecha, como siempre, con `cancel_at_period_end` a true o a false.
+ * · Nunca pasa de `current_period_end`: solo puede ADELANTAR el fin, es decir,
+ *   cobrar menos que antes, nunca más.
+ * · Sin `last_event_at` (fila anterior a 0012) o sin estado: la regla de siempre.
+ */
+function finDeLaSuscripcion(s: SuscripcionConFinDePeriodo): number | null {
+  const finDeCiclo = Date.parse(s.current_period_end ?? "");
+  if (Number.isNaN(finDeCiclo)) return null;
+  if (s.status !== "canceled") return finDeCiclo;
+  const ultimoEvento = Date.parse(s.last_event_at ?? "");
+  if (Number.isNaN(ultimoEvento)) return finDeCiclo;
+  const baja = Date.parse(s.canceled_at ?? "");
+  const fin = Number.isNaN(baja) ? Math.min(finDeCiclo, ultimoEvento) : Math.max(baja, Math.min(finDeCiclo, ultimoEvento));
+  return Math.min(finDeCiclo, fin);
 }
 
 /**
@@ -157,10 +202,12 @@ export function idsConComision(...variables: ReadonlyArray<string | null | undef
 
 /**
  * ¿Tuvo esta organización la modalidad con comisión en el período `YYYY-MM`?
- * Sí si alguna de sus suscripciones lleva uno de `ids` y su `current_period_end`
- * es POSTERIOR al primer instante del período (o es nulo: sin fecha, no se le
- * quita la comisión a quien la tiene). Una fecha ilegible no cuenta: equivocarse
- * hacia este lado solo deja una factura sin emitir, con su alerta.
+ * Sí si alguna de sus suscripciones lleva uno de `ids` y su fin
+ * (`finDeLaSuscripcion`: el `current_period_end`, o el día de la baja si se
+ * canceló de inmediato) es POSTERIOR al primer instante del período (o es nulo:
+ * sin fecha, no se le quita la comisión a quien la tiene). Una fecha ilegible no
+ * cuenta: equivocarse hacia este lado solo deja una factura sin emitir, con su
+ * alerta.
  */
 export function tuvoComisionEnElPeriodo(
   suscripciones: readonly SuscripcionConFinDePeriodo[],
@@ -186,7 +233,57 @@ export function tuvoComisionDesde(
     const precio = (s.price_id ?? "").trim();
     if (!precio || !ids.includes(precio)) return false;
     if (s.current_period_end == null || s.current_period_end === "") return true;
-    const fin = Date.parse(s.current_period_end);
-    return !Number.isNaN(fin) && fin > desdeMs;
+    const fin = finDeLaSuscripcion(s);
+    return fin !== null && fin > desdeMs;
   });
+}
+
+/** Una fila de `subscriptions` de cualquier organización, para el cierre. */
+export interface SuscripcionDeOrgConFin extends SuscripcionConFinDePeriodo {
+  org_id?: string | null;
+}
+
+/**
+ * LAS QUE EL CIERRE YA PUEDE SELLAR A 0: organizaciones que la tercera verja
+ * nunca facturaría en el período y de las que no hay nada que revisar.
+ *
+ * Hasta aquí el cierre solo daba cargo 0 al Pro o Equipo VIVO en el instante del
+ * cierre. Un Pro cancelado a mitad de mes o un Equipo `unpaid` se sellaban CON
+ * cargo; la tercera verja paraba la factura, pero el extracto inmutable le
+ * enseñaba al cliente una comisión «pendiente» que nadie le iba a cobrar, y cada
+ * mes saltaba una alerta crítica. El precio publicado dice lo contrario: Pro y
+ * Team no la llevan nunca, y su extracto la enseña solo como referencia.
+ *
+ * Entra la organización con al menos una suscripción en la que TODAS sus filas
+ * son de un Price conocido —Pro o Equipo, o de la lista de comisión— y ninguna
+ * de comisión llega al período (`tuvoComisionEnElPeriodo`). Es la misma
+ * decisión que la tercera verja, adelantada al cierre SOLO donde no hay duda:
+ *   · un Price desconocido o nulo en cualquier fila → no entra (sigue como
+ *     antes: cargo, y la tercera verja decide con su alerta);
+ *   · sin ninguna suscripción (Enterprise o piloto a mano) → no entra;
+ *   · una de comisión que llega al período, sola o junto a Pro o Equipo →
+ *     no entra: el mes mixto sigue exactamente como antes.
+ * Nunca cambia lo que se factura: solo lo que dice el extracto sellado.
+ */
+export function orgsSinComisionEnElPeriodo(
+  suscripciones: readonly SuscripcionDeOrgConFin[],
+  precios: PreciosConfigurados,
+  idsComision: readonly string[],
+  periodo: string,
+): Set<string> {
+  const porOrg = new Map<string, SuscripcionDeOrgConFin[]>();
+  for (const s of suscripciones) {
+    if (!s.org_id) continue;
+    const id = String(s.org_id);
+    porOrg.set(id, [...(porOrg.get(id) ?? []), s]);
+  }
+  const fuera = new Set<string>();
+  for (const [org, filas] of porOrg) {
+    const todasConocidas = filas.every((s) => {
+      const precio = (s.price_id ?? "").trim();
+      return precio !== "" && (!llevaComision(planDelPrecio(precio, precios)) || idsComision.includes(precio));
+    });
+    if (todasConocidas && !tuvoComisionEnElPeriodo(filas, idsComision, periodo)) fuera.add(org);
+  }
+  return fuera;
 }

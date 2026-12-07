@@ -64,12 +64,23 @@ const mensajes = (locale: string) =>
 
 const ORG = "77777777-7777-4777-8777-777777777777";
 const NOVIEMBRE = Date.parse("2026-11-01T00:00:00Z");
-type Sub = { price_id: string | null; current_period_end: string | null };
+type Sub = {
+  price_id: string | null;
+  current_period_end: string | null;
+  status?: string;
+  canceled_at?: string | null;
+  last_event_at?: string | null;
+};
+/** Las columnas que pidió el último `select` del lector. */
+let columnasPedidas = "";
 
 /** Un cliente de solo lectura con las suscripciones de una org (o un error). */
 function lector(subs: Sub[] | { error: string }) {
   const q: Record<string, unknown> = {
-    select: () => q,
+    select: (columnas: string) => {
+      columnasPedidas = columnas;
+      return q;
+    },
     eq: () => q,
     then: (ok: (v: unknown) => unknown, ko?: (e: unknown) => unknown) =>
       Promise.resolve(Array.isArray(subs) ? { data: subs, error: null } : { data: null, error: { message: subs.error } }).then(ok, ko),
@@ -96,6 +107,32 @@ const CASOS: Record<string, { subs: Sub[]; seFactura: boolean }> = {
   "01_measure_pura": { subs: [], seFactura: false },
   "ex_pro_en_measure": { subs: [{ price_id: "price_pro_m", current_period_end: "2026-11-20T00:00:00Z" }], seFactura: false },
   "comision_anual_cancelada": { subs: [{ price_id: "price_comision_antiguo_y", current_period_end: "2027-02-01T00:00:00Z" }], seFactura: true },
+  // Cancelada DE INMEDIATO el 25-10 con el ciclo pagado hasta el 10-11: terminó en octubre.
+  "comision_cancelada_de_inmediato_en_octubre": {
+    subs: [
+      {
+        price_id: "price_comision_antiguo",
+        status: "canceled",
+        canceled_at: "2026-10-25T08:00:00Z",
+        current_period_end: "2026-11-10T09:00:00Z",
+        last_event_at: "2026-10-25T08:00:01Z",
+      },
+    ],
+    seFactura: false,
+  },
+  // La misma pedida en el portal (a fin de ciclo): la baja llega el 10-11 y noviembre sí se factura.
+  "comision_cancelada_a_fin_de_ciclo": {
+    subs: [
+      {
+        price_id: "price_comision_antiguo",
+        status: "canceled",
+        canceled_at: "2026-10-25T08:00:00Z",
+        current_period_end: "2026-11-10T09:00:00Z",
+        last_event_at: "2026-11-10T09:00:02Z",
+      },
+    ],
+    seFactura: true,
+  },
 };
 
 beforeEach(() => {
@@ -109,6 +146,13 @@ describe("comisionLlegaA · el panel decide con la regla de la facturación", ()
     const panel = await comisionLlegaA(lector(c.subs), ORG, NOVIEMBRE);
     expect(panel).toBe(c.seFactura);
     expect(panel).toBe(tuvoComisionEnElPeriodo(c.subs, ["price_comision_antiguo", "price_comision_antiguo_y"], "2026-11"));
+  });
+
+  it("pide las columnas con las que la facturación fija el fin de una cancelada (las mismas que la verja)", async () => {
+    await comisionLlegaA(lector([]), ORG, NOVIEMBRE);
+    for (const columna of ["price_id", "current_period_end", "status", "canceled_at", "last_event_at"]) {
+      expect(columnasPedidas.split(",").map((c) => c.trim()), columna).toContain(columna);
+    }
   });
 
   it("una lectura que falla es «no sé» (null), nunca «no hay comisión»", async () => {
