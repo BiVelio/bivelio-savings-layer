@@ -84,11 +84,12 @@ const gtagPing = [...gtagScript, "https://www.google.com", "https://ad.doublecli
 // en connect-src (la insignia no ejecuta nada ni hace fetch).
 const productHuntImg = ["https://api.producthunt.com"];
 
-// 30-11: la insignia oficial de Peerlist (lanzamiento del 30-11-2026), en el
-// héroe de la portada y en el pie, sin fecha de fin (dueño, 6-12). Como la de Product
-// Hunt, es una IMAGEN —un SVG con el recuento de votos— que se pide a
-// peerlist.io: solo en img-src. Nunca en script-src, connect-src ni frame-src.
-const peerlistImg = ["https://peerlist.io"];
+// 30-11: la insignia oficial de Peerlist, en el héroe de la portada y en el
+// pie, sin fecha de fin (dueño, 6-12). Desde el 7-12 es la de «#1 Project of
+// the Week», que Peerlist sirve desde su CloudFront (ya no la del recuento de
+// votos de peerlist.io, que deja de pedirse). Es una IMAGEN —un SVG— y solo
+// entra en img-src. Nunca en script-src, connect-src ni frame-src.
+const peerlistImg = ["https://dqy38fnwh4fqs.cloudfront.net"];
 
 // Solo en desarrollo: el runtime de `next dev` (React Refresh y los source
 // maps) evalúa cadenas y, con la CSP de producción, el navegador lo bloqueaba

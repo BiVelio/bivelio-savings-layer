@@ -82,14 +82,14 @@ describe("la insignia es la oficial de Peerlist, tal cual", () => {
   it("la del registro; la clara en el héroe (marfil) y la oscura en el pie", () => {
     expect(INSIGNIA_PEERLIST).toBe(plataforma("peerlist")!.insigniaEnVivo);
     expect(TEMA_PEERLIST).toEqual({ heroe: "claro", pie: "oscuro" });
-    expect(INSIGNIA_PEERLIST.claro).toContain("theme=light");
-    expect(INSIGNIA_PEERLIST.oscuro).toContain("theme=dark");
-    expect([INSIGNIA_PEERLIST.width, INSIGNIA_PEERLIST.height]).toEqual([296, 72]);
+    expect(INSIGNIA_PEERLIST.claro).toMatch(/project-week-rank-one-light\.svg$/);
+    expect(INSIGNIA_PEERLIST.oscuro).toMatch(/project-week-rank-one-dark\.svg$/);
+    expect([INSIGNIA_PEERLIST.width, INSIGNIA_PEERLIST.height]).toEqual([271, 64]);
   });
 });
 
 describe("el HTML del servidor de la de Peerlist", () => {
-  it("en su ventana: el enlace con la imagen viva, en diferido, de baja prioridad y con su hueco de 296×72", () => {
+  it("en su ventana: el enlace con la imagen de Peerlist, en diferido, de baja prioridad y con su hueco de 271×64", () => {
     for (const lugar of LUGARES_INSIGNIA) {
       const html = peerlist(lugar, "peerlist");
       const src = lugar === "heroe" ? INSIGNIA_PEERLIST.claro : INSIGNIA_PEERLIST.oscuro;
@@ -97,10 +97,10 @@ describe("el HTML del servidor de la de Peerlist", () => {
       expect(html).toContain(`href="${INSIGNIA_PEERLIST.href}"`);
       expect(html).toContain('target="_blank" rel="noopener noreferrer"');
       expect(html).toContain(`src="${amp(src)}"`);
-      expect(html).toContain('width="296" height="72"');
-      expect(html).toContain('alt="BiVelio Savings Layer"');
+      expect(html).toContain('width="271" height="64"');
+      expect(html).toContain('alt="BiVelio Savings Layer - #1 Project of the Week on Peerlist"');
       expect(html).toContain('lang="en"');
-      // ~1,4 MB por SVG: SIEMPRE en diferido, también en el héroe, y sin <link rel="preload">.
+      // ~100 KB por SVG: SIEMPRE en diferido, también en el héroe, y sin <link rel="preload">.
       expect(html).toContain('loading="lazy"');
       expect(html).toContain('decoding="async"');
       expect(html).toContain('fetchPriority="low"');
@@ -111,8 +111,8 @@ describe("el HTML del servidor de la de Peerlist", () => {
       expect(html.match(/<img/g)).toHaveLength(1);
     }
     // Cada sitio, su tema.
-    expect(peerlist("heroe", "peerlist")).not.toContain("theme=dark");
-    expect(peerlist("pie", "peerlist")).not.toContain("theme=light");
+    expect(peerlist("heroe", "peerlist")).not.toContain("rank-one-dark");
+    expect(peerlist("pie", "peerlist")).not.toContain("rank-one-light");
   });
 
   it("en un build de antes del 30-11: un hueco vacío y escondido, SIN imagen (no se pide)", () => {
@@ -120,7 +120,8 @@ describe("el HTML del servidor de la de Peerlist", () => {
       for (const inicial of ["aviso", "en-vivo"] as const) {
         const html = peerlist(lugar, inicial);
         expect(html).toBe(`<span class="pl-insignia" data-pl-espera="${lugar}" aria-hidden="true"></span>`);
-        expect(html).not.toContain("peerlist.io");
+        expect(html).not.toContain("<img");
+        expect(html).not.toContain("cloudfront.net");
       }
     }
   });
@@ -201,9 +202,11 @@ describe("la hoja de estilos de la insignia de Peerlist", () => {
 
   it("sin saltos y sin desbordar: la proporción reserva el hueco (también vacío) y encoge si no cabe (320–360 px)", () => {
     const regla = css.match(/\.pl-insignia\s*\{([^}]*)\}/)![1]!;
-    expect(regla).toMatch(/width:\s*296px/);
+    // El hueco, a la medida de la insignia del registro (271×64 desde el 7-12).
+    const { width: an, height: al } = INSIGNIA_PEERLIST;
+    expect(regla).toMatch(new RegExp(`(^|[^-])width:\\s*${an}px`));
     expect(regla).toMatch(/max-width:\s*100%/);
-    expect(regla).toMatch(/aspect-ratio:\s*296 \/ 72/);
+    expect(regla).toMatch(new RegExp(`aspect-ratio:\\s*${an} / ${al}`));
     expect(css).toMatch(/\.pl-insignia img\s*\{[^}]*width:\s*100%;\s*height:\s*auto;/);
     // En el pie, al ancho de la de Product Hunt: la columna de marca no crece.
     expect(css).toMatch(/\.lp \.ftr-brand > \.pl-insignia\s*\{\s*align-self:\s*flex-start;\s*width:\s*250px;\s*\}/);

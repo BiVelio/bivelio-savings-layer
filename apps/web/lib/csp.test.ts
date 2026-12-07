@@ -69,15 +69,16 @@ describe("CSP de la web", () => {
     expect(d["img-src"]!.filter((v) => /producthunt/.test(v))).toEqual([host]);
   });
 
-  it("deja pasar la insignia de Peerlist solo como imagen (30-11, su lanzamiento)", async () => {
+  it("deja pasar la insignia de Peerlist solo como imagen (30-11; desde el 7-12, «#1 Project of the Week»)", async () => {
     const d = await csp();
-    const host = "https://peerlist.io";
+    // La sirve Peerlist desde su CloudFront; la del recuento (peerlist.io) ya no se pide.
+    const host = "https://dqy38fnwh4fqs.cloudfront.net";
     expect(d["img-src"], `img-src debe incluir ${host}`).toContain(host);
     // Una imagen, nada más: ni script, ni fetch, ni marcos, ni ningún otro host de Peerlist.
     for (const dir of ["script-src", "connect-src", "default-src", "style-src", "font-src", "frame-src"]) {
-      expect(d[dir] ?? [], `${dir} no debe nombrar Peerlist`).not.toEqual(expect.arrayContaining([expect.stringMatching(/peerlist/)]));
+      expect(d[dir] ?? [], `${dir} no debe nombrar Peerlist`).not.toEqual(expect.arrayContaining([expect.stringMatching(/peerlist|cloudfront/)]));
     }
-    expect(d["img-src"]!.filter((v) => /peerlist/.test(v))).toEqual([host]);
+    expect(d["img-src"]!.filter((v) => /peerlist|cloudfront/.test(v))).toEqual([host]);
   });
 
   it("cada insignia viva del registro de plataformas se pide a un host que img-src deja pasar", async () => {
@@ -97,7 +98,7 @@ describe("CSP de la web", () => {
     expect(d["script-src"]).toContain("'unsafe-inline'");
     expect(d["img-src"]!.filter((v) => /producthunt/.test(v))).toEqual(["https://api.producthunt.com"]);
     const deTerceros = d["img-src"]!.filter((v) => /^https:/.test(v) && !/google|doubleclick|googletagmanager|googleadservices/.test(v));
-    expect(deTerceros).toEqual(["https://api.producthunt.com", "https://peerlist.io"]);
+    expect(deTerceros).toEqual(["https://api.producthunt.com", "https://dqy38fnwh4fqs.cloudfront.net"]);
   });
 
   it("ad.doubleclick.net solo recibe pings: nunca sirve script", async () => {
