@@ -22,6 +22,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  *                       (el mes mixto es decisión del dueño);
  *  · RARA             — un Price que no está en ninguna lista: SIN CAMBIOS;
  *  · SIN_SUSCRIPCION  — Enterprise o piloto a mano: SIN CAMBIOS.
+ *
+ * Y lo que la revisión de Fable encontró que el sello a 0 no puede tragarse,
+ * porque es inmutable y sin alerta: se sella CON cargo, como en main, y la
+ * tercera verja lo para con su alerta para revisarlo a mano.
+ *  · COMISION_RANCIA   — comisión VIVA (active, past_due o unpaid) con el
+ *                        current_period_end rancio en la base, y Pro cancelado;
+ *  · COMISION_ILEGIBLE — comisión con current_period_end ilegible, y Pro
+ *                        cancelado;
+ *  · CHECKOUT_ABANDONADO — Enterprise o piloto con solo un checkout de Pro que
+ *                        nunca se pagó (incomplete);
+ *  · EX_COMISION_VIEJA — solo una comisión cancelada hace meses.
  */
 
 const PRO_CANCELADO = "11111111-1111-4111-8111-111111111111";
@@ -31,7 +42,14 @@ const LEGADO = "44444444-4444-4444-8444-444444444444";
 const MIXTA = "55555555-5555-4555-8555-555555555555";
 const RARA = "66666666-6666-4666-8666-666666666666";
 const SIN_SUSCRIPCION = "77777777-7777-4777-8777-777777777777";
-const TODAS = [PRO_CANCELADO, EQUIPO_IMPAGADO, EX_INMEDIATA_PRO, LEGADO, MIXTA, RARA, SIN_SUSCRIPCION];
+const COMISION_RANCIA_ACTIVA = "88888888-8888-4888-8888-888888888881";
+const COMISION_RANCIA_PAST_DUE = "88888888-8888-4888-8888-888888888882";
+const COMISION_RANCIA_UNPAID = "88888888-8888-4888-8888-888888888883";
+const COMISION_ILEGIBLE = "88888888-8888-4888-8888-888888888884";
+const CHECKOUT_ABANDONADO = "99999999-9999-4999-8999-999999999991";
+const EX_COMISION_VIEJA = "99999999-9999-4999-8999-999999999992";
+const CON_DUDA = [COMISION_RANCIA_ACTIVA, COMISION_RANCIA_PAST_DUE, COMISION_RANCIA_UNPAID, COMISION_ILEGIBLE, CHECKOUT_ABANDONADO, EX_COMISION_VIEJA];
+const TODAS = [PRO_CANCELADO, EQUIPO_IMPAGADO, EX_INMEDIATA_PRO, LEGADO, MIXTA, RARA, SIN_SUSCRIPCION, ...CON_DUDA];
 
 const uso = (org_id: string) => ({
   org_id,
@@ -61,6 +79,18 @@ const SUSCRIPCIONES = [
   { id: "s7", org_id: MIXTA, price_id: PRO, status: "canceled", canceled_at: "2026-11-20T10:00:00Z", current_period_end: "2026-12-10T09:05:00Z", last_event_at: "2026-11-20T10:00:01Z" },
   { id: "s8", org_id: RARA, price_id: PRO, status: "canceled", canceled_at: "2026-11-20T10:00:00Z", current_period_end: "2026-11-25T08:00:00Z", last_event_at: "2026-11-20T10:00:01Z" },
   { id: "s9", org_id: RARA, price_id: "price_hecho_a_mano", status: "active", canceled_at: null, current_period_end: "2026-12-01T00:00:00Z", last_event_at: "2026-11-01T00:00:01Z" },
+  ...[
+    { org_id: COMISION_RANCIA_ACTIVA, status: "active" },
+    { org_id: COMISION_RANCIA_PAST_DUE, status: "past_due" },
+    { org_id: COMISION_RANCIA_UNPAID, status: "unpaid" },
+  ].flatMap(({ org_id, status }, i) => [
+    { id: `s10-${i}`, org_id, price_id: COMISION, status, canceled_at: null, current_period_end: "2026-10-15T09:00:00Z", last_event_at: "2026-09-15T09:00:01Z" },
+    { id: `s11-${i}`, org_id, price_id: PRO, status: "canceled", canceled_at: "2026-11-20T10:00:00Z", current_period_end: "2026-11-25T08:00:00Z", last_event_at: "2026-11-20T10:00:01Z" },
+  ]),
+  { id: "s12", org_id: COMISION_ILEGIBLE, price_id: COMISION, status: "canceled", canceled_at: "2026-09-01T00:00:00Z", current_period_end: "no-es-una-fecha", last_event_at: "2026-09-01T00:00:01Z" },
+  { id: "s13", org_id: COMISION_ILEGIBLE, price_id: PRO, status: "canceled", canceled_at: "2026-11-20T10:00:00Z", current_period_end: "2026-11-25T08:00:00Z", last_event_at: "2026-11-20T10:00:01Z" },
+  { id: "s14", org_id: CHECKOUT_ABANDONADO, price_id: PRO, status: "incomplete", canceled_at: null, current_period_end: "2026-11-30T08:00:00Z", last_event_at: "2026-10-30T08:00:01Z" },
+  { id: "s15", org_id: EX_COMISION_VIEJA, price_id: COMISION, status: "canceled", canceled_at: "2026-05-10T08:00:00Z", current_period_end: "2026-06-01T00:00:00Z", last_event_at: "2026-06-01T00:00:01Z" },
 ];
 
 let upsert: Array<Record<string, unknown>> | null = null;
@@ -160,6 +190,22 @@ describe("cierre-extractos · Pro y Equipo no vivos se sellan a 0", () => {
   it("lo que deja duda NO cambia: mes mixto, Price sin listar y sin suscripción se sellan como antes", async () => {
     await GET(peticion());
     for (const org of [MIXTA, RARA, SIN_SUSCRIPCION]) {
+      expect(fila(org)["es_exento"], org).toBe(false);
+      expect(fila(org)["cargo_eur"], org).toBe(fila(LEGADO)["cargo_eur"]);
+    }
+  });
+
+  it("⛔ comisión viva con fecha rancia (active, past_due, unpaid) o ilegible: se sella CON cargo, como en main", async () => {
+    await GET(peticion());
+    for (const org of [COMISION_RANCIA_ACTIVA, COMISION_RANCIA_PAST_DUE, COMISION_RANCIA_UNPAID, COMISION_ILEGIBLE]) {
+      expect(fila(org)["es_exento"], org).toBe(false);
+      expect(fila(org)["cargo_eur"], org).toBe(fila(LEGADO)["cargo_eur"]);
+    }
+  });
+
+  it("⛔ sin un Pro o Equipo activado (checkout de Pro abandonado, o solo una comisión cancelada hace meses): CON cargo, como en main", async () => {
+    await GET(peticion());
+    for (const org of [CHECKOUT_ABANDONADO, EX_COMISION_VIEJA]) {
       expect(fila(org)["es_exento"], org).toBe(false);
       expect(fila(org)["cargo_eur"], org).toBe(fila(LEGADO)["cargo_eur"]);
     }

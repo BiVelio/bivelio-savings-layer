@@ -215,6 +215,65 @@ describe("orgsSinComisionEnElPeriodo", () => {
     ).toEqual(["org"]);
   });
 
+  it("⛔ una comisión VIVA con current_period_end rancio NO se da por acabada: activa, past_due, trialing o unpaid, no entra", () => {
+    // El fin de ciclo en la base se quedó en octubre (un evento perdido), pero
+    // la suscripción de comisión sigue viva en Stripe: sellar a 0 sería
+    // inmutable y sin alerta. Sigue como en main: cargo y revisión.
+    const proCancelado = (org: string) =>
+      fila(org, { price_id: "price_pro_m", status: "canceled", canceled_at: "2026-11-20T10:00:00Z", last_event_at: "2026-11-20T10:00:01Z" });
+    const comisionRancia = (org: string, status: string) =>
+      fila(org, { price_id: "price_com_m", status, current_period_end: "2026-10-15T09:00:00Z", last_event_at: "2026-09-15T09:00:01Z" });
+    const filas = ["active", "past_due", "trialing", "unpaid"].flatMap((status) => [comisionRancia(status, status), proCancelado(status)]);
+    expect(sinComision(filas)).toEqual([]);
+  });
+
+  it("⛔ una comisión con current_period_end ilegible (o nulo), o sin estado, NO se da por acabada: no entra", () => {
+    const proCancelado = (org: string) => fila(org, { price_id: "price_pro_m", status: "canceled" });
+    expect(
+      sinComision([
+        fila("ilegible", { price_id: "price_com_m", status: "canceled", current_period_end: "no-es-una-fecha" }),
+        proCancelado("ilegible"),
+        fila("nula", { price_id: "price_com_m", status: "canceled", current_period_end: null }),
+        proCancelado("nula"),
+        fila("sin-estado", { price_id: "price_com_m", status: null, current_period_end: "2026-09-01T00:00:00Z" }),
+        proCancelado("sin-estado"),
+        fila("incompleta", { price_id: "price_com_m", status: "incomplete", current_period_end: "2026-09-01T00:00:00Z" }),
+        proCancelado("incompleta"),
+      ]),
+    ).toEqual([]);
+  });
+
+  it("una comisión TERMINADA (canceled o incomplete_expired) con fecha legible que no llega, junto a un Pro activado: entra", () => {
+    expect(
+      sinComision([
+        fila("cancelada", { price_id: "price_com_m", status: "canceled", current_period_end: "2026-09-01T00:00:00Z" }),
+        fila("cancelada", { price_id: "price_pro_m", status: "unpaid" }),
+        fila("expirada", { price_id: "price_com_m", status: "incomplete_expired", current_period_end: "2026-09-01T00:00:00Z" }),
+        fila("expirada", { price_id: "price_team_m", status: "canceled" }),
+      ]),
+    ).toEqual(["cancelada", "expirada"]);
+  });
+
+  it("⛔ sin un Pro o Equipo que llegara a ACTIVARSE no entra: checkout de Pro abandonado, o solo una comisión cancelada hace meses (como en main)", () => {
+    expect(
+      sinComision([
+        // Enterprise o piloto a mano con un checkout de Pro que nunca se pagó.
+        fila("checkout-abandonado", { price_id: "price_pro_m", status: "incomplete" }),
+        fila("checkout-expirado", { price_id: "price_pro_y", status: "incomplete_expired" }),
+        // Solo una comisión cancelada hace meses: ni Pro ni Equipo.
+        fila("ex-comision", { price_id: "price_com_m", status: "canceled", current_period_end: "2026-06-01T00:00:00Z" }),
+        // Las dos cosas juntas tampoco.
+        fila("las-dos", { price_id: "price_com_m", status: "canceled", current_period_end: "2026-06-01T00:00:00Z" }),
+        fila("las-dos", { price_id: "price_team_m", status: "incomplete_expired" }),
+      ]),
+    ).toEqual([]);
+  });
+
+  it("Pro o Equipo activado en cualquiera de sus estados (active, trialing, past_due, unpaid, canceled): entra", () => {
+    const estados = ["active", "trialing", "past_due", "unpaid", "canceled"];
+    expect(sinComision(estados.map((status) => fila(status, { price_id: "price_team_m", status })))).toEqual([...estados].sort());
+  });
+
   it("sin precios de comisión configurados, una fila de comisión es desconocida: esa org no entra; la de solo Pro, sí", () => {
     expect(
       sinComision(

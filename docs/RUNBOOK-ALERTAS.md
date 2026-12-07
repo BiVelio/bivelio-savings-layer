@@ -264,11 +264,18 @@ con `?periodo=` del mes que tocaba.
   `?seco=1` lo enseña antes como «revisar».
   Una suscripción **cancelada de inmediato** termina el día de la baja
   (`last_event_at`), no en el fin de ciclo que tenía pagado: el mes siguiente
-  ya no cuenta como de comisión. Y desde que el **cierre** sella a 0 a quien
-  solo tiene filas de Pro o Equipo (y de comisión que no llegan al mes), un Pro
-  cancelado o impagado ya no llega aquí: su extracto sale «exento», con la
-  comisión de referencia. Esta alerta queda para lo que deja duda: un precio
-  sin listar o nulo, sin ninguna suscripción, o un extracto sellado antes.
+  ya no cuenta como de comisión. Límite conocido: `last_event_at` es el
+  último evento aplicado, no el instante exacto de la baja; si llega otro
+  evento después, el fin se alarga hasta el ciclo pagado y esa org vuelve a
+  la regla de antes (puede caer aquí); el arreglo limpio (`ended_at`) pide
+  migración. Y desde que el **cierre** sella a 0 a quien solo tiene filas de
+  Pro o Equipo, con al menos un Pro o Equipo que llegó a activarse, y de
+  comisión ya terminadas que no llegan al mes, un Pro cancelado o impagado ya
+  no llega aquí: su extracto sale «exento», con la comisión de referencia.
+  Esta alerta queda para lo que deja duda: un precio sin listar o nulo, sin
+  ninguna suscripción, solo un checkout de Pro abandonado o una comisión
+  cancelada hace meses, una comisión viva con fecha rancia o ilegible, o un
+  extracto sellado antes.
 - **«La facturación de la comisión está fallando»**: una org falló y el cron
   siguió con las demás. `motivo` trae el error de Stripe; arreglar y relanzar
   el período: las ya facturadas no se tocan.

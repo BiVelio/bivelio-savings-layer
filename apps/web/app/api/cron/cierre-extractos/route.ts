@@ -220,8 +220,9 @@ export async function GET(req: Request): Promise<NextResponse> {
       // impagado, sin ninguna suscripción de comisión que llegue al período.
       // La tercera verja de facturar-extractos ya no les factura; sin esto el
       // extracto se sellaba con un cargo que nadie iba a cobrar. Solo entra
-      // quien no deja ninguna duda (todas sus filas con Price conocido): lo
-      // demás sigue como antes. Ver `orgsSinComisionEnElPeriodo`.
+      // quien no deja ninguna duda (todas sus filas con Price conocido, un Pro
+      // o Equipo que llegó a activarse y toda su comisión terminada): lo demás
+      // sigue como antes. Ver `orgsSinComisionEnElPeriodo`.
       const conFin = await leerTodo<SuscripcionDeOrgConFin>(() =>
         supabase
           .schema("bvsala")

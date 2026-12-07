@@ -166,10 +166,21 @@ export const COLUMNAS_DE_LA_TERCERA_VERJA = "price_id, current_period_end, statu
  *
  *   fin = min(current_period_end, max(canceled_at, min(current_period_end, last_event_at)))
  *
- * · `canceled` solo lo escribe el evento de baja, que Stripe emite cuando la
- *   suscripción TERMINA; `canceled` es terminal (el webhook no lo pisa), así que
- *   `last_event_at` es ese instante o uno posterior: el fin real nunca queda
- *   antes de lo que dice la fórmula.
+ * · `last_event_at` NO es el instante exacto de la baja: es el `event.created`
+ *   del ÚLTIMO evento de Stripe aplicado a la fila. El webhook escribe el
+ *   `status` que trae la suscripción en CUALQUIER evento que la lleva
+ *   (`customer.subscription.created/updated/deleted`, el checkout, el
+ *   `invoice.paid` que la relee), no solo en el de baja; y `canceled` solo es
+ *   pegajoso frente a un evento del MISMO segundo (lib/stripe/guardia-orden.ts):
+ *   uno estrictamente posterior sobre una suscripción ya cancelada vuelve a
+ *   escribir `canceled` y ADELANTA `last_event_at`. Como la baja es el último
+ *   cambio de estado, `last_event_at` es ese instante o uno posterior: el fin
+ *   real nunca queda antes de lo que dice la fórmula.
+ * · LÍMITE CONOCIDO: si un evento posterior a la baja mueve `last_event_at`, el
+ *   fin se alarga con él hasta, como mucho, `current_period_end`, y entonces la
+ *   corrección se queda en la regla de main (cobra como antes, nunca más). El
+ *   arreglo limpio es guardar el `ended_at` de Stripe en su propia columna, y
+ *   eso es una migración: fuera de este alcance.
  * · Cancelada a fin de ciclo: el evento llega en `current_period_end` y el fin
  *   es esa fecha, como siempre, con `cancel_at_period_end` a true o a false.
  * · Nunca pasa de `current_period_end`: solo puede ADELANTAR el fin, es decir,
@@ -244,6 +255,19 @@ export interface SuscripcionDeOrgConFin extends SuscripcionConFinDePeriodo {
 }
 
 /**
+ * Estados de una suscripción que ya TERMINÓ y no vuelve: solo una fila de
+ * comisión en uno de ellos puede contar como «no llega al período».
+ */
+export const ESTADOS_TERMINADOS: readonly string[] = ["canceled", "incomplete_expired"];
+
+/**
+ * Estados de un Pro o Equipo que llegó a ACTIVARSE (vivo, en impago o ya
+ * cancelado). Fuera quedan `incomplete` e `incomplete_expired`: el checkout que
+ * nunca se pagó.
+ */
+export const ESTADOS_DE_UN_PLAN_ACTIVADO: readonly string[] = ["active", "trialing", "past_due", "unpaid", "canceled"];
+
+/**
  * LAS QUE EL CIERRE YA PUEDE SELLAR A 0: organizaciones que la tercera verja
  * nunca facturaría en el período y de las que no hay nada que revisar.
  *
@@ -254,15 +278,26 @@ export interface SuscripcionDeOrgConFin extends SuscripcionConFinDePeriodo {
  * mes saltaba una alerta crítica. El precio publicado dice lo contrario: Pro y
  * Team no la llevan nunca, y su extracto la enseña solo como referencia.
  *
- * Entra la organización con al menos una suscripción en la que TODAS sus filas
- * son de un Price conocido —Pro o Equipo, o de la lista de comisión— y ninguna
- * de comisión llega al período (`tuvoComisionEnElPeriodo`). Es la misma
- * decisión que la tercera verja, adelantada al cierre SOLO donde no hay duda:
- *   · un Price desconocido o nulo en cualquier fila → no entra (sigue como
- *     antes: cargo, y la tercera verja decide con su alerta);
- *   · sin ninguna suscripción (Enterprise o piloto a mano) → no entra;
- *   · una de comisión que llega al período, sola o junto a Pro o Equipo →
- *     no entra: el mes mixto sigue exactamente como antes.
+ * Entra la organización que cumple TODO esto, y nada más:
+ *   · TODAS sus filas son de un Price conocido —Pro o Equipo, o de la lista de
+ *     comisión—;
+ *   · tiene al menos un Pro o Equipo que llegó a ACTIVARSE
+ *     (`ESTADOS_DE_UN_PLAN_ACTIVADO`): un checkout de Pro abandonado
+ *     (`incomplete`, `incomplete_expired`) no es historia de Pro;
+ *   · todas sus filas de comisión están TERMINADAS (`ESTADOS_TERMINADOS`) y con
+ *     un `current_period_end` legible, y ninguna llega al período
+ *     (`tuvoComisionEnElPeriodo`). Una de comisión VIVA (active, past_due,
+ *     trialing, unpaid…) con un `current_period_end` rancio en la base, o una
+ *     con la fecha ilegible, deja duda: no se puede dar por acabada.
+ * Es la misma decisión que la tercera verja, adelantada al cierre SOLO donde no
+ * hay duda. Todo lo demás sigue EXACTAMENTE como en main (se sella con cargo y
+ * la tercera verja lo para con su alerta para revisarlo a mano):
+ *   · un Price desconocido o nulo en cualquier fila;
+ *   · sin ninguna suscripción (Enterprise o piloto a mano), o con solo un
+ *     checkout de Pro abandonado o solo una comisión cancelada hace meses;
+ *   · una de comisión viva o con fecha ilegible, aunque su fecha no llegue;
+ *   · una de comisión que llega al período, sola o junto a Pro o Equipo: el mes
+ *     mixto sigue exactamente como antes.
  * Nunca cambia lo que se factura: solo lo que dice el extracto sellado.
  */
 export function orgsSinComisionEnElPeriodo(
@@ -279,11 +314,18 @@ export function orgsSinComisionEnElPeriodo(
   }
   const fuera = new Set<string>();
   for (const [org, filas] of porOrg) {
-    const todasConocidas = filas.every((s) => {
-      const precio = (s.price_id ?? "").trim();
-      return precio !== "" && (!llevaComision(planDelPrecio(precio, precios)) || idsComision.includes(precio));
-    });
-    if (todasConocidas && !tuvoComisionEnElPeriodo(filas, idsComision, periodo)) fuera.add(org);
+    const precioDe = (s: SuscripcionDeOrgConFin) => (s.price_id ?? "").trim();
+    const esComision = (s: SuscripcionDeOrgConFin) => idsComision.includes(precioDe(s));
+    const esProOEquipo = (s: SuscripcionDeOrgConFin) =>
+      precioDe(s) !== "" && !llevaComision(planDelPrecio(precioDe(s), precios));
+    const todasConocidas = filas.every((s) => esProOEquipo(s) || esComision(s));
+    const conProOEquipoActivado = filas.some((s) => esProOEquipo(s) && ESTADOS_DE_UN_PLAN_ACTIVADO.includes(s.status ?? ""));
+    const comisionTerminada = filas
+      .filter(esComision)
+      .every((s) => ESTADOS_TERMINADOS.includes(s.status ?? "") && !Number.isNaN(Date.parse(s.current_period_end ?? "")));
+    if (todasConocidas && conProOEquipoActivado && comisionTerminada && !tuvoComisionEnElPeriodo(filas, idsComision, periodo)) {
+      fuera.add(org);
+    }
   }
   return fuera;
 }
