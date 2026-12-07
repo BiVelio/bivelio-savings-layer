@@ -151,8 +151,7 @@
     "createAnAccount": "Załóż konto",
     "backToVerifier": "← Powrót na stronę główną",
     "createYourAccount": "Załóż konto Cloud",
-    "signupSubtitle": "Jedno konto BiVelio dla całej suity. Załóż je, by korzystać z chmury: panel zespołu, wspólne pomiary, stanowiska i licencje. Sam pakiet nie wymaga konta — open core działa bez klucza.",
-    "signupSubtitleSinSuite": "Załóż je, by korzystać z chmury: panel zespołu, wspólne pomiary, stanowiska i licencje. Sam pakiet nie wymaga konta — open core działa bez klucza.",
+    "signupSubtitle": "Jedno konto BiVelio do chmury: panel zespołu, wspólne pomiary, stanowiska i licencje.",
     "alreadyHaveAccount": "Masz już konto BiVelio?",
     "signIn": "Zaloguj się",
     "workEmail": "Służbowy e-mail",
@@ -198,8 +197,18 @@
       "missingFields": "Wpisz e-mail i hasło."
     },
     "signupMedir": "Albo zacznij za darmo z Measure: darmowy plan chmurowy dla małych zespołów, bez karty, do {seats} stanowisk i {requests} żądań dziennie, z dokładnie tymi samymi dźwigniami co bez klucza i Twoimi rzeczywistymi oszczędnościami w panelu. Oszczędza od @bivelio/savings-layer {saves}; starsze wersje tylko obserwują.",
-    "signupPlanPro": "Wybrano {plan} — {price} za stanowisko miesięcznie. Załóż konto, potwierdź e-mail, a zapłacisz w panelu przez Stripe.",
-    "signupPlanTeam": "Wybrano {plan} — {price} miesięcznie, {seats} stanowisk w cenie. Załóż konto, potwierdź e-mail, a zapłacisz w panelu przez Stripe.",
+    "signupPlan": {
+      "chosen": "Wybrano {plan}",
+      "proMonthly": "{price} / stanowisko / miesiąc",
+      "proYearly": "{price} / stanowisko / rok",
+      "teamMonthly": "{price} / miesiąc z {seats} stanowiskami",
+      "teamYearly": "{price} / rok z {seats} stanowiskami",
+      "offerMonthly": "{months, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}}, potem {after}",
+      "offerYearly": "pierwszy rok, potem {after}",
+      "offerFine": "Do {until} (czas madrycki)",
+      "exclVat": "bez VAT",
+      "offerTerms": "Warunki"
+    },
     "openSourceQuestion": "Chcesz tylko silnik open source?",
     "openSourceLink": "Zainstaluj go bez konta",
     "showPassword": "Pokaż hasło",
@@ -289,9 +298,10 @@
       },
       "planChosen": {
         "title": "Wybrany plan: {plan}",
-        "body": "Nic jeszcze nie zostało kupione. Potwierdź plan i liczbę stanowisk w sekcji Konto; płatność odbywa się w Stripe.",
+        "body": "Nic jeszcze nie zostało kupione. Potwierdź plan i liczbę stanowisk w sekcji Konto.",
         "cta": "Potwierdź w sekcji Konto",
-        "askOwner": "Twoja rola nie pozwala wykupić planu. Poproś osobę z rolą właściciela, administratora lub rozliczeń, aby potwierdziła go w sekcji Konto."
+        "askOwner": "Twoja rola nie pozwala wykupić planu. Poproś osobę z rolą właściciela, administratora lub rozliczeń, aby potwierdziła go w sekcji Konto.",
+        "offer": "{months, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}} przy płatności miesięcznej lub pierwszy rok przy rocznej · do {until} (czas madrycki) · <terms>Warunki</terms>"
       },
       "pulse": {
         "chartTitle": "Linia bazowa i koszt rzeczywisty, dzień po dniu",
@@ -641,7 +651,8 @@
       "pasteHint": "Wklej go do <code></code>, aby połączyć SDK z Twoim planem w chmurze. Wygasa on na koniec okresu rozliczeniowego: dodaj poniżej klucz konta serwisowego, a SDK sam go odnowi.",
       "issuing": "Wydawanie…",
       "getKey": "Uzyskaj klucz licencyjny →",
-      "priceNote": "{monthly} za stanowisko miesięcznie lub {yearly} za stanowisko rocznie. Nie masz jeszcze subskrypcji na tym koncie? Wykup ją w zakładce Konto."
+      "priceNote": "{monthly} za stanowisko miesięcznie lub {yearly} za stanowisko rocznie. Nie masz jeszcze subskrypcji na tym koncie? Wykup ją w zakładce Konto.",
+      "priceNoteOffer": "Z ofertą Black Friday {monthly} za stanowisko miesięcznie {months, plural, one {przez pierwszy miesiąc} few {przez pierwsze # miesiące} many {przez pierwsze # miesięcy} other {przez pierwsze # miesiąca}} lub {yearly} za stanowisko na pierwszej fakturze rocznej; potem {afterMonthly} miesięcznie lub {afterYearly} rocznie. Nie masz jeszcze subskrypcji na tym koncie? Wykup ją w zakładce Konto."
     },
     "serviceAccountKeySection": {
       "errCreate": "Nie udało się utworzyć klucza.",
@@ -780,6 +791,7 @@
       "personalNoteSinSuite": "Osobiste — brak powiązanej organizacji.",
       "plan": "plan",
       "planBody": "BV-SALA to open core — bez klucza działa w trybie Community; ustawiony, ale nieprawidłowy klucz nadal działa fail-closed. Chmura dodaje panel zespołu, wspólne pomiary, stanowiska i licencje. Pro: {monthly} za stanowisko miesięcznie lub {yearly} za stanowisko rocznie. Team: {teamMonthly} miesięcznie z {included} stanowiskami w cenie. Bez prowizji od Twoich oszczędności. Stanowisko to aktywna maszyna lub tożsamość usługi, nie osoba.",
+      "planBodyOffer": "<terms>Oferta Black Friday</terms>: −{pct} od tych cen {months, plural, one {przez pierwszy miesiąc} few {przez pierwsze # miesiące} many {przez pierwsze # miesięcy} other {przez pierwsze # miesiąca}} przy płatności miesięcznej lub na pierwszej fakturze rocznej, przy zamówieniu do {until} czasu madryckiego.",
       "managePlan": "Zarządzaj planem →",
       "subscribe": "Subskrybuj →",
       "checkoutMonthly": "Subskrybuj — {monthly}/stanowisko/mies. →",
@@ -837,7 +849,17 @@
       "seatsFree": "Wolne",
       "seatsExtra": "Ponad wykupione",
       "seatsMore": "Dodaj stanowisko",
-      "seatsLess": "Usuń stanowisko"
+      "seatsLess": "Usuń stanowisko",
+      "offerBadge": "Black Friday · −{pct}",
+      "offerProPrice": "{monthly} za stanowisko miesięcznie {months, plural, one {przez pierwszy miesiąc} few {przez pierwsze # miesiące} many {przez pierwsze # miesięcy} other {przez pierwsze # miesiąca}} (potem {afterMonthly}) · {yearly} za stanowisko na pierwszej fakturze rocznej (potem {afterYearly})",
+      "offerTeamPrice": "{monthly} miesięcznie {months, plural, one {przez pierwszy miesiąc} few {przez pierwsze # miesiące} many {przez pierwsze # miesięcy} other {przez pierwsze # miesiąca}} (potem {afterMonthly}) · {yearly} w pierwszym roku (potem {afterYearly}) · {included} stanowisk w cenie",
+      "offerTeamHint": "Team obejmuje {included} stanowisk; każde dodatkowe kosztuje {extra} miesięcznie {months, plural, one {przez pierwszy miesiąc} few {przez pierwsze # miesiące} many {przez pierwsze # miesięcy} other {przez pierwsze # miesiąca}} (potem {after}). Nie można kupić mniej niż {included}.",
+      "offerCheckoutMonthly": "Subskrybuj — {monthly}/stanowisko/mies. {months, plural, one {przez # miesiąc} few {przez # miesiące} many {przez # miesięcy} other {przez # miesiąca}} →",
+      "offerCheckoutYearly": "Subskrybuj — {yearly}/stanowisko w pierwszym roku →",
+      "offerCheckoutTeamMonthly": "Subskrybuj Team — od {monthly}/mies. {months, plural, one {przez # miesiąc} few {przez # miesiące} many {przez # miesięcy} other {przez # miesiąca}} →",
+      "offerCheckoutTeamYearly": "Subskrybuj Team — od {yearly} w pierwszym roku →",
+      "offerNote": "<b>Black Friday:</b> −{pct} na {months, plural, one {pierwszą fakturę miesięczną} few {pierwsze # faktury miesięczne} many {pierwsze # faktur miesięcznych} other {pierwsze # faktury miesięcznej}} lub pierwszą fakturę roczną; potem cena standardowa. Do zamówienia do {until} czasu madryckiego. Nie łączy się z innymi kodami. <terms>Warunki oferty</terms>",
+      "offerWithCode": "Rabaty się nie łączą: jeśli kod {codigo} jest osobisty dla twojego konta albo daje co najmniej taki sam rabat przez co najmniej tyle samo czasu, przy płatności zostanie zastosowany twój kod; w przeciwnym razie oferta Black Friday."
     },
     "referenceLedgerCards": {
       "proven": "udowodnione",
@@ -1244,6 +1266,7 @@
       "titleMark": "oszczędność",
       "sub": "Uruchom silnik open source we własnej infrastrukturze. Połącz Savings Cloud, aby scentralizować pomiary i zarządzanie zespołem – w planach o stałej opłacie.",
       "ctaStart": "Zacznij od Measure",
+      "ctaStartNote": "Measure to darmowy plan Savings Cloud: {orgs, plural, one {# organizacja} few {# organizacje} other {# organizacji}}, do {seats} stanowisk i {requests} żądań dziennie.",
       "ctaBench": "Zobacz powtarzalne wyniki",
       "panelAlt": "Panel Savings Cloud z danymi publicznego benchmarku: zmierzona oszczędność i jej podział według modelu.",
       "panelCaption": "Panel demonstracyjny z przebiegiem {bateria} publicznego benchmarku: {titular} dotyczy czterech modeli razem. Paragon dotyczy tylko {modelo}.",
@@ -1421,7 +1444,9 @@
       ],
       "taxNote": "Bez VAT. Jeśli Państwa firma ma unijny numer VAT, stosuje się odwrotne obciążenie.",
       "community": "<b>Community to nie plan.</b> Silnik open source jest darmowy i działa bez konta: <install>zainstaluj go</install>, kiedy chcesz. Cztery plany poniżej to Savings Cloud.",
-      "fullTerms": "Zobacz opublikowany cennik"
+      "fullTerms": "Zobacz opublikowany cennik",
+      "offer": "<b>Black Friday:</b> −{pct} na Pro i Team {months, plural, one {przez pierwszy miesiąc} few {przez pierwsze # miesiące} many {przez pierwsze # miesięcy} other {przez pierwsze # miesiąca}} przy płatności miesięcznej lub przez pierwszy rok przy płatności rocznej; potem cena standardowa. Do zamówienia do {until} czasu madryckiego. <terms>Warunki oferty</terms>",
+      "offerPill": "Black Friday −{pct} · {amount} {per} {months, plural, one {przez pierwszy miesiąc} few {przez pierwsze # miesiące} many {przez pierwsze # miesięcy} other {przez pierwsze # miesiąca}}; potem {after}"
     },
     "footer": {
       "ctaTitle": "Zmierz to na własnym ruchu",
@@ -1724,6 +1749,13 @@
       "pause": "Wstrzymaj rotację",
       "play": "Wznów rotację",
       "show": "Pokaż: {platform}"
+    },
+    "thanks": {
+      "kicker": "Peerlist Launchpad · Projekt tygodnia nr 1",
+      "title": "Dziękujemy wszystkim, którzy nas wsparli",
+      "body": "BiVelio Savings Layer został projektem tygodnia nr 1 na Peerlist. Zawdzięczamy to każdemu głosowi, każdemu komentarzowi i każdej osobie, która go wypróbowała. Dziękujemy z całego serca.",
+      "cta": "Zobacz projekt na Peerlist",
+      "alt": "BiVelio Savings Layer, projekt tygodnia nr 1 na Peerlist Launchpad: „Thank you for your support!”, ze zdjęciami osób, które nas wsparły."
     }
   },
   "invitacion": {
@@ -2318,6 +2350,15 @@
       },
       "termsTitle": "Warunki każdego planu"
     },
+    "offer": {
+      "title": "Oferta Black Friday",
+      "what": "<b>Co obejmuje:</b> {pct} rabatu na Pro i Team, także na każde dodatkowe stanowisko w Team. Measure pozostaje bezpłatny, a Enterprise się nie zmienia.",
+      "amounts": "<b>Z ofertą:</b> Pro kosztuje {proMonthly} za stanowisko miesięcznie lub {proYearly} za stanowisko na pierwszej fakturze rocznej. Team kosztuje {teamMonthly} miesięcznie lub {teamYearly} w pierwszym roku, z {included} stanowiskami w cenie; każde dodatkowe stanowisko kosztuje {extraMonthly} miesięcznie lub {extraYearly} na pierwszej fakturze rocznej. Waluta: {currency}.",
+      "duration": "<b>Jak długo obowiązuje:</b> rabat obowiązuje przez {months, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}} od zamówienia. Przy płatności miesięcznej obejmuje {months, plural, one {pierwszą płatność} few {pierwsze # płatności} many {pierwsze # płatności} other {pierwsze # płatności}}, a przy płatności rocznej płatność za pierwszy rok. Stanowiska dodane w tym czasie również mają rabat; dodane później są rozliczane proporcjonalnie po cenie standardowej. Potem obowiązuje cena standardowa: w Pro {proMonthly} za stanowisko miesięcznie lub {proYearly} za stanowisko rocznie; w Team {teamMonthly} miesięcznie lub {teamYearly} rocznie oraz {extraMonthly} miesięcznie lub {extraYearly} rocznie za każde dodatkowe stanowisko.",
+      "until": "<b>Do kiedy:</b> dotyczy nowych subskrypcji Pro lub Team zamówionych z poziomu konta do {until} czasu madryckiego ({utc} UTC). Od tej chwili strona i płatność same wracają do cen standardowych. Kto zasubskrybował z ofertą, zachowuje to, co zostało z {months, plural, one {pierwszego miesiąca} few {pierwszych # miesięcy} many {pierwszych # miesięcy} other {pierwszych # miesiąca}} albo z pierwszego roku.",
+      "rules": "<b>Nie działa wstecz:</b> nie zmienia ceny subskrypcji zamówionych przed ofertą. <b>Nie łączy się</b> z innymi kodami promocyjnymi: stosowany jest tylko jeden rabat. Jeśli masz własny kod, osobisty dla twojego konta albo dający co najmniej taki sam rabat przez co najmniej tyle samo czasu, zostanie zastosowany twój kod zamiast oferty; w przeciwnym razie ta oferta.",
+      "scope": "Rabat dotyczy opłaty za subskrypcję. Rozliczenie za stanowiska użyte ponad subskrypcję w zamkniętym miesiącu (zob. „Jak liczy się i rozlicza stanowisko”) jest fakturowane po cenie standardowej. <b>Kwoty nie zawierają VAT.</b>"
+    },
     "seat": {
       "title": "Jak liczy się i rozlicza stanowisko",
       "cycle": "Opłata za stanowisko jest pobierana przez Stripe za każdy miesięczny lub roczny cykl Twojej subskrypcji, liczony od dnia jej rozpoczęcia.",
@@ -2431,6 +2472,14 @@
         "unit": "Na potrzeby, których nie obejmuje płatność online.",
         "summary": "Więcej stanowisk, własna umowa lub uzgodnione warunki fakturowania.",
         "cta": "Napisz do nas"
+      },
+      "offer": {
+        "badge": "Black Friday · −{pct}",
+        "monthly": "{months, plural, one {Przez pierwszy miesiąc} few {Przez pierwsze # miesiące} many {Przez pierwsze # miesięcy} other {Przez pierwsze # miesiąca}}; potem {amount}",
+        "yearly": "Przez pierwszy rok; potem {amount}",
+        "extraMonthly": "{amount} miesięcznie {months, plural, one {przez pierwszy miesiąc} few {przez pierwsze # miesiące} many {przez pierwsze # miesięcy} other {przez pierwsze # miesiąca}}; potem {after}",
+        "extraYearly": "{amount} na pierwszej fakturze rocznej; potem {after}",
+        "terms": "Warunki oferty"
       }
     },
     "legacy": {

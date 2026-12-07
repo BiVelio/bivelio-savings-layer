@@ -65,8 +65,9 @@ describe("el HTML del servidor", () => {
       expect(d.atributos).toContain(`style="--lz-fondo:${p.color.fondo};--lz-texto:${p.color.texto};--lz-realce:${p.color.realce}"`);
       expect(d.dentro).toContain(`<a class="ph-boton" href="${p.ficha.tarjeta.replace(/&/g, "&amp;")}" target="_blank" rel="noopener">`);
       expect(d.dentro).toContain("(opens in a new tab)");
-      // La flecha va con la última palabra, sin poder partir.
-      expect(d.dentro).toMatch(/<span class="ph-cola">[^<]*Hunt(<!-- -->)? <svg/);
+      // La flecha va con la última palabra (la del nombre: «Hunt», «Peerlist»…), sin poder partir.
+      const ultima = p.nombre.split(" ").pop()!;
+      expect(d.dentro).toMatch(new RegExp(`<span class="ph-cola">[^<]*${ultima}(<!-- -->)? <svg`));
     });
   });
 
@@ -87,6 +88,17 @@ describe("el HTML del servidor", () => {
       expect(diapos(h)).toHaveLength(PLATAFORMAS.length);
       expect(h).toContain('Check it out on <span class="ph-cola">Product\u00A0Hunt');
     }
+  });
+
+  it("desde el 30-11, la tarjeta sigue girando con las tres; la de Peerlist en su verde, con su ficha", () => {
+    const h = pinta(Date.UTC(2026, 10, 30, 9));
+    const ds = diapos(h);
+    expect(ds.map((d) => d.atributos.match(/data-lz-d="([^"]+)"/)![1])).toEqual(["product-hunt", "devhunt", "peerlist"]);
+    const pl = ds.find((d) => d.atributos.includes('data-lz-d="peerlist"'))!;
+    expect(pl.atributos).toContain('style="--lz-fondo:#00AA45;--lz-texto:#0F1218;--lz-realce:#14B456"');
+    expect(pl.dentro).toContain('<h2 class="ph-k">Find us on <span class="mk">Peerlist</span></h2>');
+    expect(pl.dentro).toContain('<a class="ph-boton" href="https://peerlist.io/bivelio/project/bivelio-savings-layer" target="_blank" rel="noopener">');
+    expect(h).toContain('aria-label="Show Peerlist"');
   });
 
   it("los mandos: pausa y un punto por plataforma, con nombre; reservados en el HTML y escondidos hasta hidratar", () => {

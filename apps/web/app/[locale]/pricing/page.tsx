@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { Marcado } from "@/app/components/campana/Marcado";
 import { HeroeDeCampana } from "@/app/components/campana/HeroeDeCampana";
+import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
 import { Migas } from "@/app/components/docs/Migas";
 import Footer from "@/app/components/Footer";
 import { PlanesCloud } from "@/app/components/landing/PlanesCloud";
@@ -12,7 +13,7 @@ import { URL_DEL_CODIGO } from "@/app/components/sitio";
 import { Link } from "@/i18n/navigation";
 import { absolute, languageAlternates, tarjetaSocial } from "@/i18n/site";
 import { DIAS_DE_DEVOLUCION_PRIMERA_COMPRA_MENSUAL } from "@/lib/billing/planes";
-import { terminosDeLosPlanes, terminosDePrecio } from "@/lib/legal/precios-publicados";
+import { terminosDeLaOferta, terminosDeLosPlanes, terminosDePrecio } from "@/lib/legal/precios-publicados";
 import { HORAS_SIN_RESPUESTA_CON_CLAVE, LIMITES_MEDIR, VERSION_MEDIR_AHORRA, VERSION_MINIMA_MEDIR } from "@/lib/license/medir-publico";
 import { preciosDelPlan, tarifasDeLosPlanes } from "@/lib/stripe/pricing";
 import { Badge } from "@/vendor/affectui/badge-clean";
@@ -46,6 +47,11 @@ import { GridBackground } from "@/vendor/affectui/grid-background";
  *      tarjeta.
  * Las anclas (#plans #medir #pro #team #enterprise #seat #commission
  * #calibration #exemption #statement) no cambian.
+ *
+ * LA OFERTA BLACK FRIDAY (lib/billing/oferta.ts), mientras está en plazo: el
+ * distintivo y el precio con la oferta en las tarjetas, y sus condiciones
+ * completas en #oferta, la primera sección del documento. Todo por parámetro,
+ * como el resto: ni el porcentaje, ni los meses, ni la fecha se escriben aquí.
  */
 
 // Como la portada: el precio del asiento lo lee Stripe con una caché de una
@@ -76,6 +82,9 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
   const tn = await getTranslations("nav");
   const p = terminosDePrecio(locale, await preciosDelPlan());
   const planes = terminosDeLosPlanes(locale, await tarifasDeLosPlanes());
+  // `null` fuera de plazo o sin STRIPE_PROMO_BLACK_FRIDAY; con el reloj de esta
+  // regeneración (ISR). El guion de PlanesCloud la retira si se abre ya pasado el fin.
+  const oferta = terminosDeLaOferta(locale, await tarifasDeLosPlanes(), Date.now());
   const b = (c: ReactNode) => <b>{c}</b>;
   // Los límites de Measure salen de la constante que aplica la ingesta.
   const medir = {
@@ -127,6 +136,8 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
         </section>
         </GridBackground>
         </HeroeDeCampana>
+        {/* El aviso de cookies va bajo el héroe, no bajo la cabecera (CEO, 30-11). */}
+        <AvisoCookiesBajoElHeroe />
 
         {/* COMMUNITY FRENTE A CLOUD, antes de ningún importe: el motor es
             gratis y no es un plan; lo que tiene precio es la nube opcional. */}
@@ -156,6 +167,7 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
           <PlanesCloud
             enPrecios
             grupo="periodo-precios"
+            oferta={oferta}
             planes={planes}
             medir={medir}
             nombres={nombres}
@@ -170,6 +182,11 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
           <nav className="precios-indice" aria-label={t("toc.label")}>
             <p className="precios-indice-t">{t("toc.label")}</p>
             <ul>
+              {oferta ? (
+                <li className="bf-oferta">
+                  <a href="#oferta">{t("offer.title")}</a>
+                </li>
+              ) : null}
               <li>
                 <a href="#terms">{t("plans.termsTitle")}</a>
               </li>
@@ -186,6 +203,50 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
           </nav>
 
           <div className="precios-cuerpo">
+            {/* LAS CONDICIONES DE LA OFERTA: quién, cuánto, cuánto dura, hasta
+                cuándo (hora de Madrid), que no es retroactiva, que no se acumula
+                con otros códigos y que no incluye IVA. Precio después de la
+                oferta, sí; precio tachado, no (lib/legal/precios-publicados.ts). */}
+            {oferta ? (
+              <section className="terms-sec bf-oferta" aria-labelledby="oferta">
+                <p className="precios-legado-insignia">
+                  <Badge tone="neutral" className="bf-distintivo">
+                    {t("cards.offer.badge", { pct: oferta.pct })}
+                  </Badge>
+                </p>
+                <h2 id="oferta">{t("offer.title")}</h2>
+                <p>{t.rich("offer.what", { b, pct: oferta.pct })}</p>
+                <p className="terms-amount">
+                  {t.rich("offer.amounts", {
+                    b,
+                    proMonthly: oferta.pro.mensual,
+                    proYearly: oferta.pro.anual,
+                    teamMonthly: oferta.equipo.mensual,
+                    teamYearly: oferta.equipo.anual,
+                    included: planes.equipo.incluidos,
+                    extraMonthly: oferta.equipo.extraMensual,
+                    extraYearly: oferta.equipo.extraAnual,
+                    currency: planes.moneda,
+                  })}
+                </p>
+                <p>
+                  {t.rich("offer.duration", {
+                    b,
+                    months: oferta.meses,
+                    proMonthly: planes.pro.mensual,
+                    proYearly: planes.pro.anual,
+                    teamMonthly: planes.equipo.mensual,
+                    teamYearly: planes.equipo.anual,
+                    extraMonthly: planes.equipo.extraMensual,
+                    extraYearly: planes.equipo.extraAnual,
+                  })}
+                </p>
+                <p>{t.rich("offer.until", { b, until: oferta.fecha, utc: oferta.horaUtc, months: oferta.meses })}</p>
+                <p>{t.rich("offer.rules", { b })}</p>
+                <p>{t.rich("offer.scope", { b })}</p>
+              </section>
+            ) : null}
+
             <section className="terms-sec" aria-labelledby="terms">
               <h2 id="terms">{t("plans.termsTitle")}</h2>
 

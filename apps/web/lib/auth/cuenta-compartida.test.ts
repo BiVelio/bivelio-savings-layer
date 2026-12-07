@@ -6,11 +6,14 @@ import { describe, it, expect } from "vitest";
 import { cuentaCompartidaConLaSuite } from "./cuenta-compartida";
 
 /**
- * Las cinco frases que prometen «la misma cuenta que en Shield/Privacy» o «una
+ * Las cuatro frases que prometen «la misma cuenta que en Shield/Privacy» o «una
  * cuenta para toda la suite» solo mientras sea verdad (BVSALA_CUENTA_PROPIA,
  * apagado por defecto). La revisión de #632 encontró dos que se habían
  * escapado (las entradillas de entrada y alta): por eso aquí se barren TODOS
  * los mensajes en busca de la suite y de Shield, no solo las claves conocidas.
+ * La del alta (`auth.signupSubtitle`) ya no habla de la suite desde #634 (una
+ * sola frase, «Una cuenta BiVelio para la nube…»): sale de la lista y el
+ * barrido comprueba que no vuelva a hablar de ella sin interruptor.
  */
 
 const WEB = new URL("../../", import.meta.url);
@@ -23,14 +26,13 @@ const IDIOMAS = ["ca", "de", "en", "es", "fr", "id", "it", "nl", "pl", "pt", "tr
  */
 const LAS_PROMESAS: Record<string, string | null> = {
   "auth.loginSubtitle": "auth.loginSubtitleSinSuite",
-  "auth.signupSubtitle": "auth.signupSubtitleSinSuite",
   "auth.signupSsoNote": null,
   "dashboard.account.intro": null,
   "dashboard.accountPlanStrip.personalNote": "dashboard.accountPlanStrip.personalNoteSinSuite",
 };
 
 /**
- * «La suite» (o Shield) en los 12 idiomas, tal como lo dicen hoy las cinco
+ * «La suite» (o Shield) en los 12 idiomas, tal como lo dicen hoy las cuatro
  * frases. En polaco y turco «paquete» y «suite» son la misma palabra
  * (`pakiet`, `paket`), y el paquete npm también sale en estos textos: por eso
  * allí se buscan las expresiones enteras y no la palabra suelta.
@@ -60,12 +62,11 @@ describe("cuentaCompartidaConLaSuite", () => {
     expect(cuentaCompartidaConLaSuite({ BVSALA_CUENTA_PROPIA: " 1 " })).toBe(false);
   });
 
-  it("las cinco frases preguntan antes de prometer la cuenta compartida (y apagado pintan la de siempre)", () => {
+  it("las cuatro frases preguntan antes de prometer la cuenta compartida (y apagado pintan la de siempre)", () => {
     expect(leer("app/[locale]/login/page.tsx")).toContain(
       '<p className="sub">{cuentaCompartidaConLaSuite() ? t("loginSubtitle") : t("loginSubtitleSinSuite")}</p>',
     );
     const alta = leer("app/[locale]/signup/page.tsx");
-    expect(alta).toContain('<p className="sub">{cuentaCompartidaConLaSuite() ? t("signupSubtitle") : t("signupSubtitleSinSuite")}</p>');
     expect(alta).toContain('cuentaCompartidaConLaSuite() ? <p className="acc-nota">{t("signupSsoNote")}</p> : null');
     expect(leer("app/[locale]/dashboard/account/page.tsx")).toContain('entradilla={cuentaCompartidaConLaSuite() ? t("account.intro") : undefined}');
     expect(leer("app/[locale]/dashboard/components/AccountPlanStrip.tsx")).toContain(
@@ -73,10 +74,10 @@ describe("cuentaCompartidaConLaSuite", () => {
     );
   });
 
-  it("nadie más pide una de las cinco claves: cada una sale UNA vez, la de dentro del interruptor", () => {
+  it("nadie más pide una de las cuatro claves: cada una sale UNA vez, la de dentro del interruptor", () => {
     // Por su nombre literal: una clave pedida desde otro namespace (`t("intro")`
     // con `dashboard.account`) no se ve, y «intro» a secas es de muchas tarjetas.
-    const CLAVES = /["'](loginSubtitle|signupSubtitle|signupSsoNote|account\.intro|accountPlanStrip\.personalNote|personalNote)["']/g;
+    const CLAVES = /["'](loginSubtitle|signupSsoNote|account\.intro|accountPlanStrip\.personalNote|personalNote)["']/g;
     const RAIZ = fileURLToPath(WEB);
     const vistos: Record<string, string[]> = {};
     const recorrer = (dir: string) => {
@@ -93,7 +94,7 @@ describe("cuentaCompartidaConLaSuite", () => {
     recorrer(RAIZ);
     expect(vistos).toEqual({
       "app/[locale]/login/page.tsx": ["loginSubtitle"],
-      "app/[locale]/signup/page.tsx": ["signupSubtitle", "signupSsoNote"],
+      "app/[locale]/signup/page.tsx": ["signupSsoNote"],
       "app/[locale]/dashboard/account/page.tsx": ["account.intro"],
       "app/[locale]/dashboard/components/AccountPlanStrip.tsx": ["accountPlanStrip.personalNote"],
     });
@@ -112,7 +113,7 @@ describe("los mensajes: ninguna promesa de la suite se escapa del interruptor", 
     }
   });
 
-  it("en los 12 idiomas, la búsqueda ve las cinco promesas (si no, la comprobación de abajo no probaría nada)", () => {
+  it("en los 12 idiomas, la búsqueda ve las cuatro promesas (si no, la comprobación de abajo no probaría nada)", () => {
     for (const l of IDIOMAS) {
       const m = aplanar(mensajes(l));
       for (const k of Object.keys(LAS_PROMESAS)) expect(m[k], `${l}: ${k}`).toMatch(LA_SUITE);
@@ -140,10 +141,15 @@ describe("los mensajes: ninguna promesa de la suite se escapa del interruptor", 
       expect(entrada.endsWith("."), l).toBe(true);
       expect(m["auth.loginSubtitle"]!.startsWith(entrada.slice(0, -1)), l).toBe(true);
       expect(entrada.length, l).toBeLessThan(m["auth.loginSubtitle"]!.length);
-      // Alta: la entradilla de siempre sin su primera frase («Una cuenta BiVelio para toda la suite.»).
-      const alta = m["auth.signupSubtitleSinSuite"]!;
-      expect(m["auth.signupSubtitle"]!.endsWith(` ${alta}`), l).toBe(true);
-      expect(alta.length, l).toBeGreaterThan(40);
+    }
+  });
+
+  it("en los 12 idiomas, la entradilla del alta ya no habla de la suite (#634) y no queda variante «sin suite» suelta", () => {
+    for (const l of IDIOMAS) {
+      const m = aplanar(mensajes(l));
+      expect(m["auth.signupSubtitle"], l).toBeTruthy();
+      expect(m["auth.signupSubtitle"], l).not.toMatch(LA_SUITE);
+      expect(m, l).not.toHaveProperty(["auth.signupSubtitleSinSuite"]);
     }
   });
 });

@@ -1,3 +1,10 @@
+import {
+  PRODUCTOS_ANTERIORES_DE_SAVINGS,
+  idsDePreciosAnteriores,
+  precioAnterior,
+  unirIds,
+} from "@/lib/billing/precios-anteriores";
+
 import { STRIPE_PRICE_ID_MONTHLY, STRIPE_PRICE_ID_YEARLY } from "./env";
 
 /**
@@ -72,6 +79,22 @@ export function productosPropios(): string[] {
 }
 
 /**
+ * Los precios que se RECONOCEN como nuestros: los del entorno más el catálogo
+ * anterior de Savings (lib/billing/precios-anteriores.ts), que sigue teniendo
+ * suscripciones vivas aunque las variables ya apunten a los productos nuevos.
+ * Para la guardia del checkout; `preciosPropios` se queda con lo que dice el
+ * entorno porque `atribuirPorPrecio` mide con él si el catálogo está completo.
+ */
+export function preciosReconocidos(): string[] {
+  return unirIds(preciosPropios(), idsDePreciosAnteriores());
+}
+
+/** Los productos que se reconocen como nuestros: los del entorno y los anteriores de Savings. */
+export function productosReconocidos(): string[] {
+  return unirIds(productosPropios(), PRODUCTOS_ANTERIORES_DE_SAVINGS);
+}
+
+/**
  * @param priceId   el `price.id` del primer item de la suscripción del evento.
  * @param productId el `price.product` de ese mismo item, si se conoce.
  */
@@ -79,13 +102,26 @@ export function atribuirPorPrecio(
   priceId: string | null | undefined,
   productId?: string | null,
 ): Atribucion {
+  // EL CATÁLOGO ANTERIOR ES NUESTRO SIEMPRE (30-11-2026). Sus precios y sus
+  // productos son de Savings y de nadie más; sus suscripciones siguen vivas
+  // cuando las variables ya apuntan a los productos nuevos. Sin esto, la
+  // renovación del cliente Pro de 15 € se descartaría como «ajena».
+  if (precioAnterior(priceId) || (productId && PRODUCTOS_ANTERIORES_DE_SAVINGS.includes(productId))) {
+    return "nuestro";
+  }
+  const nuestros = preciosPropios();
   // El producto manda cuando se conoce: sobrevive a un cambio de precio, que es
   // el modo de fallo natural del catálogo.
   const productos = productosPropios();
   if (productId && productos.length > 0) {
-    return productos.includes(productId) ? "nuestro" : "ajeno";
+    if (productos.includes(productId)) return "nuestro";
+    // Un precio NUESTRO no puede colgar de un producto ajeno: un Price es de
+    // un único producto. Si STRIPE_PRODUCT_IDS no lista todavía los productos
+    // nuevos pero el precio sí está en las variables, el evento es nuestro.
+    // Antes esto devolvía «ajeno» y el primer cobro de un producto nuevo se
+    // habría descartado en silencio.
+    return priceId && nuestros.includes(priceId) ? "nuestro" : "ajeno";
   }
-  const nuestros = preciosPropios();
   // EL CATÁLOGO TIENE QUE ESTAR COMPLETO PARA PODER DESCARTAR NADA. Son dos
   // precios (mensual y anual); con uno solo configurado, una renovación ANUAL
   // nuestra se vería como ajena y se descartaría en silencio — un cobro real

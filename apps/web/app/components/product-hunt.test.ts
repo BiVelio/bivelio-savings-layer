@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { InsigniaProductHunt } from "./ProductHunt";
 import {
   FIN_CAMPANA,
+  INICIO_PEERLIST,
   INSIGNIA_PH,
   LANZAMIENTO,
   URL_TARJETA_PH,
@@ -26,9 +27,9 @@ import {
 /**
  * LA INSIGNIA OFICIAL DE PRODUCT HUNT (lanzamiento del 22-11-2026).
  *
- * Va en el pie desde el lanzamiento y para siempre, y en el héroe solo mientras
- * dura la campaña (dos semanas); antes no aparece y su imagen no se pide.
- * Mismas fronteras que la campaña. La tarjeta del final de la portada, que
+ * Va en el pie desde el lanzamiento y para siempre (salvo del 30-11 al 6-12,
+ * cuando su hueco es de la de Peerlist: insignia-de-campana.test.ts), y en el
+ * héroe solo del 22 al 30-11; antes no aparece y su imagen no se pide. La tarjeta del final de la portada, que
  * ahora es el carrusel de plataformas, se prueba en
  * landing/tarjeta-lanzamiento.test.ts y en lib/plataformas-de-lanzamiento.test.ts.
  */
@@ -39,21 +40,31 @@ const leer = (ruta: string) => readFileSync(`${WEB}${ruta}`, "utf8");
 const amp = (s: string) => s.replace(/&/g, "&amp;");
 
 describe("cuándo va la insignia", () => {
-  it("héroe: solo durante la campaña; pie: desde el lanzamiento, para siempre", () => {
-    expect(VARIANTES.map((v) => tocaInsignia("heroe", v))).toEqual([false, true, false]);
-    expect(VARIANTES.map((v) => tocaInsignia("pie", v))).toEqual([false, true, true]);
+  // 30-11 (decisión del dueño): Peerlist ocupa su hueco del héroe y del pie;
+  // 6-12 (decisión del dueño): Peerlist se queda sin fecha de fin, así que la
+  // de Product Hunt ya no vuelve al pie.
+  it("héroe y pie: solo del lanzamiento al 30-11; desde ahí el hueco es de Peerlist, sin fecha de fin", () => {
+    expect(VARIANTES).toEqual(["aviso", "en-vivo", "peerlist", "bivelio"]);
+    expect(VARIANTES.map((v) => tocaInsignia("heroe", v))).toEqual([false, true, false, false]);
+    expect(VARIANTES.map((v) => tocaInsignia("pie", v))).toEqual([false, true, false, false]);
     expect(tocaInsignia("pie", elegirVariante(LANZAMIENTO - 1))).toBe(false);
     expect(tocaInsignia("pie", elegirVariante(LANZAMIENTO))).toBe(true);
-    expect(tocaInsignia("heroe", elegirVariante(FIN_CAMPANA - 1))).toBe(true);
+    expect(tocaInsignia("heroe", elegirVariante(INICIO_PEERLIST - 1))).toBe(true);
+    expect(tocaInsignia("heroe", elegirVariante(INICIO_PEERLIST))).toBe(false);
+    expect(tocaInsignia("pie", elegirVariante(INICIO_PEERLIST))).toBe(false);
+    expect(tocaInsignia("pie", elegirVariante(FIN_CAMPANA - 1))).toBe(false);
     expect(tocaInsignia("heroe", elegirVariante(FIN_CAMPANA))).toBe(false);
-    expect(tocaInsignia("pie", elegirVariante(FIN_CAMPANA + 365 * DIA))).toBe(true);
+    expect(tocaInsignia("pie", elegirVariante(FIN_CAMPANA))).toBe(false);
+    expect(tocaInsignia("pie", elegirVariante(FIN_CAMPANA + 365 * DIA))).toBe(false);
   });
 
   it("qué puede llegar a enseñar una página según su build", () => {
     expect(insigniaAlcanzable("heroe", "aviso")).toBe(true);
     expect(insigniaAlcanzable("heroe", "en-vivo")).toBe(true);
+    expect(insigniaAlcanzable("heroe", "peerlist")).toBe(false);
     expect(insigniaAlcanzable("heroe", "bivelio")).toBe(false);
-    for (const v of VARIANTES) expect(insigniaAlcanzable("pie", v)).toBe(true);
+    // En el pie, igual: desde la de Peerlist ya no vuelve.
+    expect(VARIANTES.map((v) => insigniaAlcanzable("pie", v))).toEqual([true, true, false, false]);
   });
 });
 
@@ -103,9 +114,11 @@ describe("el HTML del servidor de la insignia", () => {
     }
   });
 
-  it("después de la campaña: en el pie sigue; en el héroe no queda nada", () => {
-    expect(insignia("pie", "bivelio")).toContain(`src="${amp(INSIGNIA_PH.src)}"`);
-    expect(insignia("heroe", "bivelio")).toBe("");
+  it("desde la campaña de Peerlist: nada, ni en el pie ni en el héroe (el hueco es de Peerlist)", () => {
+    for (const v of ["peerlist", "bivelio"] as const) {
+      expect(insignia("pie", v)).toBe("");
+      expect(insignia("heroe", v)).toBe("");
+    }
   });
 });
 
@@ -126,8 +139,10 @@ describe("con qué variante arranca un componente cliente", () => {
     // Un payload RSC de antes del lanzamiento, montado el 23-11: «en vivo» de entrada,
     // sin pintar primero el hueco escondido ni el botón «avísame».
     expect(varianteAlMontar("aviso", false, Date.UTC(2026, 10, 23, 12))).toBe("en-vivo");
-    // La campaña dura dos semanas: el 1-12 sigue en vivo; el 7-12 ya no.
-    expect(varianteAlMontar("aviso", false, Date.UTC(2026, 11, 1, 12))).toBe("en-vivo");
+    // El 30-11 empieza la ventana de Peerlist (decisión del dueño): el 1-12 ya es la suya; el 7-12, la de BiVelio.
+    expect(varianteAlMontar("aviso", false, Date.UTC(2026, 10, 29, 12))).toBe("en-vivo");
+    expect(varianteAlMontar("aviso", false, Date.UTC(2026, 11, 1, 12))).toBe("peerlist");
+    expect(varianteAlMontar("en-vivo", false, Date.UTC(2026, 11, 1, 12))).toBe("peerlist");
     expect(varianteAlMontar("aviso", false, Date.UTC(2026, 11, 7, 12))).toBe("bivelio");
     expect(varianteAlMontar("en-vivo", false, Date.UTC(2026, 11, 7, 12))).toBe("bivelio");
     expect(varianteAlMontar("aviso", false, LANZAMIENTO)).toBe("en-vivo");
@@ -155,10 +170,15 @@ describe("con qué variante arranca un componente cliente", () => {
 describe("el guion previo corrige la insignia", () => {
   it("cada regla apunta a lo que pintan los componentes", () => {
     expect(hojaProductHunt("aviso", "en-vivo")).toBe('.ph-insignia[data-ph-espera="heroe"]{display:block}.ph-insignia[data-ph-espera="pie"]{display:block}');
-    // Del aviso a después de la campaña: el héroe sigue sin insignia; el pie la enseña.
-    expect(hojaProductHunt("aviso", "bivelio")).toBe('.ph-insignia[data-ph-espera="pie"]{display:block}');
-    // De en vivo a después: fuera la del héroe.
-    expect(hojaProductHunt("en-vivo", "bivelio")).toBe('.ph-insignia[data-ph="heroe"]{display:none}');
+    // Del aviso a después de la campaña: sin insignia de Product Hunt en ningún sitio.
+    expect(hojaProductHunt("aviso", "bivelio")).toBe("");
+    // De en vivo a después: fuera las dos (Peerlist se queda con sus huecos).
+    expect(hojaProductHunt("en-vivo", "bivelio")).toBe('.ph-insignia[data-ph="heroe"]{display:none}.ph-insignia[data-ph="pie"]{display:none}');
+    // De en vivo a la de Peerlist: fuera las dos (Peerlist ocupa sus huecos).
+    expect(hojaProductHunt("en-vivo", "peerlist")).toBe('.ph-insignia[data-ph="heroe"]{display:none}.ph-insignia[data-ph="pie"]{display:none}');
+    // De la de Peerlist a después: nada cambia (Peerlist sigue).
+    expect(hojaProductHunt("peerlist", "bivelio")).toBe("");
+    expect(hojaProductHunt("aviso", "peerlist")).toBe("");
     expect(hojaProductHunt("en-vivo", "aviso")).toBe("");
     expect(hojaProductHunt("bivelio", "bivelio")).toBe("");
   });
@@ -191,9 +211,9 @@ describe("dónde está montado", () => {
   const portada = leer("app/[locale]/page.tsx").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
   const pie = leer("app/components/Footer.tsx").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
 
-  it("héroe: bajo los botones principales, con la ventana de esta regeneración", () => {
+  it("héroe: bajo los botones principales, con la ventana de esta regeneración (en el hueco de campaña, que comparte con Peerlist)", () => {
     const botones = portada.indexOf('className="hero-cta"');
-    const ins = portada.indexOf('<InsigniaProductHunt lugar="heroe" inicial={ventanaPh}');
+    const ins = portada.indexOf('<InsigniaDeCampana lugar="heroe" inicial={ventanaPh}');
     const figura = portada.indexOf('className="hpanel-shot"');
     expect(botones).toBeGreaterThan(-1);
     expect(ins).toBeGreaterThan(botones);
@@ -211,7 +231,7 @@ describe("dónde está montado", () => {
     expect(portada).toContain('textosDeTarjeta(tl as unknown as Traductor, tn("newTab"))');
   });
 
-  it("el héroe y el pie no llevan más insignia que la de Product Hunt (ni DevHunt ni fila de insignias)", () => {
+  it("el héroe y el pie no llevan más que el hueco de campaña (Product Hunt o Peerlist, de una en una): ni DevHunt ni fila de insignias", () => {
     expect(portada).not.toMatch(/DevHunt|hero-insignias/);
     expect(pie).not.toMatch(/DevHunt|ftr-insignias/);
     expect(portada.match(/<Insignia/g)).toHaveLength(1);
@@ -222,7 +242,7 @@ describe("dónde está montado", () => {
 
   it("pie: en todas las páginas, cerrando la columna de marca después de NVIDIA", () => {
     const nvidia = pie.indexOf("<NvidiaFooterCard");
-    const ins = pie.indexOf('<InsigniaProductHunt lugar="pie" inicial={elegirVariante(Date.now())}');
+    const ins = pie.indexOf('<InsigniaDeCampana lugar="pie" inicial={elegirVariante(Date.now())}');
     expect(nvidia).toBeGreaterThan(-1);
     expect(ins).toBeGreaterThan(nvidia);
   });

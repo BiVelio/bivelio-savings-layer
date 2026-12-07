@@ -5,7 +5,7 @@
  */
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Children, Fragment, cloneElement, isValidElement, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 /*
  * Gradient Text – a text effect. The letters are a mask over a liquid gradient: a few soft colour blobs drift
@@ -19,6 +19,11 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
  *
  * BiVelio: for ONE short phrase of a headline. Never a price, a percentage or a control. The real text stays in
  * the DOM (selectable, read by screen readers); the coloured copy is aria-hidden.
+ *
+ * BiVelio (2026-11-30): and the coloured copy has no text of its own. aria-hidden kept it from screen readers, but
+ * crawlers and AI readers that take a page's text still read the phrase twice. The copy keeps the same elements
+ * and classes (same fonts, same line breaks) and moves every piece of text into an empty `<span data-gt="…">`,
+ * which `.ui-gt__fill [data-gt]::before` paints with `content: attr(data-gt)`. The phrase is in the HTML once.
  */
 
 export type GradientTextProps = {
@@ -36,6 +41,24 @@ export type GradientTextProps = {
 
 /** Longest the flow may run. The sweep (900 ms) runs inside it, so all motion ends under five seconds. */
 export const FLOW_MAX_S = 4;
+
+/**
+ * The coloured copy, without text nodes. Plain elements and fragments are copied with their props; each piece of
+ * text becomes `<span data-gt="…" />`. Anything else (a client component inside the phrase, which renders its
+ * own text later) is copied as it is, as upstream did: its words would be repeated, but never left uncoloured.
+ */
+export function paintedCopy(node: ReactNode): ReactNode {
+  return Children.map(node, (child) => {
+    if (typeof child === "string" || typeof child === "number" || typeof child === "bigint") {
+      return child === "" ? null : <span data-gt={String(child)} />;
+    }
+    if (isValidElement<{ children?: ReactNode }>(child) && (typeof child.type === "string" || child.type === Fragment)) {
+      const inner = child.props.children;
+      return inner == null ? child : cloneElement(child, undefined, paintedCopy(inner));
+    }
+    return child;
+  });
+}
 
 export function GradientText({ children, colors, speed = FLOW_MAX_S, sweep = true, as: Tag = "span", className }: GradientTextProps) {
   const ref = useRef<HTMLElement>(null);
@@ -75,9 +98,9 @@ export function GradientText({ children, colors, speed = FLOW_MAX_S, sweep = tru
     >
       {/* The real text: sets the size, carries selection and screen readers, shows until the colour arrives */}
       <span className="ui-gt__base">{children}</span>
-      {/* The same text again, filled with the flowing gradient */}
+      {/* The same text again, filled with the flowing gradient (painted by CSS: no text nodes, see paintedCopy) */}
       <span className="ui-gt__fill" aria-hidden="true">
-        {children}
+        {paintedCopy(children)}
       </span>
     </Tag>
   );

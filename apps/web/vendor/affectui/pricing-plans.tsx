@@ -31,6 +31,11 @@ export type PricingPrice = {
   per?: string;
   /** Short label for the kind of charge, e.g. "Billed monthly" / "Yearly charge". */
   charge?: string;
+  /**
+   * One line under the charge that qualifies the amount, e.g. how long a time-limited price lasts and what is
+   * paid after it. Wraps; never truncated.
+   */
+  note?: ReactNode;
 };
 
 export type PricingLimit = { label: string; value: ByPeriod<ReactNode> };
@@ -40,6 +45,8 @@ export type PricingPlan = {
   name: string;
   /** Small pill next to the name. */
   badge?: string;
+  /** "offer": an ink pill for a time-limited offer, so it does not read as the accent "featured" cue. */
+  badgeTone?: "offer";
   /** Soft accent ring: the default paid entry. Contrast comes from the border and the button, not the size. */
   featured?: boolean;
   /** One price for both periods (free, custom) or one per period. */
@@ -101,6 +108,7 @@ function Price({ price }: { price: PricingPrice }) {
       <span className="ui-pp__amount">{price.amount}</span>
       {price.per ? <span className="ui-pp__per">{price.per}</span> : null}
       {price.charge ? <span className="ui-pp__charge">{price.charge}</span> : null}
+      {price.note ? <span className="ui-pp__note">{price.note}</span> : null}
     </>
   );
 }
@@ -127,7 +135,11 @@ export function PricingPlans({ plans, labels, name = "ui-pp-period", defaultPeri
             <div className="ui-pp__head">
               <p className="ui-pp__name">
                 <span>{plan.name}</span>
-                {plan.badge ? <span className="ui-pp__badge">{plan.badge}</span> : null}
+                {plan.badge ? (
+                  <span className="ui-pp__badge" data-tone={plan.badgeTone}>
+                    {plan.badge}
+                  </span>
+                ) : null}
               </p>
               <p className="ui-pp__price">
                 <Period value={plan.price}>{(price) => <Price price={price} />}</Period>

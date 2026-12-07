@@ -26,7 +26,7 @@ export const config = {
   //
   // POR QUÉ NO «cualquier ruta con un punto», que era la regla anterior (la que
   // recomienda next-intl): una URL con punto que NO es un fichero —`/foo.png`,
-  // `/favicon.ico`, `/migrate-to-0.5`— se saltaba el middleware, nadie le
+  // `/apple-touch-icon.png`, `/migrate-to-0.5`— se saltaba el middleware, nadie le
   // negociaba idioma y `[locale]` la recibía como si «foo.png» fuera un idioma.
   // El layout llama a `notFound()`, pero la página se pinta a la vez y
   // `Intl.NumberFormat("foo.png")` revienta: 500 en vez de 404. Lo mismo con
@@ -40,7 +40,11 @@ export const config = {
   // `llms.txt` y `llms-full.txt` son route handlers de la raíz (app/llms.txt,
   // app/llms-full.txt) y se excluyen por su ruta EXACTA, no como prefijo: así
   // `/llms.txt/loquesea` sigue pasando por next-intl y acaba en la 404 propia.
+  //
+  // `favicon.ico` (public/) existe desde la auditoría SEO del 2026-11-30: Bing,
+  // las vistas previas de enlaces y muchos asistentes lo piden en la raíz sin
+  // leer el <head>, y antes recibían un 307 a /en/favicon.ico, que es un 404.
   matcher: [
-    "/((?!(?:api|auth|licenses|benchmarks/data|_next|_vercel|brand|correo|data|fonts|measure|papers|vendor|videos)/|(?:robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt|logo-bivelio\\.png|nvidia-inception-program\\.svg)$).*)",
+    "/((?!(?:api|auth|licenses|benchmarks/data|_next|_vercel|brand|correo|data|fonts|measure|papers|vendor|videos)/|(?:robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt|favicon\\.ico|logo-bivelio\\.png|nvidia-inception-program\\.svg)$).*)",
   ],
 };

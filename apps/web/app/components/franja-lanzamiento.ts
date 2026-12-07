@@ -1,21 +1,23 @@
-import { PLATAFORMAS, nombreAtado, plataforma } from "@/lib/plataformas-de-lanzamiento";
+import { PLATAFORMAS, finDeTodas, nombreAtado, plataforma } from "@/lib/plataformas-de-lanzamiento";
 
 /**
  * LAS VENTANAS DEL LANZAMIENTO EN PRODUCT HUNT (noviembre–diciembre de 2026).
  *
  * Savings Layer sale en Product Hunt el domingo 22 de noviembre de 2026 a las
  * 9:00 de Andorra, que es medianoche en el Pacífico (el día de PH empieza a las
- * 00:00 PT), y la campaña dura DOS SEMANAS. Tres ventanas, en UTC:
+ * 00:00 PT), y la campaña dura DOS SEMANAS. El lunes 30 sale en Peerlist, que
+ * se queda con lo que queda de campaña. Cuatro ventanas, en UTC:
  *
- *   · antes de LANZAMIENTO              → "aviso"   (salimos el día X: avísame)
- *   · de LANZAMIENTO a FIN_CAMPANA      → "en-vivo" (ya estamos: apóyanos)
- *   · desde FIN_CAMPANA                 → "bivelio" (la franja de siempre)
+ *   · antes de LANZAMIENTO                → "aviso"    (salimos el día X: avísame)
+ *   · de LANZAMIENTO a INICIO_PEERLIST    → "en-vivo"  (ya estamos en Product Hunt)
+ *   · de INICIO_PEERLIST a FIN_CAMPANA    → "peerlist" (ya estamos en Peerlist)
+ *   · desde FIN_CAMPANA                   → "bivelio"  (la franja de siempre)
  *
  * Las fechas salen del registro de plataformas (lib/plataformas-de-lanzamiento.ts),
  * que es quien decide qué enseñan la FRANJA y la TARJETA (varias plataformas,
- * repartidas al azar en cada carga). Aquí quedan las tres ventanas de Product
- * Hunt, que gobiernan su INSIGNIA oficial (héroe y pie), y las utilidades de
- * texto de la franja.
+ * repartidas al azar en cada carga). Aquí quedan las ventanas que gobiernan
+ * las INSIGNIAS oficiales (Product Hunt y Peerlist, héroe y pie) y las
+ * utilidades de texto de la franja.
  *
  * Las fronteras son instantes absolutos (ms desde la época), no fechas de
  * calendario: no dependen de la zona horaria del visitante ni del servidor.
@@ -26,8 +28,14 @@ const PRODUCT_HUNT = plataforma("product-hunt")!;
 
 /** Domingo 22-11-2026, 09:00 en Andorra (CET, UTC+1) = 08:00Z = 00:00 PT. */
 export const LANZAMIENTO = PRODUCT_HUNT.desde;
-/** Dos semanas después: la franja de BiVelio vuelve el domingo 6 de diciembre a la misma hora. */
-export const FIN_CAMPANA = PRODUCT_HUNT.hasta;
+/** Lunes 30-11-2026, 00:00Z: Peerlist toma la franja, el héroe y el pie. */
+export const INICIO_PEERLIST = plataforma("peerlist")!.desde;
+/**
+ * Dos semanas después del 22: la franja de BiVelio vuelve el domingo 6 de
+ * diciembre a la misma hora. Es el final de la ÚLTIMA campaña del registro (la
+ * de Peerlist), no el `hasta` de Product Hunt, que acaba el 30-11.
+ */
+export const FIN_CAMPANA = finDeTodas();
 
 /**
  * La página de producto en Product Hunt, con UTM PROPIOS de la web. Los enlaces
@@ -37,8 +45,10 @@ export const FIN_CAMPANA = PRODUCT_HUNT.hasta;
 export const URL_PRODUCT_HUNT = PRODUCT_HUNT.ficha.franja;
 
 /** En el orden en que se suceden: el índice es el tiempo. */
-export const VARIANTES = ["aviso", "en-vivo", "bivelio"] as const;
+export const VARIANTES = ["aviso", "en-vivo", "peerlist", "bivelio"] as const;
 export type Variante = (typeof VARIANTES)[number];
+/** Dónde empieza cada ventana después de la primera: `VARIANTES[i + 1]` empieza en `FRONTERAS[i]`. */
+export const FRONTERAS = [LANZAMIENTO, INICIO_PEERLIST, FIN_CAMPANA] as const;
 
 const instante = (ahora: number | Date) => (typeof ahora === "number" ? ahora : ahora.getTime());
 
@@ -47,18 +57,15 @@ export function elegirVariante(ahora: number | Date): Variante {
   const t = instante(ahora);
   // Un reloj roto (NaN) no debe dejar la web anunciando un lanzamiento pasado.
   if (Number.isNaN(t)) return "bivelio";
-  if (t < LANZAMIENTO) return "aviso";
-  if (t < FIN_CAMPANA) return "en-vivo";
-  return "bivelio";
+  const i = FRONTERAS.findIndex((f) => t < f);
+  return VARIANTES[i < 0 ? FRONTERAS.length : i]!;
 }
 
 /** El instante de la próxima frontera estrictamente posterior a `ahora`, o null si ya no quedan. */
 export function siguienteFrontera(ahora: number | Date): number | null {
   const t = instante(ahora);
   if (Number.isNaN(t)) return null;
-  if (t < LANZAMIENTO) return LANZAMIENTO;
-  if (t < FIN_CAMPANA) return FIN_CAMPANA;
-  return null;
+  return FRONTERAS.find((f) => f > t) ?? null;
 }
 
 /**
@@ -199,7 +206,7 @@ export function programarFranja(
 }
 
 /*
- * EL PRIMER PINTADO DE LA INSIGNIA EN LAS PÁGINAS SIN ISR.
+ * EL PRIMER PINTADO DE LAS INSIGNIAS EN LAS PÁGINAS SIN ISR.
  *
  * Solo la portada y precios se regeneran (revalidate = 3600). Las demás páginas
  * públicas (cómo funciona, privacidad, paper, resultados, migración, alta,
@@ -211,8 +218,8 @@ export function programarFranja(
  * Así que un guion en línea, ANTES de la franja y antes del primer pintado,
  * mira el reloj del navegador y, si la ventana ya pasó de la del build, añade
  * una hoja de estilo construida (`document.adoptedStyleSheets`) que enseña el
- * hueco de la insignia de Product Hunt donde ya toca o esconde la del héroe
- * cuando la campaña acabó. No toca el DOM (ni clases ni atributos), así que
+ * hueco de la insignia (Product Hunt o Peerlist) donde ya toca y esconde la
+ * que ya no toca. No toca el DOM (ni clases ni atributos), así que
  * React hidrata sobre el marcado del servidor sin ninguna discrepancia; al
  * montar, la franja retira la hoja (`retirarHojaPrevia`). Sin soporte de hojas
  * construidas (navegadores de antes de 2023) el guion no hace nada y la
@@ -229,8 +236,8 @@ export const CLAVE_HOJA_PREVIA = "__franjaPrevia";
 /**
  * El guion en línea para una página construida con la variante `inicial`, o
  * null si ya no puede cambiar (construida después de la campaña, o en una
- * ventana desde la que la insignia ya no cambia). La hoja de cada ventana es la
- * de la insignia de Product Hunt (`hojaDelGuion`). Repite
+ * ventana desde la que las insignias ya no cambian). La hoja de cada ventana es
+ * la de las insignias de Product Hunt y Peerlist (`hojaDelGuion`). Repite
  * `elegirVariante` con las fronteras escritas como números; el test lo
  * ejecuta en cada frontera y lo compara con la función.
  */
@@ -243,7 +250,7 @@ export function guionPrevio(inicial: Variante): string | null {
   }
   if (Object.keys(hojas).length === 0) return null;
   return (
-    `try{var t=Date.now(),v=t<${LANZAMIENTO}?0:t<${FIN_CAMPANA}?1:2,h=${JSON.stringify(hojas)}[v];` +
+    `try{var t=Date.now(),v=${FRONTERAS.map((f, k) => `t<${f}?${k}:`).join("")}${FRONTERAS.length},h=${JSON.stringify(hojas)}[v];` +
     `if(h){var s=new CSSStyleSheet();s.replaceSync(h);` +
     `document.adoptedStyleSheets=document.adoptedStyleSheets.concat(s);window.${CLAVE_HOJA_PREVIA}=s}}catch(e){}`
   );
@@ -261,11 +268,11 @@ export function retirarHojaPrevia(
 }
 
 /*
- * LA INSIGNIA DE PRODUCT HUNT (mismas ventanas que su campaña).
+ * LA INSIGNIA DE PRODUCT HUNT (con las ventanas de arriba).
  *
- * La INSIGNIA oficial (tema light) va en el PIE de todas las páginas desde el
- * lanzamiento y para siempre, y en el HÉROE de la portada solo mientras dura
- * la campaña. Antes del 22 no aparece en ningún sitio y su imagen no se pide:
+ * La INSIGNIA oficial (tema light) fue en el HÉROE de la portada y en el PIE
+ * de todas las páginas del 22 al 30-11. Desde el 30-11 los dos huecos son de
+ * la de Peerlist, sin fecha de fin (ver abajo). Antes del 22 no aparece y su imagen no se pide:
  * el HTML de un build de antes no lleva <img>, solo un hueco vacío de 250×54
  * escondido (`data-ph-espera`) que el guion previo enseña si el reloj ya
  * cruzó; al montar, el componente pone la imagen dentro del hueco.
@@ -289,18 +296,52 @@ export const MINIATURA_PH = "/brand/product-hunt-thumb-2026-11.png";
 export const LUGARES_INSIGNIA = ["heroe", "pie"] as const;
 export type LugarInsignia = (typeof LUGARES_INSIGNIA)[number];
 
-/** ¿Va la insignia en `lugar` durante la ventana `v`? Héroe: solo en vivo. Pie: desde el lanzamiento, siempre. */
-export function tocaInsignia(lugar: LugarInsignia, v: Variante): boolean {
-  return lugar === "heroe" ? v === "en-vivo" : v !== "aviso";
+/*
+ * LA INSIGNIA DE PEERLIST (lanzamiento del 30-11-2026; decisión del dueño de
+ * ese día). Del registro (`insigniaEnVivo`): la clara en el héroe y la oscura
+ * en el pie, en el hueco que fue de la de Product Hunt.
+ *
+ * SIN FECHA DE FIN (decisión del dueño, 6-12-2026: «la quiero hasta que te
+ * diga que la quites»). Iba a salir con la campaña, el 6-12 a las 08:00Z, y
+ * salió; ahora sigue en la ventana «peerlist» y en la de siempre («bivelio»).
+ * La franja de arriba sí vuelve a la de BiVelio en FIN_CAMPANA. Para quitarla:
+ * en `tocaInsignia`, Peerlist vuelve a `v === "peerlist"` y Product Hunt al pie
+ * en «bivelio» (`v === "en-vivo" || v === "bivelio"`), como estaba.
+ */
+export const INSIGNIA_PEERLIST = plataforma("peerlist")!.insigniaEnVivo!;
+export const TEMA_PEERLIST: Record<LugarInsignia, "claro" | "oscuro"> = { heroe: "claro", pie: "oscuro" };
+
+/** Las insignias que se turnan en el mismo hueco del héroe y del pie. */
+export const INSIGNIAS = ["product-hunt", "peerlist"] as const;
+export type DeInsignia = (typeof INSIGNIAS)[number];
+
+/** Cómo se marca cada una en el HTML: su clase y su atributo (`data-ph="pie"`, `data-ph-espera="pie"`…). */
+export const MARCA_INSIGNIA: Record<DeInsignia, { clase: string; dato: string }> = {
+  "product-hunt": { clase: "ph-insignia", dato: "data-ph" },
+  peerlist: { clase: "pl-insignia", dato: "data-pl" },
+};
+
+/**
+ * ¿Va la insignia `de` en `lugar` durante la ventana `v`? En cada lugar, como
+ * mucho una a la vez:
+ *   · Product Hunt: en el héroe y en el pie, solo en vivo (22–30-11).
+ *   · Peerlist: en el héroe y en el pie desde el 30-11, sin fecha de fin
+ *     (decisión del dueño del 6-12-2026; ver arriba cómo quitarla).
+ * Hoy es igual en los dos lugares; `lugar` se queda para cuando vuelvan a
+ * diferir.
+ */
+export function tocaInsignia(lugar: LugarInsignia, v: Variante, de: DeInsignia = "product-hunt"): boolean {
+  if (de === "peerlist") return v === "peerlist" || v === "bivelio";
+  return lugar === "heroe" ? v === "en-vivo" : v === "en-vivo";
 }
 
-/** ¿Puede llegar a ir la insignia en `lugar` en una página construida en `desde`? */
-export function insigniaAlcanzable(lugar: LugarInsignia, desde: Variante): boolean {
-  return alcanzables(desde).some((v) => tocaInsignia(lugar, v));
+/** ¿Puede llegar a ir la insignia `de` en `lugar` en una página construida en `desde`? */
+export function insigniaAlcanzable(lugar: LugarInsignia, desde: Variante, de: DeInsignia = "product-hunt"): boolean {
+  return alcanzables(desde).some((v) => tocaInsignia(lugar, v, de));
 }
 
 /**
- * La variante con la que ARRANCA un componente cliente de Product Hunt:
+ * La variante con la que ARRANCA un componente cliente de las insignias:
  *   · al hidratar, la del servidor (`inicial`), para que el marcado coincida;
  *     si el build es viejo, el guion previo ya enseñó antes del primer pintado
  *     lo que toca y el componente lo alcanza al montar;
@@ -315,23 +356,27 @@ export function varianteAlMontar(inicial: Variante, hidratando: boolean, ahora: 
 }
 
 /**
- * Lo que la hoja del guion previo hace con la insignia al pasar de `desde` a
- * `hasta`: enseña el hueco donde ya toca (vacío: la imagen la pone el
- * componente al montar) y esconde la del héroe cuando la campaña acabó.
+ * Lo que la hoja del guion previo hace con la insignia `de` al pasar de
+ * `desde` a `hasta`: enseña el hueco donde ya toca (vacío: la imagen la pone
+ * el componente al montar) y esconde la que ya no toca.
  */
-export function hojaProductHunt(desde: Variante, hasta: Variante): string {
+export function hojaDeInsignia(de: DeInsignia, desde: Variante, hasta: Variante): string {
   if (VARIANTES.indexOf(hasta) <= VARIANTES.indexOf(desde)) return "";
+  const { clase, dato } = MARCA_INSIGNIA[de];
   const reglas: string[] = [];
   for (const lugar of LUGARES_INSIGNIA) {
-    const antes = tocaInsignia(lugar, desde);
-    const ahora = tocaInsignia(lugar, hasta);
-    if (!antes && ahora) reglas.push(`.ph-insignia[data-ph-espera="${lugar}"]{display:block}`);
-    if (antes && !ahora) reglas.push(`.ph-insignia[data-ph="${lugar}"]{display:none}`);
+    const antes = tocaInsignia(lugar, desde, de);
+    const ahora = tocaInsignia(lugar, hasta, de);
+    if (!antes && ahora) reglas.push(`.${clase}[${dato}-espera="${lugar}"]{display:block}`);
+    if (antes && !ahora) reglas.push(`.${clase}[${dato}="${lugar}"]{display:none}`);
   }
   return reglas.join("");
 }
 
-/** La hoja completa del guion previo: la franja y, detrás, la insignia y la tarjeta. */
+/** La de la insignia de Product Hunt. */
+export const hojaProductHunt = (desde: Variante, hasta: Variante): string => hojaDeInsignia("product-hunt", desde, hasta);
+
+/** La hoja completa del guion previo: las dos insignias. */
 export function hojaDelGuion(desde: Variante, hasta: Variante): string {
-  return hojaProductHunt(desde, hasta);
+  return INSIGNIAS.map((de) => hojaDeInsignia(de, desde, hasta)).join("");
 }

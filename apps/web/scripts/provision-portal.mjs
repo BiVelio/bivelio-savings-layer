@@ -20,6 +20,25 @@
 // asientos desde el portal depende de que su precio esté en la lista, así que
 // conviene comprobarlo con un cliente de prueba de ese plan después de ejecutar.
 //
+// EL CATÁLOGO ANTERIOR (30-11-2026). Las cuatro variables pasan a los productos
+// NUEVOS de Savings, pero el cliente Pro de 15 € sigue en el precio viejo. En el
+// portal solo se puede actualizar una suscripción cuyo producto está en la lista,
+// así que se AÑADEN los precios Pro anteriores (PRECIOS_PRO_ANTERIORES, los
+// mismos que lib/billing/precios-anteriores.ts: lo vigila su prueba) mientras
+// sigan ACTIVOS en Stripe. Archivados, se saltan con un aviso. Por eso hay que
+// ejecutar esto ANTES de archivar los productos viejos. Los Team viejos (por
+// asiento a 0 €) y la modalidad de 4 € NO se añaden: el portal deja saltar a
+// cualquier precio listado, y nadie debe poder pasarse a ellos.
+//
+// DOS CONFIGURACIONES (oferta Black Friday, lib/billing/oferta.ts). El cupón de
+// la oferta cuenta TIEMPO (6 meses desde el alta), no facturas, y el portal
+// factura en el acto: un mensual con la oferta que pasara a anual dentro de sus
+// 6 meses se llevaría el −85 % sobre un año entero. Así que, además de la de
+// siempre (`bvsala_portal: v1`), se crea otra igual SIN cambio de precio
+// (`bvsala_portal: v1-oferta`, solo asientos). La ruta del portal la usa con
+// las suscripciones que entraron con la oferta mientras dura lo rebajado
+// (`portalSinCambioDePrecio`), si STRIPE_PORTAL_CONFIGURATION_ID_OFERTA está puesta.
+//
 // Uso (desde apps/web). LO EJECUTA EL DUEÑO, a mano — nunca un agente:
 //   STRIPE_SECRET_KEY=sk_live_xxx \
 //   STRIPE_PRICE_ID_PRO_MONTHLY=price_… STRIPE_PRICE_ID_PRO_YEARLY=price_… \
@@ -53,8 +72,19 @@ if (faltan.length > 0) {
 }
 const PRECIOS_EN_VENTA = VARIABLES_EN_VENTA.map((v) => process.env[v]);
 
+/**
+ * Los precios Pro del catálogo ANTERIOR de Savings, con suscripciones vivas
+ * (lib/billing/precios-anteriores.ts, plan «pro»). No son secretos: son ids del
+ * catálogo. El script es .mjs y se ejecuta con `node` a secas, así que no puede
+ * importar el módulo .ts: la lista se repite aquí y
+ * lib/billing/precios-anteriores.test.ts comprueba que es la misma.
+ */
+const PRECIOS_PRO_ANTERIORES = ["price_1UcOYr5lUVVCfG5dCXDOXGKS", "price_1UcOYt5lUVVCfG5dgUbUUMeA"];
+
 /** Marca para reconocer NUESTRA configuración y no pisar otra de la cuenta. */
 const MARCA = { bvsala_portal: "v1" };
+/** La de las suscripciones con la oferta mientras dura lo rebajado: solo asientos. */
+const MARCA_OFERTA = { bvsala_portal: "v1-oferta" };
 
 /** Tope de asientos: el MISMO que el panel y el checkout (lib/billing/asientos.ts). */
 const MAX_ASIENTOS = 500;
@@ -66,8 +96,31 @@ async function main() {
   // de los precios listados (Pro <-> Team, mensual <-> anual). Se agrupan por
   // producto, que es como lo pide Stripe: provision-planes.mjs los crea todos
   // en el mismo, pero si alguno cuelga de otro, sale como otra entrada.
-  const precios = await Promise.all(PRECIOS_EN_VENTA.map((id) => stripe.prices.retrieve(id)));
+  const enVenta = await Promise.all(PRECIOS_EN_VENTA.map((id) => stripe.prices.retrieve(id)));
   const idDeProducto = (p) => (typeof p.product === "string" ? p.product : p.product.id);
+
+  // Los Pro anteriores, solo si siguen activos (y sin repetir uno que ya esté en
+  // las variables). Uno que no exista en ESTE modo (test) se salta igual.
+  const anteriores = [];
+  for (const id of PRECIOS_PRO_ANTERIORES) {
+    if (PRECIOS_EN_VENTA.includes(id)) continue;
+    let precio;
+    try {
+      precio = await stripe.prices.retrieve(id);
+    } catch {
+      console.log(`  ⚠ ${id} (Pro anterior) no existe en este modo: se salta.`);
+      continue;
+    }
+    if (precio.active === false) {
+      console.log(
+        `  ⚠ ${id} (Pro anterior) está ARCHIVADO: se salta. Su cliente ya no podrá cambiar asientos en el portal;\n` +
+          "    la salida limpia es pasarlo en Stripe al precio Pro nuevo (mismo importe).",
+      );
+      continue;
+    }
+    anteriores.push(precio);
+  }
+  const precios = [...enVenta, ...anteriores];
 
   /** producto -> precios suyos que el portal debe ofrecer. */
   const porProducto = new Map();
@@ -85,19 +138,14 @@ async function main() {
     adjustable_quantity: { enabled: true, minimum: 1, maximum: MAX_ASIENTOS },
   }));
 
-  if (porProducto.size === 1) {
-    console.log(`✓ Producto: ${[...porProducto.keys()][0]}`);
-  } else {
-    console.log(`✓ ${porProducto.size} productos (los precios en venta no cuelgan todos del mismo):`);
-    for (const [prod, ids] of porProducto) console.log(`    ${prod}  ->  ${ids.join(", ")}`);
-    console.log(
-      "  ⚠ Funciona, pero conviene UNIFICARLOS en un solo producto:\n" +
-        "    los informes de Stripe agrupan por producto, asi que hoy tus ingresos\n" +
-        "    salen como lineas de negocio distintas.",
-    );
-  }
+  // Desde el 30-11-2026 Pro y Team tienen un producto cada uno (decisión del
+  // dueño), así que varios productos en venta ya no son un aviso: se listan.
+  const productosEnVenta = new Set(enVenta.map(idDeProducto));
+  console.log(`✓ ${productosEnVenta.size} producto(s) en venta:`);
+  for (const [prod, ids] of porProducto) if (productosEnVenta.has(prod)) console.log(`    ${prod}  ->  ${ids.join(", ")}`);
+  for (const p of anteriores) console.log(`✓ Pro anterior en el portal: ${p.id} (${idDeProducto(p)})`);
 
-  const features = {
+  const featuresCon = (actualizaciones) => ({
     // Lo mínimo imprescindible: sin esto, el aviso de impago del panel manda al
     // cliente a una pantalla donde no puede arreglar su tarjeta.
     payment_method_update: { enabled: true },
@@ -106,8 +154,9 @@ async function main() {
 
     subscription_update: {
       enabled: true,
-      // `quantity` = crecer y decrecer en asientos. `price` = mensual <-> anual.
-      default_allowed_updates: ["quantity", "price"],
+      // `quantity` = crecer y decrecer en asientos. `price` = mensual <-> anual
+      // (y Pro <-> Team). La configuración de la oferta solo lleva `quantity`.
+      default_allowed_updates: actualizaciones,
       products: productos,
       // Se factura EN EL MOMENTO de ampliar (decisión del dueño, 2026-08-12).
       proration_behavior: "always_invoice",
@@ -128,7 +177,7 @@ async function main() {
         options: ["too_expensive", "missing_features", "switched_service", "unused", "other"],
       },
     },
-  };
+  });
 
   const business_profile = {
     headline: "BiVelio Savings Layer — gestiona tu plan",
@@ -136,25 +185,27 @@ async function main() {
     terms_of_service_url: "https://bivelio.com/terms",
   };
 
-  // Idempotencia: si ya existe LA NUESTRA, se actualiza.
+  // Idempotencia: si ya existe LA NUESTRA, se actualiza. Una por marca.
   const existentes = await stripe.billingPortal.configurations.list({ limit: 100 });
-  const mia = existentes.data.find((c) => c.metadata?.bvsala_portal === MARCA.bvsala_portal);
+  const aprovisionar = async (marca, features) => {
+    const mia = existentes.data.find((c) => c.metadata?.bvsala_portal === marca.bvsala_portal);
+    const conf = mia
+      ? await stripe.billingPortal.configurations.update(mia.id, { features, business_profile })
+      : await stripe.billingPortal.configurations.create({ features, business_profile, metadata: marca });
+    console.log(`✓ Configuración ${marca.bvsala_portal} ${mia ? "ACTUALIZADA" : "CREADA"}: ${conf.id}`);
+    return conf;
+  };
+  const normal = await aprovisionar(MARCA, featuresCon(["quantity", "price"]));
+  const oferta = await aprovisionar(MARCA_OFERTA, featuresCon(["quantity"]));
 
-  const conf = mia
-    ? await stripe.billingPortal.configurations.update(mia.id, { features, business_profile })
-    : await stripe.billingPortal.configurations.create({
-        features,
-        business_profile,
-        metadata: MARCA,
-      });
-
-  console.log(`✓ Configuración del portal ${mia ? "ACTUALIZADA" : "CREADA"}: ${conf.id}`);
   console.log("\n──────────────  pega esto en Vercel (Production)  ──────────────");
-  console.log(`STRIPE_PORTAL_CONFIGURATION_ID=${conf.id}`);
+  console.log(`STRIPE_PORTAL_CONFIGURATION_ID=${normal.id}`);
+  console.log(`STRIPE_PORTAL_CONFIGURATION_ID_OFERTA=${oferta.id}`);
   console.log("────────────────────────────────────────────────────────────────\n");
   console.log("Comprobaciones que conviene hacer a mano en el portal después (con un cliente Pro y otro Team de prueba):");
-  console.log("  · que se puede cambiar la CANTIDAD de asientos");
+  console.log("  · que se puede cambiar la CANTIDAD de asientos (también el cliente Pro anterior de 15 €)");
   console.log("  · que solo aparecen Pro y Team, nunca el plan con comisión");
+  console.log("  · que con una suscripción de la oferta NO se puede pasar de mensual a anual");
   console.log("  · que cancelar dice «al final del periodo», NO «inmediatamente»");
   console.log("  · que aparecen las facturas y se puede cambiar la tarjeta\n");
 }

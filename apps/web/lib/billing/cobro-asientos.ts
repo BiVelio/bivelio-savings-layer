@@ -29,6 +29,7 @@ import {
   type PlanDePago,
   type TarifaDePlan,
 } from "./planes";
+import { precioAnterior } from "./precios-anteriores";
 import { reconcileSeats } from "./seat-reconciliation";
 
 /** Los estados de una fila de bvsala.ajustes_asientos (el CHECK de 0034). */
@@ -84,6 +85,13 @@ export function planYPeriodoDelPrecio(
       if (precios[plan][periodoPago] && precios[plan][periodoPago] === priceId) return { plan, periodoPago };
     }
   }
+  // EL CATÁLOGO ANTERIOR DE PRO Y EQUIPO (lib/billing/precios-anteriores.ts):
+  // cuando las variables pasen a los productos nuevos, la suscripción Pro viva
+  // de 15 € sigue teniendo su tarifa. Solo con período conocido, y NUNCA los de
+  // la modalidad con comisión: esos dependen, como hasta hoy, de lo que digan
+  // las variables (añadirlos aquí empezaría a cobrar un exceso que hoy no se cobra).
+  const anterior = precioAnterior(priceId);
+  if (anterior && anterior.plan !== "comision" && anterior.periodo) return { plan: anterior.plan, periodoPago: anterior.periodo };
   return null;
 }
 

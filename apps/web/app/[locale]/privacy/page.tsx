@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DocIndice } from "@/app/components/docs/DocIndice";
 import { Migas } from "@/app/components/docs/Migas";
 import { AjustesCookies } from "@/app/components/AjustesCookies";
+import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
 import Footer from "@/app/components/Footer";
 import { etiquetasQueRigen } from "@/app/components/LegalGoverns";
 import { Link } from "@/i18n/navigation";
@@ -178,6 +179,8 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
             </figure>
           </section>
         </GridBackground>
+        {/* El aviso de cookies va bajo el héroe, no bajo la cabecera (CEO, 30-11). */}
+        <AvisoCookiesBajoElHeroe />
 
         <div className="doc-grid">
           <DocIndice titulo={td("contents")} entradas={indice} />

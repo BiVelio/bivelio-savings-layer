@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { HeroeDeCampana } from "@/app/components/campana/HeroeDeCampana";
+import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
 import Footer from "@/app/components/Footer";
 import { ArrowRightIcon } from "@/app/components/icons";
 import { Link } from "@/i18n/navigation";
@@ -91,6 +92,8 @@ export default async function GuidesIndexPage({ params }: { params: Promise<{ lo
             </section>
           </GridBackground>
         </HeroeDeCampana>
+        {/* El aviso de cookies va bajo el héroe, no bajo la cabecera (CEO, 30-11). */}
+        <AvisoCookiesBajoElHeroe />
         <div className="guias-indice">
           <ul className="guias-lista" role="list">
             {GUIAS.map((guia) => {

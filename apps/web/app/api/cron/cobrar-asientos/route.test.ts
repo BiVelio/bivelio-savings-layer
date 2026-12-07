@@ -263,6 +263,8 @@ describe("cobrar-asientos — vivo", () => {
     expect(stripe.itemsCreados).toHaveLength(1);
     const [item] = stripe.itemsCreados;
     expect(item!.params).toMatchObject({ customer: CUS, subscription: SUB, amount: 4_500, currency: "eur" });
+    // Al precio normal: el cupón de la suscripción (la oferta) no rebaja el ajuste.
+    expect(item!.params.discountable).toBe(false);
     expect(item!.metadata).toMatchObject({ bvsala_org_id: ORG, bvsala_periodo: "2026-09", bvsala_usados: "7", bvsala_pagados: "4" });
     expect(String(item!.params.description)).toContain("7 seats in use");
     expect(stripe.cantidades).toEqual([{ id: ITEM, params: { quantity: 7, proration_behavior: "none" } }]);

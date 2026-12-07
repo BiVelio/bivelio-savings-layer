@@ -12,14 +12,16 @@ import { DosManeras } from "@/app/components/landing/DosManeras";
 import { EnlacesAntiguos } from "@/app/components/landing/EnlacesAntiguos";
 import { PlanesCloud } from "@/app/components/landing/PlanesCloud";
 import { PreguntasDeCompra } from "@/app/components/landing/PreguntasDeCompra";
+import { GraciasPeerlist } from "@/app/components/landing/GraciasPeerlist";
 import { TarjetaLanzamiento } from "@/app/components/landing/TarjetaLanzamiento";
 import { elegirVariante } from "@/app/components/franja-lanzamiento";
-import { InsigniaProductHunt } from "@/app/components/ProductHunt";
+import { InsigniaDeCampana } from "@/app/components/InsigniaDeCampana";
 import { URL_DEL_CODIGO } from "@/app/components/sitio";
 import { CodeFrame, Recibo } from "@/app/components/ui";
 import { Marcado } from "@/app/components/campana/Marcado";
 import { MosaicoDeLlamadas } from "@/app/components/campana/MosaicoDeLlamadas";
 import { CursorGrid } from "@/app/components/CursorGrid";
+import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
 import { DatosEstructurados } from "@/app/components/DatosEstructurados";
 import { RevealObserver } from "@/app/components/RevealObserver";
 import { LogoProveedor } from "@/app/components/LogoProveedor";
@@ -30,7 +32,7 @@ import Footer from "@/app/components/Footer";
 import { Link } from "@/i18n/navigation";
 import { IMAGEN_AL_COMPARTIR, absolute, languageAlternates } from "@/i18n/site";
 import { tarifasDeLosPlanes } from "@/lib/stripe/pricing";
-import { terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
+import { terminosDeLaOferta, terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
 import { LIMITES_MEDIR, VERSION_MINIMA_MEDIR } from "@/lib/license/medir-publico";
 import { BANCO_EN_VIVO } from "@/lib/portada/banco-en-vivo";
 import { textosDeTarjeta, type Traductor } from "@/lib/plataformas-de-lanzamiento";
@@ -111,7 +113,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description,
     // `canonical` por idioma + `hreflang` de los 12 (con x-default). Sin esto,
     // doce traducciones de esta misma página compiten entre sí como duplicados.
-    alternates: { canonical: url, languages: languageAlternates() },
+    // `types`: el índice para asistentes (/llms.txt), anunciado desde el <head>
+    // como `<link rel="alternate" type="text/plain">` (auditoría SEO, 2026-11-30).
+    alternates: { canonical: url, languages: languageAlternates(), types: { "text/plain": absolute("/llms.txt") } },
     // Sin Open Graph, compartir el enlace en LinkedIn, X, Slack o WhatsApp
     // producía una URL pelada, sin título ni imagen. Para un producto cuyo gancho
     // es "entra y verifica tu ahorro", esa tarjeta es la primera impresión.
@@ -167,6 +171,10 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   // comisión ya no se vende a clientes nuevos).
   const planes = terminosDeLosPlanes(locale, await tarifasDeLosPlanes());
   const moneda = planes.moneda;
+  // LA OFERTA BLACK FRIDAY (lib/billing/oferta.ts), con el reloj de esta
+  // regeneración; `null` fuera de plazo o sin STRIPE_PROMO_BLACK_FRIDAY. Si la
+  // página se abre ya pasado el fin, el guion de PlanesCloud la retira.
+  const oferta = terminosDeLaOferta(locale, await tarifasDeLosPlanes(), Date.now());
 
   // La captura del panel del héroe (el LCP en escritorio): `priority` pone
   // carga inmediata y prioridad alta. Las dos tomas salen de la misma ruta con
@@ -277,16 +285,23 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               <Link className="btn ghost hero-oss" href="/signup">
                 {t("hero.ctaStart")}
               </Link>
+              {/* QUÉ ES MEASURE (auditoría del 30-11-2026): quien llega en frío
+                  no sabía que es el plan gratis de Savings Cloud hasta #pricing.
+                  Una línea bajo los dos botones, con los topes de LIMITES_MEDIR. */}
+              <p className="hero-measure">
+                {t("hero.ctaStartNote", { orgs: LIMITES_MEDIR.orgsPorCuenta, seats: medir.seats, requests: medir.requests })}
+              </p>
               <span className="hero-apoyo">
                 <Link className="btn ghost" href="/benchmarks">
                   {t("hero.ctaBench")}
                 </Link>
               </span>
             </div>
-            {/* La insignia oficial de Product Hunt, bajo los botones, SOLO la
-                semana del lanzamiento (22–29-11-2026). Fuera de ella no hay
-                imagen ni hueco. */}
-            <InsigniaProductHunt lugar="heroe" inicial={ventanaPh} nuevaPestana={tn("newTab")} />
+            {/* La insignia de campaña, bajo los botones: la de Peerlist (tema
+                claro) desde el 30-11-2026 y sin fecha de fin (decisión del
+                dueño, 6-12), en el hueco que tuvo la de Product Hunt del 22
+                al 30 (InsigniaDeCampana.tsx). */}
+            <InsigniaDeCampana lugar="heroe" inicial={ventanaPh} nuevaPestana={tn("newTab")} />
           </div>
 
           <figure className="hpanel-shot">
@@ -372,6 +387,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           {/* El mosaico de llamadas al pie del héroe: cada casilla, una llamada. */}
           <MosaicoDeLlamadas semilla={11} filas={4} className="mosaico--sangre hero-mosaico" />
         </section>
+        {/* El aviso de cookies va bajo el héroe, no bajo la cabecera (CEO, 30-11). */}
+        <AvisoCookiesBajoElHeroe />
 
         {/* 2 · SAVINGS LAYER, EN ACCIÓN (#data). Lo primero bajo el héroe: qué
             es la capa y por dónde viaja cada cosa. SDK o gateway local → el
@@ -768,6 +785,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               en él. */}
           <PlanesCloud
             grupo="periodo-portada"
+            oferta={oferta}
             planes={planes}
             medir={medir}
             nombres={{
@@ -782,6 +800,19 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             }}
           />
           <div className="plan-foot rv">
+            {/* La oferta en una línea: cuánto, cuánto dura y hasta cuándo, con
+                el enlace a sus condiciones completas en /pricing#oferta. */}
+            {oferta ? (
+              <p className="bf-oferta">
+                {t.rich("pricing.offer", {
+                  b: (c) => <b>{c}</b>,
+                  pct: oferta.pct,
+                  months: oferta.meses,
+                  until: oferta.fecha,
+                  terms: (c) => <Link href="/pricing#oferta">{c}</Link>,
+                })}
+              </p>
+            ) : null}
             <p>
               {/* Se cobran los asientos de la suscripción (la `quantity` de Stripe); los
                   días activos solo cuentan cuántos hubo en uso, y el panel lo compara
@@ -861,14 +892,51 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             firma={
               /* La firma de la pieza: el dominio y el precio de Pro, leído de
                  Stripe (`planes.pro.mensual`) como el resto de la página. */
-              <span className="pildora-precio">
-                Pro · {planes.pro.mensual} {t("pricing.per")}
-              </span>
+              oferta ? (
+                <>
+                  {/* Con el distintivo y el precio de DESPUÉS: es la pieza que se
+                      captura y se comparte, y un precio de oferta sin lo que se paga
+                      luego omite justo la condición esencial. */}
+                  <span className="pildora-precio bf-oferta" data-oferta="">
+                    Pro ·{" "}
+                    {t("pricing.offerPill", {
+                      pct: oferta.pct,
+                      amount: oferta.pro.mensual,
+                      per: t("pricing.per"),
+                      months: oferta.meses,
+                      after: planes.pro.mensual,
+                    })}
+                  </span>
+                  <span className="bf-normal">
+                    <span className="pildora-precio">
+                      Pro · {planes.pro.mensual} {t("pricing.per")}
+                    </span>
+                  </span>
+                </>
+              ) : (
+                <span className="pildora-precio">
+                  Pro · {planes.pro.mensual} {t("pricing.per")}
+                </span>
+              )
             }
           />
         </section>
 
-        {/* 9 · PLATAFORMAS DE LANZAMIENTO — la tarjeta «Find us on …», un
+        {/* 9 · GRACIAS — el agradecimiento a quienes apoyaron el lanzamiento en
+            Peerlist (proyecto n.º 1 de la semana; dueño, 7-12-2026), justo
+            antes de la tarjeta de las plataformas. */}
+        <GraciasPeerlist
+          t={{
+            kicker: t("thanks.kicker"),
+            titulo: t("thanks.title"),
+            texto: t("thanks.body"),
+            boton: t("thanks.cta"),
+            alt: t("thanks.alt"),
+            nuevaPestana: tn("newTab"),
+          }}
+        />
+
+        {/* 10 · PLATAFORMAS DE LANZAMIENTO — la tarjeta «Find us on …», un
             carrusel discreto con Product Hunt, DevHunt y las que vengan
             (lib/plataformas-de-lanzamiento.ts), después del cierre y antes de
             la banda de NVIDIA y del pie. La franja de arriba enseña siempre

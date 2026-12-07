@@ -151,8 +151,7 @@
     "createAnAccount": "Buat akun",
     "backToVerifier": "← Kembali ke beranda",
     "createYourAccount": "Buat akun Cloud Anda",
-    "signupSubtitle": "Satu akun BiVelio untuk seluruh suite. Buat untuk memakai cloud: dasbor tim, pengukuran bersama, kursi, dan lisensi. Paketnya sendiri tidak butuh akun — open core berjalan tanpa kunci.",
-    "signupSubtitleSinSuite": "Buat untuk memakai cloud: dasbor tim, pengukuran bersama, kursi, dan lisensi. Paketnya sendiri tidak butuh akun — open core berjalan tanpa kunci.",
+    "signupSubtitle": "Satu akun BiVelio untuk cloud: dasbor tim, pengukuran bersama, kursi, dan lisensi.",
     "alreadyHaveAccount": "Sudah punya akun BiVelio?",
     "signIn": "Masuk",
     "workEmail": "Email kerja",
@@ -198,8 +197,18 @@
       "missingFields": "Masukkan email dan kata sandi Anda."
     },
     "signupMedir": "Atau mulai gratis dengan Measure: paket cloud gratis untuk tim kecil, tanpa kartu, hingga {seats} kursi dan {requests} permintaan per hari, dengan tuas yang persis sama seperti tanpa kunci dan penghematan nyata Anda di dasbor. Berhemat dengan @bivelio/savings-layer {saves} atau lebih baru; versi lama hanya mengamati.",
-    "signupPlanPro": "Anda memilih {plan} — {price} per kursi per bulan. Buat akun Anda, konfirmasikan email Anda, lalu bayar di dasbor melalui Stripe.",
-    "signupPlanTeam": "Anda memilih {plan} — {price} per bulan, termasuk {seats} kursi. Buat akun Anda, konfirmasikan email Anda, lalu bayar di dasbor melalui Stripe.",
+    "signupPlan": {
+      "chosen": "Anda memilih {plan}",
+      "proMonthly": "{price} / kursi / bulan",
+      "proYearly": "{price} / kursi / tahun",
+      "teamMonthly": "{price} / bulan dengan {seats} kursi",
+      "teamYearly": "{price} / tahun dengan {seats} kursi",
+      "offerMonthly": "{months, plural, other {# bulan}}, setelah itu {after}",
+      "offerYearly": "tahun pertama, setelah itu {after}",
+      "offerFine": "Hingga {until} (Madrid)",
+      "exclVat": "belum termasuk PPN",
+      "offerTerms": "Ketentuan"
+    },
     "openSourceQuestion": "Hanya ingin mesin open source?",
     "openSourceLink": "Pasang tanpa akun",
     "showPassword": "Tampilkan kata sandi",
@@ -289,9 +298,10 @@
       },
       "planChosen": {
         "title": "Anda memilih {plan}",
-        "body": "Belum ada yang dibeli. Konfirmasikan paket dan jumlah kursi di Akun; pembayaran dilakukan di Stripe.",
+        "body": "Belum ada yang dibeli. Konfirmasikan paket dan jumlah kursi di Akun.",
         "cta": "Konfirmasi di Akun",
-        "askOwner": "Peran Anda tidak dapat membeli paket. Mintalah seseorang dengan peran pemilik, administrator, atau penagihan untuk mengonfirmasinya di Akun."
+        "askOwner": "Peran Anda tidak dapat membeli paket. Mintalah seseorang dengan peran pemilik, administrator, atau penagihan untuk mengonfirmasinya di Akun.",
+        "offer": "{months, plural, other {# bulan}} untuk pembayaran bulanan, atau tahun pertama untuk tahunan · hingga {until} (Madrid) · <terms>Ketentuan</terms>"
       },
       "pulse": {
         "chartTitle": "Baseline dan biaya aktual, hari demi hari",
@@ -641,7 +651,8 @@
       "pasteHint": "Tempel ke <code></code> untuk menghubungkan SDK ke paket Cloud Anda. Kunci ini kedaluwarsa pada akhir periode penagihan: tambahkan kunci akun layanan di bawah dan SDK memperbaruinya sendiri.",
       "issuing": "Menerbitkan…",
       "getKey": "Dapatkan kunci lisensi Anda →",
-      "priceNote": "{monthly} per kursi per bulan atau {yearly} per kursi per tahun. Belum ada langganan di akun ini? Mulai dari halaman Akun."
+      "priceNote": "{monthly} per kursi per bulan atau {yearly} per kursi per tahun. Belum ada langganan di akun ini? Mulai dari halaman Akun.",
+      "priceNoteOffer": "Dengan penawaran Black Friday, {monthly} per kursi per bulan selama {months, plural, other {# bulan pertama}} atau {yearly} per kursi pada tagihan tahunan pertama; setelah itu {afterMonthly} per bulan atau {afterYearly} per tahun. Belum ada langganan di akun ini? Mulai dari halaman Akun."
     },
     "serviceAccountKeySection": {
       "errCreate": "Tidak dapat membuat kunci.",
@@ -780,6 +791,7 @@
       "personalNoteSinSuite": "Pribadi — belum ada organisasi yang tertaut.",
       "plan": "paket",
       "planBody": "BV-SALA adalah open core — tanpa kunci ia berjalan dalam mode Community; kunci yang diatur tetapi tidak valid tetap fail-closed. Cloud menambahkan dasbor tim, pengukuran bersama, kursi, dan lisensi. Pro: {monthly} per kursi per bulan atau {yearly} per kursi per tahun. Team: {teamMonthly} per bulan dengan {included} kursi termasuk. Tanpa komisi atas penghematan Anda. Satu kursi adalah satu mesin atau identitas layanan yang aktif, bukan orang.",
+      "planBodyOffer": "<terms>Penawaran Black Friday</terms>: diskon {pct} dari harga ini selama {months, plural, other {# bulan pertama}} dengan pembayaran bulanan, atau pada tagihan tahunan pertama, jika berlangganan hingga {until} waktu Madrid.",
       "managePlan": "Kelola paket →",
       "subscribe": "Berlangganan →",
       "checkoutMonthly": "Berlangganan — {monthly}/kursi/bln →",
@@ -837,7 +849,17 @@
       "seatsFree": "Tersedia",
       "seatsExtra": "Melebihi yang dilanggan",
       "seatsMore": "Tambah satu kursi",
-      "seatsLess": "Kurangi satu kursi"
+      "seatsLess": "Kurangi satu kursi",
+      "offerBadge": "Black Friday · −{pct}",
+      "offerProPrice": "{monthly} per kursi per bulan selama {months, plural, other {# bulan pertama}} (setelah itu {afterMonthly}) · {yearly} per kursi pada tagihan tahunan pertama (setelah itu {afterYearly})",
+      "offerTeamPrice": "{monthly} per bulan selama {months, plural, other {# bulan pertama}} (setelah itu {afterMonthly}) · {yearly} untuk tahun pertama (setelah itu {afterYearly}) · termasuk {included} kursi",
+      "offerTeamHint": "Team mencakup {included} kursi; setiap kursi tambahan {extra} per bulan selama {months, plural, other {# bulan pertama}} (setelah itu {after}). Tidak bisa membeli kurang dari {included}.",
+      "offerCheckoutMonthly": "Berlangganan — {monthly}/kursi/bln selama {months, plural, other {# bulan}} →",
+      "offerCheckoutYearly": "Berlangganan — {yearly}/kursi untuk tahun pertama →",
+      "offerCheckoutTeamMonthly": "Berlangganan Team — mulai {monthly}/bln selama {months, plural, other {# bulan}} →",
+      "offerCheckoutTeamYearly": "Berlangganan Team — mulai {yearly} untuk tahun pertama →",
+      "offerNote": "<b>Black Friday:</b> diskon {pct} untuk {months, plural, other {# tagihan bulanan pertama}} atau tagihan tahunan pertama; setelah itu harga normal. Berlaku hingga {until} waktu Madrid. Tidak dapat digabungkan dengan kode lain. <terms>Ketentuan penawaran</terms>",
+      "offerWithCode": "Diskon tidak dapat digabungkan: jika kode {codigo} khusus untuk akun Anda, atau memberi potongan setidaknya sama besar selama setidaknya sama lama, saat membayar kode Anda yang diterapkan; jika tidak, penawaran Black Friday."
     },
     "referenceLedgerCards": {
       "proven": "terbukti",
@@ -1244,6 +1266,7 @@
       "titleMark": "penghematan",
       "sub": "Jalankan mesin open source di infrastruktur Anda sendiri. Hubungkan Savings Cloud untuk memusatkan pengukuran dan pengelolaan tim Anda, dengan paket bertarif tetap.",
       "ctaStart": "Mulai dengan Measure",
+      "ctaStartNote": "Measure adalah paket gratis Savings Cloud: {orgs} organisasi, {seats} kursi, dan {requests} permintaan per hari.",
       "ctaBench": "Lihat hasil yang dapat direproduksi",
       "panelAlt": "Dasbor Savings Cloud dengan data bangku uji publik: penghematan yang diukur dan pembagiannya per model.",
       "panelCaption": "Dasbor demo dengan putaran {bateria} bangku uji publik: {titular} adalah gabungan keempat model. Struknya hanya untuk {modelo}.",
@@ -1421,7 +1444,9 @@
       ],
       "taxNote": "Belum termasuk PPN. Jika perusahaan Anda memiliki nomor PPN Uni Eropa, berlaku mekanisme reverse charge.",
       "community": "<b>Community bukan paket.</b> Mesin open source gratis dan berjalan tanpa akun: <install>pasang</install> kapan saja. Empat paket di bawah ini adalah paket Savings Cloud.",
-      "fullTerms": "Lihat harga yang dipublikasikan"
+      "fullTerms": "Lihat harga yang dipublikasikan",
+      "offer": "<b>Black Friday:</b> diskon {pct} untuk Pro dan Team, selama {months, plural, other {# bulan pertama}} dengan pembayaran bulanan atau tahun pertama dengan pembayaran tahunan; setelah itu harga normal. Berlaku hingga {until} waktu Madrid. <terms>Ketentuan penawaran</terms>",
+      "offerPill": "Black Friday −{pct} · {amount} {per} selama {months, plural, other {# bulan pertama}}; setelah itu {after}"
     },
     "footer": {
       "ctaTitle": "Ukur dengan trafik Anda sendiri",
@@ -1724,6 +1749,13 @@
       "pause": "Jeda rotasi",
       "play": "Lanjutkan rotasi",
       "show": "Tampilkan {platform}"
+    },
+    "thanks": {
+      "kicker": "Peerlist Launchpad · #1 Project of the Week",
+      "title": "Terima kasih kepada semua yang telah mendukung kami",
+      "body": "BiVelio Savings Layer menjadi #1 Project of the Week di Peerlist. Kami meraihnya berkat setiap suara, setiap komentar, dan setiap orang yang mencobanya. Terima kasih dari lubuk hati kami.",
+      "cta": "Lihat proyek di Peerlist",
+      "alt": "BiVelio Savings Layer, #1 Project of the Week di Peerlist Launchpad: “Thank you for your support!”, dengan foto orang-orang yang mendukung kami."
     }
   },
   "invitacion": {
@@ -2318,6 +2350,15 @@
       },
       "termsTitle": "Ketentuan tiap paket"
     },
+    "offer": {
+      "title": "Penawaran Black Friday",
+      "what": "<b>Cakupan:</b> diskon {pct} untuk Pro dan Team, termasuk setiap kursi tambahan Team. Measure tetap gratis dan Enterprise tidak berubah.",
+      "amounts": "<b>Dengan penawaran:</b> Pro {proMonthly} per kursi per bulan atau {proYearly} per kursi pada tagihan tahunan pertama. Team {teamMonthly} per bulan atau {teamYearly} untuk tahun pertama, termasuk {included} kursi; setiap kursi tambahan {extraMonthly} per bulan atau {extraYearly} pada tagihan tahunan pertama. Dalam {currency}.",
+      "duration": "<b>Berapa lama:</b> diskon berlaku selama {months, plural, other {# bulan}} sejak Anda berlangganan. Dengan pembayaran bulanan, diskon mencakup {months, plural, other {# pembayaran pertama}}; dengan pembayaran tahunan, pembayaran untuk tahun pertama. Kursi yang Anda tambahkan dalam {months, plural, other {# bulan}} itu juga mendapat diskon; kursi yang ditambahkan sesudahnya ditagih secara prorata dengan harga normal. Setelah itu Anda membayar harga normal: Pro {proMonthly} per kursi per bulan atau {proYearly} per kursi per tahun; Team {teamMonthly} per bulan atau {teamYearly} per tahun, ditambah {extraMonthly} per bulan atau {extraYearly} per tahun untuk setiap kursi tambahan.",
+      "until": "<b>Sampai kapan:</b> berlaku untuk langganan Pro atau Team baru yang dibuat dari akun Anda hingga {until} waktu Madrid ({utc} UTC). Sejak saat itu situs dan pembayaran kembali ke harga normal dengan sendirinya. Yang berlangganan dengan penawaran ini tetap mendapatkan sisa {months, plural, other {# bulan pertama}} atau tahun pertamanya.",
+      "rules": "<b>Tidak berlaku surut:</b> harga langganan yang dibuat sebelum penawaran tidak berubah. <b>Tidak dapat digabungkan</b> dengan kode promosi lain: hanya satu diskon yang berlaku. Jika Anda membawa kode sendiri yang khusus untuk akun Anda, atau yang memberi potongan setidaknya sama besar selama setidaknya sama lama, kode Anda yang berlaku, bukan penawaran ini; jika tidak, penawaran ini.",
+      "scope": "Diskon berlaku untuk biaya langganan. Penyesuaian untuk kursi yang dipakai melebihi langganan dalam bulan yang sudah ditutup (lihat “Cara kursi dihitung dan ditagih”) ditagih dengan harga normal. <b>Harga belum termasuk PPN.</b>"
+    },
     "seat": {
       "title": "Cara kursi dihitung dan ditagih",
       "cycle": "Biaya per kursi ditagih melalui Stripe untuk setiap siklus bulanan atau tahunan langgananmu, dihitung sejak hari langganan itu dimulai.",
@@ -2431,6 +2472,14 @@
         "unit": "Untuk kebutuhan di luar pembayaran daring.",
         "summary": "Lebih banyak kursi, kontrak tersendiri, atau ketentuan penagihan yang disepakati.",
         "cta": "Hubungi kami"
+      },
+      "offer": {
+        "badge": "Black Friday · −{pct}",
+        "monthly": "{months, plural, other {# bulan pertama}}; setelah itu {amount}",
+        "yearly": "Tahun pertama; setelah itu {amount}",
+        "extraMonthly": "{amount} per bulan selama {months, plural, other {# bulan pertama}}; setelah itu {after}",
+        "extraYearly": "{amount} pada tagihan tahunan pertama; setelah itu {after}",
+        "terms": "Ketentuan penawaran"
       }
     },
     "legacy": {

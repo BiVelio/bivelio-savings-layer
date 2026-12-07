@@ -42,6 +42,18 @@ describe("la imagen al compartir", () => {
     }
   });
 
+  it("toda página con openGraph propio declara su og:locale (how-it-works no lo llevaba, auditoría SEO 2026-11-30)", () => {
+    // O por tarjetaSocial(), que lo trae, o escrito en el propio objeto
+    // `openGraph` (la portada y how-it-works, que tienen imagen propia).
+    const conOg = paginas(AQUI).filter((p) => /openGraph\s*:/.test(readFileSync(p, "utf8")));
+    for (const p of conOg) {
+      const src = readFileSync(p, "utf8");
+      const og = src.slice(src.search(/openGraph\s*:/));
+      const objeto = og.slice(0, og.indexOf("}") + 1);
+      expect(/tarjetaSocial\(/.test(src) || /\blocale\b/.test(objeto), p).toBe(true);
+    }
+  });
+
   it("tarjetaSocial apunta a la imagen de marca, 1731×909", () => {
     const s = tarjetaSocial("de", "Titel");
     expect(s.openGraph.locale).toBe("de");

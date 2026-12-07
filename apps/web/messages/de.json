@@ -151,8 +151,7 @@
     "createAnAccount": "Konto erstellen",
     "backToVerifier": "← Zurück zur Startseite",
     "createYourAccount": "Erstelle dein Cloud-Konto",
-    "signupSubtitle": "Ein BiVelio-Konto für die ganze Suite. Erstelle es für die Cloud: Team-Dashboard, gemeinsame Messung, Seats und Lizenzen. Das Paket selbst braucht kein Konto — Open Core läuft ohne Schlüssel.",
-    "signupSubtitleSinSuite": "Erstelle es für die Cloud: Team-Dashboard, gemeinsame Messung, Seats und Lizenzen. Das Paket selbst braucht kein Konto — Open Core läuft ohne Schlüssel.",
+    "signupSubtitle": "Ein BiVelio-Konto für die Cloud: Team-Dashboard, gemeinsame Messung, Seats und Lizenzen.",
     "alreadyHaveAccount": "Du hast bereits ein BiVelio-Konto?",
     "signIn": "Anmelden",
     "workEmail": "Geschäftliche E-Mail",
@@ -198,8 +197,18 @@
       "missingFields": "Gib deine E-Mail und dein Passwort ein."
     },
     "signupMedir": "Oder starte gratis mit Measure: der kostenlose Cloud-Plan für kleine Teams, ohne Karte, bis zu {seats} Seats und {requests} Anfragen pro Tag, mit genau denselben Hebeln wie ohne Schlüssel und deiner echten Ersparnis im Dashboard. Er spart ab @bivelio/savings-layer {saves}; ältere Versionen beobachten nur.",
-    "signupPlanPro": "Du hast {plan} gewählt — {price} pro Seat und Monat. Erstelle dein Konto, bestätige deine E-Mail, und du bezahlst im Dashboard über Stripe.",
-    "signupPlanTeam": "Du hast {plan} gewählt — {price} pro Monat, {seats} Seats inklusive. Erstelle dein Konto, bestätige deine E-Mail, und du bezahlst im Dashboard über Stripe.",
+    "signupPlan": {
+      "chosen": "Du hast {plan} gewählt",
+      "proMonthly": "{price} / Seat / Monat",
+      "proYearly": "{price} / Seat / Jahr",
+      "teamMonthly": "{price} / Monat mit {seats} Seats",
+      "teamYearly": "{price} / Jahr mit {seats} Seats",
+      "offerMonthly": "{months, plural, one {# Monat} other {# Monate}}, danach {after}",
+      "offerYearly": "erstes Jahr, danach {after}",
+      "offerFine": "Bis zum {until} (Madrid)",
+      "exclVat": "zzgl. MwSt.",
+      "offerTerms": "Bedingungen"
+    },
     "openSourceQuestion": "Du willst nur die Open-Source-Engine?",
     "openSourceLink": "Installiere sie ohne Konto",
     "showPassword": "Passwort anzeigen",
@@ -289,9 +298,10 @@
       },
       "planChosen": {
         "title": "Du hast {plan} gewählt",
-        "body": "Gekauft wurde noch nichts. Bestätige Plan und Seats unter Konto; bezahlt wird bei Stripe.",
+        "body": "Gekauft wurde noch nichts. Bestätige Plan und Seats unter Konto.",
         "cta": "Unter Konto bestätigen",
-        "askOwner": "Mit deiner Rolle kannst du keinen Plan buchen. Bitte eine Person mit der Rolle Inhaber, Administrator oder Buchhaltung, ihn unter Konto zu bestätigen."
+        "askOwner": "Mit deiner Rolle kannst du keinen Plan buchen. Bitte eine Person mit der Rolle Inhaber, Administrator oder Buchhaltung, ihn unter Konto zu bestätigen.",
+        "offer": "{months, plural, one {# Monat} other {# Monate}} bei monatlicher, das erste Jahr bei jährlicher Zahlung · bis zum {until} (Madrid) · <terms>Bedingungen</terms>"
       },
       "pulse": {
         "chartTitle": "Baseline und tatsächliche Kosten, Tag für Tag",
@@ -641,7 +651,8 @@
       "pasteHint": "Füge ihn in <code></code> ein, um das SDK mit deinem Cloud-Plan zu verbinden. Er läuft am Ende des Abrechnungszeitraums ab: Füge unten einen Service-Account-Schlüssel hinzu, dann erneuert ihn das SDK von selbst.",
       "issuing": "Wird ausgestellt…",
       "getKey": "Hol dir deinen Lizenzschlüssel →",
-      "priceNote": "{monthly} pro Seat und Monat oder {yearly} pro Seat und Jahr. Noch kein Abonnement für dieses Konto? Starte eines unter Konto."
+      "priceNote": "{monthly} pro Seat und Monat oder {yearly} pro Seat und Jahr. Noch kein Abonnement für dieses Konto? Starte eines unter Konto.",
+      "priceNoteOffer": "Mit dem Black-Friday-Angebot {monthly} pro Seat und Monat {months, plural, one {im ersten Monat} other {in den ersten # Monaten}} oder {yearly} pro Seat in der ersten Jahresrechnung; danach {afterMonthly} pro Monat oder {afterYearly} pro Jahr. Noch kein Abonnement für dieses Konto? Starte eines unter Konto."
     },
     "serviceAccountKeySection": {
       "errCreate": "Der Schlüssel konnte nicht erstellt werden.",
@@ -780,6 +791,7 @@
       "personalNoteSinSuite": "Persönlich — noch keine Organisation verknüpft.",
       "plan": "Plan",
       "planBody": "BV-SALA ist Open Core — ohne Schlüssel läuft es im Community-Modus; ein gesetzter, aber ungültiger Schlüssel bleibt fail-closed. Die Cloud ergänzt Team-Dashboard, gemeinsame Messung, Seats und Lizenzen. Pro: {monthly} pro Sitz und Monat oder {yearly} pro Sitz und Jahr. Team: {teamMonthly} pro Monat mit {included} Sitzen enthalten. Keine Provision auf deine Ersparnis. Ein Sitz ist eine aktive Maschine oder Dienstidentität, keine Person.",
+      "planBodyOffer": "<terms>Black-Friday-Angebot</terms>: {pct} Rabatt auf diese Preise {months, plural, one {im ersten Monat} other {in den ersten # Monaten}} bei monatlicher Zahlung oder auf die erste Jahresrechnung, bei Abschluss bis zum {until}, Madrider Zeit.",
       "managePlan": "Plan verwalten →",
       "subscribe": "Abonnieren →",
       "checkoutMonthly": "Abonnieren — {monthly}/Seat/Mon. →",
@@ -837,7 +849,17 @@
       "seatsFree": "Frei",
       "seatsExtra": "Über dem Gebuchten",
       "seatsMore": "Einen Seat hinzufügen",
-      "seatsLess": "Einen Seat entfernen"
+      "seatsLess": "Einen Seat entfernen",
+      "offerBadge": "Black Friday · −{pct}",
+      "offerProPrice": "{monthly} pro Seat und Monat {months, plural, one {im ersten Monat} other {in den ersten # Monaten}} (danach {afterMonthly}) · {yearly} pro Seat in der ersten Jahresrechnung (danach {afterYearly})",
+      "offerTeamPrice": "{monthly} pro Monat {months, plural, one {im ersten Monat} other {in den ersten # Monaten}} (danach {afterMonthly}) · {yearly} im ersten Jahr (danach {afterYearly}) · {included} Seats inklusive",
+      "offerTeamHint": "Team enthält {included} Seats; jeder weitere Seat kostet {extra} pro Monat {months, plural, one {im ersten Monat} other {in den ersten # Monaten}} (danach {after}). Weniger als {included} kann man nicht kaufen.",
+      "offerCheckoutMonthly": "Abonnieren — {monthly}/Seat/Mon. für {months, plural, one {# Monat} other {# Monate}} →",
+      "offerCheckoutYearly": "Abonnieren — {yearly}/Seat im ersten Jahr →",
+      "offerCheckoutTeamMonthly": "Team abonnieren — ab {monthly}/Mon. für {months, plural, one {# Monat} other {# Monate}} →",
+      "offerCheckoutTeamYearly": "Team abonnieren — ab {yearly} im ersten Jahr →",
+      "offerNote": "<b>Black Friday:</b> {pct} Rabatt auf {months, plural, one {die erste Monatsrechnung} other {die ersten # Monatsrechnungen}} oder die erste Jahresrechnung; danach der reguläre Preis. Abschließbar bis zum {until}, Madrider Zeit. Nicht mit anderen Codes kombinierbar. <terms>Angebotsbedingungen</terms>",
+      "offerWithCode": "Rabatte sind nicht kombinierbar: Ist der Code {codigo} persönlich für dein Konto oder rabattiert er mindestens genauso viel mindestens genauso lange, wird beim Bezahlen dein Code angewendet; sonst das Black-Friday-Angebot."
     },
     "referenceLedgerCards": {
       "proven": "bewiesen",
@@ -1244,6 +1266,7 @@
       "titleMark": "Ersparnis",
       "sub": "Betreibe die Open-Source-Engine in deiner eigenen Infrastruktur. Verbinde Savings Cloud, um Messung und Verwaltung für dein Team zu bündeln – zu festen Gebühren.",
       "ctaStart": "Mit Measure starten",
+      "ctaStartNote": "Measure ist der kostenlose Savings-Cloud-Plan: {orgs, plural, one {# Organisation} other {# Organisationen}}, {seats} Seats und {requests} Anfragen pro Tag.",
       "ctaBench": "Reproduzierbare Ergebnisse ansehen",
       "panelAlt": "Das Savings-Cloud-Dashboard mit den Daten des öffentlichen Benchmarks: die gemessene Einsparung und ihre Aufteilung nach Modell.",
       "panelCaption": "Demo-Dashboard mit dem {bateria}-Lauf des öffentlichen Benchmarks: Die {titular} beziehen sich auf alle vier Modelle zusammen. Der Beleg zeigt nur {modelo}.",
@@ -1421,7 +1444,9 @@
       ],
       "taxNote": "Zzgl. MwSt. Bei Unternehmen mit EU-USt-IdNr. gilt das Reverse-Charge-Verfahren.",
       "community": "<b>Community ist kein Tarif.</b> Die Open-Source-Engine ist kostenlos und läuft ohne Konto: <install>installiere sie</install>, wann du willst. Die vier Tarife unten gehören zu Savings Cloud.",
-      "fullTerms": "Veröffentlichte Preise ansehen"
+      "fullTerms": "Veröffentlichte Preise ansehen",
+      "offer": "<b>Black Friday:</b> {pct} Rabatt auf Pro und Team, {months, plural, one {im ersten Monat} other {in den ersten # Monaten}} bei monatlicher oder im ersten Jahr bei jährlicher Zahlung; danach der reguläre Preis. Abschließbar bis zum {until}, Madrider Zeit. <terms>Angebotsbedingungen</terms>",
+      "offerPill": "Black Friday −{pct} · {amount} {per} {months, plural, one {im ersten Monat} other {in den ersten # Monaten}}; danach {after}"
     },
     "footer": {
       "ctaTitle": "Messen Sie es an Ihrem eigenen Traffic",
@@ -1724,6 +1749,13 @@
       "pause": "Rotation anhalten",
       "play": "Rotation fortsetzen",
       "show": "{platform} anzeigen"
+    },
+    "thanks": {
+      "kicker": "Peerlist Launchpad · Projekt der Woche #1",
+      "title": "Danke an alle, die uns unterstützt haben",
+      "body": "BiVelio Savings Layer war Projekt der Woche #1 auf Peerlist. Das verdanken wir jeder Stimme, jedem Kommentar und allen, die es ausprobiert haben. Von Herzen danke.",
+      "cta": "Projekt auf Peerlist ansehen",
+      "alt": "BiVelio Savings Layer, Projekt der Woche #1 auf Peerlist Launchpad: „Thank you for your support!“, mit den Fotos der Menschen, die uns unterstützt haben."
     }
   },
   "invitacion": {
@@ -2318,6 +2350,15 @@
       },
       "termsTitle": "Bedingungen der einzelnen Tarife"
     },
+    "offer": {
+      "title": "Black-Friday-Angebot",
+      "what": "<b>Was es umfasst:</b> {pct} Rabatt auf Pro und Team, auch auf jeden zusätzlichen Team-Seat. Measure bleibt kostenlos, Enterprise ändert sich nicht.",
+      "amounts": "<b>Mit dem Angebot:</b> Pro kostet {proMonthly} pro Seat und Monat oder {proYearly} pro Seat in der ersten Jahresrechnung. Team kostet {teamMonthly} pro Monat oder {teamYearly} im ersten Jahr, mit {included} enthaltenen Seats; jeder zusätzliche Seat kostet {extraMonthly} pro Monat oder {extraYearly} in der ersten Jahresrechnung. In {currency}.",
+      "duration": "<b>Wie lange es gilt:</b> Der Rabatt gilt {months, plural, one {einen Monat} other {# Monate}} ab Abschluss. Bei monatlicher Zahlung deckt er {months, plural, one {die erste Monatszahlung} other {die ersten # Monatszahlungen}} ab, bei jährlicher Zahlung die Zahlung für das erste Jahr. Seats, die du {months, plural, one {in diesem Monat} other {in diesen # Monaten}} hinzufügst, sind ebenfalls rabattiert; später hinzugefügte Seats werden anteilig zum regulären Preis berechnet. Danach zahlst du den regulären Preis: bei Pro {proMonthly} pro Seat und Monat oder {proYearly} pro Seat und Jahr; bei Team {teamMonthly} pro Monat oder {teamYearly} pro Jahr, dazu {extraMonthly} pro Monat oder {extraYearly} pro Jahr für jeden zusätzlichen Seat.",
+      "until": "<b>Bis wann:</b> Es gilt für neue Pro- oder Team-Abonnements, die bis zum {until} (Madrider Zeit, {utc} UTC) über dein Konto abgeschlossen werden. Ab dann kehren Website und Bezahlvorgang von selbst zu den regulären Preisen zurück. Wer mit dem Angebot abonniert hat, behält, was von {months, plural, one {seinem ersten Monat} other {seinen ersten # Monaten}} oder seinem ersten Jahr übrig ist.",
+      "rules": "<b>Nicht rückwirkend:</b> Der Preis von Abonnements, die vor dem Angebot abgeschlossen wurden, ändert sich nicht. <b>Nicht kombinierbar</b> mit anderen Aktionscodes: Es gilt nur ein Rabatt. Hast du einen eigenen Code, der persönlich für dein Konto ist oder mindestens genauso viel mindestens genauso lange rabattiert, gilt deiner statt des Angebots; sonst dieses Angebot.",
+      "scope": "Der Rabatt gilt für die Abonnementgebühr. Die Nachberechnung für zusätzlich genutzte Seats in einem abgeschlossenen Monat (siehe „Wie ein Seat gezählt und abgerechnet wird“) erfolgt zum regulären Preis. <b>Alle Preise zzgl. MwSt.</b>"
+    },
     "seat": {
       "title": "Wie ein Seat gezählt und abgerechnet wird",
       "cycle": "Die Gebühr pro Seat wird über Stripe für jeden monatlichen oder jährlichen Zyklus deines Abos abgerechnet, gezählt ab dem Tag, an dem es beginnt.",
@@ -2431,6 +2472,14 @@
         "unit": "Für alles, was der Online-Checkout nicht abdeckt.",
         "summary": "Mehr Seats, ein eigener Vertrag oder vereinbarte Rechnungsbedingungen.",
         "cta": "Schreib uns"
+      },
+      "offer": {
+        "badge": "Black Friday · −{pct}",
+        "monthly": "{months, plural, one {Im ersten Monat} other {In den ersten # Monaten}}; danach {amount}",
+        "yearly": "Im ersten Jahr; danach {amount}",
+        "extraMonthly": "{amount} pro Monat {months, plural, one {im ersten Monat} other {in den ersten # Monaten}}; danach {after}",
+        "extraYearly": "{amount} in der ersten Jahresrechnung; danach {after}",
+        "terms": "Angebotsbedingungen"
       }
     },
     "legacy": {

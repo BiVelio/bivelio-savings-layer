@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { HeroeDeCampana } from "@/app/components/campana/HeroeDeCampana";
+import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
 import Footer from "@/app/components/Footer";
 import { FormatVerifier } from "@/app/components/FormatVerifier";
 import { HowItWorks } from "@/app/components/HowItWorks";
@@ -42,7 +43,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title,
     description,
     alternates: { canonical: url, languages: languageAlternates("how-it-works") },
-    openGraph: { title, description, url, siteName: "BiVelio Savings Layer", type: "article" },
+    // `og:locale` como el resto de páginas, que lo reciben de `tarjetaSocial`;
+    // esta no la usa porque su imagen es su propio `opengraph-image`.
+    openGraph: { title, description, url, siteName: "BiVelio Savings Layer", type: "article", locale },
     twitter: { card: "summary_large_image", title, description },
   };
 }
@@ -88,6 +91,8 @@ export default async function HowItWorksPage({ params }: { params: Promise<{ loc
         />
         </GridBackground>
         </HeroeDeCampana>
+        {/* El aviso de cookies va bajo el héroe, no bajo la cabecera (CEO, 30-11). */}
+        <AvisoCookiesBajoElHeroe />
         <HowItWorks
           variant="landing"
           profundiza={

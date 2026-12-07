@@ -1043,6 +1043,12 @@
   /* A little room around the box, so overhanging glyphs are not cut by the sweep */
   clip-path: inset(-0.25em -0.25em -0.25em -0.25em);
 }
+/* BiVelio: the coloured copy has no text of its own (paintedCopy in the .tsx), so the phrase is in the HTML
+   once. Each piece of text is an empty span that paints it here; generated text is laid out, broken into lines
+   and clipped by `background-clip: text` like the real text. Without this rule the copy would be blank. */
+.ui-gt__fill [data-gt]::before {
+  content: attr(data-gt);
+}
 /* BiVelio (WCAG 2.2.2): the flow is NOT a loop. It starts when the phrase is seen, makes one pass and comes to
    rest on the same picture it started from (0% and 100% of the keyframes are the resting positions). The
    component caps --ui-gt-speed so sweep and flow are over in under five seconds: motion that long, next to
@@ -2108,6 +2114,13 @@
   line-height: 18px;
   color: var(--ui-pp-accent-text);
 }
+/* A time-limited offer: ink on the card colour, so it never reads as the accent ("featured") cue */
+.ui-pp__badge[data-tone="offer"] {
+  background: var(--ui-pp-ink);
+  color: var(--ui-pp-card);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
 .ui-pp__price {
   display: flex;
   flex-wrap: wrap;
@@ -2140,6 +2153,15 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ui-pp-text);
+}
+.ui-pp__note {
+  flex-basis: 100%;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--ui-pp-ink);
+  overflow-wrap: anywhere;
 }
 .ui-pp__unit {
   margin: 6px 0 0;
@@ -2201,6 +2223,7 @@
 }
 @media (forced-colors: active) {
   .ui-pp__thumb { display: none; }
+  .ui-pp__badge[data-tone="offer"] { border: 1px solid CanvasText; }
   .ui-pp__option:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 

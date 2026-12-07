@@ -15,19 +15,20 @@ import { GUIAS, entradasDelSitemap as guias } from "./[locale]/guides/registry";
  * `hreflang`: sin eso, doce traducciones de la misma página compiten entre sí
  * como si fueran duplicados y Google decide por su cuenta cuál enseña a quién.
  *
- * `<lastmod>`: la fecha del BUILD, fijada una vez al cargar el módulo. El
- * sitemap no usa nada dinámico, así que Next lo genera al construir (sale como
- * `○ /sitemap.xml`) y la fecha no cambia en cada petición: cambia cuando se
- * despliega, que es cuando cambia el contenido. El paper lleva la fecha de su
- * edición (lib/paper/edicion.ts) y cada guía la suya (su registro), que son
- * exactas.
+ * `<lastmod>`: SOLO donde hay una fecha de contenido exacta. El paper lleva la
+ * de su edición (lib/paper/edicion.ts), cada guía la suya (su registro) y el
+ * índice de guías la de la guía más reciente. La portada, how-it-works,
+ * pricing, privacy y benchmarks NO llevan `<lastmod>` (auditoría SEO,
+ * 2026-11-30): antes llevaban la fecha del BUILD, que cambia con cada
+ * despliegue aunque la página no cambie, y Google solo se fía de
+ * `<lastmod>` si es «consistente y verificablemente exacto»; si aprende que el
+ * sitio infla las fechas, puede dejar de creer también las exactas. Sin
+ * `<lastmod>`, el buscador decide cuándo volver por su cuenta.
  *
  * FUERA DEL SITEMAP (la página sigue publicada): la guía de migración 0.4 → 0.5
  * (/en/migrate-to-0.5). Es de una versión antigua; quien la necesita llega por
  * el enlace del README o de las notas de versión, no por un buscador.
  */
-const CONSTRUIDO = new Date();
-
 /**
  * La fecha de la guía más reciente (publicada o revisada): el `<lastmod>` del
  * índice /<idioma>/guides, que cambia cuando entra o se revisa una guía.
@@ -36,12 +37,15 @@ const GUIA_MAS_RECIENTE = GUIAS.map((g) => g.updated ?? g.date)
   .sort()
   .at(-1);
 
-/** Una página traducida a los 12 idiomas (`ruta` sin idioma: "" o "/pricing"): una entrada por idioma, con los 12 `hreflang`. */
+/**
+ * Una página traducida a los 12 idiomas (`ruta` sin idioma: "" o "/pricing"):
+ * una entrada por idioma, con los 12 `hreflang` y sin `<lastmod>` (no hay una
+ * fecha de contenido exacta; ver arriba).
+ */
 function enLosDoceIdiomas(ruta: string, changeFrequency: "weekly" | "monthly", priority: number): MetadataRoute.Sitemap {
   const languages = languageAlternates(ruta);
   return locales.map((locale) => ({
     url: absolute(`/${locale}${ruta}`),
-    lastModified: CONSTRUIDO,
     changeFrequency,
     priority,
     alternates: { languages },
@@ -78,6 +82,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // con los mismos `hreflang` que declara la página. Una copia inglesa bajo
     // un prefijo sin traducción no entra: su `canonical` es /en. Cada guía
     // trae su fecha; el índice, que no la trae, lleva la de la guía más reciente.
-    ...guias().map((e) => ({ ...e, lastModified: e.lastModified ?? GUIA_MAS_RECIENTE ?? CONSTRUIDO })),
+    ...guias().map((e) => {
+      const lastModified = e.lastModified ?? GUIA_MAS_RECIENTE;
+      return lastModified ? { ...e, lastModified } : e;
+    }),
   ];
 }

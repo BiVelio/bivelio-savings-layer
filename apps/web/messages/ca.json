@@ -151,8 +151,7 @@
     "createAnAccount": "Crea un compte",
     "backToVerifier": "← Torna a l'inici",
     "createYourAccount": "Crea el teu compte Cloud",
-    "signupSubtitle": "Un compte BiVelio per a tota la suite. Crea'l per fer servir el núvol: tauler d'equip, mesurament compartit, seients i llicències. El paquet no necessita compte — l'open core corre sense clau.",
-    "signupSubtitleSinSuite": "Crea'l per fer servir el núvol: tauler d'equip, mesurament compartit, seients i llicències. El paquet no necessita compte — l'open core corre sense clau.",
+    "signupSubtitle": "Un compte BiVelio per al núvol: tauler d'equip, mesurament compartit, seients i llicències.",
     "alreadyHaveAccount": "Ja tens un compte de BiVelio?",
     "signIn": "Inicia la sessió",
     "workEmail": "Correu de la feina",
@@ -198,8 +197,18 @@
       "missingFields": "Escriu el teu correu i la contrasenya."
     },
     "signupMedir": "O comença gratis amb Measure: el pla de núvol gratuït per a equips petits, sense targeta, fins a {seats} seients i {requests} peticions al dia, amb exactament les mateixes palanques que sense clau i el teu estalvi real al tauler. Estalvia amb @bivelio/savings-layer {saves} o posterior; les versions anteriors només observen.",
-    "signupPlanPro": "Has triat {plan} — {price} per seient i mes. Crea el compte, confirma el correu i pagaràs des del panell, amb Stripe.",
-    "signupPlanTeam": "Has triat {plan} — {price} al mes, amb {seats} seients inclosos. Crea el compte, confirma el correu i pagaràs des del panell, amb Stripe.",
+    "signupPlan": {
+      "chosen": "Has triat {plan}",
+      "proMonthly": "{price} / seient / mes",
+      "proYearly": "{price} / seient / any",
+      "teamMonthly": "{price} / mes amb {seats} seients",
+      "teamYearly": "{price} / any amb {seats} seients",
+      "offerMonthly": "{months, plural, one {# mes} other {# mesos}}, després {after}",
+      "offerYearly": "el primer any, després {after}",
+      "offerFine": "Fins al {until} (Madrid)",
+      "exclVat": "sense IVA",
+      "offerTerms": "Condicions"
+    },
     "openSourceQuestion": "Només vols el motor open source?",
     "openSourceLink": "Instal·la'l sense compte",
     "showPassword": "Mostra la contrasenya",
@@ -289,9 +298,10 @@
       },
       "planChosen": {
         "title": "Has triat {plan}",
-        "body": "Encara no s'ha comprat res. Confirma el pla i els seients a Compte; el pagament es fa a Stripe.",
+        "body": "Encara no s'ha comprat res. Confirma el pla i els seients a Compte.",
         "cta": "Confirma-ho a Compte",
-        "askOwner": "El teu perfil no pot contractar un pla. Demana a una persona amb perfil de propietari, administrador o facturació que el confirmi a Compte."
+        "askOwner": "El teu perfil no pot contractar un pla. Demana a una persona amb perfil de propietari, administrador o facturació que el confirmi a Compte.",
+        "offer": "{months, plural, one {# mes} other {# mesos}} amb pagament mensual, o el primer any amb l’anual · fins al {until} (Madrid) · <terms>Condicions</terms>"
       },
       "pulse": {
         "chartTitle": "Línia base i cost real, dia a dia",
@@ -641,7 +651,8 @@
       "pasteHint": "Enganxa-la a <code></code> per connectar el SDK al teu pla del núvol. Caduca al final del període de facturació: afegeix una clau de compte de servei a sota i el SDK la renova tot sol.",
       "issuing": "Emetent…",
       "getKey": "Obtén la teva clau de llicència →",
-      "priceNote": "{monthly} per seient al mes o {yearly} per seient a l'any. Encara no tens cap subscripció en aquest compte? Comença-la des de Compte."
+      "priceNote": "{monthly} per seient al mes o {yearly} per seient a l'any. Encara no tens cap subscripció en aquest compte? Comença-la des de Compte.",
+      "priceNoteOffer": "Amb l’oferta Black Friday, {monthly} per seient al mes {months, plural, one {el primer mes} other {els # primers mesos}} o {yearly} per seient a la primera factura anual; després, {afterMonthly} al mes o {afterYearly} a l’any. Encara no tens cap subscripció en aquest compte? Comença-la des de Compte."
     },
     "serviceAccountKeySection": {
       "errCreate": "No s'ha pogut crear una clau.",
@@ -780,6 +791,7 @@
       "personalNoteSinSuite": "Personal: encara no hi ha cap organització vinculada.",
       "plan": "pla",
       "planBody": "BV-SALA és open core — sense clau corre en mode Community; una clau posada però invàlida continua fail-closed. El núvol afegeix el tauler d'equip, el mesurament compartit, els seients i les llicències. Pro: {monthly} per seient al mes o {yearly} per seient a l'any. Team: {teamMonthly} al mes amb {included} seients inclosos. Sense comissió sobre el teu estalvi. Un seient és una màquina o identitat de servei activa, no una persona.",
+      "planBodyOffer": "<terms>Oferta Black Friday</terms>: −{pct} sobre aquests preus {months, plural, one {el primer mes} other {els # primers mesos}} amb pagament mensual, o a la primera factura anual, si contractes fins al {until}, hora de Madrid.",
       "managePlan": "Gestiona el pla →",
       "subscribe": "Subscriu-te →",
       "checkoutMonthly": "Subscriu-t'hi — {monthly}/seient/mes →",
@@ -837,7 +849,17 @@
       "seatsFree": "Lliures",
       "seatsExtra": "Per sobre del que s'ha contractat",
       "seatsMore": "Afegeix un seient",
-      "seatsLess": "Treu un seient"
+      "seatsLess": "Treu un seient",
+      "offerBadge": "Black Friday · −{pct}",
+      "offerProPrice": "{monthly} per seient al mes {months, plural, one {el primer mes} other {els # primers mesos}} (després, {afterMonthly}) · {yearly} per seient a la primera factura anual (després, {afterYearly})",
+      "offerTeamPrice": "{monthly} al mes {months, plural, one {el primer mes} other {els # primers mesos}} (després, {afterMonthly}) · {yearly} el primer any (després, {afterYearly}) · {included} seients inclosos",
+      "offerTeamHint": "Team inclou {included} seients; cada seient més costa {extra} al mes {months, plural, one {el primer mes} other {els # primers mesos}} (després, {after}). No se’n poden comprar menys de {included}.",
+      "offerCheckoutMonthly": "Subscriu-t’hi — {monthly}/seient/mes {months, plural, one {el primer mes} other {els # primers mesos}} →",
+      "offerCheckoutYearly": "Subscriu-t’hi — {yearly}/seient el primer any →",
+      "offerCheckoutTeamMonthly": "Subscriu-te a Team — des de {monthly}/mes {months, plural, one {el primer mes} other {els # primers mesos}} →",
+      "offerCheckoutTeamYearly": "Subscriu-te a Team — des de {yearly} el primer any →",
+      "offerNote": "<b>Black Friday:</b> −{pct} a {months, plural, one {la primera factura mensual} other {les # primeres factures mensuals}} o a la primera anual; després, el preu normal. La pots contractar fins al {until}, hora de Madrid. No s’acumula amb altres codis. <terms>Condicions de l’oferta</terms>",
+      "offerWithCode": "Els descomptes no s’acumulen: si el codi {codigo} és personal per al teu compte, o descompta almenys el mateix durant almenys el mateix temps, en pagar s’aplicarà el teu codi; si no, l’oferta Black Friday."
     },
     "referenceLedgerCards": {
       "proven": "comprovat",
@@ -1244,6 +1266,7 @@
       "titleMark": "estalvi",
       "sub": "Executa el motor open source a la teva infraestructura. Connecta Savings Cloud per centralitzar el mesurament i la gestió del teu equip, amb plans de quota fixa.",
       "ctaStart": "Comença amb Measure",
+      "ctaStartNote": "Measure és el pla gratuït de Savings Cloud: {orgs, plural, one {# organització} other {# organitzacions}}, {seats} seients i {requests} peticions al dia.",
       "ctaBench": "Veure resultats reproduïbles",
       "panelAlt": "El tauler de Savings Cloud amb les dades del banc públic: l'estalvi mesurat i el seu repartiment per model.",
       "panelCaption": "Tauler de demostració amb la tirada {bateria} del banc públic: el {titular} és el dels quatre models junts. El rebut és només {modelo}.",
@@ -1421,7 +1444,9 @@
       ],
       "taxNote": "IVA no inclòs. Si la vostra empresa té NIF-IVA intracomunitari, s'aplica la inversió del subjecte passiu.",
       "community": "<b>Community no és un pla.</b> El motor open source és gratuït i funciona sense compte: <install>instal·la’l</install> quan vulguis. Els quatre plans de sota són de Savings Cloud.",
-      "fullTerms": "Veure els preus publicats"
+      "fullTerms": "Veure els preus publicats",
+      "offer": "<b>Black Friday:</b> −{pct} a Pro i Team, {months, plural, one {el primer mes} other {els # primers mesos}} amb pagament mensual o el primer any amb pagament anual; després, el preu normal. La pots contractar fins al {until}, hora de Madrid. <terms>Condicions de l’oferta</terms>",
+      "offerPill": "Black Friday −{pct} · {amount} {per}, {months, plural, one {el primer mes} other {els # primers mesos}}; després, {after}"
     },
     "footer": {
       "ctaTitle": "Mesura-ho amb el teu propi trànsit",
@@ -1724,6 +1749,13 @@
       "pause": "Atura la rotació",
       "play": "Reprèn la rotació",
       "show": "Mostra {platform}"
+    },
+    "thanks": {
+      "kicker": "Peerlist Launchpad · Projecte n.º 1 de la setmana",
+      "title": "Gràcies a totes les persones que ens van donar suport",
+      "body": "BiVelio Savings Layer va ser el projecte n.º 1 de la setmana a Peerlist. Ho vam aconseguir gràcies a cada vot, cada comentari i cada persona que el va provar. Gràcies de tot cor.",
+      "cta": "Veure el projecte a Peerlist",
+      "alt": "BiVelio Savings Layer, projecte n.º 1 de la setmana a Peerlist Launchpad: «Thank you for your support!», amb les fotos de les persones que ens van donar suport."
     }
   },
   "invitacion": {
@@ -2318,6 +2350,15 @@
       },
       "termsTitle": "Condicions de cada pla"
     },
+    "offer": {
+      "title": "Oferta Black Friday",
+      "what": "<b>Què inclou:</b> un {pct} de descompte a Pro i a Team, també a cada seient addicional de Team. Measure continua sent gratuït i Enterprise no canvia.",
+      "amounts": "<b>Amb l’oferta:</b> Pro, {proMonthly} per seient i mes o {proYearly} per seient a la primera factura anual. Team, {teamMonthly} al mes o {teamYearly} el primer any, amb {included} seients inclosos; cada seient addicional, {extraMonthly} al mes o {extraYearly} a la primera factura anual. En {currency}.",
+      "duration": "<b>Quant dura:</b> el descompte dura {months, plural, one {un mes} other {# mesos}} des que et subscrius. Amb pagament mensual cobreix {months, plural, one {la primera quota} other {les # primeres quotes}}; amb pagament anual, la quota del primer any. Els seients que afegeixis {months, plural, one {en aquest mes} other {en aquests # mesos}} també porten el descompte; els que afegeixis després es facturen, prorratejats, al preu normal. Després pagues el preu normal: a Pro, {proMonthly} per seient i mes o {proYearly} per seient i any; a Team, {teamMonthly} al mes o {teamYearly} a l’any, i {extraMonthly} al mes o {extraYearly} a l’any per cada seient addicional.",
+      "until": "<b>Fins quan:</b> val per a les subscripcions noves a Pro o Team que es contractin des del teu compte fins al {until}, hora de Madrid ({utc} UTC). A partir d’aquell moment el web i el pagament tornen sols als preus normals. Qui s’hi va subscriure amb l’oferta conserva el que li quedi {months, plural, one {del primer mes} other {dels # primers mesos}} o del primer any.",
+      "rules": "<b>No és retroactiva:</b> no canvia el preu de les subscripcions contractades abans de l’oferta. <b>No s’acumula</b> amb altres codis de promoció: s’aplica un sol descompte. Si portes un codi propi que sigui personal per al teu compte, o que descompti almenys el mateix durant almenys el mateix temps, s’aplica el teu en lloc de l’oferta; si no, aquesta oferta.",
+      "scope": "El descompte s’aplica a la quota de la subscripció. L’ajust pels seients usats de més en un mes ja tancat (vegeu «Com es compta i es cobra un seient») es factura al preu normal. <b>Els imports no inclouen IVA.</b>"
+    },
     "seat": {
       "title": "Com es compta i es cobra un seient",
       "cycle": "La quota per seient es cobra a través d'Stripe per cada cicle mensual o anual de la teva subscripció, comptat des del dia que comença.",
@@ -2431,6 +2472,14 @@
         "unit": "Per al que no cap al pagament en línia.",
         "summary": "Més seients, un contracte propi o condicions de factura pactades.",
         "cta": "Escriu-nos"
+      },
+      "offer": {
+        "badge": "Black Friday · −{pct}",
+        "monthly": "{months, plural, one {El primer mes} other {Els # primers mesos}}; després, {amount}",
+        "yearly": "El primer any; després, {amount}",
+        "extraMonthly": "{amount} al mes {months, plural, one {el primer mes} other {els # primers mesos}}; després, {after}",
+        "extraYearly": "{amount} a la primera factura anual; després, {after}",
+        "terms": "Condicions de l’oferta"
       }
     },
     "legacy": {

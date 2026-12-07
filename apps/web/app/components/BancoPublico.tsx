@@ -1048,6 +1048,7 @@ export function BancoPublico({
   locale,
   palancaTtl,
   etiquetas,
+  trasElHeroe,
   indice,
   comparacion,
   explicacion,
@@ -1060,6 +1061,8 @@ export function BancoPublico({
   palancaTtl?: PalancaTtl;
   /** Las etiquetas de clase de evidencia (`ui.evidence.*`). Con ellas, cada sección con cifras lleva su insignia. */
   etiquetas?: EtiquetasDeEvidencia;
+  /** Hueco justo tras el héroe: el aviso de cookies, que pinta la página (CEO, 30-11). */
+  trasElHeroe?: ReactNode;
   /**
    * Hueco tras la cabecera: el índice y los filtros de lectura, que pinta la
    * página (benchmarks/page.tsx). Este componente no lleva enlaces de
@@ -1105,6 +1108,7 @@ export function BancoPublico({
         <p className="lede">{t("lede", { modelos: f.ent(banco.modelos.length) })}</p>
         <Estadisticas banco={banco} t={t} f={f} />
       </HeroeDeCampana>
+      {trasElHeroe}
       {indice}
       <Metodo banco={banco} t={t} f={f} ricos={ricos} />
       {explicacion}

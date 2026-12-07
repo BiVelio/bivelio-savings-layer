@@ -36,8 +36,8 @@ import {
  *
  * La franja de arriba y la tarjeta del final de la portada enseñan las
  * plataformas del registro: al azar en cada carga, una en cada hueco y nunca
- * la misma. Aquí se prueban las fechas (dos semanas desde el 22-11), el
- * reparto con 1, 2 y N plataformas, que el guion en línea pinte lo mismo que
+ * la misma. Aquí se prueban las fechas (dos semanas desde el 22-11; desde el
+ * 30-11, solo Peerlist en la franja), el reparto con 1, 2 y N plataformas, que el guion en línea pinte lo mismo que
  * calcularán los componentes, los textos en los 12 idiomas y lo que exige el
  * registro a cada entrada (para que añadir una no rompa nada en silencio).
  */
@@ -49,6 +49,9 @@ const FIN = Date.UTC(2026, 11, 6, 8);
 const HOY = Date.UTC(2026, 10, 20, 12);
 const PH = plataforma("product-hunt")!;
 const DH = plataforma("devhunt")!;
+const PL = plataforma("peerlist")!;
+/** Lunes 30-11-2026, 00:00Z: el lanzamiento en Peerlist (decisión del dueño de ese día: desde aquí, la franja es solo suya). */
+const PEERLIST = Date.UTC(2026, 10, 30);
 
 /** Una plataforma inventada, para probar con N. */
 const inventada = (id: string, extra: Partial<Plataforma> = {}): Plataforma => ({
@@ -64,15 +67,16 @@ const inventada = (id: string, extra: Partial<Plataforma> = {}): Plataforma => (
 });
 
 describe("el registro", () => {
-  it("Product Hunt y DevHunt, por este orden (la primera es la de la franja sin JavaScript)", () => {
-    expect(PLATAFORMAS.map((p) => p.id)).toEqual(["product-hunt", "devhunt"]);
-    expect(ordenPorDefecto()).toEqual(["product-hunt", "devhunt"]);
+  it("Product Hunt, DevHunt y Peerlist, por este orden (la primera es la de la franja sin JavaScript)", () => {
+    expect(PLATAFORMAS.map((p) => p.id)).toEqual(["product-hunt", "devhunt", "peerlist"]);
+    expect(ordenPorDefecto()).toEqual(["product-hunt", "devhunt", "peerlist"]);
   });
 
-  it("Product Hunt: del domingo 22-11 a las 08:00Z al domingo 6-12 a las 08:00Z, con aviso previo", () => {
+  it("Product Hunt: en la franja del domingo 22-11 a las 08:00Z al lunes 30-11 a las 00:00Z (lanzamiento en Peerlist), con aviso previo", () => {
     expect(new Date(PH.desde).toISOString()).toBe("2026-11-22T08:00:00.000Z");
-    expect(new Date(PH.hasta).toISOString()).toBe("2026-12-06T08:00:00.000Z");
-    expect(PH.hasta - PH.desde).toBe(14 * DIA);
+    // Hasta el 30-11 iba hasta el 6-12; el dueño le dio a Peerlist el resto de la campaña.
+    expect(new Date(PH.hasta).toISOString()).toBe("2026-11-30T00:00:00.000Z");
+    expect(PH.hasta).toBe(PL.desde);
     expect(PH.aviso).toBe(true);
   });
 
@@ -81,7 +85,32 @@ describe("el registro", () => {
     expect(DH.hasta).toBe(PH.hasta);
     expect(DH.aviso).toBe(false);
     expect(DH.ficha.franja).toBe("https://devhunt.org/tool/bivelio-savings-layer");
+  });
+
+  it("Peerlist (30-11): sin aviso previo, la ÚNICA en campaña desde que abre hasta el final (6-12, 08:00Z)", () => {
+    expect(new Date(PL.desde).toISOString()).toBe("2026-11-30T00:00:00.000Z");
+    expect(PL.hasta).toBe(FIN);
     expect(finDeTodas()).toBe(FIN);
+    expect(PL.aviso).toBe(false);
+    // Ninguna otra sigue en campaña mientras dura la suya.
+    for (const p of PLATAFORMAS) if (p !== PL) expect(p.hasta).toBeLessThanOrEqual(PL.desde);
+    // El enlace de su código de inserción, tal cual, en la franja y en la tarjeta.
+    expect(PL.ficha).toEqual({ franja: "https://peerlist.io/bivelio/project/bivelio-savings-layer", tarjeta: "https://peerlist.io/bivelio/project/bivelio-savings-layer" });
+    // El verde de Peerlist con texto tinta (el blanco no pasaría AA).
+    expect(PL.color).toEqual({ fondo: "#00AA45", texto: "#0F1218", realce: "#14B456" });
+    expect(PL.insignia).toBeUndefined();
+  });
+
+  it("Peerlist: su insignia de «#1 Project of the Week», las dos de su código de inserción (clara y oscura), tal cual", () => {
+    const base = "https://dqy38fnwh4fqs.cloudfront.net/website/project-spotlight/project-week-rank-one";
+    expect(PL.insigniaEnVivo).toEqual({
+      href: "https://peerlist.io/bivelio/project/bivelio-savings-layer",
+      claro: `${base}-light.svg`,
+      oscuro: `${base}-dark.svg`,
+      width: 271,
+      height: 64,
+      alt: "BiVelio Savings Layer - #1 Project of the Week on Peerlist",
+    });
   });
 
   it("los enlaces de Product Hunt llevan los UTM de la web, no los de LinkedIn ni X", () => {
@@ -140,6 +169,16 @@ describe("el registro", () => {
       }
       expect(new URL(p.insignia.origen).protocol).toBe("https:");
     });
+
+    it("si da insignia viva: https, el mismo host para los dos temas, distintas, con tamaño y alt", () => {
+      if (!p.insigniaEnVivo) return;
+      const { href, claro, oscuro, width, height, alt } = p.insigniaEnVivo;
+      for (const url of [href, claro, oscuro]) expect(new URL(url).protocol).toBe("https:");
+      expect(new URL(claro).origin).toBe(new URL(oscuro).origin);
+      expect(claro).not.toBe(oscuro);
+      expect(Number.isInteger(width) && Number.isInteger(height) && width > 0 && height > 0).toBe(true);
+      expect(alt.trim().length).toBeGreaterThan(3);
+    });
   });
 
   it("el coral de Product Hunt: el blanco no pasaría AA; con tinta da 6,33:1", () => {
@@ -148,19 +187,28 @@ describe("el registro", () => {
 });
 
 describe("el estado de cada plataforma en el tiempo", () => {
-  it("Product Hunt: antes (avísame), durante dos semanas, después", () => {
+  it("Product Hunt: antes (avísame), durante hasta el lanzamiento en Peerlist, después", () => {
     expect(estadoDe(PH, HOY)).toBe("antes");
     expect(estadoDe(PH, LANZAMIENTO - 1)).toBe("antes");
     expect(estadoDe(PH, LANZAMIENTO)).toBe("durante");
     expect(estadoDe(PH, Date.UTC(2026, 10, 29, 8))).toBe("durante");
-    expect(estadoDe(PH, FIN - 1)).toBe("durante");
+    expect(estadoDe(PH, PEERLIST - 1)).toBe("durante");
+    expect(estadoDe(PH, PEERLIST)).toBe("despues");
     expect(estadoDe(PH, FIN)).toBe("despues");
   });
 
-  it("DevHunt: durante desde ya, hasta el mismo final", () => {
+  it("DevHunt: durante desde ya, hasta el lanzamiento en Peerlist", () => {
     expect(estadoDe(DH, HOY)).toBe("durante");
-    expect(estadoDe(DH, FIN - 1)).toBe("durante");
-    expect(estadoDe(DH, FIN)).toBe("despues");
+    expect(estadoDe(DH, PEERLIST - 1)).toBe("durante");
+    expect(estadoDe(DH, PEERLIST)).toBe("despues");
+  });
+
+  it("Peerlist: no se enseña antes del 30-11 (sin aviso) y está en campaña hasta el final", () => {
+    expect(estadoDe(PL, HOY)).toBeNull();
+    expect(estadoDe(PL, PEERLIST - 1)).toBeNull();
+    expect(estadoDe(PL, PEERLIST)).toBe("durante");
+    expect(estadoDe(PL, FIN - 1)).toBe("durante");
+    expect(estadoDe(PL, FIN)).toBe("despues");
   });
 
   it("sin aviso previo, una plataforma no se enseña hasta que abre", () => {
@@ -176,20 +224,25 @@ describe("el estado de cada plataforma en el tiempo", () => {
   });
 
   it("las fronteras salen del registro, ordenadas y sin repetir", () => {
-    expect(fronteras()).toEqual([DH.desde, LANZAMIENTO, FIN]);
+    expect(fronteras()).toEqual([DH.desde, LANZAMIENTO, PEERLIST, FIN]);
     expect(siguienteFronteraDe(HOY)).toBe(LANZAMIENTO);
-    expect(siguienteFronteraDe(LANZAMIENTO)).toBe(FIN);
+    expect(siguienteFronteraDe(LANZAMIENTO)).toBe(PEERLIST);
+    expect(siguienteFronteraDe(PEERLIST)).toBe(FIN);
     expect(siguienteFronteraDe(FIN)).toBeNull();
   });
 
   it("qué piezas lleva el HTML según cuándo se renderizó", () => {
-    expect(piezasDeFranja(HOY).map((p) => `${p.id}:${p.estado}`)).toEqual(["product-hunt:antes", "product-hunt:durante", "devhunt:durante"]);
-    expect(piezasDeFranja(LANZAMIENTO).map((p) => `${p.id}:${p.estado}`)).toEqual(["product-hunt:durante", "devhunt:durante"]);
+    // La pieza de Peerlist va desde antes de que abra: sin aviso, el HTML de un
+    // build anterior la lleva escondida hasta el 30.
+    expect(piezasDeFranja(HOY).map((p) => `${p.id}:${p.estado}`)).toEqual(["product-hunt:antes", "product-hunt:durante", "devhunt:durante", "peerlist:durante"]);
+    expect(piezasDeFranja(LANZAMIENTO).map((p) => `${p.id}:${p.estado}`)).toEqual(["product-hunt:durante", "devhunt:durante", "peerlist:durante"]);
+    // Desde el 30-11, una sola pieza: la de Peerlist.
+    expect(piezasDeFranja(PEERLIST).map((p) => `${p.id}:${p.estado}`)).toEqual(["peerlist:durante"]);
     expect(piezasDeFranja(FIN)).toEqual([]);
     expect(piezasDeFranja(Number.NaN)).toEqual([]);
     // La tarjeta conserva todas las plataformas, también después de la campaña.
-    expect(piezasDeTarjeta(HOY)).toEqual([{ id: "product-hunt", conAviso: true }, { id: "devhunt", conAviso: false }]);
-    expect(piezasDeTarjeta(FIN + DIA)).toEqual([{ id: "product-hunt", conAviso: false }, { id: "devhunt", conAviso: false }]);
+    expect(piezasDeTarjeta(HOY)).toEqual([{ id: "product-hunt", conAviso: true }, { id: "devhunt", conAviso: false }, { id: "peerlist", conAviso: false }]);
+    expect(piezasDeTarjeta(FIN + DIA)).toEqual([{ id: "product-hunt", conAviso: false }, { id: "devhunt", conAviso: false }, { id: "peerlist", conAviso: false }]);
   });
 });
 
@@ -207,10 +260,21 @@ describe("el reparto: la franja y la tarjeta nunca enseñan la misma", () => {
     expect(r(LANZAMIENTO, ["devhunt", "product-hunt"])).toMatchObject({ franja: "devhunt", tarjeta: "product-hunt", boton: "vivo" });
   });
 
-  it("al avanzar el carrusel, la franja toma la que la tarjeta suelta: Product Hunt siempre a la vista", () => {
-    for (const orden of [["product-hunt", "devhunt"], ["devhunt", "product-hunt"]]) {
+  /** Los seis órdenes de las tres plataformas del registro: los que puede dejar el guion. */
+  const ORDENES = [
+    ["product-hunt", "devhunt", "peerlist"],
+    ["product-hunt", "peerlist", "devhunt"],
+    ["devhunt", "product-hunt", "peerlist"],
+    ["devhunt", "peerlist", "product-hunt"],
+    ["peerlist", "product-hunt", "devhunt"],
+    ["peerlist", "devhunt", "product-hunt"],
+  ];
+
+  it("al avanzar el carrusel, la franja toma la que la tarjeta suelta: Product Hunt siempre a la vista (del 22 al 30-11, aún sin Peerlist)", () => {
+    for (const orden of ORDENES) {
       for (let k = -4; k <= 9; k++) {
         const x = r(LANZAMIENTO + DIA, orden, k);
+        expect(x.enTarjeta).not.toContain("peerlist");
         expect(x.franja).not.toBe(x.tarjeta);
         expect([x.franja, x.tarjeta]).toContain("product-hunt");
         if (k > -4) expect(x.franja).toBe(r(LANZAMIENTO + DIA, orden, k - 1).tarjeta);
@@ -218,10 +282,29 @@ describe("el reparto: la franja y la tarjeta nunca enseñan la misma", () => {
     }
   });
 
-  it("después de la campaña: la franja vuelve a ser la de BiVelio y la tarjeta sigue con las dos", () => {
-    const x = r(FIN, ["devhunt", "product-hunt"]);
+  it("desde el 30-11 y hasta el final: la franja es SIEMPRE Peerlist (cualquier orden, cualquier paso); la tarjeta gira con las tres", () => {
+    for (const t of [PEERLIST, PEERLIST + DIA, FIN - 1]) {
+      for (const orden of ORDENES) {
+        const enTarjeta = new Set<string>();
+        for (let k = -3; k <= 8; k++) {
+          const x = r(t, orden, k);
+          expect(x).toMatchObject({ franja: "peerlist", estadoFranja: "durante" });
+          expect(x.enTarjeta).toEqual(orden);
+          expect(x.hojaFranja).toContain('.announce-pila>[data-lz="peerlist:durante"]{visibility:visible;opacity:1}');
+          expect(x.hojaFranja).toContain(".announce{background:#00AA45;color:#0F1218}");
+          enTarjeta.add(x.tarjeta!);
+        }
+        expect([...enTarjeta].sort()).toEqual(["devhunt", "peerlist", "product-hunt"]);
+      }
+    }
+    // También en el HTML del servidor (sin azar) de una página regenerada desde el 30.
+    expect(repartoDelServidor(PEERLIST + DIA)).toMatchObject({ franja: "peerlist", estadoFranja: "durante" });
+  });
+
+  it("después de la campaña: la franja vuelve a ser la de BiVelio y la tarjeta sigue con todas", () => {
+    const x = r(FIN, ["devhunt", "product-hunt", "peerlist"]);
     expect(x.franja).toBeNull();
-    expect(x.enTarjeta).toEqual(["devhunt", "product-hunt"]);
+    expect(x.enTarjeta).toEqual(["devhunt", "product-hunt", "peerlist"]);
     expect(x.tarjeta).toBe("product-hunt");
     expect(x.boton).toBe("vivo");
     expect(x.hojaFranja).toContain(".announce-pila>:not([data-lz]){visibility:visible;opacity:1}");
@@ -265,11 +348,22 @@ describe("el reparto: la franja y la tarjeta nunca enseñan la misma", () => {
     expect(repartir(filas, t2, t2, ["a", "b", "c"], 1)).toMatchObject({ tarjeta: "c", franja: "a" });
   });
 
-  it("barajar: una permutación, sin tocar la original; salen los dos órdenes", () => {
+  it("barajar: una permutación, sin tocar la original; salen los seis órdenes", () => {
     const ids = ordenPorDefecto();
-    expect(barajar(ids, () => 0.9)).toEqual(["product-hunt", "devhunt"]);
-    expect(barajar(ids, () => 0.1)).toEqual(["devhunt", "product-hunt"]);
-    expect(ids).toEqual(["product-hunt", "devhunt"]);
+    expect(barajar(ids, () => 0.9)).toEqual(["product-hunt", "devhunt", "peerlist"]);
+    expect(barajar(ids, () => 0.1)).toEqual(["devhunt", "peerlist", "product-hunt"]);
+    expect(ids).toEqual(["product-hunt", "devhunt", "peerlist"]);
+    let s = 7;
+    const azar = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const vistos = new Set<string>();
+    for (let i = 0; i < 300; i++) {
+      const o = barajar(ids, azar);
+      expect(esOrdenValido(o)).toBe(true);
+      vistos.add(o.join(","));
+    }
+    expect([...vistos].sort()).toEqual(ORDENES.map((o) => o.join(",")).sort());
+    // El orden de dos de un HTML de antes de Peerlist ya no es válido: se baraja de nuevo.
+    expect(esOrdenValido(["product-hunt", "devhunt"])).toBe(false);
     expect(esOrdenValido(["devhunt"])).toBe(false);
     expect(esOrdenValido(["devhunt", "devhunt"])).toBe(false);
     expect(esOrdenValido(["devhunt", "otra"])).toBe(false);
@@ -310,9 +404,9 @@ describe("el guion en línea: el reparto al azar antes del primer pintado", () =
     return { doc, win, previa, dejado };
   };
 
-  const instantes = [HOY, LANZAMIENTO - 1, LANZAMIENTO, LANZAMIENTO + DIA, FIN - 1, FIN, FIN + 30 * DIA];
+  const instantes = [HOY, LANZAMIENTO - 1, LANZAMIENTO, LANZAMIENTO + DIA, PEERLIST - 1, PEERLIST, PEERLIST + DIA, FIN - 1, FIN, FIN + 30 * DIA];
 
-  it.each([HOY, LANZAMIENTO + DIA])("HTML renderizado en %i: en cada instante y con cada azar, pinta lo que calcularán los componentes", (construido) => {
+  it.each([HOY, LANZAMIENTO + DIA, PEERLIST + DIA])("HTML renderizado en %i: en cada instante y con cada azar, pinta lo que calcularán los componentes", (construido) => {
     const guion = guionDeLanzamiento(construido)!;
     for (const t of instantes.filter((x) => x >= construido)) {
       for (const azar of [0.1, 0.9]) {
@@ -337,6 +431,18 @@ describe("el guion en línea: el reparto al azar antes del primer pintado", () =
     expect(b.f.css).toContain('.announce-pila>[data-lz="devhunt:durante"]{visibility:visible;opacity:1}');
     expect(b.f.css).toContain(".announce{background:#0F172A;color:#F8FAFC}");
     expect(b.t.css).toContain('.lz-diapo[data-lz-d="product-hunt"]>*{visibility:visible;opacity:1;transform:none}');
+  });
+
+  it("un HTML de antes del 30-11, abierto después: Product Hunt y DevHunt salen de la pila y la franja es la de Peerlist, con cualquier azar", () => {
+    for (const construido of [HOY, LANZAMIENTO + DIA]) {
+      for (const azar of [0.1, 0.5, 0.9]) {
+        const { f } = ejecutar(guionDeLanzamiento(construido)!, PEERLIST + DIA, azar).dejado!;
+        expect(f.css).toContain('.announce-pila>[data-lz="product-hunt:durante"]{display:none}');
+        expect(f.css).toContain('.announce-pila>[data-lz="devhunt:durante"]{display:none}');
+        expect(f.css).toContain('.announce-pila>[data-lz="peerlist:durante"]{visibility:visible;opacity:1}');
+        expect(f.css).toContain(".announce{background:#00AA45;color:#0F1218}");
+      }
+    }
   });
 
   it("un HTML de antes del lanzamiento, abierto después: el «avísame» sale de la pila y el botón dice «échale un vistazo»", () => {
@@ -364,7 +470,9 @@ describe("el guion en línea: el reparto al azar antes del primer pintado", () =
     const guion = guionDeLanzamiento(FIN + DIA)!;
     const { dejado } = ejecutar(guion, FIN + 2 * DIA, 0.1);
     expect(dejado!.f.css).toBe("");
-    expect(dejado!.t.css).toContain('.lz-diapo[data-lz-d="product-hunt"]>*{visibility:visible');
+    // Con ese azar el orden es devhunt, peerlist, product-hunt: la tarjeta abre en la segunda.
+    expect(dejado!.o).toEqual(["devhunt", "peerlist", "product-hunt"]);
+    expect(dejado!.t.css).toContain('.lz-diapo[data-lz-d="peerlist"]>*{visibility:visible');
     // Con una sola plataforma y la campaña acabada no hay nada que repartir: sin guion.
     expect(guionDeLanzamiento(FIN + DIA, [PH])).toBeNull();
   });
@@ -392,7 +500,7 @@ describe("el guion en línea: el reparto al azar antes del primer pintado", () =
     retirarHojaDeLanzamiento("t", d, win);
     expect(doc.adoptedStyleSheets).toEqual([previa]);
     // El orden de la carga se queda: lo lee la rotación.
-    expect((win[CLAVE_LANZAMIENTO] as { o: string[] }).o).toHaveLength(2);
+    expect((win[CLAVE_LANZAMIENTO] as { o: string[] }).o).toHaveLength(3);
     retirarHojaDeLanzamiento("t", d, {});
   });
 });
@@ -426,9 +534,11 @@ describe("la rotación de la carga (la que comparten la franja y la tarjeta)", (
   };
 
   it("recoge el orden que dejó el guion; si no es válido, baraja", () => {
-    expect(crearRotacion(entorno(HOY, { ordenDelGuion: () => ["devhunt", "product-hunt"] }).e).leer().orden).toEqual(["devhunt", "product-hunt"]);
-    expect(crearRotacion(entorno(HOY, { ordenDelGuion: () => ["devhunt"] }).e).leer().orden).toEqual(["product-hunt", "devhunt"]);
-    expect(crearRotacion(entorno(HOY, { azar: () => 0.1 }).e).leer().orden).toEqual(["devhunt", "product-hunt"]);
+    expect(crearRotacion(entorno(HOY, { ordenDelGuion: () => ["devhunt", "peerlist", "product-hunt"] }).e).leer().orden).toEqual(["devhunt", "peerlist", "product-hunt"]);
+    expect(crearRotacion(entorno(HOY, { ordenDelGuion: () => ["devhunt"] }).e).leer().orden).toEqual(["product-hunt", "devhunt", "peerlist"]);
+    // Uno de dos (de un HTML de antes de Peerlist) tampoco vale.
+    expect(crearRotacion(entorno(HOY, { ordenDelGuion: () => ["devhunt", "product-hunt"] }).e).leer().orden).toEqual(["product-hunt", "devhunt", "peerlist"]);
+    expect(crearRotacion(entorno(HOY, { azar: () => 0.1 }).e).leer().orden).toEqual(["devhunt", "peerlist", "product-hunt"]);
   });
 
   it("avanzar e ir a una plataforma mueven la tarjeta, y la franja con ella", () => {
@@ -447,7 +557,7 @@ describe("la rotación de la carga (la que comparten la franja y la tarjeta)", (
     expect(avisos).toBe(2);
   });
 
-  it("cruza sola las fronteras con la pestaña abierta: el lanzamiento y el final", () => {
+  it("cruza sola las fronteras con la pestaña abierta: el lanzamiento, Peerlist y el final", () => {
     const { e, avanzarA, pendientes } = entorno(HOY);
     const rot = crearRotacion(e);
     expect(rot.reparto()).toMatchObject({ franja: "product-hunt", estadoFranja: "antes" });
@@ -455,6 +565,8 @@ describe("la rotación de la carga (la que comparten la franja y la tarjeta)", (
     expect(rot.reparto().estadoFranja).toBe("antes");
     avanzarA(LANZAMIENTO + 1);
     expect(rot.reparto().estadoFranja).toBe("durante");
+    avanzarA(PEERLIST + 1);
+    expect(rot.reparto()).toMatchObject({ franja: "peerlist", estadoFranja: "durante" });
     avanzarA(FIN + 1);
     expect(rot.reparto().franja).toBeNull();
     // Sin más fronteras, nada programado.
@@ -554,7 +666,10 @@ describe("los textos, en los 12 idiomas", () => {
     expect(en.lema).toBe("Cut LLM costs with an open-source savings layer");
     expect(en.porPlataforma["product-hunt"]).toEqual({ kicker: "Find us on Product Hunt", aviso: "Get notified on Product Hunt", vivo: "Check it out on Product Hunt", ver: "Show Product Hunt" });
     expect(en.porPlataforma.devhunt).toEqual({ kicker: "Find us on DevHunt", aviso: "Get notified on DevHunt", vivo: "Check it out on DevHunt", ver: "Show DevHunt" });
+    expect(en.porPlataforma.peerlist).toEqual({ kicker: "Find us on Peerlist", aviso: "Get notified on Peerlist", vivo: "Check it out on Peerlist", ver: "Show Peerlist" });
     expect(textoDe(traductor("es", "nav"), "launchLive", DH)).toBe("Savings Layer ya está en DevHunt — apóyanos");
+    expect(textoDe(traductor("en", "nav"), "launchLive", PL)).toBe("Savings Layer is live on Peerlist — support us");
+    expect(textoDe(traductor("es", "nav"), "launchLive", PL)).toBe("Savings Layer ya está en Peerlist — apóyanos");
     expect(textoDe(traductor("es", "nav"), "launchSoon", PH, { date: "domingo, 22 de noviembre" })).toBe("Lanzamos en Product Hunt el domingo, 22 de noviembre — recibe el aviso");
   });
 

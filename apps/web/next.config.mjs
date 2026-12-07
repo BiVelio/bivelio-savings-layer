@@ -84,6 +84,13 @@ const gtagPing = [...gtagScript, "https://www.google.com", "https://ad.doublecli
 // en connect-src (la insignia no ejecuta nada ni hace fetch).
 const productHuntImg = ["https://api.producthunt.com"];
 
+// 30-11: la insignia oficial de Peerlist, en el héroe de la portada y en el
+// pie, sin fecha de fin (dueño, 6-12). Desde el 7-12 es la de «#1 Project of
+// the Week», que Peerlist sirve desde su CloudFront (ya no la del recuento de
+// votos de peerlist.io, que deja de pedirse). Es una IMAGEN —un SVG— y solo
+// entra en img-src. Nunca en script-src, connect-src ni frame-src.
+const peerlistImg = ["https://dqy38fnwh4fqs.cloudfront.net"];
+
 // Solo en desarrollo: el runtime de `next dev` (React Refresh y los source
 // maps) evalúa cadenas y, con la CSP de producción, el navegador lo bloqueaba
 // en silencio — ningún componente de cliente llegaba a hidratarse en
@@ -95,7 +102,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${evalEnDesarrollo} ${gtagScript.join(" ")}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: ${gtagPing.join(" ")} ${productHuntImg.join(" ")}`,
+  `img-src 'self' data: ${gtagPing.join(" ")} ${productHuntImg.join(" ")} ${peerlistImg.join(" ")}`,
   "font-src 'self'",
   `connect-src 'self' ${authOrigins.join(" ")} ${gtagPing.join(" ")}`,
   "base-uri 'self'",
@@ -165,10 +172,20 @@ const nextConfig = {
    * era un 500. Es la URL corta que se comparte en notas de versión y correos, y
    * la guía solo existe en inglés con su `canonical` en /en: va ahí directamente.
    */
+  /*
+   * `/.well-known/llms.txt` y `/.well-known/llms-full.txt` (auditoría SEO,
+   * 2026-11-30). La propuesta de llmstxt.org pone los ficheros en la raíz, pero
+   * algunos comprobadores y agentes los buscan también ahí. Sin esto, next-intl
+   * los llevaba a `/en/.well-known/llms.txt`, que es un 404: una redirección que
+   * acaba en 404 es peor que un 404. Las redirecciones de aquí corren ANTES del
+   * middleware, así que su `matcher` no cambia.
+   */
   async redirects() {
     return [
       { source: "/landing.html", destination: "/", statusCode: 301 },
       { source: "/migrate-to-0.5", destination: "/en/migrate-to-0.5", statusCode: 301 },
+      { source: "/.well-known/llms.txt", destination: "/llms.txt", statusCode: 308 },
+      { source: "/.well-known/llms-full.txt", destination: "/llms-full.txt", statusCode: 308 },
     ];
   },
 };

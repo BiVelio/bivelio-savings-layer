@@ -8,7 +8,7 @@ import { EnlaceConDestino } from "@/app/components/acceso/EnlaceConDestino";
 import { Icono } from "@/app/components/acceso/iconos";
 import { PanelDeMarca } from "@/app/components/acceso/PanelDeMarca";
 import { PlanElegidoEnAlta, SoloSinPlanElegido } from "@/app/components/acceso/PlanElegidoEnAlta";
-import { terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
+import { terminosDeLaOferta, terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
 import { LIMITES_MEDIR, VERSION_MEDIR_AHORRA } from "@/lib/license/medir-publico";
 import { cuentaCompartidaConLaSuite } from "@/lib/auth/cuenta-compartida";
 import { tarifasDeLosPlanes } from "@/lib/stripe/pricing";
@@ -35,13 +35,64 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
   setRequestLocale(locale);
   const t = await getTranslations("auth");
   const tp = await getTranslations("pricingPage");
+  const tn = await getTranslations("nav");
   // El plan elegido en la portada o en /pricing, con el precio de donde lo lee
   // /pricing. Se pinta en el navegador, y solo si el `next` trae ese plan.
   const planes = terminosDeLosPlanes(locale, await tarifasDeLosPlanes());
-  const planElegido = {
-    pro: t("signupPlanPro", { plan: tp("plans.pro.name"), price: planes.pro.mensual }),
-    equipo: t("signupPlanTeam", { plan: tp("plans.team.name"), price: planes.equipo.mensual, seats: planes.equipo.incluidos }),
+  const seats = planes.equipo.incluidos;
+  /** «sin IVA»: tras el precio sin la oferta y en la letra pequeña con ella. */
+  const sinIva = t("signupPlan.exclVat");
+  /** El precio de cada plan y periodo, con los importes que se le pasen (los normales o los de la oferta) y lo que vaya detrás. */
+  const precios = (p: { pro: { mensual: string; anual: string }; equipo: { mensual: string; anual: string } }, cola = "") => ({
+    pro: {
+      monthly: t("signupPlan.proMonthly", { price: p.pro.mensual }) + cola,
+      yearly: t("signupPlan.proYearly", { price: p.pro.anual }) + cola,
+    },
+    equipo: {
+      monthly: t("signupPlan.teamMonthly", { price: p.equipo.mensual, seats }) + cola,
+      yearly: t("signupPlan.teamYearly", { price: p.equipo.anual, seats }) + cola,
+    },
+  });
+  const avisos = {
+    titulo: {
+      pro: t("signupPlan.chosen", { plan: tp("plans.pro.name") }),
+      equipo: t("signupPlan.chosen", { plan: tp("plans.team.name") }),
+    },
+    // Sin la oferta (sin la variable, o pasado el plazo), el «sin IVA» va tras
+    // el precio: si no, el alta dejaría de decirlo justo cuando se apaga la oferta.
+    precio: precios(planes, ` · ${sinIva}`),
   };
+  // Con la oferta Black Friday en plazo: el distintivo de las tarjetas, el
+  // importe con la oferta, cuánto dura y el precio de después y, en pequeño,
+  // hasta cuándo (hora de Madrid), sin IVA y el enlace a sus condiciones, en
+  // otra pestaña y con el nombre de las tarjetas para un lector de pantalla
+  // («Condiciones de la oferta»: «Condiciones» a secas no dice cuáles). El
+  // componente vuelve al aviso normal si se abre pasado el fin (lib/billing/oferta.ts).
+  const oferta = terminosDeLaOferta(locale, await tarifasDeLosPlanes(), Date.now());
+  const conOferta = oferta
+    ? (() => {
+        const rebajado = precios(oferta);
+        const durante = (precio: string, despues: string) => `${precio} · ${t("signupPlan.offerMonthly", { months: oferta.meses, after: despues })}`;
+        const primerAno = (precio: string, despues: string) => `${precio} · ${t("signupPlan.offerYearly", { after: despues })}`;
+        return {
+          hasta: oferta.hasta,
+          distintivo: tp("cards.offer.badge", { pct: oferta.pct }),
+          precio: {
+            pro: {
+              monthly: durante(rebajado.pro.monthly, planes.pro.mensual),
+              yearly: primerAno(rebajado.pro.yearly, planes.pro.anual),
+            },
+            equipo: {
+              monthly: durante(rebajado.equipo.monthly, planes.equipo.mensual),
+              yearly: primerAno(rebajado.equipo.yearly, planes.equipo.anual),
+            },
+          },
+          letra: `${t("signupPlan.offerFine", { until: oferta.fechaCorta })} · ${sinIva}`,
+          condiciones: t("signupPlan.offerTerms"),
+          nombreDeCondiciones: `${tp("cards.offer.terms")} ${tn("newTab")}`,
+        };
+      })()
+    : null;
   return (
     <AccesoShell
       lateral={<PanelDeMarca locale={locale} />}
@@ -54,11 +105,12 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
     >
       <div className="acc-intro">
         <h1>{t("createYourAccount")}</h1>
-        {/* «Una cuenta BiVelio para toda la suite» solo mientras lo sea
-            (BVSALA_CUENTA_PROPIA): sin ella, el resto de la entradilla. */}
-        <p className="sub">{cuentaCompartidaConLaSuite() ? t("signupSubtitle") : t("signupSubtitleSinSuite")}</p>
+        {/* Desde #634 la entradilla ya no habla de la suite («Una cuenta BiVelio
+            para la nube…»): la cuenta compartida la dice la nota de abajo, que
+            sí va detrás de BVSALA_CUENTA_PROPIA. */}
+        <p className="sub">{t("signupSubtitle")}</p>
       </div>
-      <PlanElegidoEnAlta textos={planElegido} />
+      <PlanElegidoEnAlta avisos={avisos} oferta={conOferta} />
       <AuthForm mode="signup" />
       {/* Estático en el HTML; en el navegador conserva el `next` (el plan
           elegido en la portada o la invitación) al pasar al login. */}

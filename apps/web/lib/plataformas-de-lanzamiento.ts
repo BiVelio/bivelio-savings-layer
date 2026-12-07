@@ -2,8 +2,8 @@
  * LAS PLATAFORMAS DE LANZAMIENTO (noviembre–diciembre de 2026).
  *
  * Savings Layer se presenta en varias plataformas a la vez (Product Hunt,
- * DevHunt y las que vengan). Este fichero es el ÚNICO sitio donde se declaran;
- * de él salen los dos huecos de la web que las enseñan:
+ * DevHunt, Peerlist y las que vengan). Este fichero es el ÚNICO sitio donde se
+ * declaran; de él salen los dos huecos de la web que las enseñan:
  *
  *   · la FRANJA de arriba (AnnouncementBar), en todas las páginas;
  *   · la TARJETA del final de la portada (TarjetaLanzamiento), un carrusel.
@@ -50,12 +50,26 @@ export interface Plataforma {
   icono: { viewBox: string; trazos: readonly string[] };
   /** La insignia que da la plataforma, si la da: SVG local en public/ y de dónde salió. */
   insignia?: { claro: string; oscuro?: string; width: number; height: number; alt: string; origen: string };
+  /**
+   * La insignia OFICIAL que sirve la plataforma en vivo (con el recuento de
+   * votos), si la da: el enlace, la imagen de cada tema, su tamaño intrínseco
+   * (reserva el hueco) y su texto alternativo. No se copia: su host va SOLO en
+   * img-src (next.config.mjs). Dónde y cuándo se pinta: franja-lanzamiento.ts.
+   */
+  insigniaEnVivo?: { href: string; claro: string; oscuro: string; width: number; height: number; alt: string };
 }
 
 /** Domingo 22-11-2026, 09:00 en Andorra (CET, UTC+1) = 08:00Z = 00:00 PT: el día de Product Hunt. */
 const LANZAMIENTO_PH = Date.UTC(2026, 10, 22, 8, 0, 0);
 /** Dos semanas después: domingo 6-12-2026 a la misma hora. La franja de BiVelio vuelve entonces. */
 const FIN_DE_LA_CAMPANA = Date.UTC(2026, 11, 6, 8, 0, 0);
+/**
+ * Lunes 30-11-2026, 00:00Z: el lanzamiento en Peerlist. Decisión del dueño de
+ * ese día: desde aquí hasta el final de la campaña, la franja es SOLO la de
+ * Peerlist, en cada carga (Product Hunt y DevHunt acaban su `hasta` aquí y
+ * siguen en la tarjeta).
+ */
+const LANZAMIENTO_PEERLIST = Date.UTC(2026, 10, 30, 0, 0, 0);
 
 export const PLATAFORMAS: readonly Plataforma[] = [
   {
@@ -69,7 +83,8 @@ export const PLATAFORMAS: readonly Plataforma[] = [
       tarjeta: "https://www.producthunt.com/products/bivelio-savings-layer?embed=true&utm_source=embed&utm_medium=post_embed",
     },
     desde: LANZAMIENTO_PH,
-    hasta: FIN_DE_LA_CAMPANA,
+    // Hasta el lanzamiento en Peerlist (30-11): desde ahí la franja es la suya.
+    hasta: LANZAMIENTO_PEERLIST,
     aviso: true,
     // Coral de PH con texto TINTA: 6,33:1 (el blanco daría 2,96:1 y no pasa AA).
     color: { fondo: "#FF6154", texto: "#0F1218", realce: "#FF7366" },
@@ -82,9 +97,10 @@ export const PLATAFORMAS: readonly Plataforma[] = [
       franja: "https://devhunt.org/tool/bivelio-savings-layer",
       tarjeta: "https://devhunt.org/tool/bivelio-savings-layer",
     },
-    // Ya publicada cuando se añadió (20-11-2026); acaba con la campaña.
+    // Ya publicada cuando se añadió (20-11-2026); en la franja hasta el
+    // lanzamiento en Peerlist (30-11), como Product Hunt.
     desde: Date.UTC(2026, 10, 20, 0, 0, 0),
-    hasta: FIN_DE_LA_CAMPANA,
+    hasta: LANZAMIENTO_PEERLIST,
     aviso: false,
     // Los colores de su insignia oscura: pizarra con texto casi blanco (17:1).
     color: { fondo: "#0F172A", texto: "#F8FAFC", realce: "#1E293B" },
@@ -104,6 +120,44 @@ export const PLATAFORMAS: readonly Plataforma[] = [
       height: 54,
       alt: "BiVelio Savings Layer - Featured on DevHunt",
       origen: "https://devhunt.org/badge/bivelio-savings-layer.svg",
+    },
+  },
+  {
+    id: "peerlist",
+    nombre: "Peerlist",
+    ficha: {
+      // El enlace que da Peerlist en su código de inserción, tal cual.
+      franja: "https://peerlist.io/bivelio/project/bivelio-savings-layer",
+      tarjeta: "https://peerlist.io/bivelio/project/bivelio-savings-layer",
+    },
+    // Lanzamiento del lunes 30-11-2026 (ya publicada cuando se añadió): la
+    // ÚNICA en campaña hasta el final, así que la franja es la suya en cada carga.
+    desde: LANZAMIENTO_PEERLIST,
+    hasta: FIN_DE_LA_CAMPANA,
+    aviso: false,
+    // El verde de Peerlist con texto TINTA (el blanco no pasaría AA).
+    color: { fondo: "#00AA45", texto: "#0F1218", realce: "#14B456" },
+    // Su icono (peerlist-mask-icon): la «P» calada en el cuadrado redondeado,
+    // con su ojo relleno (evenodd).
+    icono: {
+      viewBox: "0 0 512 512",
+      trazos: [
+        "M256 0C56.8889 0 0 56.8889 0 256C0 455.111 57.0311 512 256 512C454.969 512 512 455.111 512 256C512 56.8889 454.969 0 256 0ZM138.285 128H239.56C304.815 128 357.714 178.94 357.714 241.778C357.714 304.616 304.815 355.556 239.56 355.556H205.802V420.571H138.285V128ZM205.802 290.54H239.56C267.526 290.54 290.198 268.708 290.198 241.778C290.198 214.847 267.526 193.016 239.56 193.016H205.802V290.54Z",
+      ],
+    },
+    // Las dos insignias de su código de inserción, tal cual: «#1 Project of
+    // the Week» (el proyecto n.º 1 de la semana en Peerlist Launchpad; el
+    // dueño la pasó el 7-12-2026 para ponerla en todos los sitios). SVG de
+    // 271×64 servidos por Peerlist desde su CloudFront (~100 KB cada uno), la
+    // clara en el héroe y la oscura en el pie. Sustituyen a las del
+    // lanzamiento (296×72, con el recuento de votos, ~1,4 MB cada una).
+    insigniaEnVivo: {
+      href: "https://peerlist.io/bivelio/project/bivelio-savings-layer",
+      claro: "https://dqy38fnwh4fqs.cloudfront.net/website/project-spotlight/project-week-rank-one-light.svg",
+      oscuro: "https://dqy38fnwh4fqs.cloudfront.net/website/project-spotlight/project-week-rank-one-dark.svg",
+      width: 271,
+      height: 64,
+      alt: "BiVelio Savings Layer - #1 Project of the Week on Peerlist",
     },
   },
 ];

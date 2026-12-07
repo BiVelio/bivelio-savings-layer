@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator, type AbstractIntlMessages } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { AvisosDelAlta, OfertaDelAlta } from "@/app/components/acceso/PlanElegidoEnAlta";
 import type { TarifasDeLosPlanes } from "@/lib/stripe/pricing";
 
 /**
@@ -11,8 +12,9 @@ import type { TarifasDeLosPlanes } from "@/lib/stripe/pricing";
  *
  * Las dos entradillas de acceso decían «la misma cuenta que usas en toda la
  * suite» y «una cuenta BiVelio para toda la suite» aunque el interruptor
- * estuviera encendido. Aquí se pintan las dos páginas de verdad, con los
- * mensajes reales de los 12 idiomas:
+ * estuviera encendido. La del alta ya no habla de la suite desde #634 (una
+ * sola frase): se pinta igual con el interruptor y sin él. Aquí se pintan las
+ * dos páginas de verdad, con los mensajes reales de los 12 idiomas:
  *   · apagado (hoy): exactamente las frases de siempre;
  *   · encendido: ni una palabra de la suite ni de Shield en todo el HTML.
  */
@@ -63,13 +65,15 @@ vi.mock("@/app/components/acceso/EnlaceConDestino", () => ({
 vi.mock("@/app/components/acceso/AccesoShell", () => ({
   AccesoShell: ({ children }: { children: ReactNode }) => createElement("main", null, children),
 }));
-// Sin plan elegido: el plan lo lee el navegador al montar.
+// Sin plan elegido: el plan lo lee el navegador al montar, y aquí no se monta
+// (el HTML del servidor, como en plan-en-el-alta.test.ts sin `next`).
 vi.mock("@/app/components/acceso/PlanElegidoEnAlta", async (original) => {
   const real = await original<typeof import("@/app/components/acceso/PlanElegidoEnAlta")>();
   return {
     ...real,
-    PlanElegidoEnAlta: ({ textos }: { textos: Record<"pro" | "equipo", string> }) => real.AvisoDelPlan({ plan: null, textos }),
-    SoloSinPlanElegido: ({ children }: { children: ReactNode }) => real.SinPlan({ plan: null, children }),
+    PlanElegidoEnAlta: ({ avisos, oferta = null }: { avisos: AvisosDelAlta; oferta?: OfertaDelAlta | null }) =>
+      real.AvisoAlMontar({ montaje: null, avisos, oferta }),
+    SoloSinPlanElegido: ({ children }: { children: ReactNode }) => real.SinPlan({ eleccion: null, children }),
   };
 });
 
@@ -111,7 +115,8 @@ describe("entrada y alta — BVSALA_CUENTA_PROPIA=1: ni la suite ni Shield", () 
       const a = mensajesDe(loc).auth;
       const { entrada, alta } = await pintar(loc);
       expect(entrada).toContain(`<p class="sub">${enHtml(a.loginSubtitleSinSuite!)}</p>`);
-      expect(alta).toContain(`<p class="sub">${enHtml(a.signupSubtitleSinSuite!)}</p>`);
+      // La entradilla del alta, la de siempre: desde #634 no habla de la suite.
+      expect(alta).toContain(`<p class="sub">${enHtml(a.signupSubtitle!)}</p>`);
       expect(alta).not.toContain(enHtml(a.signupSsoNote!));
       expect(entrada, `${loc}: entrada`).not.toMatch(LA_SUITE);
       expect(alta, `${loc}: alta`).not.toMatch(LA_SUITE);

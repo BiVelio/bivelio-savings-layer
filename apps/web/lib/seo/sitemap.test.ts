@@ -66,16 +66,23 @@ describe("sitemap.xml", () => {
     expect(existsSync(`${WEB}app/[locale]/migrate-to-0.5/page.tsx`)).toBe(true);
   });
 
-  it("toda entrada lleva <lastmod>; el paper, la fecha de su edición", () => {
-    for (const e of entradas) expect(e.lastModified, e.url).toBeTruthy();
+  it("<lastmod> solo con fecha de contenido exacta: el paper, la de su edición; cada guía y el índice, la de su registro", () => {
     expect(entradas.find((e) => e.url.endsWith("/en/paper"))!.lastModified).toBe(EDICION_PAPER.fecha);
+    for (const e of entradas.filter((x) => x.url.includes("/guides"))) {
+      // Una fecha ISO de día (YYYY-MM-DD) escrita en el registro, nunca un Date del build.
+      expect(e.lastModified, e.url).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
   });
 
-  it("<lastmod> es la fecha del build, no «ahora» en cada llamada", async () => {
-    const antes = entradas.find((e) => e.url.endsWith("/en/pricing"))!.lastModified;
-    await new Promise((r) => setTimeout(r, 5));
-    const despues = sitemap().find((e) => e.url.endsWith("/en/pricing"))!.lastModified;
-    expect(antes).toBeInstanceOf(Date);
-    expect(despues).toEqual(antes);
+  it("⛔ la portada, how-it-works, pricing, privacy y benchmarks NO llevan <lastmod> (era la fecha del build, inflada en cada despliegue)", () => {
+    for (const p of ["", "/how-it-works", "/pricing", "/privacy", "/benchmarks"]) {
+      for (const loc of locales) {
+        const e = entradas.find((x) => new URL(x.url).pathname === `/${loc}${p}`)!;
+        expect(e, `/${loc}${p}`).toBeDefined();
+        expect(e.lastModified, `/${loc}${p}`).toBeUndefined();
+      }
+    }
+    // Ninguna entrada lleva la hora de quien genera el sitemap.
+    for (const e of entradas) expect(e.lastModified, e.url).not.toBeInstanceOf(Date);
   });
 });
