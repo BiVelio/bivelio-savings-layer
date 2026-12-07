@@ -96,7 +96,11 @@ vi.mock("@/lib/supabase/admin", () => ({
 }));
 vi.mock("@/lib/billing/fx", () => ({ obtenerFxCierre: async () => ({ eurPorUsd: 0.9, fuente: "BCE (test)" }) }));
 vi.mock("@/lib/observabilidad/alerta", () => ({ alertar: async () => {} }));
-vi.mock("@/lib/stripe/env", () => ({ preciosSinComision: () => ({ pro: ["price_pro_m"], equipo: ["price_team_m"] }) }));
+vi.mock("@/lib/stripe/env", () => ({
+  preciosSinComision: () => ({ pro: ["price_pro_m"], equipo: ["price_team_m"] }),
+  STRIPE_PRICE_ID_MONTHLY: "price_comision_antiguo",
+  STRIPE_PRICE_ID_YEARLY: "",
+}));
 
 import { GET } from "./route";
 

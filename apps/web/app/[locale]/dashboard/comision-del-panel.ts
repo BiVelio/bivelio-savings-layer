@@ -1,6 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { idsConComision, tuvoComisionDesde, type SuscripcionConFinDePeriodo } from "@/lib/billing/plan-de-la-org";
+import {
+  COLUMNAS_DE_LA_TERCERA_VERJA,
+  idsConComision,
+  tuvoComisionDesde,
+  type SuscripcionConFinDePeriodo,
+} from "@/lib/billing/plan-de-la-org";
 import { STRIPE_PRICE_ID_MONTHLY, STRIPE_PRICE_ID_YEARLY } from "@/lib/stripe/env";
 
 import type { RegimenDelExtracto } from "./components/ExtractoVista";
@@ -32,7 +37,7 @@ export async function comisionLlegaA(lector: SupabaseClient, orgId: string, desd
     const { data, error } = await lector
       .schema("bvsala")
       .from("subscriptions")
-      .select("price_id, current_period_end")
+      .select(COLUMNAS_DE_LA_TERCERA_VERJA)
       .eq("org_id", orgId);
     if (error) return null;
     return tuvoComisionDesde((data ?? []) as SuscripcionConFinDePeriodo[], ids, desdeMs);

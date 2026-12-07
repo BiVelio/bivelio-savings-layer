@@ -18,6 +18,7 @@ import { alertar } from "@/lib/observabilidad/alerta";
 import { getStripe } from "@/lib/stripe/client";
 import { billingConfigured, preciosSinComision, STRIPE_PRICE_ID_MONTHLY, STRIPE_PRICE_ID_YEARLY } from "@/lib/stripe/env";
 import {
+  COLUMNAS_DE_LA_TERCERA_VERJA,
   idsConComision,
   idsSinComision,
   orgsExentasPorMedir,
@@ -278,10 +279,12 @@ export async function GET(req: Request): Promise<NextResponse> {
         const preciosComision = idsConComision(STRIPE_PRICE_ID_MONTHLY, STRIPE_PRICE_ID_YEARLY, process.env.STRIPE_PRICE_IDS_EXTRA);
         let conModalidad = false;
         if (preciosComision.length > 0) {
+          // Con estado, baja y último evento: una cancelada DE INMEDIATO termina
+          // el día de la baja, no en el fin de ciclo que tenía pagado.
           const { data: subsCom, error: errCom } = await supabase
             .schema("bvsala")
             .from("subscriptions")
-            .select("price_id, current_period_end")
+            .select(COLUMNAS_DE_LA_TERCERA_VERJA)
             .eq("org_id", e.org_id);
           // Falla CERRADA, como el resto de la verja: sin poder leerlo no se factura.
           if (errCom) throw new Error(`modalidad de ${e.org_id} ilegible: ${errCom.message}`);

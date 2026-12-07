@@ -130,7 +130,13 @@ const LEJOS = "2027-11-01T00:00:00Z";
 
 type Caso = {
   cargo: number;
-  subs?: Array<{ price_id: string | null; status: string; current_period_end: string | null }>;
+  subs?: Array<{
+    price_id: string | null;
+    status: string;
+    current_period_end: string | null;
+    canceled_at?: string | null;
+    last_event_at?: string | null;
+  }>;
   licencias?: Array<{ plan: string; issued_at: string; expires_at: string; revoked?: boolean }>;
 };
 
@@ -375,5 +381,75 @@ describe("facturar-extractos · la tercera verja: solo paga comisión quien tuvo
     const paradas = est.alertas.filter((a) => /SIN la modalidad con comisión/.test(String(a["asunto"])));
     expect(paradas.map((a) => a["detalle"]["orgId"])).not.toContain(ids["14_pro_unpaid"]);
     expect(paradas).toHaveLength(7);
+  });
+});
+
+/**
+ * ⛔ UNA CANCELACIÓN INMEDIATA TERMINA EL DÍA DE LA BAJA. Stripe deja en la fila
+ * el `current_period_end` del ciclo pagado (aquí, el 10-11), y la verja, con esa
+ * fecha a secas, daba la comisión por viva en noviembre: facturaba la comisión
+ * de los días de Pro de una organización que había dejado la modalidad el 25-10.
+ */
+describe("facturar-extractos · la tercera verja y el fin real de una cancelada", () => {
+  beforeEach(() => {
+    est.db = { organizations: [], subscriptions: [], licenses: [], extractos: [], cargos: [] };
+    sembrar({
+      // Comisión cancelada de inmediato el 25-10 (ciclo pagado hasta el 10-11), Pro del 25-10 al 20-11.
+      ex_comision_inmediata_pro_cancelado: {
+        cargo: 237.3,
+        subs: [
+          {
+            price_id: COMISION,
+            status: "canceled",
+            canceled_at: "2026-10-25T08:00:00Z",
+            current_period_end: "2026-11-10T09:00:00Z",
+            last_event_at: "2026-10-25T08:00:01Z",
+          },
+          {
+            price_id: PRO_M,
+            status: "canceled",
+            canceled_at: "2026-11-20T10:00:00Z",
+            current_period_end: "2026-11-25T08:05:00Z",
+            last_event_at: "2026-11-20T10:00:01Z",
+          },
+        ],
+        licencias: [{ plan: "measure", issued_at: "2026-11-20T10:00:02Z", expires_at: LEJOS }],
+      },
+      // La salida del portal: pedida el 25-10, termina con el ciclo el 10-11. Noviembre se cobra, como siempre.
+      comision_a_fin_de_ciclo: {
+        cargo: 128.65,
+        subs: [
+          {
+            price_id: COMISION,
+            status: "canceled",
+            canceled_at: "2026-10-25T08:00:00Z",
+            current_period_end: "2026-11-10T09:00:00Z",
+            last_event_at: "2026-11-10T09:00:02Z",
+          },
+        ],
+        licencias: [{ plan: "measure", issued_at: "2026-11-10T09:00:03Z", expires_at: LEJOS }],
+      },
+    });
+  });
+
+  it("⛔ la cancelada de inmediato en octubre NO factura noviembre: sin factura, sin fila y alerta para revisar", async () => {
+    await GET(peticion());
+    expect(facturadoA("ex_comision_inmediata_pro_cancelado")).toBe(0);
+    expect(cargoDe("ex_comision_inmediata_pro_cancelado")).toEqual([]);
+    const paradas = est.alertas.filter((a) => /SIN la modalidad con comisión/.test(String(a["asunto"])));
+    expect(paradas.map((a) => a["detalle"]["orgId"])).toEqual([ids["ex_comision_inmediata_pro_cancelado"]]);
+  });
+
+  it("la cancelada a fin de ciclo factura su último mes parcial con el mismo importe", async () => {
+    await GET(peticion());
+    expect(facturadoA("comision_a_fin_de_ciclo")).toBe(128.65);
+    expect(cargoDe("comision_a_fin_de_ciclo").map((c) => c["estado"])).toEqual(["facturado"]);
+  });
+
+  it("ensayo en seco: «revisar» la primera, «facturar» la segunda", async () => {
+    const res = await GET(peticion("&seco=1"));
+    const { ensayo } = (await res.json()) as { ensayo: Array<{ org_id: string; accion: string }> };
+    expect(ensayo.find((x) => x.org_id === ids["ex_comision_inmediata_pro_cancelado"])?.accion).toBe("revisar");
+    expect(ensayo.find((x) => x.org_id === ids["comision_a_fin_de_ciclo"])?.accion).toBe("facturar");
   });
 });
