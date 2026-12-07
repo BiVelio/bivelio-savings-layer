@@ -101,15 +101,15 @@ describe("el registro", () => {
     expect(PL.insignia).toBeUndefined();
   });
 
-  it("Peerlist: su insignia VIVA, las dos de su código de inserción (clara y oscura), tal cual", () => {
-    const base = "https://peerlist.io/api/v1/projects/embed/PRJHJKNABJRKOKKEDIKPPQ6O9PLDAM?showUpvote=true";
+  it("Peerlist: su insignia de «#1 Project of the Week», las dos de su código de inserción (clara y oscura), tal cual", () => {
+    const base = "https://dqy38fnwh4fqs.cloudfront.net/website/project-spotlight/project-week-rank-one";
     expect(PL.insigniaEnVivo).toEqual({
       href: "https://peerlist.io/bivelio/project/bivelio-savings-layer",
-      claro: `${base}&theme=light`,
-      oscuro: `${base}&theme=dark`,
-      width: 296,
-      height: 72,
-      alt: "BiVelio Savings Layer",
+      claro: `${base}-light.svg`,
+      oscuro: `${base}-dark.svg`,
+      width: 271,
+      height: 64,
+      alt: "BiVelio Savings Layer - #1 Project of the Week on Peerlist",
     });
   });
 

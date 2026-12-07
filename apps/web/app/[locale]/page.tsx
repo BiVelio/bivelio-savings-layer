@@ -12,6 +12,7 @@ import { DosManeras } from "@/app/components/landing/DosManeras";
 import { EnlacesAntiguos } from "@/app/components/landing/EnlacesAntiguos";
 import { PlanesCloud } from "@/app/components/landing/PlanesCloud";
 import { PreguntasDeCompra } from "@/app/components/landing/PreguntasDeCompra";
+import { GraciasPeerlist } from "@/app/components/landing/GraciasPeerlist";
 import { TarjetaLanzamiento } from "@/app/components/landing/TarjetaLanzamiento";
 import { elegirVariante } from "@/app/components/franja-lanzamiento";
 import { InsigniaDeCampana } from "@/app/components/InsigniaDeCampana";
@@ -921,7 +922,21 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           />
         </section>
 
-        {/* 9 · PLATAFORMAS DE LANZAMIENTO — la tarjeta «Find us on …», un
+        {/* 9 · GRACIAS — el agradecimiento a quienes apoyaron el lanzamiento en
+            Peerlist (proyecto n.º 1 de la semana; dueño, 7-12-2026), justo
+            antes de la tarjeta de las plataformas. */}
+        <GraciasPeerlist
+          t={{
+            kicker: t("thanks.kicker"),
+            titulo: t("thanks.title"),
+            texto: t("thanks.body"),
+            boton: t("thanks.cta"),
+            alt: t("thanks.alt"),
+            nuevaPestana: tn("newTab"),
+          }}
+        />
+
+        {/* 10 · PLATAFORMAS DE LANZAMIENTO — la tarjeta «Find us on …», un
             carrusel discreto con Product Hunt, DevHunt y las que vengan
             (lib/plataformas-de-lanzamiento.ts), después del cierre y antes de
             la banda de NVIDIA y del pie. La franja de arriba enseña siempre

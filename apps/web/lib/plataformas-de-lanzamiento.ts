@@ -145,17 +145,19 @@ export const PLATAFORMAS: readonly Plataforma[] = [
         "M256 0C56.8889 0 0 56.8889 0 256C0 455.111 57.0311 512 256 512C454.969 512 512 455.111 512 256C512 56.8889 454.969 0 256 0ZM138.285 128H239.56C304.815 128 357.714 178.94 357.714 241.778C357.714 304.616 304.815 355.556 239.56 355.556H205.802V420.571H138.285V128ZM205.802 290.54H239.56C267.526 290.54 290.198 268.708 290.198 241.778C290.198 214.847 267.526 193.016 239.56 193.016H205.802V290.54Z",
       ],
     },
-    // Las dos insignias de su código de inserción: SVG de 296×72 con el
-    // recuento EN VIVO, la clara en el héroe y la oscura en el pie. Ojo: cada
-    // una pesa ~1,4 MB (~1 MB comprimida) porque Peerlist incrusta en base64 el
-    // logotipo que se le subió; por eso se piden siempre en diferido.
+    // Las dos insignias de su código de inserción, tal cual: «#1 Project of
+    // the Week» (el proyecto n.º 1 de la semana en Peerlist Launchpad; el
+    // dueño la pasó el 7-12-2026 para ponerla en todos los sitios). SVG de
+    // 271×64 servidos por Peerlist desde su CloudFront (~100 KB cada uno), la
+    // clara en el héroe y la oscura en el pie. Sustituyen a las del
+    // lanzamiento (296×72, con el recuento de votos, ~1,4 MB cada una).
     insigniaEnVivo: {
       href: "https://peerlist.io/bivelio/project/bivelio-savings-layer",
-      claro: "https://peerlist.io/api/v1/projects/embed/PRJHJKNABJRKOKKEDIKPPQ6O9PLDAM?showUpvote=true&theme=light",
-      oscuro: "https://peerlist.io/api/v1/projects/embed/PRJHJKNABJRKOKKEDIKPPQ6O9PLDAM?showUpvote=true&theme=dark",
-      width: 296,
-      height: 72,
-      alt: "BiVelio Savings Layer",
+      claro: "https://dqy38fnwh4fqs.cloudfront.net/website/project-spotlight/project-week-rank-one-light.svg",
+      oscuro: "https://dqy38fnwh4fqs.cloudfront.net/website/project-spotlight/project-week-rank-one-dark.svg",
+      width: 271,
+      height: 64,
+      alt: "BiVelio Savings Layer - #1 Project of the Week on Peerlist",
     },
   },
 ];

@@ -1747,6 +1747,13 @@
       "pause": "Pause rotation",
       "play": "Resume rotation",
       "show": "Show {platform}"
+    },
+    "thanks": {
+      "kicker": "Peerlist Launchpad · #1 Project of the Week",
+      "title": "Thank you to everyone who supported us",
+      "body": "BiVelio Savings Layer was the #1 Project of the Week on Peerlist. We got there thanks to every upvote, every comment and everyone who tried it. Thank you, truly.",
+      "cta": "See the project on Peerlist",
+      "alt": "BiVelio Savings Layer, #1 Project of the Week on Peerlist Launchpad: “Thank you for your support!”, with the photos of the people who supported us."
     }
   },
   "invitacion": {

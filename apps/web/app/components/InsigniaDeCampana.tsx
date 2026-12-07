@@ -48,10 +48,11 @@ function useVariante(inicial: Variante): { base: Variante; activa: Variante } {
 }
 
 /**
- * LA INSIGNIA OFICIAL DE PEERLIST (lanzamiento del 30-11-2026), con el recuento
- * de votos EN VIVO: la clara en el héroe de la portada y la oscura en el pie
- * (decisión del dueño), desde el 30-11 y SIN FECHA DE FIN: sigue hasta que el
- * dueño diga que se quite (decisión del 6-12-2026; ver `tocaInsignia`).
+ * LA INSIGNIA OFICIAL DE PEERLIST: desde el 7-12-2026, la de «#1 Project of the
+ * Week» (antes, la del lanzamiento del 30-11 con el recuento de votos). La
+ * clara en el héroe de la portada y la oscura en el pie (decisión del dueño),
+ * desde el 30-11 y SIN FECHA DE FIN: sigue hasta que el dueño diga que se
+ * quite (decisión del 6-12-2026; ver `tocaInsignia`).
  *
  * Mismo mecanismo que la de Product Hunt, para que funcione en páginas
  * estáticas: según la ventana de la CARGA, el enlace con la imagen, un hueco
@@ -59,14 +60,14 @@ function useVariante(inicial: Variante): { base: Variante; activa: Variante } {
  * enseña antes del primer pintado si el reloj ya cruzó, o nada. Si alguna vez
  * deja de tocar con la pestaña abierta, se vuelve invisible SIN soltar su sitio.
  *
- * Cada SVG pesa ~1,4 MB (Peerlist incrusta el logotipo en base64), así que se
- * pide SIEMPRE en diferido y con prioridad baja: no compite con el LCP y en el
- * pie no se pide hasta que se acerca. `width`/`height` reservan el hueco (sin
- * saltos). Solo como <img>: peerlist.io va únicamente en img-src.
+ * Cada SVG pesa ~100 KB, así que se pide SIEMPRE en diferido y con prioridad
+ * baja: no compite con el LCP y en el pie no se pide hasta que se acerca.
+ * `width`/`height` reservan el hueco (sin saltos). Solo como <img>: el
+ * CloudFront de Peerlist va únicamente en img-src.
  *
- * Privacidad: la imagen se pide a peerlist.io, que recibe la IP de quien
- * visita y, como mucho, el origen como referer. El enlace, con `noreferrer`, no
- * manda ninguno.
+ * Privacidad: la imagen se pide al CloudFront de Peerlist, que recibe la IP de
+ * quien visita y, como mucho, el origen como referer. El enlace, con
+ * `noreferrer`, no manda ninguno.
  */
 export function InsigniaPeerlist({ lugar, inicial, nuevaPestana }: { lugar: LugarInsignia; inicial: Variante; nuevaPestana: string }) {
   const { base, activa } = useVariante(inicial);
@@ -85,7 +86,7 @@ export function InsigniaPeerlist({ lugar, inicial, nuevaPestana }: { lugar: Luga
       rel="noopener noreferrer"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- la insignia
-          oficial, servida por Peerlist (SVG con el recuento en vivo):
+          oficial, servida por Peerlist (SVG de su código de inserción):
           next/image no puede ni debe tocarla. */}
       <img
         src={i[TEMA_PEERLIST[lugar]]}

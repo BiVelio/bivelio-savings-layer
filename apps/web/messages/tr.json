@@ -1747,6 +1747,13 @@
       "pause": "Döndürmeyi duraklat",
       "play": "Döndürmeyi sürdür",
       "show": "Göster: {platform}"
+    },
+    "thanks": {
+      "kicker": "Peerlist Launchpad · Haftanın 1 numaralı projesi",
+      "title": "Bize destek veren herkese teşekkürler",
+      "body": "BiVelio Savings Layer, Peerlist'te haftanın 1 numaralı projesi oldu. Bunu her oya, her yoruma ve onu deneyen herkese borçluyuz. Yürekten teşekkürler.",
+      "cta": "Projeyi Peerlist'te gör",
+      "alt": "BiVelio Savings Layer, Peerlist Launchpad'de haftanın 1 numaralı projesi: “Thank you for your support!”, bize destek veren kişilerin fotoğraflarıyla."
     }
   },
   "invitacion": {

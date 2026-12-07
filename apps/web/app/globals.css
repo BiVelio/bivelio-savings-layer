@@ -4607,11 +4607,11 @@ a.ph-insignia:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px
 .lp .ftr-brand > .ph-insignia { align-self: flex-start; }
 @media (prefers-reduced-motion: reduce) { a.ph-insignia:hover { transform: none; } }
 /* LA DE PEERLIST (InsigniaDeCampana.tsx; desde el 30-11-2026, sin fecha de fin), en el mismo hueco:
-   la imagen viva de Peerlist (296×72), con el hueco reservado por la proporción
+   la de «#1 Project of the Week» de Peerlist (271×64, desde el 7-12), con el hueco reservado por la proporción
    también cuando está vacío (`data-pl-espera`, que solo enseña el guion
    previo). Encoge sin deformarse si no cabe (320–360 px). En el pie, al ancho
    de la de Product Hunt (250 px) para que la columna de marca no crezca. */
-.pl-insignia { display: block; flex: none; align-self: center; width: 296px; max-width: 100%; aspect-ratio: 296 / 72; line-height: 0; border-radius: 12px; transition: transform .2s ease; }
+.pl-insignia { display: block; flex: none; align-self: center; width: 271px; max-width: 100%; aspect-ratio: 271 / 64; line-height: 0; border-radius: 12px; transition: transform .2s ease; }
 .pl-insignia img { display: block; width: 100%; height: auto; }
 .pl-insignia[data-pl-espera] { display: none; }
 .pl-insignia[data-oculta] { visibility: hidden; }
@@ -4726,6 +4726,32 @@ a.pl-insignia:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px
   .lz-mandos, .lz-punto::before { transition: none; }
 }
 /* ==== FIN SLOT PRODUCT HUNT ==== */
+
+/* GRACIAS (GraciasPeerlist.tsx; 7-12-2026): el agradecimiento a quienes
+   apoyaron el lanzamiento en Peerlist, al final de la portada y antes de la
+   tarjeta «Find us on …». Una tarjeta blanca con hairline sobre el marfil,
+   como la de abajo: el texto a la izquierda y la imagen de Peerlist (1:1) a
+   la derecha; por debajo de 760 px, la imagen bajo el texto. La sección no
+   lleva el relleno de abajo: ya lo pone la tarjeta que la sigue. */
+.lp.lp2 main > section.gracias-sec { padding: clamp(8px, 2vw, 24px) 0 clamp(20px, 3vw, 32px); }
+.lp section.gracias-sec::before { display: none; }
+.gracias-tarjeta {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); align-items: center; gap: clamp(20px, 4vw, 48px);
+  max-width: 980px; margin-inline: auto; padding: clamp(20px, 3.2vw, 36px);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card-lg);
+  box-shadow: var(--shadow-card);
+}
+.lp .gracias-texto h2 { margin: 14px 0 12px; font: 800 clamp(1.5rem, 2.6vw, 2.125rem)/1.1 var(--font-editorial); letter-spacing: -.035em; color: var(--ink); text-wrap: balance; }
+.lp .gracias-texto p { margin: 0 0 22px; max-width: 52ch; font-size: 16px; line-height: 1.55; color: var(--ink-soft); text-wrap: pretty; }
+.gracias-imagen { margin: 0; }
+.gracias-imagen img { display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--line); }
+@media (max-width: 760px) {
+  .gracias-tarjeta { grid-template-columns: minmax(0, 1fr); }
+  .gracias-imagen { max-width: 420px; justify-self: center; width: 100%; }
+}
+@media (max-width: 480px) {
+  .gracias-texto .ph-boton { display: flex; width: 100%; }
+}
 
 
 /* ==== AVISO DE COOKIES (AvisoCookies.tsx, 23-11; bajo el héroe, 30-11) =======
