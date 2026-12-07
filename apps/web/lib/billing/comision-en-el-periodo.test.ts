@@ -274,6 +274,71 @@ describe("orgsSinComisionEnElPeriodo", () => {
     expect(sinComision(estados.map((status) => fila(status, { price_id: "price_team_m", status })))).toEqual([...estados].sort());
   });
 
+  it("⛔ un Pro cancelado en JUNIO no dice nada de noviembre: con ahorro medido en noviembre NO entra (cargo y alerta, como en main)", () => {
+    const filas = [
+      // Cancelado de inmediato en junio, con el ciclo pagado hasta julio.
+      fila("inmediata", {
+        price_id: "price_pro_m",
+        status: "canceled",
+        canceled_at: "2026-06-15T10:00:00Z",
+        current_period_end: "2026-07-10T09:00:00Z",
+        last_event_at: "2026-06-15T10:00:01Z",
+      }),
+      // Cancelado a fin de ciclo en junio (sin último evento: la regla de siempre).
+      fila("fin-de-ciclo", { price_id: "price_pro_y", status: "canceled", canceled_at: "2026-06-01T10:00:00Z", current_period_end: "2026-06-30T09:00:00Z" }),
+    ];
+    expect(sinComision(filas, "2026-11")).toEqual([]);
+    // El mes en que terminó, sí: ahí el Pro llega al período.
+    expect(sinComision(filas, "2026-06")).toEqual(["fin-de-ciclo", "inmediata"]);
+  });
+
+  it("⛔ ex-comisión de junio y Pro cancelado en junio: noviembre NO entra (como en main)", () => {
+    const filas = [
+      fila("org", { price_id: "price_com_m", status: "canceled", canceled_at: "2026-06-02T08:00:00Z", current_period_end: "2026-06-10T09:00:00Z", last_event_at: "2026-06-02T08:00:01Z" }),
+      fila("org", { price_id: "price_pro_m", status: "canceled", canceled_at: "2026-06-20T10:00:00Z", current_period_end: "2026-07-02T09:00:00Z", last_event_at: "2026-06-20T10:00:01Z" }),
+    ];
+    expect(sinComision(filas, "2026-11")).toEqual([]);
+  });
+
+  it("⛔ Equipo IMPAGADO desde junio (su ciclo se quedó en junio): noviembre NO entra; el impagado cuyo ciclo llega a noviembre, sí", () => {
+    expect(
+      sinComision([
+        fila("impagado-desde-junio", { price_id: "price_team_m", status: "unpaid", current_period_end: "2026-06-15T08:00:00Z", last_event_at: "2026-06-15T08:00:01Z" }),
+        fila("impagado-en-noviembre", { price_id: "price_team_m", status: "unpaid", current_period_end: "2026-11-15T08:00:00Z", last_event_at: "2026-11-15T08:00:01Z" }),
+        fila("impagado-sin-fecha", { price_id: "price_team_m", status: "unpaid", current_period_end: null }),
+      ]),
+    ).toEqual(["impagado-en-noviembre"]);
+  });
+
+  it("basta con que UN Pro o Equipo llegue al período: Pro cancelado en junio y Equipo impagado en noviembre, entra", () => {
+    expect(
+      sinComision([
+        fila("org", { price_id: "price_pro_m", status: "canceled", canceled_at: "2026-06-15T10:00:00Z", current_period_end: "2026-07-10T09:00:00Z", last_event_at: "2026-06-15T10:00:01Z" }),
+        fila("org", { price_id: "price_team_m", status: "unpaid", current_period_end: "2026-11-20T08:00:00Z" }),
+      ]),
+    ).toEqual(["org"]);
+  });
+
+  it("el borde del período: cancelado justo al empezar el mes NO llega; vivo o impagado con el ciclo justo en el inicio, sí", () => {
+    expect(
+      sinComision([
+        fila("cancelado-en-el-borde", { price_id: "price_pro_m", status: "canceled", current_period_end: "2026-11-01T00:00:00Z" }),
+        fila("impagado-en-el-borde", { price_id: "price_pro_m", status: "unpaid", current_period_end: "2026-11-01T00:00:00Z" }),
+        fila("cancelado-ilegible", { price_id: "price_pro_m", status: "canceled", current_period_end: "no-es-una-fecha" }),
+      ]),
+    ).toEqual(["impagado-en-el-borde"]);
+    expect(sinComision([fila("org", { price_id: "price_pro_m", status: "unpaid" })], "nov")).toEqual([]);
+  });
+
+  it("el price_id NO se recorta: un Pro con espacios es un Price desconocido, como en `planDelPrecio` de main", () => {
+    expect(
+      sinComision([
+        fila("con-espacios", { price_id: " price_pro_m ", status: "canceled", canceled_at: "2026-11-20T10:00:00Z", last_event_at: "2026-11-20T10:00:01Z" }),
+        fila("equipo-con-salto", { price_id: "price_team_m\n", status: "unpaid" }),
+      ]),
+    ).toEqual([]);
+  });
+
   it("sin precios de comisión configurados, una fila de comisión es desconocida: esa org no entra; la de solo Pro, sí", () => {
     expect(
       sinComision(

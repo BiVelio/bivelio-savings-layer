@@ -33,6 +33,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  *  · CHECKOUT_ABANDONADO — Enterprise o piloto con solo un checkout de Pro que
  *                        nunca se pagó (incomplete);
  *  · EX_COMISION_VIEJA — solo una comisión cancelada hace meses.
+ *
+ * Y un Pro o Equipo que NO llega al período no dice nada de él (segunda
+ * revisión de Fable): con ahorro medido en noviembre se sella CON cargo, como
+ * en main, y la tercera verja deja su alerta.
+ *  · PRO_CANCELADO_EN_JUNIO   — Pro cancelado en junio;
+ *  · EX_COMISION_PRO_JUNIO    — comisión de junio y Pro cancelado en junio;
+ *  · EQUIPO_IMPAGADO_DE_JUNIO — Equipo impagado con su ciclo parado en junio.
  */
 
 const PRO_CANCELADO = "11111111-1111-4111-8111-111111111111";
@@ -48,7 +55,11 @@ const COMISION_RANCIA_UNPAID = "88888888-8888-4888-8888-888888888883";
 const COMISION_ILEGIBLE = "88888888-8888-4888-8888-888888888884";
 const CHECKOUT_ABANDONADO = "99999999-9999-4999-8999-999999999991";
 const EX_COMISION_VIEJA = "99999999-9999-4999-8999-999999999992";
-const CON_DUDA = [COMISION_RANCIA_ACTIVA, COMISION_RANCIA_PAST_DUE, COMISION_RANCIA_UNPAID, COMISION_ILEGIBLE, CHECKOUT_ABANDONADO, EX_COMISION_VIEJA];
+const PRO_CANCELADO_EN_JUNIO = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1";
+const EX_COMISION_PRO_JUNIO = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2";
+const EQUIPO_IMPAGADO_DE_JUNIO = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3";
+const SIN_PLAN_EN_EL_PERIODO = [PRO_CANCELADO_EN_JUNIO, EX_COMISION_PRO_JUNIO, EQUIPO_IMPAGADO_DE_JUNIO];
+const CON_DUDA = [COMISION_RANCIA_ACTIVA, COMISION_RANCIA_PAST_DUE, COMISION_RANCIA_UNPAID, COMISION_ILEGIBLE, CHECKOUT_ABANDONADO, EX_COMISION_VIEJA, ...SIN_PLAN_EN_EL_PERIODO];
 const TODAS = [PRO_CANCELADO, EQUIPO_IMPAGADO, EX_INMEDIATA_PRO, LEGADO, MIXTA, RARA, SIN_SUSCRIPCION, ...CON_DUDA];
 
 const uso = (org_id: string) => ({
@@ -91,6 +102,10 @@ const SUSCRIPCIONES = [
   { id: "s13", org_id: COMISION_ILEGIBLE, price_id: PRO, status: "canceled", canceled_at: "2026-11-20T10:00:00Z", current_period_end: "2026-11-25T08:00:00Z", last_event_at: "2026-11-20T10:00:01Z" },
   { id: "s14", org_id: CHECKOUT_ABANDONADO, price_id: PRO, status: "incomplete", canceled_at: null, current_period_end: "2026-11-30T08:00:00Z", last_event_at: "2026-10-30T08:00:01Z" },
   { id: "s15", org_id: EX_COMISION_VIEJA, price_id: COMISION, status: "canceled", canceled_at: "2026-05-10T08:00:00Z", current_period_end: "2026-06-01T00:00:00Z", last_event_at: "2026-06-01T00:00:01Z" },
+  { id: "s16", org_id: PRO_CANCELADO_EN_JUNIO, price_id: PRO, status: "canceled", canceled_at: "2026-06-15T10:00:00Z", current_period_end: "2026-07-10T09:00:00Z", last_event_at: "2026-06-15T10:00:01Z" },
+  { id: "s17", org_id: EX_COMISION_PRO_JUNIO, price_id: COMISION, status: "canceled", canceled_at: "2026-06-02T08:00:00Z", current_period_end: "2026-06-10T09:00:00Z", last_event_at: "2026-06-02T08:00:01Z" },
+  { id: "s18", org_id: EX_COMISION_PRO_JUNIO, price_id: PRO, status: "canceled", canceled_at: "2026-06-20T10:00:00Z", current_period_end: "2026-07-02T09:00:00Z", last_event_at: "2026-06-20T10:00:01Z" },
+  { id: "s19", org_id: EQUIPO_IMPAGADO_DE_JUNIO, price_id: EQUIPO, status: "unpaid", canceled_at: null, current_period_end: "2026-06-15T08:00:00Z", last_event_at: "2026-06-15T08:00:01Z" },
 ];
 
 let upsert: Array<Record<string, unknown>> | null = null;
@@ -206,6 +221,14 @@ describe("cierre-extractos · Pro y Equipo no vivos se sellan a 0", () => {
   it("⛔ sin un Pro o Equipo activado (checkout de Pro abandonado, o solo una comisión cancelada hace meses): CON cargo, como en main", async () => {
     await GET(peticion());
     for (const org of [CHECKOUT_ABANDONADO, EX_COMISION_VIEJA]) {
+      expect(fila(org)["es_exento"], org).toBe(false);
+      expect(fila(org)["cargo_eur"], org).toBe(fila(LEGADO)["cargo_eur"]);
+    }
+  });
+
+  it("⛔ un Pro o Equipo que terminó ANTES del período (cancelado en junio, ex-comisión y Pro de junio, Equipo impagado desde junio): CON cargo, como en main", async () => {
+    await GET(peticion());
+    for (const org of SIN_PLAN_EN_EL_PERIODO) {
       expect(fila(org)["es_exento"], org).toBe(false);
       expect(fila(org)["cargo_eur"], org).toBe(fila(LEGADO)["cargo_eur"]);
     }
