@@ -1,4 +1,21 @@
 <p align="center">
+  <a href="https://untwice.com"><img src="docs/brand/untwice-banner.jpg" alt="UnTwice by BiVelio — Why pay twice? AI cost optimization" width="100%"></a>
+</p>
+
+**BiVelio Savings Layer is now UnTwice.** Same engine (BV‑SALA by BiVelio), same packages
+(`@bivelio/savings-layer` on npm, `bivelio-savings-layer` on PyPI), same Apache-2.0 license.
+Website: [untwice.com](https://untwice.com) · Accounts, dashboard and licenses:
+[savings.bivelio.com](https://savings.bivelio.com). UnTwice is software owned by BiVelio Inc
+(EIN 35-2973094).
+
+<p align="center">
+  <sub><b>Announcement</b> · From an idea to a product of its own</sub><br>
+  <a href="https://untwice.com"><img src="docs/brand/untwice-de-la-idea.jpg" alt="From an idea to a product of its own: BiVelio Savings Layer becomes UnTwice by BiVelio" width="50%"></a>
+</p>
+
+---
+
+<p align="center">
   <img src="https://savings.bivelio.com/brand/og-image.png?v=2026-11-17" alt="BiVelio Savings Layer" width="720">
 </p>
 
