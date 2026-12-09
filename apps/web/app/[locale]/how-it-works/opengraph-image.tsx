@@ -99,7 +99,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 27, fontWeight: 700, color: INK, letterSpacing: -0.5 }}>BiVelio</div>
-            <div style={{ fontSize: 17, color: INK_SOFT, letterSpacing: 2 }}>BV-SALA · SAVINGS LAYER</div>
+            <div style={{ fontSize: 17, color: INK_SOFT, letterSpacing: 2 }}>BV-SALA · UNTWICE</div>
           </div>
         </div>
 

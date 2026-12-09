@@ -10,7 +10,8 @@ import { LIMITES_MEDIR } from "@/lib/license/medir-publico";
  * QUÉ ES MEASURE, EN EL HÉROE (auditoría externa del 30-11-2026, verificada).
  *
  * Quien llegaba en frío leía «Empezar con Measure» y no sabía que Measure es el
- * plan gratis de UnTwice Cloud (Savings Cloud hasta el 09-12-2026) hasta #pricing, la sexta sección. Ahora, justo
+ * plan gratis de UnTwice Cloud (llamado Savings Cloud antes del 09-12-2026) hasta
+ * llegar a #pricing, la sexta sección. Ahora, justo
  * bajo los dos botones (en móvil, bajo el de Measure), una línea lo dice con
  * sus topes de verdad: los de LIMITES_MEDIR, que aplica la ingesta.
  *

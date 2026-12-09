@@ -39,4 +39,11 @@ describe("la tarjeta OG de /how-it-works: el diagrama arriba y la factura debajo
     expect(m).not.toBeNull();
     expect(Number(m![1])).toBeLessThanOrEqual(54);
   });
+
+  // 09-12-2026: el producto se llama UnTwice. La tarjeta lo DIBUJA (no sale del
+  // catálogo), así que el cambio de nombre de los textos no la alcanzaba sola.
+  it("la línea bajo «BiVelio» dice el nombre de hoy, no «SAVINGS LAYER»", () => {
+    expect(SRC).toContain(">BV-SALA · UNTWICE</div>");
+    expect(SRC).not.toMatch(/SAVINGS LAYER/i);
+  });
 });
