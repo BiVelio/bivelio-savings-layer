@@ -5,10 +5,11 @@ This product is published under the Apache License, Version 2.0 (LICENSE).
 
 The optional BiVelio cloud services (dashboard, cloud metering, organization
 entitlements, license management) are governed by the separate
-BiVelio Cloud Services Terms (LICENSE-CLOUD.md). The "BiVelio", "Savings" and
-BV-SALA names and logos are trademarks of BiVelio Inc.; the Apache License does
-not grant any right to use them except as permitted by applicable law and the
-license itself.
+BiVelio Cloud Services Terms (LICENSE-CLOUD.md). The "BiVelio", "UnTwice",
+"Savings" and BV-SALA names and logos, including the UnTwice route mark and the
+"UnTwice." wordmark drawn in apps/web/app/components, are trademarks of BiVelio
+Inc.; the Apache License does not grant any right to use them except as
+permitted by applicable law and the license itself.
 
 Third-party code in apps/web/vendor/affectui
 --------------------------------------------
