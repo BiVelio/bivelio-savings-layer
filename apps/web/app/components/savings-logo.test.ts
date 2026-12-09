@@ -174,8 +174,14 @@ describe("ocultoEn es la misma consulta con la que el CSS oculta cada variante",
 });
 
 describe("ningún uso vuelve al PNG suelto", () => {
-  it("el pie lo carga en diferido y el recibo y la invitación usan las copias", () => {
-    expect(leer("app", "components", "Footer.tsx")).toContain('<SavingsLogo variant="full" height={52} loading="lazy" />');
+  it("el pie no carga ningún mapa de bits de logo y el recibo y la invitación usan las copias", () => {
+    // 09-12-2026: el pie es el paraguas de la familia UnTwice y su logotipo es
+    // texto y SVG en línea (UnTwiceLogo): ya no pide ningún PNG ni WebP. El
+    // logo de Savings sigue donde estaba en la cabecera de las pantallas de
+    // acceso, en el panel, en el recibo y en la invitación.
+    const pie = leer("app", "components", "Footer.tsx");
+    expect(pie).toContain('<UnTwiceLogo id="pie" />');
+    expect(pie).not.toContain("SavingsLogo");
     const recibo = leer("app", "components", "ui", "Recibo.tsx");
     expect(recibo).toContain('<source type="image/webp" srcSet={srcSetDelLogo("mark", 22)} sizes="22px" />');
     const invitacion = leer("app", "[locale]", "invitacion", "[token]", "AceptarInvitacion.tsx");

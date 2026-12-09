@@ -99,7 +99,7 @@ export default async function NotFound() {
                 <nav className="nf-destinos" aria-label={t("explore")}>
                   <span className="nf-destinos-t">{t("explore")}</span>
                   <Link href="/how-it-works">{tn("howItWorks")}</Link>
-                  <Link href="/benchmarks">{tn("results")}</Link>
+                  <Link href="/benchmarks">{tn("benchmarks")}</Link>
                   <Link href="/pricing">{tn("pricing")}</Link>
                 </nav>
               </EmptyState>

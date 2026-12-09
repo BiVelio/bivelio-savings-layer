@@ -1,4 +1,4 @@
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
 
@@ -12,8 +12,20 @@ import { BivelioWordmark } from "./BivelioWordmark";
 import { FinDeOferta } from "./FinDeOferta";
 import { MobileMenu, NavCta, NavSections } from "./NavLinks";
 import { NavShell } from "./NavShell";
+import { urlDeUntwice } from "./piel";
+import { SegunPiel } from "./PielPublica";
 import { SavingsLogo } from "./SavingsLogo";
 import { URL_CORPORATIVA } from "./sitio";
+import { NOMBRE_DEL_LOGO, UnTwiceLogo } from "./UnTwiceLogo";
+
+/** La marca «sale del sitio» de la familia UnTwice, junto a un enlace externo. */
+function FlechaFuera() {
+  return (
+    <svg className="ut-fuera" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M3.5 8.5 8.5 3.5M4.25 3.5H8.5v4.25" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 /**
  * Chrome superior de TODAS las superficies públicas (portada, cómo funciona,
@@ -30,9 +42,19 @@ import { URL_CORPORATIVA } from "./sitio";
  * cada visita en vez de servirse estáticas desde el borde. Quién está dentro lo
  * decide ahora el navegador (`useHaySesion`, dentro de NavCta y MobileMenu).
  * `NavShell` solo añade el estado de desplazamiento, que tampoco lee sesión.
+ *
+ * DOS PIELES DESDE EL 09-12-2026 (nivel 1 de la familia UnTwice). En las
+ * páginas PÚBLICAS la marca es «UnTwice.» «by BiVelio.» y, donde iba el botón
+ * «BiVelio.», un enlace a untwice.com; en las pantallas de acceso (login,
+ * alta, contraseña, invitación) la cabecera sigue EXACTAMENTE como estaba,
+ * con el logo de Savings y el puente corporativo. Los dos bloques llegan
+ * renderizados del servidor y `SegunPiel` elige por la ruta en el navegador
+ * (piel.ts): tampoco lee cookies ni cabeceras. El menú hace lo mismo dentro
+ * de NavLinks.
  */
 export function NavBar() {
   const locale = useLocale();
+  const tn = useTranslations("nav");
   // El reloj del servidor (en páginas estáticas, el del build) y las fechas ya
   // formateadas aquí: el cliente hidrata con lo mismo y después se corrige
   // solo con su propio reloj.
@@ -58,22 +80,45 @@ export function NavBar() {
       <NavShell>
         <div className="site-nav-inner">
           <div className="nav-left">
-            <Link href="/" className="nav-brand" aria-label="Savings by BiVelio">
-              {/* Cada variante se descarga solo donde se ve: las consultas son
-                  las de .nav-logo-full/.nav-logo-mark en globals.css. */}
-              <SavingsLogo variant="full" height={30} className="nav-logo-full" ocultoEn="(max-width: 639px)" />
-              <SavingsLogo variant="mark" height={28} className="nav-logo-mark" ocultoEn="(min-width: 640px)" />
-            </Link>
+            <SegunPiel
+              publica={
+                <Link href="/" className="nav-brand ut-marca" aria-label={NOMBRE_DEL_LOGO}>
+                  <UnTwiceLogo id="nav" />
+                </Link>
+              }
+              cuenta={
+                <Link href="/" className="nav-brand" aria-label="Savings by BiVelio">
+                  {/* Cada variante se descarga solo donde se ve: las consultas son
+                      las de .nav-logo-full/.nav-logo-mark en globals.css. */}
+                  <SavingsLogo variant="full" height={30} className="nav-logo-full" ocultoEn="(max-width: 639px)" />
+                  <SavingsLogo variant="mark" height={28} className="nav-logo-mark" ocultoEn="(min-width: 640px)" />
+                </Link>
+              }
+            />
             <NavSections />
           </div>
           <div className="nav-actions">
             <LocaleSwitcher />
-            {/* Puente al sitio corporativo: el secundario canónico junto al
-                primario tinta. Solo en pantallas anchas; por debajo vive
-                dentro del menú móvil y en el pie. */}
-            <a className="btn btn-ghost nav-corp" href={URL_CORPORATIVA}>
-              <BivelioWordmark className="nav-corp-logo" />
-            </a>
+            <SegunPiel
+              publica={
+                // El cruce a la web de la marca: la historia vive en
+                // untwice.com; aquí, el detalle técnico y la cuenta. Solo en
+                // pantallas anchas; por debajo vive en el menú móvil y en el pie.
+                <a className="nav-untwice" href={urlDeUntwice(locale)} target="_blank" rel="noopener noreferrer">
+                  untwice.com
+                  <FlechaFuera />
+                  <span className="sr-only">{tn("newTab")}</span>
+                </a>
+              }
+              cuenta={
+                // Puente al sitio corporativo: el secundario canónico junto al
+                // primario tinta. Solo en pantallas anchas; por debajo vive
+                // dentro del menú móvil y en el pie.
+                <a className="btn btn-ghost nav-corp" href={URL_CORPORATIVA}>
+                  <BivelioWordmark className="nav-corp-logo" />
+                </a>
+              }
+            />
             <NavCta />
             <MobileMenu />
           </div>

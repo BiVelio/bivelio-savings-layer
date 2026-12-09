@@ -13,6 +13,16 @@ import { describe, expect, it } from "vitest";
  *   · «BV-SALA» queda para el paper, el paquete y el chip del algoritmo del pie
  *     (`landing.footer.badge`, convención de todos los pies BV-*).
  * El logo («Savings by BiVelio») es la marca dibujada y no es un texto de aquí.
+ *
+ * LA MARCA UNTWICE (09-12-2026). El 08-12-2026 BiVelio Savings Layer pasó a ser
+ * UnTwice by BiVelio. El NIVEL 1 cambia la marca DIBUJADA de las páginas
+ * públicas (logotipo «UnTwice.», cabecera, pie) y NO renombra el producto en
+ * los textos: «BiVelio Savings Layer» y «Savings Cloud» siguen siendo los
+ * nombres de arriba en las ~1.160 cadenas que los dicen, hasta que el dueño
+ * decida la regla de nombres del texto. Por eso «UnTwice» solo puede aparecer
+ * en el catálogo donde se ha revisado: la línea de propiedad del pie
+ * (`landing.footer.ownership`). Una cadena nueva que lo nombre tiene que
+ * entrar en `UNTWICE_PERMITIDO`, a la vista de quien revisa.
  */
 
 const LOCALES = ["ca", "de", "en", "es", "fr", "id", "it", "nl", "pl", "pt", "tr", "vi"] as const;
@@ -43,6 +53,9 @@ const BV_SALA_PERMITIDO = new Set([
   "dashboard.projectorVerifier.onlyChatBody",
   "dashboard.billingState.expiredBody",
 ]);
+
+/** Las únicas cadenas del catálogo que nombran la marca «UnTwice». */
+const UNTWICE_PERMITIDO = new Set(["landing.footer.ownership"]);
 
 /** Textos donde «Savings» a secas nombraba el producto o el panel. */
 const ANTES_SAVINGS_A_SECAS = [
@@ -85,6 +98,21 @@ describe("m28 · un solo nombre", () => {
           expect(d[k], `${loc} ${k}`).toBeTruthy();
           expect(d[k], `${loc} ${k}`).not.toMatch(SAVINGS_A_SECAS);
         }
+      });
+
+      it("«UnTwice» solo se nombra donde se ha revisado: la línea de propiedad del pie", () => {
+        const fuera = Object.entries(d)
+          .filter(([k, v]) => /untwice/i.test(v) && !UNTWICE_PERMITIDO.has(k))
+          .map(([k]) => k);
+        expect(fuera).toEqual([]);
+      });
+
+      it("la línea de propiedad dice de quién es UnTwice, con el EIN, sin ® ni ™", () => {
+        const frase = d["landing.footer.ownership"]!;
+        expect(frase.startsWith("UnTwice")).toBe(true);
+        expect(frase).toMatch(/BiVelio Inc\b.*EIN 35-2973094\./);
+        expect(frase).toContain("Delaware");
+        expect(frase).not.toMatch(/[®™]/);
       });
 
       it("el pie presenta el producto por su nombre, sin el lema corporativo", () => {
