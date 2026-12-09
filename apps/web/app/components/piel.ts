@@ -80,7 +80,17 @@ export function tieneEscena(pathname: string): boolean {
  * throttled phone (1.7 s -> 4.6 s on the landing). So now
  * (EscenaDelCastillo.tsx): below `ANCHO_MINIMO_DE_LA_ESCENA` it is not
  * downloaded at all, and above it the image is inserted only after the
- * window's `load` event and fades in.
+ * window's `load` event, is first painted at opacity 0 and is revealed with
+ * an opacity transition (reduced motion included) only after it has decoded
+ * and two animation frames have passed.
+ *
+ * WHAT THE CODE GUARANTEES AND WHAT IT DOES NOT. Guaranteed here: no request
+ * below that width, nothing before `load`, and opacity 0 for the image's
+ * first frames in every mode. NOT guaranteed here: that a browser leaves an
+ * image first painted at opacity 0 out of its LCP candidates. Chrome does
+ * today; that is the browser's behaviour, checked by measuring (1440 with and
+ * without reduced motion, and 390), not something a unit test can prove. If
+ * this component changes, measure again.
  */
 export const ESCENA_DEL_CASTILLO = `${URL_DE_UNTWICE}/media/plancha-dia-1280.webp`;
 /** The plate exists from this viewport width up (px). Mirrored in untwice.css. */

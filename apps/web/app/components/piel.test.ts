@@ -150,7 +150,11 @@ describe("UnTwice family skin · the castle plate can never be the largest conte
 
   it("below 761 px nothing is requested: the picture picks an inline empty source, and the sheet does not paint the box", () => {
     expect(ANCHO_MINIMO_DE_LA_ESCENA).toBe(761);
-    expect(escena).toContain("<source media={`(max-width: ${ANCHO_MINIMO_DE_LA_ESCENA - 1}px)`} srcSet={NADA} />");
+    // The exact negation of the sheet's `(min-width: 761px)`: no gap at a
+    // fractional width (760.5 px with browser zoom) where the plate would be
+    // downloaded for a box that is not painted.
+    expect(escena).toContain("<source media={`not all and (min-width: ${ANCHO_MINIMO_DE_LA_ESCENA}px)`} srcSet={NADA} />");
+    expect(escena).not.toMatch(/max-width/);
     expect(escena).toMatch(/const NADA = "data:image\/gif;base64,/);
     // The empty source comes BEFORE the image: <picture> takes the first that matches.
     expect(escena.indexOf("<source media=")).toBeLessThan(escena.indexOf("<img src={ESCENA_DEL_CASTILLO}"));
@@ -160,11 +164,34 @@ describe("UnTwice family skin · the castle plate can never be the largest conte
     expect(fuera).toEqual([".ut-escena { display: none; }"]);
   });
 
-  it("it fades in: transparent until the image has decoded", () => {
+  // What these two tests pin down is the code's side: the image's first
+  // frames are at opacity 0 in every mode. That Chrome then leaves it out of
+  // the LCP candidates is the browser's behaviour, checked by measuring, not here.
+  it("its first paint is transparent: revealed only after decode() and two animation frames, and only when the plate is what loaded", () => {
     expect(css).toMatch(/\.ut-escena \{ display: block;[^}]*opacity: 0; transition: opacity [^;]+; \}/);
     expect(css).toContain(".ut-escena[data-pintada] { opacity: 1; }");
-    expect(escena).toContain("onLoad={() => setPintada(true)}");
-    expect(css).toContain("@media (prefers-reduced-motion: reduce) { .ut-escena { transition: none; } }");
+    // Opacity is set nowhere else on the box, and the attribute only by the component.
+    expect(css.match(/\.ut-escena(--lado)?(\[data-pintada\])? \{[^}]*opacity:/g)).toHaveLength(2);
+    expect(escena).toContain("onLoad={(e) => alCargarLaImagen(e.currentTarget)}");
+    // One way to reveal, and it is behind decode() + two frames.
+    expect(escena.match(/setPintada\(true\)/g)).toHaveLength(1);
+    expect(escena).toMatch(/img\.decode\(\)\.then\(\s*\(\) =>\s*requestAnimationFrame\(\(\) =>\s*requestAnimationFrame\(\(\) => \{\s*if \(vigente\(\)\) setPintada\(true\);/);
+    // The empty 1x1 source of a narrow window fires `load` too: it never
+    // reveals, and it hides again, so widening the window fades the plate in.
+    expect(escena).toMatch(/if \(img\.currentSrc !== ESCENA_DEL_CASTILLO\) \{\s*setPintada\(false\);\s*return;\s*\}/);
+    expect(escena.indexOf("img.currentSrc !== ESCENA_DEL_CASTILLO")).toBeLessThan(escena.indexOf("img.decode().then("));
+    expect(escena).toContain("const vigente = () => turno.current === mio && img.currentSrc === ESCENA_DEL_CASTILLO;");
+  });
+
+  it("the reveal is always a fade, with reduced motion too: no rule takes the transition away", () => {
+    // `transition: none` there revealed the plate in the frame of its first
+    // paint, and it became the LCP on desktop (~330 ms -> ~950 ms).
+    expect(css).toContain("@media (prefers-reduced-motion: reduce) { .ut-escena { transition-duration: .4s !important; } }");
+    for (const linea of css.split("\n").filter((l) => l.includes(".ut-escena"))) expect(linea, linea).not.toMatch(/transition(-duration)?:\s*(none|0m?s)\b|animation/);
+    // globals.css cuts every transition to .001 ms with reduced motion, with
+    // `*` and `!important`: the plate's rule needs `!important` to win (a
+    // class beats `*`), and untwice.css is imported after globals.css.
+    expect(leer("../globals.css")).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\*, \*::before, \*::after \{[^}]*transition-duration: \.001ms !important;/);
     // Decoration: hidden from assistive technology, empty alt.
     expect(escena).toContain('aria-hidden="true"');
     expect(escena).toContain('alt=""');

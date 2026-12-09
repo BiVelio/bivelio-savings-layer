@@ -164,8 +164,10 @@ html:has(.ut) { background: #E6F2FB; }
    towards the edges), and faded into the sky at the bottom.
    DESKTOP ONLY, AND LATE: below 761 px the box is not painted and its image
    is never requested; above, the image is inserted after the window's `load`
-   event and fades in once decoded (EscenaDelCastillo.tsx). Until then the box
-   is empty and paints nothing. */
+   event, and the box stays at opacity 0 until the image has decoded and two
+   frames have passed (EscenaDelCastillo.tsx). The reveal is ALWAYS an opacity
+   transition: with reduced motion it is shorter, never `none` (a fade is not
+   motion, and an instant reveal made the plate the largest contentful paint). */
 .ut-escena { display: none; }
 @media (min-width: 761px) {
   .ut-escena { display: block; position: absolute; z-index: -1; top: 0; inset-inline: 0; height: clamp(420px, 56vw, 820px); overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 1.2s ease-out; }
@@ -188,7 +190,9 @@ html:has(.ut) { background: #E6F2FB; }
     background: linear-gradient(0deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 78%, transparent) 26%, transparent 60%);
   }
 }
-@media (prefers-reduced-motion: reduce) { .ut-escena { transition: none; } }
+/* `!important` because globals.css cuts every transition to .001 ms with
+   reduced motion (`*`, `!important`); this one is a fade and has to stay. */
+@media (prefers-reduced-motion: reduce) { .ut-escena { transition-duration: .4s !important; } }
 @media print { .ut-escena { display: none; } }
 
 /* ── Header ────────────────────────────────────────────────────────────────
