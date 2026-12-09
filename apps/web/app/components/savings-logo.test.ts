@@ -166,10 +166,15 @@ describe("ocultoEn es la misma consulta con la que el CSS oculta cada variante",
     expect(barra).toContain(`className="app-logo-mark" ocultoEn="${desde(q)}"`);
   });
 
-  it("acceso: el isotipo de la tarjeta, que el CSS quita en el móvil", () => {
+  it("acceso: la marca de la tarjeta ya no es un mapa de bits (nivel 2a de la familia UnTwice, 09-12-2026)", () => {
+    // Era el isotipo «S» de Savings, que el CSS quita en el móvil y por eso
+    // llevaba `ocultoEn`. Ahora es el dibujo de la ruta de UnTwice, SVG en
+    // línea: no pide nada por la red, se vea o no, y el CSS lo sigue quitando
+    // en el móvil.
     const acceso = leer("app", "components", "acceso", "AccesoShell.tsx");
-    const q = consultaQueOculta(".acc-card .auth-brand", CSS_ACCESO);
-    expect(acceso).toContain(`<SavingsLogo variant="mark" height={32} ocultoEn="${q}" />`);
+    expect(consultaQueOculta(".acc-card .auth-brand", CSS_ACCESO)).toBe("(max-width: 640px)");
+    expect(acceso).toContain('<UnTwiceLogo id="acceso" />');
+    expect(acceso).not.toMatch(/<SavingsLogo\b|<img\b|<picture\b/);
   });
 });
 

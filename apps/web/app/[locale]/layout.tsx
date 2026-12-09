@@ -12,9 +12,10 @@ import "../globals.css";
 // cabecera de affectui.css). Las que solo usa el panel las carga su layout, y
 // las del acceso (login, alta, invitación), cada una de sus páginas.
 import "@/vendor/affectui/affectui.css";
-// La piel de la familia UnTwice (nivel 1): todo cuelga de `.ut`, que solo
-// existe en las páginas públicas (PielPublica). Después de las otras dos
-// hojas, para que a igual especificidad gane.
+// La piel de la familia UnTwice (niveles 1 y 2a): todo cuelga de `.ut`, que
+// solo existe en las páginas públicas y en las cinco pantallas de acceso
+// (PielPublica). Después de las otras dos hojas, para que a igual
+// especificidad gane.
 import "../untwice.css";
 import { AvisoCookies } from "@/app/components/AvisoCookies";
 import { textosDelAviso } from "@/app/components/AvisoCookiesBajoElHeroe";
@@ -82,10 +83,11 @@ export default async function LocaleLayout({
               limpia: ver EtiquetaGoogleAds. Va ANTES que la página: su efecto
               define `window.gtag` antes de que ConversionRegistro lo use. */}
           <EtiquetaGoogleAds />
-          {/* La piel: un envoltorio `.ut` en las páginas públicas (familia
-              UnTwice) y NINGUNO en las pantallas de acceso ni en el panel,
-              cuyo DOM sigue siendo el de antes (su maquetación depende de que
-              <main> sea hijo directo de <body>). Ver PielPublica y piel.ts. */}
+          {/* La piel: un envoltorio `.ut` en las páginas públicas y en las
+              cinco pantallas de acceso (familia UnTwice), y NINGUNO en el
+              panel, cuyo DOM sigue siendo el de antes (su maquetación depende
+              de que <main> sea hijo directo de <body>). Ver PielPublica y
+              piel.ts. */}
           <PielPublica>
             <SiteNavGate>
               {/* Primer foco de la página y su destino, a los dos lados de la
