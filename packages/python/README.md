@@ -1,8 +1,21 @@
-# BiVelio Savings Layer — Python client
+# UnTwice — Python client (formerly BiVelio Savings Layer)
 
 <p align="center">
-  <img src="https://savings.bivelio.com/brand/og-image.png?v=2026-11-17" alt="BiVelio Savings Layer" width="720">
+  <a href="https://untwice.com"><img src="https://raw.githubusercontent.com/BiVelio/bivelio-savings-layer/main/docs/brand/untwice-banner.jpg" alt="UnTwice by BiVelio — Why pay twice? AI cost optimization" width="720"></a>
 </p>
+
+**UnTwice by BiVelio, formerly BiVelio Savings Layer.** Same engine (BV-SALA by
+BiVelio), same package (`bivelio-savings-layer` on PyPI, `import bvsala` in your
+code), same Apache-2.0 license. Website: [untwice.com](https://untwice.com) ·
+Accounts, dashboard, billing and licenses:
+[savings.bivelio.com](https://savings.bivelio.com). UnTwice is software owned by
+BiVelio Inc, EIN 35-2973094.
+
+**What saves and what measures.** Today only the TypeScript SDK serves repeated
+calls from its cache. The local gateway measures by default: it has no cache,
+and it shares one answer between identical requests in flight only if you switch
+on coalescing. The Python package measures through the gateway; it saves
+nothing by itself.
 
 > **BV-SALA cuts your LLM bill — and proves it on your provider's own meter.**
 > Recomputed pooled reductions 31.50 % / 75.08 % on a public workload built from GSM8K questions, 30 % of them exact repeats (about 41 points of the 75.08 % are Anthropic's cache pricing), with bootstrap intervals · exploratory live A/B (20 requests per arm) measured with 1.2.0 on 15 Nov 2026, TypeScript SDK with the opt-in `savings.cachePrefix: true` against the layer itself without that option: 0 % → 95 % hit-rate, −82.76 % per request · paper v2.3-r1, DOI [10.5281/zenodo.24278852](https://doi.org/10.5281/zenodo.24278852).
