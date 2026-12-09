@@ -107,7 +107,7 @@ describe("medios coherentes (auditoría de lanzamiento, nov-2026)", () => {
       });
       expect(sinEtiquetas).toEqual([]);
       expect(en["auth.signupLegal"]).toBe(
-        "By creating an account you accept the <terms>Savings Cloud terms</terms> and the <privacy>privacy policy</privacy>.",
+        "By creating an account you accept the <terms>UnTwice Cloud terms</terms> and the <privacy>privacy policy</privacy>.",
       );
     });
   });
@@ -198,7 +198,7 @@ describe("medios coherentes (auditoría de lanzamiento, nov-2026)", () => {
   describe("m19 · medir Claude Code no pide ninguna clave", () => {
     it("en: sin clave; la clave de servicio, solo para ver el gasto en el panel", () => {
       expect(en["landing.gateway.body"]).toContain("with no changes to your code and no key: start your agent through bvsala.");
-      expect(en["landing.gateway.body"]).toContain("Add a service key only if you want the spend in your Savings Cloud dashboard.");
+      expect(en["landing.gateway.body"]).toContain("Add a service key only if you want the spend in your UnTwice Cloud dashboard.");
     });
     sinLaFraseVieja("landing.gateway.body", {
       ca: "exportes la teva clau",

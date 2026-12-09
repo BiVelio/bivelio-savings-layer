@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 /**
@@ -10,20 +10,32 @@ import { describe, expect, it } from "vitest";
  * sabía si eran lo mismo. La regla (2026-11-21):
  *   · el producto es «BiVelio Savings Layer» («Savings Layer» como forma corta);
  *   · lo que se paga es «Savings Cloud» (la cuenta, el panel, los planes);
+ *     [estos dos nombres cambiaron el 09-12-2026: ver NIVEL 2b, abajo]
  *   · «BV-SALA» queda para el paper, el paquete y el chip del algoritmo del pie
  *     (`landing.footer.badge`, convención de todos los pies BV-*).
  * El logo es la marca dibujada y no es un texto de aquí: «UnTwice by BiVelio» en
  * las páginas públicas y «Savings by BiVelio» en las pantallas de cuenta (abajo).
  *
- * LA MARCA UNTWICE (09-12-2026). El 08-12-2026 BiVelio Savings Layer pasó a ser
- * UnTwice by BiVelio. El NIVEL 1 cambia la marca DIBUJADA de las páginas
- * públicas (logotipo «UnTwice.», cabecera, pie) y NO renombra el producto en
- * los textos: «BiVelio Savings Layer» y «Savings Cloud» siguen siendo los
- * nombres de arriba en las ~1.160 cadenas que los dicen, hasta que el dueño
- * decida la regla de nombres del texto. Por eso «UnTwice» solo puede aparecer
- * en el catálogo donde se ha revisado: la línea de propiedad del pie
- * (`landing.footer.ownership`). Una cadena nueva que lo nombre tiene que
- * entrar en `UNTWICE_PERMITIDO`, a la vista de quien revisa.
+ * LA MARCA UNTWICE. El 08-12-2026 BiVelio Savings Layer pasó a ser UnTwice by
+ * BiVelio. El NIVEL 1 (09-12-2026) cambió la marca DIBUJADA de las páginas
+ * públicas (logotipo «UnTwice.», cabecera, pie) sin renombrar el producto en
+ * los textos.
+ *
+ * NIVEL 2b (decisión del dueño, 09-12-2026): LA REGLA DE ARRIBA CAMBIA DE
+ * NOMBRES, NO DE FORMA. En los textos de la web:
+ *   · el producto es «UnTwice» (antes «BiVelio Savings Layer» / «Savings Layer»);
+ *   · lo que se paga es «UnTwice Cloud» (antes «Savings Cloud»);
+ *   · «BV-SALA» sigue siendo el motor, donde ya estaba permitido;
+ *   · «UnTwice» no se traduce y no lleva ® ni ™.
+ * El nombre anterior se dice UNA vez por página, donde quien llega buscándolo
+ * lo necesita: la frase del pie («UnTwice (antes BiVelio Savings Layer) es…»),
+ * que sale en todas las páginas públicas. Fuera de ahí solo queda en el
+ * agradecimiento de Peerlist, que es una cita histórica: el premio se dio a
+ * ese nombre y la imagen lo lleva escrito (`NOMBRE_ANTERIOR_PERMITIDO`).
+ * No cambian: el paquete (@bivelio/savings-layer), los identificadores de
+ * código que salen en los textos (`SavingsReport`, `createSavingsLayer`), el
+ * dominio, ni el logo DIBUJADO de las pantallas de cuenta («Savings by
+ * BiVelio», `app.topbar.brandAria`: describe la imagen que se ve).
  */
 
 const LOCALES = ["ca", "de", "en", "es", "fr", "id", "it", "nl", "pl", "pt", "tr", "vi"] as const;
@@ -55,8 +67,30 @@ const BV_SALA_PERMITIDO = new Set([
   "dashboard.billingState.expiredBody",
 ]);
 
-/** Las únicas cadenas del catálogo que nombran la marca «UnTwice». */
-const UNTWICE_PERMITIDO = new Set(["landing.footer.ownership"]);
+/**
+ * Las únicas cadenas que pueden decir «BiVelio Savings Layer»: la frase del pie
+ * (el «antes…», una vez) y el agradecimiento de Peerlist (cita histórica).
+ */
+const NOMBRE_ANTERIOR_PERMITIDO = new Set(["landing.footer.tagline", "landing.thanks.body", "landing.thanks.alt"]);
+
+/** Cómo se dice «antes» en cada idioma, tal como va en la frase del pie. */
+const ANTES: Record<(typeof LOCALES)[number], string> = {
+  ca: "abans",
+  de: "früher",
+  en: "formerly",
+  es: "antes",
+  fr: "anciennement",
+  id: "sebelumnya",
+  it: "in precedenza",
+  nl: "voorheen",
+  pl: "dawniej",
+  pt: "antes",
+  tr: "eski adıyla",
+  vi: "trước đây là",
+};
+
+/** Los identificadores de código que salen en los textos y no son el nombre del producto. */
+const IDENTIFICADORES = /SavingsReport|createSavingsLayer/g;
 
 /** Textos donde «Savings» a secas nombraba el producto o el panel. */
 const ANTES_SAVINGS_A_SECAS = [
@@ -101,11 +135,39 @@ describe("m28 · un solo nombre", () => {
         }
       });
 
-      it("«UnTwice» solo se nombra donde se ha revisado: la línea de propiedad del pie", () => {
+      it("el nombre anterior solo queda en la frase del pie y en el agradecimiento de Peerlist", () => {
         const fuera = Object.entries(d)
-          .filter(([k, v]) => /untwice/i.test(v) && !UNTWICE_PERMITIDO.has(k))
+          .filter(([k, v]) => /Savings[ -]Layer/.test(v.replace(IDENTIFICADORES, "")) && !NOMBRE_ANTERIOR_PERMITIDO.has(k))
           .map(([k]) => k);
         expect(fuera).toEqual([]);
+      });
+
+      it("la nube es «UnTwice Cloud»: «Savings Cloud» ya no se dice en ninguna cadena", () => {
+        const fuera = Object.entries(d)
+          .filter(([, v]) => /Savings[ -]Cloud/.test(v))
+          .map(([k]) => k);
+        expect(fuera).toEqual([]);
+        expect(d["landing.ways.cloud.name"]).toBe("UnTwice Cloud");
+        expect(d["pricingPage.modes.cloud.name"]).toBe("UnTwice Cloud");
+      });
+
+      it("«UnTwice» se escribe siempre igual, sin traducir y sin ® ni ™", () => {
+        const mal = Object.entries(d)
+          .filter(([, v]) => /untwice/i.test(v))
+          .filter(([, v]) => (v.match(/untwice/gi) ?? []).some((m) => m !== "UnTwice") || /UnTwice\s*[®™]/.test(v))
+          .map(([k]) => k);
+        expect(mal).toEqual([]);
+      });
+
+      it("fuera de los identificadores de código, «Savings» solo queda en el logo dibujado del panel", () => {
+        // En inglés «savings» es además una palabra corriente («Savings over the
+        // base»): ahí se vigila el nombre (las dos pruebas de arriba), no la palabra.
+        if (loc === "en") return;
+        const fuera = Object.entries(d)
+          .filter(([k, v]) => !NOMBRE_ANTERIOR_PERMITIDO.has(k) && /Savings/.test(v.replace(IDENTIFICADORES, "")))
+          .map(([k]) => k);
+        expect(fuera).toEqual(["app.topbar.brandAria"]);
+        expect(d["app.topbar.brandAria"]).toMatch(/^Savings by BiVelio — /);
       });
 
       it("la línea de propiedad dice de quién es UnTwice, con el EIN, sin ® ni ™", () => {
@@ -118,13 +180,33 @@ describe("m28 · un solo nombre", () => {
 
       it("el pie presenta el producto por su nombre, sin el lema corporativo", () => {
         const frase = d["landing.footer.tagline"]!;
-        expect(frase).toContain("<b>BiVelio Savings Layer</b>");
+        // El nombre de hoy, en negrita, y el anterior UNA vez, entre paréntesis.
+        expect(frase).toContain(`<b>UnTwice</b> (${ANTES[loc]} BiVelio Savings Layer)`);
+        expect(frase.match(/BiVelio Savings Layer/g)).toHaveLength(1);
         expect(frase).not.toMatch(/BV[-‑]SALA/);
         // El lema era la primera frase, delante del nombre: ahora el nombre abre.
-        expect(frase.indexOf("<b>BiVelio Savings Layer</b>")).toBeLessThanOrEqual("O ".length);
+        expect(frase.indexOf("<b>UnTwice</b>")).toBeLessThanOrEqual("O ".length);
       });
     });
   }
+
+  /**
+   * Los metadatos que no salen del catálogo: el `og:site_name` de cada página,
+   * el título por defecto y el de la 404 raíz. Se leen como texto porque son
+   * literales del código, iguales en los 12 idiomas.
+   */
+  it("metadatos del código: og:site_name «UnTwice» en todas las páginas, y el nombre anterior solo en la descripción por defecto", () => {
+    const APP = new URL("../app/", import.meta.url);
+    const paginas = (readdirSync(APP, { recursive: true }) as string[]).filter((p) => /\.tsx?$/.test(p) && !/\.test\.tsx?$/.test(p));
+    const sitios = paginas.flatMap((p) => [...readFileSync(new URL(p, APP), "utf8").matchAll(/siteName: "([^"]*)"/g)].map((m) => m[1]));
+    expect(sitios.length).toBeGreaterThanOrEqual(9);
+    expect([...new Set(sitios)]).toEqual(["UnTwice"]);
+
+    const raiz = readFileSync(new URL("layout.tsx", APP), "utf8");
+    expect(raiz).toContain('title: "UnTwice by BiVelio",');
+    expect(raiz).toContain('"UnTwice by BiVelio (formerly BiVelio Savings Layer) — a provider-neutral LLM cost optimizer.');
+    expect(readFileSync(new URL("not-found.tsx", APP), "utf8")).toContain('title: "Página no encontrada · UnTwice"');
+  });
 
   it("en: el lema corporativo ya no está en el pie", () => {
     expect(cargar("en")["landing.footer.tagline"]).not.toMatch(/operating system/i);

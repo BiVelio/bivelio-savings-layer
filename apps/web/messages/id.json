@@ -1,11 +1,11 @@
 {
   "nav": {
-    "announce": "Savings Layer adalah bagian dari platform BiVelio",
+    "announce": "UnTwice adalah bagian dari platform BiVelio",
     "announceClose": "Tutup",
     "launchSoon": "Kami hadir di {platform} pada {date} — ingatkan saya",
-    "launchLive": "Savings Layer sudah hadir di {platform} — dukung kami",
+    "launchLive": "UnTwice sudah hadir di {platform} — dukung kami",
     "langTitle": "Pilih bahasa Anda",
-    "langSubtitle": "Pilih bahasa yang ingin Anda gunakan untuk BiVelio Savings Layer.",
+    "langSubtitle": "Pilih bahasa yang ingin Anda gunakan untuk UnTwice.",
     "langSearch": "Cari bahasa",
     "langAria": "Ubah bahasa",
     "langClose": "Tutup",
@@ -85,7 +85,7 @@
       "step": "Langkah {n} dari {total}",
       "steps": {
         "welcome": {
-          "title": "Selamat datang di BiVelio Savings Layer",
+          "title": "Selamat datang di UnTwice",
           "body": "Dasbor ini menampilkan pengeluaran LLM Anda dan penghematan dari layer, diukur dengan trafik Anda sendiri. Yang belum diukur dinyatakan dengan kata-kata, tidak pernah ditampilkan sebagai nol."
         },
         "nav": {
@@ -144,8 +144,8 @@
     }
   },
   "auth": {
-    "signinTitle": "Masuk · BiVelio Savings Layer",
-    "signupTitle": "Buat akun Anda · BiVelio Savings Layer",
+    "signinTitle": "Masuk · UnTwice",
+    "signupTitle": "Buat akun Anda · UnTwice",
     "welcomeBack": "Selamat datang kembali",
     "loginSubtitle": "Masuk dengan akun BiVelio Anda — akun yang sama yang Anda gunakan di seluruh suite.",
     "loginSubtitleSinSuite": "Masuk dengan akun BiVelio Anda.",
@@ -160,7 +160,7 @@
     "emailPlaceholder": "kamu@perusahaan.com",
     "password": "Kata sandi",
     "createAccountCta": "Buat akun →",
-    "signupLegal": "Dengan membuat akun, kamu menyetujui <terms>ketentuan Savings Cloud</terms> dan <privacy>kebijakan privasi</privacy>.",
+    "signupLegal": "Dengan membuat akun, kamu menyetujui <terms>ketentuan UnTwice Cloud</terms> dan <privacy>kebijakan privasi</privacy>.",
     "signInCta": "Masuk →",
     "loadingEllipsis": "…",
     "notWired": "Fitur masuk belum tersambung — atur NEXT_PUBLIC_SUPABASE_ANON_KEY di deployment.",
@@ -168,7 +168,7 @@
     "existingAccountLoginLink": "Email ini sudah punya akun. Kami telah mengirimkan tautan untuk masuk langsung: periksa kotak masuk (dan spam) lalu masuk tanpa kata sandi.",
     "signupSsoNote": "Sudah memakai BiVelio Shield, Privacy, atau aplikasi BiVelio? Akun yang sama berlaku di sini: masuk saja, tidak perlu membuat yang baru.",
     "successTitle": "Akun terverifikasi",
-    "successBody": "Email Anda terkonfirmasi dan akun Savings Cloud Anda siap. Selamat datang — meterannya menunggu.",
+    "successBody": "Email Anda terkonfirmasi dan akun UnTwice Cloud Anda siap. Selamat datang — meterannya menunggu.",
     "successCta": "Buka dasbor",
     "somethingWrong": "Terjadi kesalahan.",
     "forgotPassword": "Lupa kata sandi?",
@@ -228,7 +228,7 @@
     "successContinue": "Lanjutkan",
     "panel": {
       "title": "Setiap angka, dengan <em>asal-usulnya</em>.",
-      "body": "Dasbor Savings Cloud menunjukkan apa yang dihitung pada setiap panggilan dan dari mana angkanya berasal.",
+      "body": "Dasbor UnTwice Cloud menunjukkan apa yang dihitung pada setiap panggilan dan dari mana angkanya berasal.",
       "receiptTitle": "Struk satu panggilan",
       "receiptMeta": "Yang akan Anda lihat di dasbor",
       "rowBaseline": "Token masukan, tanpa optimasi",
@@ -240,7 +240,7 @@
   },
   "dashboard": {
     "overview": {
-      "metaTitle": "Ikhtisar · BiVelio Savings Layer",
+      "metaTitle": "Ikhtisar · UnTwice",
       "authNotWired": "Fitur masuk belum tersambung. Atur variabel lingkungan Supabase untuk mengaktifkannya.",
       "eyebrow": "Menuju penghematan langsung",
       "title": "Meteran Anda",
@@ -322,7 +322,7 @@
       }
     },
     "proof": {
-      "metaTitle": "Bukti · BiVelio Savings Layer",
+      "metaTitle": "Bukti · UnTwice",
       "eyebrow": "Verifikasi, jangan percaya begitu saja · bench referensi",
       "title": "Bukti bahwa pengoptimal berfungsi",
       "intro": "Tiga hal, dipisahkan: apa yang diukur langsung oleh bangku uji publik, dengan intervalnya; apa yang Anda hemat, diukur pada lalu lintas Anda sendiri; dan satu run sintetis yang menunjukkan cara kerja setiap tuas.",
@@ -335,11 +335,11 @@
       "tecnicaSub": "Rangkaian uji sintetis: menunjukkan cara kerja tiap tuas. Tidak menjanjikan angka apa pun.",
       "diagramRequest": "Permintaan Anda",
       "diagramA": "Lengan A: dikirim apa adanya, tanpa lapisan",
-      "diagramB": "Lengan B: permintaan yang sama, melalui Savings Layer",
+      "diagramB": "Lengan B: permintaan yang sama, melalui UnTwice",
       "diagramMeter": "Meteran pemakaian penyedia Anda mengukur keduanya"
     },
     "verify": {
-      "metaTitle": "Verifikasi · BiVelio Savings Layer",
+      "metaTitle": "Verifikasi · UnTwice",
       "eyebrow": "Verifikasi secara lokal · tidak ada yang keluar dari halaman ini",
       "title": "Berapa yang bisa kamu hemat?",
       "intro": "Cek dalam satu menit: pilih contoh (atau tempel data kamu sendiri), beri tahu seberapa banyak kamu memakai API, dan lihat proyeksi penghematannya. Semua dihitung di browser kamu.",
@@ -349,7 +349,7 @@
       "proyectorSub": "Estimasi dengan asumsi yang Anda pilih sendiri. Ini bukan tagihan dan bukan penghematan yang terealisasi."
     },
     "yourBench": {
-      "metaTitle": "Bench Anda · BiVelio Savings Layer",
+      "metaTitle": "Bench Anda · UnTwice",
       "eyebrow": "Lalu lintas Anda · kedua sisi diukur oleh penyedia Anda",
       "title": "Bench Anda sendiri",
       "intro": "Bench yang dipublikasikan menjalankan skenario kami. Yang ini menjalankan skenario Anda: dengan sampling verifikasi aktif, sebagian acak dari permintaan Anda yang memenuhi syarat juga dikirim tanpa optimasi ke penyedia Anda sendiri, dan setiap pasangan diukur di kedua sisi.",
@@ -437,7 +437,7 @@
         "armA": "Salinan tanpa optimasi",
         "armAHint": "Acuan: tagihan penyedia Anda tanpa layer",
         "armAValue": "Dasar",
-        "armB": "Dengan Savings Layer",
+        "armB": "Dengan UnTwice",
         "armBHint": "Permintaan yang sama, dilayani oleh layer",
         "armBValue": "{change} biaya · estimasi titik",
         "factSample": "Sampel",
@@ -459,17 +459,17 @@
       "weightsNote": "Tiap kelompok berbobot pada angka utama sebesar porsinya dalam permintaan Anda yang memenuhi syarat, bukan sebanyak pasangannya. Kelompok tanpa pasangan tidak dihitung."
     },
     "install": {
-      "metaTitle": "Pasang · BiVelio Savings Layer",
+      "metaTitle": "Pasang · UnTwice",
       "eyebrow": "Integrasikan",
       "title": "Pasang & sambungkan SDK",
-      "intro": "Tempatkan Savings Layer di depan penyedia Anda. Prompt Anda tidak melewati server BiVelio; prompt dikirim ke penyedia yang Anda konfigurasikan.",
+      "intro": "Tempatkan UnTwice di depan penyedia Anda. Prompt Anda tidak melewati server BiVelio; prompt dikirim ke penyedia yang Anda konfigurasikan.",
       "irACuenta": "Belum punya paket, atau ingin mengubah jumlah kursi? Lakukan di Akun →",
       "trackerTitle": "Persiapan Anda",
       "trackerNote": "Tonggak ini diukur oleh produk: memilih salah satunya membuka petunjuknya, bukan menandainya selesai. Tonggak ini milik koneksi Cloud; mesin terbuka tetap berjalan tanpanya.",
       "onThisPage": "Di halaman ini"
     },
     "account": {
-      "metaTitle": "Akun · BiVelio Savings Layer",
+      "metaTitle": "Akun · UnTwice",
       "eyebrow": "Akun",
       "title": "Akun BiVelio Anda",
       "intro": "Satu akun untuk seluruh suite BiVelio."
@@ -1044,7 +1044,7 @@
       "verExtracto": "Lihat laporan"
     },
     "extracto": {
-      "metaTitle": "Rekening · BiVelio Savings Layer",
+      "metaTitle": "Rekening · UnTwice",
       "eyebrow": "Rekening",
       "title": "Pengeluaran, penghematan, dan penagihan",
       "intro": "Tiga hal, dipisahkan: pengeluaran dan penghematan kamu pada periode ini, terukur; cara kontrak kamu yang berlaku ditagih; dan riwayat komisi, model yang sudah ditutup untuk pendaftaran baru.",
@@ -1224,7 +1224,7 @@
       "toastClose": "Tutup pemberitahuan"
     },
     "team": {
-      "metaTitle": "Tim · BiVelio Savings Layer"
+      "metaTitle": "Tim · UnTwice"
     },
     "measurePlan": {
       "title": "Atau mulai gratis: lisensi Measure, tanpa kartu",
@@ -1266,11 +1266,11 @@
       "title": "Optimalkan panggilan LLM Anda.",
       "titleAccent": "Periksa setiap penghematan.",
       "titleMark": "penghematan",
-      "sub": "Jalankan mesin open source di infrastruktur Anda sendiri. Hubungkan Savings Cloud untuk memusatkan pengukuran dan pengelolaan tim Anda, dengan paket bertarif tetap.",
+      "sub": "Jalankan mesin open source di infrastruktur Anda sendiri. Hubungkan UnTwice Cloud untuk memusatkan pengukuran dan pengelolaan tim Anda, dengan paket bertarif tetap.",
       "ctaStart": "Mulai dengan Measure",
-      "ctaStartNote": "Measure adalah paket gratis Savings Cloud: {orgs} organisasi, {seats} kursi, dan {requests} permintaan per hari.",
+      "ctaStartNote": "Measure adalah paket gratis UnTwice Cloud: {orgs} organisasi, {seats} kursi, dan {requests} permintaan per hari.",
       "ctaBench": "Lihat hasil yang dapat direproduksi",
-      "panelAlt": "Dasbor Savings Cloud dengan data bangku uji publik: penghematan yang diukur dan pembagiannya per model.",
+      "panelAlt": "Dasbor UnTwice Cloud dengan data bangku uji publik: penghematan yang diukur dan pembagiannya per model.",
       "panelCaption": "Dasbor demo dengan putaran {bateria} bangku uji publik: {titular} adalah gabungan keempat model. Struknya hanya untuk {modelo}.",
       "medidoEnVivo": "Diukur langsung dengan penghitung milik setiap penyedia",
       "note": "Terpasang dalam hitungan menit. Pesan Anda tidak pernah melewati server kami.",
@@ -1290,11 +1290,11 @@
       "pasos": [
         {
           "title": "AI menagih per kata",
-          "body": "Setiap permintaan ke AI dibayar berdasarkan teks yang masuk dan keluar. Savings Layer berdiri di tengah jalur itu: permintaan yang sudah pernah dilihat dan diverifikasi dijawab tanpa memanggil penyedia lagi, dan yang tak perlu Anda bayar jatuh ke toples Anda."
+          "body": "Setiap permintaan ke AI dibayar berdasarkan teks yang masuk dan keluar. UnTwice berdiri di tengah jalur itu: permintaan yang sudah pernah dilihat dan diverifikasi dijawab tanpa memanggil penyedia lagi, dan yang tak perlu Anda bayar jatuh ke toples Anda."
         },
         {
           "title": "Anda tidak membayar dua kali untuk hal yang sama",
-          "body": "AI membaca ulang setiap giliran semua yang sudah Anda kirim — dan penyedia menagihnya lagi. Savings Layer menyiapkan setiap permintaan agar penyedia menerapkan harga diskonnya pada pengulangan. Diskonnya milik penyedia; bagian kami adalah memintanya dengan benar."
+          "body": "AI membaca ulang setiap giliran semua yang sudah Anda kirim — dan penyedia menagihnya lagi. UnTwice menyiapkan setiap permintaan agar penyedia menerapkan harga diskonnya pada pengulangan. Diskonnya milik penyedia; bagian kami adalah memintanya dengan benar."
         },
         {
           "title": "Struk yang bisa Anda periksa",
@@ -1310,8 +1310,8 @@
     "step2": {
       "eyebrow": "Tanpa janji: pengukuran",
       "title": "Dari mana kami tahu ini menghemat? Kami mengukurnya — dan kami menerbitkan setiap percobaan, satu per satu.",
-      "body": "Setiap skenario SDK dijalankan dua kali terhadap penyedia sungguhan: apa adanya, dan dengan Savings Layer di depan. Kedua lengan dinilai dari penggunaan yang dilaporkan penyedia pada harga daftar berversi, tanpa rekonsiliasi dengan faktur. Inilah hasilnya, lengkap dengan margin galat:",
-      "videoCaption": "Pengujian ini eksperimen yang adil: tugas yang sama dua kali — tanpa Savings Layer dan dengan Savings Layer — dengan meteran penyedia yang sama menghitung keduanya.",
+      "body": "Setiap skenario SDK dijalankan dua kali terhadap penyedia sungguhan: apa adanya, dan dengan UnTwice di depan. Kedua lengan dinilai dari penggunaan yang dilaporkan penyedia pada harga daftar berversi, tanpa rekonsiliasi dengan faktur. Inilah hasilnya, lengkap dengan margin galat:",
+      "videoCaption": "Pengujian ini eksperimen yang adil: tugas yang sama dua kali — tanpa UnTwice dan dengan UnTwice — dengan meteran penyedia yang sama menghitung keduanya.",
       "plainTitle": "Terjemahan, tanpa jargon",
       "plain": "Pada aliran di mana {rep} permintaan berulang persis, tagihan turun {punto} — antara {bajo} dan {alto} dengan keyakinan 95%. Berapa yang Anda hemat bergantung pada seberapa sering lalu lintas Anda berulang.",
       "plainNote": "Persentase tidak berarti apa-apa tanpa intervalnya, modelnya, dan lalu lintasnya: kami menerbitkan ketiganya.",
@@ -1359,7 +1359,7 @@
       "ccNota": "Satu perintah: terpasang di ~/.claude/skills dan aktif sendiri saat percakapan menyinggung batas atau menghemat token.",
       "cxNota": "Codex tidak punya skill: disiplin yang sama dikirim sebagai blok bertanda di AGENTS.md Anda (~/.codex) — selalu aktif; hapus bloknya untuk mematikan. AGENTS.md Anda di luar tanda tidak pernah disentuh. Bekerja dengan akun ChatGPT maupun API key, dan di bawah bvsala codex (mode Community) efeknya diukur.",
       "aiDescargar": "Unduh savings-mode.zip",
-      "aiCuenta": "Unduhan meminta akun Savings (gratis) Anda: dengan begitu adopsi menjadi metrik nyata, dengan identitas — skill itu sendiri tidak membawa telemetri apa pun.",
+      "aiCuenta": "Unduhan meminta akun UnTwice (gratis) Anda: dengan begitu adopsi menjadi metrik nyata, dengan identitas — skill itu sendiri tidak membawa telemetri apa pun.",
       "aiPaso1": "Di claude.ai aktifkan “Code execution and file creation” (Settings → Capabilities).",
       "aiPaso2": "Lalu unggah zip di Customize → Skills: muncul dengan sakelarnya sendiri, privat di akunmu."
     },
@@ -1375,9 +1375,9 @@
     "gateway": {
       "eyebrow": "Gateway · terminal pemrograman",
       "title": "Claude Code dengan kunci API? Lihat pengeluaran nyata, token demi token.",
-      "body": "Satu perintah menempatkan pengukur lokal di depan terminal Anda, tanpa menyentuh kode Anda dan tanpa kunci: jalankan agen Anda melalui bvsala. Tambahkan kunci layanan hanya jika Anda ingin melihat pengeluaran di dasbor Savings Cloud Anda. Prompt Anda tidak melewati server BiVelio: prompt dikirim ke penyedia yang Anda konfigurasikan, dan yang sampai ke dasbor Anda hanya hitungan dan biaya.",
+      "body": "Satu perintah menempatkan pengukur lokal di depan terminal Anda, tanpa menyentuh kode Anda dan tanpa kunci: jalankan agen Anda melalui bvsala. Tambahkan kunci layanan hanya jika Anda ingin melihat pengeluaran di dasbor UnTwice Cloud Anda. Prompt Anda tidak melewati server BiVelio: prompt dikirim ke penyedia yang Anda konfigurasikan, dan yang sampai ke dasbor Anda hanya hitungan dan biaya.",
       "note": "Gateway mengukur, dengan penghitung penyedia Anda, setiap permintaan yang penggunaannya dilaporkan penyedia tersebut (untuk model dalam katalog harga kami) dan, seperti SDK, berjalan tanpa kunci apa pun (mode Community): kunci layanan opsional menambahkan dasbor dan hak organisasi. Pada model Anthropic, gateway juga menerapkan satu tuas secara default, tanpa lisensi atau akun: memindahkan penulisan cache dari TTL satu jam ke TTL lima menit hanya pada giliran ketika porsi besar dari prompt masih baru — seperti giliran pertama sebuah sesi atau setelah pemadatan — dan membiarkan giliran berantai apa adanya. Ini mengubah harga, bukan konten yang dibaca model. Gateway hanya punya sesuatu untuk diturunkan bila klien Anda membayar per token dan meminta cache satu jam: Claude Code dengan API key meminta cache lima menit kecuali Anda mengubahnya, dan saat itu gateway hanya mengukur. Tuas lainnya tetap mati sampai Anda mengaktifkannya. Skill savings-mode tersedia untuk batas kuota Anda, dengan efek yang masih harus diukur. Gateway juga bekerja dengan Codex CLI, Goose, Qwen Code, opencode, Kilo, Aider, serta GitHub Copilot CLI dengan kunci Anthropic Anda sendiri; untuk yang lain, seperti Cline atau Continue, bvsala doctor mencetak konfigurasi persisnya. Cursor bekerja lewat penggantian URL dasar OpenAI dengan kunci Anda sendiri, dan Gemini CLI dijalankan dengan bvsala gemini.",
-      "pythonNote": "Python atau bahasa lain? Arahkan SDK resmi OpenAI atau Anthropic ke gateway, dan setiap permintaan yang penggunaannya dilaporkan penyedia, untuk model yang memiliki harga daftar, diukur dengan harga tersebut di mesin Anda, dan juga di dasbor Savings Cloud Anda jika Anda menambahkan kunci layanan; log gateway memberi tahu bila ada yang tidak diukur. bvsala doctor mencetak base URL untuk setiap SDK. Untuk streaming OpenAI, minta penggunaan di dalam permintaan (stream_options.include_usage).",
+      "pythonNote": "Python atau bahasa lain? Arahkan SDK resmi OpenAI atau Anthropic ke gateway, dan setiap permintaan yang penggunaannya dilaporkan penyedia, untuk model yang memiliki harga daftar, diukur dengan harga tersebut di mesin Anda, dan juga di dasbor UnTwice Cloud Anda jika Anda menambahkan kunci layanan; log gateway memberi tahu bila ada yang tidak diukur. bvsala doctor mencetak base URL untuk setiap SDK. Untuk streaming OpenAI, minta penggunaan di dalam permintaan (stream_options.include_usage).",
       "cta": "Lihat cara kerjanya →"
     },
     "integrate": {
@@ -1445,7 +1445,7 @@
         }
       ],
       "taxNote": "Belum termasuk PPN. Jika perusahaan Anda memiliki nomor PPN Uni Eropa, berlaku mekanisme reverse charge.",
-      "community": "<b>Community bukan paket.</b> Mesin open source gratis dan berjalan tanpa akun: <install>pasang</install> kapan saja. Empat paket di bawah ini adalah paket Savings Cloud.",
+      "community": "<b>Community bukan paket.</b> Mesin open source gratis dan berjalan tanpa akun: <install>pasang</install> kapan saja. Empat paket di bawah ini adalah paket UnTwice Cloud.",
       "fullTerms": "Lihat harga yang dipublikasikan",
       "offer": "<b>Black Friday:</b> diskon {pct} untuk Pro dan Team, selama {months, plural, other {# bulan pertama}} dengan pembayaran bulanan atau tahun pertama dengan pembayaran tahunan; setelah itu harga normal. Berlaku hingga {until} waktu Madrid. <terms>Ketentuan penawaran</terms>",
       "offerPill": "Black Friday −{pct} · {amount} {per} selama {months, plural, other {# bulan pertama}}; setelah itu {after}"
@@ -1454,9 +1454,9 @@
       "ctaTitle": "Ukur dengan trafik Anda sendiri",
       "ctaSub": "Setelah terpasang, setiap panggilan mengembalikan SavingsReport-nya, terukur dan terestimasi terpisah. Open core tidak butuh kunci: tuasnya berjalan lokal dengan nol telemetri. Cloud opsional mulai gratis dengan Measure; paket berbayarnya bertarif tetap, tanpa komisi atas penghematan Anda.",
       "ctaStart": "Mulai",
-      "tagline": "<b>BiVelio Savings Layer</b> adalah pengoptimal biaya LLM yang netral terhadap penyedia — setiap angka terukur diukur terhadap penghitung penyedia; estimasi dan simulasi ditampilkan terpisah, disebut apa adanya, dan tidak pernah ditagih.",
-      "badge": "BV‑SALA · Savings Layer",
-      "colSavings": "Savings Layer",
+      "tagline": "<b>UnTwice</b> (sebelumnya BiVelio Savings Layer) adalah pengoptimal biaya LLM yang netral terhadap penyedia — setiap angka terukur diukur terhadap penghitung penyedia; estimasi dan simulasi ditampilkan terpisah, disebut apa adanya, dan tidak pernah ditagih.",
+      "badge": "BV‑SALA · UnTwice",
+      "colSavings": "UnTwice",
       "colBivelio": "BiVelio",
       "colLegal": "Hukum",
       "measured": "Hasil terukur",
@@ -1605,7 +1605,7 @@
     },
     "ways": {
       "eyebrow": "Mesin terbuka, Cloud opsional",
-      "title": "Dua cara memakai Savings Layer.",
+      "title": "Dua cara memakai UnTwice.",
       "sub": "Mesinnya sama. Yang berubah adalah tempat Anda mengelolanya dan apa yang keluar dari infrastruktur Anda.",
       "q": {
         "runs": "Tempat berjalan",
@@ -1629,11 +1629,11 @@
         ]
       },
       "cloud": {
-        "name": "Savings Cloud",
+        "name": "UnTwice Cloud",
         "tag": "Opsional · mulai gratis",
         "lede": "Dasbor untuk memusatkan pengukuran dan pengelolaan tim Anda.",
         "runs": "Mesin tetap di infrastruktur Anda. Cloud menambahkan dasbor.",
-        "account": "Akun Savings Cloud dan kunci layanan.",
+        "account": "Akun UnTwice Cloud dan kunci layanan.",
         "telemetry": "Hitungan dan biaya, sesuai paket Anda. Prompt Anda tidak melewati server BiVelio.",
         "manage": "Dasbor tim, organisasi, dan lisensi.",
         "plans": "Lihat paket",
@@ -1651,13 +1651,13 @@
     "flow": {
       "eyebrow": "Bagaimana data mengalir",
       "title": "Dari infrastruktur Anda ke penyedia Anda, tanpa melewati BiVelio.",
-      "sub": "SDK dan gateway berjalan secara lokal dan langsung memanggil penyedia yang Anda konfigurasikan. Menghubungkan Savings Cloud bersifat opsional: saat terhubung, dasbor Anda menerima hitungan dan biaya sesuai paket Anda, bukan isi prompt Anda.",
+      "sub": "SDK dan gateway berjalan secara lokal dan langsung memanggil penyedia yang Anda konfigurasikan. Menghubungkan UnTwice Cloud bersifat opsional: saat terhubung, dasbor Anda menerima hitungan dan biaya sesuai paket Anda, bukan isi prompt Anda.",
       "app": "Aplikasi atau agen Anda",
       "local": "SDK atau gateway lokal",
       "localSub": "Di infrastruktur Anda",
       "provider": "Penyedia LLM Anda",
       "providerSub": "Yang Anda konfigurasikan",
-      "cloud": "Savings Cloud",
+      "cloud": "UnTwice Cloud",
       "cloudSub": "Opsional",
       "prompts": "Prompt dan respons",
       "telemetry": "Telemetri: hitungan dan biaya",
@@ -1671,19 +1671,19 @@
       "items": [
         {
           "q": "Apa tepatnya yang dibayar?",
-          "a": "Mesin open source gratis. Savings Cloud memiliki paket gratis, Measure, dan dua paket bertarif tetap: Pro, per kursi, dan Team, dengan sejumlah kursi sudah termasuk dan kursi tambahan dibayar terpisah. Tarif dibayar baik ada penghematan maupun tidak, tanpa komisi atas penghematan, dan tidak mencakup pemakaian di penyedia LLM Anda: itu tetap Anda bayar sendiri, sesuai ketentuan mereka."
+          "a": "Mesin open source gratis. UnTwice Cloud memiliki paket gratis, Measure, dan dua paket bertarif tetap: Pro, per kursi, dan Team, dengan sejumlah kursi sudah termasuk dan kursi tambahan dibayar terpisah. Tarif dibayar baik ada penghematan maupun tidak, tanpa komisi atas penghematan, dan tidak mencakup pemakaian di penyedia LLM Anda: itu tetap Anda bayar sendiri, sesuai ketentuan mereka."
         },
         {
           "q": "Apa itu kursi?",
-          "a": "Satu mesin atau satu identitas layanan yang menjalankan Savings Layer. Bukan orang: anggota tim Anda dikelola terpisah, di dasbor. Runner CI dan runner sementara tidak dihitung sebagai kursi."
+          "a": "Satu mesin atau satu identitas layanan yang menjalankan UnTwice. Bukan orang: anggota tim Anda dikelola terpisah, di dasbor. Runner CI dan runner sementara tidak dihitung sebagai kursi."
         },
         {
           "q": "Apa bedanya Measure dan Community?",
-          "a": "Community adalah mesin open source di infrastruktur Anda: tanpa akun, tanpa kunci BiVelio, tanpa telemetri secara bawaan, dan tanpa bergantung pada server BiVelio. Measure adalah paket gratis Savings Cloud untuk tim kecil: butuh akun dan kunci, menerapkan tuas yang persis sama seperti Community, dan menambahkan dasbor dengan penghematan nyata Anda; dengan kunci itu dan licenseServerUrl diatur, seperti yang disiapkan dasbor, lapisan yang tiga hari tidak mendapat jawaban dari savings.bivelio.com menolak setiap panggilan sampai mendapat jawaban atau Anda menghapus kuncinya. Dengan versi paket yang lama ia hanya mengamati; halaman harga menyebutkan sejak versi mana ia berhemat."
+          "a": "Community adalah mesin open source di infrastruktur Anda: tanpa akun, tanpa kunci BiVelio, tanpa telemetri secara bawaan, dan tanpa bergantung pada server BiVelio. Measure adalah paket gratis UnTwice Cloud untuk tim kecil: butuh akun dan kunci, menerapkan tuas yang persis sama seperti Community, dan menambahkan dasbor dengan penghematan nyata Anda; dengan kunci itu dan licenseServerUrl diatur, seperti yang disiapkan dasbor, lapisan yang tiga hari tidak mendapat jawaban dari savings.bivelio.com menolak setiap panggilan sampai mendapat jawaban atau Anda menghapus kuncinya. Dengan versi paket yang lama ia hanya mengamati; halaman harga menyebutkan sejak versi mana ia berhemat."
         },
         {
           "q": "Apakah berguna untuk langganan seperti ChatGPT Plus?",
-          "a": "Tidak sebagai penghematan pada tagihan. Savings Layer mengoptimalkan dan mengukur panggilan ke API yang dibayar per pemakaian; langganan bertarif tetap bukan tagihan API yang bisa dioptimalkan. Melalui gateway, trafik itu diukur, tetapi tidak ada penghematan yang dikreditkan. Untuk batas langganan tersedia skill savings-mode, sumber daya pelengkap yang efeknya belum diukur."
+          "a": "Tidak sebagai penghematan pada tagihan. UnTwice mengoptimalkan dan mengukur panggilan ke API yang dibayar per pemakaian; langganan bertarif tetap bukan tagihan API yang bisa dioptimalkan. Melalui gateway, trafik itu diukur, tetapi tidak ada penghematan yang dikreditkan. Untuk batas langganan tersedia skill savings-mode, sumber daya pelengkap yang efeknya belum diukur."
         },
         {
           "q": "Apakah saya harus ganti penyedia?",
@@ -1691,7 +1691,7 @@
         },
         {
           "q": "Data apa yang diterima BiVelio?",
-          "a": "Dengan Community, tidak ada secara bawaan. Setelah Anda menghubungkan Savings Cloud, dasbor Anda menerima hitungan dan biaya sesuai paket Anda; prompt Anda tidak melewati server BiVelio. Halaman privasi merincinya kolom demi kolom."
+          "a": "Dengan Community, tidak ada secara bawaan. Setelah Anda menghubungkan UnTwice Cloud, dasbor Anda menerima hitungan dan biaya sesuai paket Anda; prompt Anda tidak melewati server BiVelio. Halaman privasi merincinya kolom demi kolom."
         },
         {
           "q": "Apakah Anda menjamin penghematan?",
@@ -1707,12 +1707,12 @@
       "repo": "Lihat repositori"
     },
     "layer": {
-      "eyebrow": "Savings Layer, saat bekerja",
+      "eyebrow": "UnTwice, saat bekerja",
       "title": "Lapisan tipis di antara kode Anda dan penyedia Anda.",
-      "titleAccent": "Itulah Savings Layer.",
-      "titleMark": "Savings Layer",
-      "sub": "Lapisan ini berjalan di infrastruktur Anda, hanya mengirim ke penyedia apa yang memang harus dibayar, dan mengembalikan struk bersama setiap respons. Prompt Anda langsung menuju penyedia yang Anda konfigurasikan; Savings Cloud bersifat opsional dan menerima hitungan serta biaya, bukan isinya.",
-      "figLabel": "Ilustrasi animasi: perjalanan satu panggilan melalui Savings Layer",
+      "titleAccent": "Itulah UnTwice.",
+      "titleMark": "UnTwice",
+      "sub": "Lapisan ini berjalan di infrastruktur Anda, hanya mengirim ke penyedia apa yang memang harus dibayar, dan mengembalikan struk bersama setiap respons. Prompt Anda langsung menuju penyedia yang Anda konfigurasikan; UnTwice Cloud bersifat opsional dan menerima hitungan serta biaya, bukan isinya.",
+      "figLabel": "Ilustrasi animasi: perjalanan satu panggilan melalui UnTwice",
       "stepsLabel": "Perjalanannya, langkah demi langkah",
       "pause": "Jeda animasi",
       "resume": "Lanjutkan animasi",
@@ -1733,7 +1733,7 @@
       "step3Title": "Baru · lebih ringan bila memungkinkan",
       "step3Body": "Dari aplikasi Anda, permintaan baru menuju penyedia yang Anda konfigurasikan: data terstruktur dalam format ringkas, hasil alat yang sudah tergantikan dipangkas. Meringkas keluaran alat adalah tuas yang Anda aktifkan. Lewat gateway, permintaan dikirim sebagaimana agen Anda menyusunnya; secara default hanya TTL cache Anthropic yang bisa berubah. Responsnya kembali lewat lapisan.",
       "step4Title": "Hanya hitungan dan biaya · tidak pernah prompt",
-      "step4Body": "Savings Cloud bersifat opsional: jika dihubungkan, ia menerima angka, bukan konten.",
+      "step4Body": "UnTwice Cloud bersifat opsional: jika dihubungkan, ia menerima angka, bukan konten.",
       "legendRepeat": "Berulang",
       "legendRepeatTo": "tanpa memanggil penyedia",
       "legendData": "Data terstruktur",
@@ -1798,10 +1798,10 @@
     "labelFor": "Untuk",
     "panelTitle": "Satu tim, <em>satu dasbor</em>.",
     "panelBody": "Dengan menerima, Anda masuk ke dasbor organisasi dengan akun Anda sendiri. Kursi langganan menghitung mesin atau identitas layanan, bukan orang.",
-    "arteAlt": "Ilustrasi: sebuah organisasi dan dasbor Savings Cloud-nya yang sudah terhubung, serta lingkaran ketiga yang masuk ke slot kosong."
+    "arteAlt": "Ilustrasi: sebuah organisasi dan dasbor UnTwice Cloud-nya yang sudah terhubung, serta lingkaran ketiga yang masuk ke slot kosong."
   },
   "benchmarksPage": {
-    "metaTitle": "Benchmark penghematan LLM: hasil A/B publik · BiVelio Savings Layer",
+    "metaTitle": "Benchmark penghematan LLM: hasil A/B publik · UnTwice",
     "metaDescription": "Benchmark A/B publik atas penghematan API LLM (GSM8K, BFCL, XSTest, MT-Bench), diukur dengan penghitung penggunaan milik penyedia sendiri. Setiap angka dengan n, interval, dan tanggalnya.",
     "eyebrow": "Uji publik · dapat direproduksi",
     "title": "Uji A/B kami, secara terbuka.",
@@ -2154,17 +2154,17 @@
     "tableRegion": "Tabel yang dapat digulir: {title}"
   },
   "howItWorks": {
-    "metaTitle": "Cara mengurangi biaya API LLM dengan SDK · BiVelio Savings Layer",
+    "metaTitle": "Cara mengurangi biaya API LLM dengan SDK · UnTwice",
     "metaDescription": "Kurangi biaya API LLM dengan SDK di aplikasi Anda; ukur agen coding Anda dengan gateway lokal. Panggilan tidak pernah melewati BiVelio. Penghematan, batasan, dan cara mengukurnya.",
     "eyebrow": "Lapisannya, dijelaskan · tanpa jargon",
     "title": "Di mana",
     "titleAccent": "penghematan dipasang?",
     "titleMark": "dipasang",
-    "lede": "BiVelio Savings Layer bukan aplikasi, bukan ekstensi, bukan pula pengaturan ChatGPT. Ia adalah sepotong kode yang ditempatkan developer di dalam aplikasinya sendiri, tepat di tempat aplikasi itu memanggil API penyedia Anda. Ia hanya bisa menghemat di tempat ada tagihan per token — dan hanya bisa mengukurnya di tempat ia melihat setiap permintaan lewat.",
+    "lede": "UnTwice bukan aplikasi, bukan ekstensi, bukan pula pengaturan ChatGPT. Ia adalah sepotong kode yang ditempatkan developer di dalam aplikasinya sendiri, tepat di tempat aplikasi itu memanggil API penyedia Anda. Ia hanya bisa menghemat di tempat ada tagihan per token — dan hanya bisa mengukurnya di tempat ia melihat setiap permintaan lewat.",
     "s1Title": "Lapisan ini hidup di dalam kode kamu",
-    "s1Sub": "Panggilan yang sama, dengan dan tanpa lapisan. Lalu lintas selalu berjalan langsung dari aplikasi kamu ke penyedia — Savings Layer bukan server perantara dan tidak pernah melihat datamu dari luar.",
-    "flowWithout": "Tanpa Savings Layer",
-    "flowWith": "Dengan Savings Layer",
+    "s1Sub": "Panggilan yang sama, dengan dan tanpa lapisan. Lalu lintas selalu berjalan langsung dari aplikasi kamu ke penyedia — UnTwice bukan server perantara dan tidak pernah melihat datamu dari luar.",
+    "flowWithout": "Tanpa UnTwice",
+    "flowWith": "Dengan UnTwice",
     "nodeApp": "Aplikasi kamu",
     "nodeAppSubBefore": "setiap permintaan keluar utuh",
     "nodeAppSubAfter": "kode bisnis yang sama",
@@ -2176,16 +2176,16 @@
     "billReport": "+ SavingsReport",
     "s1Note": "Kotak hijau itu adalah paket npm di dalam kode aplikasi. Karena itu pertanyaan kuncinya tidak pernah «apa yang saya pasang?» melainkan <b>«siapa yang menulis kode yang memanggil API?»</b> — orang itulah yang bisa memasangnya. Pengecualiannya adalah terminal pemrograman seperti Claude Code dan aplikasi dalam bahasa apa pun yang memakai SDK resmi OpenAI atau Anthropic dan memungkinkan Anda mengatur base URL-nya: di sana gateway bvsala berdiri di depan tanpa menyentuh satu baris kode pun. Lalu lintas itu diukur untuk model yang memiliki harga daftar; tuas penghematan paket npm tidak berjalan di sana, dan tuas milik gateway sendiri hanya berlaku untuk lalu lintas Anthropic, gratis dan tanpa kunci.",
     "s2Title": "Kasus kamu, dalam 10 detik",
-    "s2Sub": "Empat cara memakai AI, dan apa yang bisa dilakukan Savings Layer di masing-masing.",
+    "s2Sub": "Empat cara memakai AI, dan apa yang bisa dilakukan UnTwice di masing-masing.",
     "caseChatSub": "aplikasi atau web, gratis atau berbayar",
-    "caseChatBody": "Kamu membayar tarif tetap (atau tidak sama sekali): tidak ada tagihan per token yang bisa dikurangi, dan ini produk tertutup — tidak ada yang bisa menaruh perangkat lunak di antara aplikasi dan modelnya. Penghematan Savings Layer memang tidak berlaku di sini — dan tidak ada produk yang bisa menjanjikannya di sana dengan jujur.",
+    "caseChatBody": "Kamu membayar tarif tetap (atau tidak sama sekali): tidak ada tagihan per token yang bisa dikurangi, dan ini produk tertutup — tidak ada yang bisa menaruh perangkat lunak di antara aplikasi dan modelnya. Penghematan UnTwice memang tidak berlaku di sini — dan tidak ada produk yang bisa menjanjikannya di sana dengan jujur.",
     "caseClaudeSub": "claude.ai, gratis atau berbayar",
     "caseClaudeBody": "Langganan tetap: tidak ada tagihan token untuk diukur — tapi ada batas (jendela lima jam dan mingguan). Untuk itulah skill savings-mode: gratis, diunggah ke claude.ai dalam semenit, menyerang dua massa yang membakar batas. Efeknya akan dipublikasikan setelah diukur — tidak pernah sebelumnya.",
     "caseCodeSub": "terminal, dengan kunci API",
-    "caseCodeBody": "Dengan langganan, biayanya tetap, dan dengan pengaturan bawaan gateway tidak mengubah apa pun pada trafik Anda: ia mengukur di mesin Anda, gratis, biaya setiap sesi dengan harga daftar. Untuk batasnya ada skill savings-mode, gratis, yang efeknya belum diukur. Dengan API key ada tagihan token sungguhan — dan meterannya sudah berjalan: tanpa kunci BiVelio apa pun, “bvsala claude” meluncurkan Claude Code lewat gateway lokal, tanpa menyentuh satu baris kode. Gateway mengukur di mesin Anda apa yang melewatinya, dengan penggunaan yang dilaporkan penyedia Anda, dan saat keluar memberi tahu berapa yang dibelanjakan dengan harga daftar, berapa yang dihemat menurut dasarnya (terukur, berdasarkan referensi, atau estimasi), berapa permintaan yang berhasil diukur, mana yang tidak, dan alasannya. Pada model Anthropic, gateway juga memindahkan penulisan cache dari TTL satu jam ke TTL lima menit hanya pada giliran ketika porsi besar dari prompt masih baru (giliran pertama sebuah sesi, pemadatan): penghematan yang dihitung dari hitungan token penyedia Anda sendiri, tidak pernah dari estimasi. Untuk itu Claude Code harus meminta cache satu jam, dan dengan API key ia tidak melakukannya kecuali Anda mengaturnya: secara default gateway hanya mengukur. Dengan kunci Savings Cloud, Anda juga melihat pengeluaran Anda di dasbor, token demi token.",
+    "caseCodeBody": "Dengan langganan, biayanya tetap, dan dengan pengaturan bawaan gateway tidak mengubah apa pun pada trafik Anda: ia mengukur di mesin Anda, gratis, biaya setiap sesi dengan harga daftar. Untuk batasnya ada skill savings-mode, gratis, yang efeknya belum diukur. Dengan API key ada tagihan token sungguhan — dan meterannya sudah berjalan: tanpa kunci BiVelio apa pun, “bvsala claude” meluncurkan Claude Code lewat gateway lokal, tanpa menyentuh satu baris kode. Gateway mengukur di mesin Anda apa yang melewatinya, dengan penggunaan yang dilaporkan penyedia Anda, dan saat keluar memberi tahu berapa yang dibelanjakan dengan harga daftar, berapa yang dihemat menurut dasarnya (terukur, berdasarkan referensi, atau estimasi), berapa permintaan yang berhasil diukur, mana yang tidak, dan alasannya. Pada model Anthropic, gateway juga memindahkan penulisan cache dari TTL satu jam ke TTL lima menit hanya pada giliran ketika porsi besar dari prompt masih baru (giliran pertama sebuah sesi, pemadatan): penghematan yang dihitung dari hitungan token penyedia Anda sendiri, tidak pernah dari estimasi. Untuk itu Claude Code harus meminta cache satu jam, dan dengan API key ia tidak melakukannya kecuali Anda mengaturnya: secara default gateway hanya mengukur. Dengan kunci UnTwice Cloud, Anda juga melihat pengeluaran Anda di dasbor, token demi token.",
     "caseAppName": "Aplikasi kamu",
     "caseAppSub": "kode kamu + kunci API kamu",
-    "caseAppBody": "Kasus yang menjadi alasan Savings Layer ada. Aplikasi Anda memanggil API dengan kunci Anda, penyedia menagih setiap token, dan lapisan terpasang dalam dua langkah: paket dan membungkus panggilan. Sejak permintaan pertama ia mengembalikan <b>SavingsReport</b> dengan penghematan, terpisah antara terukur dan terestimasi.",
+    "caseAppBody": "Kasus yang menjadi alasan UnTwice ada. Aplikasi Anda memanggil API dengan kunci Anda, penyedia menagih setiap token, dan lapisan terpasang dalam dua langkah: paket dan membungkus panggilan. Sejak permintaan pertama ia mengembalikan <b>SavingsReport</b> dengan penghematan, terpisah antara terukur dan terestimasi.",
     "verdictNothing": "Tidak ada yang dipasang",
     "verdictSkill": "Skill tersedia",
     "verdictMeasures": "Sudah mengukur",
@@ -2219,7 +2219,7 @@
       "eyebrow": "Arsitektur",
       "title": "Dari kode Anda",
       "accent": "ke penyedia Anda",
-      "lede": "Savings Layer berjalan di dalam infrastruktur Anda: sebagai SDK di dalam proses aplikasi Anda atau sebagai gateway lokal di depannya. Isi setiap permintaan dikirim ke penyedia yang Anda konfigurasikan; tidak melewati server BiVelio.",
+      "lede": "UnTwice berjalan di dalam infrastruktur Anda: sebagai SDK di dalam proses aplikasi Anda atau sebagai gateway lokal di depannya. Isi setiap permintaan dikirim ke penyedia yang Anda konfigurasikan; tidak melewati server BiVelio.",
       "app": "Aplikasi Anda",
       "appSub": "kode dan kunci API Anda",
       "agent": "Agen koding Anda",
@@ -2228,17 +2228,17 @@
       "hubSub": "infrastruktur Anda",
       "provider": "Penyedia terkonfigurasi",
       "providerSub": "menerima isinya",
-      "cloud": "Dasbor Savings Cloud",
+      "cloud": "Dasbor UnTwice Cloud",
       "cloudSub": "opsional, jika Anda menghubungkannya",
       "telemetry": "Telemetri",
       "caption": "Ilustrasi cara kerja",
-      "alt": "Sebuah permintaan keluar dari aplikasi atau agen koding Anda, melewati SDK atau gateway lokal di dalam infrastruktur Anda, lalu tiba di penyedia yang Anda konfigurasikan. Terpisah dari itu, dan hanya jika Anda menghubungkan Savings Cloud, dasbor menerima telemetri penggunaan.",
+      "alt": "Sebuah permintaan keluar dari aplikasi atau agen koding Anda, melewati SDK atau gateway lokal di dalam infrastruktur Anda, lalu tiba di penyedia yang Anda konfigurasikan. Terpisah dari itu, dan hanya jika Anda menghubungkan UnTwice Cloud, dasbor menerima telemetri penggunaan.",
       "f1Title": "Isi dikirim ke penyedia Anda",
       "f1Body": "Prompt dan respons berjalan dari infrastruktur Anda ke penyedia yang Anda konfigurasikan, dengan kunci Anda. Tidak melewati server BiVelio.",
       "f2Title": "Tanpa akun, nol telemetri",
       "f2Body": "Mesin open source berjalan secara lokal tanpa kunci BiVelio dan, secara bawaan, tidak mengirim apa pun.",
       "f3Title": "Cloud menerima yang ditetapkan halaman Privasi",
-      "f3Body": "Jika Anda menghubungkan Savings Cloud, dasbor hanya menerima data yang dirinci di <link>halaman privasi</link>."
+      "f3Body": "Jika Anda menghubungkan UnTwice Cloud, dasbor hanya menerima data yang dirinci di <link>halaman privasi</link>."
     },
     "ways": {
       "eyebrow": "Dua cara memasangnya",
@@ -2269,9 +2269,9 @@
     },
     "pieces": {
       "eyebrow": "Peta",
-      "title": "Bagian-bagian Savings Layer",
+      "title": "Bagian-bagian UnTwice",
       "lede": "Sebuah peta bagian, bukan lima tahap yang dilalui setiap permintaan. Pilih satu untuk melihat apa fungsinya, di mana ia berjalan, dan apakah perlu akun.",
-      "tablist": "Bagian-bagian Savings Layer",
+      "tablist": "Bagian-bagian UnTwice",
       "what": "Fungsinya",
       "where": "Tempat berjalan",
       "account": "Akun",
@@ -2300,7 +2300,7 @@
         "name": "Dasbor Cloud",
         "hint": "opsional",
         "what": "Memusatkan pengukuran dan pengelolaan tim: organisasi, lisensi, dan seat.",
-        "where": "Di Savings Cloud, di-hosting oleh BiVelio. Menerima data yang ditetapkan halaman privasi.",
+        "where": "Di UnTwice Cloud, di-hosting oleh BiVelio. Menerima data yang ditetapkan halaman privasi.",
         "account": "Ya. Measure adalah paket gratis, untuk tim kecil."
       },
       "evidence": {
@@ -2320,14 +2320,14 @@
     }
   },
   "pricingPage": {
-    "metaTitle": "Harga: mesin open source gratis, cloud dengan biaya tetap · BiVelio Savings Layer",
-    "metaDescription": "Mesin open source yang mengurangi biaya API LLM gratis dan tanpa kunci. Savings Cloud: Measure gratis; Pro dan Team adalah biaya tetap tanpa komisi atas penghematan Anda.",
+    "metaTitle": "Harga: mesin open source gratis, cloud dengan biaya tetap · UnTwice",
+    "metaDescription": "Mesin open source yang mengurangi biaya API LLM gratis dan tanpa kunci. UnTwice Cloud: Measure gratis; Pro dan Team adalah biaya tetap tanpa komisi atas penghematan Anda.",
     "eyebrow": "Harga yang diterbitkan",
     "title": "Mesin open source.",
     "titleAccent": "Kendali cloud untuk tim Anda.",
     "titleMark": "tim Anda",
-    "governs": "Halaman ini menjelaskan cara layanan bekerja saat ini; yang mengikat adalah <license>ketentuan Savings Cloud (LICENSE-CLOUD.md)</license> dan <terms>Ketentuan BiVelio</terms>.",
-    "lede": "Mesinnya open source: tanpa kunci. Halaman ini memberi harga pada Savings Cloud, cloud opsional — Measure gratis, lalu Pro per kursi atau paket Team, tanpa komisi atas penghematan Anda. Setiap angka di halaman ini dibaca dari kode yang sama yang menagih Anda, jadi ia berubah saat harga berubah.",
+    "governs": "Halaman ini menjelaskan cara layanan bekerja saat ini; yang mengikat adalah <license>ketentuan UnTwice Cloud (LICENSE-CLOUD.md)</license> dan <terms>Ketentuan BiVelio</terms>.",
+    "lede": "Mesinnya open source: tanpa kunci. Halaman ini memberi harga pada UnTwice Cloud, cloud opsional — Measure gratis, lalu Pro per kursi atau paket Team, tanpa komisi atas penghematan Anda. Setiap angka di halaman ini dibaca dari kode yang sama yang menagih Anda, jadi ia berubah saat harga berubah.",
     "plans": {
       "title": "Paket",
       "intro": "Empat paket, dari yang terkecil hingga terbesar. Pro dibayar per kursi, Team dengan tarif tetap yang sudah mencakup sejumlah kursi ditambah setiap kursi tambahan, dan keduanya tidak dikenai komisi.",
@@ -2423,7 +2423,7 @@
       },
       "cloud": {
         "tag": "Opsional · dengan paket",
-        "name": "Savings Cloud",
+        "name": "UnTwice Cloud",
         "body": "Dasbor, pengukuran bersama, organisasi, dan lisensi. Measure adalah paket gratisnya, untuk tim kecil; Pro dibayar dengan tarif tetap per kursi dan Team dengan tarif tetap yang sudah mencakup sejumlah kursi, tanpa komisi atas penghematan. Sebuah kunci, termasuk kunci Measure yang gratis, mengikat lapisan ke savings.bivelio.com: dengan licenseServerUrl diatur, seperti yang disiapkan dasbor, lapisan yang {horas} jam tidak mendapat jawaban menolak setiap panggilan (LicenseError) sampai mendapat jawaban atau Anda menghapus kuncinya. Community tidak memiliki ketergantungan itu."
       }
     },
@@ -2431,7 +2431,7 @@
       "period": "Periode penagihan",
       "monthly": "Bulanan",
       "yearly": "Tahunan",
-      "listLabel": "Paket Savings Cloud",
+      "listLabel": "Paket UnTwice Cloud",
       "free": "Gratis",
       "noCard": "tanpa kartu",
       "custom": "Khusus",
@@ -2494,11 +2494,11 @@
     }
   },
   "privacyPage": {
-    "metaTitle": "Apa yang keluar dari infrastrukturmu · BiVelio Savings Layer",
+    "metaTitle": "Apa yang keluar dari infrastrukturmu · UnTwice",
     "metaDescription": "Daftar persis apa yang dikirim SDK dan gateway lokal ke BiVelio, apa yang tidak pernah dikirim, dan berapa lama BiVelio menyimpannya.",
     "eyebrow": "Privasi",
     "title": "Apa yang keluar dari infrastrukturmu",
-    "governs": "Halaman ini menjelaskan cara layanan bekerja saat ini; yang mengikat adalah <license>ketentuan Savings Cloud (LICENSE-CLOUD.md)</license> dan <terms>Ketentuan BiVelio</terms>.",
+    "governs": "Halaman ini menjelaskan cara layanan bekerja saat ini; yang mengikat adalah <license>ketentuan UnTwice Cloud (LICENSE-CLOUD.md)</license> dan <terms>Ketentuan BiVelio</terms>.",
     "lede": "Apa yang dikirim Perangkat Lunak (SDK dan gateway lokal) ke BiVelio, apa yang tidak pernah dikirimnya, dan berapa lama BiVelio menyimpannya.",
     "never": {
       "title": "Yang tidak pernah dikirim ke BiVelio",
@@ -2696,7 +2696,7 @@
     "linksAria": "Tautan makalah penelitian"
   },
   "notFound": {
-    "metaTitle": "Halaman tidak ditemukan · BiVelio Savings Layer",
+    "metaTitle": "Halaman tidak ditemukan · UnTwice",
     "eyebrow": "Kesalahan 404",
     "title": "Halaman tidak ditemukan",
     "body": "Halaman ini tidak ada atau telah dipindahkan.",
