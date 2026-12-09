@@ -71,6 +71,9 @@
 .ut-logo-palabras { display: flex; flex-direction: column; line-height: 1; font-family: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", "Geist", "Geist Fallback", sans-serif; }
 .ut-logo-nombre { font-weight: 800; font-size: 22px; line-height: 1; letter-spacing: -.02em; }
 .ut-logo-por { margin-top: 3px; font-weight: 500; font-size: 11px; line-height: 1; opacity: .85; }
+/* The route mark as the stamp of a receipt (level 3; it was the «S» of
+   Savings, a 22 px bitmap): same corner, the mark's own proportions. */
+.recibo-sello.ut-logo-ruta { width: 40px; height: auto; border-radius: 0; opacity: 1; }
 /* The small «goes off-site» mark of the family, next to an external link. */
 .ut-fuera { display: inline-block; flex: none; width: .62em; height: .62em; transform: translateY(-.28em); opacity: .8; }
 
@@ -279,11 +282,9 @@ html:has(.ut) { background: #E6F2FB; }
    in the heading's own face instead of Instrument Serif italic. */
 .ut .serif-accent,
 .ut .lp .hero-panel h1 .hero-acento .u,
-.ut .lp .hero-sello em,
 .ut .paper-page .paper-subtitulo {
   font-family: inherit; font-style: normal; font-weight: inherit; font-size: 1em; letter-spacing: inherit;
 }
-.ut .lp .hero-sello em { font-weight: 500; }
 .ut .paper-page .paper-subtitulo { font-family: var(--font-editorial); font-weight: 700; letter-spacing: -.025em; }
 .ut .lp h1, .ut .editorial-title--xl { letter-spacing: -.035em; }
 .ut .lp .hero.hero-panel h1 { font-size: clamp(2.35rem, 5.6vw, 5rem); line-height: 1; }
@@ -293,9 +294,11 @@ html:has(.ut) { background: #E6F2FB; }
 .ut .kicker, .ut .lp .eyebrow { font-family: var(--font-mono); font-weight: 600; letter-spacing: .14em; }
 .ut .kicker::before, .ut .lp .eyebrow::before { width: 26px; height: 8px; margin-top: .35em; border-radius: 4px; background: linear-gradient(90deg, var(--ut-azul), var(--ut-menta)); }
 
-/* ── The cross-link to untwice.com in the landing hero ─────────────────── */
+/* ── The cross-link to untwice.com in the landing hero ───────────────────
+   The only pill above the headline: it keeps the gap to the h1 that the
+   label under it used to hold (24px, 18px on phones). */
 .ut-cruce {
-  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: 0 0 14px; padding: 0 16px 0 12px;
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: 0 0 24px; padding: 0 16px 0 12px;
   border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--surface) 78%, transparent);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   font-family: var(--font-editorial); font-size: 14px; font-weight: 650; letter-spacing: -.01em; color: var(--ink); text-decoration: none;
@@ -308,6 +311,7 @@ html:has(.ut) { background: #E6F2FB; }
 .ut-cruce .ut-logo-por { margin-top: 2px; font-size: 9.5px; }
 .ut-cruce-dominio { display: inline-flex; align-items: center; gap: .3em; color: var(--ink-soft); font-weight: 600; }
 .ut-cruce-sep { width: 1px; height: 14px; background: var(--line); }
+@media (max-width: 640px) { .ut-cruce { margin-bottom: 18px; } }
 
 /* ── The umbrella footer ───────────────────────────────────────────────────
    The nested card of the family: a 6 px tray with the sheet inside, radii

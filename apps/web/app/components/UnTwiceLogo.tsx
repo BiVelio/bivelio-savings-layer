@@ -12,30 +12,41 @@ import { BivelioFirma, UnTwiceWordmark } from "./UnTwiceWordmark";
 /** The accessible name of every UnTwice lockup. */
 export const NOMBRE_DEL_LOGO = "UnTwice by BiVelio";
 
-export function UnTwiceLogo({ id, className }: { id: string; className?: string }) {
+/**
+ * The route mark alone: the long way round and the straight shortcut under it.
+ * Decoration (`aria-hidden`): whoever places it names what it stands for. Used
+ * where the «S» of Savings used to stamp a piece (the receipt, level 3).
+ */
+export function UnTwiceRuta({ id, className }: { id: string; className?: string }) {
   const gradiente = `ut-g-${id}`;
   return (
+    <svg className={["ut-logo-ruta", className].filter(Boolean).join(" ")} viewBox="0 0 120 64" focusable="false" aria-hidden="true">
+      <defs>
+        <linearGradient id={gradiente} gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="110" y2="0">
+          <stop offset="0" stopColor="#2563ff" />
+          <stop offset=".55" stopColor="#22c9ee" />
+          <stop offset="1" stopColor="#5ef2a5" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M10 54 V36 Q10 28 18 28 H30 Q38 28 38 20 V14 Q38 6 46 6 H100 Q110 6 110 16 V54"
+        fill="none"
+        stroke={`url(#${gradiente})`}
+        strokeWidth="8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M10 54 H110" fill="none" stroke={`url(#${gradiente})`} strokeWidth="8" strokeLinecap="round" />
+      <circle cx="10" cy="54" r="7" fill="#2563ff" />
+      <circle cx="110" cy="54" r="7" fill="#5ef2a5" />
+    </svg>
+  );
+}
+
+export function UnTwiceLogo({ id, className }: { id: string; className?: string }) {
+  return (
     <span className={["ut-logo", className].filter(Boolean).join(" ")} aria-hidden="true">
-      <svg className="ut-logo-ruta" viewBox="0 0 120 64" focusable="false">
-        <defs>
-          <linearGradient id={gradiente} gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="110" y2="0">
-            <stop offset="0" stopColor="#2563ff" />
-            <stop offset=".55" stopColor="#22c9ee" />
-            <stop offset="1" stopColor="#5ef2a5" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M10 54 V36 Q10 28 18 28 H30 Q38 28 38 20 V14 Q38 6 46 6 H100 Q110 6 110 16 V54"
-          fill="none"
-          stroke={`url(#${gradiente})`}
-          strokeWidth="8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path d="M10 54 H110" fill="none" stroke={`url(#${gradiente})`} strokeWidth="8" strokeLinecap="round" />
-        <circle cx="10" cy="54" r="7" fill="#2563ff" />
-        <circle cx="110" cy="54" r="7" fill="#5ef2a5" />
-      </svg>
+      <UnTwiceRuta id={id} />
       <span className="ut-logo-palabras">
         <UnTwiceWordmark className="ut-logo-nombre" />
         <span className="ut-logo-por">

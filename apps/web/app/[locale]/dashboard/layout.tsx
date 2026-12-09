@@ -17,9 +17,15 @@ import "./panel.css";
 // el sitio público no las carga. Se importan AQUÍ, en el layout, y no en cada
 // componente — ver la cabecera de vendor/affectui/affectui.css.
 import "@/vendor/affectui/affectui-panel.css";
+// The UnTwice look of the dashboard (level 3 of the family, 09-12-2026): paint
+// only, every rule under `.utp`, the class this layout puts on the shell. Last
+// on purpose, but it does not rely on the order Next emits the sheets in: its
+// selectors are more specific than the ones they repaint (see its header).
+import "./untwice-panel.css";
 
 import { AppSidebar } from "@/app/components/app/AppSidebar";
 import { AppTopbar } from "@/app/components/app/AppTopbar";
+import { EscenaDelCastillo } from "@/app/components/EscenaDelCastillo";
 import { ID_DEL_CONTENIDO, SkipLink } from "@/app/components/SkipLink";
 import { MensajesCliente } from "@/i18n/MensajesCliente";
 import { destinoDeLaPeticion } from "@/lib/auth/destino";
@@ -71,7 +77,7 @@ export default async function DashboardLayout({
     // Los componentes cliente del panel piden su parte del catálogo (`panel`):
     // el proveedor anidado SUSTITUYE al del sitio, que solo lleva la barra.
     <MensajesCliente tramo="panel" locale={locale}>
-      <div className="app">
+      <div className="app utp">
         {/* Primer foco del panel: salta la barra y el raíl hasta el <main>. */}
         <SkipLink />
         {/* `null` cuando no hay organización LEÍDA o el cobro sigue en curso: la
@@ -90,6 +96,12 @@ export default async function DashboardLayout({
                 elemento vacío arriba a la derecha del contenido, detrás de
                 todo (`.pfc-cielo` en panel.css). No es candidato a LCP. */}
             <div className="cielo pfc-cielo" aria-hidden />
+            {/* Level 3: the castle plate, veiled, behind the top of the
+                content. Desktop only and after `load`, first painted
+                transparent (EscenaDelCastillo.tsx): never an LCP candidate. */}
+            <div className="utp-escena" aria-hidden>
+              <EscenaDelCastillo lado />
+            </div>
             <div className="app-inner">{children}</div>
           </main>
         </div>

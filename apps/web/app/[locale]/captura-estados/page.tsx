@@ -8,6 +8,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import "@/vendor/affectui/affectui-acceso.css";
 import "@/app/[locale]/dashboard/panel.css";
 import "@/vendor/affectui/affectui-panel.css";
+// The UnTwice look of the dashboard (level 3): last, as in the dashboard layout.
+import "@/app/[locale]/dashboard/untwice-panel.css";
 
 import { AppSidebar } from "@/app/components/app/AppSidebar";
 import { AppTopbar } from "@/app/components/app/AppTopbar";
@@ -233,7 +235,7 @@ export default async function GaleriaDeEstados({
     const usage = conDatos ? POSITIVO : [];
     const steps = conDatos ? COMPLETO : pasos(2);
     return (
-      <div className="app">
+      <div className="app utp">
         <AppTopbar email="muestra@example.com" plan="pro" orgName="Organización de muestra" role="owner" />
         <div className="app-body">
           <AppSidebar role="owner" />
@@ -307,7 +309,7 @@ export default async function GaleriaDeEstados({
   }
 
   return (
-    <div className="app">
+    <div className="app utp">
       <main className="app-main">
         <div className="app-inner" style={{ width: "min(1200px, 100%)" }}>
           <PageHead eyebrow="Solo desarrollo" title="Estados del panel" sub="Los componentes reales del Resumen, con fixtures. Las cifras son de muestra." />

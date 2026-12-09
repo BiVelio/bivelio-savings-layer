@@ -158,12 +158,17 @@ describe("ocultoEn es la misma consulta con la que el CSS oculta cada variante",
     expect(nav).toContain(`className="nav-logo-mark" ocultoEn="${desde(q)}"`);
   });
 
-  it("barra del panel: el logotipo bajo 521 px, el isotipo desde 521 px", () => {
+  it("barra del panel: la marca ya no es un mapa de bits (nivel 3 de la familia UnTwice, 09-12-2026)", () => {
+    // Era el logo de Savings: el logotipo bajo 521 px y el isotipo «S» desde
+    // 521 px, cada uno con su `ocultoEn`. Ahora es el logotipo de UnTwice,
+    // texto y SVG en línea: no pide nada por la red, y en el móvil estrecho
+    // el CSS deja solo el dibujo de la ruta (untwice-panel.css).
     const barra = leer("app", "components", "app", "AppTopbar.tsx");
-    const q = consultaQueOculta(".app-logo-full", CSS_PANEL);
-    expect(CSS_PANEL).toMatch(/(?:^|\n)\.app-logo-mark \{ display: none; \}/);
-    expect(barra).toContain(`className="app-logo-full" ocultoEn="${q}"`);
-    expect(barra).toContain(`className="app-logo-mark" ocultoEn="${desde(q)}"`);
+    expect(barra).toContain('<UnTwiceLogo id="panel" />');
+    expect(barra).not.toMatch(/<SavingsLogo\b|<img\b|<picture\b/);
+    expect(CSS_PANEL).not.toMatch(/\.app-logo-(?:full|mark)\b/);
+    const piel = sinComentarios(leer("app", "[locale]", "dashboard", "untwice-panel.css"));
+    expect(piel).toContain("@media (max-width: 520px) { .app-brand .ut-logo-palabras { display: none; }");
   });
 
   it("acceso: la marca de la tarjeta ya no es un mapa de bits (nivel 2a de la familia UnTwice, 09-12-2026)", () => {
@@ -189,8 +194,11 @@ describe("ningún uso vuelve al PNG suelto", () => {
     expect(pie).toContain('<UnTwiceLogo id="pie" />');
     expect(pie).toContain('<SavingsLogo variant="full" height={52} loading="lazy" />');
     expect(pie.match(/<SavingsLogo\b/g)).toHaveLength(1);
+    // El sello del recibo es, desde el nivel 3, el dibujo de la ruta de UnTwice
+    // (SVG en línea, con un id de degradado por recibo): tampoco pide nada.
     const recibo = leer("app", "components", "ui", "Recibo.tsx");
-    expect(recibo).toContain('<source type="image/webp" srcSet={srcSetDelLogo("mark", 22)} sizes="22px" />');
+    expect(recibo).toContain('<UnTwiceRuta id={`recibo-${sello}`} className="recibo-sello" />');
+    expect(recibo).not.toMatch(/<img\b|<picture\b|srcSetDelLogo/);
     const invitacion = leer("app", "[locale]", "invitacion", "[token]", "AceptarInvitacion.tsx");
     expect(invitacion).toContain('src="/brand/savings-mark-96.webp" srcSet={srcSetDelLogo("mark", 32)} sizes="32px"');
   });

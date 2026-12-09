@@ -90,7 +90,7 @@ describe("nombres accesibles en el idioma de quien lee", () => {
         tabla: c.benchmarksPage.tableRegion as string,
       };
       for (const [k, v] of Object.entries(valores)) expect(v, k).toBeTruthy();
-      expect(valores.marca).toContain("Savings by BiVelio");
+      expect(valores.marca).toContain("UnTwice by BiVelio");
       expect(valores.linkedin).toContain("LinkedIn");
       expect(valores.github).toContain("GitHub");
       expect(valores.tabla).toContain("{title}");
