@@ -1,5 +1,5 @@
 /* ============================================================================
-   THE UNTWICE FAMILY LOOK · LEVEL 1 · PUBLIC PAGES ONLY (09-12-2026)
+   THE UNTWICE FAMILY LOOK · LEVELS 1 AND 2A (09-12-2026)
 
    BiVelio Savings Layer became UnTwice by BiVelio on 08-12-2026. untwice.com
    tells the story; savings.bivelio.com is its detailed technical wing and the
@@ -7,25 +7,29 @@
    pricing, benchmarks, guides, paper, migration, privacy, kit, 404) in the
    same family: sky background, the «UnTwice.» wordmark, the mint pill, Plus
    Jakarta Sans 800 headings without the serif italic, the umbrella footer.
+   Level 2a adds the castle plate behind the top of four of them, and puts the
+   five ACCESS screens (sign in, sign up and its confirmation, password reset,
+   invitation) inside the same wrapper; what is only theirs —the card, its
+   button— is at the end of components/acceso/acceso.css.
 
    HOW IT IS SCOPED. Everything hangs from `.ut`, the wrapper that
-   PielPublica.tsx puts around a public page and ONLY around a public page
+   PielPublica.tsx puts around a page that wears the skin and ONLY around one
    (piel.ts); on every other route that wrapper does not exist. No token is
    declared on the root element, on the page's outer element or on a bare
    element selector. The one rule on the root element is the last line of the
    wrapper block, which paints the page behind the wrapper sky and only matches
-   a page that has the wrapper. No rule names the dashboard shell or the access
-   screens: sign in, sign up, password reset, invitations and the
-   dashboard render exactly as before (piel.test.ts keeps it that way).
+   a page that has the wrapper. No rule names the dashboard shell: the
+   dashboard renders exactly as before (piel.test.ts keeps it that way).
 
    WHY A SEPARATE FILE. globals.css is read as text by some twenty tests and
    its tokens are shared with the dashboard; this sheet only RE-DECLARES token
    values under `.ut`, it renames none. It is imported after globals.css and
    affectui.css, so at equal specificity it wins.
 
-   NO ART HERE. UnTwice's illustrations are proprietary and are not part of
-   this Apache-2.0 repository, and level 1 paints none (piel.ts). This file has
-   no image reference of any kind.
+   NO ART IN THIS REPOSITORY. UnTwice's illustrations are proprietary and are
+   not part of this Apache-2.0 repository. The castle plate is referenced from
+   untwice.com by EscenaDelCastillo.tsx (piel.ts says how and why); this file
+   has no image reference of any kind.
 
    Day theme only, like the rest of this site.
    ============================================================================ */
@@ -71,8 +75,8 @@
 .ut-fuera { display: inline-block; flex: none; width: .62em; height: .62em; transform: translateY(-.28em); opacity: .8; }
 
 /* ── The wrapper ───────────────────────────────────────────────────────────
-   It exists only on public pages: account screens and the dashboard get no
-   wrapper at all (PielPublica.tsx says why). */
+   It exists only on public pages and, since level 2a, on the five access
+   screens; the dashboard gets no wrapper at all (PielPublica.tsx). */
 .ut {
   /* A real box (not `display: contents`) so the sky reaches the whole page,
      and its own stacking context. Never `overflow` here: it would kill the
@@ -135,6 +139,17 @@
   background: var(--bg);
   color: var(--ink);
 }
+/* THE ACCESS SCREENS (level 2a): the wrapper is the page's column. Without a
+   wrapper that column is <body> (globals.css, `body:has(> main.auth-wrap.acc)`:
+   notice + header + access frame in exactly the screen's height, the frame
+   taking what is left). With the wrapper in between, the wrapper does the
+   same job with the same three rules; `min-height` is the one of `.ut`. */
+/* The header keeps the 56 px it had on these screens (64 on public pages):
+   the access card stays exactly where it was, and so does the «fits in the
+   screen» ladder at the end of acceso.css, written against that height. */
+.ut--columna { display: flex; flex-direction: column; --nav-h: 56px; }
+.ut--columna > :not(main) { flex: none; }
+@media (max-height: 500px) and (min-width: 560px) { .ut--columna > .announce { display: none; } }
 /* The page behind the wrapper (overscroll, the strip under a short page): sky
    too, where the browser can tell. Without `:has` it stays ivory; nothing breaks. */
 html:has(.ut) { background: #E6F2FB; }
@@ -142,6 +157,39 @@ html:has(.ut) { background: #E6F2FB; }
 /* Focus ring of the family: 3 px of the fill blue, 3 px away. */
 .ut :where(button, a, input, textarea, select, summary, [tabindex]):focus-visible { outline: 3px solid var(--ut-azul); outline-offset: 3px; }
 .ut *::selection { background: var(--brand-soft); color: var(--ink); }
+
+/* ── The castle plate behind the top of the four landing-type pages ────────
+   Level 2a. Decoration: behind everything, veiled so the text over it keeps
+   its contrast (the sky covers where the headings are and the plate shows
+   towards the edges), and faded into the sky at the bottom.
+   DESKTOP ONLY, AND LATE: below 761 px the box is not painted and its image
+   is never requested; above, the image is inserted after the window's `load`
+   event and fades in once decoded (EscenaDelCastillo.tsx). Until then the box
+   is empty and paints nothing. */
+.ut-escena { display: none; }
+@media (min-width: 761px) {
+  .ut-escena { display: block; position: absolute; z-index: -1; top: 0; inset-inline: 0; height: clamp(420px, 56vw, 820px); overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 1.2s ease-out; }
+  .ut-escena[data-pintada] { opacity: 1; }
+  .ut-escena img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 30%; opacity: .9; }
+  /* Centred heading (the landing): the sky covers the middle and the plate shows towards the edges. */
+  .ut-escena::before {
+    content: ""; position: absolute; inset: 0; z-index: 1;
+    background: radial-gradient(ellipse 62% 78% at 50% 46%, color-mix(in srgb, var(--bg) 96%, transparent) 0%, color-mix(in srgb, var(--bg) 92%, transparent) 46%, color-mix(in srgb, var(--bg) 62%, transparent) 72%, color-mix(in srgb, var(--bg) 30%, transparent) 100%);
+  }
+  /* Heading on the start side (how it works, pricing, benchmarks): the veil of
+     untwice.com's page headers, solid under the text and open towards the end. */
+  .ut-escena--lado img { object-position: 78% 34%; }
+  .ut-escena--lado::before {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 97%, transparent) 0%, color-mix(in srgb, var(--bg) 95%, transparent) 46%, color-mix(in srgb, var(--bg) 78%, transparent) 60%, color-mix(in srgb, var(--bg) 40%, transparent) 76%, color-mix(in srgb, var(--bg) 18%, transparent) 100%);
+  }
+  [dir="rtl"] .ut-escena--lado::before { transform: scaleX(-1); }
+  .ut-escena::after {
+    content: ""; position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(0deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 78%, transparent) 26%, transparent 60%);
+  }
+}
+@media (prefers-reduced-motion: reduce) { .ut-escena { transition: none; } }
+@media print { .ut-escena { display: none; } }
 
 /* ── Header ────────────────────────────────────────────────────────────────
    64 px, sticky, sky at 84 % with a 14 px blur; the hairline shows on scroll.

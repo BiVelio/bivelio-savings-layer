@@ -308,3 +308,38 @@
   .acc-card .auth-link { min-height: 28px; }
 }
 /* ==== FIN SLOT ACCESO A LA MEDIDA DE LA PANTALLA ==== */
+
+/* ==== SLOT LA FAMILIA UNTWICE EN EL ACCESO (nivel 2a, 09-12-2026) ==== */
+/* Las cinco pantallas de acceso van dentro del envoltorio `.ut` (PielPublica):
+   de él heredan el cielo, la tinta, la cabecera, el foco y la letra de la
+   familia UnTwice (`app/untwice.css`). Aquí solo está lo que es del marco de
+   acceso, y TODO cuelga de `.ut`: sin el envoltorio, ninguna regla casa.
+
+   SOLO PINTURA. Ni una caja cambia de sitio ni de tamaño: la tarjeta, sus
+   campos y su botón miden lo mismo (el botón sigue a 44 px), así que la
+   escalera de «el acceso cabe en la pantalla» de arriba sigue valiendo.
+   Ningún campo, etiqueta, nombre ni acción se toca: eso vive en los
+   formularios, no aquí. */
+/* El filete de la ruta —del azul al menta— en el borde alto de la tarjeta. */
+.ut .auth-card.acc-card { background: linear-gradient(90deg, #2F6BFF, #22D3EE 55%, #5EF2A5) top / 100% 3px no-repeat, var(--surface); }
+/* La marca de la tarjeta: el dibujo de la ruta, al alto del isotipo que había
+   (32 px). Las palabras ya están en la cabecera, justo encima. */
+.ut .acc-card .auth-brand .ut-logo-ruta { width: 60px; height: 32px; }
+.ut .acc-card .auth-brand .ut-logo-palabras { display: none; }
+/* El botón de enviar: la píldora menta de la familia. El menta es RELLENO; la
+   etiqueta va en la tinta oscura #07111F (13,4:1). */
+.ut .acc-card .acc-enviar[data-variant="primary"] {
+  --radius: 999px;
+  --ui-btnc-solid: linear-gradient(180deg, #8BF5C6 0%, #6FF0B6 52%, #4FE6A6 100%);
+  --ui-btnc-solid-hover: linear-gradient(180deg, #9AF7CE 0%, #7DF2BE 52%, #5EEAAF 100%);
+  --ui-btnc-on-solid: #07111F;
+  --ui-btnc-shine-on-solid: #07111F;
+  font-family: var(--font-editorial); font-weight: 650;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 10px 24px -14px rgba(16, 120, 80, .55), 0 0 0 1px rgba(7, 17, 31, .08);
+}
+/* Los enlaces de la tarjeta, en el azul de texto de la familia (6,98:1 sobre el cielo, 8,6:1 sobre blanco). */
+.ut .acc-card .auth-alt a, .ut .acc-card .auth-link, .ut .acc-card .acc-plan-letra a { color: var(--brand); text-decoration-color: color-mix(in srgb, var(--brand) 40%, transparent); }
+/* El panel lateral: la bandeja clara de la familia bajo el paisaje. */
+.ut .acc-aside { background: var(--surface-2); }
+.ut .acc-volver { font-family: var(--font-editorial); font-weight: 600; }
+/* ==== FIN SLOT LA FAMILIA UNTWICE EN EL ACCESO ==== */

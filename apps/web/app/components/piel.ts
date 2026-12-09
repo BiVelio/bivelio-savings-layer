@@ -3,9 +3,16 @@
  *
  * BiVelio Savings Layer became UnTwice by BiVelio on 08-12-2026. untwice.com
  * tells the story; savings.bivelio.com stays the detailed technical wing and
- * the account site. LEVEL 1 dresses only the PUBLIC pages in the UnTwice
- * family (header, footer, tokens, type). Account screens —sign in, sign up,
- * password reset, invitations and the dashboard— keep the look they had.
+ * the account site.
+ *
+ * - LEVEL 1 dresses the PUBLIC pages in the UnTwice family (header, footer,
+ *   tokens, type).
+ * - LEVEL 2A adds the castle plate behind the top of four of them (desktop
+ *   only, after the page has loaded) and dresses the ACCESS screens —sign in,
+ *   sign up and its confirmation, password reset, invitation— in the same
+ *   family: wordmark, colours, type and buttons. Their forms are not touched.
+ * - The DASHBOARD keeps the look it had. So does a 404 under an account
+ *   prefix.
  *
  * The skin is decided from the pathname WITHOUT its locale (what next-intl's
  * `usePathname` returns), in the browser and in the static prerender alike:
@@ -39,12 +46,42 @@ export function urlDeUntwice(locale: string): string {
   return `${URL_DE_UNTWICE}/${locale === "es" ? "es" : "en"}/`;
 }
 
-/*
- * NO ART IN LEVEL 1. A first version painted UnTwice's castle plate behind the
- * top of the landing, how it works, pricing and benchmarks, fetched from
- * untwice.com. It was removed before merging (09-12-2026): measured with a
- * throttled phone, the plate became the largest contentful paint of those four
- * pages (1.7 s -> 4.6 s on the landing) and added 16-24 % to their first load.
- * The castle art belongs to level 2 of the proposal, with its own performance
- * budget; this site's CSP therefore allows no image from untwice.com.
+/**
+ * The five access screens, by EXACT route. Exact on purpose: `/login/anything`
+ * is a 404 painted without the access frame, and it keeps the account look.
  */
+const PANTALLAS_DE_ACCESO = ["/login", "/signup", "/signup/success", "/reset-password"] as const;
+
+export function esPantallaDeAcceso(pathname: string): boolean {
+  return (PANTALLAS_DE_ACCESO as readonly string[]).includes(pathname) || /^\/invitacion\/[^/]+$/.test(pathname);
+}
+
+/**
+ * Public pages whose header opens on the castle plate (the proposal's page
+ * header template: landing, how it works, pricing and benchmarks). The other
+ * public pages are dense documents and keep a plain sky.
+ */
+const RUTAS_CON_ESCENA = ["/", "/how-it-works", "/pricing", "/benchmarks"] as const;
+
+export function tieneEscena(pathname: string): boolean {
+  return (RUTAS_CON_ESCENA as readonly string[]).includes(pathname);
+}
+
+/**
+ * THE CASTLE PLATE, day theme (level 2a). The art is proprietary and is NOT
+ * part of this Apache-2.0 repository: it is referenced from untwice.com
+ * (allowed in the CSP's img-src and nowhere else, next.config.mjs) and never
+ * copied here. It is decoration only: if that host does not answer, the page
+ * loses a backdrop and nothing else. The 1280 px file (157 kB) is the only one
+ * used, to stay under the 200 kB per media file budget of the public pages.
+ *
+ * IT MUST NEVER BE THE LARGEST CONTENTFUL PAINT. In level 1 it was tried as a
+ * plain image in the HTML and became the LCP of those four pages on a
+ * throttled phone (1.7 s -> 4.6 s on the landing). So now
+ * (EscenaDelCastillo.tsx): below `ANCHO_MINIMO_DE_LA_ESCENA` it is not
+ * downloaded at all, and above it the image is inserted only after the
+ * window's `load` event and fades in.
+ */
+export const ESCENA_DEL_CASTILLO = `${URL_DE_UNTWICE}/media/plancha-dia-1280.webp`;
+/** The plate exists from this viewport width up (px). Mirrored in untwice.css. */
+export const ANCHO_MINIMO_DE_LA_ESCENA = 761;
