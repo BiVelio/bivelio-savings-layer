@@ -49,10 +49,10 @@ export function generateMetadata() {
   const url = absolute("/en/migrate-to-0.5");
   const social = tarjetaSocial("en", TITULO);
   return {
-    title: `${TITULO} · BiVelio Savings Layer`,
+    title: `${TITULO} · UnTwice`,
     description: DESCRIPCION,
     alternates: { canonical: url },
-    openGraph: { title: TITULO, description: DESCRIPCION, url, siteName: "BiVelio Savings Layer", type: "article", ...social.openGraph },
+    openGraph: { title: TITULO, description: DESCRIPCION, url, siteName: "UnTwice", type: "article", ...social.openGraph },
     twitter: { ...social.twitter, title: TITULO, description: DESCRIPCION },
   };
 }

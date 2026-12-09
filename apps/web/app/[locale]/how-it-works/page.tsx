@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     alternates: { canonical: url, languages: languageAlternates("how-it-works") },
     // `og:locale` como el resto de páginas, que lo reciben de `tarjetaSocial`;
     // esta no la usa porque su imagen es su propio `opengraph-image`.
-    openGraph: { title, description, url, siteName: "BiVelio Savings Layer", type: "article", locale },
+    openGraph: { title, description, url, siteName: "UnTwice", type: "article", locale },
     twitter: { card: "summary_large_image", title, description },
   };
 }

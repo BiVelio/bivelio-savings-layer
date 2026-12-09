@@ -85,7 +85,8 @@ describe("sin clave, el gasto de Claude Code no aparece en el panel", () => {
     tr: /panel/i,
     vi: /bảng điều khiển/i,
   };
-  const NUBE = /Savings[ -]Cloud/;
+  /** La nube se llama «UnTwice Cloud» desde el 09-12-2026 (antes «Savings Cloud»). */
+  const NUBE = /UnTwice[ -]Cloud/;
   const tarjeta = (loc: string): string =>
     JSON.parse(readFileSync(join(DIR, `${loc}.json`), "utf8")).howItWorks.caseCodeBody;
 
@@ -100,12 +101,12 @@ describe("sin clave, el gasto de Claude Code no aparece en el panel", () => {
   });
 
   for (const loc of LOCALES) {
-    it(`${loc}: la tarjeta de Claude Code solo pone el gasto en el panel con una clave de Savings Cloud`, () => {
+    it(`${loc}: la tarjeta de Claude Code solo pone el gasto en el panel con una clave de UnTwice Cloud`, () => {
       const t = tarjeta(loc);
       expect(t, loc).not.toContain(FRASE_VIEJA[loc]);
       expect(t, loc).toContain("bvsala claude");
       const nube = t.search(NUBE);
-      expect(nube, `${loc}: no nombra Savings Cloud`).toBeGreaterThanOrEqual(0);
+      expect(nube, `${loc}: no nombra UnTwice Cloud`).toBeGreaterThanOrEqual(0);
       // El panel solo aparece DESPUÉS de nombrar la nube: antes, sin clave, no hay panel.
       const panel = t.search(PANEL[loc]!);
       expect(panel, `${loc}: no nombra el panel`).toBeGreaterThan(nube);
@@ -121,14 +122,14 @@ describe("sin clave, el gasto de Claude Code no aparece en el panel", () => {
    * de ella no queda ninguna palanca.
    */
   for (const loc of LOCALES) {
-    it(`${loc}: la nube cierra el párrafo y ningún ahorro va detrás de «Savings Cloud»`, () => {
+    it(`${loc}: la nube cierra el párrafo y ningún ahorro va detrás de «UnTwice Cloud»`, () => {
       const t = tarjeta(loc);
       const nube = t.search(NUBE);
       const ttl = t.lastIndexOf("TTL");
       expect(ttl, `${loc}: no nombra la rebaja de TTL`).toBeGreaterThanOrEqual(0);
       expect(ttl, `${loc}: la rebaja de TTL va detrás de la frase de la nube`).toBeLessThan(nube);
       const ultimaFrase = t.slice(t.lastIndexOf(". ", nube) + 2);
-      expect(ultimaFrase, `${loc}: la frase de la nube no es la última`).toMatch(/^[^.]*Savings[ -]Cloud[^.]*\.$/);
+      expect(ultimaFrase, `${loc}: la frase de la nube no es la última`).toMatch(/^[^.]*UnTwice[ -]Cloud[^.]*\.$/);
     });
   }
 

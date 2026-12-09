@@ -79,12 +79,12 @@ describe("«Instalar gratis» no promete lo que sin clave no pasa", () => {
   });
 
   for (const loc of LOCALES) {
-    it(`${loc}: las claves existen, nombran Savings Cloud o BiVelio donde toca y no se quedan en inglés`, () => {
+    it(`${loc}: las claves existen, nombran UnTwice Cloud o BiVelio donde toca y no se quedan en inglés`, () => {
       const d = cargar(loc);
       const en = cargar("en");
       for (const k of CAMBIADAS) expect(d[k], `${loc} ${k}`).toBeTruthy();
       if (loc !== "en") expect(CAMBIADAS.filter((k) => d[k] === en[k])).toEqual([]);
-      expect(d["landing.gateway.pythonNote"]).toMatch(/Savings[ -]Cloud/);
+      expect(d["landing.gateway.pythonNote"]).toMatch(/UnTwice[ -]Cloud/);
       expect(d["landing.integrate.initNote"]).toContain("BiVelio");
     });
   }

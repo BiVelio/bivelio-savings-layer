@@ -21,7 +21,7 @@ import { locales } from "@/i18n/config";
  */
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "BiVelio Savings Layer — how it works";
+export const alt = "UnTwice — how it works";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -99,7 +99,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 27, fontWeight: 700, color: INK, letterSpacing: -0.5 }}>BiVelio</div>
-            <div style={{ fontSize: 17, color: INK_SOFT, letterSpacing: 2 }}>BV-SALA · SAVINGS LAYER</div>
+            <div style={{ fontSize: 17, color: INK_SOFT, letterSpacing: 2 }}>BV-SALA · UNTWICE</div>
           </div>
         </div>
 

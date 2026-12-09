@@ -123,7 +123,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     // es "entra y verifica tu ahorro", esa tarjeta es la primera impresión.
     openGraph: {
       type: "website",
-      siteName: "BiVelio Savings Layer",
+      siteName: "UnTwice",
       title,
       description,
       url,
@@ -286,7 +286,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 bloque cian y el resto en serif cursiva. Como allí, en inglés
                 en todos los idiomas; lang="en" para los lectores de pantalla. */}
             <p className="hero-sello" lang="en">
-              <b>Savings Layer</b> <mark>Measured</mark> <em>on every call.</em>
+              <b>UnTwice</b> <mark>Measured</mark> <em>on every call.</em>
             </p>
             <h1>
               {t("hero.title")}{" "}
@@ -297,6 +297,12 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               </GradientText>
             </h1>
             <p className="lede">{t("hero.sub")}</p>
+            {/* EL NOMBRE ANTERIOR, UNA VEZ ARRIBA (09-12-2026). Las fichas de
+                Peerlist, Product Hunt y DevHunt se llaman «BiVelio Savings
+                Layer»: quien llega desde ellas ve «UnTwice» en la franja, el
+                sello y el logo, y sin esta línea nada se lo explicaba hasta el
+                pie. Solo en la portada; las demás páginas no lo repiten. */}
+            <p className="hero-antes">{t("hero.antes")}</p>
             <div className="hero-cta">
               <a className="btn" href="#sdk-install">
                 {t("hero.ctaOss")}

@@ -54,10 +54,10 @@ describe("la imagen al compartir", () => {
     }
   });
 
-  it("tarjetaSocial apunta a la imagen de marca, 1731×909", () => {
+  it("tarjetaSocial apunta a la imagen de marca, 1200×630", () => {
     const s = tarjetaSocial("de", "Titel");
     expect(s.openGraph.locale).toBe("de");
-    expect(s.openGraph.images[0]).toMatchObject({ width: 1731, height: 909, type: "image/jpeg", alt: "Titel" });
+    expect(s.openGraph.images[0]).toMatchObject({ width: 1200, height: 630, type: "image/jpeg", alt: "Titel" });
     expect(s.openGraph.images[0].url).toMatch(new RegExp(`${IMAGEN_AL_COMPARTIR.ruta.replace(/[.]/g, "\\.")}$`));
     expect(s.twitter.card).toBe("summary_large_image");
     expect(s.twitter.images[0]).toBe(s.openGraph.images[0].url);
@@ -70,6 +70,13 @@ describe("la imagen al compartir", () => {
     let i = 2;
     while (i < buf.length && !(buf[i] === 0xff && buf[i + 1]! >= 0xc0 && buf[i + 1]! <= 0xc2)) i += 2 + buf.readUInt16BE(i + 2);
     expect({ width: buf.readUInt16BE(i + 7), height: buf.readUInt16BE(i + 5) }).toEqual({ width: IMAGEN_AL_COMPARTIR.width, height: IMAGEN_AL_COMPARTIR.height });
+  });
+
+  it("es la pieza de diciembre (dibuja UnTwice) y la de noviembre sigue publicada para las tarjetas ya compartidas", () => {
+    // 09-12-2026: la pieza de noviembre dibujaba «BV-SALA · SAVINGS LAYER». El
+    // nombre de fichero nuevo es lo que hace que LinkedIn, X o Slack la pidan.
+    expect(IMAGEN_AL_COMPARTIR.ruta).toBe("/brand/og-image-2026-12.jpg");
+    expect(existsSync(join(AQUI, "..", "..", "public", "brand", "og-image-2026-11.jpg"))).toBe(true);
   });
 
   it("la portada usa la misma imagen que el resto, y el PNG de los README sigue publicado", () => {

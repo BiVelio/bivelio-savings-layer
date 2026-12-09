@@ -1,11 +1,11 @@
 {
   "nav": {
-    "announce": "A Savings Layer faz parte da plataforma BiVelio",
+    "announce": "O UnTwice faz parte da plataforma BiVelio",
     "announceClose": "Fechar",
     "launchSoon": "Lançamos no {platform} no {date} — recebe o aviso",
-    "launchLive": "A Savings Layer já está no {platform} — apoia-nos",
+    "launchLive": "O UnTwice já está no {platform} — apoia-nos",
     "langTitle": "Escolhe o teu idioma",
-    "langSubtitle": "Seleciona o idioma em que queres usar a BiVelio Savings Layer.",
+    "langSubtitle": "Seleciona o idioma em que queres usar o UnTwice.",
     "langSearch": "Procurar idioma",
     "langAria": "Mudar idioma",
     "langClose": "Fechar",
@@ -85,7 +85,7 @@
       "step": "Passo {n} de {total}",
       "steps": {
         "welcome": {
-          "title": "Bem-vindo ao BiVelio Savings Layer",
+          "title": "Bem-vindo ao UnTwice",
           "body": "Este painel mostra o que gastas em LLM e o que a camada poupa, medido com o teu próprio tráfego. O que não foi medido é dito por palavras, nunca com um zero."
         },
         "nav": {
@@ -144,8 +144,8 @@
     }
   },
   "auth": {
-    "signinTitle": "Iniciar sessão · BiVelio Savings Layer",
-    "signupTitle": "Cria a tua conta · BiVelio Savings Layer",
+    "signinTitle": "Iniciar sessão · UnTwice",
+    "signupTitle": "Cria a tua conta · UnTwice",
     "welcomeBack": "Bem-vindo de volta",
     "loginSubtitle": "Inicia sessão com a tua conta BiVelio — a mesma que usas em toda a suite.",
     "loginSubtitleSinSuite": "Inicia sessão com a tua conta BiVelio.",
@@ -160,7 +160,7 @@
     "emailPlaceholder": "tu@empresa.com",
     "password": "Palavra-passe",
     "createAccountCta": "Criar conta →",
-    "signupLegal": "Ao criar a conta, aceita as <terms>condições do Savings Cloud</terms> e a <privacy>política de privacidade</privacy>.",
+    "signupLegal": "Ao criar a conta, aceita os <terms>BV-SALA Cloud Services Terms</terms> e a <privacy>política de privacidade</privacy>.",
     "signInCta": "Iniciar sessão →",
     "loadingEllipsis": "…",
     "notWired": "O início de sessão ainda não está configurado — define NEXT_PUBLIC_SUPABASE_ANON_KEY no deploy.",
@@ -168,7 +168,7 @@
     "existingAccountLoginLink": "Este e-mail já tem uma conta. Enviámos-te um link para entrares diretamente: verifica a caixa de entrada (e o spam) e entra sem palavra-passe.",
     "signupSsoNote": "Já usas o BiVelio Shield, a Privacy ou a app BiVelio? A mesma conta funciona aqui: inicia sessão em vez de criares outra.",
     "successTitle": "Conta verificada",
-    "successBody": "O teu e-mail está confirmado e a tua conta Savings Cloud está pronta. Bem-vindo — o medidor espera por ti.",
+    "successBody": "O teu e-mail está confirmado e a tua conta UnTwice Cloud está pronta. Bem-vindo — o medidor espera por ti.",
     "successCta": "Ir para o painel",
     "somethingWrong": "Algo correu mal.",
     "forgotPassword": "Esqueceu a palavra-passe?",
@@ -228,7 +228,7 @@
     "successContinue": "Continuar",
     "panel": {
       "title": "Cada número, com a sua <em>origem</em>.",
-      "body": "O painel do Savings Cloud mostra o que foi contado em cada chamada e de onde vem o dado.",
+      "body": "O painel do UnTwice Cloud mostra o que foi contado em cada chamada e de onde vem o dado.",
       "receiptTitle": "Recibo de uma chamada",
       "receiptMeta": "O que vais ver no teu painel",
       "rowBaseline": "Tokens de entrada, sem otimizar",
@@ -240,7 +240,7 @@
   },
   "dashboard": {
     "overview": {
-      "metaTitle": "Visão geral · BiVelio Savings Layer",
+      "metaTitle": "Visão geral · UnTwice",
       "authNotWired": "O início de sessão ainda não está configurado. Define as variáveis de ambiente do Supabase para o ativar.",
       "eyebrow": "Chega à poupança em direto",
       "title": "O teu medidor",
@@ -322,7 +322,7 @@
       }
     },
     "proof": {
-      "metaTitle": "Prova · BiVelio Savings Layer",
+      "metaTitle": "Prova · UnTwice",
       "eyebrow": "Verifica, não confies · bancada de referência",
       "title": "A prova de que o otimizador funciona",
       "intro": "Três coisas, em separado: o que o banco público mediu ao vivo, com o seu intervalo; o que tu poupas, medido no teu próprio tráfego; e uma execução sintética que mostra como funciona cada alavanca.",
@@ -335,11 +335,11 @@
       "tecnicaSub": "Bateria sintética: mostra o mecanismo de cada alavanca. Não promete nenhum valor.",
       "diagramRequest": "O teu pedido",
       "diagramA": "Braço A: enviado tal como está, sem a camada",
-      "diagramB": "Braço B: o mesmo pedido, através do Savings Layer",
+      "diagramB": "Braço B: o mesmo pedido, através do UnTwice",
       "diagramMeter": "O contador de utilização do teu fornecedor mede os dois"
     },
     "verify": {
-      "metaTitle": "Verificar · BiVelio Savings Layer",
+      "metaTitle": "Verificar · UnTwice",
       "eyebrow": "Verifica localmente · nada sai desta página",
       "title": "Quanto você economizaria?",
       "intro": "Descubra em um minuto: escolha um exemplo (ou cole seus próprios dados), diga quanto usa a API e veja a economia projetada. Tudo roda no seu navegador.",
@@ -349,7 +349,7 @@
       "proyectorSub": "Uma estimativa com pressupostos escolhidos por ti. Não é uma fatura nem uma poupança realizada."
     },
     "yourBench": {
-      "metaTitle": "O seu banco · BiVelio Savings Layer",
+      "metaTitle": "O seu banco · UnTwice",
       "eyebrow": "O seu tráfego · os dois lados medidos pelo seu fornecedor",
       "title": "O seu próprio banco",
       "intro": "O banco publicado corre os nossos cenários. Este corre os seus: com a amostragem de verificação ativada, uma parte aleatória dos seus pedidos elegíveis é também enviada sem otimizar ao seu próprio fornecedor, e cada par é medido dos dois lados.",
@@ -437,7 +437,7 @@
         "armA": "Cópia sem otimizar",
         "armAHint": "Referência: o que o teu fornecedor cobra sem a camada",
         "armAValue": "Base",
-        "armB": "Com Savings Layer",
+        "armB": "Com UnTwice",
         "armBHint": "O mesmo pedido, servido pela camada",
         "armBValue": "{change} de custo · estimativa pontual",
         "factSample": "Amostra",
@@ -459,17 +459,17 @@
       "weightsNote": "Cada grupo pesa no valor em destaque o que representa nos seus pedidos elegíveis, não os pares que tem. Um grupo sem pares fica de fora."
     },
     "install": {
-      "metaTitle": "Instalar · BiVelio Savings Layer",
+      "metaTitle": "Instalar · UnTwice",
       "eyebrow": "Integra",
       "title": "Instala e liga o SDK",
-      "intro": "Coloca o Savings Layer à frente do teu fornecedor. Os teus prompts não passam pelos servidores da BiVelio; são enviados para o fornecedor que configurares.",
+      "intro": "Coloca o UnTwice à frente do teu fornecedor. Os teus prompts não passam pelos servidores da BiVelio; são enviados para o fornecedor que configurares.",
       "irACuenta": "Ainda sem plano, ou queres alterar os lugares? Faz-se em Conta →",
       "trackerTitle": "O teu arranque",
       "trackerNote": "Estes marcos são medidos pelo produto: carregar num abre a respetiva instrução, não o marca como concluído. São os da ligação Cloud; o motor aberto funciona sem eles.",
       "onThisPage": "Nesta página"
     },
     "account": {
-      "metaTitle": "Conta · BiVelio Savings Layer",
+      "metaTitle": "Conta · UnTwice",
       "eyebrow": "Conta",
       "title": "A tua conta BiVelio",
       "intro": "Uma só conta para toda a suite BiVelio."
@@ -1044,7 +1044,7 @@
       "verExtracto": "Ver extrato"
     },
     "extracto": {
-      "metaTitle": "Extrato · BiVelio Savings Layer",
+      "metaTitle": "Extrato · UnTwice",
       "eyebrow": "Extrato",
       "title": "Gasto, poupança e faturação",
       "intro": "Três coisas, em separado: o que gastaste e poupaste neste período, medido; como é faturado o teu contrato em vigor; e o histórico da comissão, uma modalidade fechada a novas adesões.",
@@ -1224,7 +1224,7 @@
       "toastClose": "Fechar aviso"
     },
     "team": {
-      "metaTitle": "Equipa · BiVelio Savings Layer"
+      "metaTitle": "Equipa · UnTwice"
     },
     "measurePlan": {
       "title": "Ou comece grátis: a licença Measure, sem cartão",
@@ -1266,11 +1266,12 @@
       "title": "Otimiza as tuas chamadas a LLM.",
       "titleAccent": "Comprova cada poupança.",
       "titleMark": "poupança",
-      "sub": "Executa o motor open source na tua infraestrutura. Liga o Savings Cloud para centralizar a medição e a gestão da tua equipa, com planos de mensalidade fixa.",
+      "sub": "Executa o motor open source na tua infraestrutura. Liga o UnTwice Cloud para centralizar a medição e a gestão da tua equipa, com planos de mensalidade fixa.",
+      "antes": "UnTwice, antes BiVelio Savings Layer.",
       "ctaStart": "Começar com o Measure",
-      "ctaStartNote": "O Measure é o plano gratuito do Savings Cloud: {orgs, plural, one {# organização} other {# organizações}}, {seats} lugares e {requests} pedidos por dia.",
+      "ctaStartNote": "O Measure é o plano gratuito do UnTwice Cloud: {orgs, plural, one {# organização} other {# organizações}}, {seats} lugares e {requests} pedidos por dia.",
       "ctaBench": "Ver resultados reproduzíveis",
-      "panelAlt": "O painel do Savings Cloud com os dados do banco público: a poupança medida e a sua repartição por modelo.",
+      "panelAlt": "O painel do UnTwice Cloud com os dados do banco público: a poupança medida e a sua repartição por modelo.",
       "panelCaption": "Painel de demonstração com a rodada {bateria} do banco público: os {titular} são dos quatro modelos juntos. O recibo é só do {modelo}.",
       "medidoEnVivo": "Medido ao vivo com o contador de cada fornecedor",
       "note": "Instala-se em minutos. As suas mensagens nunca passam pelos nossos servidores.",
@@ -1290,11 +1291,11 @@
       "pasos": [
         {
           "title": "A IA cobra por palavras",
-          "body": "Cada pedido a uma IA paga-se pelo texto que entra e sai. O Savings Layer põe-se no meio desse caminho: um pedido que já viu e verificou é respondido sem voltar a chamar o fornecedor, e o que não era preciso pagar cai no seu pote."
+          "body": "Cada pedido a uma IA paga-se pelo texto que entra e sai. O UnTwice põe-se no meio desse caminho: um pedido que já viu e verificou é respondido sem voltar a chamar o fornecedor, e o que não era preciso pagar cai no seu pote."
         },
         {
           "title": "Não paga duas vezes pelo mesmo",
-          "body": "A IA relê em cada turno tudo o que já lhe tinhas enviado — e o fornecedor cobra-o outra vez. O Savings Layer prepara cada pedido para que o fornecedor aplique o seu preço reduzido ao que se repete. O desconto é do fornecedor; a nossa parte é pedi-lo bem."
+          "body": "A IA relê em cada turno tudo o que já lhe tinhas enviado — e o fornecedor cobra-o outra vez. O UnTwice prepara cada pedido para que o fornecedor aplique o seu preço reduzido ao que se repete. O desconto é do fornecedor; a nossa parte é pedi-lo bem."
         },
         {
           "title": "Um recibo que pode conferir",
@@ -1310,8 +1311,8 @@
     "step2": {
       "eyebrow": "Sem promessas: medições",
       "title": "Como sabemos que poupa? Medimos — e publicamos cada ensaio, um a um.",
-      "body": "Cada cenário do SDK corre duas vezes contra o fornecedor real: tal como está, e com o Savings Layer à frente. Os dois braços são valorizados com o uso reportado pelo fornecedor a preços de tabela versionados, sem reconciliação com faturas. Foi isto que saiu, com a sua margem de erro:",
-      "videoCaption": "O teste é uma experiência justa: a mesma tarefa duas vezes — sem Savings Layer e com Savings Layer — com o mesmo contador do fornecedor a medir as duas.",
+      "body": "Cada cenário do SDK corre duas vezes contra o fornecedor real: tal como está, e com o UnTwice à frente. Os dois braços são valorizados com o uso reportado pelo fornecedor a preços de tabela versionados, sem reconciliação com faturas. Foi isto que saiu, com a sua margem de erro:",
+      "videoCaption": "O teste é uma experiência justa: a mesma tarefa duas vezes — sem UnTwice e com UnTwice — com o mesmo contador do fornecedor a medir as duas.",
       "plainTitle": "Tradução, sem jargão",
       "plain": "Num fluxo onde {rep} dos pedidos se repetem exatamente, a fatura desceu {punto} — entre {bajo} e {alto} com 95% de confiança. O que poupares depende de quanto o teu tráfego se repete.",
       "plainNote": "Uma percentagem não significa nada sem o seu intervalo, o seu modelo e o seu tráfego: publicamos os três.",
@@ -1359,7 +1360,7 @@
       "ccNota": "Um único comando: instala-se em ~/.claude/skills e ativa-se sozinho quando a conversa fala de limites ou de poupar tokens.",
       "cxNota": "O Codex não tem skills: a mesma disciplina viaja como bloco marcado no teu AGENTS.md (~/.codex) — sempre ativa; apaga o bloco para a desligar. O teu AGENTS.md fora das marcas nunca é tocado. Funciona com conta ChatGPT e com chave API, e sob bvsala codex (modo Community) o seu efeito mede-se.",
       "aiDescargar": "Descarregar savings-mode.zip",
-      "aiCuenta": "A descarga pede a tua conta Savings (gratuita): assim a adoção é uma métrica real, com identidade — a skill em si não leva telemetria nenhuma.",
+      "aiCuenta": "A descarga pede a tua conta UnTwice Cloud (gratuita): assim a adoção é uma métrica real, com identidade — a skill em si não leva telemetria nenhuma.",
       "aiPaso1": "No claude.ai ativa «Code execution and file creation» (Settings → Capabilities).",
       "aiPaso2": "Depois carrega o zip em Customize → Skills: aparece com o seu interruptor, privado na tua conta."
     },
@@ -1375,9 +1376,9 @@
     "gateway": {
       "eyebrow": "Gateway · terminais de código",
       "title": "Claude Code com chave de API? Vê o gasto real, token a token.",
-      "body": "Um único comando põe um medidor local à frente do teu terminal, sem tocar no teu código e sem chave: arrancas o teu agente através do bvsala. Adiciona uma chave de serviço só se quiseres ver o gasto no teu painel do Savings Cloud. Os teus prompts não passam pelos servidores da BiVelio: vão para o fornecedor que configurares, e ao teu painel só chegam contagens e custo.",
+      "body": "Um único comando põe um medidor local à frente do teu terminal, sem tocar no teu código e sem chave: arrancas o teu agente através do bvsala. Adiciona uma chave de serviço só se quiseres ver o gasto no teu painel do UnTwice Cloud. Os teus prompts não passam pelos servidores da BiVelio: vão para o fornecedor que configurares, e ao teu painel só chegam contagens e custo.",
       "note": "O gateway mede, com o contador do teu fornecedor, cada pedido cujo uso este reporta (nos modelos do nosso catálogo de preços) e, tal como o SDK, arranca sem nenhuma chave (modo Community): uma chave de serviço opcional acrescenta o painel e os direitos da org. Em modelos da Anthropic aplica também uma alavanca por defeito, sem licença nem conta: passa as escritas da cache do TTL de uma hora para o de cinco minutos só nos turnos em que uma boa parte do prompt é nova — como o primeiro turno de uma sessão ou uma compactação — e deixa como estão os turnos encadeados. Isso muda o preço, nunca o conteúdo que o modelo lê. Só tem algo a baixar quando o teu cliente paga por token e pede a cache de uma hora: o Claude Code com chave de API pede a de cinco minutos se não o mudares, e então o gateway apenas mede. As restantes alavancas ficam desligadas até as ativares. O skill savings-mode está disponível para os teus limites, com o efeito ainda por medir. O gateway funciona também com Codex CLI, Goose, Qwen Code, opencode, Kilo, Aider e, com a tua própria chave da Anthropic, GitHub Copilot CLI; para outros, como Cline ou Continue, o bvsala doctor imprime a configuração exata. O Cursor funciona através da substituição do URL base OpenAI com a tua própria chave, e a Gemini CLI arranca com bvsala gemini.",
-      "pythonNote": "Python ou qualquer outra linguagem? Aponta o SDK oficial da OpenAI ou da Anthropic para o gateway e cada pedido cujo uso o fornecedor reporte, de um modelo com preço de tabela, é medido a esse preço na tua máquina, e também no teu painel do Savings Cloud se adicionares uma chave de serviço; o log do gateway avisa quando um não é medido. O bvsala doctor imprime o base URL de cada SDK. Em streaming com a OpenAI, pede o uso no pedido (stream_options.include_usage).",
+      "pythonNote": "Python ou qualquer outra linguagem? Aponta o SDK oficial da OpenAI ou da Anthropic para o gateway e cada pedido cujo uso o fornecedor reporte, de um modelo com preço de tabela, é medido a esse preço na tua máquina, e também no teu painel do UnTwice Cloud se adicionares uma chave de serviço; o log do gateway avisa quando um não é medido. O bvsala doctor imprime o base URL de cada SDK. Em streaming com a OpenAI, pede o uso no pedido (stream_options.include_usage).",
       "cta": "Vê como funciona →"
     },
     "integrate": {
@@ -1445,7 +1446,7 @@
         }
       ],
       "taxNote": "IVA não incluído. Se a sua empresa tiver número de IVA intracomunitário, aplica-se a autoliquidação.",
-      "community": "<b>O Community não é um plano.</b> O motor open source é gratuito e funciona sem conta: <install>instala-o</install> quando quiseres. Os quatro planos abaixo são do Savings Cloud.",
+      "community": "<b>O Community não é um plano.</b> O motor open source é gratuito e funciona sem conta: <install>instala-o</install> quando quiseres. Os quatro planos abaixo são do UnTwice Cloud.",
       "fullTerms": "Ver os preços publicados",
       "offer": "<b>Black Friday:</b> −{pct} no Pro e no Team, {months, plural, one {no primeiro mês} other {nos # primeiros meses}} com pagamento mensal ou no primeiro ano com pagamento anual; depois, o preço normal. Podes subscrevê-la até {until}, hora de Madrid. <terms>Condições da oferta</terms>",
       "offerPill": "Black Friday −{pct} · {amount} {per} {months, plural, one {no primeiro mês} other {nos # primeiros meses}}; depois, {after}"
@@ -1454,9 +1455,9 @@
       "ctaTitle": "Meça-o com o seu próprio tráfego",
       "ctaSub": "Uma vez instalado, cada chamada devolve o seu SavingsReport, com medido e estimado separados. O open core não precisa de chaves: as alavancas correm em local com zero telemetria. A nuvem opcional começa grátis com Measure; os seus planos pagos têm uma mensalidade fixa, sem comissão sobre a tua poupança.",
       "ctaStart": "Começar",
-      "tagline": "O <b>BiVelio Savings Layer</b> é um otimizador de custo de LLM neutro quanto ao fornecedor — cada valor medido é medido contra o contador do fornecedor; o estimado e o simulado mostram-se à parte, ditos como tais, e nunca se faturam.",
-      "badge": "BV‑SALA · Savings Layer",
-      "colSavings": "Savings Layer",
+      "tagline": "O <b>UnTwice</b> (antes BiVelio Savings Layer) é um otimizador de custo de LLM neutro quanto ao fornecedor — cada valor medido é medido contra o contador do fornecedor; o estimado e o simulado mostram-se à parte, ditos como tais, e nunca se faturam.",
+      "badge": "BV‑SALA · UnTwice",
+      "colSavings": "UnTwice",
       "colBivelio": "BiVelio",
       "colLegal": "Legal",
       "measured": "Resultados medidos",
@@ -1605,7 +1606,7 @@
     },
     "ways": {
       "eyebrow": "Motor aberto, Cloud opcional",
-      "title": "Duas formas de usar o Savings Layer.",
+      "title": "Duas formas de usar o UnTwice.",
       "sub": "O motor é o mesmo. Muda onde se gere e o que sai da tua infraestrutura.",
       "q": {
         "runs": "Onde corre",
@@ -1629,11 +1630,11 @@
         ]
       },
       "cloud": {
-        "name": "Savings Cloud",
+        "name": "UnTwice Cloud",
         "tag": "Opcional · começa grátis",
         "lede": "O painel para centralizar a medição e a gestão da tua equipa.",
         "runs": "O motor continua na tua infraestrutura. O Cloud acrescenta o painel.",
-        "account": "Uma conta do Savings Cloud e uma chave de serviço.",
+        "account": "Uma conta do UnTwice Cloud e uma chave de serviço.",
         "telemetry": "Contagens e custo, consoante o teu plano. Os teus prompts não passam pelos servidores da BiVelio.",
         "manage": "Painel de equipa, organização e licenças.",
         "plans": "Ver planos",
@@ -1651,13 +1652,13 @@
     "flow": {
       "eyebrow": "Como viajam os dados",
       "title": "Da tua infraestrutura para o teu fornecedor, sem passar pela BiVelio.",
-      "sub": "O SDK e o gateway correm em local e chamam diretamente o fornecedor que configurares. Ligar o Savings Cloud é opcional: quando o fazes, ao teu painel chegam contagens e custo consoante o teu plano, não o conteúdo dos teus prompts.",
+      "sub": "O SDK e o gateway correm em local e chamam diretamente o fornecedor que configurares. Ligar o UnTwice Cloud é opcional: quando o fazes, ao teu painel chegam contagens e custo consoante o teu plano, não o conteúdo dos teus prompts.",
       "app": "A tua app ou o teu agente",
       "local": "SDK ou gateway local",
       "localSub": "Na tua infraestrutura",
       "provider": "O teu fornecedor de LLM",
       "providerSub": "O que configurares",
-      "cloud": "Savings Cloud",
+      "cloud": "UnTwice Cloud",
       "cloudSub": "Opcional",
       "prompts": "Prompts e respostas",
       "telemetry": "Telemetria: contagens e custo",
@@ -1671,19 +1672,19 @@
       "items": [
         {
           "q": "O que se paga exatamente?",
-          "a": "O motor open source é gratuito. O Savings Cloud tem um plano gratuito, o Measure, e dois planos de mensalidade fixa: o Pro, por lugar, e o Team, com lugares incluídos e lugares extra à parte. A mensalidade paga-se haja poupança ou não, não tem comissão sobre a poupança e não inclui o consumo do teu fornecedor de LLM: esse continuas a pagá-lo tu, nas condições dele."
+          "a": "O motor open source é gratuito. O UnTwice Cloud tem um plano gratuito, o Measure, e dois planos de mensalidade fixa: o Pro, por lugar, e o Team, com lugares incluídos e lugares extra à parte. A mensalidade paga-se haja poupança ou não, não tem comissão sobre a poupança e não inclui o consumo do teu fornecedor de LLM: esse continuas a pagá-lo tu, nas condições dele."
         },
         {
           "q": "O que é um lugar?",
-          "a": "Uma máquina ou uma identidade de serviço que executa o Savings Layer. Não é uma pessoa: as pessoas da tua equipa gerem-se à parte, no painel. Os executores de CI e os efémeros não contam como lugares."
+          "a": "Uma máquina ou uma identidade de serviço que executa o UnTwice. Não é uma pessoa: as pessoas da tua equipa gerem-se à parte, no painel. Os executores de CI e os efémeros não contam como lugares."
         },
         {
           "q": "Qual é a diferença entre o Measure e o Community?",
-          "a": "O Community é o motor open source na tua infraestrutura: sem conta, sem chave da BiVelio, sem telemetria por defeito e sem depender dos servidores da BiVelio. O Measure é o plano gratuito do Savings Cloud para equipas pequenas: precisa de conta e de chave, aplica exatamente as mesmas alavancas que o Community e acrescenta o painel com a tua poupança real; com essa chave e licenseServerUrl definido, como o painel o configura, uma camada que passa três dias sem resposta de savings.bivelio.com recusa todas as chamadas até a receber ou até removeres a chave. Com versões antigas do pacote só observa; a página de preços diz a partir de que versão poupa."
+          "a": "O Community é o motor open source na tua infraestrutura: sem conta, sem chave da BiVelio, sem telemetria por defeito e sem depender dos servidores da BiVelio. O Measure é o plano gratuito do UnTwice Cloud para equipas pequenas: precisa de conta e de chave, aplica exatamente as mesmas alavancas que o Community e acrescenta o painel com a tua poupança real; com essa chave e licenseServerUrl definido, como o painel o configura, uma camada que passa três dias sem resposta de savings.bivelio.com recusa todas as chamadas até a receber ou até removeres a chave. Com versões antigas do pacote só observa; a página de preços diz a partir de que versão poupa."
         },
         {
           "q": "Serve para uma subscrição como o ChatGPT Plus?",
-          "a": "Não como poupança numa fatura. O Savings Layer otimiza e mede chamadas a uma API paga por utilização; uma subscrição de tarifa fixa não é uma fatura de API otimizável. Através do gateway esse tráfego é medido, mas não lhe é creditada poupança. Para os limites de uma subscrição existe o skill savings-mode, um recurso complementar cujo efeito ainda não foi medido."
+          "a": "Não como poupança numa fatura. O UnTwice otimiza e mede chamadas a uma API paga por utilização; uma subscrição de tarifa fixa não é uma fatura de API otimizável. Através do gateway esse tráfego é medido, mas não lhe é creditada poupança. Para os limites de uma subscrição existe o skill savings-mode, um recurso complementar cujo efeito ainda não foi medido."
         },
         {
           "q": "Tenho de mudar de fornecedor?",
@@ -1691,7 +1692,7 @@
         },
         {
           "q": "Que dados recebe a BiVelio?",
-          "a": "Com o Community, nenhuns por omissão. Ao ligares o Savings Cloud, o teu painel recebe contagens e custo consoante o teu plano; os teus prompts não passam pelos servidores da BiVelio. A página de privacidade detalha-o campo a campo."
+          "a": "Com o Community, nenhuns por omissão. Ao ligares o UnTwice Cloud, o teu painel recebe contagens e custo consoante o teu plano; os teus prompts não passam pelos servidores da BiVelio. A página de privacidade detalha-o campo a campo."
         },
         {
           "q": "Garantem uma poupança?",
@@ -1707,12 +1708,12 @@
       "repo": "Ver o repositório"
     },
     "layer": {
-      "eyebrow": "Savings Layer, em ação",
+      "eyebrow": "UnTwice, em ação",
       "title": "Uma camada fina entre o teu código e o teu fornecedor.",
-      "titleAccent": "Isso é o Savings Layer.",
-      "titleMark": "Savings Layer",
-      "sub": "Corre na tua infraestrutura, envia ao fornecedor só o que é preciso pagar e devolve um recibo com cada resposta. Os teus prompts vão diretamente para o fornecedor que configurares; o Savings Cloud é opcional e recebe contagens e custo, não o seu conteúdo.",
-      "figLabel": "Ilustração animada: o percurso de uma chamada pelo Savings Layer",
+      "titleAccent": "Isso é o UnTwice.",
+      "titleMark": "UnTwice",
+      "sub": "Corre na tua infraestrutura, envia ao fornecedor só o que é preciso pagar e devolve um recibo com cada resposta. Os teus prompts vão diretamente para o fornecedor que configurares; o UnTwice Cloud é opcional e recebe contagens e custo, não o seu conteúdo.",
+      "figLabel": "Ilustração animada: o percurso de uma chamada pelo UnTwice",
       "stepsLabel": "O percurso, passo a passo",
       "pause": "Pausar animação",
       "resume": "Retomar animação",
@@ -1733,7 +1734,7 @@
       "step3Title": "Novo · mais leve onde dá",
       "step3Body": "A partir da tua app, um pedido novo vai para o fornecedor que configurares: dados estruturados num formato compacto, resultados de ferramentas já substituídos cortados. Compactar as saídas de ferramentas é uma alavanca que ligas tu. Pelo gateway, o pedido segue tal como o teu agente o construiu; por defeito, só pode mudar o TTL da cache da Anthropic. A resposta volta pela camada.",
       "step4Title": "Apenas contagens e custos · nunca prompts",
-      "step4Body": "O Savings Cloud é opcional: se o ligares, recebe números, não conteúdo.",
+      "step4Body": "O UnTwice Cloud é opcional: se o ligares, recebe números, não conteúdo.",
       "legendRepeat": "Repetidas",
       "legendRepeatTo": "sem chamar o fornecedor",
       "legendData": "Dados estruturados",
@@ -1798,10 +1799,10 @@
     "labelFor": "Para",
     "panelTitle": "Uma equipa, <em>um painel</em>.",
     "panelBody": "Ao aceitar, entra no painel da organização com a sua própria conta. Os lugares da subscrição contam máquinas ou identidades de serviço, não pessoas.",
-    "arteAlt": "Ilustração: uma organização e o seu painel Savings Cloud já ligados, e um terceiro círculo que entra no espaço livre."
+    "arteAlt": "Ilustração: uma organização e o seu painel UnTwice Cloud já ligados, e um terceiro círculo que entra no espaço livre."
   },
   "benchmarksPage": {
-    "metaTitle": "Benchmarks de poupança em LLM: resultados A/B públicos · BiVelio Savings Layer",
+    "metaTitle": "Benchmarks de poupança em LLM: resultados A/B públicos · UnTwice",
     "metaDescription": "Benchmarks A/B públicos da poupança na API de LLM (GSM8K, BFCL, XSTest, MT-Bench), medidos com o contador de uso do próprio fornecedor. Cada valor com o seu n, o seu intervalo e a sua data.",
     "eyebrow": "Banco público · reproduzível",
     "title": "O nosso banco A/B, em aberto.",
@@ -2154,17 +2155,17 @@
     "tableRegion": "Tabela com deslocamento: {title}"
   },
   "howItWorks": {
-    "metaTitle": "Como reduzir os custos da API de LLM com um SDK · BiVelio Savings Layer",
+    "metaTitle": "Como reduzir os custos da API de LLM com um SDK · UnTwice",
     "metaDescription": "Reduz os custos da API de LLM com um SDK na tua app; mede o teu agente de código com um gateway local. As chamadas nunca passam pela BiVelio. O que poupa, os seus limites e como se mede.",
     "eyebrow": "A camada, explicada · sem jargão",
     "title": "Onde se instala",
     "titleAccent": "a economia?",
     "titleMark": "economia",
-    "lede": "O BiVelio Savings Layer não é um app, nem uma extensão, nem um ajuste do ChatGPT. É um pedaço de código que um desenvolvedor coloca dentro da própria aplicação, exatamente onde essa aplicação chama a API do teu fornecedor. Só pode economizar onde existe uma fatura por tokens — e só pode medir onde vê cada requisição passar.",
+    "lede": "O UnTwice não é um app, nem uma extensão, nem um ajuste do ChatGPT. É um pedaço de código que um desenvolvedor coloca dentro da própria aplicação, exatamente onde essa aplicação chama a API do teu fornecedor. Só pode economizar onde existe uma fatura por tokens — e só pode medir onde vê cada requisição passar.",
     "s1Title": "A camada vive dentro do seu código",
-    "s1Sub": "A mesma chamada, com e sem a camada. O tráfego sempre viaja direto da sua aplicação para o provedor — o Savings Layer não é um servidor intermediário e nunca vê seus dados de fora.",
-    "flowWithout": "Sem Savings Layer",
-    "flowWith": "Com Savings Layer",
+    "s1Sub": "A mesma chamada, com e sem a camada. O tráfego sempre viaja direto da sua aplicação para o provedor — o UnTwice não é um servidor intermediário e nunca vê seus dados de fora.",
+    "flowWithout": "Sem UnTwice",
+    "flowWith": "Com UnTwice",
     "nodeApp": "Sua aplicação",
     "nodeAppSubBefore": "cada requisição sai inteira",
     "nodeAppSubAfter": "mesmo código de negócio",
@@ -2176,16 +2177,16 @@
     "billReport": "+ SavingsReport",
     "s1Note": "Aquele quadro verde é um pacote npm dentro do código da aplicação. Por isso a pergunta-chave nunca é «o que eu instalo?», e sim <b>«quem escreveu o código que chama a API?»</b> — essa pessoa é quem pode instalá-lo. As exceções são um terminal de programação como o Claude Code e uma app em qualquer linguagem que use o SDK oficial da OpenAI ou da Anthropic e deixe definir o seu base URL: aí o gateway do bvsala fica à frente sem tocar numa única linha de código. Esse tráfego é medido para os modelos com preço de tabela; as alavancas de poupança do pacote npm não correm aí, e as do próprio gateway só se aplicam ao tráfego da Anthropic, de graça e sem chave.",
     "s2Title": "O seu caso, em 10 segundos",
-    "s2Sub": "Quatro maneiras de usar IA, e o que o Savings Layer pode fazer em cada uma.",
+    "s2Sub": "Quatro maneiras de usar IA, e o que o UnTwice pode fazer em cada uma.",
     "caseChatSub": "app ou web, grátis ou pago",
-    "caseChatBody": "Você paga uma taxa fixa (ou nada): não existe fatura por tokens para reduzir, e é um produto fechado onde ninguém pode colocar software entre o app e os modelos. A economia do Savings Layer simplesmente não se aplica aqui — e nenhum produto pode prometê-la ali com honestidade.",
+    "caseChatBody": "Você paga uma taxa fixa (ou nada): não existe fatura por tokens para reduzir, e é um produto fechado onde ninguém pode colocar software entre o app e os modelos. A economia do UnTwice simplesmente não se aplica aqui — e nenhum produto pode prometê-la ali com honestidade.",
     "caseClaudeSub": "claude.ai, grátis ou pago",
     "caseClaudeBody": "Subscrição fixa: sem fatura de tokens para medir — mas com tetos (a janela de cinco horas e o semanal). É exatamente para isso que existe a skill savings-mode: gratuita, carregada no claude.ai num minuto, contra as duas massas que queimam teto. O seu efeito será publicado quando estiver medido — nunca antes.",
     "caseCodeSub": "terminal, com chave de API",
-    "caseCodeBody": "Com subscrição a mensalidade é fixa, e, por defeito, o gateway não muda nada no teu tráfego: mede na tua máquina, grátis, quanto gasta cada sessão a preço de tabela. Para os tetos há a skill savings-mode, grátis, com o efeito ainda por medir. Com chave de API há uma fatura de tokens real — e o medidor já está em marcha: sem nenhuma chave da BiVelio, «bvsala claude» lança o Claude Code através do gateway local, sem tocar numa linha de código. O gateway mede na tua máquina o que passa por ele, com o uso que o teu fornecedor declara, e à saída diz-te quanto gastou a preço de tabela, quanto poupou segundo a sua base (medido, por referência ou estimado), quantos pedidos mediu, quais não e porquê. Em modelos da Anthropic passa também as escritas da cache do TTL de uma hora para o de cinco minutos só nos turnos em que uma boa parte do prompt é nova (o primeiro turno de uma sessão, uma compactação): uma poupança calculada sobre a contagem de tokens do teu próprio fornecedor, nunca sobre uma estimativa. Para isso, o Claude Code tem de pedir a cache de uma hora, e com chave de API não o faz se não o configurares: por defeito, o gateway apenas mede. Com uma chave do Savings Cloud, vês além disso o teu gasto no painel, token a token.",
+    "caseCodeBody": "Com subscrição a mensalidade é fixa, e, por defeito, o gateway não muda nada no teu tráfego: mede na tua máquina, grátis, quanto gasta cada sessão a preço de tabela. Para os tetos há a skill savings-mode, grátis, com o efeito ainda por medir. Com chave de API há uma fatura de tokens real — e o medidor já está em marcha: sem nenhuma chave da BiVelio, «bvsala claude» lança o Claude Code através do gateway local, sem tocar numa linha de código. O gateway mede na tua máquina o que passa por ele, com o uso que o teu fornecedor declara, e à saída diz-te quanto gastou a preço de tabela, quanto poupou segundo a sua base (medido, por referência ou estimado), quantos pedidos mediu, quais não e porquê. Em modelos da Anthropic passa também as escritas da cache do TTL de uma hora para o de cinco minutos só nos turnos em que uma boa parte do prompt é nova (o primeiro turno de uma sessão, uma compactação): uma poupança calculada sobre a contagem de tokens do teu próprio fornecedor, nunca sobre uma estimativa. Para isso, o Claude Code tem de pedir a cache de uma hora, e com chave de API não o faz se não o configurares: por defeito, o gateway apenas mede. Com uma chave do UnTwice Cloud, vês além disso o teu gasto no painel, token a token.",
     "caseAppName": "Sua aplicação",
     "caseAppSub": "seu código + sua chave de API",
-    "caseAppBody": "O caso para o qual o Savings Layer existe. A tua app chama a API com a tua chave, o fornecedor fatura cada token, e a camada instala-se em dois passos: o pacote e envolver a chamada. Desde o primeiro pedido devolve um <b>SavingsReport</b> com a poupança, dividida entre medido e estimado.",
+    "caseAppBody": "O caso para o qual o UnTwice existe. A tua app chama a API com a tua chave, o fornecedor fatura cada token, e a camada instala-se em dois passos: o pacote e envolver a chamada. Desde o primeiro pedido devolve um <b>SavingsReport</b> com a poupança, dividida entre medido e estimado.",
     "verdictNothing": "Nada a instalar",
     "verdictSkill": "Skill disponível",
     "verdictMeasures": "Já mede",
@@ -2219,7 +2220,7 @@
       "eyebrow": "Arquitetura",
       "title": "Do teu código",
       "accent": "ao teu fornecedor",
-      "lede": "O Savings Layer corre dentro da tua infraestrutura: como SDK no processo da tua aplicação ou como gateway local à frente dela. O conteúdo de cada pedido segue para o fornecedor que configurares; não passa pelos servidores da BiVelio.",
+      "lede": "O UnTwice corre dentro da tua infraestrutura: como SDK no processo da tua aplicação ou como gateway local à frente dela. O conteúdo de cada pedido segue para o fornecedor que configurares; não passa pelos servidores da BiVelio.",
       "app": "A tua aplicação",
       "appSub": "o teu código e a tua chave de API",
       "agent": "O teu agente de código",
@@ -2228,17 +2229,17 @@
       "hubSub": "a tua infraestrutura",
       "provider": "Fornecedor configurado",
       "providerSub": "recebe o conteúdo",
-      "cloud": "Painel Savings Cloud",
+      "cloud": "Painel UnTwice Cloud",
       "cloudSub": "opcional, se o ligares",
       "telemetry": "Telemetria",
       "caption": "Ilustração do funcionamento",
-      "alt": "Um pedido sai da tua aplicação ou do teu agente de código, passa pelo SDK ou pelo gateway local dentro da tua infraestrutura e chega ao fornecedor que configuraste. À parte, e só se ligares o Savings Cloud, o painel recebe telemetria de utilização.",
+      "alt": "Um pedido sai da tua aplicação ou do teu agente de código, passa pelo SDK ou pelo gateway local dentro da tua infraestrutura e chega ao fornecedor que configuraste. À parte, e só se ligares o UnTwice Cloud, o painel recebe telemetria de utilização.",
       "f1Title": "O conteúdo vai para o teu fornecedor",
       "f1Body": "Os prompts e as respostas seguem da tua infraestrutura para o fornecedor que configurares, com a tua chave. Não passam pelos servidores da BiVelio.",
       "f2Title": "Sem conta, zero telemetria",
       "f2Body": "O motor open source corre localmente sem chave da BiVelio e, por predefinição, não envia nada.",
       "f3Title": "O Cloud recebe o que a Privacidade define",
-      "f3Body": "Se ligares o Savings Cloud, o painel recebe apenas os dados que <link>a página de privacidade</link> detalha."
+      "f3Body": "Se ligares o UnTwice Cloud, o painel recebe apenas os dados que <link>a página de privacidade</link> detalha."
     },
     "ways": {
       "eyebrow": "Duas formas de o instalar",
@@ -2269,9 +2270,9 @@
     },
     "pieces": {
       "eyebrow": "Mapa",
-      "title": "As peças do Savings Layer",
+      "title": "As peças do UnTwice",
       "lede": "Um mapa de peças, não cinco etapas por onde passa cada pedido. Escolhe uma para ver o que faz, onde vive e se precisa de conta.",
-      "tablist": "Peças do Savings Layer",
+      "tablist": "Peças do UnTwice",
       "what": "O que faz",
       "where": "Onde vive",
       "account": "Conta",
@@ -2300,7 +2301,7 @@
         "name": "Painel Cloud",
         "hint": "opcional",
         "what": "Centraliza a medição e a gestão da tua equipa: organização, licenças e lugares.",
-        "where": "No Savings Cloud, alojado pela BiVelio. Recebe os dados que a página de privacidade define.",
+        "where": "No UnTwice Cloud, alojado pela BiVelio. Recebe os dados que a página de privacidade define.",
         "account": "Sim. O Measure é o plano gratuito, para equipas pequenas."
       },
       "evidence": {
@@ -2320,14 +2321,14 @@
     }
   },
   "pricingPage": {
-    "metaTitle": "Preços: motor open source grátis, nuvem com taxa fixa · BiVelio Savings Layer",
-    "metaDescription": "O motor open source que reduz os custos da API de LLM é grátis e sem chave. Savings Cloud: o Measure é grátis; Pro e Team são uma taxa fixa sem comissão sobre a tua poupança.",
+    "metaTitle": "Preços: motor open source grátis, nuvem com taxa fixa · UnTwice",
+    "metaDescription": "O motor open source que reduz os custos da API de LLM é grátis e sem chave. UnTwice Cloud: o Measure é grátis; Pro e Team são uma taxa fixa sem comissão sobre a tua poupança.",
     "eyebrow": "Preços publicados",
     "title": "Motor open source.",
     "titleAccent": "Controlo cloud para a tua equipa.",
     "titleMark": "equipa",
-    "governs": "Esta página descreve como o serviço funciona hoje; prevalecem as <license>condições do Savings Cloud (LICENSE-CLOUD.md)</license> e os <terms>Termos da BiVelio</terms>.",
-    "lede": "O motor é open source: não precisa de chaves. Esta página dá preço ao Savings Cloud, a nuvem opcional — Measure grátis, depois Pro por lugar ou um plano Team, sem comissão sobre a tua poupança. Cada número desta página vem do mesmo código que te fatura, e muda quando o preço muda.",
+    "governs": "Esta página descreve como o serviço funciona hoje; prevalecem os <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> e os <terms>Termos da BiVelio</terms>.",
+    "lede": "O motor é open source: não precisa de chaves. Esta página dá preço ao UnTwice Cloud, a nuvem opcional — Measure grátis, depois Pro por lugar ou um plano Team, sem comissão sobre a tua poupança. Cada número desta página vem do mesmo código que te fatura, e muda quando o preço muda.",
     "plans": {
       "title": "Planos",
       "intro": "Quatro planos, do menor para o maior. O Pro paga-se por lugar, o Team com uma mensalidade fixa com lugares incluídos mais cada lugar extra, e nenhum dos dois tem comissão.",
@@ -2423,7 +2424,7 @@
       },
       "cloud": {
         "tag": "Opcional · com planos",
-        "name": "Savings Cloud",
+        "name": "UnTwice Cloud",
         "body": "O painel, a medição partilhada, a organização e as licenças. O Measure é o seu plano gratuito, para equipas pequenas; o Pro paga-se com uma mensalidade fixa por lugar e o Team com uma mensalidade fixa com lugares incluídos, sem comissão sobre a poupança. Uma chave, incluindo a chave gratuita do Measure, liga a camada a savings.bivelio.com: com licenseServerUrl definido, como o painel o configura, uma camada que passa {horas} horas sem resposta recusa todas as chamadas (LicenseError) até a receber ou até removeres a chave. O Community não tem essa dependência."
       }
     },
@@ -2431,7 +2432,7 @@
       "period": "Período de faturação",
       "monthly": "Mensal",
       "yearly": "Anual",
-      "listLabel": "Planos do Savings Cloud",
+      "listLabel": "Planos do UnTwice Cloud",
       "free": "Grátis",
       "noCard": "sem cartão",
       "custom": "À medida",
@@ -2494,11 +2495,11 @@
     }
   },
   "privacyPage": {
-    "metaTitle": "O que sai da sua infraestrutura · BiVelio Savings Layer",
+    "metaTitle": "O que sai da sua infraestrutura · UnTwice",
     "metaDescription": "A lista exata do que o SDK e o gateway local enviam à BiVelio, do que nunca enviam e de quanto tempo a BiVelio o guarda.",
     "eyebrow": "Privacidade",
     "title": "O que sai da sua infraestrutura",
-    "governs": "Esta página descreve como o serviço funciona hoje; prevalecem as <license>condições do Savings Cloud (LICENSE-CLOUD.md)</license> e os <terms>Termos da BiVelio</terms>.",
+    "governs": "Esta página descreve como o serviço funciona hoje; prevalecem os <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> e os <terms>Termos da BiVelio</terms>.",
     "lede": "O que o Software (o SDK e o gateway local) envia à BiVelio, o que nunca envia e durante quanto tempo a BiVelio o guarda.",
     "never": {
       "title": "O que nunca é enviado à BiVelio",
@@ -2696,7 +2697,7 @@
     "linksAria": "Ligações do artigo de investigação"
   },
   "notFound": {
-    "metaTitle": "Página não encontrada · BiVelio Savings Layer",
+    "metaTitle": "Página não encontrada · UnTwice",
     "eyebrow": "Erro 404",
     "title": "Página não encontrada",
     "body": "Esta página não existe ou foi movida.",

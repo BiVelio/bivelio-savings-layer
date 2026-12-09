@@ -1,11 +1,11 @@
 {
   "nav": {
-    "announce": "Savings Layer, BiVelio platformunun bir parçası",
+    "announce": "UnTwice, BiVelio platformunun bir parçası",
     "announceClose": "Kapat",
     "launchSoon": "{date} günü {platform}'ta yayındayız — hatırlatma alın",
-    "launchLive": "Savings Layer {platform}'ta yayında — bize destek olun",
+    "launchLive": "UnTwice {platform}'ta yayında — bize destek olun",
     "langTitle": "Dilinizi seçin",
-    "langSubtitle": "BiVelio Savings Layer'ı kullanmak istediğiniz dili seçin.",
+    "langSubtitle": "UnTwice'ı kullanmak istediğiniz dili seçin.",
     "langSearch": "Dil ara",
     "langAria": "Dili değiştir",
     "langClose": "Kapat",
@@ -85,7 +85,7 @@
       "step": "Adım {n} / {total}",
       "steps": {
         "welcome": {
-          "title": "BiVelio Savings Layer'a hoş geldiniz",
+          "title": "UnTwice'a hoş geldiniz",
           "body": "Bu panel, LLM'lere ne harcadığınızı ve katmanın ne kadar tasarruf sağladığını kendi trafiğinizle ölçülmüş olarak gösterir. Ölçülmeyen şey sözle söylenir, asla sıfır olarak gösterilmez."
         },
         "nav": {
@@ -144,8 +144,8 @@
     }
   },
   "auth": {
-    "signinTitle": "Giriş yap · BiVelio Savings Layer",
-    "signupTitle": "Hesabınızı oluşturun · BiVelio Savings Layer",
+    "signinTitle": "Giriş yap · UnTwice",
+    "signupTitle": "Hesabınızı oluşturun · UnTwice",
     "welcomeBack": "Tekrar hoş geldiniz",
     "loginSubtitle": "BiVelio hesabınızla giriş yapın — tüm pakette kullandığınız hesabın aynısı.",
     "loginSubtitleSinSuite": "BiVelio hesabınızla giriş yapın.",
@@ -160,7 +160,7 @@
     "emailPlaceholder": "sen@sirket.com",
     "password": "Parola",
     "createAccountCta": "Hesap oluştur →",
-    "signupLegal": "Hesap oluşturarak <terms>Savings Cloud koşullarını</terms> ve <privacy>gizlilik politikasını</privacy> kabul etmiş olursun.",
+    "signupLegal": "Hesap oluşturarak <terms>BV-SALA Cloud Services Terms</terms> metnini ve <privacy>gizlilik politikasını</privacy> kabul etmiş olursun.",
     "signInCta": "Giriş yap →",
     "loadingEllipsis": "…",
     "notWired": "Giriş henüz yapılandırılmadı — dağıtımda NEXT_PUBLIC_SUPABASE_ANON_KEY değerini ayarlayın.",
@@ -168,7 +168,7 @@
     "existingAccountLoginLink": "Bu e-posta zaten bir hesaba sahip. Doğrudan giriş yapman için bir bağlantı gönderdik: gelen kutunu (ve spam'i) kontrol et ve şifresiz gir.",
     "signupSsoNote": "BiVelio Shield, Privacy veya BiVelio uygulamasını zaten kullanıyor musun? Aynı hesap burada da çalışır: yeni hesap oluşturmak yerine giriş yap.",
     "successTitle": "Hesap doğrulandı",
-    "successBody": "E-postan doğrulandı ve Savings Cloud hesabın hazır. Hoş geldin — sayaç seni bekliyor.",
+    "successBody": "E-postan doğrulandı ve UnTwice Cloud hesabın hazır. Hoş geldin — sayaç seni bekliyor.",
     "successCta": "Panele git",
     "somethingWrong": "Bir şeyler ters gitti.",
     "forgotPassword": "Şifreni mi unuttun?",
@@ -228,7 +228,7 @@
     "successContinue": "Devam et",
     "panel": {
       "title": "Her rakam, <em>kaynağıyla</em> birlikte.",
-      "body": "Savings Cloud paneli, her çağrıda neyin sayıldığını ve verinin nereden geldiğini gösterir.",
+      "body": "UnTwice Cloud paneli, her çağrıda neyin sayıldığını ve verinin nereden geldiğini gösterir.",
       "receiptTitle": "Tek bir çağrının fişi",
       "receiptMeta": "Panelinizde görecekleriniz",
       "rowBaseline": "Girdi token'ları, optimize edilmeden",
@@ -240,7 +240,7 @@
   },
   "dashboard": {
     "overview": {
-      "metaTitle": "Genel bakış · BiVelio Savings Layer",
+      "metaTitle": "Genel bakış · UnTwice",
       "authNotWired": "Giriş henüz yapılandırılmadı. Etkinleştirmek için Supabase ortam değişkenlerini ayarlayın.",
       "eyebrow": "Canlı tasarrufa ulaşın",
       "title": "Sayacınız",
@@ -322,7 +322,7 @@
       }
     },
     "proof": {
-      "metaTitle": "Kanıt · BiVelio Savings Layer",
+      "metaTitle": "Kanıt · UnTwice",
       "eyebrow": "Güvenme, doğrula · referans testi",
       "title": "Optimize edicinin çalıştığının kanıtı",
       "intro": "Üç şey, ayrı ayrı: herkese açık test tezgâhının canlı ölçtüğü, aralığıyla; sizin tasarrufunuz, kendi trafiğinizde ölçülen; ve her kolun nasıl çalıştığını gösteren sentetik bir koşu.",
@@ -335,11 +335,11 @@
       "tecnicaSub": "Sentetik test dizisi: her kaldıracın nasıl çalıştığını gösterir. Hiçbir rakam vaat etmez.",
       "diagramRequest": "İsteğiniz",
       "diagramA": "A kolu: olduğu gibi, katman olmadan gönderilir",
-      "diagramB": "B kolu: aynı istek, Savings Layer üzerinden",
+      "diagramB": "B kolu: aynı istek, UnTwice üzerinden",
       "diagramMeter": "Sağlayıcınızın kullanım sayacı ikisini de ölçer"
     },
     "verify": {
-      "metaTitle": "Doğrula · BiVelio Savings Layer",
+      "metaTitle": "Doğrula · UnTwice",
       "eyebrow": "Yerel olarak doğrulayın · bu sayfadan hiçbir şey çıkmaz",
       "title": "Sen ne kadar tasarruf ederdin?",
       "intro": "Bir dakikada gör: bir örnek seç (veya kendi verini yapıştır), API'yi ne kadar kullandığını söyle ve öngörülen tasarrufu gör. Her şey tarayıcında hesaplanır.",
@@ -349,7 +349,7 @@
       "proyectorSub": "Sizin seçtiğiniz varsayımlara dayanan bir tahmin. Bir fatura ya da gerçekleşmiş tasarruf değildir."
     },
     "yourBench": {
-      "metaTitle": "Kendi testiniz · BiVelio Savings Layer",
+      "metaTitle": "Kendi testiniz · UnTwice",
       "eyebrow": "Sizin trafiğiniz · iki taraf da sağlayıcınızın sayacıyla ölçülür",
       "title": "Kendi test tezgâhınız",
       "intro": "Yayımlanan test bizim senaryolarımızı çalıştırır. Bu ise sizinkileri: doğrulama örneklemesi açıkken uygun isteklerinizin rastgele bir kısmı ayrıca optimize edilmeden kendi sağlayıcınıza gönderilir ve her çift iki taraftan da ölçülür.",
@@ -437,7 +437,7 @@
         "armA": "Optimize edilmemiş kopya",
         "armAHint": "Referans: katman olmadan sağlayıcınızın ücreti",
         "armAValue": "Taban",
-        "armB": "Savings Layer ile",
+        "armB": "UnTwice ile",
         "armBHint": "Aynı istek, katman tarafından sunuldu",
         "armBValue": "{change} maliyet · nokta tahmini",
         "factSample": "Örneklem",
@@ -459,17 +459,17 @@
       "weightsNote": "Her grup, öne çıkan rakamda sahip olduğu çift sayısı kadar değil, uygun istekleriniz içindeki payı kadar ağırlık taşır. Çifti olmayan grup dışarıda kalır."
     },
     "install": {
-      "metaTitle": "Kur · BiVelio Savings Layer",
+      "metaTitle": "Kur · UnTwice",
       "eyebrow": "Entegre et",
       "title": "SDK'yı kurun ve bağlayın",
-      "intro": "Savings Layer'ı sağlayıcınızın önüne yerleştirin. Prompt'larınız BiVelio sunucularından geçmez; yapılandırdığınız sağlayıcıya gönderilir.",
+      "intro": "UnTwice'ı sağlayıcınızın önüne yerleştirin. Prompt'larınız BiVelio sunucularından geçmez; yapılandırdığınız sağlayıcıya gönderilir.",
       "irACuenta": "Henüz planınız yok mu ya da koltukları değiştirmek mi istiyorsunuz? Bunu Hesap bölümünden yaparsınız →",
       "trackerTitle": "Kurulumunuz",
       "trackerNote": "Bu aşamaları ürün ölçer: birini seçmek talimatını açar, onu tamamlandı olarak işaretlemez. Bunlar Cloud bağlantısına aittir; açık motor onlar olmadan da çalışır.",
       "onThisPage": "Bu sayfada"
     },
     "account": {
-      "metaTitle": "Hesap · BiVelio Savings Layer",
+      "metaTitle": "Hesap · UnTwice",
       "eyebrow": "Hesap",
       "title": "BiVelio hesabınız",
       "intro": "BiVelio paketinin tamamı için tek bir hesap."
@@ -1044,7 +1044,7 @@
       "verExtracto": "Ekstreyi görüntüle"
     },
     "extracto": {
-      "metaTitle": "Ekstre · BiVelio Savings Layer",
+      "metaTitle": "Ekstre · UnTwice",
       "eyebrow": "Ekstre",
       "title": "Harcama, tasarruf ve faturalandırma",
       "intro": "Üç şey, ayrı ayrı: bu dönemde ölçülen harcamanız ve tasarrufunuz; yürürlükteki sözleşmenizin nasıl faturalandırıldığı; ve yeni kayıtlara kapalı bir model olan komisyonun geçmişi.",
@@ -1224,7 +1224,7 @@
       "toastClose": "Bildirimi kapat"
     },
     "team": {
-      "metaTitle": "Ekip · BiVelio Savings Layer"
+      "metaTitle": "Ekip · UnTwice"
     },
     "measurePlan": {
       "title": "Ya da ücretsiz başlayın: kartsız Measure lisansı",
@@ -1266,11 +1266,12 @@
       "title": "LLM çağrılarınızı optimize edin.",
       "titleAccent": "Her tasarrufu doğrulayın.",
       "titleMark": "tasarrufu",
-      "sub": "Açık kaynak motoru kendi altyapınızda çalıştırın. Ekibinizin ölçümünü ve yönetimini tek yerde toplamak için Savings Cloud'u bağlayın, sabit ücretli planlarla.",
+      "sub": "Açık kaynak motoru kendi altyapınızda çalıştırın. Ekibinizin ölçümünü ve yönetimini tek yerde toplamak için UnTwice Cloud'u bağlayın, sabit ücretli planlarla.",
+      "antes": "UnTwice, eski adıyla BiVelio Savings Layer.",
       "ctaStart": "Measure ile başlayın",
-      "ctaStartNote": "Measure, Savings Cloud'un ücretsiz planıdır: {orgs} kuruluş, {seats} koltuk ve günde {requests} istek.",
+      "ctaStartNote": "Measure, UnTwice Cloud'un ücretsiz planıdır: {orgs} kuruluş, {seats} koltuk ve günde {requests} istek.",
       "ctaBench": "Tekrarlanabilir sonuçları görün",
-      "panelAlt": "Herkese açık test tezgâhının verileriyle Savings Cloud paneli: ölçülen tasarruf ve modele göre dağılımı.",
+      "panelAlt": "Herkese açık test tezgâhının verileriyle UnTwice Cloud paneli: ölçülen tasarruf ve modele göre dağılımı.",
       "panelCaption": "Herkese açık test tezgâhının {bateria} koşusuyla demo paneli: {titular} dört modelin birlikte sonucudur. Fiş yalnızca {modelo} içindir.",
       "medidoEnVivo": "Her sağlayıcının kendi sayacıyla canlı ölçüldü",
       "note": "Dakikalar içinde kurulur. Mesajlarınız asla bizim sunucularımızdan geçmez.",
@@ -1290,11 +1291,11 @@
       "pasos": [
         {
           "title": "Yapay zekâ kelime başına ücret alır",
-          "body": "Yapay zekâya yapılan her istek, giren ve çıkan metne göre ödenir. Savings Layer bu yolun ortasında durur: daha önce gördüğü ve doğruladığı bir istek, sağlayıcı yeniden çağrılmadan yanıtlanır; ödemeniz gerekmeyen de kavanozunuza düşer."
+          "body": "Yapay zekâya yapılan her istek, giren ve çıkan metne göre ödenir. UnTwice bu yolun ortasında durur: daha önce gördüğü ve doğruladığı bir istek, sağlayıcı yeniden çağrılmadan yanıtlanır; ödemeniz gerekmeyen de kavanozunuza düşer."
         },
         {
           "title": "Aynı şey için iki kez ödemezsiniz",
-          "body": "Yapay zeka her turda ona daha önce gönderdiğiniz her şeyi yeniden okur — ve sağlayıcı bunu yeniden ücretlendirir. Savings Layer her isteği, sağlayıcının tekrarlara indirimli fiyatını uygulayacağı şekilde hazırlar. İndirim sağlayıcınındır; bizim payımız onu doğru istemektir."
+          "body": "Yapay zeka her turda ona daha önce gönderdiğiniz her şeyi yeniden okur — ve sağlayıcı bunu yeniden ücretlendirir. UnTwice her isteği, sağlayıcının tekrarlara indirimli fiyatını uygulayacağı şekilde hazırlar. İndirim sağlayıcınındır; bizim payımız onu doğru istemektir."
         },
         {
           "title": "Doğrulayabileceğiniz bir makbuz",
@@ -1310,8 +1311,8 @@
     "step2": {
       "eyebrow": "Vaat yok: ölçümler",
       "title": "Tasarruf ettirdiğini nereden biliyoruz? Ölçüyoruz — ve her denemeyi tek tek yayımlıyoruz.",
-      "body": "Her SDK senaryosu gerçek sağlayıcıya karşı iki kez çalışır: olduğu gibi ve önünde Savings Layer ile. İki kol da sağlayıcının bildirdiği kullanımdan sürümlenmiş liste fiyatlarıyla değerlenir, faturayla mutabık hale getirilmez. İşte hata payıyla birlikte çıkan sonuç:",
-      "videoCaption": "Test adil bir deneydir: aynı görev iki kez — Savings Layer olmadan ve Savings Layer ile — ve ikisini de sağlayıcının aynı sayacı ölçer.",
+      "body": "Her SDK senaryosu gerçek sağlayıcıya karşı iki kez çalışır: olduğu gibi ve önünde UnTwice ile. İki kol da sağlayıcının bildirdiği kullanımdan sürümlenmiş liste fiyatlarıyla değerlenir, faturayla mutabık hale getirilmez. İşte hata payıyla birlikte çıkan sonuç:",
+      "videoCaption": "Test adil bir deneydir: aynı görev iki kez — UnTwice olmadan ve UnTwice ile — ve ikisini de sağlayıcının aynı sayacı ölçer.",
       "plainTitle": "Jargonsuz çevirisi",
       "plain": "İsteklerin {rep} kadarının birebir tekrarlandığı bir akışta fatura {punto} düştü — %95 güvenle {bajo} ile {alto} arasında. Ne kadar tasarruf edeceğiniz, trafiğinizin ne kadar tekrarlandığına bağlıdır.",
       "plainNote": "Bir yüzde; aralığı, modeli ve trafiği olmadan hiçbir şey ifade etmez: üçünü de yayımlıyoruz.",
@@ -1359,7 +1360,7 @@
       "ccNota": "Tek komut: ~/.claude/skills içine kurulur ve konuşma limitlerden veya token tasarrufundan bahsedince kendiliğinden devreye girer.",
       "cxNota": "Codex'te skill yok: aynı disiplin AGENTS.md dosyanda (~/.codex) işaretli blok olarak taşınır — her zaman etkin; kapatmak için bloğu sil. İşaretlerin dışındaki AGENTS.md'ine asla dokunulmaz. ChatGPT hesabıyla ve API anahtarıyla çalışır; bvsala codex altında (Community modu) etkisi ölçülür.",
       "aiDescargar": "savings-mode.zip'i indir",
-      "aiCuenta": "İndirme (ücretsiz) Savings hesabını ister: böylece benimseme, kimlikli gerçek bir metrik olur — skill'in kendisinde hiçbir telemetri yoktur.",
+      "aiCuenta": "İndirme (ücretsiz) UnTwice Cloud hesabını ister: böylece benimseme, kimlikli gerçek bir metrik olur — skill'in kendisinde hiçbir telemetri yoktur.",
       "aiPaso1": "claude.ai'de “Code execution and file creation” özelliğini aç (Settings → Capabilities).",
       "aiPaso2": "Sonra zip'i Customize → Skills altında yükle: kendi anahtarıyla, hesabında özel olarak görünür."
     },
@@ -1375,9 +1376,9 @@
     "gateway": {
       "eyebrow": "Gateway · kod terminalleri",
       "title": "API anahtarıyla Claude Code mu? Gerçek harcamayı token token gör.",
-      "body": "Tek bir komut, kodunuza dokunmadan ve anahtar olmadan terminalinizin önüne yerel bir sayaç koyar: ajanınızı bvsala üzerinden başlatırsınız. Servis anahtarını yalnızca harcamayı Savings Cloud panelinizde görmek istiyorsanız ekleyin. Prompt'larınız BiVelio sunucularından geçmez: yapılandırdığınız sağlayıcıya gider ve panelinize yalnızca sayımlar ve maliyet ulaşır.",
+      "body": "Tek bir komut, kodunuza dokunmadan ve anahtar olmadan terminalinizin önüne yerel bir sayaç koyar: ajanınızı bvsala üzerinden başlatırsınız. Servis anahtarını yalnızca harcamayı UnTwice Cloud panelinizde görmek istiyorsanız ekleyin. Prompt'larınız BiVelio sunucularından geçmez: yapılandırdığınız sağlayıcıya gider ve panelinize yalnızca sayımlar ve maliyet ulaşır.",
       "note": "Ağ geçidi, sağlayıcınızın kullanımını bildirdiği her isteği sağlayıcının kendi sayacıyla ölçer (fiyat kataloğumuzdaki modeller için) ve SDK gibi hiçbir anahtar olmadan başlar (Community modu): isteğe bağlı bir servis anahtarı paneli ve kuruluş yetkilerini ekler. Anthropic modellerinde, lisans ya da hesap olmadan, varsayılan olarak bir kaldıraç da uygular: önbellek yazmalarını bir saatlik TTL'den beş dakikalık TTL'ye yalnızca prompt'un büyük bir kısmının yeni olduğu turlarda taşır — bir oturumun ilk turu ya da bir sıkıştırma gibi — ve ardışık turlara dokunmaz. Bu fiyatı değiştirir, modelin okuduğu içeriği asla. Düşürecek bir şey yalnızca istemciniz token başına ödüyor ve bir saatlik önbellek istiyorsa olur: API anahtarıyla Claude Code, siz değiştirmedikçe beş dakikalık önbelleği ister ve o zaman ağ geçidi yalnızca ölçer. Diğer kaldıraçlar siz açana kadar kapalı kalır. savings-mode becerisi limitleriniz için mevcut, etkisi henüz ölçülmedi. Ağ geçidi Codex CLI, Goose, Qwen Code, opencode, Kilo, Aider ve kendi Anthropic anahtarınızla GitHub Copilot CLI ile de çalışır; Cline veya Continue gibi diğerleri için bvsala doctor tam yapılandırmayı yazdırır. Cursor ölçülemez, Gemini CLI ise henüz ölçülmüyor.",
-      "pythonNote": "Python ya da başka bir dil mi? Resmi OpenAI veya Anthropic SDK'sını ağ geçidine yönlendirin; sağlayıcının kullanımını bildirdiği ve liste fiyatı olan bir modele ait her istek o fiyatla makinenizde ölçülür (servis anahtarı eklerseniz Savings Cloud panelinize de kaydedilir), ölçülmeyen bir istek olduğunda ağ geçidinin günlüğü bunu belirtir. bvsala doctor her SDK için base URL'yi yazdırır. OpenAI ile streaming'de kullanımı istekte talep edin (stream_options.include_usage).",
+      "pythonNote": "Python ya da başka bir dil mi? Resmi OpenAI veya Anthropic SDK'sını ağ geçidine yönlendirin; sağlayıcının kullanımını bildirdiği ve liste fiyatı olan bir modele ait her istek o fiyatla makinenizde ölçülür (servis anahtarı eklerseniz UnTwice Cloud panelinize de kaydedilir), ölçülmeyen bir istek olduğunda ağ geçidinin günlüğü bunu belirtir. bvsala doctor her SDK için base URL'yi yazdırır. OpenAI ile streaming'de kullanımı istekte talep edin (stream_options.include_usage).",
       "cta": "Nasıl çalıştığını gör →"
     },
     "integrate": {
@@ -1445,7 +1446,7 @@
         }
       ],
       "taxNote": "KDV hariçtir. Şirketinizin AB KDV numarası varsa tersine ödeme (reverse charge) uygulanır.",
-      "community": "<b>Community bir plan değildir.</b> Açık kaynak motor ücretsizdir ve hesap olmadan çalışır: dilediğiniz zaman <install>kurun</install>. Aşağıdaki dört plan Savings Cloud'a aittir.",
+      "community": "<b>Community bir plan değildir.</b> Açık kaynak motor ücretsizdir ve hesap olmadan çalışır: dilediğiniz zaman <install>kurun</install>. Aşağıdaki dört plan UnTwice Cloud'a aittir.",
       "fullTerms": "Yayımlanan fiyatları görün",
       "offer": "<b>Black Friday:</b> Pro ve Team’de {pct} indirim; aylık ödemede ilk {months, plural, one {# ay} other {# ay}}, yıllık ödemede ilk yıl; sonrasında normal fiyat. {until} tarihine kadar (Madrid saati) geçerlidir. <terms>Kampanya koşulları</terms>",
       "offerPill": "Black Friday −{pct} · ilk {months, plural, one {# ay} other {# ay}} {amount} {per}; sonrasında {after}"
@@ -1454,9 +1455,9 @@
       "ctaTitle": "Kendi trafiğinde ölç",
       "ctaSub": "Kurulduktan sonra her çağrı SavingsReport'unu döndürür; ölçülen ve tahmin edilen ayrı tutulur. Açık çekirdek anahtar gerektirmez: kollar yerelde sıfır telemetriyle çalışır. İsteğe bağlı bulut Measure ile ücretsiz başlar; ücretli planları sabit ücretlidir ve tasarrufunuz üzerinden komisyon almaz.",
       "ctaStart": "Başla",
-      "tagline": "<b>BiVelio Savings Layer</b>, sağlayıcıdan bağımsız bir LLM maliyet optimizasyon aracıdır — ölçülen her rakam sağlayıcının kendi sayacına göre ölçülür; tahminler ve simülasyonlar ayrı gösterilir, öyle oldukları belirtilir ve asla faturalanmaz.",
-      "badge": "BV‑SALA · Savings Layer",
-      "colSavings": "Savings Layer",
+      "tagline": "<b>UnTwice</b> (eski adıyla BiVelio Savings Layer), sağlayıcıdan bağımsız bir LLM maliyet optimizasyon aracıdır — ölçülen her rakam sağlayıcının kendi sayacına göre ölçülür; tahminler ve simülasyonlar ayrı gösterilir, öyle oldukları belirtilir ve asla faturalanmaz.",
+      "badge": "BV‑SALA · UnTwice",
+      "colSavings": "UnTwice",
       "colBivelio": "BiVelio",
       "colLegal": "Yasal",
       "measured": "Ölçülen sonuçlar",
@@ -1605,7 +1606,7 @@
     },
     "ways": {
       "eyebrow": "Açık motor, isteğe bağlı bulut",
-      "title": "Savings Layer'ı kullanmanın iki yolu.",
+      "title": "UnTwice'ı kullanmanın iki yolu.",
       "sub": "Motor aynıdır. Değişen, onu nerede yönettiğiniz ve altyapınızdan neyin çıktığıdır.",
       "q": {
         "runs": "Nerede çalışır",
@@ -1629,11 +1630,11 @@
         ]
       },
       "cloud": {
-        "name": "Savings Cloud",
+        "name": "UnTwice Cloud",
         "tag": "İsteğe bağlı · ücretsiz başlar",
         "lede": "Ekibinizin ölçümünü ve yönetimini tek yerde toplayan panel.",
         "runs": "Motor altyapınızda kalır. Cloud paneli ekler.",
-        "account": "Bir Savings Cloud hesabı ve bir servis anahtarı.",
+        "account": "Bir UnTwice Cloud hesabı ve bir servis anahtarı.",
         "telemetry": "Planınıza göre sayımlar ve maliyet. Prompt'larınız BiVelio sunucularından geçmez.",
         "manage": "Ekip paneli, organizasyon ve lisanslar.",
         "plans": "Planları görün",
@@ -1651,13 +1652,13 @@
     "flow": {
       "eyebrow": "Veriler nasıl yol alır",
       "title": "Altyapınızdan sağlayıcınıza, BiVelio'dan geçmeden.",
-      "sub": "SDK ve gateway yerelde çalışır ve yapılandırdığınız sağlayıcıyı doğrudan çağırır. Savings Cloud'a bağlanmak isteğe bağlıdır: bağlandığınızda panelinize planınıza göre sayımlar ve maliyet ulaşır, prompt'larınızın içeriği değil.",
+      "sub": "SDK ve gateway yerelde çalışır ve yapılandırdığınız sağlayıcıyı doğrudan çağırır. UnTwice Cloud'a bağlanmak isteğe bağlıdır: bağlandığınızda panelinize planınıza göre sayımlar ve maliyet ulaşır, prompt'larınızın içeriği değil.",
       "app": "Uygulamanız ya da ajanınız",
       "local": "SDK ya da yerel gateway",
       "localSub": "Kendi altyapınızda",
       "provider": "LLM sağlayıcınız",
       "providerSub": "Sizin yapılandırdığınız",
-      "cloud": "Savings Cloud",
+      "cloud": "UnTwice Cloud",
       "cloudSub": "İsteğe bağlı",
       "prompts": "Prompt'lar ve yanıtlar",
       "telemetry": "Telemetri: sayımlar ve maliyet",
@@ -1671,19 +1672,19 @@
       "items": [
         {
           "q": "Tam olarak ne için ödeme yapılır?",
-          "a": "Açık kaynak motor ücretsizdir. Savings Cloud'un ücretsiz bir planı (Measure) ve sabit ücretli iki planı vardır: koltuk başına Pro ve koltukları dahil, ek koltukları ayrıca ödenen Team. Ücret, tasarruf olsun ya da olmasın ödenir, tasarruf üzerinden komisyon içermez ve LLM sağlayıcınızın kullanım bedelini kapsamaz: onu kendi koşullarıyla siz ödemeye devam edersiniz."
+          "a": "Açık kaynak motor ücretsizdir. UnTwice Cloud'un ücretsiz bir planı (Measure) ve sabit ücretli iki planı vardır: koltuk başına Pro ve koltukları dahil, ek koltukları ayrıca ödenen Team. Ücret, tasarruf olsun ya da olmasın ödenir, tasarruf üzerinden komisyon içermez ve LLM sağlayıcınızın kullanım bedelini kapsamaz: onu kendi koşullarıyla siz ödemeye devam edersiniz."
         },
         {
           "q": "Koltuk nedir?",
-          "a": "Savings Layer'ı çalıştıran bir makine ya da servis kimliğidir. Bir kişi değildir: ekibinizdeki kişiler panelde ayrıca yönetilir. CI çalıştırıcıları ve geçici çalıştırıcılar koltuk sayılmaz."
+          "a": "UnTwice'ı çalıştıran bir makine ya da servis kimliğidir. Bir kişi değildir: ekibinizdeki kişiler panelde ayrıca yönetilir. CI çalıştırıcıları ve geçici çalıştırıcılar koltuk sayılmaz."
         },
         {
           "q": "Measure ile Community arasındaki fark nedir?",
-          "a": "Community, altyapınızdaki açık kaynak motordur: hesap yok, BiVelio anahtarı yok, varsayılan olarak telemetri yok ve BiVelio sunucularına bağımlılık yok. Measure, küçük ekipler için ücretsiz Savings Cloud planıdır: hesap ve anahtar gerektirir, Community ile birebir aynı kolları uygular ve gerçek tasarrufunuzu gösteren paneli ekler; bu anahtarla ve panelin kurduğu gibi licenseServerUrl ayarlıyken, savings.bivelio.com'dan üç gün yanıt alamayan bir katman, yanıt alana ya da anahtarı kaldırana kadar her çağrıyı reddeder. Paketin eski sürümleriyle yalnızca gözlemler; hangi sürümden itibaren tasarruf ettiği fiyatlandırma sayfasında yazar."
+          "a": "Community, altyapınızdaki açık kaynak motordur: hesap yok, BiVelio anahtarı yok, varsayılan olarak telemetri yok ve BiVelio sunucularına bağımlılık yok. Measure, küçük ekipler için ücretsiz UnTwice Cloud planıdır: hesap ve anahtar gerektirir, Community ile birebir aynı kolları uygular ve gerçek tasarrufunuzu gösteren paneli ekler; bu anahtarla ve panelin kurduğu gibi licenseServerUrl ayarlıyken, savings.bivelio.com'dan üç gün yanıt alamayan bir katman, yanıt alana ya da anahtarı kaldırana kadar her çağrıyı reddeder. Paketin eski sürümleriyle yalnızca gözlemler; hangi sürümden itibaren tasarruf ettiği fiyatlandırma sayfasında yazar."
         },
         {
           "q": "ChatGPT Plus gibi bir abonelikte işe yarar mı?",
-          "a": "Faturada tasarruf olarak hayır. Savings Layer, kullanım başına ödenen bir API'ye yapılan çağrıları optimize eder ve ölçer; sabit ücretli bir abonelik optimize edilebilir bir API faturası değildir. Gateway üzerinden bu trafik ölçülür, ancak ona tasarruf yazılmaz. Abonelik limitleri için savings-mode skill'i vardır; etkisi henüz ölçülmemiş tamamlayıcı bir kaynaktır."
+          "a": "Faturada tasarruf olarak hayır. UnTwice, kullanım başına ödenen bir API'ye yapılan çağrıları optimize eder ve ölçer; sabit ücretli bir abonelik optimize edilebilir bir API faturası değildir. Gateway üzerinden bu trafik ölçülür, ancak ona tasarruf yazılmaz. Abonelik limitleri için savings-mode skill'i vardır; etkisi henüz ölçülmemiş tamamlayıcı bir kaynaktır."
         },
         {
           "q": "Sağlayıcımı değiştirmem gerekir mi?",
@@ -1691,7 +1692,7 @@
         },
         {
           "q": "BiVelio hangi verileri alır?",
-          "a": "Community'de varsayılan olarak hiçbirini. Savings Cloud'u bağladığınızda paneliniz planınıza göre sayımları ve maliyeti alır; prompt'larınız BiVelio sunucularından geçmez. Gizlilik sayfası bunu alan alan açıklar."
+          "a": "Community'de varsayılan olarak hiçbirini. UnTwice Cloud'u bağladığınızda paneliniz planınıza göre sayımları ve maliyeti alır; prompt'larınız BiVelio sunucularından geçmez. Gizlilik sayfası bunu alan alan açıklar."
         },
         {
           "q": "Tasarruf garantisi veriyor musunuz?",
@@ -1707,12 +1708,12 @@
       "repo": "Depoyu görün"
     },
     "layer": {
-      "eyebrow": "Savings Layer iş başında",
+      "eyebrow": "UnTwice iş başında",
       "title": "Kodunuz ile sağlayıcınız arasında ince bir katman.",
-      "titleAccent": "İşte Savings Layer.",
-      "titleMark": "Savings Layer",
-      "sub": "Altyapınızda çalışır, sağlayıcıya yalnızca ödenmesi gerekeni gönderir ve her yanıtla birlikte bir fiş döndürür. Prompt'larınız doğrudan yapılandırdığınız sağlayıcıya gider; Savings Cloud isteğe bağlıdır ve içeriği değil, sayımları ve maliyeti alır.",
-      "figLabel": "Animasyonlu illüstrasyon: bir çağrının Savings Layer içindeki yolu",
+      "titleAccent": "İşte UnTwice.",
+      "titleMark": "UnTwice",
+      "sub": "Altyapınızda çalışır, sağlayıcıya yalnızca ödenmesi gerekeni gönderir ve her yanıtla birlikte bir fiş döndürür. Prompt'larınız doğrudan yapılandırdığınız sağlayıcıya gider; UnTwice Cloud isteğe bağlıdır ve içeriği değil, sayımları ve maliyeti alır.",
+      "figLabel": "Animasyonlu illüstrasyon: bir çağrının UnTwice içindeki yolu",
       "stepsLabel": "Yol, adım adım",
       "pause": "Animasyonu duraklat",
       "resume": "Animasyonu sürdür",
@@ -1733,7 +1734,7 @@
       "step3Title": "Yeni · mümkün olduğunca hafif",
       "step3Body": "Uygulamanızdan yeni bir istek yapılandırdığınız sağlayıcıya gider: yapılandırılmış veriler kompakt bir biçimde, yerini yenisine bırakmış araç sonuçları kırpılmış olarak. Araç çıktılarını sıkıştırmak sizin açtığınız bir koldur. Gateway üzerinden ise ajanınızın isteği oluşturulduğu gibi gider; varsayılan olarak yalnızca Anthropic önbelleğinin TTL'si değişebilir. Yanıt katman üzerinden geri döner.",
       "step4Title": "Yalnızca sayımlar ve maliyetler · asla prompt değil",
-      "step4Body": "Savings Cloud isteğe bağlıdır: bağlarsanız içerik değil, rakam alır.",
+      "step4Body": "UnTwice Cloud isteğe bağlıdır: bağlarsanız içerik değil, rakam alır.",
       "legendRepeat": "Tekrarlananlar",
       "legendRepeatTo": "sağlayıcı çağrılmadan",
       "legendData": "Yapılandırılmış veri",
@@ -1798,10 +1799,10 @@
     "labelFor": "Kime",
     "panelTitle": "Tek ekip, <em>tek panel</em>.",
     "panelBody": "Kabul ettiğinizde kuruluşun paneline kendi hesabınızla erişirsiniz. Aboneliğin koltukları kişileri değil, makineleri veya servis kimliklerini sayar.",
-    "arteAlt": "İllüstrasyon: zaten bağlı bir kuruluş ve Savings Cloud paneli ile boş yuvaya giren üçüncü bir daire."
+    "arteAlt": "İllüstrasyon: zaten bağlı bir kuruluş ve UnTwice Cloud paneli ile boş yuvaya giren üçüncü bir daire."
   },
   "benchmarksPage": {
-    "metaTitle": "LLM tasarruf benchmarkları: herkese açık A/B sonuçları · BiVelio Savings Layer",
+    "metaTitle": "LLM tasarruf benchmarkları: herkese açık A/B sonuçları · UnTwice",
     "metaDescription": "LLM API tasarruflarının herkese açık A/B benchmarkları (GSM8K, BFCL, XSTest, MT-Bench), sağlayıcının kendi kullanım sayacıyla ölçülür. Her sayı kendi n değeri, aralığı ve tarihiyle.",
     "eyebrow": "Herkese açık test · yeniden üretilebilir",
     "title": "A/B testimiz, açıkta.",
@@ -2154,17 +2155,17 @@
     "tableRegion": "Kaydırılabilir tablo: {title}"
   },
   "howItWorks": {
-    "metaTitle": "SDK ile LLM API maliyetleri nasıl düşürülür · BiVelio Savings Layer",
+    "metaTitle": "SDK ile LLM API maliyetleri nasıl düşürülür · UnTwice",
     "metaDescription": "LLM API maliyetlerini uygulamanızdaki bir SDK ile düşürün; kodlama aracınızı yerel bir gateway ile ölçün. Çağrılar asla BiVelio üzerinden geçmez. Ne tasarruf eder, nerede etmez, nasıl ölçülür.",
     "eyebrow": "Katman, açıklandı · jargonsuz",
     "title": "Tasarruf",
     "titleAccent": "nereye kurulur?",
     "titleMark": "kurulur",
-    "lede": "BiVelio Savings Layer bir uygulama, bir eklenti veya bir ChatGPT ayarı değildir. Bir geliştiricinin kendi uygulamasının içine — o uygulamanın sağlayıcınızın API'sini çağırdığı yere — yerleştirdiği bir kod parçasıdır. Yalnızca token faturasının var olduğu yerde tasarruf edebilir — ve yalnızca her isteğin geçtiğini gördüğü yerde ölçebilir.",
+    "lede": "UnTwice bir uygulama, bir eklenti veya bir ChatGPT ayarı değildir. Bir geliştiricinin kendi uygulamasının içine — o uygulamanın sağlayıcınızın API'sini çağırdığı yere — yerleştirdiği bir kod parçasıdır. Yalnızca token faturasının var olduğu yerde tasarruf edebilir — ve yalnızca her isteğin geçtiğini gördüğü yerde ölçebilir.",
     "s1Title": "Katman senin kodunun içinde yaşar",
-    "s1Sub": "Aynı çağrı, katmanla ve katmansız. Trafik her zaman uygulamandan sağlayıcıya doğrudan gider — Savings Layer aracı bir sunucu değildir ve verini asla dışarıdan görmez.",
-    "flowWithout": "Savings Layer olmadan",
-    "flowWith": "Savings Layer ile",
+    "s1Sub": "Aynı çağrı, katmanla ve katmansız. Trafik her zaman uygulamandan sağlayıcıya doğrudan gider — UnTwice aracı bir sunucu değildir ve verini asla dışarıdan görmez.",
+    "flowWithout": "UnTwice olmadan",
+    "flowWith": "UnTwice ile",
     "nodeApp": "Senin uygulaman",
     "nodeAppSubBefore": "her istek olduğu gibi çıkar",
     "nodeAppSubAfter": "aynı iş kodu",
@@ -2176,16 +2177,16 @@
     "billReport": "+ SavingsReport",
     "s1Note": "O yeşil kutu, uygulamanın kodundaki bir npm paketidir. Bu yüzden kilit soru asla «ne kurayım?» değil, <b>«API'yi çağıran kodu kim yazdı?»</b> sorusudur — onu kurabilecek kişi o kişidir. İstisnalar, Claude Code gibi bir kodlama terminali ve resmi OpenAI veya Anthropic SDK'sını kullanan ve base URL'sini ayarlamaya izin veren herhangi bir dildeki bir uygulamadır: orada bvsala ağ geçidi tek satır koda bile dokunmadan öne geçer. Bu trafik, liste fiyatı olan modeller için ölçülür; npm paketinin tasarruf kaldıraçları orada çalışmaz, ağ geçidinin kendi kaldıraçları ise yalnızca Anthropic trafiğine, ücretsiz ve anahtarsız uygulanır.",
     "s2Title": "Senin durumun, 10 saniyede",
-    "s2Sub": "Yapay zekâyı kullanmanın dört yolu ve Savings Layer'ın her birinde ne yapabileceği.",
+    "s2Sub": "Yapay zekâyı kullanmanın dört yolu ve UnTwice'ın her birinde ne yapabileceği.",
     "caseChatSub": "uygulama veya web, ücretsiz ya da ücretli",
-    "caseChatBody": "Sabit bir ücret ödersin (ya da hiç): azaltılacak bir token faturası yoktur ve kimsenin uygulama ile modelleri arasına yazılım koyamayacağı kapalı bir üründür. Savings Layer'ın tasarrufu burada geçerli değildir — ve hiçbir ürün bunu orada dürüstçe vaat edemez.",
+    "caseChatBody": "Sabit bir ücret ödersin (ya da hiç): azaltılacak bir token faturası yoktur ve kimsenin uygulama ile modelleri arasına yazılım koyamayacağı kapalı bir üründür. UnTwice'ın tasarrufu burada geçerli değildir — ve hiçbir ürün bunu orada dürüstçe vaat edemez.",
     "caseClaudeSub": "claude.ai, ücretsiz ya da ücretli",
     "caseClaudeBody": "Sabit abonelik: ölçülecek token faturası yok — ama limitler var (beş saatlik pencere ve haftalık). savings-mode skill'i tam bunun için: ücretsiz, bir dakikada claude.ai'ye yüklenir ve limiti yakan iki kütleye saldırır. Etkisi ölçüldüğünde yayımlanacak — asla öncesinde değil.",
     "caseCodeSub": "terminal, API anahtarıyla",
-    "caseCodeBody": "Abonelikte ücret sabittir ve varsayılan ayarlarla gateway trafiğinizde hiçbir şeyi değiştirmez: her oturumun liste fiyatıyla harcamasını kendi makinenizde ücretsiz ölçer. Limitler için savings-mode skill'i var; ücretsizdir ve etkisi henüz ölçülmedi. API anahtarıyla gerçek bir token faturası vardır — ve sayaç zaten çalışıyor: hiçbir BiVelio anahtarı olmadan “bvsala claude” Claude Code'u yerel gateway üzerinden, tek satır koda dokunmadan başlatır. Gateway, içinden geçenleri sağlayıcınızın bildirdiği kullanımla kendi makinenizde ölçer ve çıkışta liste fiyatıyla ne harcandığını, temeliyle birlikte ne tasarruf edildiğini (ölçülen, referansla veya tahmini), kaç isteği ölçtüğünü, hangilerini ölçemediğini ve nedenini söyler. Anthropic modellerinde ayrıca önbellek yazmalarını bir saatlik TTL'den beş dakikalık TTL'ye yalnızca prompt'un büyük bir kısmının yeni olduğu turlarda taşır (bir oturumun ilk turu, bir sıkıştırma): kendi sağlayıcınızın token sayımı üzerinden hesaplanan bir tasarruf, asla bir tahmin üzerinden değil. Bunun için Claude Code'un bir saatlik önbelleği istemesi gerekir ve API anahtarıyla siz ayarlamadıkça bunu yapmaz: varsayılan olarak gateway yalnızca ölçer. Bir Savings Cloud anahtarıyla harcamanızı panelde de token token görürsünüz.",
+    "caseCodeBody": "Abonelikte ücret sabittir ve varsayılan ayarlarla gateway trafiğinizde hiçbir şeyi değiştirmez: her oturumun liste fiyatıyla harcamasını kendi makinenizde ücretsiz ölçer. Limitler için savings-mode skill'i var; ücretsizdir ve etkisi henüz ölçülmedi. API anahtarıyla gerçek bir token faturası vardır — ve sayaç zaten çalışıyor: hiçbir BiVelio anahtarı olmadan “bvsala claude” Claude Code'u yerel gateway üzerinden, tek satır koda dokunmadan başlatır. Gateway, içinden geçenleri sağlayıcınızın bildirdiği kullanımla kendi makinenizde ölçer ve çıkışta liste fiyatıyla ne harcandığını, temeliyle birlikte ne tasarruf edildiğini (ölçülen, referansla veya tahmini), kaç isteği ölçtüğünü, hangilerini ölçemediğini ve nedenini söyler. Anthropic modellerinde ayrıca önbellek yazmalarını bir saatlik TTL'den beş dakikalık TTL'ye yalnızca prompt'un büyük bir kısmının yeni olduğu turlarda taşır (bir oturumun ilk turu, bir sıkıştırma): kendi sağlayıcınızın token sayımı üzerinden hesaplanan bir tasarruf, asla bir tahmin üzerinden değil. Bunun için Claude Code'un bir saatlik önbelleği istemesi gerekir ve API anahtarıyla siz ayarlamadıkça bunu yapmaz: varsayılan olarak gateway yalnızca ölçer. Bir UnTwice Cloud anahtarıyla harcamanızı panelde de token token görürsünüz.",
     "caseAppName": "Senin uygulaman",
     "caseAppSub": "senin kodun + senin API anahtarın",
-    "caseAppBody": "Savings Layer'ın var olma sebebi. Uygulamanız API'yi kendi anahtarınızla çağırır, sağlayıcı her token'ı faturalar ve katman iki adımda kurulur: paket ve çağrıyı sarmak. İlk istekten itibaren, tasarrufu ölçülen ve tahmin edilen olarak ayrılmış bir <b>SavingsReport</b> döndürür.",
+    "caseAppBody": "UnTwice'ın var olma sebebi. Uygulamanız API'yi kendi anahtarınızla çağırır, sağlayıcı her token'ı faturalar ve katman iki adımda kurulur: paket ve çağrıyı sarmak. İlk istekten itibaren, tasarrufu ölçülen ve tahmin edilen olarak ayrılmış bir <b>SavingsReport</b> döndürür.",
     "verdictNothing": "Kurulacak bir şey yok",
     "verdictSkill": "Skill mevcut",
     "verdictMeasures": "Artık ölçüyor",
@@ -2219,7 +2220,7 @@
       "eyebrow": "Mimari",
       "title": "Kodunuzdan",
       "accent": "sağlayıcınıza",
-      "lede": "Savings Layer kendi altyapınızın içinde çalışır: uygulamanızın sürecinde bir SDK olarak ya da önünde yerel bir gateway olarak. Her isteğin içeriği sizin yapılandırdığınız sağlayıcıya gider; BiVelio sunucularından geçmez.",
+      "lede": "UnTwice kendi altyapınızın içinde çalışır: uygulamanızın sürecinde bir SDK olarak ya da önünde yerel bir gateway olarak. Her isteğin içeriği sizin yapılandırdığınız sağlayıcıya gider; BiVelio sunucularından geçmez.",
       "app": "Uygulamanız",
       "appSub": "kodunuz ve API anahtarınız",
       "agent": "Kodlama ajanınız",
@@ -2228,17 +2229,17 @@
       "hubSub": "sizin altyapınız",
       "provider": "Yapılandırılan sağlayıcı",
       "providerSub": "içeriği alır",
-      "cloud": "Savings Cloud paneli",
+      "cloud": "UnTwice Cloud paneli",
       "cloudSub": "isteğe bağlı, bağlarsanız",
       "telemetry": "Telemetri",
       "caption": "İşleyişin illüstrasyonu",
-      "alt": "Bir istek uygulamanızdan ya da kodlama ajanınızdan çıkar, altyapınızdaki SDK'dan veya yerel gateway'den geçer ve yapılandırdığınız sağlayıcıya ulaşır. Bundan ayrı olarak, ve yalnızca Savings Cloud'u bağlarsanız, panel kullanım telemetrisi alır.",
+      "alt": "Bir istek uygulamanızdan ya da kodlama ajanınızdan çıkar, altyapınızdaki SDK'dan veya yerel gateway'den geçer ve yapılandırdığınız sağlayıcıya ulaşır. Bundan ayrı olarak, ve yalnızca UnTwice Cloud'u bağlarsanız, panel kullanım telemetrisi alır.",
       "f1Title": "İçerik sağlayıcınıza gider",
       "f1Body": "Prompt'lar ve yanıtlar altyapınızdan, yapılandırdığınız sağlayıcıya sizin anahtarınızla gider. BiVelio sunucularından geçmez.",
       "f2Title": "Hesap yok, sıfır telemetri",
       "f2Body": "Açık kaynak motor, BiVelio anahtarı olmadan yerelde çalışır ve varsayılan olarak hiçbir şey göndermez.",
       "f3Title": "Cloud, Gizlilik sayfasının tanımladığını alır",
-      "f3Body": "Savings Cloud'u bağlarsanız panel yalnızca <link>gizlilik sayfasında</link> sayılan verileri alır."
+      "f3Body": "UnTwice Cloud'u bağlarsanız panel yalnızca <link>gizlilik sayfasında</link> sayılan verileri alır."
     },
     "ways": {
       "eyebrow": "Kurmanın iki yolu",
@@ -2269,9 +2270,9 @@
     },
     "pieces": {
       "eyebrow": "Harita",
-      "title": "Savings Layer'ın parçaları",
+      "title": "UnTwice'ın parçaları",
       "lede": "Bir parça haritası; her isteğin geçtiği beş aşama değil. Ne yaptığını, nerede çalıştığını ve hesap gerektirip gerektirmediğini görmek için birini seçin.",
-      "tablist": "Savings Layer'ın parçaları",
+      "tablist": "UnTwice'ın parçaları",
       "what": "Ne yapar",
       "where": "Nerede çalışır",
       "account": "Hesap",
@@ -2300,7 +2301,7 @@
         "name": "Cloud paneli",
         "hint": "isteğe bağlı",
         "what": "Ölçümü ve ekip yönetimini merkezîleştirir: organizasyon, lisanslar ve koltuklar.",
-        "where": "BiVelio'nun barındırdığı Savings Cloud'da. Gizlilik sayfasının tanımladığı verileri alır.",
+        "where": "BiVelio'nun barındırdığı UnTwice Cloud'da. Gizlilik sayfasının tanımladığı verileri alır.",
         "account": "Evet. Measure, küçük ekipler için ücretsiz plandır."
       },
       "evidence": {
@@ -2320,14 +2321,14 @@
     }
   },
   "pricingPage": {
-    "metaTitle": "Fiyatlar: ücretsiz açık kaynak motor, sabit ücretli bulut · BiVelio Savings Layer",
-    "metaDescription": "LLM API maliyetlerini düşüren açık kaynak motor ücretsizdir ve anahtar gerektirmez. Savings Cloud: Measure ücretsizdir; Pro ve Team, tasarrufunuz üzerinden komisyonsuz sabit bir ücrettir.",
+    "metaTitle": "Fiyatlar: ücretsiz açık kaynak motor, sabit ücretli bulut · UnTwice",
+    "metaDescription": "LLM API maliyetlerini düşüren açık kaynak motor ücretsizdir ve anahtar gerektirmez. UnTwice Cloud: Measure ücretsizdir; Pro ve Team, tasarrufunuz üzerinden komisyonsuz sabit bir ücrettir.",
     "eyebrow": "Yayımlanan fiyatlar",
     "title": "Açık kaynak motor.",
     "titleAccent": "Ekibiniz için bulut kontrolü.",
     "titleMark": "bulut kontrolü",
-    "governs": "Bu sayfa hizmetin bugün nasıl işlediğini anlatır; bağlayıcı metinler <license>Savings Cloud koşulları (LICENSE-CLOUD.md)</license> ve <terms>BiVelio Koşulları</terms> olarak kalır.",
-    "lede": "Motor açık kaynaktır: anahtar gerekmez. Bu sayfa isteğe bağlı bulut olan Savings Cloud'u fiyatlandırır — Measure ücretsiz, sonra koltuk başına Pro veya bir Team planı, tasarrufunuz üzerinden komisyonsuz. Buradaki her rakam sizi faturalayan kodun aynısından gelir ve fiyat değişince değişir.",
+    "governs": "Bu sayfa hizmetin bugün nasıl işlediğini anlatır; bağlayıcı metinler <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> ve <terms>BiVelio Koşulları</terms> olarak kalır.",
+    "lede": "Motor açık kaynaktır: anahtar gerekmez. Bu sayfa isteğe bağlı bulut olan UnTwice Cloud'u fiyatlandırır — Measure ücretsiz, sonra koltuk başına Pro veya bir Team planı, tasarrufunuz üzerinden komisyonsuz. Buradaki her rakam sizi faturalayan kodun aynısından gelir ve fiyat değişince değişir.",
     "plans": {
       "title": "Planlar",
       "intro": "Küçükten büyüğe dört plan. Pro koltuk başına ödenir, Team ise koltukları dahil sabit bir ücret artı her ek koltuk için ödenir; ikisi de komisyon içermez.",
@@ -2423,7 +2424,7 @@
       },
       "cloud": {
         "tag": "İsteğe bağlı · planlı",
-        "name": "Savings Cloud",
+        "name": "UnTwice Cloud",
         "body": "Panel, ortak ölçüm, organizasyon ve lisanslar. Measure, küçük ekipler için ücretsiz planıdır; Pro koltuk başına sabit bir ücretle, Team ise koltukları dahil sabit bir ücretle, tasarruf üzerinden komisyon olmadan ödenir. Bir anahtar, ücretsiz Measure anahtarı da dahil, katmanı savings.bivelio.com'a bağlar: panelin kurduğu gibi licenseServerUrl ayarlıyken, {horas} saat yanıt alamayan bir katman, yanıt alana ya da anahtarı kaldırana kadar her çağrıyı reddeder (LicenseError). Community'de bu bağımlılık yoktur."
       }
     },
@@ -2431,7 +2432,7 @@
       "period": "Faturalandırma dönemi",
       "monthly": "Aylık",
       "yearly": "Yıllık",
-      "listLabel": "Savings Cloud planları",
+      "listLabel": "UnTwice Cloud planları",
       "free": "Ücretsiz",
       "noCard": "kart gerekmez",
       "custom": "Özel",
@@ -2494,11 +2495,11 @@
     }
   },
   "privacyPage": {
-    "metaTitle": "Altyapından ne çıkar · BiVelio Savings Layer",
+    "metaTitle": "Altyapından ne çıkar · UnTwice",
     "metaDescription": "SDK'nın ve yerel gateway'in BiVelio'ya gönderdiklerinin, asla göndermediklerinin ve BiVelio'nun bunları ne kadar sakladığının tam listesi.",
     "eyebrow": "Gizlilik",
     "title": "Altyapından ne çıkar",
-    "governs": "Bu sayfa hizmetin bugün nasıl işlediğini anlatır; bağlayıcı metinler <license>Savings Cloud koşulları (LICENSE-CLOUD.md)</license> ve <terms>BiVelio Koşulları</terms> olarak kalır.",
+    "governs": "Bu sayfa hizmetin bugün nasıl işlediğini anlatır; bağlayıcı metinler <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> ve <terms>BiVelio Koşulları</terms> olarak kalır.",
     "lede": "Yazılımın (SDK ve yerel gateway) BiVelio'ya ne gönderdiği, neyi asla göndermediği ve BiVelio'nun bunları ne kadar sakladığı.",
     "never": {
       "title": "BiVelio'ya asla gönderilmeyenler",
@@ -2696,7 +2697,7 @@
     "linksAria": "Araştırma makalesi bağlantıları"
   },
   "notFound": {
-    "metaTitle": "Sayfa bulunamadı · BiVelio Savings Layer",
+    "metaTitle": "Sayfa bulunamadı · UnTwice",
     "eyebrow": "Hata 404",
     "title": "Sayfa bulunamadı",
     "body": "Bu sayfa mevcut değil veya taşınmış.",
