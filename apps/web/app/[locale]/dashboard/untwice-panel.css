@@ -140,7 +140,10 @@ body:has(> .utp) { background: var(--bg); color: var(--ink); }
 .app-brand .ut-logo-ruta { width: 40px; }
 .app-brand .ut-logo-nombre { font-size: 19px; }
 .app-brand .ut-logo-por { margin-top: 2px; font-size: 10px; }
-@media (max-width: 520px) { .app-brand .ut-logo-palabras { display: none; } .app-brand .ut-logo-ruta { width: 44px; } }
+/* 36 px, not wider: on a 390 px phone with an organisation and a plan the bar
+   is already full, and the route mark must not take more room than the «S»
+   it replaced did. */
+@media (max-width: 520px) { .app-brand .ut-logo-palabras { display: none; } .app-brand .ut-logo-ruta { width: 36px; } }
 .app.utp .app-topbar .app-brand { border-radius: 12px; }
 .app.utp .app-topbar .app-ctx .app-org { font-family: var(--font-editorial); font-weight: 650; letter-spacing: -.01em; }
 .app.utp .app-topbar .app-ctx .app-plan { font-family: var(--font-editorial); font-weight: 700; box-shadow: 0 0 0 1px rgba(7, 17, 31, .08); }
@@ -152,10 +155,10 @@ body:has(> .utp) { background: var(--bg); color: var(--ink); }
 
 /* ── The rail ──────────────────────────────────────────────────────────────
    Still 288 px, still the marker behind the active entry: a deeper band of
-   sky with the family's hairline. Group headings in the mono of the family's
-   labels. */
+   sky with the family's hairline. Group headings keep the dashboard's own
+   face (see «NO NEW FONT FILE» under Type), with the family's wider spacing. */
 .app.utp .app-sidebar { background: color-mix(in srgb, var(--rail) 72%, transparent); border-right-color: color-mix(in srgb, var(--line) 80%, transparent); }
-.app.utp .app-sidebar .app-nav-sep { font-family: var(--font-mono); letter-spacing: .16em; }
+.app.utp .app-sidebar .app-nav-sep { letter-spacing: .16em; }
 .app.utp .app-sidebar .app-nav-item { border-radius: 12px; font-family: var(--font-editorial); font-weight: 600; letter-spacing: -.01em; }
 .app.utp .app-sidebar .app-nav-item:hover, .app.utp .app-sidebar .app-nav-item.on:hover { background: color-mix(in srgb, var(--surface) 62%, transparent); }
 .app.utp .app-sidebar .app-nav-item.on { font-weight: 700; }
@@ -167,6 +170,11 @@ body:has(> .utp) { background: var(--bg); color: var(--ink); }
 @media (max-width: 860px) {
   .app.utp .app-sidebar { background: color-mix(in srgb, var(--rail) 88%, transparent); }
   .app.utp .app-sidebar .app-nav-item, .app.utp .app-sidebar .app-nav-item:hover { border-radius: 999px; background: var(--surface); }
+  /* In the strip the pills are as wide as their label, so a face that arrives
+     late moves every pill after the first (measured: 3 px, CLS 0.0001 to
+     0.0006). Here they keep the face and the weight they had. */
+  .app.utp .app-sidebar .app-nav-item { font-family: var(--font-sans); font-weight: 500; letter-spacing: 0; }
+  .app.utp .app-sidebar .app-nav-item.on { font-weight: 600; }
 }
 
 /* ── The content and what is behind it ─────────────────────────────────────
@@ -207,7 +215,26 @@ body:has(> .utp) { background: var(--bg); color: var(--ink); }
 .app.utp .app-inner .ov .verdict:not(.verdict-empty) .cap { font: 500 19px/1.45 var(--font-sans); letter-spacing: -.005em; color: var(--ink-soft); }
 .app.utp .app-inner .ov .verdict:not(.verdict-empty) .cap b { font-size: 1em; }
 .app.utp .cfu .hiw-sec .hiw-mcard .v { font: 800 26px/1.15 var(--font-editorial); letter-spacing: -.03em; }
-.app.utp .pfc-rotulo, .app.utp .kicker { font-family: var(--font-mono); font-weight: 600; letter-spacing: .14em; }
+/* NO NEW FONT FILE (measured 09-12-2026). The labels were set in the family's
+   mono. Geist Mono is not preloaded and the dashboard did not ask for it on
+   these screens, so on a phone it arrived at about 2.1 s, the block that had
+   entered at opacity 0 was painted again and Chrome took that as a new largest
+   contentful paint: +48 % on the overview at 390 px. The labels (and the
+   rail's group headings) keep the face they had, which is preloaded; only
+   weight and spacing are the family's. If a face is named here again, measure
+   the overview at 390 px again. */
+.app.utp .pfc-rotulo, .app.utp .kicker { font-weight: 600; letter-spacing: .14em; }
+/* THE ENTRANCE STARTS AT 1 % OPACITY, NOT AT 0 (measured 09-12-2026). The
+   dashboard's content fades in (`app-entra`, panel.css). Chrome does not count
+   text first painted at opacity 0 as a contentful paint, and a fade never
+   paints it again, so the page's lead paragraph was only counted when
+   something else repainted it: on main, the serif italic arriving. This skin
+   draws the lead in the sans, which is already there, so nothing repainted it
+   and the largest contentful paint became whatever arrived last (on Team, a
+   line that arrives after a request, at 3.3 s on a throttled phone). The fade
+   is the same to the eye; the paragraph is counted when it is first drawn. */
+@keyframes utp-entra { from { opacity: .01; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .app.utp .app-enter { animation-name: utp-entra; } }
 .app.utp .pfc-tarjeta-t, .app.utp .card .n.card-title, .app.utp .card-head .n { font-family: var(--font-editorial); font-weight: 700; letter-spacing: -.015em; }
 
 /* ── Cards ─────────────────────────────────────────────────────────────── */
@@ -232,15 +259,28 @@ body:has(> .utp) { background: var(--bg); color: var(--ink); }
 .app.utp .app-inner .tabs.pfc-tabs a[aria-current="page"] { font-weight: 700; }
 
 /* ── Empty states: a small courier of the family, where there is room ─────
-   Desktop only, and only in a box at least 480 px wide (the box is its own
-   size container, so the query measures the box, not the window): the text is
-   centred and at most 46ch wide, so the corner is free. A 12 kB sprite, a
-   background of a pseudo-element: it is requested only where it is painted. */
+   Desktop only, and only in a box at least 640 px wide (the box is its own
+   size container, so the query measures the box, not the window). A 12 kB
+   sprite, a background of a pseudo-element: it is requested only where it is
+   painted.
+
+   THE CORNER IS KEPT FREE, NOT ASSUMED FREE (09-12-2026). At 480 px the
+   courier sat on the last line of a compact state («No cost by model in this
+   period yet», boxes of 518 to 558 px): a compact box has no buttons, so its
+   text reaches the bottom. Two things now hold together:
+     · the threshold is 640 px, where the 46ch text, centred, already ends
+       well before the corner, so no text is wrapped differently;
+     · every piece of the state is at most the box minus 140 px wide. Pieces
+       are centred, so each stays 70 px plus the box's padding (16 px at
+       least) from either edge: 86 px, and the courier ends at 66 px.
+   The test of this sheet does that sum; if a number changes, it fails. */
 .app.utp .empty-state { background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
 .app.utp .empty-state.empty-state--bare { background: none; }
 @media (min-width: 761px) {
   .app.utp .empty-state:not(.empty-state--bare):not(.empty-state--start) { position: relative; container-type: inline-size; }
-  @container (min-width: 480px) {
+  @container (min-width: 640px) {
+    .app.utp .empty-state:not(.empty-state--bare):not(.empty-state--start) > * { max-width: calc(100% - 140px); }
+    .app.utp .empty-state:not(.empty-state--bare):not(.empty-state--start) > .empty-state-text { max-width: min(46ch, calc(100% - 140px)); }
     .app.utp .empty-state:not(.empty-state--bare):not(.empty-state--start)::after {
       content: ""; position: absolute; inset-inline-end: 20px; bottom: -1px; width: 46px; height: 66px; pointer-events: none;
       background: url("https://untwice.com/media/sprites/pose/gato-reposo.webp") no-repeat 50% 100% / contain;

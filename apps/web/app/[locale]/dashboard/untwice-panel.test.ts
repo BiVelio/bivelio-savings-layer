@@ -27,7 +27,9 @@ const sinComentarios = css.replace(/\/\*[\s\S]*?\*\//g, "");
 /** Every selector of the sheet, at any nesting depth (the at-rule preludes are dropped). */
 function selectores(): string[] {
   const out: string[] = [];
-  for (const m of sinComentarios.matchAll(/(?:^|[{}])([^{}]+)\{/g)) {
+  // The steps of a keyframes block (`from`, `to`) are not selectors.
+  const sinFotogramas = sinComentarios.replace(/@keyframes [\w-]+ \{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "");
+  for (const m of sinFotogramas.matchAll(/(?:^|[{}])([^{}]+)\{/g)) {
     if (m[1]!.trim().startsWith("@")) continue;
     for (const s of porComas(m[1]!)) if (s.trim()) out.push(s.trim().replace(/\s+/g, " "));
   }
@@ -171,16 +173,61 @@ describe("the dashboard's UnTwice skin · the art", () => {
     expect(sinComentarios).not.toContain("data-pintada");
   });
 
-  it("the small character is painted on desktop only, and only in a box wide enough to leave its corner free", () => {
+  it("the small character is painted on desktop only, and only in a wide box", () => {
     const i = sinComentarios.indexOf("gato-reposo.webp");
     const antes = sinComentarios.slice(0, i);
     const media = antes.lastIndexOf("@media (min-width: 761px) {");
-    const contenedor = antes.lastIndexOf("@container (min-width: 480px) {");
+    const contenedor = antes.lastIndexOf("@container (min-width: 640px) {");
     expect(media).toBeGreaterThan(-1);
     expect(contenedor).toBeGreaterThan(media);
     // Neither block has been closed before the reference: it sits inside both.
     const abre = (t: string) => (t.match(/\{/g) ?? []).length - (t.match(/\}/g) ?? []).length;
     expect(abre(antes.slice(media))).toBe(3);
     expect(antes.slice(contenedor)).toMatch(/::after \{\s*content: ""; position: absolute;[^}]*pointer-events: none;[^}]*$/);
+  });
+
+  it("the character's corner is kept free by the sheet itself: no piece of the state can reach it, in the narrowest box that paints it", () => {
+    // It sat on the last line of a compact state when the sheet only assumed
+    // the corner was free (boxes of 518 to 558 px, 09-12-2026). The sum below
+    // is the one the sheet's comment does.
+    const ESTADO = String.raw`\.app\.utp \.empty-state:not\(\.empty-state--bare\):not\(\.empty-state--start\)`;
+    const gato = sinComentarios.match(new RegExp(ESTADO + String.raw`::after \{[^}]*inset-inline-end: (\d+)px;[^}]*?[; ]width: (\d+)px;`));
+    expect(gato).not.toBeNull();
+    const finDelGato = Number(gato![1]) + Number(gato![2]);
+    const umbral = Number(sinComentarios.match(/@container \(min-width: (\d+)px\) \{/)![1]);
+    const reserva = Number(sinComentarios.match(new RegExp(ESTADO + String.raw` > \* \{ max-width: calc\(100% - (\d+)px\); \}`))![1]);
+    // The 46ch text keeps its cap and takes the same reserve.
+    expect(sinComentarios).toMatch(new RegExp(ESTADO + String.raw` > \.empty-state-text \{ max-width: min\(46ch, calc\(100% - ${reserva}px\)\); \}`));
+    // The base rules the sum stands on: pieces are centred, and the narrowest
+    // padding of a state is the compact one.
+    const base = lee("app/globals.css");
+    expect(base).toMatch(/\.empty-state \{ display: flex; flex-direction: column; align-items: center;/);
+    const rellenoMinimo = Number(base.match(/\.empty-state--compact \{ padding: \d+px (\d+)px;/)![1]);
+    // A centred piece ends `reserva / 2 + padding` from the edge: at least 12 px clear of the character.
+    expect(reserva / 2 + rellenoMinimo).toBeGreaterThanOrEqual(finDelGato + 12);
+    // And the reserve wraps no text that was not wrapped before: at the
+    // threshold, in the widest padding (24 px), there is still room for 46ch
+    // of the 14 px text (under 10 px a character in any face of the site).
+    expect(umbral - 2 * 24 - reserva).toBeGreaterThanOrEqual(46 * 9.8);
+    // Nothing else of the sheet is a size container query.
+    expect(sinComentarios.match(/@container/g)).toHaveLength(1);
+  });
+
+  it("the content's entrance is the dashboard's own fade, started at 1 % so its text counts as painted when it is first drawn", () => {
+    expect(lee("app/globals.css")).toContain("@keyframes app-entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }");
+    expect(sinComentarios).toContain("@keyframes utp-entra { from { opacity: .01; transform: translateY(6px); } to { opacity: 1; transform: none; } }");
+    // Only the name changes, so duration and easing stay the dashboard's; and only where motion is allowed.
+    expect(sinComentarios).toContain("@media (prefers-reduced-motion: no-preference) { .app.utp .app-enter { animation-name: utp-entra; } }");
+    expect(sinComentarios.match(/animation/g)).toHaveLength(1);
+  });
+
+  it("the skin asks for no font file the dashboard did not already load: no mono face on labels", () => {
+    // Geist Mono is not preloaded. Naming it on the labels made the overview's
+    // largest contentful paint 48 % later on a phone (measured 09-12-2026).
+    expect(sinComentarios).not.toMatch(/var\(--(?:font-)?mono\)|Geist Mono|monospace/);
+    // In the phone's strip the pills are as wide as their label: they keep the dashboard's face.
+    expect(sinComentarios).toMatch(/@media \(max-width: 860px\) \{[^@]*\.app\.utp \.app-sidebar \.app-nav-item \{ font-family: var\(--font-sans\); font-weight: 500; letter-spacing: 0; \}/);
+    // The route mark alone, on a narrow phone, is no wider than 36 px.
+    expect(sinComentarios).toMatch(/@media \(max-width: 520px\) \{ \.app-brand \.ut-logo-palabras \{ display: none; \} \.app-brand \.ut-logo-ruta \{ width: 36px; \} \}/);
   });
 });
