@@ -157,9 +157,12 @@ describe("quién importa CSS", () => {
     const acceso = ["@/app/components/acceso/acceso.css", "@/vendor/affectui/affectui-acceso.css"];
     expect(quien).toEqual({
       // globals ANTES que affectUI: es el orden de cascada con el que se diseñó.
-      "app/[locale]/layout.tsx": ["../globals.css", "@/vendor/affectui/affectui.css"],
+      // Detrás de las dos, la piel de la familia UnTwice (09-12-2026): todas
+      // sus reglas cuelgan de `.ut`, que solo existe en las páginas públicas
+      // (`app/components/piel.test.ts`).
+      "app/[locale]/layout.tsx": ["../globals.css", "@/vendor/affectui/affectui.css", "../untwice.css"],
       "app/[locale]/dashboard/layout.tsx": ["@/vendor/affectui/affectui-acceso.css", "./panel.css", "@/vendor/affectui/affectui-panel.css"],
-      "app/not-found.tsx": ["./globals.css"],
+      "app/not-found.tsx": ["./globals.css", "./untwice.css"],
       // La portada no carga nada de esto: lo piden las cinco páginas de acceso.
       "app/[locale]/login/page.tsx": acceso,
       "app/[locale]/signup/page.tsx": acceso,

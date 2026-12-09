@@ -99,7 +99,7 @@ export default async function NotFound() {
                 <nav className="nf-destinos" aria-label={t("explore")}>
                   <span className="nf-destinos-t">{t("explore")}</span>
                   <Link href="/how-it-works">{tn("howItWorks")}</Link>
-                  <Link href="/benchmarks">{tn("results")}</Link>
+                  <Link href="/benchmarks">{tn("benchmarks")}</Link>
                   <Link href="/pricing">{tn("pricing")}</Link>
                 </nav>
               </EmptyState>
@@ -107,7 +107,10 @@ export default async function NotFound() {
           />
         </GridBackground>
       </main>
-      <Footer />
+      {/* El pie también va por ruta: bajo /dashboard la 404 no lleva la piel
+          pública (piel.ts) y conserva el pie de Savings tal como estaba; en
+          el resto, el pie de la familia UnTwice. */}
+      <SegunRuta panel={<Footer marca="savings" />} publico={<Footer />} />
     </div>
   );
 }

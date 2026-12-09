@@ -10,8 +10,11 @@ import { elegirVariante } from "./franja-lanzamiento";
 import { InsigniaDeCampana } from "./InsigniaDeCampana";
 
 import { ArrowRightIcon, GitHubIcon, LinkedInIcon } from "./icons";
+import { urlDeUntwice } from "./piel";
 import { SavingsLogo } from "./SavingsLogo";
 import { URL_DEL_CODIGO } from "./sitio";
+import { NOMBRE_DEL_LOGO, UnTwiceLogo } from "./UnTwiceLogo";
+import { BivelioFirma, UnTwiceWordmark } from "./UnTwiceWordmark";
 
 /** «Código», la etiqueta del enlace al repositorio: la misma clave que usa la
  *  cabecera (`nav.code`), para que el destino se llame igual arriba y abajo. */
@@ -45,6 +48,18 @@ async function SocialDock({ sinGitHub = false }: { sinGitHub?: boolean }) {
   );
 }
 
+// THE UMBRELLA FOOTER OF THE UNTWICE FAMILY (09-12-2026), the same one
+// untwice.com shows: the «UnTwice.» lockup, the ownership line with BiVelio
+// Inc's EIN and the giant glass «UnTwice.» signed «by BiVelio.». What is only
+// Savings' stays: the CTA band, the campaign badge and the cookie settings
+// button. Every link keeps pointing to this site's own routes; untwice.com,
+// where the story lives, opens the product column.
+//
+// ACCOUNT SCREENS KEEP THE FOOTER THEY HAD (`marca="savings"`): the Savings
+// logo, «Powered by BiVelio Inc», the giant «BiVelio» and no link to
+// untwice.com. Today that is one screen, the 404 under /dashboard, which is
+// outside the public skin (piel.ts) and must not change until its own level.
+//
 // The corporate BiVelio footer (brand + link columns + trust/legal + the giant
 // glass background wordmark). Its design came from the old static landing, which
 // has since been deleted — this is now the only footer.
@@ -75,8 +90,10 @@ function Column({ head, links }: { head: string; links: string[][] }) {
   );
 }
 
-/** Decorative giant "BiVelio" wordmark with a handcrafted SVG glass filter. */
-function GlassWordmark() {
+/** Decorative giant «UnTwice.» wordmark, with its brand dots and a handcrafted
+ *  SVG glass filter, signed «by BiVelio.». Sized in em of the word, so the
+ *  signature follows it at every width (app/untwice.css, `.ftr-cristal`). */
+function GlassWordmark({ marca }: { marca: MarcaDelPie }) {
   return (
     <div className="ftr-wordmark-wrap" aria-hidden="true">
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden focusable="false">
@@ -104,14 +121,34 @@ function GlassWordmark() {
           </filter>
         </defs>
       </svg>
-      <span className="ftr-wordmark" style={{ filter: "url(#ftr-glass)" }}>
-        BiVelio
-      </span>
+      {marca === "untwice" ? (
+        <div className="ftr-cristal">
+          <span className="ftr-wordmark" style={{ filter: "url(#ftr-glass)" }}>
+            <UnTwiceWordmark />
+          </span>
+          <span className="ftr-cristal-por">
+            <span className="ftr-cristal-firma">
+              by <BivelioFirma />
+            </span>
+          </span>
+        </div>
+      ) : (
+        <span className="ftr-wordmark" style={{ filter: "url(#ftr-glass)" }}>
+          BiVelio
+        </span>
+      )}
     </div>
   );
 }
 
+/** Qué marca pinta el pie: la de la familia UnTwice (páginas públicas) o la
+ *  de Savings, tal como estaba, en las pantallas de cuenta. */
+type MarcaDelPie = "untwice" | "savings";
+
 /**
+ * `marca`: «untwice» por defecto, el pie de las páginas públicas. «savings»
+ * devuelve el pie anterior al 09-12-2026, para las pantallas de cuenta.
+ *
  * `sinGitHub`: opción que quita del pie los enlaces a GitHub (el icono del
  * muelle social y «Código» en la columna Savings). Nació cuando el repositorio
  * era privado (2026-09-29) y /benchmarks la pasaba; con el motor ya open
@@ -119,7 +156,8 @@ function GlassWordmark() {
  * evidencia y la guía de migración enseñan el repositorio como las demás. Se
  * conserva por si una página necesita un pie sin esos enlaces.
  */
-export default async function Footer({ sinGitHub = false }: { sinGitHub?: boolean } = {}) {
+export default async function Footer({ sinGitHub = false, marca = "untwice" }: { sinGitHub?: boolean; marca?: MarcaDelPie } = {}) {
+  const untwice = marca === "untwice";
   const t = await getTranslations("landing");
   const tn = await getTranslations("nav");
   const locale = await getLocale();
@@ -129,6 +167,9 @@ export default async function Footer({ sinGitHub = false }: { sinGitHub?: boolea
   // El enlace de esta columna es el de los resultados medidos (#measured); el
   // verificador de formato (#verify) lo enlaza el menú.
   const savings: string[][] = [
+    // La web de la marca: la historia, en inglés o en español. El dominio es
+    // su propia etiqueta, igual en los 12 idiomas.
+    ...(untwice ? [["untwice.com", urlDeUntwice(locale)]] : []),
     [t("footer.howItWorks"), "/how-it-works"],
     // `footer.verify` («Verifica tu ahorro») apuntaba también a /#measured
     // cuando #verify no existía: dos enlaces de la misma columna al MISMO
@@ -198,9 +239,15 @@ export default async function Footer({ sinGitHub = false }: { sinGitHub?: boolea
           <div className="ftr-inner">
             <div className="ftr-grid">
               <div className="ftr-brand">
-                <Link href="/" className="ftr-logo" aria-label="Savings by BiVelio">
-                  <SavingsLogo variant="full" height={52} loading="lazy" />
-                </Link>
+                {untwice ? (
+                  <Link href="/" className="ftr-logo" aria-label={NOMBRE_DEL_LOGO}>
+                    <UnTwiceLogo id="pie" />
+                  </Link>
+                ) : (
+                  <Link href="/" className="ftr-logo" aria-label="Savings by BiVelio">
+                    <SavingsLogo variant="full" height={52} loading="lazy" />
+                  </Link>
+                )}
                 <p>{t.rich("footer.tagline", { b: (c) => <b>{c}</b> })}</p>
                 {/* El chip del algoritmo que lleva todo pie BV-* (BV‑SALA,
                     nombre de marca, igual en los 12 idiomas), solo en su fila:
@@ -237,7 +284,19 @@ export default async function Footer({ sinGitHub = false }: { sinGitHub?: boolea
             </div>
             <div className="ftr-fine">
               <p className="ftr-trust">{t("footer.trust")}</p>
-              <p className="ftr-entity">{t("footer.entity")}</p>
+              {/* De quién es: la línea de propiedad de la familia UnTwice, con
+                  el EIN de BiVelio Inc (decisión del 08-12-2026). Sustituye a
+                  «Powered by BiVelio Inc», que decía menos. */}
+              {untwice ? (
+                <p className="ftr-entity">
+                  {/* El EIN no se parte en dos líneas por su guion. */}
+                  {t("footer.ownership")
+                    .split(/(EIN\s[\d-]+)/)
+                    .map((trozo, i) => (i % 2 ? <span key={i} className="ut-nb">{trozo}</span> : trozo))}
+                </p>
+              ) : (
+                <p className="ftr-entity">{t("footer.entity")}</p>
+              )}
             </div>
           </div>
           <div className="ftr-bottom">
@@ -257,7 +316,7 @@ export default async function Footer({ sinGitHub = false }: { sinGitHub?: boolea
           </div>
         </div>
       </div>
-      <GlassWordmark />
+      <GlassWordmark marca={marca} />
     </footer>
   );
 }
