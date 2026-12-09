@@ -76,6 +76,23 @@ describe("UnTwice lockup", () => {
   });
 });
 
+describe("the home hero carries one pill", () => {
+  // Owner's decision (09-12-2026): above the headline only the cross-link to
+  // untwice.com stays; the «UnTwice Measured on every call.» label is gone.
+  const portada = leer("../[locale]/page.tsx");
+  const heroe = portada.slice(portada.indexOf('className="hpanel-copy"'), portada.indexOf("<h1>"));
+  it("the cross-link to untwice.com is the only element above the h1", () => {
+    expect(heroe.match(/className="ut-cruce"/g)).toHaveLength(1);
+    expect(heroe).toContain('<UnTwiceLogo id="heroe" />');
+    expect(heroe.match(/<(a|p|div|span) className="[^"]*"/g)?.filter((e) => !e.includes("ut-cruce"))).toEqual([]);
+  });
+  it("the second label and its styles are gone", () => {
+    expect(portada).not.toContain("hero-sello");
+    expect(portada).not.toMatch(/on every call/i);
+    for (const hoja of ["../globals.css", "../untwice.css"]) expect(leer(hoja)).not.toContain("hero-sello");
+  });
+});
+
 describe("the umbrella footer", () => {
   const pie = leer("./Footer.tsx");
 
