@@ -266,7 +266,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             {/* EL CRUCE A LA WEB DE LA MARCA (09-12-2026): Savings Layer es
                 ahora UnTwice by BiVelio; la historia vive en untwice.com y
                 aquí siguen el detalle técnico y la cuenta. Va arriba del
-                todo, sobre la etiqueta, y FUERA del bloque de botones: no
+                todo, sobre el titular, y FUERA del bloque de botones: no
                 compite con el CTA (la portada es donde aterrizan los anuncios)
                 ni toca su orden (dos-ofertas-pagina.test.ts). El logotipo y el
                 dominio son su propia etiqueta, iguales en los 12 idiomas. */}
@@ -280,14 +280,6 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 </svg>
               </span>
             </a>
-            {/* LA ETIQUETA, COMO LA DE BIVELIO.COM («Engineer your 10x Business
-                Infrastructure.», `.hero__tag` de la madre): la misma píldora
-                de cristal, la marca en sans pesada, la palabra clave en un
-                bloque cian y el resto en serif cursiva. Como allí, en inglés
-                en todos los idiomas; lang="en" para los lectores de pantalla. */}
-            <p className="hero-sello" lang="en">
-              <b>UnTwice</b> <mark>Measured</mark> <em>on every call.</em>
-            </p>
             <h1>
               {t("hero.title")}{" "}
               <GradientText className="hero-acento">
@@ -299,8 +291,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             <p className="lede">{t("hero.sub")}</p>
             {/* EL NOMBRE ANTERIOR, UNA VEZ ARRIBA (09-12-2026). Las fichas de
                 Peerlist, Product Hunt y DevHunt se llaman «BiVelio Savings
-                Layer»: quien llega desde ellas ve «UnTwice» en la franja, el
-                sello y el logo, y sin esta línea nada se lo explicaba hasta el
+                Layer»: quien llega desde ellas ve «UnTwice» en la franja
+                y el logo, y sin esta línea nada se lo explicaba hasta el
                 pie. Solo en la portada; las demás páginas no lo repiten. */}
             <p className="hero-antes">{t("hero.antes")}</p>
             <div className="hero-cta">
