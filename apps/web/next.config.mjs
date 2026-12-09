@@ -91,6 +91,14 @@ const productHuntImg = ["https://api.producthunt.com"];
 // entra en img-src. Nunca en script-src, connect-src ni frame-src.
 const peerlistImg = ["https://dqy38fnwh4fqs.cloudfront.net"];
 
+// 09-12-2026: el arte del castillo de UnTwice (la lámina de día tras la
+// cabecera de la portada, cómo funciona, precios y benchmarks). Es propietario
+// y NO se copia a este repositorio, que es público y Apache-2.0: la página lo
+// pide a untwice.com, la web de la marca (mismo dueño, BiVelio Inc). Es una
+// IMAGEN decorativa y solo entra en img-src: nunca en script-src, connect-src
+// ni frame-src. Si ese host no responde, la página pierde un fondo y nada más.
+const untwiceImg = ["https://untwice.com"];
+
 // Solo en desarrollo: el runtime de `next dev` (React Refresh y los source
 // maps) evalúa cadenas y, con la CSP de producción, el navegador lo bloqueaba
 // en silencio — ningún componente de cliente llegaba a hidratarse en
@@ -102,7 +110,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${evalEnDesarrollo} ${gtagScript.join(" ")}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: ${gtagPing.join(" ")} ${productHuntImg.join(" ")} ${peerlistImg.join(" ")}`,
+  `img-src 'self' data: ${gtagPing.join(" ")} ${productHuntImg.join(" ")} ${peerlistImg.join(" ")} ${untwiceImg.join(" ")}`,
   "font-src 'self'",
   `connect-src 'self' ${authOrigins.join(" ")} ${gtagPing.join(" ")}`,
   "base-uri 'self'",

@@ -98,7 +98,17 @@ describe("CSP de la web", () => {
     expect(d["script-src"]).toContain("'unsafe-inline'");
     expect(d["img-src"]!.filter((v) => /producthunt/.test(v))).toEqual(["https://api.producthunt.com"]);
     const deTerceros = d["img-src"]!.filter((v) => /^https:/.test(v) && !/google|doubleclick|googletagmanager|googleadservices/.test(v));
-    expect(deTerceros).toEqual(["https://api.producthunt.com", "https://dqy38fnwh4fqs.cloudfront.net"]);
+    // 09-12-2026: untwice.com, la web de la marca, sirve el arte del castillo
+    // (propietario: se referencia, no se copia a este repositorio público).
+    expect(deTerceros).toEqual(["https://api.producthunt.com", "https://dqy38fnwh4fqs.cloudfront.net", "https://untwice.com"]);
+  });
+
+  it("untwice.com solo sirve imágenes: ni script, ni fetch, ni marcos, ni fuentes", async () => {
+    const d = await csp();
+    expect(d["img-src"]).toContain("https://untwice.com");
+    for (const [directiva, valores] of Object.entries(d)) {
+      if (directiva !== "img-src") expect(valores.join(" "), directiva).not.toMatch(/untwice/i);
+    }
   });
 
   it("ad.doubleclick.net solo recibe pings: nunca sirve script", async () => {
