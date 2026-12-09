@@ -33,29 +33,18 @@ export function esPaginaPublica(pathname: string): boolean {
   return !RUTAS_DE_CUENTA.some((ruta) => bajo(pathname, ruta));
 }
 
-/**
- * Public pages whose header opens on the castle plate (the proposal's page
- * header template: landing, how it works, pricing and benchmarks). The other
- * public pages are dense documents and keep a plain sky.
- */
-const RUTAS_CON_ESCENA = ["/", "/how-it-works", "/pricing", "/benchmarks"] as const;
-
-export function tieneEscena(pathname: string): boolean {
-  return (RUTAS_CON_ESCENA as readonly string[]).includes(pathname);
-}
-
 /** untwice.com is published in English and Spanish; every other locale lands on English. */
 export const URL_DE_UNTWICE = "https://untwice.com";
 export function urlDeUntwice(locale: string): string {
   return `${URL_DE_UNTWICE}/${locale === "es" ? "es" : "en"}/`;
 }
 
-/**
- * The castle plate, day theme. The art is proprietary and is NOT part of this
- * Apache-2.0 repository: it is referenced from untwice.com (allowed in the
- * CSP's img-src, next.config.mjs) and never copied here. It is decoration
- * only: if that host does not answer, the page loses a backdrop and nothing
- * else. The 1280 px file (157 kB) is the only one used, to stay under the
- * 200 kB per media file budget of the public pages.
+/*
+ * NO ART IN LEVEL 1. A first version painted UnTwice's castle plate behind the
+ * top of the landing, how it works, pricing and benchmarks, fetched from
+ * untwice.com. It was removed before merging (09-12-2026): measured with a
+ * throttled phone, the plate became the largest contentful paint of those four
+ * pages (1.7 s -> 4.6 s on the landing) and added 16-24 % to their first load.
+ * The castle art belongs to level 2 of the proposal, with its own performance
+ * budget; this site's CSP therefore allows no image from untwice.com.
  */
-export const ESCENA_DEL_CASTILLO = `${URL_DE_UNTWICE}/media/plancha-dia-1280.webp`;

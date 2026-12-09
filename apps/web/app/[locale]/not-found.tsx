@@ -107,7 +107,10 @@ export default async function NotFound() {
           />
         </GridBackground>
       </main>
-      <Footer />
+      {/* El pie también va por ruta: bajo /dashboard la 404 no lleva la piel
+          pública (piel.ts) y conserva el pie de Savings tal como estaba; en
+          el resto, el pie de la familia UnTwice. */}
+      <SegunRuta panel={<Footer marca="savings" />} publico={<Footer />} />
     </div>
   );
 }

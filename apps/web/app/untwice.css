@@ -10,9 +10,12 @@
 
    HOW IT IS SCOPED. Everything hangs from `.ut`, the wrapper that
    PielPublica.tsx puts around a public page and ONLY around a public page
-   (piel.ts); on every other route that wrapper does not exist. Nothing here is declared on the root element, on the page's
-   outer element or on a bare element selector, and no rule names the dashboard shell or
-   the access screens: sign in, sign up, password reset, invitations and the
+   (piel.ts); on every other route that wrapper does not exist. No token is
+   declared on the root element, on the page's outer element or on a bare
+   element selector. The one rule on the root element is the last line of the
+   wrapper block, which paints the page behind the wrapper sky and only matches
+   a page that has the wrapper. No rule names the dashboard shell or the access
+   screens: sign in, sign up, password reset, invitations and the
    dashboard render exactly as before (piel.test.ts keeps it that way).
 
    WHY A SEPARATE FILE. globals.css is read as text by some twenty tests and
@@ -20,9 +23,9 @@
    values under `.ut`, it renames none. It is imported after globals.css and
    affectui.css, so at equal specificity it wins.
 
-   NO ART HERE. The castle plate is proprietary and is not part of this
-   Apache-2.0 repository: the page references it from untwice.com (piel.ts).
-   This file has no image reference of any kind.
+   NO ART HERE. UnTwice's illustrations are proprietary and are not part of
+   this Apache-2.0 repository, and level 1 paints none (piel.ts). This file has
+   no image reference of any kind.
 
    Day theme only, like the rest of this site.
    ============================================================================ */
@@ -71,10 +74,9 @@
    It exists only on public pages: account screens and the dashboard get no
    wrapper at all (PielPublica.tsx says why). */
 .ut {
-  /* A real box (not `display: contents`) so the sky reaches the whole page and
-     the castle plate has something to sit in; its own stacking context, so the
-     plate can go behind everything without escaping under the page. Never
-     `overflow` here: it would kill the sticky header. */
+  /* A real box (not `display: contents`) so the sky reaches the whole page,
+     and its own stacking context. Never `overflow` here: it would kill the
+     sticky header. */
   position: relative; isolation: isolate;
   min-height: 100vh; min-height: 100dvh;
 
@@ -140,35 +142,6 @@ html:has(.ut) { background: #E6F2FB; }
 /* Focus ring of the family: 3 px of the fill blue, 3 px away. */
 .ut :where(button, a, input, textarea, select, summary, [tabindex]):focus-visible { outline: 3px solid var(--ut-azul); outline-offset: 3px; }
 .ut *::selection { background: var(--brand-soft); color: var(--ink); }
-
-/* ── The castle plate behind the top of the four landing-type pages ────────
-   Decoration: behind everything, veiled so the text over it keeps its
-   contrast (the sky covers the middle, where the headings are, and the plate
-   shows towards the edges), and faded into the sky at the bottom. */
-.ut-escena { position: absolute; z-index: -1; top: 0; inset-inline: 0; height: clamp(420px, 56vw, 820px); overflow: hidden; pointer-events: none; }
-.ut-escena img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 30%; opacity: .9; }
-/* Centred heading (the landing): the sky covers the middle and the plate shows towards the edges. */
-.ut-escena::before {
-  content: ""; position: absolute; inset: 0; z-index: 1;
-  background: radial-gradient(ellipse 62% 78% at 50% 46%, color-mix(in srgb, var(--bg) 96%, transparent) 0%, color-mix(in srgb, var(--bg) 92%, transparent) 46%, color-mix(in srgb, var(--bg) 62%, transparent) 72%, color-mix(in srgb, var(--bg) 30%, transparent) 100%);
-}
-/* Heading on the start side (how it works, pricing, benchmarks): the veil of
-   untwice.com's page headers, solid under the text and open towards the end. */
-.ut-escena--lado img { object-position: 78% 34%; }
-.ut-escena--lado::before {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 97%, transparent) 0%, color-mix(in srgb, var(--bg) 95%, transparent) 46%, color-mix(in srgb, var(--bg) 78%, transparent) 60%, color-mix(in srgb, var(--bg) 40%, transparent) 76%, color-mix(in srgb, var(--bg) 18%, transparent) 100%);
-}
-[dir="rtl"] .ut-escena--lado::before { transform: scaleX(-1); }
-.ut-escena::after {
-  content: ""; position: absolute; inset: 0; z-index: 1;
-  background: linear-gradient(0deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 78%, transparent) 26%, transparent 60%);
-}
-@media (max-width: 760px) {
-  .ut-escena { height: 460px; }
-  .ut-escena img, .ut-escena--lado img { object-position: 62% 30%; opacity: .7; }
-  .ut-escena::before, .ut-escena--lado::before { transform: none; background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 70%, transparent) 0%, color-mix(in srgb, var(--bg) 90%, transparent) 34%, color-mix(in srgb, var(--bg) 96%, transparent) 64%, var(--bg) 100%); }
-}
-@media print { .ut-escena { display: none; } }
 
 /* ── Header ────────────────────────────────────────────────────────────────
    64 px, sticky, sky at 84 % with a 14 px blur; the hairline shows on scroll.
@@ -306,22 +279,24 @@ html:has(.ut) { background: #E6F2FB; }
 /* The giant wordmark. Everything is sized in em of the word (Plus Jakarta
    Sans 800, 4.278 em wide), so the signature follows it at every width; the
    word sinks .12 em into the bottom edge. Pure white: the SVG filter (outer
-   shadow and inner bevels) is what makes it readable, dots included. */
-.lp .ftr-wordmark-wrap { container-type: inline-size; -webkit-user-select: none; user-select: none; }
-.lp .ftr-cristal {
+   shadow and inner bevels) is what makes it readable, dots included.
+   Under `.ut` like the rest: the account footer (the 404 under /dashboard)
+   keeps its own giant «BiVelio», and `container-type` alone repaints it. */
+.ut .lp .ftr-wordmark-wrap { container-type: inline-size; -webkit-user-select: none; user-select: none; }
+.ut .lp .ftr-cristal {
   display: flex; align-items: flex-end; transform: translateY(.12em);
   font-family: var(--font-editorial); font-weight: 800; line-height: 1; letter-spacing: -.045em; white-space: nowrap;
   font-size: min(calc((100vw - 40px) / 5.12), 280px); font-size: min(calc((100cqw - 40px) / 5.12), 280px);
 }
-.lp .ftr-cristal .ftr-wordmark { flex: none; transform: none; padding: 0; font: inherit; letter-spacing: inherit; color: #FFFFFF; }
+.ut .lp .ftr-cristal .ftr-wordmark { flex: none; transform: none; padding: 0; font: inherit; letter-spacing: inherit; color: #FFFFFF; }
 /* «by BiVelio.» follows the period, its baseline .16 em above the word's, so
    the bottom edge never cuts it. The outer box measures in em of the word;
    the signature inside sets its own size. */
-.lp .ftr-cristal-por { flex: none; margin: 0 0 .24em .14em; line-height: 1; letter-spacing: 0; }
-.lp .ftr-cristal-firma { display: block; font-size: max(.125em, 13px); font-weight: 650; letter-spacing: -.01em; color: #0A0F1F; opacity: .82; }
+.ut .lp .ftr-cristal-por { flex: none; margin: 0 0 .24em .14em; line-height: 1; letter-spacing: 0; }
+.ut .lp .ftr-cristal-firma { display: block; font-size: max(.125em, 13px); font-weight: 650; letter-spacing: -.01em; color: #0A0F1F; opacity: .82; }
 @container (max-width: 600px) {
   /* Phones: the signature goes above the end of the word, which gets the whole width. */
-  .lp .ftr-cristal { flex-direction: column-reverse; align-items: flex-end; font-size: min(calc((100cqw - 40px) / 4.42), 280px); }
-  .lp .ftr-cristal-por { margin: 0 .02em .06em 0; }
+  .ut .lp .ftr-cristal { flex-direction: column-reverse; align-items: flex-end; font-size: min(calc((100cqw - 40px) / 4.42), 280px); }
+  .ut .lp .ftr-cristal-por { margin: 0 .02em .06em 0; }
 }
-@media print { .lp .ftr-wordmark-wrap { display: none; } }
+@media print { .ut .lp .ftr-wordmark-wrap { display: none; } }

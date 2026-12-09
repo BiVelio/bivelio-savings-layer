@@ -174,14 +174,16 @@ describe("ocultoEn es la misma consulta con la que el CSS oculta cada variante",
 });
 
 describe("ningún uso vuelve al PNG suelto", () => {
-  it("el pie no carga ningún mapa de bits de logo y el recibo y la invitación usan las copias", () => {
-    // 09-12-2026: el pie es el paraguas de la familia UnTwice y su logotipo es
-    // texto y SVG en línea (UnTwiceLogo): ya no pide ningún PNG ni WebP. El
-    // logo de Savings sigue donde estaba en la cabecera de las pantallas de
-    // acceso, en el panel, en el recibo y en la invitación.
+  it("el pie público no carga ningún mapa de bits de logo; el de cuenta lo carga en diferido; el recibo y la invitación usan las copias", () => {
+    // 09-12-2026: el pie de las páginas públicas es el paraguas de la familia
+    // UnTwice y su logotipo es texto y SVG en línea (UnTwiceLogo): no pide
+    // ningún PNG ni WebP. El pie de las pantallas de cuenta (`marca="savings"`,
+    // hoy la 404 bajo /dashboard) conserva el logo de Savings, en diferido
+    // como antes.
     const pie = leer("app", "components", "Footer.tsx");
     expect(pie).toContain('<UnTwiceLogo id="pie" />');
-    expect(pie).not.toContain("SavingsLogo");
+    expect(pie).toContain('<SavingsLogo variant="full" height={52} loading="lazy" />');
+    expect(pie.match(/<SavingsLogo\b/g)).toHaveLength(1);
     const recibo = leer("app", "components", "ui", "Recibo.tsx");
     expect(recibo).toContain('<source type="image/webp" srcSet={srcSetDelLogo("mark", 22)} sizes="22px" />');
     const invitacion = leer("app", "[locale]", "invitacion", "[token]", "AceptarInvitacion.tsx");

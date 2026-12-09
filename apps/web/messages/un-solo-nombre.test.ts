@@ -12,7 +12,8 @@ import { describe, expect, it } from "vitest";
  *   · lo que se paga es «Savings Cloud» (la cuenta, el panel, los planes);
  *   · «BV-SALA» queda para el paper, el paquete y el chip del algoritmo del pie
  *     (`landing.footer.badge`, convención de todos los pies BV-*).
- * El logo («Savings by BiVelio») es la marca dibujada y no es un texto de aquí.
+ * El logo es la marca dibujada y no es un texto de aquí: «UnTwice by BiVelio» en
+ * las páginas públicas y «Savings by BiVelio» en las pantallas de cuenta (abajo).
  *
  * LA MARCA UNTWICE (09-12-2026). El 08-12-2026 BiVelio Savings Layer pasó a ser
  * UnTwice by BiVelio. El NIVEL 1 cambia la marca DIBUJADA de las páginas

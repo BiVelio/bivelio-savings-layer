@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { usePathname } from "@/i18n/navigation";
 
-import { ESCENA_DEL_CASTILLO, esPaginaPublica, tieneEscena } from "./piel";
+import { esPaginaPublica } from "./piel";
 
 /**
  * THE WRAPPER THAT SCOPES THE UNTWICE FAMILY LOOK TO PUBLIC PAGES.
@@ -29,25 +29,13 @@ import { ESCENA_DEL_CASTILLO, esPaginaPublica, tieneEscena } from "./piel";
  * static prerender: the wrapper is in the HTML, there is no flash and no page
  * becomes dynamic. The children arrive already rendered by the server.
  *
- * On the four landing-type pages the wrapper also paints the castle plate
- * behind the top of the page: decoration (`aria-hidden`, empty `alt`, low
- * priority, never the LCP), referenced from untwice.com.
+ * The wrapper paints no art: level 1 is tokens, type, header and footer
+ * (piel.ts says why the castle plate was left for level 2).
  */
 export function PielPublica({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   if (!esPaginaPublica(pathname)) return <>{children}</>;
-  return (
-    <div className="ut">
-      {tieneEscena(pathname) ? (
-        // The landing's heading is centred; the other three start at the side.
-        <div className={pathname === "/" ? "ut-escena" : "ut-escena ut-escena--lado"} aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={ESCENA_DEL_CASTILLO} alt="" width={1280} height={720} decoding="async" fetchPriority="low" />
-        </div>
-      ) : null}
-      {children}
-    </div>
-  );
+  return <div className="ut">{children}</div>;
 }
 
 /**
