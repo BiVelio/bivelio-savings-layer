@@ -96,6 +96,21 @@ describe("medios coherentes (auditoría de lanzamiento, nov-2026)", () => {
       expect(sinCloud).toEqual([]);
     });
 
+    it("los enlaces a LICENSE-CLOUD.md llevan el título del propio documento, en los 12 idiomas", () => {
+      // 09-12-2026: el enlace decía «UnTwice Cloud terms» y el documento se
+      // titula «BV-SALA Cloud Services Terms». El documento legal no se toca:
+      // es el texto del enlace el que se ajusta a su cabecera.
+      const titulo = leerApp("../../LICENSE-CLOUD.md").split("\n")[0]!;
+      expect(titulo).toBe("BiVelio Inc. — BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)");
+      for (const loc of LOCALES) {
+        const d = cargar(loc);
+        for (const k of ["pricingPage.governs", "privacyPage.governs"]) {
+          expect(d[k], `${loc}: ${k}`).toContain("<license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license>");
+        }
+        expect(d["auth.signupLegal"], loc).toContain("<terms>BV-SALA Cloud Services Terms</terms>");
+      }
+    });
+
     it("bajo el botón de alta: condiciones de la nube y política de privacidad, con sus enlaces", () => {
       const form = leerApp("app/components/AuthForm.tsx");
       expect(form).toMatch(/mode === "signup" \? \(\s*<p className="auth-alt acc-olvido">\s*\{t\.rich\("signupLegal"/);
@@ -107,7 +122,7 @@ describe("medios coherentes (auditoría de lanzamiento, nov-2026)", () => {
       });
       expect(sinEtiquetas).toEqual([]);
       expect(en["auth.signupLegal"]).toBe(
-        "By creating an account you accept the <terms>Savings Cloud terms</terms> and the <privacy>privacy policy</privacy>.",
+        "By creating an account you accept the <terms>BV-SALA Cloud Services Terms</terms> and the <privacy>privacy policy</privacy>.",
       );
     });
   });
@@ -198,7 +213,7 @@ describe("medios coherentes (auditoría de lanzamiento, nov-2026)", () => {
   describe("m19 · medir Claude Code no pide ninguna clave", () => {
     it("en: sin clave; la clave de servicio, solo para ver el gasto en el panel", () => {
       expect(en["landing.gateway.body"]).toContain("with no changes to your code and no key: start your agent through bvsala.");
-      expect(en["landing.gateway.body"]).toContain("Add a service key only if you want the spend in your Savings Cloud dashboard.");
+      expect(en["landing.gateway.body"]).toContain("Add a service key only if you want the spend in your UnTwice Cloud dashboard.");
     });
     sinLaFraseVieja("landing.gateway.body", {
       ca: "exportes la teva clau",

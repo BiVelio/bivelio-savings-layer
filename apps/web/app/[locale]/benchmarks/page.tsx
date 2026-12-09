@@ -81,7 +81,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title,
     description,
     alternates: { canonical: url, languages: languageAlternates("benchmarks") },
-    openGraph: { title, description, url, siteName: "BiVelio Savings Layer", type: "article", ...social.openGraph },
+    openGraph: { title, description, url, siteName: "UnTwice", type: "article", ...social.openGraph },
     twitter: { ...social.twitter, title, description },
   };
 }

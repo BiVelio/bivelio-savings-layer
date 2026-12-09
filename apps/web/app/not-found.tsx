@@ -17,7 +17,7 @@ import "./untwice.css";
  * que aquí no se monta. `<a>` a secas y no el Link de next-intl: no hay
  * idioma que conservar; el middleware lo negocia al llegar a `/`.
  */
-export const metadata = { title: "Página no encontrada · BiVelio Savings Layer" };
+export const metadata = { title: "Página no encontrada · UnTwice" };
 
 export default function RootNotFound() {
   return (

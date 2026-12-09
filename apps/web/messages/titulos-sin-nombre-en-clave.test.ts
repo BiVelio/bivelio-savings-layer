@@ -5,8 +5,8 @@
  * una tarjeta titulada «Pricing terms · BV-SALA» o «What leaves your
  * infrastructure · BV-SALA», y la pestaña del navegador decía lo mismo, en los
  * 12 idiomas. BV-SALA es el nombre en clave interno: un visitante no sabe qué
- * es. El resto de páginas terminan en «· BiVelio Savings Layer», que es también
- * el `og:site_name`.
+ * es. El resto de páginas terminan en «· UnTwice» (hasta el 09-12-2026,
+ * «· BiVelio Savings Layer»), que es también el `og:site_name`.
  *
  * Las dos páginas usan `metaTitle` como `<title>`, `og:title` y `twitter:title`
  * (app/[locale]/pricing/page.tsx y privacy/page.tsx), así que basta con vigilar
@@ -43,10 +43,10 @@ describe("A2-21 · ningún título ni descripción de página lleva el nombre en
       expect(malas, `${loc}: ${malas.join(", ")}`).toEqual([]);
     });
 
-    it(`${loc}: /pricing y /privacy terminan en «· BiVelio Savings Layer», como las demás páginas`, () => {
+    it(`${loc}: /pricing y /privacy terminan en «· UnTwice», como las demás páginas`, () => {
       const d = cargar(loc);
-      expect(d.pricingPage.metaTitle).toMatch(/ · BiVelio Savings Layer$/);
-      expect(d.privacyPage.metaTitle).toMatch(/ · BiVelio Savings Layer$/);
+      expect(d.pricingPage.metaTitle).toMatch(/ · UnTwice$/);
+      expect(d.privacyPage.metaTitle).toMatch(/ · UnTwice$/);
     });
   }
 });

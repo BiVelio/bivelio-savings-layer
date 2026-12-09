@@ -41,15 +41,20 @@ export function languageAlternates(pathSinLocale = ""): Record<string, string> {
  * (lib/legal/precios-publicados.test.ts).
  */
 /**
- * LA IMAGEN AL COMPARTIR (la pieza de campaña, 1731×909). Una sola ruta para
- * todo el sitio. Va en JPEG (157 KB) y no en el PNG de 632 KB: WhatsApp deja
+ * LA IMAGEN AL COMPARTIR (la pieza de campaña, 1200×630). Una sola ruta para
+ * todo el sitio. Va en JPEG (90 KB) y no en el PNG de 632 KB: WhatsApp deja
  * sin vista previa las imágenes de más de ~300 KB. El NOMBRE lleva la fecha
  * de la pieza: LinkedIn, X, Slack o WhatsApp guardan la imagen por URL, y una
  * URL nueva es lo único que les hace pedir la nueva. Al cambiar la pieza,
  * fichero nuevo con otra fecha. `/brand/og-image.png` sigue publicado, con la
  * misma pieza, para quien lo enlaza desde fuera (README del repo y de PyPI).
+ *
+ * 09-12-2026: la pieza de noviembre dibujaba «BV-SALA · SAVINGS LAYER». La de
+ * diciembre es la misma composición con «BV-SALA · UNTWICE» (el producto se
+ * llama UnTwice), en 1200×630. La de noviembre (`og-image-2026-11.jpg`) sigue
+ * publicada: hay tarjetas ya compartidas que la enlazan.
  */
-export const IMAGEN_AL_COMPARTIR = { ruta: "/brand/og-image-2026-11.jpg", width: 1731, height: 909, type: "image/jpeg" } as const;
+export const IMAGEN_AL_COMPARTIR = { ruta: "/brand/og-image-2026-12.jpg", width: 1200, height: 630, type: "image/jpeg" } as const;
 
 export function tarjetaSocial(locale: string, alt: string) {
   const { ruta, ...medidas } = IMAGEN_AL_COMPARTIR;

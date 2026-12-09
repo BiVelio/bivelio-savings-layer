@@ -91,8 +91,8 @@ describe("la 404 de la web es propia y traducida", () => {
         expect(typeof m.dashboard.estado?.[k], `dashboard.estado.${k}`).toBe("string");
         expect(m.dashboard.estado[k].length, `dashboard.estado.${k}`).toBeGreaterThan(0);
       }
-      // El título de la pestaña sigue la convención del sitio («X · BiVelio Savings Layer»).
-      expect(m.notFound.metaTitle).toMatch(/ · BiVelio Savings Layer$/);
+      // El título de la pestaña sigue la convención del sitio («X · UnTwice», desde el 09-12-2026).
+      expect(m.notFound.metaTitle).toMatch(/ · UnTwice$/);
       // «Volver al inicio» es el MISMO enlace que el del login: una sola voz.
       expect(m.notFound.home).toBe(m.auth.backToVerifier);
     });

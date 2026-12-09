@@ -667,9 +667,9 @@ describe("los textos, en los 12 idiomas", () => {
     expect(en.porPlataforma["product-hunt"]).toEqual({ kicker: "Find us on Product Hunt", aviso: "Get notified on Product Hunt", vivo: "Check it out on Product Hunt", ver: "Show Product Hunt" });
     expect(en.porPlataforma.devhunt).toEqual({ kicker: "Find us on DevHunt", aviso: "Get notified on DevHunt", vivo: "Check it out on DevHunt", ver: "Show DevHunt" });
     expect(en.porPlataforma.peerlist).toEqual({ kicker: "Find us on Peerlist", aviso: "Get notified on Peerlist", vivo: "Check it out on Peerlist", ver: "Show Peerlist" });
-    expect(textoDe(traductor("es", "nav"), "launchLive", DH)).toBe("Savings Layer ya está en DevHunt — apóyanos");
-    expect(textoDe(traductor("en", "nav"), "launchLive", PL)).toBe("Savings Layer is live on Peerlist — support us");
-    expect(textoDe(traductor("es", "nav"), "launchLive", PL)).toBe("Savings Layer ya está en Peerlist — apóyanos");
+    expect(textoDe(traductor("es", "nav"), "launchLive", DH)).toBe("UnTwice ya está en DevHunt — apóyanos");
+    expect(textoDe(traductor("en", "nav"), "launchLive", PL)).toBe("UnTwice is live on Peerlist — support us");
+    expect(textoDe(traductor("es", "nav"), "launchLive", PL)).toBe("UnTwice ya está en Peerlist — apóyanos");
     expect(textoDe(traductor("es", "nav"), "launchSoon", PH, { date: "domingo, 22 de noviembre" })).toBe("Lanzamos en Product Hunt el domingo, 22 de noviembre — recibe el aviso");
   });
 

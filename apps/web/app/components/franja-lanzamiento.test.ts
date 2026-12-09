@@ -164,10 +164,10 @@ describe("el render del servidor no depende del reloj del cliente", () => {
     expect(html).toContain('style="--lz-fondo:#FF6154;--lz-texto:#0F1218"');
     expect(html.match(/data-lz="[^"]+"/g)).toEqual(['data-lz="product-hunt:antes"', 'data-lz="product-hunt:durante"', 'data-lz="devhunt:durante"', 'data-lz="peerlist:durante"']);
     expect(html).toContain(atado(`We're launching on Product Hunt ${fechaAtada("Sunday, November 22")} — get `).replace("'", "&#x27;"));
-    expect(html).toContain(atado("Savings Layer is live on Product Hunt — support "));
-    expect(html).toContain("Savings Layer is live on DevHunt\u00A0— support ");
-    expect(html).toContain("Savings Layer is live on Peerlist\u00A0— support ");
-    expect(html).toContain("Savings Layer is part of the BiVelio platform");
+    expect(html).toContain(atado("UnTwice is live on Product Hunt — support "));
+    expect(html).toContain("UnTwice is live on DevHunt\u00A0— support ");
+    expect(html).toContain("UnTwice is live on Peerlist\u00A0— support ");
+    expect(html).toContain("UnTwice is part of the BiVelio platform");
     // Cinco enlaces apilados, uno visible: los otros cuatro, fuera del foco y del árbol accesible.
     const as = enlaces(html);
     expect(as).toHaveLength(5);
@@ -197,7 +197,7 @@ describe("el render del servidor no depende del reloj del cliente", () => {
     expect(html).toContain('class="announce announce--lz"');
     expect(html).toContain('data-variante="peerlist:durante"');
     expect(html).toContain('style="--lz-fondo:#00AA45;--lz-texto:#0F1218"');
-    expect(html).toContain("Savings Layer is live on Peerlist\u00A0— support ");
+    expect(html).toContain("UnTwice is live on Peerlist\u00A0— support ");
     expect(html).not.toMatch(/Product.Hunt|DevHunt/);
     const as = enlaces(html);
     expect(as.find((a) => !a.includes("data-oculta"))).toContain('href="https://peerlist.io/bivelio/project/bivelio-savings-layer"');

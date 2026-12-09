@@ -22,7 +22,7 @@ export async function PanelDeMarca({ locale }: { locale: string }) {
   return (
     <div className="acc-panel">
       <div className="acc-panel-texto">
-        <p className="kicker">BiVelio Savings Cloud</p>
+        <p className="kicker">UnTwice Cloud</p>
         <h2 className="editorial-title acc-panel-titulo">
           {t.rich("panel.title", { em: (c) => <span className="serif-accent serif-accent--brand">{c}</span> })}
         </h2>
