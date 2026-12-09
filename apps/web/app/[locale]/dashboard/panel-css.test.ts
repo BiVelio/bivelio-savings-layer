@@ -123,7 +123,12 @@ describe("quién recibe la hoja del panel", () => {
     // decidirlo es cosa de quien traiga reglas nuevas.
     for (const f of ["app/[locale]/dashboard/layout.tsx", ...GALERIAS]) {
       const hojas = [...lee(f).matchAll(/^\s*import\s+["']([^"']+\.css)["']/gm)].map((m) => m[1]!.replace(/^.*\//, ""));
-      expect(hojas, f).toEqual(["affectui-acceso.css", "panel.css", "affectui-panel.css"]);
+      // Detrás de las tres, donde hay cáscara del panel, su piel de la familia
+      // UnTwice (nivel 3, 09-12-2026; `untwice-panel.test.ts`). No depende del
+      // orden: sus selectores pesan más que las reglas que repintan. El kit es
+      // una página pública y no la lleva.
+      const piel = f.endsWith("/kit/page.tsx") ? [] : ["untwice-panel.css"];
+      expect(hojas, f).toEqual(["affectui-acceso.css", "panel.css", "affectui-panel.css", ...piel]);
     }
   });
 });

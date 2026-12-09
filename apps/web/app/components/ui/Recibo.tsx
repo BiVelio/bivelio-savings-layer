@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
-import { LOGO_PNG, srcSetDelLogo } from "@/app/components/SavingsLogo";
+import { UnTwiceRuta } from "@/app/components/UnTwiceLogo";
 import { Link } from "@/i18n/navigation";
 
 import { cx } from "./cx";
@@ -63,6 +63,7 @@ function Fila({ etiqueta, valor, tono = "neutro", mono = true }: FilaDeRecibo) {
 export function Recibo({ titulo, meta, filas, total, evidencia, procedencia, ilustrativo, compacto = false, ancho = false, className }: ReciboProps) {
   const conResguardo = Boolean(evidencia || procedencia);
   const href = procedencia?.href;
+  const sello = useId().replace(/[^a-zA-Z0-9]/g, "");
 
   return (
     <figure className={cx("recibo", compacto && "recibo--compacto", ancho && "recibo--ancho", className)}>
@@ -73,13 +74,10 @@ export function Recibo({ titulo, meta, filas, total, evidencia, procedencia, ilu
             <p className="recibo-titulo">{titulo}</p>
             {meta ? <p className="recibo-meta">{meta}</p> : null}
           </div>
-          {/* El isotipo al tamaño justo (ver SavingsLogo.tsx); `display: contents`
-              deja el <img> como hijo flexible de la cabecera, como antes. */}
-          <picture style={{ display: "contents" }}>
-            <source type="image/webp" srcSet={srcSetDelLogo("mark", 22)} sizes="22px" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="recibo-sello" src={LOGO_PNG.mark} alt="" width={22} height={22} decoding="async" loading="lazy" />
-          </picture>
+          {/* The stamp: the UnTwice route mark (level 3, 09-12-2026; it was the
+              «S» of Savings, a bitmap). Inline SVG, so it asks the network for
+              nothing; each receipt on a page gets its own gradient id. */}
+          <UnTwiceRuta id={`recibo-${sello}`} className="recibo-sello" />
         </figcaption>
         <dl className="recibo-filas">
           {filas.map((f, i) => (

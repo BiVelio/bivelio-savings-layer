@@ -8,10 +8,11 @@ import { ANCHO_MINIMO_DE_LA_ESCENA, ESCENA_DEL_CASTILLO, esPaginaPublica, esPant
  *
  * Level 1: the public pages. Level 2a: the five access screens (sign in, sign
  * up and its confirmation, password reset, invitation) and the castle plate
- * behind the top of four public pages. The DASHBOARD must keep its look until
- * its own level is approved: its tokens, header and buttons are shared with
- * the billing buttons. This is the gate that keeps the skin from leaking, and
- * the one that keeps the art from ever weighing on the first paint.
+ * behind the top of four public pages. The DASHBOARD wears the family since
+ * level 3, but never through this wrapper: its skin hangs from its own class
+ * (dashboard/untwice-panel.test.ts). This is the gate that keeps the public
+ * skin from leaking, and the one that keeps the art from ever weighing on the
+ * first paint.
  */
 const leer = (ruta: string) => readFileSync(new URL(ruta, import.meta.url), "utf8");
 

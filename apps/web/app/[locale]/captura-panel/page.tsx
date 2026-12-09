@@ -7,6 +7,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import "@/vendor/affectui/affectui-acceso.css";
 import "@/app/[locale]/dashboard/panel.css";
 import "@/vendor/affectui/affectui-panel.css";
+// The UnTwice look of the dashboard (level 3): last, as in the dashboard layout.
+import "@/app/[locale]/dashboard/untwice-panel.css";
 
 import { AppSidebar } from "@/app/components/app/AppSidebar";
 import { AppTopbar } from "@/app/components/app/AppTopbar";
@@ -59,7 +61,7 @@ export default async function CapturaDelPanel({ params }: { params: Promise<{ lo
   const R = rotulosDeLaCaptura(locale);
 
   return (
-    <div className="app" data-huella={huellaDelPanel()}>
+    <div className="app utp" data-huella={huellaDelPanel()}>
       <AppTopbar email="" plan={null} orgName={R.organizacion} />
       <div className="app-body">
         <AppSidebar role="owner" />

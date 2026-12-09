@@ -1,0 +1,251 @@
+/* ============================================================================
+   THE UNTWICE LOOK OF THE DASHBOARD · LEVEL 3 (09-12-2026)
+
+   Levels 1 and 2a dressed the public pages and the access screens in the
+   UnTwice family (app/untwice.css). This sheet does the same for the signed-in
+   dashboard: sky page, white cards with the family's radii and shadows, the
+   navy ink, the mint primary button, pill controls, the family's colours in
+   the charts, the «UnTwice.» lockup in the bar and the castle plate, veiled,
+   behind the top of the content on desktop.
+
+   A SKIN, NEVER PRODUCT. Paint only: colours, type, radii, shadows. No rule
+   here moves a box of the shell (the rail stays 288 px wide), hides a piece of
+   data or changes what a control does. Every route, label, number and state of
+   the dashboard is the one it had.
+
+   HOW IT IS SCOPED. Everything hangs from `.utp`, the class the dashboard
+   layout puts on the shell (`<div class="app utp">`) and the three development
+   galleries put on theirs. Take the class away and the dashboard is the one of
+   before, rule for rule. The tokens are also declared on the page's outer
+   element WHEN IT HOLDS THAT SHELL, because dialogs, menus and the guided tour
+   are painted outside the shell (portals) and would keep the old palette.
+
+   IT DOES NOT RELY ON SHEET ORDER. Next emits the dashboard's sheets in an
+   order of its own (see the dashboard layout). Most of this sheet RE-DECLARES
+   tokens, which is order-proof; where it repaints a rule, its selector starts
+   with `.app.utp` and so outranks the rule it repaints.
+
+   NO ART IN THIS REPOSITORY. UnTwice's illustrations are proprietary and this
+   repository is public (Apache-2.0). The castle plate is the one of level 2a,
+   referenced from untwice.com by EscenaDelCastillo.tsx (desktop only, after
+   `load`, first painted transparent: never the largest contentful paint). The
+   small character of the empty states is referenced from untwice.com too,
+   desktop only; if that host does not answer, nothing else changes.
+
+   Day theme only, like the rest of this site. Do not run prettier or stylelint
+   on it: untwice-panel.test.ts reads it as text.
+   ============================================================================ */
+
+/* ── Tokens ────────────────────────────────────────────────────────────────
+   The UnTwice palette on the names the dashboard already uses (the same
+   values as `.ut` in app/untwice.css), plus the ones only the dashboard has.
+   Contrast, as text: ink 16.8:1 on sky; soft ink 8.3:1 on sky, 7.7:1 on the
+   rail; brand 7.0:1 on sky; danger 5.5:1 on sky; «no provider» cyan 5.3:1 on
+   sky and 6.0:1 on a card. */
+.utp, body:has(> .utp) {
+  --ut-azul:   #2F6BFF;   /* fills and focus only */
+  --ut-cian:   #22D3EE;   /* fill only */
+  --ut-menta:  #5EF2A5;   /* fill only */
+  --bg:          #E6F2FB;   /* sky */
+  --surface:     #FFFFFF;
+  --surface-2:   #F3F8FD;
+  --surface-3:   #F8FBFE;
+  --ink:         #0A0F1F;
+  --ink-soft:    #34466B;
+  --ink-2:       #1B2540;
+  --line:        #CDD9E5;
+  --brand:       #1D47B8;
+  --brand-soft:  #DCE8FF;
+  --brand-ink:   #1D47B8;
+  --deep:        #14275F;
+  --ui:          #2F6BFF;
+  --danger:      #B42E2E;
+  --danger-ink:  #A32828;
+  --btn-ink:              #0A0F1F;
+  --btn-ink-hover:        #1B2540;
+  --btn-ghost-line:       #C2CFDD;
+  --btn-ghost-line-hover: #A5B6C9;
+  --shadow-card:     0 1px 0 rgba(255, 255, 255, .7) inset, 0 18px 40px -28px rgba(20, 40, 90, .35);
+  --shadow-elevated: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 30px 60px -40px rgba(20, 40, 90, .45);
+  --shadow-hover:    0 1px 0 rgba(255, 255, 255, .7) inset, 0 24px 44px -26px rgba(20, 40, 90, .42);
+  --shadow-brand:    0 14px 32px -20px rgba(47, 107, 255, .38);
+  --shadow-pop:      0 0 0 .5px rgba(10, 15, 31, .1), 0 16px 36px -14px rgba(20, 40, 90, .34), 0 1px 2px rgba(10, 15, 31, .05);
+  --radius-xl:  18px;
+  --radius-2xl: 22px;
+  --radius-3xl: 26px;
+  --ease-out: cubic-bezier(.2, .7, .1, 1);
+
+  /* The campaign signature, in the family's colours. The marker behind the
+     active entry stays a pale cyan block; the plan pill is the family's mint. */
+  --mk-bg:        #BDEBF8;
+  --mk-bg-2:      #D2F6EC;
+  --cielo:        rgba(255, 255, 255, .5);
+  --cielo-2:      rgba(94, 242, 165, .12);
+  --pildora-bg:   #C9F7E1;
+  --pildora-ink:  #0A5C3C;   /* 6.9:1 on --pildora-bg */
+  --cian:         #086A90;
+  --cian-ink:     #075E80;
+  --cian-palido:  #D6EEF7;
+  --pagada:       #E4ECF4;
+  --pagada-borde: #66788C;
+  --filete:       #BCCBDB;
+  --rail:         #DCEBF7;
+
+  /* The aliases of globals.css are resolved where they are declared (the root
+     element), so each one that names a token changed above is declared again
+     here to pick up the new value. Same names, same formulas. */
+  --accent:      var(--brand);
+  --accent-soft: var(--brand-soft);
+  --muted:       var(--ink-soft);
+  --baseline:    color-mix(in srgb, var(--ink-soft) 45%, transparent);
+  --bad:         var(--danger);
+  --bad-soft:    color-mix(in srgb, var(--danger) 9%, #FFFFFF);
+  --accent-bright: var(--ui);
+  --r-card:    var(--radius-xl);
+  --r-card-lg: var(--radius-2xl);
+  --r-hero:    var(--radius-3xl);
+  --r-xl:  var(--radius-xl);  --r-2xl: var(--radius-2xl);
+  --surface-hover:  var(--surface-3);
+  --line-strong:    #B4C3D4;
+  --elev-1:         var(--shadow-card);
+  --aui-surface:   var(--surface);
+  --aui-ink:       var(--ink);
+  --aui-muted:     var(--ink-soft);
+  --aui-border:    var(--line);
+  --aui-primary:   var(--btn-ink);
+  --aui-focus:     var(--ut-azul);
+  --aui-radius-lg: var(--r-card);
+  --aui-subtle:    var(--surface-2);
+  --aui-blue:      var(--brand);
+  --aui-danger:    var(--danger);
+  --aui-red:       var(--danger);
+  --aui-shadow-card: 0 0 0 1px var(--line), var(--shadow-card);
+  --aui-ease:      var(--ease-out);
+}
+/* The page behind the shell (overscroll, the strip under a short page). */
+html:has(.utp) { background: #E6F2FB; }
+body:has(> .utp) { background: var(--bg); color: var(--ink); }
+.utp { background: var(--bg); color: var(--ink); }
+
+/* Focus ring of the family: 3 px of the fill blue. */
+.utp :where(button, a, input, textarea, select, summary, [tabindex]):focus-visible { outline: 3px solid var(--ut-azul); outline-offset: 2px; }
+.utp *::selection { background: var(--brand-soft); color: var(--ink); }
+
+/* ── The bar ───────────────────────────────────────────────────────────────
+   Sky glass, like the public header. The lockup is the public one, a notch
+   smaller; on a narrow phone only the route mark stays, as the «S» did. */
+.app.utp .app-topbar { background: color-mix(in srgb, var(--bg) 84%, transparent); -webkit-backdrop-filter: saturate(1.25) blur(14px); backdrop-filter: saturate(1.25) blur(14px); border-bottom-color: color-mix(in srgb, var(--line) 80%, transparent); box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset; }
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .app.utp .app-topbar { background: var(--bg); } }
+.app-brand .ut-logo { gap: 8px; }
+.app-brand .ut-logo-ruta { width: 40px; }
+.app-brand .ut-logo-nombre { font-size: 19px; }
+.app-brand .ut-logo-por { margin-top: 2px; font-size: 10px; }
+@media (max-width: 520px) { .app-brand .ut-logo-palabras { display: none; } .app-brand .ut-logo-ruta { width: 44px; } }
+.app.utp .app-topbar .app-brand { border-radius: 12px; }
+.app.utp .app-topbar .app-ctx .app-org { font-family: var(--font-editorial); font-weight: 650; letter-spacing: -.01em; }
+.app.utp .app-topbar .app-ctx .app-plan { font-family: var(--font-editorial); font-weight: 700; box-shadow: 0 0 0 1px rgba(7, 17, 31, .08); }
+.app.utp .app-topbar .app-tour { border-radius: 999px; background: color-mix(in srgb, var(--surface) 72%, transparent); font-family: var(--font-editorial); font-weight: 650; letter-spacing: -.01em; }
+.app.utp .app-topbar .app-tour:hover { background: var(--surface); border-color: var(--btn-ghost-line-hover); }
+.app.utp .app-topbar .lang-trigger, .app.utp .app-topbar .ui-pmc__trigger, .app.utp .app-signout-solo { border-radius: 999px; }
+.app.utp .app-topbar .ui-pmc__trigger:hover, .app.utp .app-topbar .lang-trigger:hover, .app.utp .app-signout-solo:hover { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.app.utp .app-topbar .ui-pmc__trigger > .ui-pmc__initial { background: var(--ink); }
+
+/* ── The rail ──────────────────────────────────────────────────────────────
+   Still 288 px, still the marker behind the active entry: a deeper band of
+   sky with the family's hairline. Group headings in the mono of the family's
+   labels. */
+.app.utp .app-sidebar { background: color-mix(in srgb, var(--rail) 72%, transparent); border-right-color: color-mix(in srgb, var(--line) 80%, transparent); }
+.app.utp .app-sidebar .app-nav-sep { font-family: var(--font-mono); letter-spacing: .16em; }
+.app.utp .app-sidebar .app-nav-item { border-radius: 12px; font-family: var(--font-editorial); font-weight: 600; letter-spacing: -.01em; }
+.app.utp .app-sidebar .app-nav-item:hover, .app.utp .app-sidebar .app-nav-item.on:hover { background: color-mix(in srgb, var(--surface) 62%, transparent); }
+.app.utp .app-sidebar .app-nav-item.on { font-weight: 700; }
+.app.utp .app-sidebar .app-nav-item.on .ic { color: var(--brand); }
+.app.utp .app-sidebar .app-setup { border-radius: 16px; }
+.app.utp .app-sidebar .app-setup-unreadable { border-radius: 14px; }
+.app.utp .pfc-teselas li { border-radius: 3px; }
+.app.utp .pfc-teselas li[data-estado="done"] { background: linear-gradient(90deg, var(--ut-azul), var(--ut-cian)); }
+@media (max-width: 860px) {
+  .app.utp .app-sidebar { background: color-mix(in srgb, var(--rail) 88%, transparent); }
+  .app.utp .app-sidebar .app-nav-item, .app.utp .app-sidebar .app-nav-item:hover { border-radius: 999px; background: var(--surface); }
+}
+
+/* ── The content and what is behind it ─────────────────────────────────────
+   The cyan sky of the campaign becomes a soft light at the top; on desktop
+   the castle plate sits behind it, veiled: solid sky under the page heading,
+   open towards the end, and faded into the sky at the bottom. */
+.utp-escena { display: none; }
+@media (min-width: 761px) {
+  .utp-escena { display: block; position: absolute; z-index: -1; top: 0; inset-inline: 0; height: clamp(360px, 38vw, 560px); overflow: hidden; pointer-events: none; }
+  /* MEASURED, NOT ASSUMED (09-12-2026). Inside the dashboard's content the
+     plate's box is not given a layer of its own while it waits at opacity 0,
+     so Chrome did not paint the image until the reveal and then took it as
+     the largest contentful paint (1.3 to 1.6 s on localhost, on three
+     screens). With its own layer the image's first paint happens at opacity
+     0, as on the public pages, and it is never a candidate. If this line
+     goes, measure again. */
+  .utp-escena .ut-escena { height: 100%; will-change: opacity; }
+  .utp-escena .ut-escena img { object-position: 100% 30%; opacity: .58; }
+  .utp-escena .ut-escena--lado::before {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 98%, transparent) 0%, color-mix(in srgb, var(--bg) 96%, transparent) 68%, color-mix(in srgb, var(--bg) 86%, transparent) 80%, color-mix(in srgb, var(--bg) 54%, transparent) 91%, color-mix(in srgb, var(--bg) 36%, transparent) 100%);
+  }
+  .utp-escena .ut-escena::after { background: linear-gradient(0deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 84%, transparent) 30%, transparent 68%); }
+}
+@media print { .utp-escena { display: none; } }
+
+/* ── Type: the family's headings, no serif italic ──────────────────────── */
+.app.utp .pfc-cab .pfc-titular { letter-spacing: -.035em; }
+.app.utp .pfc-cab .pfc-entradilla { font: 500 18px/1.5 var(--font-sans); letter-spacing: -.005em; color: var(--ink-soft); }
+.app.utp .pfc-cab .pfc-entradilla.pfc-entradilla--larga { font-size: 17px; }
+/* The accent inside a heading keeps its place; it is drawn in the heading's
+   own face instead of Instrument Serif italic, as on the public pages. */
+.app.utp .pfc-sec-t em, .app.utp .serif-accent,
+.app.utp .cfu .pfc-cab .cfu-acento,
+.app.utp .cfu .hiw-sec > .hiw-h2 em {
+  font-family: inherit; font-style: normal; font-weight: inherit; font-size: 1em; line-height: inherit; letter-spacing: inherit; color: inherit;
+}
+/* The line under the headline figure of the overview: the family's sans. */
+.app.utp .app-inner .ov .verdict:not(.verdict-empty) .cap { font: 500 19px/1.45 var(--font-sans); letter-spacing: -.005em; color: var(--ink-soft); }
+.app.utp .app-inner .ov .verdict:not(.verdict-empty) .cap b { font-size: 1em; }
+.app.utp .cfu .hiw-sec .hiw-mcard .v { font: 800 26px/1.15 var(--font-editorial); letter-spacing: -.03em; }
+.app.utp .pfc-rotulo, .app.utp .kicker { font-family: var(--font-mono); font-weight: 600; letter-spacing: .14em; }
+.app.utp .pfc-tarjeta-t, .app.utp .card .n.card-title, .app.utp .card-head .n { font-family: var(--font-editorial); font-weight: 700; letter-spacing: -.015em; }
+
+/* ── Cards ─────────────────────────────────────────────────────────────── */
+.app.utp .card { border-color: color-mix(in srgb, var(--line) 78%, transparent); }
+.app.utp .pfc-tarjeta.pfc-tarjeta--plana { background: color-mix(in srgb, var(--surface) 72%, transparent); }
+
+/* ── Buttons: every one a pill; the primary is the mint of the family ────
+   Mint is a FILL: its label is the dark ink #07111F (13.4:1). The blue brand
+   button and the quiet ones keep their role. */
+.app.utp .btn { border-radius: 999px; font-weight: 600; }
+.app.utp .btn-primary {
+  background: linear-gradient(180deg, #8BF5C6 0%, #6FF0B6 52%, #4FE6A6 100%); color: #07111F; border-color: transparent; font-weight: 650;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 10px 24px -14px rgba(16, 120, 80, .55), 0 0 0 1px rgba(7, 17, 31, .08);
+}
+.app.utp .btn-primary:hover { background: linear-gradient(180deg, #9AF7CE 0%, #7DF2BE 52%, #5EEAAF 100%); color: #07111F; }
+.app.utp .btn-primary:disabled { background: linear-gradient(180deg, #8BF5C6 0%, #6FF0B6 52%, #4FE6A6 100%); }
+.app.utp .skip-link { border-radius: 999px; }
+
+/* ── Tabs ──────────────────────────────────────────────────────────────── */
+.app.utp .app-inner .tabs.pfc-tabs a { border-radius: 999px; font-family: var(--font-editorial); font-weight: 600; letter-spacing: -.01em; }
+.app.utp .app-inner .tabs.pfc-tabs a:hover { background: color-mix(in srgb, var(--surface) 62%, transparent); }
+.app.utp .app-inner .tabs.pfc-tabs a[aria-current="page"] { font-weight: 700; }
+
+/* ── Empty states: a small courier of the family, where there is room ─────
+   Desktop only, and only in a box at least 480 px wide (the box is its own
+   size container, so the query measures the box, not the window): the text is
+   centred and at most 46ch wide, so the corner is free. A 12 kB sprite, a
+   background of a pseudo-element: it is requested only where it is painted. */
+.app.utp .empty-state { background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
+.app.utp .empty-state.empty-state--bare { background: none; }
+@media (min-width: 761px) {
+  .app.utp .empty-state:not(.empty-state--bare):not(.empty-state--start) { position: relative; container-type: inline-size; }
+  @container (min-width: 480px) {
+    .app.utp .empty-state:not(.empty-state--bare):not(.empty-state--start)::after {
+      content: ""; position: absolute; inset-inline-end: 20px; bottom: -1px; width: 46px; height: 66px; pointer-events: none;
+      background: url("https://untwice.com/media/sprites/pose/gato-reposo.webp") no-repeat 50% 100% / contain;
+    }
+    [dir="rtl"] .app.utp .empty-state:not(.empty-state--bare):not(.empty-state--start)::after { transform: scaleX(-1); }
+  }
+}
+@media print { .app.utp .empty-state::after { content: none; } }

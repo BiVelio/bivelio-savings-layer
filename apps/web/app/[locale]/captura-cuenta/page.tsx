@@ -8,6 +8,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import "@/vendor/affectui/affectui-acceso.css";
 import "@/app/[locale]/dashboard/panel.css";
 import "@/vendor/affectui/affectui-panel.css";
+// The UnTwice look of the dashboard (level 3): last, as in the dashboard layout.
+import "@/app/[locale]/dashboard/untwice-panel.css";
 
 import { PageHead } from "@/app/components/app/PageHead";
 import { AccountPlanStrip } from "@/app/[locale]/dashboard/components/AccountPlanStrip";
@@ -414,7 +416,7 @@ export default async function CapturaDeCuenta({
   const visibles = estado ? bloques.filter((b) => b.id === estado) : bloques;
 
   return (
-    <div className="app">
+    <div className="app utp">
       <main className="app-main">
         <div className="app-inner">
           <PageHead eyebrow="Solo desarrollo" title="Estados de cuenta, extracto y tu banco" sub="Componentes reales con datos de muestra. No se publica ni se enlaza." />

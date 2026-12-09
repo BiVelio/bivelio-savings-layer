@@ -165,15 +165,15 @@ describe("m28 · un solo nombre", () => {
         expect(mal).toEqual([]);
       });
 
-      it("fuera de los identificadores de código, «Savings» solo queda en el logo dibujado del panel", () => {
+      it("fuera de los identificadores de código, «Savings» ya no queda en ningún texto (el panel lleva el logotipo de UnTwice desde el nivel 3)", () => {
         // En inglés «savings» es además una palabra corriente («Savings over the
         // base»): ahí se vigila el nombre (las dos pruebas de arriba), no la palabra.
         if (loc === "en") return;
         const fuera = Object.entries(d)
           .filter(([k, v]) => !NOMBRE_ANTERIOR_PERMITIDO.has(k) && /Savings/.test(v.replace(IDENTIFICADORES, "")))
           .map(([k]) => k);
-        expect(fuera).toEqual(["app.topbar.brandAria"]);
-        expect(d["app.topbar.brandAria"]).toMatch(/^Savings by BiVelio — /);
+        expect(fuera).toEqual([]);
+        expect(d["app.topbar.brandAria"]).toMatch(/^UnTwice by BiVelio — /);
       });
 
       it("la línea de propiedad dice de quién es UnTwice, con el EIN, sin ® ni ™", () => {

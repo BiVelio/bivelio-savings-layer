@@ -52,11 +52,10 @@
   border-bottom: 1px solid var(--line);
 }
 .app-topbar .brand:hover { text-decoration: none; }
-/* Logo oficial en el topbar: mismo corte que el NavBar público, pero el umbral
-   es 520px porque aquí la cuenta ocupa la derecha. */
+/* La marca del topbar. Desde el nivel 3 de la familia UnTwice (09-12-2026) es
+   el logotipo de UnTwice, texto y SVG en línea: su corte en el móvil (520px,
+   porque aquí la cuenta ocupa la derecha) está en untwice-panel.css. */
 .app-brand { flex: none; }
-.app-logo-mark { display: none; }
-@media (max-width: 520px) { .app-logo-full { display: none; } .app-logo-mark { display: block; } }
 .app-spacer { margin-left: auto; }
 .app-account { display: flex; align-items: center; gap: 12px; }
 /* El correo ES el enlace a Cuenta (privacy, 06-09): la única cosa de la barra
