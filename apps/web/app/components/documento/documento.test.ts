@@ -118,6 +118,10 @@ describe("level 2c · what a reader copies is never altered", () => {
     expect(sinComentarios).toContain(".ut .doc-page .ui-dtc.guia-datos[data-prose] .ui-dtc__table :is(th, td) { overflow-wrap: break-word; }");
   });
 
+  it("the head of the pricing tiers table wraps, so the rate column is never pushed out of a phone", () => {
+    expect(sinComentarios).toContain(".ut .terms-page .precios-tramos .ui-dtc__table thead th { white-space: normal; }");
+  });
+
   it("the breadcrumb is not a text link: the rule of document links leaves it out", () => {
     expect(sinComentarios.match(/a:not\(\.btn, \.ui-bcrc__link\)/g)).toHaveLength(2);
   });

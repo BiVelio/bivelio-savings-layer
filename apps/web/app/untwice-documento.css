@@ -215,6 +215,12 @@
    between words, as the translated guides already do (globals.css); code
    keeps its own rule. If it does not fit, the table slides in its box. */
 .ut .doc-page .ui-dtc.guia-datos[data-prose] .ui-dtc__table :is(th, td) { overflow-wrap: break-word; }
+/* The tiers table of the pricing page has two columns, and the second is the
+   commission rate. The table component keeps a head on ONE line; in mono
+   capitals the first head («MEASURED SAVINGS IN THE PERIOD») grew wider than
+   a phone and pushed the rate past the edge of the box, behind its fade. The
+   head wraps instead, so both columns are in view at every width. */
+.ut .terms-page .precios-tramos .ui-dtc__table thead th { white-space: normal; }
 .ut .terms-page .tbl { border-color: var(--utd-borde); border-radius: 16px; background: var(--utd-tarjeta); }
 .ut .terms-page .tbl th { background: color-mix(in srgb, var(--ink) 4%, transparent); }
 
