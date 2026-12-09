@@ -297,6 +297,12 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               </GradientText>
             </h1>
             <p className="lede">{t("hero.sub")}</p>
+            {/* EL NOMBRE ANTERIOR, UNA VEZ ARRIBA (09-12-2026). Las fichas de
+                Peerlist, Product Hunt y DevHunt se llaman «BiVelio Savings
+                Layer»: quien llega desde ellas ve «UnTwice» en la franja, el
+                sello y el logo, y sin esta línea nada se lo explicaba hasta el
+                pie. Solo en la portada; las demás páginas no lo repiten. */}
+            <p className="hero-antes">{t("hero.antes")}</p>
             <div className="hero-cta">
               <a className="btn" href="#sdk-install">
                 {t("hero.ctaOss")}

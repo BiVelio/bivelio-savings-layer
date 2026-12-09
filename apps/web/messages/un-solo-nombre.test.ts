@@ -65,13 +65,19 @@ const BV_SALA_PERMITIDO = new Set([
   "dashboard.accountPlanStrip.planBody",
   "dashboard.projectorVerifier.onlyChatBody",
   "dashboard.billingState.expiredBody",
+  // Los tres enlaces a LICENSE-CLOUD.md citan el título del documento, que es
+  // «BV-SALA Cloud Services Terms»: es una cita, no el nombre del producto.
+  "pricingPage.governs",
+  "privacyPage.governs",
+  "auth.signupLegal",
 ]);
 
 /**
- * Las únicas cadenas que pueden decir «BiVelio Savings Layer»: la frase del pie
- * (el «antes…», una vez) y el agradecimiento de Peerlist (cita histórica).
+ * Las únicas cadenas que pueden decir «BiVelio Savings Layer»: la línea del
+ * héroe de la portada y la frase del pie (el «antes…», una vez cada una) y el
+ * agradecimiento de Peerlist (cita histórica).
  */
-const NOMBRE_ANTERIOR_PERMITIDO = new Set(["landing.footer.tagline", "landing.thanks.body", "landing.thanks.alt"]);
+const NOMBRE_ANTERIOR_PERMITIDO = new Set(["landing.hero.antes", "landing.footer.tagline", "landing.thanks.body", "landing.thanks.alt"]);
 
 /** Cómo se dice «antes» en cada idioma, tal como va en la frase del pie. */
 const ANTES: Record<(typeof LOCALES)[number], string> = {
@@ -135,7 +141,7 @@ describe("m28 · un solo nombre", () => {
         }
       });
 
-      it("el nombre anterior solo queda en la frase del pie y en el agradecimiento de Peerlist", () => {
+      it("el nombre anterior solo queda en el héroe de la portada, la frase del pie y el agradecimiento de Peerlist", () => {
         const fuera = Object.entries(d)
           .filter(([k, v]) => /Savings[ -]Layer/.test(v.replace(IDENTIFICADORES, "")) && !NOMBRE_ANTERIOR_PERMITIDO.has(k))
           .map(([k]) => k);
@@ -178,6 +184,20 @@ describe("m28 · un solo nombre", () => {
         expect(frase).not.toMatch(/[®™]/);
       });
 
+      it("el héroe de la portada dice el nombre anterior una vez, con el mismo «antes» que el pie", () => {
+        // Quien llega desde una ficha llamada «BiVelio Savings Layer» (Peerlist,
+        // Product Hunt, DevHunt) tiene que ver el puente arriba, no solo en el pie.
+        expect(d["landing.hero.antes"]).toBe(`UnTwice, ${ANTES[loc]} BiVelio Savings Layer.`);
+      });
+
+      it("la cuenta se llama de una sola manera: «UnTwice Cloud»", () => {
+        // Antes convivían «UnTwice account» (la descarga del skill) y «UnTwice
+        // Cloud account» (el alta y la portada). Es la misma cuenta.
+        for (const k of ["landing.skill.aiCuenta", "auth.successBody", "landing.ways.cloud.account"]) {
+          expect(d[k], `${loc} ${k}`).toMatch(/UnTwice[ -]Cloud/);
+        }
+      });
+
       it("el pie presenta el producto por su nombre, sin el lema corporativo", () => {
         const frase = d["landing.footer.tagline"]!;
         // El nombre de hoy, en negrita, y el anterior UNA vez, entre paréntesis.
@@ -210,5 +230,22 @@ describe("m28 · un solo nombre", () => {
 
   it("en: el lema corporativo ya no está en el pie", () => {
     expect(cargar("en")["landing.footer.tagline"]).not.toMatch(/operating system/i);
+  });
+});
+
+describe("m28 · el «antes…» de la portada", () => {
+  it("la portada lo pinta una vez, en el héroe y bajo la entradilla; ninguna otra página lo usa", () => {
+    const APP = new URL("../app/", import.meta.url);
+    const fuentes = (readdirSync(APP, { recursive: true }) as string[]).filter((p) => /\.tsx$/.test(p) && !/\.test\.tsx$/.test(p));
+    const usan = fuentes.filter((p) => /hero\.antes/.test(readFileSync(new URL(p, APP), "utf8")));
+    expect(usan).toEqual(["[locale]/page.tsx"]);
+    const portada = readFileSync(new URL("[locale]/page.tsx", APP), "utf8");
+    expect(portada.match(/t\("hero\.antes"\)/g)).toHaveLength(1);
+    const lede = portada.indexOf('t("hero.sub")');
+    const antes = portada.indexOf('t("hero.antes")');
+    const cta = portada.indexOf('className="hero-cta"');
+    expect(lede).toBeGreaterThan(-1);
+    expect(antes).toBeGreaterThan(lede);
+    expect(cta).toBeGreaterThan(antes);
   });
 });

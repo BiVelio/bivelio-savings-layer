@@ -160,7 +160,7 @@
     "emailPlaceholder": "you@company.com",
     "password": "Password",
     "createAccountCta": "Create account →",
-    "signupLegal": "By creating an account you accept the <terms>UnTwice Cloud terms</terms> and the <privacy>privacy policy</privacy>.",
+    "signupLegal": "By creating an account you accept the <terms>BV-SALA Cloud Services Terms</terms> and the <privacy>privacy policy</privacy>.",
     "signInCta": "Sign in →",
     "loadingEllipsis": "…",
     "notWired": "Sign-in isn't wired up yet — set NEXT_PUBLIC_SUPABASE_ANON_KEY in the deploy.",
@@ -1267,6 +1267,7 @@
       "titleAccent": "Verify every saving.",
       "titleMark": "saving",
       "sub": "Run the open-source engine on your own infrastructure. Connect UnTwice Cloud to centralize measurement and management for your team, on flat-fee plans.",
+      "antes": "UnTwice, formerly BiVelio Savings Layer.",
       "ctaStart": "Start with Measure",
       "ctaStartNote": "Measure is the free UnTwice Cloud plan: {orgs, plural, one {# organization} other {# organizations}}, {seats} seats and {requests} requests a day.",
       "ctaBench": "See reproducible results",
@@ -1359,7 +1360,7 @@
       "ccNota": "One command: installs into ~/.claude/skills and activates by itself when the conversation turns to limits or saving tokens.",
       "cxNota": "Codex has no skills: the same discipline ships as a marked block in your AGENTS.md (~/.codex) — always on; delete the block to turn it off. Your AGENTS.md outside the marks is never touched. Works with ChatGPT accounts and API keys, and under bvsala codex (COMMUNITY mode) its effect is measured.",
       "aiDescargar": "Download savings-mode.zip",
-      "aiCuenta": "The download asks for your (free) UnTwice account: adoption becomes a real metric, with identity — the skill itself carries no telemetry at all.",
+      "aiCuenta": "The download asks for your (free) UnTwice Cloud account: adoption becomes a real metric, with identity — the skill itself carries no telemetry at all.",
       "aiPaso1": "On claude.ai enable “Code execution and file creation” (Settings → Capabilities).",
       "aiPaso2": "Then upload the zip under Customize → Skills: it appears with its own toggle, private to your account."
     },
@@ -2326,7 +2327,7 @@
     "title": "Open-source engine.",
     "titleAccent": "Cloud control for your team.",
     "titleMark": "team",
-    "governs": "This page describes how the service works today; the <license>UnTwice Cloud terms (LICENSE-CLOUD.md)</license> and the <terms>BiVelio Terms</terms> govern.",
+    "governs": "This page describes how the service works today; the <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> and the <terms>BiVelio Terms</terms> govern.",
     "lede": "The engine is open source: no key needed. This page prices UnTwice Cloud, the optional cloud — Measure free, then Pro per seat or a Team plan, with no commission on your savings. Every figure here is read from the same code that bills you, so it changes when the price changes.",
     "plans": {
       "title": "Plans",
@@ -2498,7 +2499,7 @@
     "metaDescription": "The exact list of what the SDK and the local gateway send to BiVelio, what they never send, and how long BiVelio keeps it.",
     "eyebrow": "Privacy",
     "title": "What leaves your infrastructure",
-    "governs": "This page describes how the service works today; the <license>UnTwice Cloud terms (LICENSE-CLOUD.md)</license> and the <terms>BiVelio Terms</terms> govern.",
+    "governs": "This page describes how the service works today; the <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> and the <terms>BiVelio Terms</terms> govern.",
     "lede": "What the Software (the SDK and the local gateway) sends to BiVelio, what it never sends, and how long BiVelio keeps it.",
     "never": {
       "title": "Never sent to BiVelio",

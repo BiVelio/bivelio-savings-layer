@@ -21,7 +21,7 @@ type Etiqueta = (c: ReactNode) => ReactNode;
 
 /**
  * Las dos etiquetas rich de la línea que abre /pricing y /privacy («This page
- * describes how the service works today; the <license>Savings Cloud terms
+ * describes how the service works today; the <license>BV-SALA Cloud Services Terms
  * (LICENSE-CLOUD.md)</license> and the <terms>BiVelio Terms</terms> govern.»).
  * Esas páginas DESCRIBEN el servicio de hoy; lo que rige son las condiciones de
  * la nube y los BiVelio Terms. La etiqueta se sigue llamando `license` para no

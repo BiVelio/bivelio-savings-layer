@@ -160,7 +160,7 @@
     "emailPlaceholder": "tu@empresa.com",
     "password": "Contrasenya",
     "createAccountCta": "Crea el compte →",
-    "signupLegal": "En crear el compte acceptes les <terms>condicions d'UnTwice Cloud</terms> i la <privacy>política de privadesa</privacy>.",
+    "signupLegal": "En crear el compte acceptes els <terms>BV-SALA Cloud Services Terms</terms> i la <privacy>política de privadesa</privacy>.",
     "signInCta": "Inicia la sessió →",
     "loadingEllipsis": "…",
     "notWired": "L'inici de sessió encara no està configurat: defineix NEXT_PUBLIC_SUPABASE_ANON_KEY al desplegament.",
@@ -1267,6 +1267,7 @@
       "titleAccent": "Comprova cada estalvi.",
       "titleMark": "estalvi",
       "sub": "Executa el motor open source a la teva infraestructura. Connecta UnTwice Cloud per centralitzar el mesurament i la gestió del teu equip, amb plans de quota fixa.",
+      "antes": "UnTwice, abans BiVelio Savings Layer.",
       "ctaStart": "Comença amb Measure",
       "ctaStartNote": "Measure és el pla gratuït d'UnTwice Cloud: {orgs, plural, one {# organització} other {# organitzacions}}, {seats} seients i {requests} peticions al dia.",
       "ctaBench": "Veure resultats reproduïbles",
@@ -1359,7 +1360,7 @@
       "ccNota": "Una sola ordre: s'instal·la a ~/.claude/skills i s'activa sol quan la conversa parla de límits o d'estalviar tokens.",
       "cxNota": "Codex no té skills: la mateixa disciplina viatja com a bloc marcat del teu AGENTS.md (~/.codex) — sempre activa; esborra el bloc per apagar-la. El teu AGENTS.md fora de les marques no es toca mai. Funciona amb compte ChatGPT i amb clau API, i sota bvsala codex (mode Community) el seu efecte es mesura.",
       "aiDescargar": "Descarregar savings-mode.zip",
-      "aiCuenta": "La descàrrega demana el teu compte d'UnTwice (gratuït): així l'adopció és una mètrica real, amb identitat — l'skill en si no porta cap telemetria.",
+      "aiCuenta": "La descàrrega demana el teu compte d'UnTwice Cloud (gratuït): així l'adopció és una mètrica real, amb identitat — l'skill en si no porta cap telemetria.",
       "aiPaso1": "A claude.ai activa «Code execution and file creation» (Settings → Capabilities).",
       "aiPaso2": "Després puja el zip a Customize → Skills: apareix amb el seu interruptor, privat al teu compte."
     },
@@ -2326,7 +2327,7 @@
     "title": "Motor open source.",
     "titleAccent": "Control cloud per al teu equip.",
     "titleMark": "equip",
-    "governs": "Aquesta pàgina descriu com funciona el servei avui; regeixen les <license>condicions d'UnTwice Cloud (LICENSE-CLOUD.md)</license> i els <terms>Termes de BiVelio</terms>.",
+    "governs": "Aquesta pàgina descriu com funciona el servei avui; regeixen els <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> i els <terms>Termes de BiVelio</terms>.",
     "lede": "El motor és open source: no necessita claus. Aquesta pàgina posa preu a UnTwice Cloud, el núvol opcional — Measure gratuït, després Pro per seient o un pla Team, sense comissió sobre el teu estalvi. Cada xifra d'aquesta pàgina es llegeix del mateix codi que et factura, així que canvia quan canvia el preu.",
     "plans": {
       "title": "Plans",
@@ -2498,7 +2499,7 @@
     "metaDescription": "La llista exacta del que l'SDK i el gateway local envien a BiVelio, el que no envien mai i quant de temps ho guarda BiVelio.",
     "eyebrow": "Privadesa",
     "title": "Què surt de la teva infraestructura",
-    "governs": "Aquesta pàgina descriu com funciona el servei avui; regeixen les <license>condicions d'UnTwice Cloud (LICENSE-CLOUD.md)</license> i els <terms>Termes de BiVelio</terms>.",
+    "governs": "Aquesta pàgina descriu com funciona el servei avui; regeixen els <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> i els <terms>Termes de BiVelio</terms>.",
     "lede": "Què envia el Software (l'SDK i el gateway local) a BiVelio, què no envia mai i quant de temps ho guarda BiVelio.",
     "never": {
       "title": "El que no s'envia mai a BiVelio",

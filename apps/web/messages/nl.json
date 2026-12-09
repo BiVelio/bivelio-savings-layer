@@ -160,7 +160,7 @@
     "emailPlaceholder": "jij@bedrijf.com",
     "password": "Wachtwoord",
     "createAccountCta": "Account aanmaken →",
-    "signupLegal": "Door een account aan te maken ga je akkoord met de <terms>voorwaarden van UnTwice Cloud</terms> en het <privacy>privacybeleid</privacy>.",
+    "signupLegal": "Door een account aan te maken ga je akkoord met de <terms>BV-SALA Cloud Services Terms</terms> en het <privacy>privacybeleid</privacy>.",
     "signInCta": "Inloggen →",
     "loadingEllipsis": "…",
     "notWired": "Inloggen is nog niet gekoppeld — stel NEXT_PUBLIC_SUPABASE_ANON_KEY in bij de deploy.",
@@ -1267,6 +1267,7 @@
       "titleAccent": "Controleer elke besparing.",
       "titleMark": "besparing",
       "sub": "Draai de open-source-engine op je eigen infrastructuur. Koppel UnTwice Cloud om meting en beheer voor je team te centraliseren, met vaste tarieven.",
+      "antes": "UnTwice, voorheen BiVelio Savings Layer.",
       "ctaStart": "Starten met Measure",
       "ctaStartNote": "Measure is het gratis plan van UnTwice Cloud: {orgs, plural, one {# organisatie} other {# organisaties}}, {seats} seats en {requests} verzoeken per dag.",
       "ctaBench": "Reproduceerbare resultaten bekijken",
@@ -1359,7 +1360,7 @@
       "ccNota": "Eén commando: installeert in ~/.claude/skills en activeert zichzelf zodra het gesprek over limieten of tokens besparen gaat.",
       "cxNota": "Codex heeft geen skills: dezelfde discipline reist als gemarkeerd blok in je AGENTS.md (~/.codex) — altijd actief; verwijder het blok om het uit te zetten. Je AGENTS.md buiten de markeringen wordt nooit aangeraakt. Werkt met ChatGPT-account en API-sleutel, en onder bvsala codex (Community-modus) wordt het effect gemeten.",
       "aiDescargar": "Download savings-mode.zip",
-      "aiCuenta": "De download vraagt om je (gratis) UnTwice-account: zo wordt adoptie een echte metriek, met identiteit — de skill zelf bevat geen enkele telemetrie.",
+      "aiCuenta": "De download vraagt om je (gratis) UnTwice Cloud-account: zo wordt adoptie een echte metriek, met identiteit — de skill zelf bevat geen enkele telemetrie.",
       "aiPaso1": "Zet op claude.ai “Code execution and file creation” aan (Settings → Capabilities).",
       "aiPaso2": "Upload daarna de zip onder Customize → Skills: hij verschijnt met zijn eigen schakelaar, privé in je account."
     },
@@ -2326,7 +2327,7 @@
     "title": "Open-source-engine.",
     "titleAccent": "Cloudcontrole voor je team.",
     "titleMark": "team",
-    "governs": "Deze pagina beschrijft hoe de dienst vandaag werkt; de <license>voorwaarden van UnTwice Cloud (LICENSE-CLOUD.md)</license> en de <terms>BiVelio-voorwaarden</terms> zijn leidend.",
+    "governs": "Deze pagina beschrijft hoe de dienst vandaag werkt; de <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> en de <terms>BiVelio-voorwaarden</terms> zijn leidend.",
     "lede": "De engine is open source: geen sleutel nodig. Deze pagina prijst UnTwice Cloud, de optionele cloud — Measure gratis, daarna Pro per seat of een Team-plan, zonder commissie op je besparing. Elk cijfer hier komt uit dezelfde code die je factureert, en verandert als de prijs verandert.",
     "plans": {
       "title": "Plannen",
@@ -2498,7 +2499,7 @@
     "metaDescription": "De exacte lijst van wat de SDK en de lokale gateway naar BiVelio sturen, wat ze nooit sturen en hoe lang BiVelio het bewaart.",
     "eyebrow": "Privacy",
     "title": "Wat je infrastructuur verlaat",
-    "governs": "Deze pagina beschrijft hoe de dienst vandaag werkt; de <license>voorwaarden van UnTwice Cloud (LICENSE-CLOUD.md)</license> en de <terms>BiVelio-voorwaarden</terms> zijn leidend.",
+    "governs": "Deze pagina beschrijft hoe de dienst vandaag werkt; de <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> en de <terms>BiVelio-voorwaarden</terms> zijn leidend.",
     "lede": "Wat de Software (de SDK en de lokale gateway) naar BiVelio stuurt, wat ze nooit stuurt en hoe lang BiVelio het bewaart.",
     "never": {
       "title": "Wat nooit naar BiVelio gaat",

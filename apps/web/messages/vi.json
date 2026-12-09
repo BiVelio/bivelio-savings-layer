@@ -160,7 +160,7 @@
     "emailPlaceholder": "ban@congty.com",
     "password": "Mật khẩu",
     "createAccountCta": "Tạo tài khoản →",
-    "signupLegal": "Khi tạo tài khoản, bạn chấp nhận <terms>điều khoản của UnTwice Cloud</terms> và <privacy>chính sách quyền riêng tư</privacy>.",
+    "signupLegal": "Khi tạo tài khoản, bạn chấp nhận <terms>BV-SALA Cloud Services Terms</terms> và <privacy>chính sách quyền riêng tư</privacy>.",
     "signInCta": "Đăng nhập →",
     "loadingEllipsis": "…",
     "notWired": "Tính năng đăng nhập chưa được kết nối — hãy đặt NEXT_PUBLIC_SUPABASE_ANON_KEY trong bản triển khai.",
@@ -1267,6 +1267,7 @@
       "titleAccent": "Kiểm chứng từng khoản tiết kiệm.",
       "titleMark": "tiết kiệm",
       "sub": "Chạy engine mã nguồn mở trên hạ tầng của chính bạn. Kết nối UnTwice Cloud để tập trung việc đo lường và quản lý cho cả nhóm, với các gói phí cố định.",
+      "antes": "UnTwice, trước đây là BiVelio Savings Layer.",
       "ctaStart": "Bắt đầu với Measure",
       "ctaStartNote": "Measure là gói miễn phí của UnTwice Cloud: {orgs} tổ chức, {seats} chỗ và {requests} yêu cầu mỗi ngày.",
       "ctaBench": "Xem kết quả có thể tái lập",
@@ -1359,7 +1360,7 @@
       "ccNota": "Một lệnh duy nhất: cài vào ~/.claude/skills và tự kích hoạt khi cuộc trò chuyện nói về giới hạn hoặc tiết kiệm token.",
       "cxNota": "Codex không có skill: cùng kỷ luật đó đi dưới dạng khối được đánh dấu trong AGENTS.md của bạn (~/.codex) — luôn bật; xóa khối để tắt. AGENTS.md của bạn ngoài các dấu không bao giờ bị đụng tới. Hoạt động với tài khoản ChatGPT và API key, và dưới bvsala codex (chế độ Community) hiệu quả của nó được đo.",
       "aiDescargar": "Tải savings-mode.zip",
-      "aiCuenta": "Việc tải xuống yêu cầu tài khoản UnTwice (miễn phí) của bạn: nhờ đó mức độ sử dụng là một chỉ số thật, có danh tính — bản thân skill không chứa bất kỳ telemetry nào.",
+      "aiCuenta": "Việc tải xuống yêu cầu tài khoản UnTwice Cloud (miễn phí) của bạn: nhờ đó mức độ sử dụng là một chỉ số thật, có danh tính — bản thân skill không chứa bất kỳ telemetry nào.",
       "aiPaso1": "Trên claude.ai, bật “Code execution and file creation” (Settings → Capabilities).",
       "aiPaso2": "Sau đó tải zip lên trong Customize → Skills: nó xuất hiện với công tắc riêng, riêng tư trong tài khoản của bạn."
     },
@@ -2326,7 +2327,7 @@
     "title": "Engine mã nguồn mở.",
     "titleAccent": "Kiểm soát trên cloud cho nhóm của bạn.",
     "titleMark": "nhóm của bạn",
-    "governs": "Trang này mô tả cách dịch vụ hoạt động hiện nay; văn bản có hiệu lực là <license>điều khoản của UnTwice Cloud (LICENSE-CLOUD.md)</license> và <terms>Điều khoản của BiVelio</terms>.",
+    "governs": "Trang này mô tả cách dịch vụ hoạt động hiện nay; văn bản có hiệu lực là <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> và <terms>Điều khoản của BiVelio</terms>.",
     "lede": "Engine là mã nguồn mở: không cần khóa. Trang này định giá UnTwice Cloud, phần cloud tùy chọn — Measure miễn phí, rồi Pro theo chỗ hoặc gói Team, không hoa hồng trên khoản tiết kiệm của bạn. Mọi con số ở đây đọc từ chính mã tính phí bạn, nên nó đổi khi giá đổi.",
     "plans": {
       "title": "Các gói",
@@ -2498,7 +2499,7 @@
     "metaDescription": "Danh sách chính xác những gì SDK và gateway cục bộ gửi tới BiVelio, những gì chúng không bao giờ gửi, và BiVelio lưu giữ bao lâu.",
     "eyebrow": "Quyền riêng tư",
     "title": "Những gì rời khỏi hạ tầng của bạn",
-    "governs": "Trang này mô tả cách dịch vụ hoạt động hiện nay; văn bản có hiệu lực là <license>điều khoản của UnTwice Cloud (LICENSE-CLOUD.md)</license> và <terms>Điều khoản của BiVelio</terms>.",
+    "governs": "Trang này mô tả cách dịch vụ hoạt động hiện nay; văn bản có hiệu lực là <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> và <terms>Điều khoản của BiVelio</terms>.",
     "lede": "Những gì Phần mềm (SDK và gateway cục bộ) gửi tới BiVelio, những gì nó không bao giờ gửi, và BiVelio lưu giữ chúng bao lâu.",
     "never": {
       "title": "Không bao giờ gửi tới BiVelio",

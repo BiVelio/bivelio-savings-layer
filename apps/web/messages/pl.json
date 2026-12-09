@@ -160,7 +160,7 @@
     "emailPlaceholder": "ty@firma.com",
     "password": "Hasło",
     "createAccountCta": "Załóż konto →",
-    "signupLegal": "Zakładając konto, akceptujesz <terms>warunki UnTwice Cloud</terms> i <privacy>politykę prywatności</privacy>.",
+    "signupLegal": "Zakładając konto, akceptujesz <terms>BV-SALA Cloud Services Terms</terms> i <privacy>politykę prywatności</privacy>.",
     "signInCta": "Zaloguj się →",
     "loadingEllipsis": "…",
     "notWired": "Logowanie nie jest jeszcze skonfigurowane — ustaw NEXT_PUBLIC_SUPABASE_ANON_KEY we wdrożeniu.",
@@ -1267,6 +1267,7 @@
       "titleAccent": "Sprawdź każdą oszczędność.",
       "titleMark": "oszczędność",
       "sub": "Uruchom silnik open source we własnej infrastrukturze. Połącz UnTwice Cloud, aby scentralizować pomiary i zarządzanie zespołem – w planach o stałej opłacie.",
+      "antes": "UnTwice, dawniej BiVelio Savings Layer.",
       "ctaStart": "Zacznij od Measure",
       "ctaStartNote": "Measure to darmowy plan UnTwice Cloud: {orgs, plural, one {# organizacja} few {# organizacje} other {# organizacji}}, do {seats} stanowisk i {requests} żądań dziennie.",
       "ctaBench": "Zobacz powtarzalne wyniki",
@@ -1359,7 +1360,7 @@
       "ccNota": "Jedno polecenie: instaluje się w ~/.claude/skills i aktywuje sam, gdy rozmowa schodzi na limity lub oszczędzanie tokenów.",
       "cxNota": "Codex nie ma skilli: ta sama dyscyplina podróżuje jako oznaczony blok w Twoim AGENTS.md (~/.codex) — zawsze aktywna; usuń blok, aby ją wyłączyć. Twój AGENTS.md poza znacznikami nigdy nie jest ruszany. Działa z kontem ChatGPT i kluczem API, a pod bvsala codex (tryb Community) jej efekt jest mierzony.",
       "aiDescargar": "Pobierz savings-mode.zip",
-      "aiCuenta": "Pobranie wymaga (darmowego) konta UnTwice: dzięki temu adopcja jest prawdziwą metryką, z tożsamością — sam skill nie zawiera żadnej telemetrii.",
+      "aiCuenta": "Pobranie wymaga (darmowego) konta UnTwice Cloud: dzięki temu adopcja jest prawdziwą metryką, z tożsamością — sam skill nie zawiera żadnej telemetrii.",
       "aiPaso1": "Na claude.ai włącz „Code execution and file creation” (Settings → Capabilities).",
       "aiPaso2": "Następnie wgraj zip w Customize → Skills: pojawi się z własnym przełącznikiem, prywatny na Twoim koncie."
     },
@@ -2326,7 +2327,7 @@
     "title": "Silnik open source.",
     "titleAccent": "Kontrola w chmurze dla Twojego zespołu.",
     "titleMark": "zespołu",
-    "governs": "Ta strona opisuje, jak usługa działa dziś; wiążące są <license>warunki UnTwice Cloud (LICENSE-CLOUD.md)</license> i <terms>Warunki BiVelio</terms>.",
+    "governs": "Ta strona opisuje, jak usługa działa dziś; wiążące są <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> i <terms>Warunki BiVelio</terms>.",
     "lede": "Silnik jest open source: nie potrzebuje kluczy. Ta strona wycenia UnTwice Cloud, opcjonalną chmurę — Measure za darmo, potem Pro za stanowisko lub plan Team, bez prowizji od Twoich oszczędności. Każda liczba na tej stronie pochodzi z tego samego kodu, który Cię rozlicza, i zmienia się, gdy zmienia się cena.",
     "plans": {
       "title": "Plany",
@@ -2498,7 +2499,7 @@
     "metaDescription": "Dokładna lista tego, co SDK i lokalny gateway wysyłają do BiVelio, czego nigdy nie wysyłają i jak długo BiVelio to przechowuje.",
     "eyebrow": "Prywatność",
     "title": "Co opuszcza Twoją infrastrukturę",
-    "governs": "Ta strona opisuje, jak usługa działa dziś; wiążące są <license>warunki UnTwice Cloud (LICENSE-CLOUD.md)</license> i <terms>Warunki BiVelio</terms>.",
+    "governs": "Ta strona opisuje, jak usługa działa dziś; wiążące są <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> i <terms>Warunki BiVelio</terms>.",
     "lede": "Co Oprogramowanie (SDK i lokalny gateway) wysyła do BiVelio, czego nigdy nie wysyła i jak długo BiVelio to przechowuje.",
     "never": {
       "title": "Czego nigdy nie wysyła się do BiVelio",

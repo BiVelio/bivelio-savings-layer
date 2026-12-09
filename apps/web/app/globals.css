@@ -1934,6 +1934,8 @@ textarea.proj-ta:focus { outline: none; border-color: var(--brand); box-shadow: 
 }
 .lp .hero-panel h1 .u { display: block; }
 .lp .hero-panel .lede { font-size: clamp(16px, 1.35vw, 18.5px); line-height: 1.55; max-width: 56ch; margin: 0 0 26px; text-wrap: balance; }
+/* El nombre anterior, bajo la entradilla: pequeño y tenue, pegado a ella. */
+.lp .hero-panel .hero-antes { margin: -14px 0 24px; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
 .lp .hero-panel .hero-cta { justify-content: center; }
 .lp .hero-panel .hero-cta .btn { padding: 12px 22px; font-size: 15px; }
 

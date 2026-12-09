@@ -160,7 +160,7 @@
     "emailPlaceholder": "tu@azienda.com",
     "password": "Password",
     "createAccountCta": "Crea account →",
-    "signupLegal": "Creando l'account accetti le <terms>condizioni di UnTwice Cloud</terms> e l'<privacy>informativa sulla privacy</privacy>.",
+    "signupLegal": "Creando l'account accetti i <terms>BV-SALA Cloud Services Terms</terms> e l'<privacy>informativa sulla privacy</privacy>.",
     "signInCta": "Accedi →",
     "loadingEllipsis": "…",
     "notWired": "L'accesso non è ancora configurato: imposta NEXT_PUBLIC_SUPABASE_ANON_KEY nel deploy.",
@@ -1267,6 +1267,7 @@
       "titleAccent": "Verifica ogni risparmio.",
       "titleMark": "risparmio",
       "sub": "Esegui il motore open source nella tua infrastruttura. Collega UnTwice Cloud per centralizzare la misurazione e la gestione del tuo team, con piani a canone fisso.",
+      "antes": "UnTwice, in precedenza BiVelio Savings Layer.",
       "ctaStart": "Inizia con Measure",
       "ctaStartNote": "Measure è il piano gratuito di UnTwice Cloud: {orgs, plural, one {# organizzazione} other {# organizzazioni}}, {seats} postazioni e {requests} richieste al giorno.",
       "ctaBench": "Vedi i risultati riproducibili",
@@ -1359,7 +1360,7 @@
       "ccNota": "Un solo comando: si installa in ~/.claude/skills e si attiva da sola quando la conversazione parla di limiti o di risparmiare token.",
       "cxNota": "Codex non ha skills: la stessa disciplina viaggia come blocco marcato del tuo AGENTS.md (~/.codex) — sempre attiva; elimina il blocco per spegnerla. Il tuo AGENTS.md fuori dai marcatori non si tocca mai. Funziona con account ChatGPT e con chiave API, e sotto bvsala codex (modalità Community) il suo effetto si misura.",
       "aiDescargar": "Scarica savings-mode.zip",
-      "aiCuenta": "Il download richiede il tuo account UnTwice (gratuito): così l'adozione è una metrica reale, con identità — la skill in sé non contiene alcuna telemetria.",
+      "aiCuenta": "Il download richiede il tuo account UnTwice Cloud (gratuito): così l'adozione è una metrica reale, con identità — la skill in sé non contiene alcuna telemetria.",
       "aiPaso1": "Su claude.ai attiva «Code execution and file creation» (Settings → Capabilities).",
       "aiPaso2": "Poi carica lo zip in Customize → Skills: appare con il suo interruttore, privato nel tuo account."
     },
@@ -2326,7 +2327,7 @@
     "title": "Motore open source.",
     "titleAccent": "Controllo cloud per il tuo team.",
     "titleMark": "team",
-    "governs": "Questa pagina descrive come funziona il servizio oggi; prevalgono le <license>condizioni di UnTwice Cloud (LICENSE-CLOUD.md)</license> e i <terms>Termini di BiVelio</terms>.",
+    "governs": "Questa pagina descrive come funziona il servizio oggi; prevalgono i <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> e i <terms>Termini di BiVelio</terms>.",
     "lede": "Il motore è open source: nessuna chiave. Questa pagina dà un prezzo a UnTwice Cloud, il cloud opzionale — Measure gratis, poi Pro per postazione o un piano Team, senza commissioni sul tuo risparmio. Ogni cifra qui viene dallo stesso codice che ti fattura, e cambia quando cambia il prezzo.",
     "plans": {
       "title": "Piani",
@@ -2498,7 +2499,7 @@
     "metaDescription": "L'elenco esatto di ciò che l'SDK e il gateway locale inviano a BiVelio, di ciò che non inviano mai e di quanto tempo BiVelio lo conserva.",
     "eyebrow": "Privacy",
     "title": "Cosa esce dalla tua infrastruttura",
-    "governs": "Questa pagina descrive come funziona il servizio oggi; prevalgono le <license>condizioni di UnTwice Cloud (LICENSE-CLOUD.md)</license> e i <terms>Termini di BiVelio</terms>.",
+    "governs": "Questa pagina descrive come funziona il servizio oggi; prevalgono i <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> e i <terms>Termini di BiVelio</terms>.",
     "lede": "Che cosa invia il Software (l'SDK e il gateway locale) a BiVelio, che cosa non invia mai e per quanto tempo BiVelio lo conserva.",
     "never": {
       "title": "Cosa non viene mai inviato a BiVelio",

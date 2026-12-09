@@ -163,7 +163,7 @@ const provider = new OpenAICompatibleProvider({
 const layer = createSavingsLayer({
   provider,
   // OPEN CORE: nothing else is required — COMMUNITY mode, zero telemetry.
-  // Savings Cloud (optional) — the same three lines your dashboard and `init` print:
+  // UnTwice Cloud (optional) — the same three lines your dashboard and `init` print:
   //   licenseKey: process.env.BIVELIO_LICENSE_KEY || undefined,
   //   licenseServerUrl: "https://savings.bivelio.com",
   //   serviceAccountKey: process.env.BIVELIO_SERVICE_KEY || undefined,
@@ -494,7 +494,7 @@ const provider = new OpenAICompatibleProvider({
 const layer = createSavingsLayer({
   provider,
   // OPEN CORE: nothing else is required — COMMUNITY mode, zero telemetry.
-  // Savings Cloud (optional) — the same three lines your dashboard and `init` print:
+  // UnTwice Cloud (optional) — the same three lines your dashboard and `init` print:
   //   licenseKey: process.env.BIVELIO_LICENSE_KEY || undefined,
   //   licenseServerUrl: "https://savings.bivelio.com",
   //   serviceAccountKey: process.env.BIVELIO_SERVICE_KEY || undefined,

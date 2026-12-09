@@ -160,7 +160,7 @@
     "emailPlaceholder": "vous@entreprise.com",
     "password": "Mot de passe",
     "createAccountCta": "Créer un compte →",
-    "signupLegal": "En créant un compte, vous acceptez les <terms>conditions d'UnTwice Cloud</terms> et la <privacy>politique de confidentialité</privacy>.",
+    "signupLegal": "En créant un compte, vous acceptez les <terms>BV-SALA Cloud Services Terms</terms> et la <privacy>politique de confidentialité</privacy>.",
     "signInCta": "Se connecter →",
     "loadingEllipsis": "…",
     "notWired": "La connexion n'est pas encore configurée — définissez NEXT_PUBLIC_SUPABASE_ANON_KEY dans le déploiement.",
@@ -1267,6 +1267,7 @@
       "titleAccent": "Vérifiez chaque économie.",
       "titleMark": "économie",
       "sub": "Exécutez le moteur open source sur votre infrastructure. Connectez UnTwice Cloud pour centraliser la mesure et la gestion de votre équipe, avec des formules à tarif fixe.",
+      "antes": "UnTwice, anciennement BiVelio Savings Layer.",
       "ctaStart": "Commencer avec Measure",
       "ctaStartNote": "Measure est le plan gratuit d'UnTwice Cloud : {orgs, plural, one {# organisation} other {# organisations}}, {seats} sièges et {requests} requêtes par jour.",
       "ctaBench": "Voir les résultats reproductibles",
@@ -1359,7 +1360,7 @@
       "ccNota": "Une seule commande : s'installe dans ~/.claude/skills et s'active seul quand la conversation parle de limites ou d'économiser des tokens.",
       "cxNota": "Codex n'a pas de skills : la même discipline voyage comme bloc balisé de votre AGENTS.md (~/.codex) — toujours active ; supprimez le bloc pour l'éteindre. Votre AGENTS.md hors des balises n'est jamais touché. Fonctionne avec compte ChatGPT et clé API, et sous bvsala codex (mode Community) son effet est mesuré.",
       "aiDescargar": "Télécharger savings-mode.zip",
-      "aiCuenta": "Le téléchargement demande votre compte UnTwice (gratuit) : l'adoption devient une métrique réelle, avec identité — le skill lui-même n'embarque aucune télémétrie.",
+      "aiCuenta": "Le téléchargement demande votre compte UnTwice Cloud (gratuit) : l'adoption devient une métrique réelle, avec identité — le skill lui-même n'embarque aucune télémétrie.",
       "aiPaso1": "Sur claude.ai, activez « Code execution and file creation » (Settings → Capabilities).",
       "aiPaso2": "Puis téléversez le zip dans Customize → Skills : il apparaît avec son interrupteur, privé sur votre compte."
     },
@@ -2326,7 +2327,7 @@
     "title": "Moteur open source.",
     "titleAccent": "Contrôle cloud pour votre équipe.",
     "titleMark": "équipe",
-    "governs": "Cette page décrit le fonctionnement actuel du service ; les <license>conditions d'UnTwice Cloud (LICENSE-CLOUD.md)</license> et les <terms>Conditions de BiVelio</terms> prévalent.",
+    "governs": "Cette page décrit le fonctionnement actuel du service ; les <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> et les <terms>Conditions de BiVelio</terms> prévalent.",
     "lede": "Le moteur est open source : aucune clé requise. Cette page tarifie UnTwice Cloud, le cloud optionnel — Measure gratuit, puis Pro par siège ou un plan Team, sans commission sur vos économies. Chaque chiffre vient du même code qui vous facture, et change quand le prix change.",
     "plans": {
       "title": "Plans",
@@ -2498,7 +2499,7 @@
     "metaDescription": "La liste exacte de ce que le SDK et le gateway local envoient à BiVelio, de ce qu'ils n'envoient jamais et de la durée de conservation chez BiVelio.",
     "eyebrow": "Confidentialité",
     "title": "Ce qui sort de votre infrastructure",
-    "governs": "Cette page décrit le fonctionnement actuel du service ; les <license>conditions d'UnTwice Cloud (LICENSE-CLOUD.md)</license> et les <terms>Conditions de BiVelio</terms> prévalent.",
+    "governs": "Cette page décrit le fonctionnement actuel du service ; les <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> et les <terms>Conditions de BiVelio</terms> prévalent.",
     "lede": "Ce que le Logiciel (le SDK et le gateway local) envoie à BiVelio, ce qu'il n'envoie jamais et combien de temps BiVelio le conserve.",
     "never": {
       "title": "Ce qui n'est jamais envoyé à BiVelio",

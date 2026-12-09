@@ -160,7 +160,7 @@
     "emailPlaceholder": "du@firma.com",
     "password": "Passwort",
     "createAccountCta": "Konto erstellen →",
-    "signupLegal": "Mit dem Erstellen des Kontos akzeptierst du die <terms>Bedingungen von UnTwice Cloud</terms> und die <privacy>Datenschutzerklärung</privacy>.",
+    "signupLegal": "Mit dem Erstellen des Kontos akzeptierst du die <terms>BV-SALA Cloud Services Terms</terms> und die <privacy>Datenschutzerklärung</privacy>.",
     "signInCta": "Anmelden →",
     "loadingEllipsis": "…",
     "notWired": "Die Anmeldung ist noch nicht eingerichtet — setze NEXT_PUBLIC_SUPABASE_ANON_KEY im Deployment.",
@@ -1267,6 +1267,7 @@
       "titleAccent": "Prüfe jede Ersparnis.",
       "titleMark": "Ersparnis",
       "sub": "Betreibe die Open-Source-Engine in deiner eigenen Infrastruktur. Verbinde UnTwice Cloud, um Messung und Verwaltung für dein Team zu bündeln – zu festen Gebühren.",
+      "antes": "UnTwice, früher BiVelio Savings Layer.",
       "ctaStart": "Mit Measure starten",
       "ctaStartNote": "Measure ist der kostenlose UnTwice-Cloud-Plan: {orgs, plural, one {# Organisation} other {# Organisationen}}, {seats} Seats und {requests} Anfragen pro Tag.",
       "ctaBench": "Reproduzierbare Ergebnisse ansehen",
@@ -1359,7 +1360,7 @@
       "ccNota": "Ein Befehl: installiert nach ~/.claude/skills und aktiviert sich von selbst, wenn es um Limits oder Token-Sparen geht.",
       "cxNota": "Codex hat keine Skills: dieselbe Disziplin reist als markierter Block in deiner AGENTS.md (~/.codex) — immer aktiv; lösche den Block zum Abschalten. Deine AGENTS.md außerhalb der Marken wird nie angerührt. Funktioniert mit ChatGPT-Konto und API-Key, und unter bvsala codex (Community-Modus) wird die Wirkung gemessen.",
       "aiDescargar": "savings-mode.zip herunterladen",
-      "aiCuenta": "Der Download verlangt dein (kostenloses) UnTwice-Konto: so wird Adoption eine echte Metrik, mit Identität — der Skill selbst enthält keinerlei Telemetrie.",
+      "aiCuenta": "Der Download verlangt dein (kostenloses) UnTwice-Cloud-Konto: so wird Adoption eine echte Metrik, mit Identität — der Skill selbst enthält keinerlei Telemetrie.",
       "aiPaso1": "Auf claude.ai „Code execution and file creation“ aktivieren (Settings → Capabilities).",
       "aiPaso2": "Dann das Zip unter Customize → Skills hochladen: es erscheint mit eigenem Schalter, privat in deinem Konto."
     },
@@ -2326,7 +2327,7 @@
     "title": "Open-Source-Engine.",
     "titleAccent": "Cloud-Kontrolle für dein Team.",
     "titleMark": "Team",
-    "governs": "Diese Seite beschreibt, wie der Dienst heute funktioniert; maßgeblich sind die <license>Bedingungen von UnTwice Cloud (LICENSE-CLOUD.md)</license> und die <terms>BiVelio-Bedingungen</terms>.",
+    "governs": "Diese Seite beschreibt, wie der Dienst heute funktioniert; maßgeblich sind die <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> und die <terms>BiVelio-Bedingungen</terms>.",
     "lede": "Die Engine ist Open Source: kein Schlüssel nötig. Diese Seite bepreist UnTwice Cloud, die optionale Cloud — Measure gratis, dann Pro pro Seat oder ein Team-Plan, ohne Provision auf deine Ersparnis. Jede Zahl hier kommt aus demselben Code, der dich abrechnet, und ändert sich, wenn sich der Preis ändert.",
     "plans": {
       "title": "Pläne",
@@ -2498,7 +2499,7 @@
     "metaDescription": "Die genaue Liste dessen, was das SDK und das lokale Gateway an BiVelio senden, was sie nie senden und wie lange BiVelio es aufbewahrt.",
     "eyebrow": "Datenschutz",
     "title": "Was deine Infrastruktur verlässt",
-    "governs": "Diese Seite beschreibt, wie der Dienst heute funktioniert; maßgeblich sind die <license>Bedingungen von UnTwice Cloud (LICENSE-CLOUD.md)</license> und die <terms>BiVelio-Bedingungen</terms>.",
+    "governs": "Diese Seite beschreibt, wie der Dienst heute funktioniert; maßgeblich sind die <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> und die <terms>BiVelio-Bedingungen</terms>.",
     "lede": "Was die Software (das SDK und das lokale Gateway) an BiVelio sendet, was sie nie sendet und wie lange BiVelio es aufbewahrt.",
     "never": {
       "title": "Was nie an BiVelio gesendet wird",

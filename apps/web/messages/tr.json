@@ -160,7 +160,7 @@
     "emailPlaceholder": "sen@sirket.com",
     "password": "Parola",
     "createAccountCta": "Hesap oluştur →",
-    "signupLegal": "Hesap oluşturarak <terms>UnTwice Cloud koşullarını</terms> ve <privacy>gizlilik politikasını</privacy> kabul etmiş olursun.",
+    "signupLegal": "Hesap oluşturarak <terms>BV-SALA Cloud Services Terms</terms> metnini ve <privacy>gizlilik politikasını</privacy> kabul etmiş olursun.",
     "signInCta": "Giriş yap →",
     "loadingEllipsis": "…",
     "notWired": "Giriş henüz yapılandırılmadı — dağıtımda NEXT_PUBLIC_SUPABASE_ANON_KEY değerini ayarlayın.",
@@ -1267,6 +1267,7 @@
       "titleAccent": "Her tasarrufu doğrulayın.",
       "titleMark": "tasarrufu",
       "sub": "Açık kaynak motoru kendi altyapınızda çalıştırın. Ekibinizin ölçümünü ve yönetimini tek yerde toplamak için UnTwice Cloud'u bağlayın, sabit ücretli planlarla.",
+      "antes": "UnTwice, eski adıyla BiVelio Savings Layer.",
       "ctaStart": "Measure ile başlayın",
       "ctaStartNote": "Measure, UnTwice Cloud'un ücretsiz planıdır: {orgs} kuruluş, {seats} koltuk ve günde {requests} istek.",
       "ctaBench": "Tekrarlanabilir sonuçları görün",
@@ -1359,7 +1360,7 @@
       "ccNota": "Tek komut: ~/.claude/skills içine kurulur ve konuşma limitlerden veya token tasarrufundan bahsedince kendiliğinden devreye girer.",
       "cxNota": "Codex'te skill yok: aynı disiplin AGENTS.md dosyanda (~/.codex) işaretli blok olarak taşınır — her zaman etkin; kapatmak için bloğu sil. İşaretlerin dışındaki AGENTS.md'ine asla dokunulmaz. ChatGPT hesabıyla ve API anahtarıyla çalışır; bvsala codex altında (Community modu) etkisi ölçülür.",
       "aiDescargar": "savings-mode.zip'i indir",
-      "aiCuenta": "İndirme (ücretsiz) UnTwice hesabını ister: böylece benimseme, kimlikli gerçek bir metrik olur — skill'in kendisinde hiçbir telemetri yoktur.",
+      "aiCuenta": "İndirme (ücretsiz) UnTwice Cloud hesabını ister: böylece benimseme, kimlikli gerçek bir metrik olur — skill'in kendisinde hiçbir telemetri yoktur.",
       "aiPaso1": "claude.ai'de “Code execution and file creation” özelliğini aç (Settings → Capabilities).",
       "aiPaso2": "Sonra zip'i Customize → Skills altında yükle: kendi anahtarıyla, hesabında özel olarak görünür."
     },
@@ -2326,7 +2327,7 @@
     "title": "Açık kaynak motor.",
     "titleAccent": "Ekibiniz için bulut kontrolü.",
     "titleMark": "bulut kontrolü",
-    "governs": "Bu sayfa hizmetin bugün nasıl işlediğini anlatır; bağlayıcı metinler <license>UnTwice Cloud koşulları (LICENSE-CLOUD.md)</license> ve <terms>BiVelio Koşulları</terms> olarak kalır.",
+    "governs": "Bu sayfa hizmetin bugün nasıl işlediğini anlatır; bağlayıcı metinler <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> ve <terms>BiVelio Koşulları</terms> olarak kalır.",
     "lede": "Motor açık kaynaktır: anahtar gerekmez. Bu sayfa isteğe bağlı bulut olan UnTwice Cloud'u fiyatlandırır — Measure ücretsiz, sonra koltuk başına Pro veya bir Team planı, tasarrufunuz üzerinden komisyonsuz. Buradaki her rakam sizi faturalayan kodun aynısından gelir ve fiyat değişince değişir.",
     "plans": {
       "title": "Planlar",
@@ -2498,7 +2499,7 @@
     "metaDescription": "SDK'nın ve yerel gateway'in BiVelio'ya gönderdiklerinin, asla göndermediklerinin ve BiVelio'nun bunları ne kadar sakladığının tam listesi.",
     "eyebrow": "Gizlilik",
     "title": "Altyapından ne çıkar",
-    "governs": "Bu sayfa hizmetin bugün nasıl işlediğini anlatır; bağlayıcı metinler <license>UnTwice Cloud koşulları (LICENSE-CLOUD.md)</license> ve <terms>BiVelio Koşulları</terms> olarak kalır.",
+    "governs": "Bu sayfa hizmetin bugün nasıl işlediğini anlatır; bağlayıcı metinler <license>BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)</license> ve <terms>BiVelio Koşulları</terms> olarak kalır.",
     "lede": "Yazılımın (SDK ve yerel gateway) BiVelio'ya ne gönderdiği, neyi asla göndermediği ve BiVelio'nun bunları ne kadar sakladığı.",
     "never": {
       "title": "BiVelio'ya asla gönderilmeyenler",
