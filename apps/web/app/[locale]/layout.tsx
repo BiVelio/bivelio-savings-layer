@@ -12,11 +12,16 @@ import "../globals.css";
 // cabecera de affectui.css). Las que solo usa el panel las carga su layout, y
 // las del acceso (login, alta, invitación), cada una de sus páginas.
 import "@/vendor/affectui/affectui.css";
+// La piel de la familia UnTwice (nivel 1): todo cuelga de `.ut`, que solo
+// existe en las páginas públicas (PielPublica). Después de las otras dos
+// hojas, para que a igual especificidad gane.
+import "../untwice.css";
 import { AvisoCookies } from "@/app/components/AvisoCookies";
 import { textosDelAviso } from "@/app/components/AvisoCookiesBajoElHeroe";
 import { EtiquetaGoogleAds } from "@/app/components/EtiquetaGoogleAds";
 import { MedicionWeb } from "@/app/components/MedicionWeb";
 import { NavBar } from "@/app/components/NavBar";
+import { PielPublica } from "@/app/components/PielPublica";
 import { SiteNavGate } from "@/app/components/SiteNavGate";
 import { ID_DEL_CONTENIDO, SkipLink, SkipTarget } from "@/app/components/SkipLink";
 import { routing } from "@/i18n/routing";
@@ -77,22 +82,28 @@ export default async function LocaleLayout({
               limpia: ver EtiquetaGoogleAds. Va ANTES que la página: su efecto
               define `window.gtag` antes de que ConversionRegistro lo use. */}
           <EtiquetaGoogleAds />
-          <SiteNavGate>
-            {/* Primer foco de la página y su destino, a los dos lados de la
-                cabecera. El panel pinta los suyos (dashboard/layout.tsx). */}
-            <SkipLink />
-            <NavBar />
-            <SkipTarget />
-          </SiteNavGate>
-          {/* El aviso de cookies de publicidad (23-11): sin «Aceptar», Google
-              Ads no se carga (EtiquetaGoogleAds). Desde el 30-11 (pedido del
-              CEO) las páginas con héroe lo pintan bajo su héroe
-              (AvisoCookiesBajoElHeroe); este, tras la cabecera y antes de la
-              página, solo pinta donde no hay héroe —la confirmación del alta—
-              y al reabrirlo en las páginas sin Google Ads. Los textos llegan
-              del servidor: el aviso no pide mensajes al cliente. */}
-          <AvisoCookies lugar="cabecera" textos={textosDelAviso(tc)} idContenido={ID_DEL_CONTENIDO} />
-          {children}
+          {/* La piel: un envoltorio `.ut` en las páginas públicas (familia
+              UnTwice) y NINGUNO en las pantallas de acceso ni en el panel,
+              cuyo DOM sigue siendo el de antes (su maquetación depende de que
+              <main> sea hijo directo de <body>). Ver PielPublica y piel.ts. */}
+          <PielPublica>
+            <SiteNavGate>
+              {/* Primer foco de la página y su destino, a los dos lados de la
+                  cabecera. El panel pinta los suyos (dashboard/layout.tsx). */}
+              <SkipLink />
+              <NavBar />
+              <SkipTarget />
+            </SiteNavGate>
+            {/* El aviso de cookies de publicidad (23-11): sin «Aceptar», Google
+                Ads no se carga (EtiquetaGoogleAds). Desde el 30-11 (pedido del
+                CEO) las páginas con héroe lo pintan bajo su héroe
+                (AvisoCookiesBajoElHeroe); este, tras la cabecera y antes de la
+                página, solo pinta donde no hay héroe —la confirmación del alta—
+                y al reabrirlo en las páginas sin Google Ads. Los textos llegan
+                del servidor: el aviso no pide mensajes al cliente. */}
+            <AvisoCookies lugar="cabecera" textos={textosDelAviso(tc)} idContenido={ID_DEL_CONTENIDO} />
+            {children}
+          </PielPublica>
           {/* Medición de la WEB, no del paquete (que sigue sin telemetría):
               Vercel Web Analytics, sin cookies y en agregado — vistas de
               página, copias del comando de instalación, salidas a

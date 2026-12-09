@@ -1,4 +1,6 @@
 import "./globals.css";
+// La 404 es una página pública: lleva la piel de la familia UnTwice (`.ut`).
+import "./untwice.css";
 
 /**
  * 404 RAÍZ, fuera de cualquier idioma. Casi nadie la ve: el middleware manda
@@ -21,6 +23,7 @@ export default function RootNotFound() {
   return (
     <html lang="es">
       <body>
+        <div className="ut">
         <div className="lp nf-page">
           <main className="wrap nf">
             <p className="nf-cifra" aria-hidden>
@@ -37,6 +40,7 @@ export default function RootNotFound() {
               </a>
             </div>
           </main>
+        </div>
         </div>
       </body>
     </html>

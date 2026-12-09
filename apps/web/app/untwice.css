@@ -1,0 +1,302 @@
+/* ============================================================================
+   THE UNTWICE FAMILY LOOK · LEVEL 1 · PUBLIC PAGES ONLY (09-12-2026)
+
+   BiVelio Savings Layer became UnTwice by BiVelio on 08-12-2026. untwice.com
+   tells the story; savings.bivelio.com is its detailed technical wing and the
+   account site. This sheet dresses the PUBLIC pages (landing, how it works,
+   pricing, benchmarks, guides, paper, migration, privacy, kit, 404) in the
+   same family: sky background, the «UnTwice.» wordmark, the mint pill, Plus
+   Jakarta Sans 800 headings without the serif italic, the umbrella footer.
+
+   HOW IT IS SCOPED. Everything hangs from `.ut`, the wrapper that
+   PielPublica.tsx puts around a public page and ONLY around a public page
+   (piel.ts); on every other route that wrapper does not exist. No token is
+   declared on the root element, on the page's outer element or on a bare
+   element selector. The one rule on the root element is the last line of the
+   wrapper block, which paints the page behind the wrapper sky and only matches
+   a page that has the wrapper. No rule names the dashboard shell or the access
+   screens: sign in, sign up, password reset, invitations and the
+   dashboard render exactly as before (piel.test.ts keeps it that way).
+
+   WHY A SEPARATE FILE. globals.css is read as text by some twenty tests and
+   its tokens are shared with the dashboard; this sheet only RE-DECLARES token
+   values under `.ut`, it renames none. It is imported after globals.css and
+   affectui.css, so at equal specificity it wins.
+
+   NO ART HERE. UnTwice's illustrations are proprietary and are not part of
+   this Apache-2.0 repository, and level 1 paints none (piel.ts). This file has
+   no image reference of any kind.
+
+   Day theme only, like the rest of this site.
+   ============================================================================ */
+
+/* ── The «UnTwice.» and «BiVelio.» wordmarks ───────────────────────────────
+   A brand-colour dot over each «i» and a brand-colour final period, the
+   technique of bivelio.com. A port of untwice.com's wordmark sheet, measured
+   for Plus Jakarta Sans at weights 500 to 800:
+   - the dot is a 0.21 em circle, centred .13 em from the start of the «i» and
+     .67 em above the baseline. The letter's own (square) dot is not painted:
+     the «i» is filled with its colour only up to .58 em above the baseline;
+   - the final period is the same circle standing on the baseline; the glyph
+     stays in the text, transparent.
+   Each circle is an inline box standing on the line's own baseline, so it
+   lands on the letters at every size. Without painted backgrounds (forced
+   colours, print) the plain letters show: "UnTwice.", "BiVelio.". */
+.wm { --wm-dot: #00A9CC; white-space: nowrap; }
+.wm-i, .wm-dot { display: inline-block; line-height: 1; }
+.wm-i::before, .wm-dot::before {
+  content: ""; display: inline-block; position: relative; vertical-align: baseline;
+  width: .21em; height: .21em; border-radius: 50%; background: var(--wm-dot);
+}
+.wm-i::before { margin: 0 -.235em 0 .025em; top: -.565em; }
+.wm-i {
+  -webkit-text-fill-color: transparent;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 100% .672em;
+  -webkit-background-clip: text; background-clip: text;
+}
+.wm-dot { color: transparent; -webkit-text-fill-color: transparent; text-shadow: none; }
+.wm-dot::before { margin: 0 -.305em 0 .095em; }
+@media print, (forced-colors: active) {
+  .wm-i, .wm-dot { color: inherit; -webkit-text-fill-color: currentColor; background: none; }
+  .wm-i::before, .wm-dot::before { display: none; }
+}
+
+/* ── The lockup: route mark + «UnTwice.» + «by BiVelio.» ───────────────── */
+.ut-logo { display: inline-flex; align-items: center; gap: 10px; color: #0A0F1F; }
+.ut-logo-ruta { display: block; flex: none; width: 50px; height: auto; overflow: visible; }
+.ut-logo-palabras { display: flex; flex-direction: column; line-height: 1; font-family: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", "Geist", "Geist Fallback", sans-serif; }
+.ut-logo-nombre { font-weight: 800; font-size: 22px; line-height: 1; letter-spacing: -.02em; }
+.ut-logo-por { margin-top: 3px; font-weight: 500; font-size: 11px; line-height: 1; opacity: .85; }
+/* The small «goes off-site» mark of the family, next to an external link. */
+.ut-fuera { display: inline-block; flex: none; width: .62em; height: .62em; transform: translateY(-.28em); opacity: .8; }
+
+/* ── The wrapper ───────────────────────────────────────────────────────────
+   It exists only on public pages: account screens and the dashboard get no
+   wrapper at all (PielPublica.tsx says why). */
+.ut {
+  /* A real box (not `display: contents`) so the sky reaches the whole page,
+     and its own stacking context. Never `overflow` here: it would kill the
+     sticky header. */
+  position: relative; isolation: isolate;
+  min-height: 100vh; min-height: 100dvh;
+
+  /* The UnTwice palette, on the names this site already uses. */
+  --ut-azul:   #2F6BFF;   /* fills and focus only: 3.95:1 on sky, fails AA as text */
+  --ut-cian:   #22D3EE;
+  --ut-menta:  #5EF2A5;   /* fill only */
+  --bg:          #E6F2FB;   /* sky */
+  --surface:     #FFFFFF;
+  --surface-2:   #F3F8FD;   /* trays, alternate bands, table heads */
+  --surface-3:   #F8FBFE;   /* neutral hover */
+  --ink:         #0A0F1F;
+  --ink-soft:    #34466B;   /* 8.3:1 on sky */
+  --line:        #CDD9E5;   /* the opaque match of rgba(10,15,31,.12) on sky */
+  --brand:       #1D47B8;   /* links and text accents: 6.98:1 on sky */
+  --brand-soft:  #DCE8FF;
+  --btn-ink:              #0A0F1F;
+  --btn-ink-hover:        #1B2540;
+  --btn-ghost-line:       #C2CFDD;
+  --btn-ghost-line-hover: #A5B6C9;
+  --shadow-card:     0 1px 0 rgba(255, 255, 255, .7) inset, 0 18px 40px -28px rgba(20, 40, 90, .35);
+  --shadow-elevated: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 30px 60px -40px rgba(20, 40, 90, .45);
+  --shadow-brand:    0 14px 32px -20px rgba(47, 107, 255, .38);
+  --radius-xl:  18px;
+  --radius-2xl: 22px;
+  --radius-3xl: 26px;
+  --ease-out: cubic-bezier(.2, .7, .1, 1);
+  --nav-h: 64px;
+
+  /* The aliases of globals.css are resolved where they are declared (the root
+     element), so each one that names a token changed above is declared again
+     here to pick up the new value. Same names, same formulas. */
+  --accent:      var(--brand);
+  --accent-soft: var(--brand-soft);
+  --muted:       var(--ink-soft);
+  --baseline:    color-mix(in srgb, var(--ink-soft) 45%, transparent);
+  --r-card:    var(--radius-xl);
+  --r-card-lg: var(--radius-2xl);
+  --r-hero:    var(--radius-3xl);
+  --r-xl:  var(--radius-xl);  --r-2xl: var(--radius-2xl);
+  --surface-hover:  var(--surface-3);
+  --line-strong:    #B4C3D4;
+  --elev-1:         var(--shadow-card);
+  --aui-surface:   var(--surface);
+  --aui-ink:       var(--ink);
+  --aui-muted:     var(--ink-soft);
+  --aui-border:    var(--line);
+  --aui-primary:   var(--btn-ink);
+  --aui-focus:     var(--ut-azul);
+  --aui-radius-lg: var(--r-card);
+  --aui-subtle:    var(--surface-2);
+  --aui-blue:      var(--brand);
+  --aui-shadow-card: 0 0 0 1px var(--line), var(--shadow-card);
+  --aui-ease:      var(--ease-out);
+
+  background: var(--bg);
+  color: var(--ink);
+}
+/* The page behind the wrapper (overscroll, the strip under a short page): sky
+   too, where the browser can tell. Without `:has` it stays ivory; nothing breaks. */
+html:has(.ut) { background: #E6F2FB; }
+
+/* Focus ring of the family: 3 px of the fill blue, 3 px away. */
+.ut :where(button, a, input, textarea, select, summary, [tabindex]):focus-visible { outline: 3px solid var(--ut-azul); outline-offset: 3px; }
+.ut *::selection { background: var(--brand-soft); color: var(--ink); }
+
+/* ── Header ────────────────────────────────────────────────────────────────
+   64 px, sticky, sky at 84 % with a 14 px blur; the hairline shows on scroll.
+   Links in Jakarta 650 with the family's gradient underline. */
+.ut .site-nav { background: color-mix(in srgb, var(--bg) 84%, transparent); -webkit-backdrop-filter: saturate(1.25) blur(14px); backdrop-filter: saturate(1.25) blur(14px); }
+.ut .site-nav[data-scrolled] { background: color-mix(in srgb, var(--bg) 94%, transparent); box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 8px 24px -22px rgba(20, 40, 90, .4); }
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .ut .site-nav, .ut .site-nav[data-scrolled] { background: var(--bg); } }
+.ut .nav-brand.ut-marca { min-height: 44px; border-radius: 12px; color: var(--ink); }
+.ut .nav-menu { gap: clamp(6px, 1.1vw, 18px); }
+.ut .nav-link { padding: 0 6px; font-family: var(--font-editorial); font-size: 15px; font-weight: 650; letter-spacing: -.01em; color: var(--ink); }
+.ut .nav-link::after {
+  left: 6px; right: 6px; bottom: 16px; height: 2px; border-radius: 2px; opacity: 1;
+  background: linear-gradient(90deg, var(--ut-azul), var(--ut-menta));
+  transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease-out);
+}
+.ut .nav-link:hover::after, .ut .nav-link:focus-visible::after, .ut .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+[dir="rtl"] .ut .nav-link::after { transform-origin: right; }
+.ut .nav-link .nav-ext { width: .62em; height: .62em; transform: translateY(-.28em); opacity: .8; }
+.ut .nav-actions { gap: 10px; }
+/* The cross-link to the brand site: a quiet pill, only where the row has room. */
+.ut .nav-untwice {
+  display: none; align-items: center; gap: .3em; min-height: 36px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--surface) 72%, transparent);
+  font-family: var(--font-editorial); font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; color: var(--ink); white-space: nowrap;
+  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+.ut .nav-untwice:hover { background: var(--surface); border-color: var(--btn-ghost-line-hover); text-decoration: none; }
+@media (min-width: 1280px) { .ut .nav-untwice { display: inline-flex; } }
+.ut .nav-cta { border-radius: 999px; font-family: var(--font-editorial); font-weight: 650; }
+@media (min-width: 481px) { .ut .nav-cta { padding-inline: 18px; } }
+.ut .toggle { border-radius: 999px; }
+.ut .nav-burger { border-radius: 50%; }
+.ut .nav-mobile-item { border-radius: 14px; font-family: var(--font-editorial); font-weight: 700; }
+.ut .nav-mobile-item[aria-current="page"] { background: var(--surface-2); color: var(--ink); box-shadow: inset 3px 0 0 var(--ut-menta); }
+.ut .nav-mobile-item[aria-current="page"] .nav-mobile-tile svg { color: var(--ink); }
+.ut .nav-mobile-tile { border-radius: 10px; }
+.ut .nav-mobile-item.nav-mobile-corp { border-radius: 0 0 14px 14px; }
+@media (max-width: 639.98px) {
+  .ut-logo { gap: 8px; }
+  .ut-logo-ruta { width: 40px; }
+  .ut-logo-nombre { font-size: 19px; }
+  .ut-logo-por { font-size: 10px; }
+}
+/* Phones: the header keeps the language, the account button and the menu, and
+   in the long languages (Catalan, Spanish, French, Portuguese) the full lockup
+   does not fit beside them. The route mark steps aside and the name stays:
+   «UnTwice.» with «by BiVelio.» under it. */
+@media (max-width: 480px) {
+  .ut .ut-marca .ut-logo-ruta { display: none; }
+  .ut .ut-marca .ut-logo-nombre { font-size: 20px; }
+  .ut .nav-actions { gap: 8px; }
+}
+/* The narrowest phones (320 px): only the route mark fits, as the «S» did. */
+@media (max-width: 359.98px) {
+  .ut .ut-marca .ut-logo-ruta { display: block; width: 44px; }
+  .ut .ut-marca .ut-logo-palabras { display: none; }
+}
+
+/* ── Buttons: every one a pill; the primary is the mint of the family ─────
+   Mint is a FILL: its label is the dark ink #07111F (13.4:1). The ink button
+   stays for dense actions (every other `.btn` of a page). */
+.ut .btn { border-radius: 999px; font-weight: 600; }
+.ut .btn-primary,
+.ut .lp .btn.btn-primary,
+.ut .lp .hero-cta > .btn:not(.ghost):not(.btn-ghost):not(.btn-quiet),
+.ut .lp .page-header-actions > .btn:not(.ghost):not(.btn-ghost):not(.btn-quiet),
+.ut .lp .precios-acciones > .btn:not(.ghost):not(.btn-ghost):not(.btn-quiet) {
+  background: linear-gradient(180deg, #8BF5C6 0%, #6FF0B6 52%, #4FE6A6 100%); color: #07111F; border-color: transparent; font-weight: 650;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 10px 24px -14px rgba(16, 120, 80, .55), 0 0 0 1px rgba(7, 17, 31, .08);
+}
+.ut .btn-primary:hover,
+.ut .lp .btn.btn-primary:hover,
+.ut .lp .hero-cta > .btn:not(.ghost):not(.btn-ghost):not(.btn-quiet):hover,
+.ut .lp .page-header-actions > .btn:not(.ghost):not(.btn-ghost):not(.btn-quiet):hover,
+.ut .lp .precios-acciones > .btn:not(.ghost):not(.btn-ghost):not(.btn-quiet):hover {
+  background: linear-gradient(180deg, #9AF7CE 0%, #7DF2BE 52%, #5EEAAF 100%); color: #07111F;
+}
+.ut .btn-primary:disabled { background: linear-gradient(180deg, #8BF5C6 0%, #6FF0B6 52%, #4FE6A6 100%); }
+.ut .skip-link { border-radius: 999px; }
+
+/* ── Type: Jakarta 800 headings, no serif italic ──────────────────────────
+   The accent inside a heading keeps its place and its gradient; it is drawn
+   in the heading's own face instead of Instrument Serif italic. */
+.ut .serif-accent,
+.ut .lp .hero-panel h1 .hero-acento .u,
+.ut .lp .hero-sello em,
+.ut .paper-page .paper-subtitulo {
+  font-family: inherit; font-style: normal; font-weight: inherit; font-size: 1em; letter-spacing: inherit;
+}
+.ut .lp .hero-sello em { font-weight: 500; }
+.ut .paper-page .paper-subtitulo { font-family: var(--font-editorial); font-weight: 700; letter-spacing: -.025em; }
+.ut .lp h1, .ut .editorial-title--xl { letter-spacing: -.035em; }
+.ut .lp .hero.hero-panel h1 { font-size: clamp(2.35rem, 5.6vw, 5rem); line-height: 1; }
+.ut .lp .hero-panel h1 .hero-acento { line-height: 1.08; }
+.ut .lp .sec-head h2, .ut .editorial-title { letter-spacing: -.03em; }
+/* Labels above a heading: Geist Mono 600, uppercase, with the route bar. */
+.ut .kicker, .ut .lp .eyebrow { font-family: var(--font-mono); font-weight: 600; letter-spacing: .14em; }
+.ut .kicker::before, .ut .lp .eyebrow::before { width: 26px; height: 8px; margin-top: .35em; border-radius: 4px; background: linear-gradient(90deg, var(--ut-azul), var(--ut-menta)); }
+
+/* ── The cross-link to untwice.com in the landing hero ─────────────────── */
+.ut-cruce {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: 0 0 14px; padding: 0 16px 0 12px;
+  border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  font-family: var(--font-editorial); font-size: 14px; font-weight: 650; letter-spacing: -.01em; color: var(--ink); text-decoration: none;
+  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+.ut-cruce:hover { background: var(--surface); border-color: var(--btn-ghost-line-hover); text-decoration: none; }
+.ut-cruce .ut-logo-ruta { width: 30px; }
+.ut-cruce .ut-logo { gap: 8px; }
+.ut-cruce .ut-logo-nombre { font-size: 17px; }
+.ut-cruce .ut-logo-por { margin-top: 2px; font-size: 9.5px; }
+.ut-cruce-dominio { display: inline-flex; align-items: center; gap: .3em; color: var(--ink-soft); font-weight: 600; }
+.ut-cruce-sep { width: 1px; height: 14px; background: var(--line); }
+
+/* ── The umbrella footer ───────────────────────────────────────────────────
+   The nested card of the family: a 6 px tray with the sheet inside, radii
+   28 / 22; then the giant glass «UnTwice.» signed «by BiVelio.». */
+.ut .lp .ftr { border-top: 1px solid var(--line); background: var(--bg); }
+.ut .lp .ftr-card { border-radius: 28px; background: var(--surface-2); }
+.ut .lp .ftr-inner { border-radius: 22px; background: var(--surface); }
+.ut .lp .ftr-logo { min-height: 44px; align-items: center; border-radius: 12px; }
+.ut .lp .ftr-logo .ut-logo { gap: 12px; }
+.ut .lp .ftr-logo .ut-logo-ruta { width: 64px; }
+.ut .lp .ftr-logo .ut-logo-nombre { font-size: 26px; }
+.ut .lp .ftr-logo .ut-logo-por { margin-top: 4px; font-size: 12.5px; }
+.ut .lp .ftr-col h3 { font-family: var(--font-editorial); }
+.ut .lp .ftr-col a { font-family: var(--font-editorial); }
+.ut .lp .ftr-col a:hover { color: var(--brand); }
+.ut .lp .ftr-badge .bar::after { background: var(--ut-azul); }
+.ut .lp .ftr-entity { font-size: 12px; }
+.ut-nb { white-space: nowrap; }
+.ut .lp .ftr-cta-title { letter-spacing: -.03em; }
+
+/* The giant wordmark. Everything is sized in em of the word (Plus Jakarta
+   Sans 800, 4.278 em wide), so the signature follows it at every width; the
+   word sinks .12 em into the bottom edge. Pure white: the SVG filter (outer
+   shadow and inner bevels) is what makes it readable, dots included.
+   Under `.ut` like the rest: the account footer (the 404 under /dashboard)
+   keeps its own giant «BiVelio», and `container-type` alone repaints it. */
+.ut .lp .ftr-wordmark-wrap { container-type: inline-size; -webkit-user-select: none; user-select: none; }
+.ut .lp .ftr-cristal {
+  display: flex; align-items: flex-end; transform: translateY(.12em);
+  font-family: var(--font-editorial); font-weight: 800; line-height: 1; letter-spacing: -.045em; white-space: nowrap;
+  font-size: min(calc((100vw - 40px) / 5.12), 280px); font-size: min(calc((100cqw - 40px) / 5.12), 280px);
+}
+.ut .lp .ftr-cristal .ftr-wordmark { flex: none; transform: none; padding: 0; font: inherit; letter-spacing: inherit; color: #FFFFFF; }
+/* «by BiVelio.» follows the period, its baseline .16 em above the word's, so
+   the bottom edge never cuts it. The outer box measures in em of the word;
+   the signature inside sets its own size. */
+.ut .lp .ftr-cristal-por { flex: none; margin: 0 0 .24em .14em; line-height: 1; letter-spacing: 0; }
+.ut .lp .ftr-cristal-firma { display: block; font-size: max(.125em, 13px); font-weight: 650; letter-spacing: -.01em; color: #0A0F1F; opacity: .82; }
+@container (max-width: 600px) {
+  /* Phones: the signature goes above the end of the word, which gets the whole width. */
+  .ut .lp .ftr-cristal { flex-direction: column-reverse; align-items: flex-end; font-size: min(calc((100cqw - 40px) / 4.42), 280px); }
+  .ut .lp .ftr-cristal-por { margin: 0 .02em .06em 0; }
+}
+@media print { .ut .lp .ftr-wordmark-wrap { display: none; } }

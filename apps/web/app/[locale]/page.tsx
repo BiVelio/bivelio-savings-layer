@@ -19,6 +19,8 @@ import { InsigniaDeCampana } from "@/app/components/InsigniaDeCampana";
 import { URL_DEL_CODIGO } from "@/app/components/sitio";
 import { CodeFrame, Recibo } from "@/app/components/ui";
 import { Marcado } from "@/app/components/campana/Marcado";
+import { urlDeUntwice } from "@/app/components/piel";
+import { NOMBRE_DEL_LOGO, UnTwiceLogo } from "@/app/components/UnTwiceLogo";
 import { MosaicoDeLlamadas } from "@/app/components/campana/MosaicoDeLlamadas";
 import { CursorGrid } from "@/app/components/CursorGrid";
 import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
@@ -261,6 +263,23 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               el contexto de apilamiento lo pone `.lp .hero.hero-panel`). */}
           <div className="cielo" aria-hidden="true" />
           <div className="hpanel-copy">
+            {/* EL CRUCE A LA WEB DE LA MARCA (09-12-2026): Savings Layer es
+                ahora UnTwice by BiVelio; la historia vive en untwice.com y
+                aquí siguen el detalle técnico y la cuenta. Va arriba del
+                todo, sobre la etiqueta, y FUERA del bloque de botones: no
+                compite con el CTA (la portada es donde aterrizan los anuncios)
+                ni toca su orden (dos-ofertas-pagina.test.ts). El logotipo y el
+                dominio son su propia etiqueta, iguales en los 12 idiomas. */}
+            <a className="ut-cruce" href={urlDeUntwice(locale)} target="_blank" rel="noopener noreferrer" aria-label={`${NOMBRE_DEL_LOGO} · untwice.com ${tn("newTab")}`}>
+              <UnTwiceLogo id="heroe" />
+              <span className="ut-cruce-sep" aria-hidden="true" />
+              <span className="ut-cruce-dominio" aria-hidden="true">
+                untwice.com
+                <svg className="ut-fuera" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+                  <path d="M3.5 8.5 8.5 3.5M4.25 3.5H8.5v4.25" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            </a>
             {/* LA ETIQUETA, COMO LA DE BIVELIO.COM («Engineer your 10x Business
                 Infrastructure.», `.hero__tag` de la madre): la misma píldora
                 de cristal, la marca en sans pesada, la palabra clave en un

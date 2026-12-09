@@ -1,0 +1,101 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+/**
+ * THE «UnTwice.» WORDMARK AND ITS LOCKUP.
+ *
+ * The wordmark is drawn, not typed: a brand-colour circle over the «i» and a
+ * brand-colour final period (app/untwice.css). Its geometry was measured on
+ * Plus Jakarta Sans and is the same as on untwice.com: a hand edit that moves
+ * a number puts the dot inside the stem or off the baseline, and nothing else
+ * would notice. This pins the numbers, the markup the drawing needs and the
+ * honesty rules of the lockup.
+ */
+const leer = (ruta: string) => readFileSync(new URL(ruta, import.meta.url), "utf8");
+const css = leer("../untwice.css");
+const marca = leer("./UnTwiceWordmark.tsx");
+const logo = leer("./UnTwiceLogo.tsx");
+/** The declarations of one rule, by its exact selector. */
+function regla(selector: string): string {
+  const i = css.indexOf(`\n${selector} {`);
+  expect(i, selector).toBeGreaterThan(-1);
+  return css.slice(i, css.indexOf("}", i));
+}
+
+describe("«UnTwice.» wordmark", () => {
+  it("the dots are one brand colour, like «BiVelio.» on bivelio.com (day theme)", () => {
+    expect(regla(".wm")).toContain("--wm-dot: #00A9CC;");
+    expect(regla(".wm-i::before, .wm-dot::before")).toContain("background: var(--wm-dot);");
+  });
+
+  it("the circle is .21 em, over the «i» and on the baseline for the period", () => {
+    expect(regla(".wm-i::before, .wm-dot::before")).toContain("width: .21em; height: .21em; border-radius: 50%;");
+    expect(regla(".wm-i::before")).toContain("margin: 0 -.235em 0 .025em; top: -.565em;");
+    expect(regla(".wm-dot::before")).toContain("margin: 0 -.305em 0 .095em;");
+  });
+
+  it("the letter's own dot is not painted: the «i» is filled only up to .672 em", () => {
+    expect(regla(".wm-i")).toContain("100% .672em");
+    expect(regla(".wm-i")).toContain("background-clip: text;");
+  });
+
+  it("the letters stay real text, so copy, search and screen readers get the word", () => {
+    expect(marca).toContain('UnTw<span className="wm-i">i</span>ce<span className="wm-dot">.</span>');
+    expect(marca).toContain('B<span className="wm-i">i</span>Vel<span className="wm-i">i</span>o<span className="wm-dot">.</span>');
+    // No dotless «ı» in the markup: it would be copied as "UnTwıce".
+    expect(marca.replace(/\/\*[\s\S]*?\*\//g, "")).not.toContain("ı");
+  });
+
+  it("forced colours and print fall back to the plain letters", () => {
+    expect(css).toMatch(/@media print, \(forced-colors: active\) \{\s*\.wm-i, \.wm-dot \{[^}]*background: none;/);
+  });
+
+  it("no ® or ™ anywhere in the lockup", () => {
+    for (const fuente of [marca, logo]) expect(fuente.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/[®™]/);
+  });
+});
+
+describe("UnTwice lockup", () => {
+  it("its accessible name is «UnTwice by BiVelio», read once", () => {
+    expect(logo).toContain('export const NOMBRE_DEL_LOGO = "UnTwice by BiVelio";');
+    // The drawing and the words are hidden; the link that wraps them carries the name.
+    expect(logo).toMatch(/<span className=\{\[\s*"ut-logo"[^>]*aria-hidden="true">/);
+    for (const f of ["./NavBar.tsx", "./Footer.tsx"]) expect(leer(f), f).toContain("aria-label={NOMBRE_DEL_LOGO}");
+  });
+
+  it("the gradient is in user space, so the straight shortcut line is painted, and each logo has its own id", () => {
+    expect(logo).toContain('gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="110" y2="0"');
+    const ids = ["./NavBar.tsx", "./Footer.tsx", "../[locale]/page.tsx"].flatMap((f) => [...leer(f).matchAll(/<UnTwiceLogo id="([^"]+)"/g)].map((m) => m[1]));
+    expect(ids).toEqual(["nav", "pie", "heroe"]);
+  });
+
+  it("the account header keeps the Savings logo and its accessible name", () => {
+    const nav = leer("./NavBar.tsx");
+    expect(nav).toContain('<Link href="/" className="nav-brand" aria-label="Savings by BiVelio">');
+    expect(nav).toContain('<SavingsLogo variant="full" height={30} className="nav-logo-full" ocultoEn="(max-width: 639px)" />');
+  });
+});
+
+describe("the umbrella footer", () => {
+  const pie = leer("./Footer.tsx");
+
+  it("shows the ownership line and keeps what is only Savings'", () => {
+    expect(pie).toContain('t("footer.ownership")');
+    // The CTA band, the campaign badge and the cookie settings button stay.
+    expect(pie).toContain('className="ftr-cta"');
+    expect(pie).toContain("<InsigniaDeCampana");
+    expect(pie).toContain("<AjustesCookies");
+  });
+
+  it("links untwice.com and keeps every product link on this site's own routes", () => {
+    expect(pie).toContain('["untwice.com", urlDeUntwice(locale)]');
+    for (const ruta of ["/how-it-works", "/#measured", "/benchmarks", "/paper", "/migrate-to-0.5", "/guides", "/#pricing", "/pricing", "/privacy"]) {
+      expect(pie, ruta).toContain(`"${ruta}"]`);
+    }
+  });
+
+  it("the giant glass word is «UnTwice.», signed «by BiVelio.»", () => {
+    expect(pie).toMatch(/className="ftr-wordmark"[^>]*>\s*<UnTwiceWordmark \/>/);
+    expect(pie).toMatch(/className="ftr-cristal-firma">\s*by <BivelioFirma \/>/);
+  });
+});
