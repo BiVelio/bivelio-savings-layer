@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 
 import { AccountIcon, MachinesIcon, SignOutIcon, TeamIcon } from "@/app/components/icons";
 import { LocaleSwitcher } from "@/app/components/LocaleSwitcher";
-import { SavingsLogo } from "@/app/components/SavingsLogo";
+import { UnTwiceLogo } from "@/app/components/UnTwiceLogo";
 import { getSidebarState } from "@/lib/dashboard/sidebar-state";
 import { puede } from "@/lib/org/permisos";
 
@@ -16,8 +16,9 @@ import { TourGuide } from "./TourGuide";
  * Barra superior del panel — misma altura, fondo translúcido y hairline que
  * la cabecera de bivelio.com y que la del panel de privacy, con la cuenta a la
  * derecha: nombre de la organización, plan, correo (que ES el enlace a
- * Cuenta), idioma y cerrar sesión. Lleva el logo oficial de Savings, como el
- * NavBar público (isotipo solo en móvil).
+ * Cuenta), idioma y cerrar sesión. Lleva el logotipo de UnTwice, como el
+ * NavBar público (solo el dibujo de la ruta en móvil) — nivel 3 de la familia
+ * UnTwice, 09-12-2026; antes, el logo de Savings.
  *
  * REDISEÑO 2026-11 (gramática «App Shell Flat»): la organización y el plan
  * pasan a la IZQUIERDA, junto a la marca, como contexto («Savings / Acme ·
@@ -70,9 +71,11 @@ export async function AppTopbar({
   return (
     <header className="app-topbar" data-tour="topbar">
       <Link href="/dashboard" className="brand app-brand" aria-label={a("brandAria")}>
-        {/* Las consultas son las de .app-logo-full/.app-logo-mark en dashboard/panel.css. */}
-        <SavingsLogo variant="full" height={30} className="app-logo-full" ocultoEn="(max-width: 520px)" />
-        <SavingsLogo variant="mark" height={28} className="app-logo-mark" ocultoEn="(min-width: 521px)" />
+        {/* The UnTwice lockup (level 3, 09-12-2026; it was the Savings logo).
+            Text and inline SVG: the link carries the accessible name. On a
+            narrow phone only the route mark stays, as the «S» did
+            (`.app-brand` in dashboard/untwice-panel.css). */}
+        <UnTwiceLogo id="panel" />
       </Link>
       {orgName || planLabel ? (
         <div className="app-ctx">

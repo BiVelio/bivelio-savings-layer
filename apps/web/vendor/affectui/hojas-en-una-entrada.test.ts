@@ -151,7 +151,10 @@ describe("quién importa CSS", () => {
     // Las piezas de affectUI que el panel comparte con el acceso, las reglas
     // propias del panel (`dashboard/panel.css`, ver
     // `dashboard/panel-css.test.ts`) y, detrás, la de affectUI del panel.
-    const panel = ["@/vendor/affectui/affectui-acceso.css", "@/app/[locale]/dashboard/panel.css", "@/vendor/affectui/affectui-panel.css"];
+    // Y la última, la piel de la familia UnTwice del panel (nivel 3,
+    // 09-12-2026): todas sus reglas cuelgan de `.utp`
+    // (`dashboard/untwice-panel.test.ts`).
+    const panel = ["@/vendor/affectui/affectui-acceso.css", "@/app/[locale]/dashboard/panel.css", "@/vendor/affectui/affectui-panel.css", "@/app/[locale]/dashboard/untwice-panel.css"];
     // Las reglas propias del acceso (`components/acceso/acceso.css`, ver
     // `components/acceso/acceso-css.test.ts`) y, detrás, sus piezas de affectUI.
     const acceso = ["@/app/components/acceso/acceso.css", "@/vendor/affectui/affectui-acceso.css"];
@@ -161,7 +164,7 @@ describe("quién importa CSS", () => {
       // sus reglas cuelgan de `.ut`, que solo existe en las páginas públicas
       // (`app/components/piel.test.ts`).
       "app/[locale]/layout.tsx": ["../globals.css", "@/vendor/affectui/affectui.css", "../untwice.css"],
-      "app/[locale]/dashboard/layout.tsx": ["@/vendor/affectui/affectui-acceso.css", "./panel.css", "@/vendor/affectui/affectui-panel.css"],
+      "app/[locale]/dashboard/layout.tsx": ["@/vendor/affectui/affectui-acceso.css", "./panel.css", "@/vendor/affectui/affectui-panel.css", "./untwice-panel.css"],
       "app/not-found.tsx": ["./globals.css", "./untwice.css"],
       // La portada no carga nada de esto: lo piden las cinco páginas de acceso.
       "app/[locale]/login/page.tsx": acceso,
@@ -176,7 +179,9 @@ describe("quién importa CSS", () => {
       "app/[locale]/captura-cuenta/page.tsx": panel,
       "app/[locale]/captura-estados/page.tsx": panel,
       "app/[locale]/captura-panel/page.tsx": panel,
-      "app/[locale]/kit/page.tsx": panel,
+      // El kit es una página pública (lleva la piel de las públicas): pinta
+      // piezas del panel, pero no su cáscara ni su piel.
+      "app/[locale]/kit/page.tsx": panel.slice(0, 3),
     });
   });
 
