@@ -95,3 +95,11 @@ export function tieneEscena(pathname: string): boolean {
 export const ESCENA_DEL_CASTILLO = `${URL_DE_UNTWICE}/media/plancha-dia-1280.webp`;
 /** The plate exists from this viewport width up (px). Mirrored in untwice.css. */
 export const ANCHO_MINIMO_DE_LA_ESCENA = 761;
+
+/**
+ * THE GUARDIAN OF THE 404 (level 2c): one character of untwice.com, standing
+ * still. Referenced from untwice.com like the plate, never copied here. It is
+ * tiny (13 kB, 172 x 240), so it is the one piece of art phones get too; it
+ * still arrives after `load` and fades in (LaminaDeUntwice.tsx).
+ */
+export const GUARDIAN_DE_UNTWICE = `${URL_DE_UNTWICE}/media/sprites/pose/guardian-reposo.webp`;

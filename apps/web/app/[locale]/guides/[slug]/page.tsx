@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const url = canonicalDe(slug, locale);
   const social = tarjetaSocial(guia.idioma, guia.title);
   return {
-    title: `${guia.title} · BiVelio`,
+    title: `${guia.title} · UnTwice`,
     description: guia.description,
     alternates: { canonical: url, languages: alternativasDe(slug) },
     authors: [{ name: "BiVelio" }],

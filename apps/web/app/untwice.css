@@ -353,3 +353,125 @@ html:has(.ut) { background: #E6F2FB; }
   .ut .lp .ftr-cristal-por { margin: 0 .02em .06em 0; }
 }
 @media print { .ut .lp .ftr-wordmark-wrap { display: none; } }
+
+/* ============================================================================
+   LEVEL 2C (09-12-2026) · THE HOME SCENE, ITS TILES AND THE 404
+   ============================================================================ */
+
+/* ── The home scene: the castle courtyard behind two receipts ──────────────
+   The box under the hero used to hold the landscape of the mother brand and a
+   screenshot of the dashboard. Now it is UnTwice's courtyard (referenced from
+   untwice.com by LaminaDeUntwice.tsx, never copied here) behind two receipts
+   drawn in HTML: two real requests of the published run, and the measurement
+   of the whole run.
+   The box is sky from the first paint; the art arrives late, desktop only,
+   first painted at opacity 0 and revealed with a fade (reduced motion too).
+   Below 761 px it is not requested and the box stays sky.
+   `will-change: opacity` IS LOAD-BEARING. Without it Chrome repaints the box
+   when the fade ends and records the image as a largest-contentful-paint
+   candidate at that moment: measured with reduced motion at 1440 px, the LCP
+   went from the heading (~0.1 s) to this image (~0.8 s). On its own layer the
+   image is painted once, at opacity 0, and the fade is the compositor's. With
+   normal motion the figure's entrance animation happened to do the same job;
+   this does not depend on it. Like the plate of level 2a, this is Chrome's
+   behaviour, checked by measuring (1440 x 900 and taller, with and without
+   reduced motion): if this block changes, measure again. */
+.ut .lp .hero-escena { background: linear-gradient(180deg, #CFE5F8 0%, #DDEEFB 46%, #EEF6FD 100%); box-shadow: inset 0 0 0 1px rgba(10, 15, 31, .1); }
+.ut-patio { display: none; }
+@media (min-width: 761px) {
+  .ut-patio { display: block; position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 1.2s ease-out; will-change: opacity; }
+  .ut-patio[data-pintada] { opacity: 1; }
+  .ut-patio img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 58%; }
+  /* A breath of sky over the top, so the paper ticket reads against it. */
+  .ut-patio::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 22%, transparent) 0%, transparent 42%); }
+}
+@media (prefers-reduced-motion: reduce) { .ut-patio { transition-duration: .4s !important; } }
+@media print { .ut-patio { display: none; } }
+
+/* The paper ticket of untwice.com: cream paper, Geist Mono, scalloped edges
+   (a mask), a slight tilt. The shadow is on the holder: a mask would cut a
+   shadow of the ticket's own. */
+.ut-tique-sitio { position: relative; z-index: 1; width: min(100%, 27rem); text-align: start; filter: drop-shadow(0 1px 1px rgba(10, 15, 31, .12)) drop-shadow(0 18px 26px rgba(10, 15, 31, .26)); }
+.ut-tique {
+  padding: 22px 22px 26px; background: #FFFAF0; color: #1D2233;
+  font: 500 13px/1.45 var(--font-mono); font-variant-numeric: tabular-nums; transform: rotate(-1.2deg);
+  -webkit-mask: radial-gradient(6px at 50% 0, #0000 98%, #000) 50% 0 / 16px 51% repeat-x, radial-gradient(6px at 50% 100%, #0000 98%, #000) 50% 100% / 16px 51% repeat-x;
+          mask: radial-gradient(6px at 50% 0, #0000 98%, #000) 50% 0 / 16px 51% repeat-x, radial-gradient(6px at 50% 100%, #0000 98%, #000) 50% 100% / 16px 51% repeat-x;
+}
+.ut-tique-cab { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.ut-tique-sub { margin-top: 2px; font-size: 11.5px; color: #5B6275; }
+.ut-tique hr { margin: 12px 0; border: 0; border-top: 1.5px dashed #D9CDB4; }
+.ut-tique-fila { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; gap: 4px 10px; align-items: baseline; }
+.ut-tique-fila + .ut-tique-fila { margin-top: 10px; }
+.ut-tique-det { grid-column: 2 / -1; font-size: 12px; color: #5B6275; }
+.ut-tique-via { display: inline-block; padding: 1px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 700; }
+.ut-tique-via[data-via="proveedor"] { background: #DFE8FF; color: #1D47B8; }
+.ut-tique-via[data-via="atajo"] { background: #D5F8E6; color: #0D6A3F; }
+.ut-tique-base { display: inline-block; margin-inline-start: 6px; padding: 1px 6px; border: 1px dashed #B9AD92; border-radius: 5px; font-size: 11px; font-weight: 600; color: #5B6275; }
+.ut-tique-pie { font-size: 11.5px; color: #5B6275; }
+@media (max-width: 900px) {
+  /* Stacked: the ticket, then the measurement's receipt under it. */
+  .ut-tique-sitio { margin-inline: auto; }
+}
+@media (max-width: 420px) {
+  .ut-tique { padding: 20px 16px 24px; font-size: 12.5px; }
+  .ut-tique-fila { grid-template-columns: 2.6em minmax(0, 1fr) auto; gap: 4px 8px; }
+}
+@media print, (forced-colors: active) { .ut-tique { -webkit-mask: none; mask: none; transform: none; border: 1px solid; } .ut-tique-sitio { filter: none; } }
+
+/* The receipt of the measurement beside it carries the UnTwice route mark. */
+.recibo-ruta { flex: none; width: 34px; height: auto; margin-top: 1px; overflow: visible; }
+
+/* ── The home's call tiles, in the family palette ──────────────────────────
+   The mosaic is an inline SVG whose squares carry their colour as an
+   attribute (MosaicoDeLlamadas.tsx: cyan, teal, sky, mint, light blue). Here
+   each one is re-declared in the UnTwice route colours —blue #2F6BFF, cyan
+   #22D3EE, mint #5EF2A5 and their tints—; CSS wins over the attribute. Only
+   on the home (`.lp2`); same squares, same opacities, same pulse. */
+.ut .lp2 .mosaico [fill="#7FD6EE"] { fill: #22D3EE; stroke: #22D3EE; }
+.ut .lp2 .mosaico [fill="#62D3C6"] { fill: #5EF2A5; stroke: #5EF2A5; }
+.ut .lp2 .mosaico [fill="#BEE8F6"] { fill: #A9C4FF; stroke: #A9C4FF; }
+.ut .lp2 .mosaico [fill="#97E3C6"] { fill: #8BF5C6; stroke: #8BF5C6; }
+.ut .lp2 .mosaico [fill="#A9D4FF"] { fill: #2F6BFF; stroke: #2F6BFF; }
+.ut .lp2 .mosaico [fill="#38BDF8"] { fill: #22D3EE; }
+.ut .lp2 .mosaico [fill="#2DD4BF"] { fill: #5EF2A5; }
+.ut .lp2 .mosaico [fill="#0EA5E9"] { fill: #2F6BFF; }
+.ut .lp2 .mosaico [fill="#34D399"] { fill: #4FE6A6; }
+/* The cyan sky of the corner: the same piece, towards the family's blue and
+   mint. (The marker behind a heading's last word is not touched.) */
+.ut .lp2 { --cielo: rgba(47, 107, 255, .16); --cielo-2: rgba(94, 242, 165, .2); }
+/* The provider tiles of the strip under the scene. */
+.ut .lp2 .eco-tesela { border-radius: 999px; }
+.ut .lp2 .eco-tesela-logo { border-radius: 50%; background: var(--surface-2); }
+
+/* ── The 404 of the family ─────────────────────────────────────────────────
+   The figure in the route's gradient with the guardian of untwice.com beside
+   it (LaminaDeUntwice.tsx: late, faded in, 13 kB; without it the figure stands
+   alone), then the heading, one line and the ways out as pills. The 404 under
+   /dashboard has no `.ut-nf`: it keeps the frame it had. */
+.ut-nf { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; text-align: center; }
+/* The box is sized in em of the figure and not by its glyphs: when the web
+   font replaces the fallback the digits change width inside it, and nothing
+   around them moves (measured: no layout shift). */
+.ut-nf-escena {
+  position: relative; display: flex; align-items: flex-end; justify-content: center; box-sizing: content-box; width: 1.66em; margin-bottom: 6px; padding-inline: clamp(66px, 13vw, 124px);
+  font-family: var(--font-editorial); font-weight: 800; font-size: clamp(5.5rem, 26vw, 15rem); line-height: .86; letter-spacing: -.06em; font-variant-numeric: tabular-nums; white-space: nowrap;
+  -webkit-user-select: none; user-select: none;
+}
+.ut-nf-escena::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #2563FF, #22C9EE 55%, #5EF2A5); }
+/* Start-aligned in a box of its own final width: the swap changes where the
+   digits end, never where they start. */
+.ut-nf-cifra { display: inline-block; width: 1.66em; text-align: start; color: #1D47B8; background: linear-gradient(90deg, #2563FF 0%, #22C9EE 55%, #5EF2A5 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.ut-nf-guardian { position: absolute; inset-inline-end: 0; bottom: 8px; width: clamp(64px, 12vw, 118px); aspect-ratio: 172 / 240; opacity: 0; transition: opacity .8s ease-out; }
+.ut-nf-guardian[data-pintada] { opacity: 1; }
+/* The pose looks to the right: mirrored, the guardian faces the figure. */
+.ut-nf-guardian img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transform: scaleX(-1); }
+@media (prefers-reduced-motion: reduce) { .ut-nf-guardian { transition-duration: .4s !important; } }
+@media print, (forced-colors: active) { .ut-nf-cifra { background: none; -webkit-text-fill-color: currentColor; } }
+.ut-nf-puerta { margin: -6px 0 0; width: min(100%, 27.5rem); font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
+.ut-nf .ut-nf-destinos { gap: 8px; margin-top: 18px; }
+.ut-nf .ut-nf-destinos a {
+  min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--surface) 78%, transparent);
+  font-family: var(--font-editorial); font-size: 14px; font-weight: 650; letter-spacing: -.01em; text-decoration: none;
+}
+.ut-nf .ut-nf-destinos a:hover { background: var(--surface); border-color: var(--btn-ghost-line-hover); }

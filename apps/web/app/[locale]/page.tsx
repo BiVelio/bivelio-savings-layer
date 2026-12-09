@@ -1,9 +1,5 @@
 import { Fragment } from "react";
-import { preload } from "react-dom";
-
 import { getTranslations, setRequestLocale } from "next-intl/server";
-
-import { getImageProps } from "next/image";
 
 import { ReservarLlamada } from "./components/ReservarLlamada";
 import { CapaEnAccion } from "@/app/components/landing/CapaEnAccion";
@@ -19,7 +15,11 @@ import { InsigniaDeCampana } from "@/app/components/InsigniaDeCampana";
 import { URL_DEL_CODIGO } from "@/app/components/sitio";
 import { CodeFrame, Recibo } from "@/app/components/ui";
 import { Marcado } from "@/app/components/campana/Marcado";
-import { urlDeUntwice } from "@/app/components/piel";
+import { ANCHO_MINIMO_DE_LA_ESCENA, ESCENA_DEL_CASTILLO, urlDeUntwice } from "@/app/components/piel";
+import { LaminaDeUntwice } from "@/app/components/LaminaDeUntwice";
+import { UnTwiceRuta } from "@/app/components/UnTwiceRuta";
+import { DOS_PETICIONES } from "@/app/components/landing/dos-peticiones";
+import { ReciboDeDosPeticiones } from "@/app/components/landing/ReciboDeDosPeticiones";
 import { NOMBRE_DEL_LOGO, UnTwiceLogo } from "@/app/components/UnTwiceLogo";
 import { MosaicoDeLlamadas } from "@/app/components/campana/MosaicoDeLlamadas";
 import { CursorGrid } from "@/app/components/CursorGrid";
@@ -41,13 +41,8 @@ import { textosDeTarjeta, type Traductor } from "@/lib/plataformas-de-lanzamient
 import { grafoDeLaPortada } from "@/lib/seo/datos-estructurados";
 import { PALANCA_TTL } from "@/lib/portada/palanca-ttl";
 import { GradientText } from "@/vendor/affectui/gradient-text";
-import panelDelBanco from "@/assets/portada/panel-del-banco.png";
-import panelDelBancoMovil from "@/assets/portada/panel-del-banco-movil.png";
-import panelDelBancoEn from "@/assets/portada/panel-del-banco-en.png";
-import panelDelBancoMovilEn from "@/assets/portada/panel-del-banco-movil-en.png";
-import { idiomaDeLaCaptura, titularDelPanel } from "@/lib/portada/panel-del-banco";
 
-// La franja bajo la captura del héroe: los proveedores con los que el banco
+// La franja bajo la escena del héroe: los proveedores con los que el banco
 // mide EN VIVO, con el contador de cada uno (OpenAI y Anthropic con cifra de
 // ahorro en /benchmarks; Gemini en el banco semanal, sin cifra de ahorro —
 // lo dice la nota de compatibilidad, que vive en /benchmarks#compat).
@@ -142,14 +137,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function LandingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  // EL PAISAJE DEL HÉROE ES EL LCP, y como fondo CSS el navegador no lo pide
-  // hasta tener la hoja entera parseada: con la red de un móvil salía a los
-  // 2,3 s y el LCP a los 4,2 s (main: 1,7 s). Se anuncia desde el HTML con los
-  // mismos cortes que .hero-paisaje en globals.css (≤ 640 px, la de 900; por
-  // encima, la de 1600), solo AVIF —el navegador sin AVIF ignora el aviso por
-  // `type` y sigue con el WebP del image-set— y con prioridad alta.
-  preload("/brand/paisaje/dia-900.avif", { as: "image", type: "image/avif", media: "(max-width: 640px)", fetchPriority: "high" });
-  preload("/brand/paisaje/dia-1600.avif", { as: "image", type: "image/avif", media: "(min-width: 641px)", fetchPriority: "high" });
+  // SIN IMAGEN EN EL HTML DEL HÉROE (nivel 2c, 09-12-2026). Hasta hoy la
+  // escena llevaba el paisaje de la marca madre (anunciado aquí con dos
+  // `preload`) y la captura del panel con `priority`: una de las dos era el
+  // LCP. Ahora la escena es el patio del castillo de UnTwice —que llega tarde
+  // y solo en escritorio (LaminaDeUntwice.tsx)— con dos recibos en HTML: el
+  // LCP es texto, y no hay nada que anunciar.
   const t = await getTranslations("landing");
   const th = await getTranslations("howItWorks");
   // Etiquetas compartidas de la fundación (copiar, clases de evidencia, recibo)
@@ -159,6 +152,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   const tl = await getTranslations("landing.launch");
   // Las etiquetas del replay del gateway son las de su sección del banco público.
   const tb = await getTranslations("benchmarksPage");
+  // Los textos del recibo de dos peticiones de la escena (las cifras, por parámetro).
+  const tp = await getTranslations("landing.pair");
   const CODE = lineasDelSnippet(th);
 
   // Las preguntas de compra, cortas: la de las suscripciones de tarifa plana
@@ -177,23 +172,6 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   // regeneración; `null` fuera de plazo o sin STRIPE_PROMO_BLACK_FRIDAY. Si la
   // página se abre ya pasado el fin, el guion de PlanesCloud la retira.
   const oferta = terminosDeLaOferta(locale, await tarifasDeLosPlanes(), Date.now());
-
-  // La captura del panel del héroe (el LCP en escritorio): `priority` pone
-  // carga inmediata y prioridad alta. Las dos tomas salen de la misma ruta con
-  // las mismas cifras (lib/portada/panel-del-banco.ts y su verja). En español
-  // la ven `es` y `ca`; en inglés, los otros diez idiomas (auditoría m10).
-  const capturaEnEspanol = idiomaDeLaCaptura(locale) === "es";
-  const comunes = { alt: "", quality: 80, priority: true } as const;
-  const { props: panelEscritorio } = getImageProps({
-    ...comunes,
-    src: capturaEnEspanol ? panelDelBanco : panelDelBancoEn,
-    sizes: "(max-width: 1240px) calc(100vw - 48px), 1160px",
-  });
-  const { props: panelMovil } = getImageProps({
-    ...comunes,
-    src: capturaEnEspanol ? panelDelBancoMovil : panelDelBancoMovilEn,
-    sizes: "calc(100vw - 32px)",
-  });
 
   // Las cifras de lo medido, en el idioma de la página (app/components/MedidoEnVivo.tsx).
   const pct1 = new Intl.NumberFormat(locale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -252,11 +230,11 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             conserva sus clases y solo cambian texto y destino. La frase
             de acento es texto real (Gradient Text de affectUI: se selecciona y
             se lee; con movimiento reducido el degradado queda quieto).
-            Debajo, el paisaje de la marca madre DETRÁS de una tarjeta blanca
-            de producto —la captura del panel de verdad, con los datos del
-            banco público— y, junto a ella, el recibo verificable de una
-            medición, con su clase de evidencia y su procedencia. El h1 pinta
-            desde el HTML, sin animación. */}
+            Debajo, la escena de UnTwice (nivel 2c): el patio del castillo
+            DETRÁS de dos recibos en HTML —dos peticiones reales de la tirada
+            publicada y el recibo verificable de la medición entera, con su
+            clase de evidencia y su procedencia—. El h1 pinta desde el HTML,
+            sin animación. */}
         <section className="hero hero-panel" data-medir-zona="hero">
           {/* FIRMA DE CAMPAÑA: el cielo cian de la pieza promocional, en la
               esquina superior derecha, detrás de todo (no es candidato a LCP;
@@ -323,38 +301,14 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
 
           <figure className="hpanel-shot">
             <div className="hero-escena">
-              <div className="hero-paisaje" aria-hidden="true" />
-              <div className="hpanel-frame-fade">
-                <div className="hpanel-frame">
-                  <div className="hpanel-chrome" aria-hidden="true">
-                    <span className="hpanel-dots">
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                    <span className="hpanel-url">
-                      <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true" focusable="false">
-                        <path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h.5Zm1.5 0h4V5a2 2 0 1 0-4 0v2Z" fill="currentColor" />
-                      </svg>
-                      savings.bivelio.com
-                    </span>
-                  </div>
-                  <div className="hpanel-img">
-                    {/* Dos tomas de la misma ruta y las mismas cifras: en móvil,
-                        el titular y la tabla solos y más grandes, para que se
-                        lean; en escritorio, el panel entero. */}
-                    <picture>
-                      <source
-                        media="(max-width: 640px)"
-                        srcSet={panelMovil.srcSet}
-                        sizes={panelMovil.sizes}
-                        width={panelMovil.width}
-                        height={panelMovil.height}
-                      />
-                      <img {...panelEscritorio} alt={t("hero.panelAlt")} />
-                    </picture>
-                  </div>
-                </div>
+              {/* EL PATIO DEL CASTILLO, de untwice.com (nunca copiado a este
+                  repositorio): decoración, tarde y solo en escritorio. Sin
+                  ella queda el cielo de la hoja y los dos recibos. */}
+              <LaminaDeUntwice className="ut-patio" src={ESCENA_DEL_CASTILLO} ancho={1280} alto={720} desdeAncho={ANCHO_MINIMO_DE_LA_ESCENA} />
+              {/* Dos peticiones de la tirada publicada: la que fue al
+                  proveedor y la misma, otra vez, servida desde la caché. */}
+              <div className="ut-tique-sitio">
+                <ReciboDeDosPeticiones t={tp} locale={locale} />
               </div>
               {/* El recibo de una medición del banco público: el A/B del SDK con
                   OpenAI. Cada valor sale de BANCO_EN_VIVO (con verja contra el
@@ -373,16 +327,28 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                   total={{ etiqueta: t("receipt.total"), valor: pct1.format(V.openai.ahorro.point), tono: "ahorro" }}
                   evidencia={{ tipo: "ab-sdk", label: tu("evidence.abSdk") }}
                   procedencia={{ texto: t("receipt.source"), href: "/benchmarks", enlace: tu("recibo.comoSeMidio") }}
+                  sello={<UnTwiceRuta id="recibo-heroe" className="recibo-ruta" />}
                 />
               </div>
             </div>
-            {/* El pie dice por qué el titular de la captura no es la cifra del
-                recibo de al lado: son los cuatro modelos juntos (sin el
-                contraste de precios de caché), y el recibo es uno solo. */}
+            {/* El pie dice de dónde salen las dos filas del recibo de papel:
+                la tirada publicada (enlace al banco) y su fichero de datos en
+                el repositorio. Las cifras llegan por parámetro. */}
             <figcaption>
               <Link href="/benchmarks">
-                {t("hero.panelCaption", { bateria: V.bateria, titular: pct1.format(titularDelPanel()), modelo: V.openai.modelo.split("/").pop() ?? "" })}
-              </Link>
+                {t("hero.sceneCaption", {
+                  a: `#${DOS_PETICIONES.proveedor.numero}`,
+                  b: `#${DOS_PETICIONES.atajo.numero}`,
+                  bateria: V.bateria,
+                  modelo: V.openai.modelo.split("/").pop() ?? "",
+                  sdk: V.versionSdk,
+                  fecha: diaCorto.format(dia(V.fecha)),
+                })}
+              </Link>{" "}
+              <a href={`${URL_DEL_CODIGO}/blob/main/${DOS_PETICIONES.informe}`} target="_blank" rel="noopener noreferrer">
+                {t("hero.sceneSource", { fichero: DOS_PETICIONES.informe.split("/").pop() ?? "" })}
+                <span className="sr-only"> {tn("newTab")}</span>
+              </a>
             </figcaption>
           </figure>
 
@@ -691,6 +657,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 <span>{t("offers.sdk.name")}</span>
               </header>
               <Recibo
+                sello={<UnTwiceRuta id="recibo-medido-sdk" className="recibo-ruta" />}
                 ancho
                 compacto
                 titulo={t("receipt.title")}
@@ -719,6 +686,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 <span>{t("offers.sdk.name")}</span>
               </header>
               <Recibo
+                sello={<UnTwiceRuta id="recibo-medido-claude" className="recibo-ruta" />}
                 ancho
                 compacto
                 titulo={t("receipt.title")}
@@ -748,6 +716,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 <span>{t("offers.gateway.name")}</span>
               </header>
               <Recibo
+                sello={<UnTwiceRuta id="recibo-medido-ttl" className="recibo-ruta" />}
                 ancho
                 compacto
                 titulo={t("receipt.title")}

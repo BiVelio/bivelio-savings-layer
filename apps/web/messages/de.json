@@ -1260,7 +1260,7 @@
     }
   },
   "landing": {
-    "metaTitle": "LLM-API-Kosten senken mit einem Open-Source-SDK | BiVelio",
+    "metaTitle": "LLM-API-Kosten senken mit einem Open-Source-SDK | UnTwice",
     "metaDescription": "TypeScript-SDK, das API-Kosten bei OpenAI, Anthropic und Gemini senkt, wo sich Traffic wiederholt: exakter Cache, Deduplizierung, Anthropic-Prompt-Caching. Ein Gateway misst deinen Coding-Agenten.",
     "hero": {
       "title": "Optimiere deine LLM-Aufrufe.",
@@ -1271,8 +1271,8 @@
       "ctaStart": "Mit Measure starten",
       "ctaStartNote": "Measure ist der kostenlose UnTwice-Cloud-Plan: {orgs, plural, one {# Organisation} other {# Organisationen}}, {seats} Seats und {requests} Anfragen pro Tag.",
       "ctaBench": "Reproduzierbare Ergebnisse ansehen",
-      "panelAlt": "Das UnTwice-Cloud-Dashboard mit den Daten des öffentlichen Benchmarks: die gemessene Einsparung und ihre Aufteilung nach Modell.",
-      "panelCaption": "Demo-Dashboard mit dem {bateria}-Lauf des öffentlichen Benchmarks: Die {titular} beziehen sich auf alle vier Modelle zusammen. Der Beleg zeigt nur {modelo}.",
+      "sceneCaption": "Anfragen {a} und {b} des veröffentlichten {bateria}-Laufs: {modelo}, SDK {sdk}, {fecha}.",
+      "sceneSource": "Quelldaten: {fichero}",
       "medidoEnVivo": "Live gemessen mit dem Zähler jedes Anbieters",
       "note": "In Minuten installiert. Deine Nachrichten laufen nie über unsere Server.",
       "proofTitle": "Gegen echten Provider gemessen",
@@ -1592,6 +1592,18 @@
       "sinRepeticiones": "bei Traffic ohne Wiederholungen (MT-Bench, BFCL): nicht von null zu unterscheiden",
       "anthropic": "reduzierter Strom, nicht derselbe wie bei OpenAI: {familias} Familien / {peticiones} Anfragen pro Arm (95-%-Intervall: {bajo} bis {alto}). Etwa {prefijo} der Listenpreiskosten von A sind ein deskriptiver Netto-Cache-Preis-Kontrast (die Cache-Lesungen von Arm B, bewertet gegen den normalen Eingabepreis), kein separat identifizierter kausaler Effekt und kein bereits bestehender Anthropic-Rabatt",
       "pie": "Es hängt davon ab, wie oft sich dein Traffic wiederholt. Jede Batterie mit ihrem vollständigen Bericht: <bench>öffentlicher Benchmark</bench>."
+    },
+    "pair": {
+      "title": "Beleg",
+      "config": "Standardkonfiguration",
+      "provider": "Anbieter",
+      "shortcut": "Abkürzung",
+      "measured": "gemessen",
+      "reference": "Referenz",
+      "tokens": "{entrada} + {salida} Tokens",
+      "calls": "Anbieteraufrufe: {llamadas}",
+      "foot": "Gleicher Fingerabdruck {huella}. Zeilen aus dem veröffentlichten Benchmark-Lauf. Die Latenz ist die tatsächlich verstrichene Zeit auf der Benchmark-Maschine.",
+      "aria": "Beleg: Anfrage {a} ging an den Anbieter und kostete {coste} in {ms} (gemessen); Anfrage {b} mit demselben Fingerabdruck nahm die Abkürzung und kostete {cero} in {msAtajo} (per Referenz bewertet)."
     },
     "receipt": {
       "title": "Beleg einer Messung",
@@ -2701,6 +2713,7 @@
     "eyebrow": "Fehler 404",
     "title": "Seite nicht gefunden",
     "body": "Diese Seite existiert nicht oder wurde verschoben.",
+    "gate": "Der Wächter hat am Tor nachgesehen: Unter dieser Adresse ist nichts durchgekommen.",
     "home": "← Zurück zur Startseite",
     "explore": "Du kannst auch hierhin gehen",
     "artAlt": "Illustration: drei überlappende Browserfenster mit Platzhalterinhalt."

@@ -1260,7 +1260,7 @@
     }
   },
   "landing": {
-    "metaTitle": "Obniż koszty API LLM dzięki SDK open source | BiVelio",
+    "metaTitle": "Obniż koszty API LLM dzięki SDK open source | UnTwice",
     "metaDescription": "SDK w TypeScripcie, który obniża koszty API OpenAI, Anthropic i Gemini tam, gdzie ruch się powtarza: dokładny cache, deduplikacja, cache promptów Anthropic. Bramka mierzy Twojego agenta kodowania.",
     "hero": {
       "title": "Optymalizuj wywołania LLM.",
@@ -1271,8 +1271,8 @@
       "ctaStart": "Zacznij od Measure",
       "ctaStartNote": "Measure to darmowy plan UnTwice Cloud: {orgs, plural, one {# organizacja} few {# organizacje} other {# organizacji}}, do {seats} stanowisk i {requests} żądań dziennie.",
       "ctaBench": "Zobacz powtarzalne wyniki",
-      "panelAlt": "Panel UnTwice Cloud z danymi publicznego benchmarku: zmierzona oszczędność i jej podział według modelu.",
-      "panelCaption": "Panel demonstracyjny z przebiegiem {bateria} publicznego benchmarku: {titular} dotyczy czterech modeli razem. Paragon dotyczy tylko {modelo}.",
+      "sceneCaption": "Żądania {a} i {b} z opublikowanego przebiegu {bateria}: {modelo}, SDK {sdk}, {fecha}.",
+      "sceneSource": "Dane źródłowe: {fichero}",
       "medidoEnVivo": "Mierzone na żywo licznikiem każdego dostawcy",
       "note": "Instalacja w kilka minut. Twoje wiadomości nigdy nie przechodzą przez nasze serwery.",
       "proofTitle": "Zmierzone względem prawdziwego dostawcy",
@@ -1592,6 +1592,18 @@
       "sinRepeticiones": "przy ruchu bez powtórzeń (MT-Bench, BFCL): nieodróżnialne od zera",
       "anthropic": "zredukowany strumień, inny niż w OpenAI: {familias} rodzin / {peticiones} zapytań na ramię (przedział 95%: od {bajo} do {alto}). Około {prefijo} kosztu A według cen katalogowych to opisowy kontrast netto cen pamięci podręcznej (odczyty pamięci podręcznej ramienia B wycenione według zwykłej ceny wejściowej), a nie oddzielnie zidentyfikowany efekt przyczynowy ani istniejący wcześniej rabat Anthropic",
       "pie": "To zależy od tego, jak często Twój ruch się powtarza. Każda bateria z pełnym raportem: <bench>publiczny benchmark</bench>."
+    },
+    "pair": {
+      "title": "Paragon",
+      "config": "konfiguracja domyślna",
+      "provider": "dostawca",
+      "shortcut": "skrót",
+      "measured": "zmierzone",
+      "reference": "referencyjne",
+      "tokens": "tokeny: {entrada} + {salida}",
+      "calls": "wywołania dostawcy: {llamadas}",
+      "foot": "Ten sam odcisk {huella}. Wiersze z opublikowanego przebiegu benchmarku. Opóźnienie to czas rzeczywisty na maszynie benchmarku.",
+      "aria": "Paragon: żądanie {a} trafiło do dostawcy i kosztowało {coste} w {ms} (zmierzone); żądanie {b}, z tym samym odciskiem, poszło skrótem i kosztowało {cero} w {msAtajo} (wycenione referencyjnie)."
     },
     "receipt": {
       "title": "Paragon jednego pomiaru",
@@ -2701,6 +2713,7 @@
     "eyebrow": "Błąd 404",
     "title": "Nie znaleziono strony",
     "body": "Ta strona nie istnieje lub została przeniesiona.",
+    "gate": "Strażnik sprawdził przy bramie: pod tym adresem nic nie przeszło.",
     "home": "← Powrót na stronę główną",
     "explore": "Możesz też przejść do",
     "artAlt": "Ilustracja: trzy nakładające się okna przeglądarki z przykładową treścią."
