@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       title: guia.title,
       description: guia.description,
       url,
-      siteName: "BiVelio Savings Layer",
+      siteName: "UnTwice",
       type: "article",
       publishedTime: guia.date,
       modifiedTime: guia.updated ?? guia.date,

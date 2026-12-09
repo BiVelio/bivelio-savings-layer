@@ -21,7 +21,7 @@ import { locales } from "@/i18n/config";
  */
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "BiVelio Savings Layer — how it works";
+export const alt = "UnTwice — how it works";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));

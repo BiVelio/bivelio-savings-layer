@@ -27,7 +27,11 @@ const mayor = (a: string, b: string) => compararVersiones(a, b) > 0;
 
 describe("llms.txt (formato de llmstxt.org)", () => {
   it("H1 con el nombre, un resumen en cita y secciones de enlaces", () => {
-    expect(indice.startsWith("# BiVelio Savings Layer\n\n> ")).toBe(true);
+    expect(indice.startsWith("# UnTwice\n\n> ")).toBe(true);
+    // El nombre anterior se dice UNA vez, en el resumen, para quien lo busca por él.
+    expect(RESUMEN.startsWith("UnTwice by BiVelio (formerly BiVelio Savings Layer; engine BV-SALA, ")).toBe(true);
+    expect(indice.match(/BiVelio Savings Layer/g)).toHaveLength(1);
+    expect(indice).not.toMatch(/Savings Cloud/);
     expect(indice).toContain(`> ${RESUMEN}\n`);
     for (const s of ["## Get started", "## Docs", "## Optional"]) expect(indice).toContain(`\n${s}\n`);
   });

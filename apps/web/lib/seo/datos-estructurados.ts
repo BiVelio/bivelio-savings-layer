@@ -5,8 +5,9 @@ import { SITE_URL, absolute } from "@/i18n/site";
  * DATOS ESTRUCTURADOS (JSON-LD, schema.org) de la portada.
  *
  * Qué va y de dónde sale cada dato:
- *  · `WebSite` — el nombre del sitio («BiVelio Savings Layer», m28) para que el
- *    buscador no lo titule con el dominio.
+ *  · `WebSite` — el nombre del sitio («UnTwice», desde el 09-12-2026; antes
+ *    «BiVelio Savings Layer», que sigue como `alternateName` para quien busca
+ *    el nombre anterior) para que el buscador no lo titule con el dominio.
  *  · `Organization` — BiVelio Inc, Delaware (Estados Unidos): lo mismo que dice
  *    el pie (`landing.footer.entity`). Logo y redes, los del propio sitio.
  *  · `SoftwareApplication` — el motor open source: Apache-2.0, gratis sin clave
@@ -37,7 +38,8 @@ export function sitioWeb(): Nodo {
   return {
     "@type": "WebSite",
     "@id": ID_SITIO,
-    name: "BiVelio Savings Layer",
+    name: "UnTwice",
+    alternateName: ["UnTwice by BiVelio", "BiVelio Savings Layer"],
     url: `${SITE_URL}/`,
     publisher: { "@id": ID_ORGANIZACION },
   };
@@ -63,8 +65,8 @@ export function aplicacion(locale: string, descripcion: string): Nodo {
   return {
     "@type": ["SoftwareApplication", "SoftwareSourceCode"],
     "@id": ID_SOFTWARE,
-    name: "BiVelio Savings Layer",
-    alternateName: ["BV-SALA", "@bivelio/savings-layer"],
+    name: "UnTwice",
+    alternateName: ["BV-SALA", "BiVelio Savings Layer", "@bivelio/savings-layer"],
     description: descripcion,
     url: absolute(`/${locale}`),
     applicationCategory: "DeveloperApplication",

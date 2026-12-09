@@ -210,7 +210,7 @@ export async function CapaEnAccion({ t: flujo }: { t: TextosDeLaCapa }) {
                 </svg>
               </span>
               <span className="capa-titulo-c">
-                <b>Savings Layer</b>
+                <b>UnTwice</b>
                 <small>{flujo.localSub}</small>
               </span>
             </p>

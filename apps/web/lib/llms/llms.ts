@@ -62,7 +62,7 @@ export const VERSION_EN_NPM = "1.2.5";
  * salen de él.
  */
 export const RESUMEN =
-  "BiVelio Savings Layer (BV-SALA, npm package `@bivelio/savings-layer`) is open source (Apache-2.0) and free " +
+  "UnTwice by BiVelio (formerly BiVelio Savings Layer; engine BV-SALA, npm package `@bivelio/savings-layer`) is open source (Apache-2.0) and free " +
   "with no key, no signup and no telemetry. Its TypeScript SDK cuts LLM API spend inside your app where your " +
   "traffic repeats: an exact cache and deduplication of identical requests on OpenAI, Anthropic, Gemini and " +
   "any OpenAI-compatible endpoint (DeepSeek, Qwen, GLM, Moonshot, a local server), plus prompt-cache placement " +
@@ -73,7 +73,7 @@ export const RESUMEN =
   "you set a base URL, in any language, in front of Anthropic, OpenAI, Gemini, DeepSeek, Qwen, GLM, Moonshot, " +
   "MiniMax or OpenRouter, for models with a list price in its catalog; it also forwards to a local server " +
   "(Ollama, vLLM, LM Studio), whose models have no list price and are not metered in dollars. The Python " +
-  "package (`bivelio-savings-layer` on PyPI) is a measurement client for that gateway. The optional Savings " +
+  "package (`bivelio-savings-layer` on PyPI) is a measurement client for that gateway. The optional UnTwice " +
   "Cloud adds a team dashboard, shared measurement, seats and license management.";
 
 /**
@@ -129,7 +129,7 @@ function guiasEnElIndice(): string {
 }
 
 export function llmsTxt(): string {
-  return `# BiVelio Savings Layer
+  return `# UnTwice
 
 > ${RESUMEN}
 
@@ -148,7 +148,7 @@ The local gateway measures by default. It has no exact cache, coalescing of iden
 
 - [How it works](${absolute("/en/how-it-works")}): where the layer runs (inside your app or as a local gateway), what it saves, its limits and how it is measured
 - [Benchmarks](${absolute("/en/benchmarks")}): the public A/B bench, metered with the provider's own usage counter, every run with its raw JSON report
-- [Pricing](${absolute("/en/pricing")}): the open-source engine is free; the optional Savings Cloud has ${preciosEnElIndice()}. List prices, VAT not included; the paid plans are a fixed fee, with no commission on your savings. ${MEASURE_EN_EL_INDICE}
+- [Pricing](${absolute("/en/pricing")}): the open-source engine is free; the optional UnTwice Cloud has ${preciosEnElIndice()}. List prices, VAT not included; the paid plans are a fixed fee, with no commission on your savings. ${MEASURE_EN_EL_INDICE}
 - [Paper](${absolute("/en/paper")}): Verifiable Measurement of Cost Savings in LLM Applications — the method, the results and every limitation
 - [README as plain text](${absolute("/llms-full.txt")}): install, both modes, providers, and what is free and what the Cloud adds
 
@@ -158,7 +158,7 @@ ${guiasEnElIndice()}
 
 ## Optional
 
-- [What leaves your infrastructure](${absolute("/en/privacy")}): the exact fields a Savings Cloud key sends, and what is never sent
+- [What leaves your infrastructure](${absolute("/en/privacy")}): the exact fields an UnTwice Cloud key sends, and what is never sent
 - [CHANGELOG](${URL_DEL_CODIGO}/blob/main/CHANGELOG.md): what changed in each release
 `;
 }
@@ -324,7 +324,7 @@ export function llmsFull(readme: string): string {
     if (!cuerpo) throw new Error(`llms-full.txt: el README ya no tiene la sección «${p.titulo}» (lib/llms/llms.ts, PIEZAS).`);
     return `## ${p.titulo}\n\n${cuerpo}`;
   });
-  return `# BiVelio Savings Layer
+  return `# UnTwice
 
 > ${RESUMEN}
 

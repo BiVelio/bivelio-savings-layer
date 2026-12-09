@@ -215,7 +215,7 @@ export function AceptarInvitacion({ token }: { token: string }) {
         // entrando en el hueco. Glifos, no retratos: aquí no se inventa a nadie.
         <div className="acc-panel inv-panel">
           <div className="acc-panel-texto">
-            <p className="kicker">BiVelio Savings Cloud</p>
+            <p className="kicker">UnTwice Cloud</p>
             <h2 className="editorial-title acc-panel-titulo">
               {t.rich("panelTitle", { em: (c) => <span className="serif-accent serif-accent--brand">{c}</span> })}
             </h2>

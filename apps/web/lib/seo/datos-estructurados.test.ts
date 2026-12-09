@@ -26,6 +26,15 @@ describe("JSON-LD de la portada", () => {
     for (const t of ["WebSite", "Organization", "SoftwareApplication", "FAQPage"]) expect(nodo(t), t).toBeDefined();
   });
 
+  it("el producto se llama UnTwice; el motor (BV-SALA), el nombre anterior y el paquete siguen como alternateName", () => {
+    expect(nodo("WebSite").name).toBe("UnTwice");
+    expect(nodo("WebSite").alternateName).toEqual(["UnTwice by BiVelio", "BiVelio Savings Layer"]);
+    expect(nodo("SoftwareApplication").name).toBe("UnTwice");
+    expect(nodo("SoftwareApplication").alternateName).toEqual(["BV-SALA", "BiVelio Savings Layer", "@bivelio/savings-layer"]);
+    // La empresa no cambia de nombre.
+    expect(nodo("Organization").name).toBe("BiVelio");
+  });
+
   it("⛔ sin valoraciones ni reseñas: no tenemos, y unas inventadas están prohibidas", () => {
     const todas = claves(grafo);
     for (const k of ["aggregateRating", "review", "reviews", "ratingValue", "reviewCount"]) expect(todas).not.toContain(k);
