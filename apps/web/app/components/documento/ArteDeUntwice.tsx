@@ -66,6 +66,7 @@ export function ArteDeUntwice({ arte, desde, className }: { arte: NombreDeArte; 
       return;
     }
     let vigente = true;
+    let observador: ResizeObserver | undefined;
     const img = new Image();
     img.decoding = "async";
     img.fetchPriority = "low";
@@ -77,12 +78,21 @@ export function ArteDeUntwice({ arte, desde, className }: { arte: NombreDeArte; 
         if (!vigente || !c || !ctx) return;
         // Drawn at the size it is shown (times the screen's density, never
         // above the file's own pixels), so the browser does not rescale it again.
-        const caja = c.getBoundingClientRect();
-        const escala = Math.min(1, ((caja.width || ancho) * (window.devicePixelRatio || 1)) / ancho);
-        c.width = Math.max(1, Math.round(ancho * escala));
-        c.height = Math.max(1, Math.round(alto * escala));
-        ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(img, 0, 0, c.width, c.height);
+        const dibujar = () => {
+          const escala = Math.min(1, ((c.clientWidth || ancho) * (window.devicePixelRatio || 1)) / ancho);
+          const w = Math.max(1, Math.round(ancho * escala));
+          // Drawn again only when the box has GROWN (a wider window): never for less.
+          if (w <= c.width) return;
+          c.width = w;
+          c.height = Math.max(1, Math.round(alto * escala));
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+        };
+        dibujar();
+        if (typeof ResizeObserver !== "undefined") {
+          observador = new ResizeObserver(dibujar);
+          observador.observe(c);
+        }
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
             if (vigente) setPintada(true);
@@ -94,6 +104,7 @@ export function ArteDeUntwice({ arte, desde, className }: { arte: NombreDeArte; 
     );
     return () => {
       vigente = false;
+      observador?.disconnect();
     };
   }, [visible, src, ancho, alto]);
 

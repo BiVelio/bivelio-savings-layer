@@ -63,13 +63,13 @@
 .ut :is(.terms-page, .doc-page) ol.terms-list > li::marker { color: var(--ink-soft); font-family: var(--font-mono); font-weight: 600; font-size: .92em; }
 
 /* ── Links of a document: the blue of the family, a 1.5 px underline ──────── */
-.ut :is(.terms-page, .doc-page) :is(.terms-sec, .terms-hero, .doc-nota) :is(p, li, td, th, blockquote) a:not(.btn),
+.ut :is(.terms-page, .doc-page) :is(.terms-sec, .terms-hero, .doc-nota) :is(p, li, td, th, blockquote) a:not(.btn, .ui-bcrc__link),
 .ut .hiw-page .lp-nota a {
   color: var(--utd-enlace); font-weight: 500;
   text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px;
   text-decoration-color: color-mix(in srgb, var(--utd-enlace) 45%, transparent);
 }
-.ut :is(.terms-page, .doc-page) :is(.terms-sec, .terms-hero, .doc-nota) :is(p, li, td, th, blockquote) a:not(.btn):hover,
+.ut :is(.terms-page, .doc-page) :is(.terms-sec, .terms-hero, .doc-nota) :is(p, li, td, th, blockquote) a:not(.btn, .ui-bcrc__link):hover,
 .ut .hiw-page .lp-nota a:hover { text-decoration-color: currentColor; }
 
 /* ── Inline code: a blue wash, never a box ────────────────────────────────── */
@@ -185,6 +185,11 @@
 .ut .terms-page .tbl thead th {
   font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft);
 }
+/* A column head can NAME CODE (`--upstream`, `finishReason`): capitals would
+   show a different identifier from the one to type, so code keeps its case. */
+.ut .priv-page .priv-tabla thead th code,
+.ut :is(.terms-page, .doc-page) .ui-dtc__table thead th code,
+.ut .terms-page .tbl thead th code { text-transform: none; letter-spacing: normal; }
 /* The bench tables are the densest: their heads stay a notch tighter. */
 .ut .terms-page .tbl thead th { font-size: 11px; letter-spacing: .03em; }
 .ut .priv-page .priv-tabla thead th { border-bottom-color: var(--utd-borde); background: color-mix(in srgb, var(--ink) 4%, transparent); }
@@ -204,6 +209,12 @@
   --ui-dtc-shadow: 0 0 0 1px var(--utd-borde), var(--utd-sombra);
   border-radius: 16px;
 }
+/* A guide's table never breaks a WORD in two. The wash of inline code widens
+   the code columns, and with `overflow-wrap: anywhere` the narrow text column
+   beside them paid for it («renam/e» in the migration summary). Text breaks
+   between words, as the translated guides already do (globals.css); code
+   keeps its own rule. If it does not fit, the table slides in its box. */
+.ut .doc-page .ui-dtc.guia-datos[data-prose] .ui-dtc__table :is(th, td) { overflow-wrap: break-word; }
 .ut .terms-page .tbl { border-color: var(--utd-borde); border-radius: 16px; background: var(--utd-tarjeta); }
 .ut .terms-page .tbl th { background: color-mix(in srgb, var(--ink) 4%, transparent); }
 
@@ -230,7 +241,9 @@
 .ut :is(.terms-page, .doc-page) .doc-toc--plegable { border-color: var(--utd-borde); border-radius: 16px; background: var(--utd-tarjeta); }
 .ut :is(.terms-page, .doc-page) .doc-toc--plegable summary { font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
 
-/* ── Breadcrumbs ───────────────────────────────────────────────────────────── */
+/* ── Breadcrumbs ───────────────────────────────────────────────────────────────
+   Not a text link (the rule of document links leaves them out): no underline
+   until hover, the same on every page. */
 .ut :is(.terms-page, .doc-page) .doc-migas { font-size: 14px; font-weight: 500; }
 .ut :is(.terms-page, .doc-page) .doc-migas a.ui-bcrc__link { color: var(--utd-enlace); font-weight: 600; }
 .ut :is(.terms-page, .doc-page) .doc-migas a.ui-bcrc__link:hover { color: var(--utd-enlace); text-decoration: underline; text-underline-offset: 3px; }

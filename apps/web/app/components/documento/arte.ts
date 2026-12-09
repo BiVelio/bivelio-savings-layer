@@ -13,9 +13,8 @@ import { URL_DE_UNTWICE } from "../piel";
  * drawing and nothing else.
  *
  * WEIGHT. The four characters are still poses of 12 to 15 kB. The one
- * illustration used (`instalar`, 152 kB) is under the 200 kB per media file
- * budget of the public pages; the other three illustrations of untwice.com
- * (211 to 217 kB) are over it and are not used.
+ * illustration used (`instalar`) is shown 300 px wide at most, so it is
+ * the 640 px file untwice.com publishes (51 kB), not the 1200 px one (152 kB).
  *
  * `ancho` and `alto` are the file's pixels: the box is reserved from them, so
  * nothing moves when the image arrives (CLS 0).
@@ -34,7 +33,7 @@ export const ARTE = {
   /** The rabbit carrying a letter. */
   conejo: { src: `${MEDIA}/sprites/pose/conejo-reposo.webp`, ancho: 156, alto: 240 },
   /** The guardian plumbing a pipe into the wall: installing, migrating. */
-  instalar: { src: `${MEDIA}/ilustraciones/instalar.webp`, ancho: 1200, alto: 896 },
+  instalar: { src: `${MEDIA}/ilustraciones/instalar-640.webp`, ancho: 640, alto: 478 },
 } as const;
 
 export type NombreDeArte = keyof typeof ARTE;

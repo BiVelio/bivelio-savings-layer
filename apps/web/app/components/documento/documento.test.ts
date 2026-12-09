@@ -105,10 +105,28 @@ describe("level 2c · the document sheet cannot leak", () => {
   });
 });
 
+describe("level 2c · what a reader copies is never altered", () => {
+  it("code in a column head keeps its case: every rule that sets capitals on a table head has its exception for code", () => {
+    const mayusculas = sinComentarios.match(/[^{}]+\{[^}]*text-transform: uppercase[^}]*\}/g) ?? [];
+    const deCabecera = mayusculas.flatMap((r) => selectores(r)).filter((sel) => /thead th$/.test(sel));
+    expect(deCabecera.length).toBeGreaterThan(0);
+    const sinMayusculas = (sinComentarios.match(/[^{}]+\{ text-transform: none; letter-spacing: normal; \}/g) ?? []).flatMap((r) => selectores(r));
+    for (const sel of deCabecera) expect(sinMayusculas, sel).toContain(`${sel} code`);
+  });
+
+  it("a guide's table breaks between words, not inside one", () => {
+    expect(sinComentarios).toContain(".ut .doc-page .ui-dtc.guia-datos[data-prose] .ui-dtc__table :is(th, td) { overflow-wrap: break-word; }");
+  });
+
+  it("the breadcrumb is not a text link: the rule of document links leaves it out", () => {
+    expect(sinComentarios.match(/a:not\(\.btn, \.ui-bcrc__link\)/g)).toHaveLength(2);
+  });
+});
+
 describe("level 2c · the art is referenced from untwice.com, never copied here", () => {
   it("every piece is a WebP under untwice.com/media, with its pixel size", () => {
     for (const [nombre, a] of Object.entries(ARTE)) {
-      expect(a.src, nombre).toMatch(/^https:\/\/untwice\.com\/media\/(sprites\/pose|ilustraciones)\/[a-z-]+\.webp$/);
+      expect(a.src, nombre).toMatch(/^https:\/\/untwice\.com\/media\/(sprites\/pose|ilustraciones)\/[a-z-]+(-\d+)?\.webp$/);
       expect(a.ancho, nombre).toBeGreaterThan(100);
       expect(a.alto, nombre).toBeGreaterThan(100);
     }
@@ -147,7 +165,7 @@ describe("level 2c · the art can never weigh on the first paint", () => {
     expect(arte).toContain("const decidir = () => setVisible(cargada && ancha.matches);");
     // No other way to show it, and the file is asked for only once it is to be shown.
     expect(arte.match(/setVisible\(/g)).toHaveLength(1);
-    expect(arte).toMatch(/if \(!visible\) \{\s*setPintada\(false\);\s*return;\s*\}\s*let vigente = true;\s*const img = new Image\(\);/);
+    expect(arte).toMatch(/if \(!visible\) \{\s*setPintada\(false\);\s*return;\s*\}\s*let vigente = true;\s*let observador: ResizeObserver \| undefined;\s*const img = new Image\(\);/);
     expect(arte.match(/new Image\(\)/g)).toHaveLength(1);
     // The wrappers render no image of their own.
     expect(guias).not.toMatch(/<img|<picture|<source|<video|<canvas/);
@@ -171,7 +189,8 @@ describe("level 2c · the art can never weigh on the first paint", () => {
   it("its first paint is transparent: revealed only after decode(), the drawing and two animation frames", () => {
     expect(arte.match(/setPintada\(true\)/g)).toHaveLength(1);
     expect(arte).toMatch(/img\.decode\(\)\.then\(/);
-    expect(arte).toMatch(/ctx\.drawImage\(img, 0, 0, c\.width, c\.height\);\s*requestAnimationFrame\(\(\) =>\s*requestAnimationFrame\(\(\) => \{\s*if \(vigente\) setPintada\(true\);/);
+    expect(arte).toMatch(/dibujar\(\);[^]*?requestAnimationFrame\(\(\) =>\s*requestAnimationFrame\(\(\) => \{\s*if \(vigente\) setPintada\(true\);/);
+    expect(arte.indexOf("ctx.drawImage(")).toBeLessThan(arte.indexOf("setPintada(true)"));
     expect(sinComentarios).toMatch(/\.utd-arte \{ display: block;[^}]*opacity: 0; transition: opacity [^;]+;/);
     expect(sinComentarios).toContain(".utd-arte[data-pintada] { opacity: 1; }");
     // Opacity is set nowhere else on an art box.
