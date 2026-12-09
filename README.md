@@ -1,6 +1,19 @@
 <p align="center">
-  <img src="https://savings.bivelio.com/brand/og-image.png?v=2026-11-17" alt="BiVelio Savings Layer" width="720">
+  <a href="https://untwice.com"><img src="https://raw.githubusercontent.com/BiVelio/bivelio-savings-layer/main/docs/brand/untwice-banner.jpg" alt="UnTwice by BiVelio — Why pay twice? AI cost optimization" width="100%"></a>
 </p>
+
+**BiVelio Savings Layer is now UnTwice.** Same engine (BV‑SALA by BiVelio), same packages
+(`@bivelio/savings-layer` on npm, `bivelio-savings-layer` on PyPI), same Apache-2.0 license.
+Website: [untwice.com](https://untwice.com) · Accounts, dashboard, billing and licenses:
+[savings.bivelio.com](https://savings.bivelio.com). UnTwice is software owned by BiVelio Inc
+(EIN 35-2973094).
+
+<p align="center">
+  <sub><b>Announcement</b> · From an idea to a product of its own</sub><br>
+  <a href="https://untwice.com"><img src="https://raw.githubusercontent.com/BiVelio/bivelio-savings-layer/main/docs/brand/untwice-de-la-idea.jpg" alt="From an idea to a product of its own: BiVelio Savings Layer becomes UnTwice by BiVelio" width="50%"></a>
+</p>
+
+---
 
 <h1 align="center">The savings layer for your LLM bill</h1>
 
@@ -16,8 +29,9 @@
   <img src="https://img.shields.io/badge/telemetry-off%20by%20default-0F1218" alt="Telemetry off by default">
 </p>
 
-`@bivelio/savings-layer` (**BV‑SALA**) sits between your app — or your coding agent —
-and the LLM provider, and lets through only what has to be paid for. Every saving is
+`@bivelio/savings-layer` (**BV‑SALA**) sits between your app and the LLM provider. In your
+app, the TypeScript SDK serves repeated calls from its cache instead of paying for them
+again; in front of a coding agent, the local gateway measures by default. Every saving is
 reported request by request, valued with your provider's own usage counter at
 versioned list prices.
 
@@ -71,9 +85,13 @@ tool-output and context compaction, the model cascade, the cacheable-prefix reor
 compressor: compaction is a lossless rewrite of JSON tool outputs that runs only when you
 switch it on, and no compression figure is published. In the local gateway, every gateway lever is free, with no key; one is on by default (cache TTL tuning) and the others you switch on.
 
-How much it saves depends on your traffic. Identical requests are not paid twice, and
-neither are simultaneous ones unless the first is streamed (then each one is paid). A
-long, stable system prompt on Anthropic is billed at the cached rate.
+How much it saves depends on your traffic. Today only the TypeScript SDK serves repeated
+calls from its cache: in the SDK, identical requests are not paid twice, and
+neither are simultaneous ones unless the first is streamed (then each one is paid). The
+local gateway measures by default: it has no cache, and it shares one answer between
+identical requests in flight only if you switch on coalescing. The Python package measures
+through the gateway; it saves nothing by itself. A long, stable system prompt on Anthropic
+is billed at the cached rate.
 Requests that are all different, a high `temperature`, questions with freshness words
 ("today", "price"), or personal wording ("my") without a `context.sessionId` are never
 answered from the cache: about 0 % by default (the Anthropic case above costs more).
