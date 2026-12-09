@@ -71,6 +71,9 @@
 .ut-logo-palabras { display: flex; flex-direction: column; line-height: 1; font-family: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", "Geist", "Geist Fallback", sans-serif; }
 .ut-logo-nombre { font-weight: 800; font-size: 22px; line-height: 1; letter-spacing: -.02em; }
 .ut-logo-por { margin-top: 3px; font-weight: 500; font-size: 11px; line-height: 1; opacity: .85; }
+/* The route mark as the stamp of a receipt (level 3; it was the «S» of
+   Savings, a 22 px bitmap): same corner, the mark's own proportions. */
+.recibo-sello.ut-logo-ruta { width: 40px; height: auto; border-radius: 0; opacity: 1; }
 /* The small «goes off-site» mark of the family, next to an external link. */
 .ut-fuera { display: inline-block; flex: none; width: .62em; height: .62em; transform: translateY(-.28em); opacity: .8; }
 
@@ -418,9 +421,6 @@ html:has(.ut) { background: #E6F2FB; }
   .ut-tique-fila { grid-template-columns: 2.6em minmax(0, 1fr) auto; gap: 4px 8px; }
 }
 @media print, (forced-colors: active) { .ut-tique { -webkit-mask: none; mask: none; transform: none; border: 1px solid; } .ut-tique-sitio { filter: none; } }
-
-/* The receipt of the measurement beside it carries the UnTwice route mark. */
-.recibo-ruta { flex: none; width: 34px; height: auto; margin-top: 1px; overflow: visible; }
 
 /* ── The home's call tiles, in the family palette ──────────────────────────
    The mosaic is an inline SVG whose squares carry their colour as an

@@ -11,8 +11,11 @@
  *   only, after the page has loaded) and dresses the ACCESS screens —sign in,
  *   sign up and its confirmation, password reset, invitation— in the same
  *   family: wordmark, colours, type and buttons. Their forms are not touched.
- * - The DASHBOARD keeps the look it had. So does a 404 under an account
- *   prefix.
+ * - LEVEL 3 dresses the DASHBOARD. It does NOT go through this file: the
+ *   dashboard still gets no `.ut` wrapper. Its skin hangs from `.utp`, a class
+ *   the dashboard layout puts on its own shell
+ *   (app/[locale]/dashboard/untwice-panel.css). A 404 under an account prefix
+ *   keeps the look it had.
  *
  * The skin is decided from the pathname WITHOUT its locale (what next-intl's
  * `usePathname` returns), in the browser and in the static prerender alike:

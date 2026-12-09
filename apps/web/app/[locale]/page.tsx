@@ -17,7 +17,6 @@ import { CodeFrame, Recibo } from "@/app/components/ui";
 import { Marcado } from "@/app/components/campana/Marcado";
 import { ANCHO_MINIMO_DE_LA_ESCENA, ESCENA_DEL_CASTILLO, urlDeUntwice } from "@/app/components/piel";
 import { LaminaDeUntwice } from "@/app/components/LaminaDeUntwice";
-import { UnTwiceRuta } from "@/app/components/UnTwiceRuta";
 import { DOS_PETICIONES } from "@/app/components/landing/dos-peticiones";
 import { ReciboDeDosPeticiones } from "@/app/components/landing/ReciboDeDosPeticiones";
 import { NOMBRE_DEL_LOGO, UnTwiceLogo } from "@/app/components/UnTwiceLogo";
@@ -327,7 +326,6 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                   total={{ etiqueta: t("receipt.total"), valor: pct1.format(V.openai.ahorro.point), tono: "ahorro" }}
                   evidencia={{ tipo: "ab-sdk", label: tu("evidence.abSdk") }}
                   procedencia={{ texto: t("receipt.source"), href: "/benchmarks", enlace: tu("recibo.comoSeMidio") }}
-                  sello={<UnTwiceRuta id="recibo-heroe" className="recibo-ruta" />}
                 />
               </div>
             </div>
@@ -657,7 +655,6 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 <span>{t("offers.sdk.name")}</span>
               </header>
               <Recibo
-                sello={<UnTwiceRuta id="recibo-medido-sdk" className="recibo-ruta" />}
                 ancho
                 compacto
                 titulo={t("receipt.title")}
@@ -686,7 +683,6 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 <span>{t("offers.sdk.name")}</span>
               </header>
               <Recibo
-                sello={<UnTwiceRuta id="recibo-medido-claude" className="recibo-ruta" />}
                 ancho
                 compacto
                 titulo={t("receipt.title")}
@@ -716,7 +712,6 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 <span>{t("offers.gateway.name")}</span>
               </header>
               <Recibo
-                sello={<UnTwiceRuta id="recibo-medido-ttl" className="recibo-ruta" />}
                 ancho
                 compacto
                 titulo={t("receipt.title")}
