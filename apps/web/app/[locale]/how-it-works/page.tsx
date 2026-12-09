@@ -2,6 +2,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { HeroeDeCampana } from "@/app/components/campana/HeroeDeCampana";
 import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
+import { ConGuia } from "@/app/components/documento/Guias";
+import "@/app/untwice-documento.css";
 import Footer from "@/app/components/Footer";
 import { FormatVerifier } from "@/app/components/FormatVerifier";
 import { HowItWorks } from "@/app/components/HowItWorks";
@@ -233,7 +235,11 @@ export default async function HowItWorksPage({ params }: { params: Promise<{ loc
                     </pre>
                   }
                 />
-                <p className="lp-nota">{tl("gateway.note")}</p>
+                {/* Level 2c: the rabbit, a carrier, stands beside the note about what
+                    the gateway carries. Decoration from untwice.com, desktop only. */}
+                <ConGuia personaje="conejo">
+                  <p className="lp-nota">{tl("gateway.note")}</p>
+                </ConGuia>
                 {/* Cualquier lenguaje con el SDK oficial de OpenAI o de Anthropic
                     (Python incluido): se MIDE, solo para modelos con precio de lista,
                     y no se ahorra. Sus salvedades las fija

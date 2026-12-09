@@ -4,6 +4,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { HeroeDeCampana } from "@/app/components/campana/HeroeDeCampana";
 import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
+import { IlustracionDeCabecera } from "@/app/components/documento/Guias";
+import "@/app/untwice-documento.css";
 import { DocIndice } from "@/app/components/docs/DocIndice";
 import { Migas } from "@/app/components/docs/Migas";
 import Footer from "@/app/components/Footer";
@@ -244,6 +246,8 @@ export default async function MigrateTo05Page({ params }: { params: Promise<{ lo
             {locale === "en" ? null : <> {t("englishOnly")}</>}
           </p>
           <Bloques bloques={resto} copiar={copiar} />
+          {/* Level 2c: page-head illustration from untwice.com (desktop only, late). */}
+          <IlustracionDeCabecera artes={["instalar"]} variante="lamina" />
         </section>
         </GridBackground>
         </HeroeDeCampana>

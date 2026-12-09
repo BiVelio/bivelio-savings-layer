@@ -1,0 +1,320 @@
+/* ============================================================================
+   THE UNTWICE FAMILY LOOK · LEVEL 2C · THE TECHNICAL PAGES (09-12-2026)
+
+   How it works, pricing, benchmarks, the paper, the guides (index and each
+   guide), the 0.5 migration guide and privacy are the detailed technical wing
+   of UnTwice. Levels 1 and 2a (untwice.css) gave them the family's header,
+   footer, tokens and type. This sheet dresses the DOCUMENT PIECES inside them
+   in the language of untwice.com's own document pages: code frames, notes,
+   tables, tabs, the contents list, breadcrumbs, links, inline code, cards and
+   section headings. It adds the boxes of the characters and of the page-head
+   illustrations, whose images arrive late from untwice.com
+   (components/documento/).
+
+   WHAT IT DOES NOT DO. It changes no content: every table, code sample, index
+   and tab keeps its markup and its text. It moves no layout column. The
+   honesty labels («Illustrative example», «Synthetic», the verdict states,
+   the evidence badges) are not named here at all.
+
+   HOW IT IS SCOPED. Every rule starts at `.ut` (the public wrapper of
+   PielPublica.tsx: the dashboard has none) AND at one of the three root
+   classes these eight pages use and the landing does not: `.terms-page`,
+   `.doc-page`, `.hiw-page`. The landing, the kit and the 404 are untouched.
+   Only those eight pages import this file, so no other page pays for it.
+
+   NO ART IN THIS REPOSITORY, and no image reference in this file: the art is
+   proprietary and is referenced from untwice.com by ArteDeUntwice.tsx
+   (documento.test.ts keeps both true).
+
+   Day theme only, like the rest of this site.
+   ============================================================================ */
+
+/* ── Tokens of the document pieces ────────────────────────────────────────── */
+.ut :is(.terms-page, .doc-page, .hiw-page) {
+  --utd-borde: rgba(10, 15, 31, .12);
+  /* The family's glass card is white at 74 % over the sky. Here it is the
+     OPAQUE colour that gives (no blur, and the badges and labels that sit on a
+     card keep a ground their contrast was measured against). */
+  --utd-tarjeta: #F9FCFE;
+  --utd-tarjeta-fuerte: #FCFEFF;
+  --utd-cuerpo: #22314F;            /* body text of a document: 11.6:1 on sky */
+  --utd-enlace: #1846C9;            /* 6.6:1 on sky */
+  --utd-oro: #E0A92E;
+  --utd-nota-fondo: #FFF4D6;
+  --utd-nota-borde: #D9A23A;
+  --utd-nota-tinta: #3D2C05;        /* 12.6:1 on the note */
+  --utd-codigo: #0C1433;
+  --utd-codigo-tinta: #E6ECFF;
+  --utd-sombra: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 18px 40px -28px rgba(20, 40, 90, .35);
+}
+
+/* ── Section headings and body text ───────────────────────────────────────── */
+.ut :is(.terms-page, .doc-page) .terms-sec h2 {
+  font-family: var(--font-editorial); font-weight: 800; font-size: clamp(1.5rem, 2.2vw, 1.95rem);
+  line-height: 1.12; letter-spacing: -.024em; color: var(--ink); text-wrap: balance;
+}
+.ut :is(.terms-page, .doc-page) .terms-sec h3 {
+  font-family: var(--font-editorial); font-weight: 750; font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+  line-height: 1.2; letter-spacing: -.015em; color: var(--ink);
+}
+.ut :is(.terms-page, .doc-page) .terms-sec :is(p, li) { color: var(--utd-cuerpo); }
+.ut :is(.terms-page, .doc-page) .terms-sec :is(b, strong) { color: var(--ink); font-weight: 680; }
+.ut :is(.terms-page, .doc-page) .terms-list > li::marker { color: var(--ut-azul); }
+.ut :is(.terms-page, .doc-page) ol.terms-list > li::marker { color: var(--ink-soft); font-family: var(--font-mono); font-weight: 600; font-size: .92em; }
+
+/* ── Links of a document: the blue of the family, a 1.5 px underline ──────── */
+.ut :is(.terms-page, .doc-page) :is(.terms-sec, .terms-hero, .doc-nota) :is(p, li, td, th, blockquote) a:not(.btn),
+.ut .hiw-page .lp-nota a {
+  color: var(--utd-enlace); font-weight: 500;
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--utd-enlace) 45%, transparent);
+}
+.ut :is(.terms-page, .doc-page) :is(.terms-sec, .terms-hero, .doc-nota) :is(p, li, td, th, blockquote) a:not(.btn):hover,
+.ut .hiw-page .lp-nota a:hover { text-decoration-color: currentColor; }
+
+/* ── Inline code: a blue wash, never a box ────────────────────────────────── */
+.ut :is(.terms-page, .doc-page, .hiw-page) :is(p, li, td, th, dd, h2, h3, blockquote, .priv-grupo-que) code {
+  padding: .12em .38em; border: 0; border-radius: 6px;
+  background: rgba(47, 107, 255, .1); color: #172A5E;
+  font-family: var(--font-mono); font-size: .86em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+/* Inside a code frame the frame rules: a frame can sit in a list item or a
+   table cell, and its <code> is not inline code. */
+.ut :is(.terms-page, .doc-page, .hiw-page) :is(.codeframe-code, pre.code, .code2) code {
+  padding: 0; border-radius: 0; background: none; color: inherit; font-size: inherit;
+  -webkit-box-decoration-break: slice; box-decoration-break: slice;
+}
+/* The field names of the privacy tables stay chips, in the same wash. */
+.ut .priv-page .terms-fields code { padding: 3px 8px; font-size: 12.5px; }
+
+/* ── Code frames: the dark frame of the family ────────────────────────────
+   The frame, its head, its copy button, its tabs and the token colours all
+   read the site's tokens, so the frame is turned dark by RE-DECLARING those
+   tokens inside it; nothing outside the frame sees them. Token colours are
+   the ones of untwice.com's frames; on #0C1433 the dimmest (comments,
+   #8E9CC6) gives 6.5:1. */
+.ut :is(.terms-page, .doc-page, .hiw-page) :is(.codeframe, pre.code, .code2) {
+  --surface: var(--utd-codigo);
+  --surface-2: rgba(255, 255, 255, .08);
+  --surface-3: rgba(255, 255, 255, .04);
+  --surface-hover: rgba(255, 255, 255, .1);
+  --ink: var(--utd-codigo-tinta);
+  --ink-soft: #9FB0DA;
+  --muted: #9FB0DA;
+  --line: rgba(255, 255, 255, .1);
+  --line-strong: rgba(255, 255, 255, .2);
+  --brand: #9DBBFF;
+  --brand-soft: rgba(157, 187, 255, .28);
+  --warn: #FFD27A;
+  --good-ink: #8EF0BF;
+  --amber-soft: rgba(255, 157, 108, .2);
+  --mint-soft: rgba(94, 242, 165, .18);
+  --btn-ghost-line: rgba(255, 255, 255, .22);
+  --btn-ghost-line-hover: rgba(255, 255, 255, .34);
+  --shadow-card: 0 18px 40px -26px rgba(5, 10, 40, .6);
+  --aui-surface: rgba(255, 255, 255, .16);
+  --aui-ink: #FFFFFF;
+  --aui-muted: #9FB0DA;
+  --aui-border: rgba(255, 255, 255, .12);
+  --aui-subtle: rgba(255, 255, 255, .07);
+  --ut-azul: #7FB0FF;               /* the focus ring, on the dark frame: 7.9:1 */
+  border-radius: 16px;
+  color-scheme: dark;
+  scrollbar-color: rgba(255, 255, 255, .28) transparent;
+}
+.ut :is(.terms-page, .doc-page, .hiw-page) .codeframe { border-color: rgba(255, 255, 255, .08); }
+.ut :is(.terms-page, .doc-page, .hiw-page) .codeframe-body { scrollbar-color: rgba(255, 255, 255, .28) transparent; }
+.ut :is(.terms-page, .doc-page, .hiw-page) .codeframe-label { font-weight: 600; letter-spacing: .04em; }
+.ut :is(.terms-page, .doc-page, .hiw-page) .codeframe-copy { border-radius: 10px; color: #FFFFFF; font-weight: 650; }
+.ut :is(.terms-page, .doc-page, .hiw-page) .codeframe-copy[data-copied] { color: #8EF0BF; }
+.ut :is(.terms-page, .doc-page, .hiw-page) :is(.codeframe-code, pre.code, .code2) .c { color: #8E9CC6; font-style: italic; }
+.ut :is(.terms-page, .doc-page, .hiw-page) .codeframe .ui-codec__code {
+  --ui-codec-com: #8E9CC6; --ui-codec-str: #8EF0BF; --ui-codec-kw: #9DBBFF; --ui-codec-num: #FFD27A;
+  --ui-codec-lit: #FFD27A; --ui-codec-fn: #FFB4D0; --ui-codec-var: #FFB4D0; --ui-codec-key: var(--utd-codigo-tinta);
+  --ui-codec-mark: rgba(157, 187, 255, .12); --ui-codec-mark-edge: #9DBBFF;
+}
+.ut :is(.terms-page, .doc-page, .hiw-page) .codeframe .ui-codec__t-com { font-style: italic; }
+/* Before / after (the migration guide): the coloured top edge of the family. */
+.ut .doc-page .guia-cf--antes { border-top: 3px solid #FF9D6C; }
+.ut .doc-page .guia-cf--despues { border-top: 3px solid var(--ut-menta); }
+.ut .doc-page .guia-cf--antes .codeframe-label { color: #FFC6A8; }
+.ut .doc-page .guia-cf--despues .codeframe-label { color: #9FF3C9; }
+.ut .doc-page .guia-cf--antes .codeframe-code { color: #C9D3F0; }
+@media print {
+  .ut :is(.terms-page, .doc-page, .hiw-page) :is(.codeframe, pre.code, .code2) { --surface: #FFFFFF; --ink: #000000; --ink-soft: #333333; --line: #999999; --brand: #000000; --warn: #000000; --good-ink: #000000; color-scheme: light; }
+  .ut :is(.terms-page, .doc-page, .hiw-page) :is(.codeframe-code, pre.code, .code2) .c { color: #444444; }
+  .ut :is(.terms-page, .doc-page, .hiw-page) .codeframe .ui-codec__code { --ui-codec-com: #444444; --ui-codec-str: #000000; --ui-codec-kw: #000000; --ui-codec-num: #000000; --ui-codec-lit: #000000; --ui-codec-fn: #000000; --ui-codec-var: #000000; --ui-codec-key: #000000; }
+}
+
+/* ── Notes ─────────────────────────────────────────────────────────────────
+   «Which terms govern» (in a page head) and a guide's quoted remark are the
+   family's gold note: gold ground, gold dot, dark ink. The run line of the
+   public bench shares the class and is NOT in a page head: it keeps its look. A quiet remark (`.doc-nota`) is the
+   family's glass chip. The text stays inline (no flex), so the dot is
+   positioned, not a flex item. */
+.ut :is(.terms-page, .doc-page) :is(.terms-hero, .guia-page) .terms-governs {
+  position: relative; padding: 14px 16px 14px 42px;
+  border: 1px solid var(--utd-nota-borde); border-radius: 14px;
+  background: var(--utd-nota-fondo); color: var(--utd-nota-tinta);
+  font-size: 15px; font-weight: 500; line-height: 1.5;
+}
+.ut :is(.terms-page, .doc-page) :is(.terms-hero, .guia-page) .terms-governs::before {
+  content: ""; position: absolute; inset-inline-start: 17px; top: calc(14px + .42em);
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--utd-oro); box-shadow: 0 0 0 4px color-mix(in srgb, var(--utd-oro) 25%, transparent);
+}
+.ut :is(.terms-page, .doc-page) :is(.terms-hero, .guia-page) .terms-governs :is(p, li, b, strong) { color: inherit; }
+.ut :is(.terms-page, .doc-page) :is(.terms-hero, .guia-page) .terms-governs :is(b, strong) { font-weight: 700; }
+.ut :is(.terms-page, .doc-page) :is(.terms-hero, .guia-page) .terms-governs :is(p, li, span) a:not(.btn), .ut :is(.terms-page, .doc-page) :is(.terms-hero, .guia-page) p.terms-governs a:not(.btn) { color: inherit; font-weight: 700; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
+.ut :is(.terms-page, .doc-page) :is(.terms-hero, .guia-page) .terms-governs code { background: rgba(61, 44, 5, .1); color: inherit; }
+.ut :is(.terms-page, .doc-page) .doc-nota {
+  border: 1px solid var(--utd-borde); border-radius: 12px;
+  background: var(--utd-tarjeta); color: var(--ink-soft); font-weight: 500;
+}
+
+/* ── Tables ────────────────────────────────────────────────────────────────
+   Glass card, 16 px corners, and the column heads in Geist Mono capitals on a
+   faint band: the table of untwice.com's privacy and benchmark pages. */
+.ut .priv-page .priv-tabla {
+  border-color: var(--utd-borde); border-radius: 16px; background: var(--utd-tarjeta);
+  box-shadow: var(--utd-sombra); font-size: 14.5px; font-weight: 450;
+}
+.ut .priv-page .priv-tabla thead th,
+.ut :is(.terms-page, .doc-page) .ui-dtc__table thead th,
+.ut .terms-page .tbl thead th {
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft);
+}
+/* The bench tables are the densest: their heads stay a notch tighter. */
+.ut .terms-page .tbl thead th { font-size: 11px; letter-spacing: .03em; }
+.ut .priv-page .priv-tabla thead th { border-bottom-color: var(--utd-borde); background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.ut .priv-page .priv-tabla tbody :is(th, td) { border-bottom-color: var(--utd-borde); color: var(--utd-cuerpo); }
+.ut .priv-page .priv-tabla tbody th { color: var(--ink); font-weight: 650; }
+.ut .priv-page .priv-tabla--resumen tbody th a { color: var(--utd-enlace); font-weight: 600; text-decoration-color: color-mix(in srgb, var(--utd-enlace) 45%, transparent); }
+.ut .priv-page .priv-grupo { font-weight: 700; }
+.ut .priv-page .priv-grupo-que { color: var(--utd-cuerpo); }
+.ut .priv-page .priv-nunca li { border-color: var(--utd-borde); border-radius: 16px; background: var(--utd-tarjeta); }
+@media (max-width: 760px) {
+  .ut .priv-page .priv-tabla tbody tr { border-bottom-color: var(--utd-borde); }
+  .ut .priv-page .priv-tabla tbody td::before { font-family: var(--font-mono); font-weight: 700; }
+}
+.ut :is(.terms-page, .doc-page) .ui-dtc:not([data-flat]) {
+  --ui-dtc-card: var(--utd-tarjeta); --ui-dtc-line: var(--utd-borde);
+  --ui-dtc-head: color-mix(in srgb, var(--ink) 4%, transparent);
+  --ui-dtc-shadow: 0 0 0 1px var(--utd-borde), var(--utd-sombra);
+  border-radius: 16px;
+}
+.ut .terms-page .tbl { border-color: var(--utd-borde); border-radius: 16px; background: var(--utd-tarjeta); }
+.ut .terms-page .tbl th { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+
+/* ── The contents list ─────────────────────────────────────────────────────
+   Mono capitals for its title; the entry being read carries the mint edge
+   and a mint wash. */
+.ut :is(.terms-page, .doc-page) :is(.doc-toc-t, .precios-indice-t, .evc-index-title) {
+  font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; letter-spacing: .12em; color: var(--ink-soft);
+}
+.ut :is(.terms-page, .doc-page) .doc-toc-lista a,
+.ut .terms-page .precios-indice a {
+  border-radius: 0 10px 10px 0; font-weight: 500; color: var(--ink-soft);
+  transition: background-color .2s var(--ease-out), color .2s var(--ease-out), border-color .2s var(--ease-out);
+}
+.ut :is(.terms-page, .doc-page) .doc-toc-lista a:hover,
+.ut .terms-page .precios-indice a:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+.ut .terms-page .precios-indice a { border-inline-start-width: 2px; }
+.ut .terms-page .precios-indice a:hover { border-inline-start-color: var(--ut-menta); }
+.ut :is(.terms-page, .doc-page) .doc-toc-lista a[aria-current="location"],
+.ut .terms-page .evc-index-list a[aria-current] {
+  border-inline-start-color: var(--ut-menta); background: color-mix(in srgb, var(--ut-menta) 14%, transparent);
+  color: var(--ink); font-weight: 650;
+}
+.ut :is(.terms-page, .doc-page) .doc-toc--plegable { border-color: var(--utd-borde); border-radius: 16px; background: var(--utd-tarjeta); }
+.ut :is(.terms-page, .doc-page) .doc-toc--plegable summary { font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+
+/* ── Breadcrumbs ───────────────────────────────────────────────────────────── */
+.ut :is(.terms-page, .doc-page) .doc-migas { font-size: 14px; font-weight: 500; }
+.ut :is(.terms-page, .doc-page) .doc-migas a.ui-bcrc__link { color: var(--utd-enlace); font-weight: 600; }
+.ut :is(.terms-page, .doc-page) .doc-migas a.ui-bcrc__link:hover { color: var(--utd-enlace); text-decoration: underline; text-underline-offset: 3px; }
+.ut :is(.terms-page, .doc-page) .doc-migas .ui-bcrc__current { color: var(--ink-soft); font-weight: 500; }
+
+/* ── Tabs: pills; the chosen one carries the mint underline ───────────────── */
+.ut .hiw-page .so-tabs { gap: 6px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.ut .hiw-page .so-tabs button {
+  border: 1px solid var(--utd-borde); border-radius: 999px; background: var(--utd-tarjeta); color: var(--ink-soft);
+  font-family: var(--font-editorial); font-weight: 700; padding-inline: 16px;
+}
+.ut .hiw-page .so-tabs button.on {
+  border: 1px solid color-mix(in srgb, var(--ut-azul) 55%, transparent); background: var(--utd-tarjeta-fuerte); color: var(--ink);
+  box-shadow: inset 0 -3px 0 var(--ut-menta);
+}
+.ut :is(.terms-page, .hiw-page) .ui-segc { --aui-radius: 999px; }
+.ut :is(.terms-page, .hiw-page) .ui-segc__opt { font-family: var(--font-editorial); font-weight: 650; }
+.ut :is(.terms-page, .hiw-page) .ui-segc__pill { box-shadow: inset 0 -3px 0 var(--ut-menta), 0 0 0 1px color-mix(in srgb, var(--ut-azul) 45%, transparent); }
+
+/* ── Cards: glass, 22 px corners ──────────────────────────────────────────── */
+.ut .hiw-page :is(.explica-card, .dev-card, .ledger, .hiw-way, .hiw-cases),
+.ut .doc-page :is(.guia-tarjeta, .paper-abstract),
+.ut .terms-page :is(.modo:not([data-cloud]), .evc-read) {
+  border-color: var(--utd-borde); border-radius: 22px; background: var(--utd-tarjeta); box-shadow: var(--utd-sombra);
+}
+.ut .terms-page .modo[data-cloud] { border-radius: 22px; }
+.ut .terms-page .ui-pp__card { border-radius: 22px; border-color: var(--utd-borde); background: var(--utd-tarjeta); box-shadow: var(--utd-sombra); }
+/* The featured plan: the family's gradient edge (colour only; its width stays). */
+.ut .terms-page .ui-pp__card[data-featured] {
+  border-color: transparent;
+  background: linear-gradient(#FFFFFF, #FFFFFF) padding-box, linear-gradient(135deg, #2F6BFF, #22D3EE 55%, #5EF2A5) border-box;
+  box-shadow: var(--utd-sombra);
+}
+.ut .terms-page .precios-legado { border-color: var(--utd-borde); border-radius: 22px; }
+
+/* ── The art: characters as guides and page-head illustrations ─────────────
+   The boxes only; the images arrive late from untwice.com and are DRAWN on a
+   canvas (ArteDeUntwice.tsx says why: a canvas is never the largest
+   contentful paint). A box is EMPTY in the HTML and has its final size from
+   the start (width here, proportions inline), so nothing moves when the
+   drawing arrives.
+   Below 761 px no box is painted and no image is requested; a page-head
+   illustration exists from 1240 px, where the head has a free column, and
+   the guardian of the privacy folder from 900 px, like the folder.
+   The reveal is ALWAYS an opacity transition, as for the castle plate. */
+.utd-arte, .utd-cabecera { display: none; }
+@media (min-width: 761px) {
+  .utd-arte { display: block; flex: none; opacity: 0; transition: opacity .9s ease-out; pointer-events: none; -webkit-user-select: none; user-select: none; }
+  .utd-arte[data-pintada] { opacity: 1; }
+  .utd-arte canvas { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(20, 40, 120, .2)); }
+  /* A character beside a notice: a row of two, the notice first and the
+     character after it in its own box, so it never sits over text. */
+  .utd-con-guia { display: flex; align-items: flex-end; gap: clamp(14px, 2vw, 28px); min-width: 0; }
+  .utd-con-guia > :not(.utd-arte) { flex: 0 1 auto; min-width: 0; }
+  .utd-personaje { width: 76px; }
+  .ut .priv-page .utd-con-guia { max-width: 880px; align-items: center; }
+  .ut .priv-page .utd-con-guia > .utd-personaje { width: 84px; }
+  /* The guardian beside the privacy folder: at its foot, on the start side. */
+  .utd-guarda { display: none; }
+}
+@media (min-width: 900px) {
+  .ut .priv-page .priv-hero-arte { position: relative; }
+  .ut .priv-page .priv-hero-arte > .utd-guarda { display: block; position: absolute; inset-inline-start: 4%; bottom: 46px; width: 82px; }
+}
+@media (min-width: 1240px) {
+  /* The head illustration: at the end of the head, in the column its text leaves free. */
+  .ut .doc-page .doc-fondo { position: relative; }
+  .utd-cabecera { display: flex; align-items: flex-end; gap: 6px; position: absolute; inset-inline-end: 0; bottom: clamp(8px, 2vw, 28px); pointer-events: none; }
+  .utd-cabecera--uno > .utd-arte { width: clamp(112px, 10vw, 148px); }
+  .utd-cabecera--trio > .utd-arte { width: clamp(64px, 5.6vw, 92px); }
+  .utd-cabecera--trio > .utd-arte:nth-child(2) { margin-bottom: -2px; transform: scale(.94); transform-origin: 50% 100%; }
+  .utd-cabecera--lamina > .utd-arte { width: clamp(200px, 19vw, 300px); }
+  .utd-cabecera--lamina > .utd-arte canvas { filter: drop-shadow(0 22px 26px rgba(20, 40, 120, .22)); }
+  /* The paper's head spans the page: its illustration stands at the end, level with the title. */
+  .ut .paper-page .paper-cabecera > .utd-cabecera { bottom: auto; top: clamp(72px, 8vw, 112px); }
+}
+/* A light breath, only for who has not asked for less motion. */
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .utd-personaje[data-pintada] canvas, .utd-cabecera:not(.utd-cabecera--lamina) > .utd-arte[data-pintada] canvas { animation: utd-respira 5.6s ease-in-out infinite; transform-origin: 50% 100%; }
+  .utd-cabecera--trio > .utd-arte:nth-child(2) canvas { animation-delay: -1.9s; }
+  .utd-cabecera--trio > .utd-arte:nth-child(3) canvas { animation-delay: -3.7s; }
+  @keyframes utd-respira { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-1.5px) scaleY(1.012); } }
+}
+/* `!important` because globals.css cuts every transition to .001 ms with
+   reduced motion; this one is a fade and has to stay (see untwice.css). */
+@media (prefers-reduced-motion: reduce) { .utd-arte { transition-duration: .4s !important; } }
+@media print { .utd-arte, .utd-cabecera { display: none !important; } }

@@ -4,6 +4,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { HeroeDeCampana } from "@/app/components/campana/HeroeDeCampana";
 import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
+import { IlustracionDeCabecera } from "@/app/components/documento/Guias";
+import "@/app/untwice-documento.css";
 import { DocIndice } from "@/app/components/docs/DocIndice";
 import Footer from "@/app/components/Footer";
 import { Link } from "@/i18n/navigation";
@@ -145,6 +147,8 @@ export default async function GuidePage({ params }: Params) {
                 </p>
               ) : null}
               <Bloques bloques={entradilla} copiar={copiar} lang={lang} tabla={tgi("table")} />
+              {/* Level 2c: the hedgehog, the guides' carrier, as the head illustration (desktop only, late). */}
+              <IlustracionDeCabecera artes={["erizo"]} variante="uno" />
             </section>
           </GridBackground>
         </HeroeDeCampana>

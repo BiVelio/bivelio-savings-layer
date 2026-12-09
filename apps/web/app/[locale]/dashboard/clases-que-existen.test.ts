@@ -38,9 +38,10 @@ function tsx(dir: string, acc: string[] = []): string[] {
 // Las cuatro hojas propias: la global, la del panel (`panel.css`, las reglas que
 // solo casan dentro de /dashboard), la de acceso (`acceso.css`, las que solo
 // casan en login, alta, nueva contraseña e invitación) y la piel de la familia
-// UnTwice (`untwice.css`, las que solo casan en las páginas públicas, 09-12-2026).
-// Una clase vale si la define cualquiera.
-const CSS = ["../../globals.css", "./panel.css", "../../components/acceso/acceso.css", "../../untwice.css"].map((f) => readFileSync(fileURLToPath(new URL(f, import.meta.url)), "utf8")).join("\n");
+// UnTwice (`untwice.css`, las que solo casan en las páginas públicas, 09-12-2026)
+// con sus piezas de documento (`untwice-documento.css`, las de las páginas
+// técnicas, nivel 2c). Una clase vale si la define cualquiera.
+const CSS = ["../../globals.css", "./panel.css", "../../components/acceso/acceso.css", "../../untwice.css", "../../untwice-documento.css"].map((f) => readFileSync(fileURLToPath(new URL(f, import.meta.url)), "utf8")).join("\n");
 
 /**
  * Clases que NO están en ninguna de las dos hojas a propósito y no son un error:

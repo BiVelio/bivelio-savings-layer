@@ -6,6 +6,9 @@ import { DocIndice } from "@/app/components/docs/DocIndice";
 import { Migas } from "@/app/components/docs/Migas";
 import { AjustesCookies } from "@/app/components/AjustesCookies";
 import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
+import { ANCHO_MINIMO_DE_LA_CARPETA } from "@/app/components/documento/arte";
+import { ConGuia, Personaje } from "@/app/components/documento/Guias";
+import "@/app/untwice-documento.css";
 import Footer from "@/app/components/Footer";
 import { etiquetasQueRigen } from "@/app/components/LegalGoverns";
 import { Link } from "@/i18n/navigation";
@@ -175,6 +178,8 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
                 que el contenido no sale. Quieta; solo responde al puntero. */}
             <figure className="priv-hero-arte">
               <GlassFolder label={t("art.alt")} />
+              {/* Level 2c: the guardian stands watch beside the folder (untwice.com does the same). */}
+              <Personaje personaje="guardian" desde={ANCHO_MINIMO_DE_LA_CARPETA} className="utd-guarda" />
               <figcaption>{t("art.caption")}</figcaption>
             </figure>
           </section>
@@ -214,10 +219,13 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
 
             <section className="terms-sec" aria-labelledby="never">
               <h2 id="never">{t("never.title")}</h2>
-              <ul className="terms-list priv-nunca">
-                <li>{t.rich("never.content", { b })}</li>
-                <li>{t.rich("never.credentials", { b })}</li>
-              </ul>
+              {/* Level 2c: the cat keeps the letter: content and credentials stay on the way to the provider. */}
+              <ConGuia personaje="gato">
+                <ul className="terms-list priv-nunca">
+                  <li>{t.rich("never.content", { b })}</li>
+                  <li>{t.rich("never.credentials", { b })}</li>
+                </ul>
+              </ConGuia>
               <p>{t("never.path")}</p>
             </section>
 

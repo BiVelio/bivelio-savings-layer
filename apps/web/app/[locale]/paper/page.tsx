@@ -4,6 +4,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { HeroeDeCampana } from "@/app/components/campana/HeroeDeCampana";
 import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
+import { IlustracionDeCabecera } from "@/app/components/documento/Guias";
+import "@/app/untwice-documento.css";
 import { DatosEstructurados } from "@/app/components/DatosEstructurados";
 import { BotonImprimir } from "@/app/components/docs/BotonImprimir";
 import { DocIndice } from "@/app/components/docs/DocIndice";
@@ -205,6 +207,8 @@ export default async function PaperPage({ params }: { params: Promise<{ locale: 
         <HeroeDeCampana pagina="paper">
         <GridBackground className="doc-fondo">
         <header className="paper-cabecera" id="inicio">
+          {/* Level 2c: the guardian, reading, as the head illustration (desktop only, late). */}
+          <IlustracionDeCabecera artes={["lector"]} variante="uno" />
           <Migas actual={tn("footer.paper")} />
           <p className="kicker paper-serie" lang="en">
             {CABECERA.coleccion}

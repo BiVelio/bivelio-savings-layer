@@ -142,7 +142,7 @@ describe("quién importa CSS", () => {
     expect(culpables).toEqual([]);
   });
 
-  it("en la aplicación solo importan CSS los dos layouts, la 404 raíz, las páginas de acceso, el paper y las galerías de desarrollo", () => {
+  it("en la aplicación solo importan CSS los dos layouts, la 404 raíz, las páginas de acceso, las páginas técnicas (el paper, además, KaTeX) y las galerías de desarrollo", () => {
     const quien: Record<string, string[]> = {};
     for (const f of [...fuentes("app"), ...fuentes("lib"), ...fuentes("i18n")]) {
       const importadas = [...lee(f).matchAll(importaCss)].map((m) => m[1]!);
@@ -155,6 +155,7 @@ describe("quién importa CSS", () => {
     // Las reglas propias del acceso (`components/acceso/acceso.css`, ver
     // `components/acceso/acceso-css.test.ts`) y, detrás, sus piezas de affectUI.
     const acceso = ["@/app/components/acceso/acceso.css", "@/vendor/affectui/affectui-acceso.css"];
+    const documento = "@/app/untwice-documento.css";
     expect(quien).toEqual({
       // globals ANTES que affectUI: es el orden de cascada con el que se diseñó.
       // Detrás de las dos, la piel de la familia UnTwice (09-12-2026): todas
@@ -171,7 +172,18 @@ describe("quién importa CSS", () => {
       "app/[locale]/invitacion/[token]/page.tsx": acceso,
       // Las fórmulas del paper (KaTeX compuesto al construir): su hoja y sus
       // fuentes solo hacen falta en /paper, así que solo /paper las pide.
-      "app/[locale]/paper/page.tsx": ["katex/dist/katex.min.css"],
+      "app/[locale]/paper/page.tsx": [documento, "katex/dist/katex.min.css"],
+      // Las piezas de documento de la familia UnTwice (nivel 2c, 09-12-2026):
+      // solo las piden las ocho páginas técnicas, y todas sus reglas cuelgan
+      // de `.ut` y de la clase raíz de esas páginas
+      // (`app/components/documento/documento.test.ts`).
+      "app/[locale]/how-it-works/page.tsx": [documento],
+      "app/[locale]/pricing/page.tsx": [documento],
+      "app/[locale]/benchmarks/page.tsx": [documento],
+      "app/[locale]/guides/page.tsx": [documento],
+      "app/[locale]/guides/[slug]/page.tsx": [documento],
+      "app/[locale]/migrate-to-0.5/page.tsx": [documento],
+      "app/[locale]/privacy/page.tsx": [documento],
       // Solo existen con `next dev` (en producción dan 404 antes de pintar).
       "app/[locale]/captura-cuenta/page.tsx": panel,
       "app/[locale]/captura-estados/page.tsx": panel,
