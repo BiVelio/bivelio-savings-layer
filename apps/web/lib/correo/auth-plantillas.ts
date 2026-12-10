@@ -1,6 +1,15 @@
 import { botonTinta, escapar, tarjetaClara } from "./carcasa";
+import { correoUntwice, textoUntwice, type AccionCorreo, type OpcionesCarcasa } from "./carcasa-untwice";
 import { type Idioma, type CorreoCompuesto } from "./invitacion";
 import type { AccionAuth, Marca, Producto } from "./auth-hook";
+import {
+  COMUNES_UNTWICE,
+  ESCENA_DE,
+  PROPIEDAD,
+  TEXTOS_AUTH_UNTWICE,
+  accionUntwice,
+  type CopyAccionUntwice,
+} from "./textos-untwice";
 
 /**
  * LAS PLANTILLAS DE LOS CORREOS DE AUTH — la mitad visible del hook.
@@ -8,9 +17,16 @@ import type { AccionAuth, Marca, Producto } from "./auth-hook";
  * El reparto que separa productos SIN triplicar traducciones: la COPY es de la
  * plataforma («su cuenta de BiVelio») y se comparte en los doce idiomas con el
  * mismo tratamiento formal que los correos de invitación; lo que distingue a
- * cada producto es la CARCASA (savings y privacy, la clara de la casa; GPOS
- * conserva su carcasa oscura, portada de la plantilla que vivía en Supabase) y
- * el pie con su dominio.
+ * cada producto es la CARCASA (privacy, la clara de la casa; GPOS conserva su
+ * carcasa oscura, portada de la plantilla que vivía en Supabase) y el pie con
+ * su dominio.
+ *
+ * SAVINGS ES UNTWICE desde el 10-12-2026 («me llega como Savings y sin estilo
+ * propio… hay que mejorarlo drásticamente», el dueño): su propia carcasa
+ * (carcasa-untwice.ts), su copy de tú con un juego por acción
+ * (textos-untwice.ts, en los doce idiomas) y su remitente. La copy de abajo
+ * queda para Privacy/Shield y GPOS, que no cambian ni un byte
+ * (auth-correo-por-producto.test.ts).
  *
  * Tres juegos de copy y no uno por cada tipo de acción de GoTrue: `signup` y
  * `recovery` son los dos flujos que las apps ofrecen hoy; todo lo demás
@@ -336,9 +352,9 @@ export function juegoPara(accion: AccionAuth): Juego {
 
 /** El pie de cada producto: marca + dominio. La copy es de la plataforma; esto es lo suyo.
  *  `shield` es privacy con su nombre nuevo (ver elegirMarca en auth-hook.ts):
- *  sin cabecera en el texto plano, el pie dice el nombre entero. */
-const PIE: Record<Marca, string> = {
-  savings: "BiVelio · savings.bivelio.com",
+ *  sin cabecera en el texto plano, el pie dice el nombre entero. Savings lleva
+ *  el de UnTwice (textoUntwice). */
+const PIE: Record<Exclude<Marca, "savings">, string> = {
   privacy: "BiVelio · privacy.bivelio.com",
   shield: "BiVelio Shield · shield.bivelio.com",
   gpos: "BiVelio · Governed Process Operating System",
@@ -364,9 +380,9 @@ export interface DatosCorreoAuth {
 /** La marca de cabecera de cada producto claro. Wordmark en TEXTO a propósito:
  *  la mayoría de clientes de correo bloquean imágenes por defecto, así que un
  *  logo <img> llega roto justo en la primera impresión — el texto llega
- *  siempre. El punto en azul de marca es la firma visual del sitio. */
-const MARCA_CLARA: Record<Exclude<Marca, "gpos">, { nombre: string; dominio: string; porBivelio: boolean }> = {
-  savings: { nombre: "Savings", dominio: "savings.bivelio.com", porBivelio: true },
+ *  siempre. El punto en azul de marca es la firma visual del sitio. Savings
+ *  ya no pasa por aquí: lleva la carcasa de UnTwice. */
+const MARCA_CLARA: Record<"privacy" | "shield", { nombre: string; dominio: string; porBivelio: boolean }> = {
   privacy: { nombre: "Privacy", dominio: "privacy.bivelio.com", porBivelio: true },
   // La marca nueva ya lleva BiVelio delante: sin el «BY BIVELIO» de las otras.
   shield: { nombre: "BiVelio Shield", dominio: "shield.bivelio.com", porBivelio: false },
@@ -378,15 +394,14 @@ function marcaDe(d: DatosCorreoAuth): Marca {
 }
 
 /**
- * Carcasa clara de la casa (savings y privacy), vestida de marca — el dueño
- * cazó la versión anterior en su registro de prueba (02-09). El diseño vive
- * en la carcasa COMPARTIDA (carcasa.ts, la misma de las invitaciones): una
- * sola tarjeta para todos los correos claros. De paso, el pie deja de
- * duplicar el dominio (PIE ya lo llevaba y la tarjeta lo añade enlazado).
+ * Carcasa clara de la casa (privacy y BiVelio Shield), vestida de marca — el
+ * dueño cazó la versión anterior en su registro de prueba (02-09). El diseño
+ * vive en la carcasa COMPARTIDA (carcasa.ts). De paso, el pie deja de duplicar
+ * el dominio (PIE ya lo llevaba y la tarjeta lo añade enlazado).
  */
 function carcasaClara(t: CopyAuth, d: DatosCorreoAuth): string {
-  const clave = marcaDe(d);
-  const marca = MARCA_CLARA[clave === "gpos" ? "savings" : clave];
+  const clave = marcaDe(d) === "shield" ? "shield" : "privacy";
+  const marca = MARCA_CLARA[clave];
   // El enlace SOLO en el botón (pedido del dueño, 2026-08-27): la URL desnuda
   // afeaba el correo. El respaldo para clientes sin HTML es la versión en
   // texto plano, que la lleva entera.
@@ -396,8 +411,7 @@ function carcasaClara(t: CopyAuth, d: DatosCorreoAuth): string {
   return tarjetaClara({
     nombreMarca: marca.nombre,
     porBivelio: marca.porBivelio,
-    // Solo savings tiene su PNG publicado; privacy y shield caen al wordmark de texto.
-    ...(clave === "savings" ? { logoUrl: "https://savings.bivelio.com/correo/logo-savings.png" } : {}),
+    // Privacy y shield no tienen PNG publicado: wordmark de texto.
     dominio: marca.dominio,
     titulo: t.asunto,
     saludo: t.saludo,
@@ -438,7 +452,8 @@ function carcasaOscura(t: CopyAuth, d: DatosCorreoAuth): string {
  * contenido —incluido que el enlace va escapado y que ningún idioma se queda
  * sin campo— se prueba sin red.
  */
-export function componerCorreoAuth(d: DatosCorreoAuth): CorreoCompuesto {
+export function componerCorreoAuth(d: DatosCorreoAuth, opciones: OpcionesCarcasa = {}): CorreoCompuesto {
+  if (d.producto === "savings") return correoAuthUntwice(d, opciones);
   const t = juegoPara(d.accion)[d.idioma];
   const html = d.producto === "gpos" ? carcasaOscura(t, d) : carcasaClara(t, d);
   const texto = [
@@ -451,7 +466,72 @@ export function componerCorreoAuth(d: DatosCorreoAuth): CorreoCompuesto {
     t.seguridad,
     t.ignorar,
     "",
-    PIE[marcaDe(d)],
+    PIE[marcaDe(d) as Exclude<Marca, "savings">],
   ].join("\n");
   return { asunto: t.asunto, html, texto };
+}
+
+/** Las piezas de texto de un correo de auth de UnTwice. */
+interface PiezasUntwice {
+  asunto: string;
+  preencabezado: string;
+  titulo: string;
+  cuerpo: string;
+  boton: string;
+  letraPequena: string[];
+  enlaceAlternativo: string;
+  lema: string;
+  altEscena: string;
+}
+
+/**
+ * Las piezas del correo de Savings: un juego por acción, de tú. Con enlace, las
+ * de la acción tal cual. Con solo un código, el cuerpo, el preencabezado y la
+ * letra pequeña del código (ninguno promete un botón que no está), y lo que la
+ * acción cambie para ese caso (`soloCodigo`: el asunto de reautenticar).
+ */
+function piezasUntwice(d: DatosCorreoAuth): PiezasUntwice {
+  const conEnlace = Boolean(d.enlace);
+  const accion = accionUntwice(d.accion);
+  const t = TEXTOS_AUTH_UNTWICE[d.idioma][accion];
+  const k = COMUNES_UNTWICE[d.idioma];
+  const c: NonNullable<CopyAccionUntwice["soloCodigo"]> = conEnlace ? {} : (t.soloCodigo ?? {});
+  return {
+    asunto: c.asunto ?? t.asunto,
+    preencabezado: conEnlace ? t.preencabezado : k.preencabezadoCodigo,
+    titulo: t.titulo,
+    cuerpo: conEnlace ? t.cuerpo : k.cuerpoCodigo,
+    boton: t.boton,
+    letraPequena: [conEnlace ? k.seguridadEnlace : k.seguridadCodigo, c.ignorar ?? t.ignorar],
+    enlaceAlternativo: k.enlaceAlternativo,
+    lema: k.lema,
+    altEscena: k.arte[ESCENA_DE[accion]],
+  };
+}
+
+/** El correo de auth de Savings, en la carcasa de UnTwice. */
+function correoAuthUntwice(d: DatosCorreoAuth, opciones: OpcionesCarcasa): CorreoCompuesto {
+  const p = piezasUntwice(d);
+  const accion: AccionCorreo = d.enlace
+    ? { tipo: "boton", enlace: d.enlace, etiqueta: p.boton }
+    : { tipo: "codigo", codigo: d.codigo ?? "" };
+  const pie = { lema: p.lema, propiedad: PROPIEDAD[d.idioma] };
+  const html = correoUntwice(
+    {
+      idioma: d.idioma,
+      asunto: p.asunto,
+      preencabezado: p.preencabezado,
+      titulo: p.titulo,
+      cuerpoHtml: escapar(p.cuerpo),
+      accion,
+      // Sin la URL desnuda bajo el botón (pedido del dueño, 2026-08-27, que
+      // sigue en pie): el texto plano lleva el enlace entero.
+      letraPequena: p.letraPequena,
+      escena: { nombre: ESCENA_DE[accionUntwice(d.accion)], alt: p.altEscena },
+      pie,
+    },
+    opciones,
+  );
+  const texto = textoUntwice({ titulo: p.titulo, cuerpo: p.cuerpo, accion, letraPequena: p.letraPequena, pie, idioma: d.idioma });
+  return { asunto: p.asunto, html, texto };
 }

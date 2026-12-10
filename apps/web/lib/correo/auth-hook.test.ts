@@ -311,7 +311,9 @@ describe("las plantillas", () => {
     const savings = componerCorreoAuth({ ...base, producto: "savings" });
     const gpos = componerCorreoAuth({ ...base, producto: "gpos" });
     const privacy = componerCorreoAuth({ ...base, producto: "privacy" });
-    expect(savings.html).toContain("savings.bivelio.com");
+    // Savings es UnTwice desde el 10-12-2026: su carcasa, su logo y su sitio.
+    expect(savings.html).toContain("https://app.untwice.com/correo/untwice-logo.png");
+    expect(savings.html).toContain('href="https://untwice.com/en/"');
     expect(savings.html).not.toContain("#070B14");
     expect(gpos.html).toContain("#070B14"); // la carcasa oscura de GPOS
     expect(gpos.html).toContain("Governed Process");

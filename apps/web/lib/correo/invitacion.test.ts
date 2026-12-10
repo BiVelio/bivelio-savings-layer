@@ -78,10 +78,11 @@ describe("nada que venga de fuera entra crudo en el HTML", () => {
     const c = componerInvitacion({ ...base, org: '<img src=x onerror=alert(1)>"' });
     // Lo que importa no es que la cadena `onerror` desaparezca —como TEXTO es
     // inerte— sino que no quede ni un `<` ni una comilla sin escapar que permita
-    // salirse de donde está y abrir una etiqueta o un atributo. Desde el 02-09
-    // la carcasa lleva UN <img> legítimo (el logo, con src fijo de la casa):
-    // la verja apunta al PAYLOAD, no a la etiqueta en general — el inyectado no
-    // puede aparecer sin escapar, y el único src de imagen permitido es el logo.
+    // salirse de donde está y abrir una etiqueta o un atributo. La carcasa lleva
+    // <img> legítimos (el logo de UnTwice y su versión para el modo oscuro, con
+    // src fijo de la casa): la verja apunta al PAYLOAD, no a la etiqueta en
+    // general — el inyectado no puede aparecer sin escapar, y los únicos src de
+    // imagen permitidos son los de la casa.
     expect(c.html).not.toContain("<img src=x");
     // `onerror=` SÍ queda como texto escapado (&lt;img … onerror=…&gt;) y como
     // texto es inerte — el propio comentario de arriba lo dice: la verja es que
@@ -89,7 +90,10 @@ describe("nada que venga de fuera entra crudo en el HTML", () => {
     expect(c.html).toContain("&lt;img");
     expect(c.html).toContain("&gt;&quot;");
     const srcsDeImagen = [...c.html.matchAll(/<img [^>]*src="([^"]*)"/g)].map((m) => m[1]);
-    expect(srcsDeImagen).toEqual(["https://savings.bivelio.com/correo/logo-savings.png"]);
+    expect(srcsDeImagen).toEqual([
+      "https://app.untwice.com/correo/untwice-logo.png",
+      "https://app.untwice.com/correo/untwice-logo-noche.png",
+    ]);
   });
 
   it("⛔ quien invita también se escapa", () => {
@@ -144,7 +148,8 @@ describe("el asunto no lo elige quien invita (W3: la ruta no es un repetidor de 
       const cebo = componerInvitacion({ ...base, idioma, org: CEBO });
       expect(cebo.asunto).toBe(normal.asunto);
       expect(cebo.asunto).not.toMatch(/URGENT|invoice|evil|Acme/);
-      expect(cebo.asunto).toContain("BiVelio");
+      // Desde el 10-12-2026 la invitación es de UnTwice en los doce idiomas.
+      expect(cebo.asunto).toContain("UnTwice");
     });
   }
 
@@ -164,7 +169,8 @@ describe("el asunto no lo elige quien invita (W3: la ruta no es un repetidor de 
       // primera negrita del cuerpo. Se mira ESE trozo: el resto es plantilla.
       const enCorreo = /<b>(.*?)<\/b>/.exec(c.html)![1]!;
       expect(enCorreo).toBe(escapar(nombreParaCorreo(org)));
-      expect(c.texto).toContain(enCorreo);
+      // El texto plano lleva el nombre tal cual (sin escapar: no es HTML).
+      expect(c.texto).toContain(nombreParaCorreo(org));
       expect(enCorreo, org).not.toMatch(/[\p{L}\p{N}]\.[\p{L}\p{N}-]{2,}/u);
       expect(enCorreo, org).not.toMatch(/:\/\/|@|\/|\d[.:]\d/);
       expect(enCorreo, org).not.toMatch(/[\u200b-\u200f\u202a-\u202e]/);
