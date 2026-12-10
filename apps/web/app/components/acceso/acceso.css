@@ -136,7 +136,7 @@
 .acc-plan-nombre { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-weight: 600; }
 /* Si el importe o la letra parten en dos líneas (Team, o un idioma largo), que
    no dejen una palabra sola. Los espacios duros de los mensajes («6 months»,
-   «excl. VAT») y el de tras el último «·» hacen el resto. */
+   «no VAT added») y el de tras el último «·» hacen el resto. */
 .acc-plan-precio { text-wrap: pretty; }
 .acc-plan-letra { font-size: var(--fs-note); line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
 .acc-card .auth-alt { margin: 20px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); text-align: center; text-wrap: balance; }

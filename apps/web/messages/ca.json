@@ -210,7 +210,7 @@
       "offerMonthly": "{months, plural, one {# mes} other {# mesos}}, després {after}",
       "offerYearly": "el primer any, després {after}",
       "offerFine": "Fins al {until} (Madrid)",
-      "exclVat": "sense IVA",
+      "exclVat": "no s'afegeix IVA",
       "offerTerms": "Condicions"
     },
     "openSourceQuestion": "Només vols el motor open source?",
@@ -807,7 +807,7 @@
       "seatsOverManage": "També pots ajustar la quantitat des de «Gestiona el pla».",
       "seatsLastMonth": "{period}: {used, plural, one {# seient usat} other {# seients usats}} i {paid, plural, one {# pagat} other {# pagats}}. Excés: {extra, plural, one {# seient} other {# seients}} ({amount}). Amb pagament mensual va a la teva propera factura i la quantitat contractada puja fins als seients usats. Amb pagament anual es factura al tancament del mes, a la tarifa anual dividida entre dotze, sense canviar la quantitat contractada.",
       "seatsRotated": "{used, plural, one {# seient comptat} other {# seients comptats}} aquest mes. Has revocat una clau de servei i, en rotar-la, les teves màquines estrenen identitat de seient, així que aquest mes es compten dues vegades. Es corregeix sol el mes vinent: no has de canviar de pla.",
-      "taxNote": "IVA no inclòs. Si la vostra empresa té NIF-IVA intracomunitari, s'aplica la inversió del subjecte passiu.",
+      "taxNote": "Preus finals per a empreses: en pagar no s'afegeix IVA.",
       "errYaSuscrito": "Aquest compte ja té una subscripció activa. Fes servir «Gestionar el pla» per canviar seients o facturació.",
       "errPagoEnCurso": "El teu pagament encara s'està processant: un càrrec bancari pot trigar uns dies a liquidar-se. Tindràs accés tan bon punt es liquidi. No iniciïs una segona subscripció.",
       "errSuscripcionEnStripe": "Stripe ja té una subscripció per a aquest compte, però encara no està activada aquí. No tornis a comprar: escriu-nos a support@bivelio.com i l'activem a mà.",
@@ -846,7 +846,7 @@
       "planProPrice": "{monthly} per seient al mes · {yearly} per seient a l'any",
       "planTeamPrice": "{monthly} al mes · {yearly} a l'any · {included} seients inclosos",
       "summaryLabel": "Compraràs",
-      "summaryNote": "L'import exacte, amb impostos, el confirma Stripe abans de pagar.",
+      "summaryNote": "Stripe confirma l'import exacte abans de pagar.",
       "summary": "{plan} · {seats, plural, one {# seient} other {# seients}}",
       "roleNote": "El teu perfil no pot comprar ni gestionar la facturació. Demana a una persona amb perfil de propietari, administrador o facturació que ho faci.",
       "paidPlan": "Pla de pagament",
@@ -1447,7 +1447,7 @@
           "rest": "La facturació llegeix el mateix SavingsReport que verifiques a dalt — sense caixa negra."
         }
       ],
-      "taxNote": "IVA no inclòs. Si la vostra empresa té NIF-IVA intracomunitari, s'aplica la inversió del subjecte passiu.",
+      "taxNote": "Preus finals per a empreses: en pagar no s'afegeix IVA.",
       "community": "<b>Community no és un pla.</b> El motor open source és gratuït i funciona sense compte: <install>instal·la’l</install> quan vulguis. Els quatre plans de sota són d'UnTwice Cloud.",
       "fullTerms": "Veure els preus publicats",
       "offer": "<b>Black Friday:</b> −{pct} a Pro i Team, {months, plural, one {el primer mes} other {els # primers mesos}} amb pagament mensual o el primer any amb pagament anual; després, el preu normal. La pots contractar fins al {until}, hora de Madrid. <terms>Condicions de l’oferta</terms>",
@@ -2375,13 +2375,13 @@
       "duration": "<b>Quant dura:</b> el descompte dura {months, plural, one {un mes} other {# mesos}} des que et subscrius. Amb pagament mensual cobreix {months, plural, one {la primera quota} other {les # primeres quotes}}; amb pagament anual, la quota del primer any. Els seients que afegeixis {months, plural, one {en aquest mes} other {en aquests # mesos}} també porten el descompte; els que afegeixis després es facturen, prorratejats, al preu normal. Després pagues el preu normal: a Pro, {proMonthly} per seient i mes o {proYearly} per seient i any; a Team, {teamMonthly} al mes o {teamYearly} a l’any, i {extraMonthly} al mes o {extraYearly} a l’any per cada seient addicional.",
       "until": "<b>Fins quan:</b> val per a les subscripcions noves a Pro o Team que es contractin des del teu compte fins al {until}, hora de Madrid ({utc} UTC). A partir d’aquell moment el web i el pagament tornen sols als preus normals. Qui s’hi va subscriure amb l’oferta conserva el que li quedi {months, plural, one {del primer mes} other {dels # primers mesos}} o del primer any.",
       "rules": "<b>No és retroactiva:</b> no canvia el preu de les subscripcions contractades abans de l’oferta. <b>No s’acumula</b> amb altres codis de promoció: s’aplica un sol descompte. Si portes un codi propi que sigui personal per al teu compte, o que descompti almenys el mateix durant almenys el mateix temps, s’aplica el teu en lloc de l’oferta; si no, aquesta oferta.",
-      "scope": "El descompte s’aplica a la quota de la subscripció. L’ajust pels seients usats de més en un mes ja tancat (vegeu «Com es compta i es cobra un seient») es factura al preu normal. <b>Els imports no inclouen IVA.</b>"
+      "scope": "El descompte s’aplica a la quota de la subscripció. L’ajust pels seients usats de més en un mes ja tancat (vegeu «Com es compta i es cobra un seient») es factura al preu normal. <b>Preus finals per a empreses: en pagar no s’afegeix IVA.</b>"
     },
     "seat": {
       "title": "Com es compta i es cobra un seient",
       "cycle": "La quota per seient es cobra a través d'Stripe per cada cicle mensual o anual de la teva subscripció, comptat des del dia que comença.",
       "paidAlways": "La quota per seient es paga <b>tant si hi ha estalvi com si no</b>.",
-      "vat": "Els imports no inclouen l'IVA. El pagament demana la teva adreça de facturació i, si vols, el teu NIF-IVA; tots dos surten a la factura.",
+      "vat": "Preus finals per a empreses: en pagar no s'afegeix IVA. El pagament demana la teva adreça de facturació i, si vols, el teu NIF-IVA; tots dos surten a la factura.",
       "whatTitle": "Què és un seient",
       "what": "Un seient és una <b>màquina o identitat de servei</b> que executa el Software, no una persona. Tu tries quants seients cobreix la teva subscripció (fins a {max} en el pagament) i la teva llicència en cobreix aquests.",
       "counted": "Cada mes natural (UTC), BiVelio compta com a en ús cada identificador de seient diferent que ha estat actiu com a mínim {dias} dies diferents d'aquell mes. Les identitats marcades com a CI o executors efímers no compten. El teu tauler compara aquest recompte amb els seients que cobreix la teva subscripció.",
@@ -2470,7 +2470,7 @@
       "amountMonthly": "{amount} al mes",
       "amountYearly": "{amount} a l’any",
       "terms": "Veure condicions",
-      "provider": "La quota no inclou el consum del teu proveïdor de LLM: el continues pagant tu, amb les seves condicions. Imports sense IVA.",
+      "provider": "La quota no inclou el consum del teu proveïdor de LLM: el continues pagant tu, amb les seves condicions. En pagar no s’afegeix IVA.",
       "medir": {
         "unit": "El pla gratuït del núvol, per a equips petits.",
         "summary": "El tauler amb el que estalvies de veritat, i exactament les mateixes palanques que sense clau. Estalvia amb @bivelio/savings-layer {saves} o posterior; les versions anteriors només observen.",

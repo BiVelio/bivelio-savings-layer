@@ -213,14 +213,14 @@ A license key that **is** configured but invalid or expired still fails closed w
 **Pricing.** The cloud subscription is a fixed fee, paid whether or not you save —
 Pro €15 / seat / month or €150 / seat / year; Team
 €129 / month with 10 seats included (€12 per extra seat; €1,290 / year, €120 per
-extra seat), EUR, VAT not included — and there is never a commission on what you
-save (see [LICENSE-CLOUD.md](https://github.com/BiVelio/bivelio-savings-layer/blob/main/LICENSE-CLOUD.md) §6).
+extra seat), EUR, final prices for businesses with no VAT added at checkout — and
+there is never a commission on what you save (see [LICENSE-CLOUD.md](https://github.com/BiVelio/bivelio-savings-layer/blob/main/LICENSE-CLOUD.md) §6).
 
 <details>
 <summary><b>Cloud pricing (the optional, paid part) — full terms</b></summary>
 
 The cloud subscription is a fixed fee, paid whether or not you save: **Pro
-€15 / seat / month** or **€150 / seat / year**; **Team €129 / month with 10 seats included** (**€12 per extra seat**; **€1,290 / year, €120 per extra seat**), EUR, VAT not included. **No commission on your savings — you keep every euro you save.** No trial. The free
+€15 / seat / month** or **€150 / seat / year**; **Team €129 / month with 10 seats included** (**€12 per extra seat**; **€1,290 / year, €120 per extra seat**), EUR. Final prices for businesses: no VAT is added at checkout. **No commission on your savings — you keep every euro you save.** No trial. The free
 **Measure** license (no card) is the free cloud plan: the layer applies exactly the
 same levers as with no key, and your dashboard shows the real savings. It is
 never billed and never part of any commission.

@@ -210,7 +210,7 @@
       "offerMonthly": "{months, plural, one {# mês} other {# meses}}, depois {after}",
       "offerYearly": "o primeiro ano, depois {after}",
       "offerFine": "Até {until} (Madrid)",
-      "exclVat": "sem IVA",
+      "exclVat": "sem acréscimo de IVA",
       "offerTerms": "Condições"
     },
     "openSourceQuestion": "Só queres o motor open source?",
@@ -807,7 +807,7 @@
       "seatsOverManage": "Também podes ajustar a quantidade em «Gerir plano».",
       "seatsLastMonth": "{period}: {used, plural, one {# lugar usado} other {# lugares usados}} e {paid, plural, one {# pago} other {# pagos}}. Excesso: {extra, plural, one {# lugar} other {# lugares}} ({amount}). Com pagamento mensal vai na tua próxima fatura e a quantidade contratada sobe para os lugares usados. Com pagamento anual é faturado no fecho do mês, à tarifa anual dividida por doze, sem alterar a quantidade contratada.",
       "seatsRotated": "{used, plural, one {# lugar contado} other {# lugares contados}} este mês. Revogaste uma chave de serviço e, ao rodá-la, as tuas máquinas estreiam identidade de lugar — por isso este mês conta-as duas vezes. Corrige-se sozinho no mês seguinte: não precisas de mudar de plano.",
-      "taxNote": "IVA não incluído. Se a sua empresa tiver número de IVA intracomunitário, aplica-se a autoliquidação.",
+      "taxNote": "Preços finais para empresas: ao pagar não é acrescentado IVA.",
       "errYaSuscrito": "Esta conta já tem uma subscrição ativa. Usa «Gerir plano» para alterar lugares ou faturação.",
       "errPagoEnCurso": "O teu pagamento ainda está a ser processado: um débito bancário pode demorar alguns dias a liquidar. Terás acesso assim que liquidar. Não inicies uma segunda subscrição.",
       "errSuscripcionEnStripe": "O Stripe já tem uma subscrição para esta conta, mas ainda não está ativada aqui. Não voltes a comprar: escreve para support@bivelio.com e ativamo-la à mão.",
@@ -846,7 +846,7 @@
       "planProPrice": "{monthly} por lugar por mês · {yearly} por lugar por ano",
       "planTeamPrice": "{monthly} por mês · {yearly} por ano · {included} lugares incluídos",
       "summaryLabel": "Vais comprar",
-      "summaryNote": "O valor exato, com impostos, é confirmado pela Stripe antes de pagares.",
+      "summaryNote": "O valor exato é confirmado pela Stripe antes de pagares.",
       "summary": "{plan} · {seats, plural, one {# lugar} other {# lugares}}",
       "roleNote": "O teu perfil não pode comprar nem gerir a faturação. Pede a uma pessoa com perfil de proprietário, administrador ou faturação que o faça.",
       "paidPlan": "Plano pago",
@@ -1447,7 +1447,7 @@
           "rest": "A faturação lê o mesmo SavingsReport que verificas acima — sem caixa negra."
         }
       ],
-      "taxNote": "IVA não incluído. Se a sua empresa tiver número de IVA intracomunitário, aplica-se a autoliquidação.",
+      "taxNote": "Preços finais para empresas: ao pagar não é acrescentado IVA.",
       "community": "<b>O Community não é um plano.</b> O motor open source é gratuito e funciona sem conta: <install>instala-o</install> quando quiseres. Os quatro planos abaixo são do UnTwice Cloud.",
       "fullTerms": "Ver os preços publicados",
       "offer": "<b>Black Friday:</b> −{pct} no Pro e no Team, {months, plural, one {no primeiro mês} other {nos # primeiros meses}} com pagamento mensal ou no primeiro ano com pagamento anual; depois, o preço normal. Podes subscrevê-la até {until}, hora de Madrid. <terms>Condições da oferta</terms>",
@@ -2375,13 +2375,13 @@
       "duration": "<b>Quanto dura:</b> o desconto dura {months, plural, one {um mês} other {# meses}} desde que subscreves. Com pagamento mensal cobre {months, plural, one {a primeira prestação} other {as # primeiras prestações}}; com pagamento anual, a prestação do primeiro ano. Os lugares que adicionares {months, plural, one {nesse mês} other {nesses # meses}} também têm o desconto; os que adicionares depois são faturados, proporcionalmente, ao preço normal. Depois pagas o preço normal: no Pro, {proMonthly} por lugar e mês ou {proYearly} por lugar e ano; no Team, {teamMonthly} por mês ou {teamYearly} por ano, mais {extraMonthly} por mês ou {extraYearly} por ano por cada lugar adicional.",
       "until": "<b>Até quando:</b> vale para as novas subscrições do Pro ou do Team feitas a partir da tua conta até {until}, hora de Madrid ({utc} UTC). A partir desse momento, o site e o pagamento voltam sozinhos aos preços normais. Quem subscreveu com a oferta mantém o que lhe resta {months, plural, one {do primeiro mês} other {dos # primeiros meses}} ou do primeiro ano.",
       "rules": "<b>Não é retroativa:</b> não altera o preço das subscrições feitas antes da oferta. <b>Não é acumulável</b> com outros códigos promocionais: aplica-se um só desconto. Se trouxeres um código teu, pessoal para a tua conta ou que desconte pelo menos o mesmo durante pelo menos o mesmo tempo, aplica-se o teu em vez da oferta; caso contrário, esta oferta.",
-      "scope": "O desconto aplica-se à quota da subscrição. O acerto pelos lugares usados a mais num mês já fechado (ver «Como se conta e se cobra um assento») é faturado ao preço normal. <b>Os valores não incluem IVA.</b>"
+      "scope": "O desconto aplica-se à quota da subscrição. O acerto pelos lugares usados a mais num mês já fechado (ver «Como se conta e se cobra um assento») é faturado ao preço normal. <b>Preços finais para empresas: ao pagar não é acrescentado IVA.</b>"
     },
     "seat": {
       "title": "Como se conta e se cobra um assento",
       "cycle": "A taxa por lugar é cobrada através da Stripe em cada ciclo mensal ou anual da sua subscrição, contado a partir do dia em que começa.",
       "paidAlways": "A taxa por lugar paga-se <b>quer o Software produza economia, quer não</b>.",
-      "vat": "Os valores não incluem IVA. O pagamento pede o seu endereço de faturação e, opcionalmente, o seu número de IVA; ambos aparecem na fatura.",
+      "vat": "Preços finais para empresas: ao pagar não é acrescentado IVA. O pagamento pede o seu endereço de faturação e, opcionalmente, o seu número de IVA; ambos aparecem na fatura.",
       "whatTitle": "O que é um lugar",
       "what": "Um lugar é uma <b>máquina ou identidade de serviço</b> que executa o Software, não uma pessoa. Você escolhe quantos lugares a sua subscrição cobre (até {max} no pagamento), e a sua licença cobre esses.",
       "counted": "Em cada mês civil (UTC), a BiVelio conta como em uso cada identificador de lugar distinto que esteve ativo em pelo menos {dias} dias diferentes desse mês. As identidades marcadas como CI ou executores efémeros não contam. O seu painel compara essa contagem com os lugares que a sua subscrição cobre.",
@@ -2470,7 +2470,7 @@
       "amountMonthly": "{amount} por mês",
       "amountYearly": "{amount} por ano",
       "terms": "Ver condições",
-      "provider": "A mensalidade não inclui o consumo do teu fornecedor de LLM: continuas a pagá-lo tu, nas condições dele. Valores sem IVA.",
+      "provider": "A mensalidade não inclui o consumo do teu fornecedor de LLM: continuas a pagá-lo tu, nas condições dele. Ao pagar não é acrescentado IVA.",
       "medir": {
         "unit": "O plano gratuito da nuvem, para equipas pequenas.",
         "summary": "O painel com o que poupas de verdade, e exatamente as mesmas alavancas que sem chave. Poupa com @bivelio/savings-layer {saves} ou posterior; as versões anteriores só observam.",

@@ -210,7 +210,7 @@
       "offerMonthly": "{months, plural, other {# bulan}}, setelah itu {after}",
       "offerYearly": "tahun pertama, setelah itu {after}",
       "offerFine": "Hingga {until} (Madrid)",
-      "exclVat": "belum termasuk PPN",
+      "exclVat": "tanpa tambahan PPN",
       "offerTerms": "Ketentuan"
     },
     "openSourceQuestion": "Hanya ingin mesin open source?",
@@ -807,7 +807,7 @@
       "seatsOverManage": "Anda juga bisa menyesuaikan jumlahnya lewat «Kelola paket».",
       "seatsLastMonth": "{period}: {used, plural, other {# kursi}} terpakai, {paid, plural, other {# kursi}} dibayar. Kelebihan: {extra, plural, other {# kursi}} ({amount}). Pada pembayaran bulanan, kelebihan ini masuk ke tagihan berikutnya dan jumlah kursi langganan naik menjadi jumlah kursi yang terpakai. Pada pembayaran tahunan, kelebihan ini ditagih saat tutup bulan dengan tarif tahunan dibagi dua belas, tanpa mengubah jumlah kursi langganan.",
       "seatsRotated": "{used, plural, other {# kursi}} terhitung bulan ini. Anda mencabut kunci akun layanan, dan saat kunci diganti mesin-mesin Anda mendapat identitas kursi baru — jadi bulan ini terhitung dua kali. Bulan depan normal kembali; Anda tidak perlu mengubah paket.",
-      "taxNote": "Belum termasuk PPN. Jika perusahaan Anda memiliki nomor PPN Uni Eropa, berlaku mekanisme reverse charge.",
+      "taxNote": "Harga final untuk bisnis: tidak ada PPN yang ditambahkan saat pembayaran.",
       "errYaSuscrito": "Akun ini sudah memiliki langganan aktif. Gunakan «Kelola paket» untuk mengubah kursi atau penagihan.",
       "errPagoEnCurso": "Pembayaran Anda masih diproses: debit bank bisa memakan beberapa hari. Anda akan mendapat akses begitu selesai. Jangan memulai langganan kedua.",
       "errSuscripcionEnStripe": "Stripe sudah memiliki langganan untuk akun ini, tetapi belum diaktifkan di sini. Jangan membeli lagi: tulis ke support@bivelio.com dan kami aktifkan secara manual.",
@@ -846,7 +846,7 @@
       "planProPrice": "{monthly} per kursi per bulan · {yearly} per kursi per tahun",
       "planTeamPrice": "{monthly} per bulan · {yearly} per tahun · termasuk {included} kursi",
       "summaryLabel": "Anda akan membeli",
-      "summaryNote": "Jumlah pastinya, termasuk pajak, dikonfirmasi Stripe sebelum Anda membayar.",
+      "summaryNote": "Jumlah pastinya dikonfirmasi Stripe sebelum Anda membayar.",
       "summary": "{plan} · {seats, plural, other {# kursi}}",
       "roleNote": "Peran Anda tidak dapat membeli atau mengelola penagihan. Mintalah seseorang dengan peran pemilik, administrator, atau penagihan untuk melakukannya.",
       "paidPlan": "Paket berbayar",
@@ -1447,7 +1447,7 @@
           "rest": "Penagihan membaca SavingsReport yang sama yang Anda verifikasi di atas — tanpa kotak hitam."
         }
       ],
-      "taxNote": "Belum termasuk PPN. Jika perusahaan Anda memiliki nomor PPN Uni Eropa, berlaku mekanisme reverse charge.",
+      "taxNote": "Harga final untuk bisnis: tidak ada PPN yang ditambahkan saat pembayaran.",
       "community": "<b>Community bukan paket.</b> Mesin open source gratis dan berjalan tanpa akun: <install>pasang</install> kapan saja. Empat paket di bawah ini adalah paket UnTwice Cloud.",
       "fullTerms": "Lihat harga yang dipublikasikan",
       "offer": "<b>Black Friday:</b> diskon {pct} untuk Pro dan Team, selama {months, plural, other {# bulan pertama}} dengan pembayaran bulanan atau tahun pertama dengan pembayaran tahunan; setelah itu harga normal. Berlaku hingga {until} waktu Madrid. <terms>Ketentuan penawaran</terms>",
@@ -2375,13 +2375,13 @@
       "duration": "<b>Berapa lama:</b> diskon berlaku selama {months, plural, other {# bulan}} sejak Anda berlangganan. Dengan pembayaran bulanan, diskon mencakup {months, plural, other {# pembayaran pertama}}; dengan pembayaran tahunan, pembayaran untuk tahun pertama. Kursi yang Anda tambahkan dalam {months, plural, other {# bulan}} itu juga mendapat diskon; kursi yang ditambahkan sesudahnya ditagih secara prorata dengan harga normal. Setelah itu Anda membayar harga normal: Pro {proMonthly} per kursi per bulan atau {proYearly} per kursi per tahun; Team {teamMonthly} per bulan atau {teamYearly} per tahun, ditambah {extraMonthly} per bulan atau {extraYearly} per tahun untuk setiap kursi tambahan.",
       "until": "<b>Sampai kapan:</b> berlaku untuk langganan Pro atau Team baru yang dibuat dari akun Anda hingga {until} waktu Madrid ({utc} UTC). Sejak saat itu situs dan pembayaran kembali ke harga normal dengan sendirinya. Yang berlangganan dengan penawaran ini tetap mendapatkan sisa {months, plural, other {# bulan pertama}} atau tahun pertamanya.",
       "rules": "<b>Tidak berlaku surut:</b> harga langganan yang dibuat sebelum penawaran tidak berubah. <b>Tidak dapat digabungkan</b> dengan kode promosi lain: hanya satu diskon yang berlaku. Jika Anda membawa kode sendiri yang khusus untuk akun Anda, atau yang memberi potongan setidaknya sama besar selama setidaknya sama lama, kode Anda yang berlaku, bukan penawaran ini; jika tidak, penawaran ini.",
-      "scope": "Diskon berlaku untuk biaya langganan. Penyesuaian untuk kursi yang dipakai melebihi langganan dalam bulan yang sudah ditutup (lihat “Cara kursi dihitung dan ditagih”) ditagih dengan harga normal. <b>Harga belum termasuk PPN.</b>"
+      "scope": "Diskon berlaku untuk biaya langganan. Penyesuaian untuk kursi yang dipakai melebihi langganan dalam bulan yang sudah ditutup (lihat “Cara kursi dihitung dan ditagih”) ditagih dengan harga normal. <b>Harga final untuk bisnis: tidak ada PPN yang ditambahkan saat pembayaran.</b>"
     },
     "seat": {
       "title": "Cara kursi dihitung dan ditagih",
       "cycle": "Biaya per kursi ditagih melalui Stripe untuk setiap siklus bulanan atau tahunan langgananmu, dihitung sejak hari langganan itu dimulai.",
       "paidAlways": "Biaya per kursi dibayar <b>baik Perangkat Lunak menghasilkan penghematan maupun tidak</b>.",
-      "vat": "Jumlah belum termasuk PPN. Saat pembayaran, kamu diminta alamat penagihan dan, secara opsional, nomor PPN; keduanya tercetak di faktur.",
+      "vat": "Harga final untuk bisnis: tidak ada PPN yang ditambahkan saat pembayaran. Kamu akan diminta alamat penagihan dan, secara opsional, nomor PPN; keduanya tercetak di faktur.",
       "whatTitle": "Apa itu kursi",
       "what": "Satu kursi adalah satu <b>mesin atau identitas layanan</b> yang menjalankan Perangkat Lunak, bukan orang. Kamu memilih berapa kursi yang dicakup langgananmu (hingga {max} saat pembayaran), dan lisensimu mencakup sebanyak itu.",
       "counted": "Setiap bulan kalender (UTC), BiVelio menghitung sebagai terpakai setiap ID kursi berbeda yang aktif setidaknya {dias} hari berbeda dalam bulan itu. Identitas yang ditandai sebagai CI atau runner sementara tidak dihitung. Dasbormu membandingkan hitungan itu dengan kursi yang dicakup langgananmu.",
@@ -2470,7 +2470,7 @@
       "amountMonthly": "{amount} per bulan",
       "amountYearly": "{amount} per tahun",
       "terms": "Lihat ketentuan",
-      "provider": "Tarif tidak mencakup pemakaian di penyedia LLM Anda: itu tetap Anda bayar sendiri, sesuai ketentuan mereka. Jumlah belum termasuk PPN.",
+      "provider": "Tarif tidak mencakup pemakaian di penyedia LLM Anda: itu tetap Anda bayar sendiri, sesuai ketentuan mereka. Tidak ada PPN yang ditambahkan saat pembayaran.",
       "medir": {
         "unit": "Paket cloud gratis, untuk tim kecil.",
         "summary": "Dasbor dengan penghematan Anda yang sebenarnya, dan tuas yang persis sama seperti tanpa kunci. Berhemat dengan @bivelio/savings-layer {saves} atau lebih baru; versi lama hanya mengamati.",

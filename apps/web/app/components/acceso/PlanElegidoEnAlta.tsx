@@ -23,10 +23,11 @@ import { eleccionDelDestino, type EleccionDeAlta, type PlanDeAlta } from "./plan
  * AHORA, de un vistazo:
  *   1. el plan elegido y, con la oferta, el MISMO distintivo de las tarjetas;
  *   2. el importe, con la oferta su duración y el precio de después;
- *   3. en pequeño, solo con la oferta: hasta cuándo, sin IVA y el enlace a las
+ *   3. en pequeño, solo con la oferta: hasta cuándo, que no se añade IVA y el enlace a las
  *      condiciones (/pricing#oferta, en otra pestaña), donde sigue todo lo legal.
- * Sin oferta, las dos primeras líneas y sin distintivo; el «sin IVA» va
- * entonces tras el precio.
+ * Sin oferta, las dos primeras líneas y sin distintivo; el «no se añade IVA»
+ * va entonces tras el precio (decisión del CEO del 10-12-2026: empresa B2B,
+ * no se cobra IVA en ninguna jurisdicción).
  *
  * CÓMO. /signup sigue siendo estática (ver AuthForm y EnlaceConDestino): el
  * HTML del servidor es el de siempre, sin plan. Al montar se lee
@@ -46,7 +47,7 @@ export type PorPeriodo = Record<PeriodoDePago, string>;
 export interface AvisosDelAlta {
   /** «Has elegido Pro», «Has elegido Team». */
   titulo: Record<PlanDeAlta, string>;
-  /** «15 € / asiento / mes · sin IVA», «129 € / mes con 10 asientos · sin IVA»… */
+  /** «15 € / asiento / mes · no se añade IVA», «129 € / mes con 10 asientos · no se añade IVA»… */
   precio: Record<PlanDeAlta, PorPeriodo>;
 }
 
@@ -58,7 +59,7 @@ export interface OfertaDelAlta {
   distintivo: string;
   /** «2,25 € / asiento / mes · 6 meses, después 15 €»… */
   precio: Record<PlanDeAlta, PorPeriodo>;
-  /** «Hasta el 31 dic, 23:59 (Madrid) · sin IVA». */
+  /** «Hasta el 31 dic, 23:59 (Madrid) · no se añade IVA». */
   letra: string;
   /** El texto VISIBLE del enlace a las condiciones de la oferta: «Condiciones». */
   condiciones: string;

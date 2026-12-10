@@ -210,8 +210,9 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
           <div className="precios-cuerpo">
             {/* LAS CONDICIONES DE LA OFERTA: quién, cuánto, cuánto dura, hasta
                 cuándo (hora de Madrid), que no es retroactiva, que no se acumula
-                con otros códigos y que no incluye IVA. Precio después de la
-                oferta, sí; precio tachado, no (lib/legal/precios-publicados.ts). */}
+                con otros códigos y que al pagar no se añade IVA (decisión del
+                CEO, 10-12-2026). Precio después de la oferta, sí; precio
+                tachado, no (lib/legal/precios-publicados.ts). */}
             {oferta ? (
               <section className="terms-sec bf-oferta" aria-labelledby="oferta">
                 <p className="precios-legado-insignia">
