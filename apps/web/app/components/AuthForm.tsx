@@ -10,6 +10,7 @@ import { corporateUrl } from "@/lib/corporate";
 import { safeNextPath } from "@/app/auth/safe-next";
 import { textoDeErrorDeAuth } from "@/lib/auth/error-de-auth";
 import { LICENSE_CLOUD_URL } from "@/app/components/LegalGoverns";
+import { sufijoDeIdsDeClicDelAlta } from "@/lib/medicion/ids-de-clic-navegador";
 
 import { Button } from "@/vendor/affectui/button-clean";
 import { TextField } from "@/vendor/affectui/text-field-clean";
@@ -88,11 +89,16 @@ export default function AuthForm({ mode }: { mode: "signup" | "login" }) {
         // así que un redirectTo SIN query string produce una URL malformada. Y
         // además conserva el idioma, igual que ya hace la rama de recuperación.
         const nextSignup = encodeURIComponent(destino ?? `/${locale}/dashboard`);
+        // El clic del anuncio (`gclid`, `gbraid`, `wbraid`), si lo hay, viaja
+        // en el enlace de confirmación como parámetros de primer nivel, junto
+        // a `next`: el callback los pasa a /signup/success, donde se cuenta la
+        // conversión. Sin ellos, el enlace es el de siempre (ids-de-clic.ts).
+        const anuncio = sufijoDeIdsDeClicDelAlta();
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=${nextSignup}`,
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=${nextSignup}${anuncio}`,
           },
         });
         if (error) throw error;

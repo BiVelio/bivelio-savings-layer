@@ -33,3 +33,20 @@ export type LugarDelAviso = "cabecera" | "heroe";
 export function lugarDelAviso(ruta: string): LugarDelAviso {
   return (RUTAS_CON_AVISO_BAJO_EL_HEROE as readonly string[]).includes(ruta) ? "heroe" : "cabecera";
 }
+
+/**
+ * EL AVISO EN EL ACCESO Y EL ALTA DE app.untwice.com (migración, fase 0;
+ * adenda del plan, punto 2). La cookie de la elección es de cada host, y la
+ * conversión del alta se cuenta en /signup/success: quien llegue a ese host
+ * sin haber elegido en él debe poder elegir ANTES, en /login o /signup. Allí
+ * el aviso es solo la elección: Google Ads sigue sin cargarse en esas páginas
+ * (RUTAS_CON_GOOGLE_ADS no cambia). En savings.bivelio.com, y en cualquier
+ * otro host, no sale: todo sigue como estaba.
+ */
+export const HOST_CON_AVISO_EN_EL_ACCESO = "app.untwice.com";
+export const RUTAS_CON_AVISO_EN_EL_ACCESO = ["/[locale]/login", "/[locale]/signup"] as const;
+
+/** ¿Sale el aviso (bajo la cabecera) en esta ruta de acceso, servida en este host? */
+export function avisoEnElAcceso(ruta: string, host: string | null): boolean {
+  return host === HOST_CON_AVISO_EN_EL_ACCESO && (RUTAS_CON_AVISO_EN_EL_ACCESO as readonly string[]).includes(ruta);
+}

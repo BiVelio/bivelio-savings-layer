@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { idsDeClicDe, ponerIdsDeClic } from "@/lib/medicion/ids-de-clic";
 import { createClient } from "@/lib/supabase/server";
 
 import { localeDelNext, safeNextPath } from "../safe-next";
@@ -55,6 +56,11 @@ export async function GET(request: Request) {
         const locale = localeDelNext(next, routing.locales) ?? routing.defaultLocale;
         const exito = new URL(`/${locale}/signup/success`, origin);
         exito.searchParams.set("next", next);
+        // El clic del anuncio que el alta metió en el enlace (`gclid`,
+        // `gbraid`, `wbraid`) sigue hasta la página de la conversión; ningún
+        // otro parámetro pasa. Se hace aquí porque el middleware no corre en
+        // /auth. Sin ellos, la redirección es la de siempre (ids-de-clic.ts).
+        ponerIdsDeClic(exito.searchParams, idsDeClicDe(searchParams));
         return NextResponse.redirect(exito);
       }
       return NextResponse.redirect(new URL(next, origin));

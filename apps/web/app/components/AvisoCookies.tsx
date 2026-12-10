@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 
 import { Link } from "@/i18n/navigation";
 import type { Eleccion } from "@/lib/consentimiento/consentimiento";
-import { lugarDelAviso, type LugarDelAviso } from "@/lib/consentimiento/lugar-del-aviso";
+import { useHost } from "@/lib/consentimiento/host";
+import { avisoEnElAcceso, lugarDelAviso, type LugarDelAviso } from "@/lib/consentimiento/lugar-del-aviso";
 import { EVENTO_ABRIR_AVISO, guardarEleccion, useConsentimiento } from "@/lib/consentimiento/navegador";
 import { rutaParaVercel } from "@/lib/medicion/eventos";
 import { RUTAS_CON_GOOGLE_ADS } from "@/lib/medicion/google-ads";
@@ -28,7 +29,9 @@ export type TextosDelAviso = { titulo: string; cuerpo: string; cuerpoCorto: stri
  * DÓNDE SALE: solo en las páginas donde Google Ads puede correr
  * (RUTAS_CON_GOOGLE_ADS). En el alta, el acceso, el panel… no hay nada que
  * consentir, y no debe empujar su formulario. Al reabrirlo con «Ajustes de
- * cookies» sale donde se pida.
+ * cookies» sale donde se pida. La excepción: en app.untwice.com sale también
+ * en el acceso y el alta, solo para elegir (avisoEnElAcceso, 10-12); el host
+ * se sabe al hidratar, así que el HTML del servidor no cambia.
  *
  * BAJO EL HÉROE, NO BAJO LA CABECERA (pedido del CEO, 30-11: «coloca los
  * cookies debajo de la zona hero y no en el nav bar»). Del 23-11 al 30-11 iba
@@ -62,6 +65,7 @@ export type TextosDelAviso = { titulo: string; cuerpo: string; cuerpoCorto: stri
 export function AvisoCookies({ textos, idContenido, lugar }: { textos: TextosDelAviso; idContenido: string; lugar: LugarDelAviso }) {
   const estado = useConsentimiento();
   const pathname = usePathname();
+  const host = useHost();
   const [reabierto, setReabierto] = useState(false);
   const seccion = useRef<HTMLDivElement>(null);
   const disparador = useRef<HTMLElement | null>(null);
@@ -80,7 +84,7 @@ export function AvisoCookies({ textos, idContenido, lugar }: { textos: TextosDel
     return () => window.removeEventListener(EVENTO_ABRIR_AVISO, abrir);
   }, [manda]);
 
-  const aqui = (RUTAS_CON_GOOGLE_ADS as readonly string[]).includes(ruta);
+  const aqui = (RUTAS_CON_GOOGLE_ADS as readonly string[]).includes(ruta) || avisoEnElAcceso(ruta, host);
   const visible = manda && (reabierto || (aqui && (estado === "sin-eleccion" || estado === "pendiente")));
 
   useEffect(() => {
