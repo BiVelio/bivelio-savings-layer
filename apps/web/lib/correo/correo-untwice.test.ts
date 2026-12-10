@@ -484,8 +484,8 @@ describe("la invitación a un equipo", () => {
     };
     expect({ es: huella("es"), en: huella("en") }).toMatchInlineSnapshot(`
       {
-        "en": "b3f37c13453bcc62703faedc1db378d9a3f050ae64c6a412c6726a6f12b0bf6b",
-        "es": "1058d6d42615f9bf115e5947dce768f12ed135ed43ee9cd2c46f856aea53f752",
+        "en": "89da469949abd30f2053ae723f9100b7cbbb47cda6293b8c9569ebe49278853a",
+        "es": "15f136d0525630c53055844642228049d7bb5039dba56d3a1853d802d3c1f6da",
       }
     `);
   });

@@ -93,6 +93,8 @@ describe("nada que venga de fuera entra crudo en el HTML", () => {
     expect(srcsDeImagen).toEqual([
       "https://app.untwice.com/correo/untwice-logo.png",
       "https://app.untwice.com/correo/untwice-logo-noche.png",
+      // La escena de untwice.com (ARTE_PUBLICADO), fija: nada del usuario.
+      "https://untwice.com/correo/invitacion.jpg",
     ]);
   });
 

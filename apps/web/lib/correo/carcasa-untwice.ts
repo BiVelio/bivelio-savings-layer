@@ -41,17 +41,19 @@ const LOGO_ALTO = 50;
 
 /**
  * LAS ESCENAS DE untwice.com (los personajes del castillo, enteros) encima de
- * la tarjeta. APAGADAS hasta que untwice.com las publique en JPG:
+ * la tarjeta. ENCENDIDAS desde el 10-12-2026: untwice.com las publica en JPG
+ * (BiVelio/UnTwice#13, comprobado 200 image/jpeg). Por qué fuera de aquí:
  *
  *  - el dibujo es propiedad de BiVelio y NO entra en este repositorio
  *    Apache-2.0 (app/components/piel.ts): se enlaza desde untwice.com;
  *  - untwice.com solo las sirve hoy en WebP con transparencia. Outlook de
  *    Windows no pinta WebP, y Gmail convierte el WebP a JPG, donde la
  *    transparencia no existe: no se puede mandar sin verlo antes;
- *  - el día que estén en `https://untwice.com/correo/<escena>.jpg` (opacas,
- *    fondo cielo, ≤ 60 KB), se pone esto a `true` y los tests lo cubren.
+ *  - viven en `https://untwice.com/correo/<escena>.jpg` (opacas, fondo
+ *    cielo, 21–32 KB). Esas rutas no se cambian NUNCA: los correos ya
+ *    enviados las enlazan. Para apagarlas, `false` aquí.
  */
-export const ARTE_PUBLICADO = false;
+export const ARTE_PUBLICADO = true;
 export function urlDeEscena(escena: Escena): string {
   return `https://untwice.com/correo/${escena}.jpg`;
 }
