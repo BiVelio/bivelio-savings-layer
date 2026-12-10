@@ -350,7 +350,10 @@ describe("POST /api/auth/correo — cambio de correo (email_change)", () => {
     expect(aLaActual.html.split("th_de_la_actual").join("th_de_la_nueva")).toBe(aLaNueva.html);
     expect(aLaActual.text.split("th_de_la_actual").join("th_de_la_nueva")).toBe(aLaNueva.text);
 
-    // Si GoTrue reintenta la misma llamada, Resend no repite el que ya salió.
+    // La clave solo evita que una REPETICIÓN de esta misma petición firmada (mismo
+    // webhook-id, dentro de los 5 minutos de tolerancia de la firma) vuelva a
+    // mandar los correos. No deduplica los reintentos de GoTrue: cada intento
+    // lleva un webhook-id nuevo, y GoTrue no reintenta ante nuestro 500.
     expect(resendCabeceras[0]!.get("idempotency-key")).toBe("msg_route_1:nuevo");
     expect(resendCabeceras[1]!.get("idempotency-key")).toBe("msg_route_1:actual");
   });
@@ -382,26 +385,86 @@ describe("POST /api/auth/correo — cambio de correo (email_change)", () => {
     error.mockRestore();
   });
 
-  it("⛔ si falla el SEGUNDO envío: 500 (GoTrue descarta los dos tokens)", async () => {
+  it("los correos del cambio salen A LA VEZ: GoTrue le da al hook entero 5 s", async () => {
+    let enVuelo = 0;
+    let maximo = 0;
+    const empezados: string[][] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        empezados.push((JSON.parse(String(init?.body)) as { to: string[] }).to);
+        enVuelo += 1;
+        maximo = Math.max(maximo, enVuelo);
+        await new Promise((r) => setTimeout(r, 20));
+        enVuelo -= 1;
+        return new Response("{}", { status: 200 });
+      }),
+    );
+    const { POST } = await import("./auth/correo/route");
+    expect((await POST(peticion(cambio(SAVINGS, true)))).status).toBe(200);
+    expect(maximo).toBe(2);
+    // El orden en que arrancan sigue siendo el del array: primero la nueva.
+    expect(empezados).toEqual([[NUEVA], [ACTUAL]]);
+  });
+
+  it.each([
+    ["falla la nueva", (i: number) => (i === 0 ? 422 : undefined), ["nuevo"]],
+    ["falla la actual", (i: number) => (i === 1 ? 500 : undefined), ["actual"]],
+    ["fallan las dos", (i: number) => (i <= 1 ? 500 : undefined), ["nuevo", "actual"]],
+    ["se cae la red en la actual", (i: number) => (i === 1 ? new TypeError("fetch failed") : undefined), ["actual"]],
+  ] as const)("⛔ %s: se intentan LAS DOS, 500, y la alerta dice qué mitad falló", async (_caso, falla, mitades) => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
-    respuestaDe = (i) => (i === 1 ? 500 : undefined);
+    respuestaDe = falla;
     const { POST } = await import("./auth/correo/route");
-    const res = await POST(peticion(cambio(SAVINGS, true)));
+    const res = await POST(peticion(cambio(SHIELD, true)));
     expect(res.status).toBe(500);
     expect(resendLlamadas.map((c) => c.to)).toEqual([[NUEVA], [ACTUAL]]);
+
+    const alertas = aviso.mock.calls.map((a) => String(a[0])).filter((l) => l.startsWith("[bv-sala:ALERTA]"));
+    expect(alertas).toHaveLength(1);
+    expect(alertas[0]).toContain("el cambio de correo no salió entero");
+    for (const papel of ["nuevo", "actual"] as const) {
+      if ((mitades as readonly string[]).includes(papel)) expect(alertas[0]).toContain(`email_change/${papel}`);
+      else expect(alertas[0]).not.toContain(`email_change/${papel}`);
+    }
+    const detalle = aviso.mock.calls.find((a) => String(a[0]).startsWith("[bv-sala:ALERTA]"))![1] as {
+      fallidos: { papel: string }[];
+      enviados: string[];
+    };
+    expect(detalle.fallidos.map((f) => f.papel)).toEqual(mitades);
+    expect(detalle.enviados).toEqual(["nuevo", "actual"].filter((p) => !(mitades as readonly string[]).includes(p)));
     error.mockRestore();
     aviso.mockRestore();
   });
 
-  it("⛔ si falla el PRIMERO (la nueva), la actual ni se intenta: 500", async () => {
+  it("⛔ las demás acciones fallan como siempre: un solo intento, el mismo log y la misma alerta", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
-    respuestaDe = (i) => (i === 0 ? 422 : undefined);
     const { POST } = await import("./auth/correo/route");
-    const res = await POST(peticion(cambio(SHIELD, true)));
-    expect(res.status).toBe(500);
-    expect(resendLlamadas.map((c) => c.to)).toEqual([[NUEVA]]);
+
+    resendFalla = true;
+    expect((await POST(peticion(CARGA))).status).toBe(500);
+    expect(resendLlamadas).toHaveLength(1);
+    expect(error).toHaveBeenCalledWith("[auth/correo] Resend devolvió 500 para signup (savings/de)");
+    expect(aviso).toHaveBeenCalledWith("[bv-sala:ALERTA][aviso] auth/correo: Resend devolvió 500 (signup)", {
+      accion: "signup",
+      producto: "savings",
+      idioma: "de",
+      status: 500,
+    });
+
+    resendFalla = false;
+    resendLlamadas = [];
+    respuestaDe = () => new TypeError("fetch failed");
+    expect((await POST(peticion(CARGA))).status).toBe(500);
+    expect(resendLlamadas).toHaveLength(1);
+    expect(error).toHaveBeenCalledWith("[auth/correo] envío falló:", "TypeError");
+    expect(aviso).toHaveBeenCalledWith("[bv-sala:ALERTA][aviso] auth/correo: envío a Resend falló (red/timeout)", {
+      accion: "signup",
+      producto: "savings",
+      error: "TypeError",
+    });
     error.mockRestore();
     aviso.mockRestore();
   });
