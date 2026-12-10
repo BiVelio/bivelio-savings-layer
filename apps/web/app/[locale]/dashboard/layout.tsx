@@ -29,6 +29,8 @@ import { EscenaDelCastillo } from "@/app/components/EscenaDelCastillo";
 import { ID_DEL_CONTENIDO, SkipLink } from "@/app/components/SkipLink";
 import { MensajesCliente } from "@/i18n/MensajesCliente";
 import { destinoDeLaPeticion } from "@/lib/auth/destino";
+import { HostDelServidor } from "@/lib/hosts/HostDelServidor";
+import { hostDe } from "@/lib/hosts/reglas";
 import { authConfigured } from "@/lib/supabase/env";
 import { loadDashboard, planDeLaBarra } from "./load";
 
@@ -72,40 +74,47 @@ export default async function DashboardLayout({
     const destino = destinoDeLaPeticion(await headers());
     redirect(`/auth/refresh?next=${encodeURIComponent(destino)}`);
   }
+  // El host de esta petición, para que el primer HTML del panel ya pinte los
+  // enlaces de su host (lib/hosts/HostDelServidor.tsx): en app.untwice.com,
+  // las condiciones junto al botón de pagar salen ya en otra pestaña (AUTH-M1),
+  // sin esperar a que hidrate. El panel ya es dinámico: no cuesta nada.
+  const host = hostDe((await headers()).get("host"));
 
   return (
     // Los componentes cliente del panel piden su parte del catálogo (`panel`):
     // el proveedor anidado SUSTITUYE al del sitio, que solo lleva la barra.
     <MensajesCliente tramo="panel" locale={locale}>
-      <div className="app utp">
-        {/* Primer foco del panel: salta la barra y el raíl hasta el <main>. */}
-        <SkipLink />
-        {/* `null` cuando no hay organización LEÍDA o el cobro sigue en curso: la
-            píldora se omite en vez de nombrar el plan más barato a través de una
-            lectura que falló o de una compra que aún no ha terminado. */}
-        <AppTopbar
-          email={user?.email ?? ""}
-          plan={planDeLaBarra(ctx)}
-          orgName={ctx.org?.name ?? ""}
-          role={ctx.role}
-        />
-        <div className="app-body">
-          <AppSidebar role={ctx.role} unknownOrg={orgFallo} />
-          <main className="app-main" id={ID_DEL_CONTENIDO} tabIndex={-1}>
-            {/* El cielo cian de la Firma de campaña: un degradado de un
-                elemento vacío arriba a la derecha del contenido, detrás de
-                todo (`.pfc-cielo` en panel.css). No es candidato a LCP. */}
-            <div className="cielo pfc-cielo" aria-hidden />
-            {/* Level 3: the castle plate, veiled, behind the top of the
-                content. Desktop only and after `load`, first painted
-                transparent (EscenaDelCastillo.tsx): never an LCP candidate. */}
-            <div className="utp-escena" aria-hidden>
-              <EscenaDelCastillo lado />
-            </div>
-            <div className="app-inner">{children}</div>
-          </main>
+      <HostDelServidor host={host}>
+        <div className="app utp">
+          {/* Primer foco del panel: salta la barra y el raíl hasta el <main>. */}
+          <SkipLink />
+          {/* `null` cuando no hay organización LEÍDA o el cobro sigue en curso: la
+              píldora se omite en vez de nombrar el plan más barato a través de una
+              lectura que falló o de una compra que aún no ha terminado. */}
+          <AppTopbar
+            email={user?.email ?? ""}
+            plan={planDeLaBarra(ctx)}
+            orgName={ctx.org?.name ?? ""}
+            role={ctx.role}
+          />
+          <div className="app-body">
+            <AppSidebar role={ctx.role} unknownOrg={orgFallo} />
+            <main className="app-main" id={ID_DEL_CONTENIDO} tabIndex={-1}>
+              {/* El cielo cian de la Firma de campaña: un degradado de un
+                  elemento vacío arriba a la derecha del contenido, detrás de
+                  todo (`.pfc-cielo` en panel.css). No es candidato a LCP. */}
+              <div className="cielo pfc-cielo" aria-hidden />
+              {/* Level 3: the castle plate, veiled, behind the top of the
+                  content. Desktop only and after `load`, first painted
+                  transparent (EscenaDelCastillo.tsx): never an LCP candidate. */}
+              <div className="utp-escena" aria-hidden>
+                <EscenaDelCastillo lado />
+              </div>
+              <div className="app-inner">{children}</div>
+            </main>
+          </div>
         </div>
-      </div>
+      </HostDelServidor>
     </MensajesCliente>
   );
 }

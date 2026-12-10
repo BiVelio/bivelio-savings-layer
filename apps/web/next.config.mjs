@@ -145,6 +145,13 @@ const SOLO_EN_APP = [{ type: "host", value: "app\\.untwice\\.com" }];
 
 const nextConfig = {
   reactStrictMode: true,
+  // EL INTERRUPTOR DE LA FASE 3A, UN SOLO VALOR POR DESPLIEGUE (lib/hosts/reglas.ts,
+  // `cuentasEnAppUntwice`). Declararlo aquí hace que Next escriba su valor como
+  // una constante al construir, la MISMA en el middleware, los route handlers,
+  // las páginas estáticas y el código del navegador. Así los enlaces de cuenta
+  // (i18n/Enlace.tsx) y las redirecciones del middleware no pueden discrepar
+  // dentro de un despliegue. No es un secreto: vale «1» o nada.
+  env: { BVSALA_CUENTAS_EN_APP_UNTWICE: process.env.BVSALA_CUENTAS_EN_APP_UNTWICE ?? "" },
   // apps/web is a standalone project (its own lockfile); trace from here, not the
   // SDK repo root — silences the multi-lockfile warning and keeps traces tight.
   outputFileTracingRoot: import.meta.dirname,

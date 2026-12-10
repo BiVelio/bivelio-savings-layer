@@ -32,11 +32,27 @@ import { locales } from "@/i18n/config";
  *  2. LA FASE 3A, detrás de un interruptor APAGADO por defecto
  *     (`BVSALA_CUENTAS_EN_APP_UNTWICE=1`): en savings.bivelio.com y en la copia
  *     de Vercel, las páginas de cuenta y `/auth/callback` llevan a la misma ruta
- *     de app.untwice.com, con la consulta entera.
+ *     de app.untwice.com, con la consulta entera. Una ruta de cuenta SIN idioma
+ *     (las que imprimen los programas instalados) se lleva el de la cookie
+ *     `NEXT_LOCALE`, si la hay, en el mismo salto.
  *
  * Todo es 307 («ahora está allí»): el navegador no guarda el 307 y nunca
- * convierte un envío en una visita. Deshacer = vaciar la variable y redesplegar
- * (minutos, no al momento).
+ * convierte un envío en una visita.
+ *
+ * CÓMO SE ENCIENDE Y CÓMO SE APAGA (H7). El valor del interruptor se fija AL
+ * CONSTRUIR el despliegue (ver `cuentasEnAppUntwice`) y, además, Vercel ata las
+ * variables de entorno a cada despliegue: cambiar la variable en el panel no
+ * toca el despliegue que está sirviendo.
+ *  - Encender: anotar el despliegue de producción que sirve ahora; poner `1`
+ *    (exactamente ese valor) solo en Production; Redeploy; comprobar con curl
+ *    que `savings.bivelio.com/en/login` da 307. Si sigue en 200, la variable
+ *    no ha llegado a ese despliegue: revisarla, no insistir.
+ *  - Apagar rápido: Instant Rollback al despliegue anotado (segundos, no
+ *    minutos). Después, quitar la variable, redesplegar y PROMOVER ese
+ *    despliegue nuevo, que es lo que vuelve a publicar `main` sola (inferido de
+ *    la documentación de Vercel: tras un Instant Rollback, lo que se fusiona en
+ *    `main` no se publica hasta promover uno). NO usar «Undo Rollback»:
+ *    devolvería el despliegue construido con el interruptor encendido.
  *
  * «Salir» (`/auth/signout`) NO es una redirección: ver `salidaTrasCerrarSesion`.
  */
@@ -58,11 +74,36 @@ export function portadaDelSitioPublico(idioma: string | null | undefined): strin
 export const INTERRUPTOR_3A = "BVSALA_CUENTAS_EN_APP_UNTWICE";
 
 /**
- * ¿Está encendida la fase 3A? La variable se lee con su nombre literal: en el
- * middleware (Edge) es la única forma que Next garantiza.
+ * ¿Está encendida la fase 3A? La variable se lee con su nombre literal, y
+ * next.config.mjs la declara en `env`: Next escribe su valor como una
+ * CONSTANTE al construir, la misma en el middleware, en los route handlers, en
+ * las páginas (también las que se generan estáticas en el build) y en el
+ * código del navegador (`i18n/Enlace.tsx` la necesita para pintar los enlaces
+ * de cuenta). Por eso, dentro de un despliegue, la redirección del middleware
+ * y los enlaces de las páginas NO pueden discrepar: es un solo valor,
+ * compilado en todas partes. En Vercel no cambia nada respecto a leerla al
+ * ejecutar: las variables ya iban atadas a cada despliegue (ver arriba).
  */
 export function cuentasEnAppUntwice(valor: string | undefined = process.env.BVSALA_CUENTAS_EN_APP_UNTWICE): boolean {
   return valor === "1";
+}
+
+const IDIOMAS: readonly string[] = locales;
+
+/** Un idioma de la lista, tal cual; cualquier otra cosa, `null`. */
+export function idiomaValido(idioma: string | null | undefined): string | null {
+  return IDIOMAS.includes(idioma ?? "") ? idioma! : null;
+}
+
+/** El idioma de la cookie `NEXT_LOCALE` en una cabecera `Cookie`, si es uno de la lista. */
+export function idiomaDeLaCookie(cabecera: string | null | undefined): string | null {
+  for (const trozo of (cabecera ?? "").split(";")) {
+    const igual = trozo.indexOf("=");
+    if (igual === -1 || trozo.slice(0, igual).trim() !== "NEXT_LOCALE") continue;
+    const elegido = idiomaValido(trozo.slice(igual + 1).trim());
+    if (elegido) return elegido;
+  }
+  return null;
 }
 
 /** Páginas de cuenta que son UNA ruta exacta (detrás del idioma, si lo hay). */
@@ -91,34 +132,46 @@ const PUBLICAS_EXACTAS: ReadonlySet<string> = new Set([
 /** Las imágenes que Next sirve por convención en cualquier carpeta de página. */
 const IMAGENES_DE_METADATOS: ReadonlySet<string> = new Set(["opengraph-image", "twitter-image"]);
 
-/**
- * Un segmento como lo ve Next: descodificado. Si no se puede, o si esconde una
- * barra (`%2F` no parte un segmento en dos), tal cual llega.
- */
-function descodificado(segmento: string): string {
-  try {
-    const texto = decodeURIComponent(segmento);
-    return texto.includes("/") ? segmento : texto;
-  } catch {
-    return segmento;
-  }
-}
-
 export type ClaseDeRuta = "portada" | "cuenta" | "publica" | "otra";
 
 /**
  * Clasifica una ruta por lo que ES, no por cómo empieza: `/en/how-it-works` es
  * pública, pero `/en/how-it-works/opengraph-image` (la imagen que incrustan los
  * README de npm y PyPI) no lo es, y se sirve en todos los hosts.
+ *
+ * COMPARA LO MISMO QUE NEXT USA PARA ELEGIR LA PÁGINA (H4), o la regla se
+ * saltaría con una mayúscula o un `%`:
+ *  - la ruta se descodifica ENTERA antes de partirla: `/en/%6Cogin` es el
+ *    acceso, y `%2F` es una barra para Next (en producción, `/en/login%2F`
+ *    sirve el acceso y `/en/dashboard%2Faccount` llega a la guardia del panel);
+ *  - los segmentos se comparan en minúsculas: en producción las rutas no
+ *    distinguen mayúsculas (visto: `/en/LOGIN`, `/Login` y
+ *    `/en/Dashboard/account` sirven esas páginas; Next declara
+ *    `caseSensitive: false` en su manifiesto de rutas porque
+ *    `experimental.caseSensitiveRoutes` está apagado). El idioma se devuelve
+ *    en su forma de la lista (`/EN/login` → `en`; next-intl lo corrige igual).
+ * Solo sirve para DECIDIR: quien redirige usa siempre la ruta y la consulta
+ * originales (el token de una invitación distingue mayúsculas).
+ *
+ * Una ruta que no se puede descodificar (Next responde 400) o que esconde `.`
+ * o `..` tras un `%2F` no es ninguna página de la tabla: «otra», se sirve.
  */
 export function clasificar(pathname: string): { idioma: string | null; clase: ClaseDeRuta } {
-  // Next descodifica la ruta para elegir la página (`/en/%6Cogin` ES el login):
-  // la regla compara lo mismo que Next, o se la podría saltar con un `%`.
-  const segmentos = pathname.split("/").filter(Boolean).map(descodificado);
-  const idioma = (locales as readonly string[]).includes(segmentos[0] ?? "") ? segmentos[0]! : null;
+  let texto: string | null;
+  try {
+    texto = decodeURIComponent(pathname);
+  } catch {
+    texto = null;
+  }
+  const segmentos = (texto ?? pathname)
+    .split("/")
+    .filter(Boolean)
+    .map((s) => s.toLowerCase());
+  const idioma = idiomaValido(segmentos[0]);
   const resto = idioma ? segmentos.slice(1) : segmentos;
   const ruta = resto.join("/");
 
+  if (texto === null || resto.some((s) => s === "." || s === "..")) return { idioma, clase: "otra" };
   if (resto.length === 0) return { idioma, clase: "portada" };
   // Una imagen no es una página, cuelgue de donde cuelgue (plan §2 F).
   if (IMAGENES_DE_METADATOS.has(resto[resto.length - 1]!)) return { idioma, clase: "otra" };
@@ -172,9 +225,21 @@ export type Peticion = {
   cuentasEnApp?: boolean;
   /** ¿Trae cookie de sesión? (`hayCookieDeSesion`). Solo cuenta en la portada de app.untwice.com. */
   conSesion?: boolean;
+  /**
+   * El valor de la cookie `NEXT_LOCALE` (el idioma elegido en ESTE host). Solo
+   * cuenta con la 3A, en una ruta de cuenta sin idioma (`idiomaValido`).
+   */
+  idiomaElegido?: string | null;
 };
 
-export function decidir({ host, pathname, search, cuentasEnApp = cuentasEnAppUntwice(), conSesion = false }: Peticion): Decision {
+export function decidir({
+  host,
+  pathname,
+  search,
+  cuentasEnApp = cuentasEnAppUntwice(),
+  conSesion = false,
+  idiomaElegido = null,
+}: Peticion): Decision {
   const h = hostDe(host);
 
   if (h === HOST_APP) {
@@ -196,21 +261,40 @@ export function decidir({ host, pathname, search, cuentasEnApp = cuentasEnAppUnt
     // El enlace de los correos. El middleware no corre en /auth: esta rama la
     // usa la propia ruta (app/auth/callback/route.ts) antes de canjear nada.
     if (pathname === "/auth/callback") return { tipo: "redirigir", destino: `https://${HOST_APP}${pathname}${search}` };
-    if (clasificar(pathname).clase === "cuenta") {
-      return { tipo: "redirigir", destino: `https://${HOST_APP}${pathname}${search}` };
+    const { idioma, clase } = clasificar(pathname);
+    if (clase === "cuenta") {
+      // Sin idioma en la ruta (`/dashboard/install`, que imprimen los programas
+      // instalados): hoy next-intl, aquí, elegiría el de la cookie NEXT_LOCALE.
+      // Esa cookie es de este host y en app.untwice.com no existe, así que se
+      // pone delante en el mismo salto (H9). Sin cookie válida, la ruta tal
+      // cual, y allí elige next-intl por el navegador, como haría aquí.
+      const delante = idioma ? null : idiomaValido(idiomaElegido);
+      return { tipo: "redirigir", destino: `https://${HOST_APP}${delante ? `/${delante}` : ""}${pathname}${search}` };
     }
   }
 
   return { tipo: "servir" };
 }
 
-export type EnlaceEnApp =
-  /** Se queda como está: el `Link` de Next. */
+export type TratoDelEnlace =
+  /** Se queda como está: el `Link` de next-intl, con sus props. */
   | { tipo: "igual" }
-  /** Lleva a una página pública (otro host, tras un 307): un `<a>` normal a la misma ruta. */
-  | { tipo: "sin-next" }
-  /** «Al inicio»: un `<a>` normal al sitio público. */
+  /**
+   * Un `<a>` normal (sin el `Link` de Next: ni precarga ni `fetch` al pulsar) a
+   * la MISMA ruta, con su idioma. `origen`: `""` en este mismo host, o
+   * `https://app.untwice.com` para ir allí directo. `pestanaNueva`: se abre en
+   * otra pestaña.
+   */
+  | { tipo: "sin-next"; origen: string; pestanaNueva: boolean }
+  /** «Al inicio»: un `<a>` normal al sitio público (`href` completo). */
   | { tipo: "fuera"; href: string };
+
+/** La ruta de un `href` sin su `?consulta` ni su `#ancla`, o `null` si no es una ruta interna. */
+function rutaDelEnlace(ruta: string): string | null {
+  if (!ruta.startsWith("/") || ruta.startsWith("//")) return null;
+  const corte = ruta.search(/[?#]/);
+  return corte === -1 ? ruta : ruta.slice(0, corte);
+}
 
 /**
  * QUÉ HACER CON UN ENLACE INTERNO CUANDO LA PÁGINA SE VE EN app.untwice.com
@@ -226,17 +310,84 @@ export type EnlaceEnApp =
  *    `fetch` —al precargarla y otra vez al pulsar—, ese `fetch` acaba en otro
  *    origen y la CSP (`connect-src`) lo bloquea: un error en la consola por
  *    enlace, y una petición al middleware para nada.
+ *    Y EN OTRA PESTAÑA (AUTH-M1): la sesión vive en este host y no en
+ *    savings.bivelio.com. Quien mira «condiciones» junto al botón de pagar no
+ *    debe salir de la pestaña donde ha entrado, o acabaría pagando en savings
+ *    tras volver a teclear la contraseña.
  */
-export function enlaceEnElHostDeCuentas(ruta: string, idioma: string): EnlaceEnApp {
-  if (!ruta.startsWith("/") || ruta.startsWith("//")) return { tipo: "igual" };
-  const corte = ruta.search(/[?#]/);
-  const pathname = corte === -1 ? ruta : ruta.slice(0, corte);
+export function enlaceEnElHostDeCuentas(ruta: string, idioma: string): TratoDelEnlace {
+  const pathname = rutaDelEnlace(ruta);
+  if (pathname === null) return { tipo: "igual" };
   const almohadilla = ruta.indexOf("#");
   const { clase } = clasificar(pathname);
   if (clase === "portada") {
     return { tipo: "fuera", href: portadaDelSitioPublico(idioma) + (almohadilla === -1 ? "" : ruta.slice(almohadilla)) };
   }
-  return clase === "publica" ? { tipo: "sin-next" } : { tipo: "igual" };
+  return clase === "publica" ? { tipo: "sin-next", origen: "", pestanaNueva: true } : { tipo: "igual" };
+}
+
+/**
+ * Con la 3A encendida, en savings.bivelio.com o en su copia de Vercel: la
+ * misma `ruta` en app.untwice.com, en absoluto. En cualquier otro caso
+ * (apagada, app.untwice.com, otro host o un host aún desconocido), `null`.
+ * Es la regla de `decidir`, vista desde un enlace: ir directo ahorra el salto.
+ */
+export function directoAlHostDeCuentas(ruta: string, host: string | null | undefined, cuentasEnApp: boolean = cuentasEnAppUntwice()): string | null {
+  const h = hostDe(host);
+  return cuentasEnApp && (h === HOST_SAVINGS || h === HOST_COPIA_VERCEL) ? `https://${HOST_APP}${ruta}` : null;
+}
+
+/**
+ * QUÉ HACER CON UN ENLACE INTERNO EN CUALQUIER OTRO HOST (H6, AUTH-M2).
+ *
+ * Con la 3A APAGADA, nada: el `Link` de siempre, sin ninguna diferencia.
+ *
+ * Con la 3A ENCENDIDA, un enlace a una página de CUENTA (acceso, alta, panel,
+ * invitación…) deja de ser un `Link` de Next. Ese `Link` la pediría con `fetch`
+ * —al precargarla y al pulsar—, la respuesta es el 307 a app.untwice.com y la
+ * CSP (`connect-src`) bloquea ese `fetch`: un error en la consola por página
+ * vista y un salto de más. Es un `<a>` normal:
+ *  - en savings.bivelio.com y en su copia, directo a app.untwice.com, un salto;
+ *  - mientras el host no se sabe (el servidor, y el navegador al hidratar), a
+ *    la ruta de este host: sin JavaScript, el 307 la lleva igual.
+ * El interruptor es una constante del despliegue (`cuentasEnAppUntwice`): el
+ * enlace y el middleware dicen siempre lo mismo.
+ */
+export function enlaceFueraDelHostDeCuentas(ruta: string, host: string | null | undefined, cuentasEnApp: boolean = cuentasEnAppUntwice()): TratoDelEnlace {
+  if (!cuentasEnApp) return { tipo: "igual" };
+  const pathname = rutaDelEnlace(ruta);
+  if (pathname === null || clasificar(pathname).clase !== "cuenta") return { tipo: "igual" };
+  return { tipo: "sin-next", origen: directoAlHostDeCuentas("", host, cuentasEnApp) ?? "", pestanaNueva: false };
+}
+
+/** Lo que hace `i18n/Enlace.tsx` con un enlace, según el host (`null` = aún no se sabe). */
+export function tratoDelEnlace({
+  ruta,
+  idioma,
+  host,
+  cuentasEnApp = cuentasEnAppUntwice(),
+}: {
+  ruta: string;
+  idioma: string;
+  host: string | null | undefined;
+  cuentasEnApp?: boolean;
+}): TratoDelEnlace {
+  return hostDe(host) === HOST_APP ? enlaceEnElHostDeCuentas(ruta, idioma) : enlaceFueraDelHostDeCuentas(ruta, host, cuentasEnApp);
+}
+
+/**
+ * EL BOTÓN «ENTRAR» / «PANEL» DE LA CABECERA, fuera de app.untwice.com (M1).
+ * Con la 3A, en savings y su copia, va a la portada de app.untwice.com en el
+ * idioma de la página: allí la portada ya elige el panel (si hay cookie de
+ * sesión EN ESE host) o el acceso. La cabecera de savings solo ve las cookies
+ * de savings: sin esto, quien ya tiene sesión en app.untwice.com vería
+ * «Entrar», caería en el formulario y teclearía la contraseña otra vez. `null`
+ * = el enlace de siempre (`/dashboard` o `/login`). No se redirige `/login`
+ * según la cookie: con una caducada, haría bucle con la guardia del panel.
+ */
+export function entradaALaCuenta(host: string | null | undefined, idioma: string, cuentasEnApp: boolean = cuentasEnAppUntwice()): string | null {
+  const elegido = idiomaValido(idioma);
+  return directoAlHostDeCuentas(elegido ? `/${elegido}` : "/", host, cuentasEnApp);
 }
 
 /** Lo mismo, desde un `Request` de un route handler (que no pasa por el middleware). */
@@ -277,16 +428,11 @@ export function salidaTrasCerrarSesion(request: Request, cuentasEnApp: boolean =
  * `null` (`/login` a secas, y elige next-intl allí, por el navegador).
  */
 function idiomaDeQuienSale(request: Request, host: string): string | null {
-  const valido = (idioma: string | null | undefined) => ((locales as readonly string[]).includes(idioma ?? "") ? idioma! : null);
-  for (const trozo of (request.headers.get("cookie") ?? "").split(";")) {
-    const igual = trozo.indexOf("=");
-    if (igual === -1 || trozo.slice(0, igual).trim() !== "NEXT_LOCALE") continue;
-    const deLaCookie = valido(trozo.slice(igual + 1).trim());
-    if (deLaCookie) return deLaCookie;
-  }
+  const deLaCookie = idiomaDeLaCookie(request.headers.get("cookie"));
+  if (deLaCookie) return deLaCookie;
   try {
     const origen = new URL(request.headers.get("referer") ?? "");
-    return hostDe(origen.host) === host ? valido(clasificar(origen.pathname).idioma) : null;
+    return hostDe(origen.host) === host ? clasificar(origen.pathname).idioma : null;
   } catch {
     return null; // Sin `Referer`, o ilegible.
   }

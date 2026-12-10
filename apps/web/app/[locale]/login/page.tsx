@@ -8,6 +8,7 @@ import { AccesoShell } from "@/app/components/acceso/AccesoShell";
 import { EnlaceConDestino } from "@/app/components/acceso/EnlaceConDestino";
 import { PanelDeMarca } from "@/app/components/acceso/PanelDeMarca";
 import { cuentaCompartidaConLaSuite } from "@/lib/auth/cuenta-compartida";
+import { pagoDelDestino } from "@/lib/auth/destino";
 
 // Las dos hojas de las páginas de acceso (el marco, la tarjeta, los campos y
 // sus piezas de affectUI): la portada no las carga. Ver la cabecera de
@@ -27,7 +28,7 @@ export default async function LoginPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; next?: string | string[] }>;
 }) {
   const { locale } = await params;
   // /auth/callback rebota aquí con `?error=…` cuando el enlace del correo no se
@@ -35,7 +36,14 @@ export default async function LoginPage({
   // volvía al login sin saber por qué. Se muestra un texto FIJO y traducido, no
   // el valor del query: reflejarlo sería inyectar contenido controlado por quien
   // fabrique la URL.
-  const { error } = await searchParams;
+  const { error, next } = await searchParams;
+  // Quien vuelve de Stripe sin sesión en este host (pagó desde una pestaña
+  // vieja de savings con la 3A encendida) llega aquí con el destino del pago en
+  // `?next=`. Se le dice que ha vuelto de Stripe y que entre para ver el estado
+  // de su plan sin volver a pagar (o que no se cobró nada), con un texto FIJO:
+  // del `next` solo se mira si es la vuelta de Stripe (BILL-1). No se dice que
+  // el pago llegó: `checkout=success` no lo prueba (lib/auth/destino.ts).
+  const pago = pagoDelDestino(next);
   setRequestLocale(locale);
   const t = await getTranslations("auth");
   return (
@@ -54,6 +62,9 @@ export default async function LoginPage({
             (BVSALA_CUENTA_PROPIA, lib/auth/cuenta-compartida.ts). */}
         <p className="sub">{cuentaCompartidaConLaSuite() ? t("loginSubtitle") : t("loginSubtitleSinSuite")}</p>
       </div>
+      {/* La vuelta de Stripe: entra para ver el estado del plan y no vuelvas a
+          pagar, o no se ha cobrado nada. Antes del formulario, como aviso de estado. */}
+      {pago ? <MensajeDeAcceso tipo="info">{pago === "success" ? t("checkoutReturnedSignIn") : t("checkoutCancelledSignIn")}</MensajeDeAcceso> : null}
       {/* `enlace_usado`: un enlace de registro que ya se canjeó (a menudo lo abre
           el filtro de seguridad del correo antes que la persona) o caducó. Ahí no
           hay «enlace nuevo» que pedir: si la cuenta está confirmada, se entra. */}

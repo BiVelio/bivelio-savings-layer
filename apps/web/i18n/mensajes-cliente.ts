@@ -37,12 +37,16 @@ export const RAMAS_DEL_CLIENTE = {
     "benchmarksPage.noSavings.verdict",
     "benchmarksPage.terms",
     "benchmarksPage.th",
+    // El aviso «(se abre en una pestaña nueva)» que `i18n/Enlace.tsx` añade en
+    // app.untwice.com a los enlaces a páginas públicas: todo tramo que pinte un
+    // `Link` lo necesita (y el del sitio y el del panel ya llevan `nav` entero).
+    "nav.newTab",
     "ui.evidence",
   ],
   /** /how-it-works: el verificador de formato. */
-  verificador: ["landing.verify"],
+  verificador: ["landing.verify", "nav.newTab"],
   /** /login, /signup, /reset-password: los formularios de acceso. */
-  acceso: ["auth"],
+  acceso: ["auth", "nav.newTab"],
   /** /invitacion/[token]: aceptar la invitación (y crear la clave). */
   invitacion: [
     "invitacion",
