@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 
+import { URL_DE_PAGO_MEDIR } from "@/lib/license/medir";
 import { decideEntitlement } from "@/lib/metering/entitlement";
 import { alertar } from "@/lib/observabilidad/alerta";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -79,7 +80,7 @@ export async function POST(req: Request): Promise<NextResponse> {
         {
           error: "subscription required",
           reason: decision.reason,
-          detail: "This organization has no active UnTwice license or subscription. Renew at https://app.untwice.com/dashboard/account",
+          detail: `This organization has no active UnTwice license or subscription. Renew at ${URL_DE_PAGO_MEDIR}`,
         },
         { status: 402 },
       );
