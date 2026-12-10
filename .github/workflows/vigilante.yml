@@ -61,7 +61,9 @@ jobs:
         run: |
           fallos=0
           comprobar() {
-            codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$2")
+            # Dos reintentos ante un 5xx o un corte pasajero; si curl no llega
+            # ni así, 000 y se siguen mirando las demás.
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 "$2") || codigo=000
             echo "$1: $codigo"
             [ "$codigo" = "200" ] || { echo "::error::$1 devolvió $codigo"; fallos=1; }
           }
