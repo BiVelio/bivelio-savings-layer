@@ -4,8 +4,8 @@
 
 **BiVelio Savings Layer is now UnTwice.** Same engine (BV‑SALA by BiVelio), same packages
 (`@bivelio/savings-layer` on npm, `bivelio-savings-layer` on PyPI), same Apache-2.0 license.
-Website: [untwice.com](https://untwice.com) · Accounts, dashboard, billing and licenses:
-[savings.bivelio.com](https://savings.bivelio.com). UnTwice is software owned by BiVelio Inc
+Website: [untwice.com](https://untwice.com) · Accounts, dashboard and billing:
+[app.untwice.com](https://app.untwice.com). UnTwice is software owned by BiVelio Inc
 (EIN 35-2973094).
 
 <p align="center">
@@ -16,6 +16,10 @@ Website: [untwice.com](https://untwice.com) · Accounts, dashboard, billing and 
 ---
 
 <h1 align="center">The savings layer for your LLM bill</h1>
+
+<p align="center">
+  <a href="https://peerlist.io/bivelio/project/bivelio-savings-layer"><img src="https://dqy38fnwh4fqs.cloudfront.net/website/project-spotlight/project-week-rank-one-light.svg" alt="#1 Project of the Week on Peerlist" height="64"></a>
+</p>
 
 <p align="center">
   <em>Cut your AI bill — and see exactly why, measured on the same meter your provider bills you with.</em>
@@ -961,6 +965,16 @@ export BVSALA_SEAT_ID=worker-03   # stable per replica; [A-Za-z0-9._:/-], max 12
   compressor does nothing (the package ships no compressor: bring your own).
 
 </details>
+
+---
+
+## Thank you
+
+**#1 Project of the Week on Peerlist.** Thank you to everyone who upvoted, commented and tried it.
+
+<p align="center">
+  <a href="https://peerlist.io/bivelio/project/bivelio-savings-layer"><img src="https://raw.githubusercontent.com/BiVelio/bivelio-savings-layer/main/apps/web/public/brand/peerlist-gracias-1200.webp" alt="Thank you! The people who backed us on Peerlist" width="600"></a>
+</p>
 
 ---
 
