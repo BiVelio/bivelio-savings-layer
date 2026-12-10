@@ -1,0 +1,741 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { NextRequest } from "next/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { locales } from "./i18n/config";
+import {
+  HOST_APP,
+  HOST_COPIA_VERCEL,
+  HOST_SAVINGS,
+  INTERRUPTOR_3A,
+  ROBOTS_DE_APP,
+  clasificar,
+  cuentasEnAppUntwice,
+  decidir,
+  hostDe,
+  paginaDeSalida,
+  salidaTrasCerrarSesion,
+} from "./lib/hosts/reglas";
+import middleware from "./middleware";
+import config from "./next.config.mjs";
+
+/**
+ * QUÉ SE REDIRIGE Y QUÉ NO, EN CADA HOST (migración de las cuentas a
+ * app.untwice.com, fase 0).
+ *
+ * LA REGLA VA AL REVÉS: solo se redirige lo que está en la tabla; todo lo demás
+ * se sirve. Y lo que NO puede redirigirse nunca es justo lo que nadie mira en
+ * un navegador: `/api/license/current` y compañía los llaman los programas ya
+ * instalados, y una redirección pierde la clave por el camino (a las 72 h el
+ * producto del cliente deja de funcionar); `/api/auth/correo` manda los correos
+ * de acceso de Savings, Shield y GPOS; `/api/stripe/webhook` cobra.
+ *
+ * Por eso esta prueba NO parte de una lista escrita a mano: lee el árbol de
+ * `app/` y de `public/`, y para cada ruta que encuentra pregunta a la app de
+ * verdad —el middleware real cuando su `matcher` la ve, la guardia de
+ * `/auth/callback` cuando no— adónde va, en cada host y con el interruptor de
+ * la fase 3A apagado y encendido. Una ruta nueva entra sola en la comprobación;
+ * una PÁGINA nueva que no esté ni en la tabla de cuenta ni en la de públicas
+ * hace fallar la prueba hasta que alguien decida.
+ *
+ * Las dos tablas de aquí abajo están escritas a mano A PROPÓSITO, copiadas del
+ * plan (§3.1 y §3.2) y no importadas de lib/hosts/reglas.ts: si el código y el
+ * plan dejan de decir lo mismo, tiene que notarse.
+ */
+
+const WEB = fileURLToPath(new URL("./", import.meta.url));
+
+// ─── Las tablas del plan ────────────────────────────────────────────────────
+
+/** §3.1 · Páginas de cuenta, como rutas de `app/[locale]/`. */
+const TABLA_3A = [
+  "login",
+  "signup",
+  "signup/success",
+  "reset-password",
+  "dashboard",
+  "dashboard/account",
+  "dashboard/install",
+  "dashboard/extracto",
+  "dashboard/how-it-works",
+  "dashboard/proof",
+  "dashboard/team",
+  "dashboard/verify",
+  "dashboard/your-bench",
+  "invitacion/[token]",
+  "captura-cuenta",
+  "captura-estados",
+  "captura-panel",
+];
+
+/** §3.2 · Páginas públicas (la portada va aparte). */
+const PUBLICAS = ["how-it-works", "pricing", "benchmarks", "guides", "guides/[slug]", "paper", "migrate-to-0.5", "privacy", "kit"];
+
+/** §2 H y §3.5 · Las legales: en savings.bivelio.com se sirven, sin redirección. */
+const LEGALES = ["pricing", "privacy"];
+
+/** §2 A y B · Lo que llaman los programas instalados y otros servicios. */
+const API_QUE_NO_SE_MUEVE = [
+  "/api/license/current",
+  "/licenses/revocations",
+  "/api/org/entitlements",
+  "/api/metering/usage",
+  "/api/metering/verification",
+  "/api/stripe/webhook",
+  "/api/auth/correo",
+  "/api/health/signing",
+  "/api/cron/cierre-extractos",
+  "/api/cron/cobrar-asientos",
+  "/api/cron/dunning",
+  "/api/cron/facturar-extractos",
+  "/api/cron/invariantes",
+  "/api/cron/retencion",
+];
+
+// ─── El árbol ───────────────────────────────────────────────────────────────
+
+const MUESTRAS: Record<string, string> = {
+  "[token]": "bvi_Zm9vYmFy-123",
+  "[slug]": "reducir-la-factura-de-openai",
+  "[fecha]": "2026-10-01",
+  "[fichero]": "banco-semanal-5bec174.json",
+};
+const concreta = (ruta: string) =>
+  ruta
+    .split("/")
+    .map((s) => {
+      if (!s.startsWith("[")) return s;
+      expect(MUESTRAS[s], `falta una muestra para el segmento dinámico ${s}`).toBeDefined();
+      return MUESTRAS[s];
+    })
+    .join("/");
+
+type Arbol = { paginas: string[]; handlers: string[]; imagenes: string[]; ficheros: string[] };
+
+function leerArbol(): Arbol {
+  const a: Arbol = { paginas: [], handlers: [], imagenes: [], ficheros: [] };
+  const recorrer = (dir: string, ruta: string[]) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.isDirectory()) {
+        recorrer(`${dir}/${e.name}`, [...ruta, e.name]);
+        continue;
+      }
+      const base = e.name.replace(/\.(tsx?|jsx?)$/, "");
+      const enLocale = ruta[0] === "[locale]";
+      if (base === "page" && enLocale) a.paginas.push(ruta.slice(1).join("/"));
+      else if (base === "page") throw new Error(`una página fuera de [locale]: app/${ruta.join("/")}`);
+      else if (base === "route") a.handlers.push(`/${ruta.join("/")}`);
+      else if (base === "opengraph-image" || base === "twitter-image") a.imagenes.push([...ruta.slice(enLocale ? 1 : 0), base].join("/"));
+      else if (ruta.length === 0 && (base === "robots" || base === "sitemap")) a.handlers.push(base === "robots" ? "/robots.txt" : "/sitemap.xml");
+    }
+  };
+  recorrer(`${WEB}app`, []);
+  const publicos = (dir: string, ruta: string[]) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.name.startsWith(".")) continue;
+      if (e.isDirectory()) publicos(`${dir}/${e.name}`, [...ruta, e.name]);
+      else a.ficheros.push(`/${[...ruta, e.name].join("/")}`);
+    }
+  };
+  publicos(`${WEB}public`, []);
+  return a;
+}
+
+const ARBOL = leerArbol();
+
+// ─── La app de verdad ───────────────────────────────────────────────────────
+
+function matcher(): RegExp {
+  const src = readFileSync(`${WEB}middleware.ts`, "utf8");
+  const m = src.match(/matcher:\s*\[\s*"((?:[^"\\]|\\.)*)"/);
+  expect(m, "no se encuentra el matcher en middleware.ts").not.toBeNull();
+  return new RegExp(`^${JSON.parse(`"${m![1]}"`) as string}$`);
+}
+const MATCHER = matcher();
+
+// La guardia de /auth/callback es la ruta real; Supabase es un doble que canta
+// si alguien canjea un token que tenía que haberse ido a otro host.
+const canjes: string[] = [];
+let salidas = 0;
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: async () => ({
+    auth: {
+      verifyOtp: async ({ token_hash }: { token_hash: string }) => {
+        canjes.push(token_hash);
+        return { error: null };
+      },
+      exchangeCodeForSession: async () => ({ error: { message: "invalid" } }),
+      signOut: async () => {
+        salidas += 1;
+        return { error: null };
+      },
+    },
+  }),
+}));
+
+type Respuesta = { status: number; location: string | null };
+
+type ReglaDeConfig = { source: string; has?: { type: string; value: string }[]; headers?: { key: string; value: string }[]; destination?: string; statusCode?: number; permanent?: boolean };
+const cfg = config as unknown as {
+  headers: () => Promise<ReglaDeConfig[]>;
+  rewrites: () => Promise<{ beforeFiles: ReglaDeConfig[]; afterFiles?: ReglaDeConfig[]; fallback?: ReglaDeConfig[] }>;
+  redirects: () => Promise<ReglaDeConfig[]>;
+};
+
+/**
+ * Adónde manda la app una petición. Devuelve `location: null` cuando se sirve.
+ * Una redirección DENTRO del mismo host (next-intl poniendo el idioma, el
+ * callback llevando al panel) se devuelve como ruta relativa.
+ *
+ * Como en Next, las redirecciones de next.config.mjs van ANTES que el
+ * middleware: `/migrate-to-0.5` sin idioma nunca llega a él. Todas son de
+ * fuente exacta y sin condición (lo fija la última prueba de este fichero).
+ */
+async function pedir(host: string, rutaYConsulta: string, encendido: boolean): Promise<Respuesta> {
+  vi.stubEnv(INTERRUPTOR_3A, encendido ? "1" : "");
+  const url = `https://${host}${rutaYConsulta}`;
+  const pathname = new URL(url).pathname;
+
+  const delConfig = (await cfg.redirects()).find((r) => r.source === pathname);
+  if (delConfig) {
+    return { status: delConfig.statusCode ?? (delConfig.permanent ? 308 : 307), location: delConfig.destination! + new URL(url).search };
+  }
+
+  let res: Response | null = null;
+  if (MATCHER.test(pathname)) {
+    res = await middleware(new NextRequest(url, { headers: { host } }));
+  } else if (pathname === "/auth/callback") {
+    const { GET } = await import("./app/auth/callback/route");
+    res = await GET(new Request(url, { headers: { host } }));
+  }
+  // Fuera del matcher y sin guardia: nada de este cambio puede tocarla. Aun
+  // así se pregunta a la regla, que es lo que usaría quien la cableara mañana.
+  const regla = decidir({ host, pathname, search: new URL(url).search, cuentasEnApp: encendido });
+  if (!res) {
+    expect(regla, `${host}${rutaYConsulta}`).toEqual({ tipo: "servir" });
+    return { status: 200, location: null };
+  }
+  const location = res.headers.get("location");
+  if (!location) return { status: res.status, location: null };
+  const destino = new URL(location, url);
+  return { status: res.status, location: destino.host === host ? destino.pathname + destino.search : destino.toString() };
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  canjes.length = 0;
+  salidas = 0;
+});
+
+const HOSTS_DE_SAVINGS = [HOST_SAVINGS, HOST_COPIA_VERCEL];
+/** Hosts que no son ninguno de los tres: desarrollo y los previews de Vercel. */
+const OTROS_HOSTS = ["localhost:4612", "bivelio-savings-web-git-una-rama-bivelio.vercel.app", "untwice.com", "bivelio.com"];
+const TODOS = [...HOSTS_DE_SAVINGS, HOST_APP, ...OTROS_HOSTS];
+const INTERRUPTOR = [false, true];
+const CONSULTA = "?checkout=success&plan=team&gclid=Cj0K_abc-123&next=%2Fes%2Fdashboard%2Faccount";
+
+const fueraDelHost = (r: Respuesta) => r.location !== null && r.location.startsWith("https://");
+
+// ─── Las pruebas ────────────────────────────────────────────────────────────
+
+describe("el árbol de rutas es el que las tablas del plan describen", () => {
+  it("toda página de app/[locale] está en la tabla de cuenta, en la de públicas, o es la portada o la 404", () => {
+    const conocidas = new Set(["", "[...rest]", ...TABLA_3A, ...PUBLICAS]);
+    expect(ARBOL.paginas.filter((p) => !conocidas.has(p)), "página nueva: decide si es de cuenta o pública (plan §3)").toEqual([]);
+  });
+
+  it("toda fila de las tablas existe en el árbol (una tabla que nombra una página borrada miente)", () => {
+    for (const p of [...TABLA_3A, ...PUBLICAS]) expect(ARBOL.paginas, p).toContain(p);
+    for (const p of API_QUE_NO_SE_MUEVE) expect(ARBOL.handlers, p).toContain(p);
+    expect(ARBOL.imagenes).toContain("how-it-works/opengraph-image");
+    expect(ARBOL.ficheros.some((f) => f.startsWith("/correo/")), "los ficheros de /correo/").toBe(true);
+    expect(ARBOL.handlers.length).toBeGreaterThan(30);
+    expect(ARBOL.ficheros.length).toBeGreaterThan(10);
+  });
+
+  it("la regla clasifica cada página como la tabla, con y sin idioma", () => {
+    for (const p of TABLA_3A) {
+      expect(clasificar(`/${concreta(p)}`).clase, p).toBe("cuenta");
+      for (const loc of locales) expect(clasificar(`/${loc}/${concreta(p)}`), `${loc}/${p}`).toEqual({ idioma: loc, clase: "cuenta" });
+    }
+    for (const p of PUBLICAS) {
+      expect(clasificar(`/${concreta(p)}`).clase, p).toBe("publica");
+      for (const loc of locales) expect(clasificar(`/${loc}/${concreta(p)}`).clase, `${loc}/${p}`).toBe("publica");
+    }
+    expect(clasificar("/").clase).toBe("portada");
+    for (const loc of locales) expect(clasificar(`/${loc}`)).toEqual({ idioma: loc, clase: "portada" });
+  });
+
+  it("una ruta codificada se clasifica como la página que Next va a servir (no se salta la regla con un %)", async () => {
+    expect(clasificar("/en/%6Cogin")).toEqual({ idioma: "en", clase: "cuenta" });
+    expect(clasificar("/%65n/d%61shboard/account")).toEqual({ idioma: "en", clase: "cuenta" });
+    expect(clasificar("/en/%70ricing")).toEqual({ idioma: "en", clase: "publica" });
+    // `%2F` dentro de un segmento no es una barra, ni para Next ni aquí.
+    expect(clasificar("/en/signup%2Fsuccess").clase).toBe("otra");
+    expect(clasificar("/en/api%2Flogin").clase).toBe("otra");
+    // Una secuencia rota no rompe nada: se compara tal cual llega.
+    expect(clasificar("/en/%E0%A4%A").clase).toBe("otra");
+    expect(clasificar("/en/login%")).toEqual({ idioma: "en", clase: "otra" });
+
+    for (const host of HOSTS_DE_SAVINGS) {
+      expect(await pedir(host, "/en/%6Cogin?next=%2Fes%2Fdashboard", true), host).toEqual({
+        status: 307,
+        location: `https://${HOST_APP}/en/%6Cogin?next=%2Fes%2Fdashboard`,
+      });
+      expect(await pedir(host, "/en/%6Cogin", false), host).toEqual({ status: 200, location: null });
+    }
+    expect(await pedir(HOST_APP, "/en/%70ricing?plan=pro", false)).toEqual({ status: 307, location: `https://${HOST_SAVINGS}/en/%70ricing?plan=pro` });
+    // La API no se mueve tampoco codificada.
+    for (const host of TODOS) expect(decidir({ host, pathname: "/%61pi/license/current", search: "", cuentasEnApp: true }), host).toEqual({ tipo: "servir" });
+  });
+
+  it("lo que se parece a una página y no lo es, no se clasifica como tal", () => {
+    for (const ruta of [
+      "/en/how-it-works/opengraph-image",
+      "/en/opengraph-image",
+      "/en/dashboard/opengraph-image",
+      "/en/dashboard/account/twitter-image",
+      "/en/invitacion/opengraph-image",
+      "/en/guides/opengraph-image",
+      "/en/guides/twitter-image",
+      "/opengraph-image",
+      "/en/login/otra-cosa",
+      "/en/signup/success/x",
+      "/en/invitacion",
+      "/en/invitacion/a/b",
+      "/en/guides/a/b",
+      "/en/dashboards",
+      "/en/pricing.html",
+      "/api/license/current",
+      "/api/dashboard",
+      "/auth/callback",
+      "/benchmarks/data/2026-10-01/x.json",
+      "/xx/login",
+      "/EN/login",
+    ]) {
+      expect(clasificar(ruta).clase, ruta).toBe("otra");
+    }
+  });
+});
+
+describe("⛔ lo que no se redirige NUNCA: API, ficheros, opengraph-image", () => {
+  it("ningún route handler redirige a otro host, en ningún host, con el interruptor apagado o encendido", async () => {
+    for (const handler of ARBOL.handlers) {
+      const ruta = concreta(handler);
+      for (const host of TODOS) {
+        for (const encendido of INTERRUPTOR) {
+          // La ÚNICA excepción de toda la tabla es el enlace de los correos, y
+          // tiene su prueba más abajo.
+          if (ruta === "/auth/callback" && encendido && HOSTS_DE_SAVINGS.includes(host)) continue;
+          // El callback de verdad necesita un token para no acabar en /login.
+          const consulta = ruta === "/auth/callback" ? "?token_hash=th_1&type=magiclink&next=%2Fen%2Fdashboard" : CONSULTA;
+          const r = await pedir(host, ruta + consulta, encendido);
+          expect(fueraDelHost(r), `${host}${ruta} [3A ${encendido ? "ON" : "off"}] → ${r.location}`).toBe(false);
+          if (ruta !== "/auth/callback") expect(r.location, `${host}${ruta}`).toBeNull();
+        }
+      }
+    }
+  });
+
+  it("solo tres route handlers conocen la regla de hosts: el enlace de los correos, «Salir» y el robots de app.untwice.com", () => {
+    // `pedir` solo ejecuta el middleware y /auth/callback; del resto de la API
+    // comprueba la regla. Si mañana otra ruta decide por host, tiene que
+    // aparecer aquí y traer su propia prueba.
+    const conRegla: string[] = [];
+    const buscar = (dir: string, ruta: string[]) => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        if (e.isDirectory()) buscar(`${dir}/${e.name}`, [...ruta, e.name]);
+        else if (/^route\.(tsx?|jsx?)$/.test(e.name) && /hosts\/reglas/.test(readFileSync(`${dir}/${e.name}`, "utf8"))) {
+          conRegla.push(`/${ruta.join("/")}`);
+        }
+      }
+    };
+    buscar(`${WEB}app`, []);
+    expect(conRegla.sort()).toEqual(["/api/robots-de-app", "/auth/callback", "/auth/signout"]);
+  });
+
+  it("la API de licencias y lo que llaman Stripe, Supabase y los crons se sirve en savings.bivelio.com sin redirección", async () => {
+    for (const ruta of API_QUE_NO_SE_MUEVE) {
+      for (const encendido of INTERRUPTOR) {
+        for (const host of TODOS) {
+          expect(await pedir(host, ruta, encendido), `${host}${ruta} [3A ${encendido ? "ON" : "off"}]`).toEqual({ status: 200, location: null });
+          expect(decidir({ host, pathname: ruta, search: "?x=1", cuentasEnApp: encendido })).toEqual({ tipo: "servir" });
+        }
+        // Nada por debajo de /api, /licenses ni /correo, exista hoy o no.
+        for (const sub of [`${ruta}/x`, "/api/dashboard", "/api/login", "/licenses/login", "/correo/logo.png", "/correo/dashboard"]) {
+          for (const host of TODOS) {
+            expect(await pedir(host, sub, encendido), `${host}${sub}`).toEqual({ status: 200, location: null });
+          }
+        }
+      }
+    }
+  });
+
+  it("ningún fichero de public/ redirige (logo de los correos, fuentes, papers, datos del banco…)", async () => {
+    for (const fichero of ARBOL.ficheros) {
+      // Ninguno pasa por el middleware (lo fija también middleware-matcher.test.ts).
+      expect(MATCHER.test(fichero), `${fichero} no debe pasar por el middleware`).toBe(false);
+      for (const host of TODOS) {
+        for (const encendido of INTERRUPTOR) {
+          expect(await pedir(host, fichero, encendido), `${host}${fichero}`).toEqual({ status: 200, location: null });
+        }
+      }
+    }
+  });
+
+  it("ninguna imagen opengraph-image/twitter-image redirige, en ningún idioma ni host (las incrustan los README de npm y PyPI)", async () => {
+    // Las del árbol, más las que Next sirve por convención aunque hoy no existan.
+    const imagenes = new Set([
+      ...ARBOL.imagenes,
+      "opengraph-image",
+      "twitter-image",
+      "how-it-works/twitter-image",
+      "pricing/opengraph-image",
+      "guides/opengraph-image",
+      "guides/twitter-image",
+      "guides/reducir-la-factura-de-openai/opengraph-image",
+      "dashboard/opengraph-image",
+      "dashboard/account/twitter-image",
+      "invitacion/opengraph-image",
+      "login/opengraph-image",
+    ]);
+    for (const imagen of imagenes) {
+      for (const loc of locales) {
+        for (const host of TODOS) {
+          for (const encendido of INTERRUPTOR) {
+            const r = await pedir(host, `/${loc}/${imagen}`, encendido);
+            expect(r, `${host}/${loc}/${imagen} [3A ${encendido ? "ON" : "off"}]`).toEqual({ status: 200, location: null });
+          }
+        }
+      }
+    }
+  });
+});
+
+describe("⛔ las páginas legales (/pricing y /privacy) no salen de savings.bivelio.com", () => {
+  it("en savings.bivelio.com y en la copia de Vercel se sirven, con el interruptor apagado o encendido", async () => {
+    for (const host of [...HOSTS_DE_SAVINGS, ...OTROS_HOSTS]) {
+      for (const encendido of INTERRUPTOR) {
+        for (const legal of LEGALES) {
+          for (const loc of locales) {
+            expect(await pedir(host, `/${loc}/${legal}${CONSULTA}`, encendido), `${host}/${loc}/${legal}`).toEqual({ status: 200, location: null });
+          }
+          // Sin idioma: next-intl lo pone, en el mismo host. Nada más.
+          const r = await pedir(host, `/${legal}${CONSULTA}`, encendido);
+          expect(r, `${host}/${legal}`).toEqual({ status: 307, location: `/en/${legal}${CONSULTA}` });
+        }
+      }
+    }
+  });
+
+  it("en app.untwice.com su único destino posible es la propia página legal de savings.bivelio.com (plan §3.2)", async () => {
+    for (const encendido of INTERRUPTOR) {
+      for (const legal of LEGALES) {
+        for (const ruta of [`/${legal}`, ...locales.map((l) => `/${l}/${legal}`)]) {
+          expect(await pedir(HOST_APP, ruta + CONSULTA, encendido), ruta).toEqual({
+            status: 307,
+            location: `https://${HOST_SAVINGS}${ruta}${CONSULTA}`,
+          });
+        }
+      }
+    }
+  });
+});
+
+describe("interruptor APAGADO (lo de hoy): savings.bivelio.com no manda a nadie a ningún sitio", () => {
+  it("ninguna página —de cuenta, pública o portada— sale del host, y las que ya traen idioma se sirven", async () => {
+    for (const host of [...HOSTS_DE_SAVINGS, ...OTROS_HOSTS]) {
+      for (const pagina of ["", ...TABLA_3A, ...PUBLICAS]) {
+        const cola = pagina ? `/${concreta(pagina)}` : "";
+        for (const loc of locales) {
+          expect(await pedir(host, `/${loc}${cola}${CONSULTA}`, false), `${host}/${loc}${cola}`).toEqual({ status: 200, location: null });
+        }
+        // Sin idioma: lo de siempre, next-intl lleva a /en/… en el mismo host
+        // (a `/migrate-to-0.5` la lleva antes next.config, con su 301).
+        expect(await pedir(host, `${cola || "/"}${CONSULTA}`, false), `${host}${cola || "/"}`).toEqual({
+          status: cola === "/migrate-to-0.5" ? 301 : 307,
+          location: `/en${cola}${CONSULTA}`,
+        });
+      }
+    }
+  });
+
+  it("el enlace de los correos se canjea en el host al que llega", async () => {
+    for (const host of [...HOSTS_DE_SAVINGS, ...OTROS_HOSTS]) {
+      const r = await pedir(host, "/auth/callback?token_hash=th_apagado&type=magiclink&next=%2Fes%2Fdashboard%2Faccount", false);
+      expect(r, host).toEqual({ status: 307, location: "/es/dashboard/account" });
+      expect(canjes, host).toEqual(["th_apagado"]);
+      canjes.length = 0;
+    }
+  });
+
+  it("solo el valor «1» lo enciende", () => {
+    for (const v of [undefined, "", "0", "false", "true", "on", "yes", " 1", "1 ", "01"]) expect(cuentasEnAppUntwice(v), String(v)).toBe(false);
+    expect(cuentasEnAppUntwice("1")).toBe(true);
+    vi.stubEnv(INTERRUPTOR_3A, "");
+    expect(cuentasEnAppUntwice()).toBe(false);
+    vi.stubEnv(INTERRUPTOR_3A, "1");
+    expect(cuentasEnAppUntwice()).toBe(true);
+  });
+});
+
+describe("interruptor ENCENDIDO (fase 3A): las páginas de cuenta van a su gemela de app.untwice.com", () => {
+  it("cada página de la tabla §3.1 va EXACTAMENTE a la misma ruta, con la consulta entera y 307, en los doce idiomas y sin idioma", async () => {
+    for (const host of HOSTS_DE_SAVINGS) {
+      for (const pagina of TABLA_3A) {
+        const cola = `/${concreta(pagina)}`;
+        for (const ruta of [cola, ...locales.map((l) => `/${l}${cola}`)]) {
+          expect(await pedir(host, ruta + CONSULTA, true), `${host}${ruta}`).toEqual({
+            status: 307,
+            location: `https://${HOST_APP}${ruta}${CONSULTA}`,
+          });
+          // Y sin consulta, sin inventarse un «?».
+          expect((await pedir(host, ruta, true)).location, `${host}${ruta}`).toBe(`https://${HOST_APP}${ruta}`);
+        }
+      }
+    }
+  });
+
+  it("todo lo que cuelga del panel también, aunque la página no exista todavía", async () => {
+    for (const host of HOSTS_DE_SAVINGS) {
+      const ruta = "/es/dashboard/una/pagina/nueva?codigo=BF85";
+      expect(await pedir(host, ruta, true)).toEqual({ status: 307, location: `https://${HOST_APP}${ruta}` });
+    }
+  });
+
+  it("⛔ /auth/callback va a app.untwice.com con la consulta ENTERA y sin gastar el token", async () => {
+    const consulta = "?token_hash=th_de_un_solo_uso&type=signup&next=%2Fca%2Fdashboard%2Faccount%3Fcodigo%3DBF85&gclid=Cj0K_abc-123";
+    for (const host of HOSTS_DE_SAVINGS) {
+      const r = await pedir(host, `/auth/callback${consulta}`, true);
+      expect(r, host).toEqual({ status: 307, location: `https://${HOST_APP}/auth/callback${consulta}` });
+      expect(canjes, "el token se canjea en app.untwice.com, no aquí").toEqual([]);
+    }
+  });
+
+  it("en app.untwice.com y en los demás hosts el enlace se canjea donde llega (si no, sería un bucle)", async () => {
+    for (const host of [HOST_APP, ...OTROS_HOSTS]) {
+      const r = await pedir(host, "/auth/callback?token_hash=th_app&type=magiclink&next=%2Fes%2Fdashboard", true);
+      expect(r, host).toEqual({ status: 307, location: "/es/dashboard" });
+      expect(canjes, host).toEqual(["th_app"]);
+      canjes.length = 0;
+    }
+  });
+
+  it("las páginas públicas y la portada de savings.bivelio.com siguen donde están (eso es la fase 4)", async () => {
+    for (const host of HOSTS_DE_SAVINGS) {
+      for (const pagina of ["", ...PUBLICAS]) {
+        const cola = pagina ? `/${concreta(pagina)}` : "";
+        for (const loc of locales) {
+          expect(await pedir(host, `/${loc}${cola}${CONSULTA}`, true), `${host}/${loc}${cola}`).toEqual({ status: 200, location: null });
+        }
+      }
+    }
+  });
+
+  it("un preview de Vercel, localhost u otro dominio no redirigen nada: solo los dos hosts nombrados", async () => {
+    for (const host of OTROS_HOSTS) {
+      for (const pagina of TABLA_3A) {
+        const ruta = `/es/${concreta(pagina)}${CONSULTA}`;
+        expect(await pedir(host, ruta, true), `${host}${ruta}`).toEqual({ status: 200, location: null });
+      }
+    }
+  });
+});
+
+describe("app.untwice.com (plan §3.2), igual con el interruptor apagado que encendido", () => {
+  it("las páginas de cuenta se SIRVEN ahí (nunca rebotan a savings: sería un bucle con la 3A)", async () => {
+    for (const encendido of INTERRUPTOR) {
+      for (const pagina of TABLA_3A) {
+        for (const loc of locales) {
+          const ruta = `/${loc}/${concreta(pagina)}${CONSULTA}`;
+          expect(await pedir(HOST_APP, ruta, encendido), ruta).toEqual({ status: 200, location: null });
+        }
+        // Sin idioma (las imprimen los programas instalados): lo elige next-intl, ahí mismo.
+        const ruta = `/${concreta(pagina)}${CONSULTA}`;
+        expect(await pedir(HOST_APP, ruta, encendido), ruta).toEqual({ status: 307, location: `/en${ruta}` });
+      }
+    }
+  });
+
+  it("/<idioma> lleva al panel de ese idioma, con la consulta", async () => {
+    for (const encendido of INTERRUPTOR) {
+      for (const loc of locales) {
+        expect(await pedir(HOST_APP, `/${loc}`, encendido), loc).toEqual({ status: 307, location: `/${loc}/dashboard` });
+        expect(await pedir(HOST_APP, `/${loc}${CONSULTA}`, encendido), loc).toEqual({ status: 307, location: `/${loc}/dashboard${CONSULTA}` });
+      }
+    }
+  });
+
+  it("/ lleva al panel en el idioma que elige next-intl (cookie, navegador o el de respaldo), en un solo salto", async () => {
+    const raiz = async (cabeceras: Record<string, string>, consulta = "") => {
+      const res = await middleware(new NextRequest(`https://${HOST_APP}/${consulta}`, { headers: { host: HOST_APP, ...cabeceras } }));
+      return { status: res.status, location: res.headers.get("location") };
+    };
+    expect(await raiz({})).toEqual({ status: 307, location: `https://${HOST_APP}/en/dashboard` });
+    expect(await raiz({ "accept-language": "ja" })).toEqual({ status: 307, location: `https://${HOST_APP}/en/dashboard` });
+    expect(await raiz({ "accept-language": "es-ES,es;q=0.9" })).toEqual({ status: 307, location: `https://${HOST_APP}/es/dashboard` });
+    expect(await raiz({ cookie: "NEXT_LOCALE=ca", "accept-language": "en-US" })).toEqual({ status: 307, location: `https://${HOST_APP}/ca/dashboard` });
+    expect(await raiz({ "accept-language": "fr" }, CONSULTA)).toEqual({ status: 307, location: `https://${HOST_APP}/fr/dashboard${CONSULTA}` });
+  });
+
+  it("cada página pública va a la MISMA ruta y consulta de savings.bivelio.com, con 307", async () => {
+    for (const encendido of INTERRUPTOR) {
+      for (const pagina of PUBLICAS) {
+        const cola = `/${concreta(pagina)}`;
+        for (const ruta of [cola, ...locales.map((l) => `/${l}${cola}`)]) {
+          // `/migrate-to-0.5` sin idioma no llega al middleware: next.config la
+          // manda antes (301) a /en/migrate-to-0.5, en el mismo host, y de ahí
+          // sale hacia savings como las demás. Dos saltos, mismo final.
+          if (ruta === "/migrate-to-0.5") {
+            expect(await pedir(HOST_APP, ruta + CONSULTA, encendido), ruta).toEqual({ status: 301, location: `/en/migrate-to-0.5${CONSULTA}` });
+            continue;
+          }
+          expect(await pedir(HOST_APP, ruta + CONSULTA, encendido), ruta).toEqual({
+            status: 307,
+            location: `https://${HOST_SAVINGS}${ruta}${CONSULTA}`,
+          });
+        }
+      }
+    }
+  });
+
+  it("una ruta que no existe se queda en su host (la 404 propia), no rebota", async () => {
+    for (const encendido of INTERRUPTOR) {
+      expect(await pedir(HOST_APP, "/es/no-existe", encendido)).toEqual({ status: 200, location: null });
+    }
+  });
+
+  it("el host se reconoce con puerto, en mayúsculas o con punto final; un subdominio parecido no cuela", () => {
+    for (const h of ["app.untwice.com", "APP.UnTwice.com", "app.untwice.com:443", "app.untwice.com."]) expect(hostDe(h), h).toBe(HOST_APP);
+    for (const h of ["app.untwice.com.evil.com", "xapp.untwice.com", "untwice.com", "app-untwice.com", "", null, undefined]) {
+      expect(hostDe(h), String(h)).not.toBe(HOST_APP);
+      expect(decidir({ host: h, pathname: "/en/pricing", search: "", cuentasEnApp: true })).toEqual({ tipo: "servir" });
+    }
+  });
+});
+
+describe("«Salir» (/auth/signout): plan §3.1, última fila", () => {
+  const salir = async (host: string, encendido: boolean) => {
+    vi.stubEnv(INTERRUPTOR_3A, encendido ? "1" : "");
+    const { POST } = await import("./app/auth/signout/route");
+    return POST(new Request(`https://${host}/auth/signout`, { method: "POST", headers: { host } }));
+  };
+
+  it("interruptor apagado: lo de hoy en todos los hosts, 303 a /login del mismo host", async () => {
+    for (const host of TODOS) {
+      salidas = 0;
+      const res = await salir(host, false);
+      expect(res.status, host).toBe(303);
+      expect(res.headers.get("location"), host).toBe(`https://${host}/login`);
+      expect(salidas, host).toBe(1);
+    }
+  });
+
+  it("interruptor encendido, en savings y su copia: cierra la sesión y responde una PÁGINA que lleva a app.untwice.com/login", async () => {
+    for (const host of HOSTS_DE_SAVINGS) {
+      salidas = 0;
+      const res = await salir(host, true);
+      // ⛔ Ni 303 ni ninguna otra redirección: el formulario sale de una pestaña
+      // con `form-action 'self'` y Chrome bloquearía el salto a otro origen.
+      expect(res.status, host).toBe(200);
+      expect(res.headers.get("location"), host).toBeNull();
+      expect(res.headers.get("content-type"), host).toMatch(/^text\/html/);
+      expect(res.headers.get("cache-control"), host).toBe("no-store");
+      const html = await res.text();
+      expect(html).toBe(paginaDeSalida(`https://${HOST_APP}/login`));
+      expect(html).toContain(`<meta http-equiv="refresh" content="0;url=https://${HOST_APP}/login">`);
+      expect(html).toContain(`<a href="https://${HOST_APP}/login">`);
+      expect(html).not.toContain("<script");
+      expect(salidas, "la sesión se cierra antes de responder").toBe(1);
+    }
+  });
+
+  it("interruptor encendido, en app.untwice.com y en los demás hosts: 303 a /login ahí mismo", async () => {
+    for (const host of [HOST_APP, ...OTROS_HOSTS]) {
+      salidas = 0;
+      const res = await salir(host, true);
+      expect(res.status, host).toBe(303);
+      expect(res.headers.get("location"), host).toBe(`https://${host}/login`);
+      expect(salidas, host).toBe(1);
+    }
+  });
+
+  it("la CSP sigue con form-action 'self' y nada más (por eso «Salir» no puede redirigir a otro origen)", async () => {
+    for (const encendido of ["", "1"]) {
+      vi.stubEnv(INTERRUPTOR_3A, encendido);
+      const csp = (await cfg.headers())[0].headers!.find((h) => h.key === "Content-Security-Policy")!.value;
+      expect(csp.split("; ")).toContain("form-action 'self'");
+    }
+    expect(salidaTrasCerrarSesion(new Request(`https://${HOST_SAVINGS}/auth/signout`, { headers: { host: `${HOST_SAVINGS}:443` } }), true)).toBe(`https://${HOST_APP}/login`);
+    expect(salidaTrasCerrarSesion(new Request(`https://${HOST_SAVINGS}/auth/signout`, { headers: { host: HOST_SAVINGS } }), false)).toBeNull();
+  });
+});
+
+describe("robots y noindex de app.untwice.com (next.config.mjs), sin tocar los de savings", () => {
+  type Regla = ReglaDeConfig;
+  /** La condición de host, compilada como lo hace Next: anclada por los dos lados. */
+  const soloEnApp = (r: Regla) => {
+    expect(r.has, "la regla tiene que llevar condición de host").toHaveLength(1);
+    expect(r.has![0].type).toBe("host");
+    const re = new RegExp(`^${r.has![0].value}$`);
+    expect(re.test(HOST_APP)).toBe(true);
+    for (const h of [HOST_SAVINGS, HOST_COPIA_VERCEL, "untwice.com", "appxuntwice.com", "app.untwice.com.evil.com", "localhost"]) {
+      expect(re.test(h), h).toBe(false);
+    }
+  };
+
+  it("X-Robots-Tag: noindex va en toda respuesta de app.untwice.com y en ninguna otra", async () => {
+    const reglas = await cfg.headers();
+    const conNoindex = reglas.filter((r) => r.headers?.some((h) => h.key.toLowerCase() === "x-robots-tag"));
+    expect(conNoindex).toHaveLength(1);
+    expect(conNoindex[0].source).toBe("/:path*");
+    expect(conNoindex[0].headers).toEqual([{ key: "X-Robots-Tag", value: "noindex" }]);
+    soloEnApp(conNoindex[0]);
+    // Las cabeceras de savings: la regla de siempre, la primera y sin condición.
+    expect(reglas[0].has).toBeUndefined();
+    expect(reglas[0].headers!.some((h) => h.key === "X-Robots-Tag")).toBe(false);
+  });
+
+  it("/robots.txt de app.untwice.com deja rastrear las páginas (para que se lea el noindex); el de savings sigue siendo app/robots.ts", async () => {
+    const { beforeFiles, afterFiles = [], fallback = [] } = await cfg.rewrites();
+    expect([...afterFiles, ...fallback]).toEqual([]);
+    expect(beforeFiles).toHaveLength(1);
+    expect(beforeFiles[0].source).toBe("/robots.txt");
+    expect(beforeFiles[0].destination).toBe("/api/robots-de-app");
+    soloEnApp(beforeFiles[0]);
+    expect(existsSync(`${WEB}app/robots.ts`)).toBe(true);
+
+    const { GET } = await import("./app/api/robots-de-app/route");
+    const robots = (host: string) => GET(new Request(`https://${host}/robots.txt`, { headers: { host } }));
+    const res = robots(HOST_APP);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toMatch(/^text\/plain/);
+    expect(await res.text()).toBe(ROBOTS_DE_APP);
+    // `Disallow: /` impediría leer el `X-Robots-Tag: noindex` (app/robots.ts lo
+    // explica): las páginas se dejan rastrear, y lo que lleva tokens no.
+    expect(ROBOTS_DE_APP).toBe("User-agent: *\nDisallow: /api/\nDisallow: /auth/\nDisallow: /licenses/\n");
+    expect(ROBOTS_DE_APP.split("\n")).not.toContain("Disallow: /");
+    // En cualquier otro host la dirección no existe, como antes de este cambio.
+    for (const host of [...HOSTS_DE_SAVINGS, ...OTROS_HOSTS]) {
+      const fuera = robots(host);
+      expect(fuera.status, host).toBe(404);
+      expect(await fuera.text(), host).toBe("");
+    }
+  });
+
+  it("⛔ next.config no lleva ninguna redirección con condición de host ni hacia otro dominio", async () => {
+    // Las redirecciones del config corren ANTES que todo y no las ve el resto
+    // de esta prueba: las de host se deciden en lib/hosts/reglas.ts y solo ahí.
+    for (const encendido of ["", "1"]) {
+      vi.stubEnv(INTERRUPTOR_3A, encendido);
+      for (const r of await cfg.redirects()) {
+        expect(r.has, r.source).toBeUndefined();
+        // `pedir` las aplica por fuente exacta: ninguna puede llevar patrón.
+        expect(/[:*(]/.test(r.source), r.source).toBe(false);
+        expect(r.destination!.startsWith("/"), r.source).toBe(true);
+        expect(r.source.startsWith("/api") || r.source.startsWith("/auth") || r.source.startsWith("/licenses"), r.source).toBe(false);
+      }
+    }
+  });
+});

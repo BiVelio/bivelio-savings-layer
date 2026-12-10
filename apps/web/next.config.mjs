@@ -139,6 +139,10 @@ const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
 ];
 
+// El host de las cuentas (lib/hosts/reglas.ts → HOST_APP; este fichero es .mjs
+// y no puede importarlo: hosts-y-redirecciones.test.ts comprueba que coinciden).
+const SOLO_EN_APP = [{ type: "host", value: "app\\.untwice\\.com" }];
+
 const nextConfig = {
   reactStrictMode: true,
   // apps/web is a standalone project (its own lockfile); trace from here, not the
@@ -154,7 +158,21 @@ const nextConfig = {
   // refreshes tokens; server components/routes validate on the Node runtime.
   // Re-add proper session-refresh middleware on Next 16 (proxy.ts, Node runtime).
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // app.untwice.com (migración de las cuentas, fase 0): ahí solo hay
+      // cuentas, así que nada se indexa. Solo con ese host: en
+      // savings.bivelio.com las cabeceras son las de arriba, sin cambios.
+      { source: "/:path*", has: SOLO_EN_APP, headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+    ];
+  },
+  // `/robots.txt` de app.untwice.com (lib/hosts/reglas.ts). Va como reescritura
+  // con condición de host y `beforeFiles` (antes que `app/robots.ts`), para que
+  // el robots.txt de savings.bivelio.com siga siendo el mismo fichero estático.
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/robots.txt", has: SOLO_EN_APP, destination: "/api/robots-de-app" }],
+    };
   },
   /**
    * La landing de marketing ES la página React de `app/[locale]/page.tsx`. Hubo una
