@@ -4,6 +4,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   REMITENTE_ALERTAS_POR_DEFECTO,
   REMITENTE_POR_DEFECTO,
+  REMITENTE_SAVINGS_POR_DEFECTO,
   RESPUESTAS_POR_DEFECTO,
   esRemitenteValido,
   remitente,
@@ -24,7 +25,10 @@ describe("remitente — apagado (hoy)", () => {
   it("sin variables, los valores que estaban escritos en el código", () => {
     expect(REMITENTE_POR_DEFECTO).toBe("BiVelio <no-reply@bivelio.com>");
     expect(RESPUESTAS_POR_DEFECTO).toBe("support@bivelio.com");
-    expect(REMITENTE_ALERTAS_POR_DEFECTO).toBe("BiVelio Savings <alertas@bivelio.com>");
+    // Savings es UnTwice desde el 10-12-2026: mismo buzón, otro nombre (antes
+    // «BiVelio <no-reply@…>» y «BiVelio Savings <alertas@…>»).
+    expect(REMITENTE_SAVINGS_POR_DEFECTO).toBe("UnTwice <no-reply@bivelio.com>");
+    expect(REMITENTE_ALERTAS_POR_DEFECTO).toBe("UnTwice <alertas@bivelio.com>");
     expect(remitente({})).toBe(REMITENTE_POR_DEFECTO);
     expect(responderA({})).toBe(RESPUESTAS_POR_DEFECTO);
     expect(remitenteDeAlertas({})).toBe(REMITENTE_ALERTAS_POR_DEFECTO);
@@ -72,26 +76,32 @@ describe("remitente — encendido", () => {
 
 describe("remitenteDe — el remitente de cada producto", () => {
   const PRODUCTOS = ["savings", "privacy", "gpos"] as const;
-  const UNTWICE = "UnTwice <no-reply@bivelio.com>";
+  const PROPIO = "UnTwice <no-reply@correo.untwice.example>";
 
-  it("sin la variable de Savings (hoy), los tres productos salen como salían", () => {
-    for (const p of PRODUCTOS) {
+  it("sin variables: Savings sale como UnTwice; Privacy/Shield y GPOS, como siempre", () => {
+    expect(remitenteDe("savings", {})).toBe("UnTwice <no-reply@bivelio.com>");
+    expect(remitenteDe("savings", { BVSALA_CORREO_REMITENTE_SAVINGS: "  " })).toBe(REMITENTE_SAVINGS_POR_DEFECTO);
+    for (const p of ["privacy", "gpos"] as const) {
       expect(remitenteDe(p, {}), p).toBe(REMITENTE_POR_DEFECTO);
       expect(remitenteDe(p, { BVSALA_CORREO_REMITENTE_SAVINGS: "  " }), p).toBe(REMITENTE_POR_DEFECTO);
-      // Con el general puesto, el general: lo mismo que devolvía `remitente()`.
-      const env = { BVSALA_CORREO_REMITENTE: "b@y.example" };
-      expect(remitenteDe(p, env), p).toBe(remitente(env));
     }
   });
 
-  it("con la variable, solo cambia Savings; Privacy/Shield y GPOS siguen con el general", () => {
-    const env = { BVSALA_CORREO_REMITENTE_SAVINGS: UNTWICE };
-    expect(remitenteDe("savings", env)).toBe(UNTWICE);
+  it("con el general puesto, los tres salen con el general (lo mismo que devuelve `remitente()`)", () => {
+    // El día de pasar a la clave propia de Savings (limitada a su subdominio), un
+    // nombre por defecto en bivelio.com no saldría: manda lo que se configure.
+    const env = { BVSALA_CORREO_REMITENTE: "b@y.example" };
+    for (const p of PRODUCTOS) expect(remitenteDe(p, env), p).toBe(remitente(env));
+  });
+
+  it("con la variable de Savings, solo cambia Savings; Privacy/Shield y GPOS siguen con el general", () => {
+    const env = { BVSALA_CORREO_REMITENTE_SAVINGS: PROPIO };
+    expect(remitenteDe("savings", env)).toBe(PROPIO);
     expect(remitenteDe("privacy", env)).toBe(REMITENTE_POR_DEFECTO);
     expect(remitenteDe("gpos", env)).toBe(REMITENTE_POR_DEFECTO);
 
     const conGeneral = { ...env, BVSALA_CORREO_REMITENTE: "b@y.example" };
-    expect(remitenteDe("savings", conGeneral)).toBe(UNTWICE);
+    expect(remitenteDe("savings", conGeneral)).toBe(PROPIO);
     expect(remitenteDe("privacy", conGeneral)).toBe("b@y.example");
     expect(remitenteDe("gpos", conGeneral)).toBe("b@y.example");
     // Y el remitente general y el de alertas no la leen.
@@ -99,10 +109,10 @@ describe("remitenteDe — el remitente de cada producto", () => {
     expect(remitenteDeAlertas(env)).toBe(REMITENTE_ALERTAS_POR_DEFECTO);
   });
 
-  it("⛔ un valor inválido se ignora con aviso y Savings queda con el general", () => {
+  it("⛔ un valor inválido se ignora con aviso: Savings queda con el general o, sin él, con UnTwice", () => {
     const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
     const malo = "UnTwice <no-reply@bivelio.com>\r\nBcc: alguien@fuera.example";
-    expect(remitenteDe("savings", { BVSALA_CORREO_REMITENTE_SAVINGS: malo })).toBe(REMITENTE_POR_DEFECTO);
+    expect(remitenteDe("savings", { BVSALA_CORREO_REMITENTE_SAVINGS: malo })).toBe(REMITENTE_SAVINGS_POR_DEFECTO);
     expect(remitenteDe("savings", { BVSALA_CORREO_REMITENTE_SAVINGS: malo, BVSALA_CORREO_REMITENTE: "b@y.example" })).toBe("b@y.example");
     expect(aviso).toHaveBeenCalled();
   });
