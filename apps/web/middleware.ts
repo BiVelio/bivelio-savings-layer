@@ -1,8 +1,10 @@
 import createMiddleware from "next-intl/middleware";
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
 import { routing } from "./i18n/routing";
 import { conDestino } from "./lib/auth/destino";
+import { HOST_APP, clasificar, decidir, hayCookieDeSesion } from "./lib/hosts/reglas";
+import { COOKIE_DE_SESION } from "./lib/supabase/env";
 
 // next-intl locale negotiation + bare→/<idioma> redirects (respaldo: /en). This middleware imports NO
 // Supabase code, so it stays Edge-safe (the reason the app previously shipped
@@ -14,8 +16,31 @@ const intl = createMiddleware(routing);
 // petición (lib/auth/destino.ts), que next-intl reenvía a la página. Así, sin
 // sesión, el usuario vuelve tras el acceso a la URL exacta —con su consulta— y
 // no a /dashboard a secas.
+//
+// QUÉ HOST SIRVE QUÉ (lib/hosts/reglas.ts). En savings.bivelio.com, con el
+// interruptor de la fase 3A apagado (lo está por defecto), `decidir` responde
+// siempre «servir» y esto es lo de antes. En app.untwice.com la portada lleva
+// al acceso (o al panel, si hay cookie de sesión: solo se mira su NOMBRE, sin
+// Supabase) y las páginas públicas a savings.bivelio.com.
 export default function middleware(request: NextRequest) {
-  return intl(conDestino(request));
+  const { pathname, search } = request.nextUrl;
+  const conSesion = hayCookieDeSesion(
+    request.cookies.getAll().map((c) => c.name),
+    COOKIE_DE_SESION,
+  );
+  const decision = decidir({ host: request.headers.get("host"), pathname, search, conSesion });
+  if (decision.tipo === "redirigir") return NextResponse.redirect(decision.destino, 307);
+
+  const respuesta = intl(conDestino(request));
+  if (decision.tipo === "portada-de-app-sin-idioma") {
+    // `/` en app.untwice.com: next-intl ya ha elegido idioma (cookie, cabecera
+    // o respaldo) y manda a `/<idioma>`. Se le añade el acceso o el panel, en
+    // un solo salto.
+    const elegido = respuesta.headers.get("location");
+    const { idioma } = clasificar(elegido ? new URL(elegido, request.url).pathname : "/");
+    respuesta.headers.set("location", `https://${HOST_APP}/${idioma ?? routing.defaultLocale}/${decision.pagina}${search}`);
+  }
+  return respuesta;
 }
 
 export const config = {

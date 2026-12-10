@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { localeDelNext, safeNextPath } from "../safe-next";
 import { routing } from "@/i18n/routing";
+import { decidirPeticion } from "@/lib/hosts/reglas";
 
 // Tipos de OTP de email que acepta supabase.auth.verifyOtp. Se valida el `type`
 // del query contra este conjunto antes de usarlo (llega de fuera).
@@ -28,6 +29,13 @@ const VALID_OTP: ReadonlySet<string> = new Set<EmailOtpType>([
 //    Sin esta rama, todo enlace de correo acababa en `?error=auth_callback`.
 //  - OAuth iniciado por la app → `code` + code_verifier (cookie) → exchangeCodeForSession.
 export async function GET(request: Request) {
+  // Fase 3A (APAGADA por defecto, lib/hosts/reglas.ts): con el interruptor, el
+  // enlace del correo se canjea en app.untwice.com, que es donde tiene que
+  // quedar la sesión. Va con la consulta entera y ANTES de tocar el token, que
+  // vale una sola vez. El middleware no corre en /auth: por eso está aquí.
+  const mudanza = decidirPeticion(request);
+  if (mudanza.tipo === "redirigir") return NextResponse.redirect(mudanza.destino, 307);
+
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
