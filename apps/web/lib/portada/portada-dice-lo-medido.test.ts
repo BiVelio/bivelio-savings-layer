@@ -783,17 +783,19 @@ describe("⛔ la portada no enseña el «≈ 0 %» del tráfico sin repeticiones
 });
 
 /**
- * EL HÉROE CON LA CAPTURA DEL PANEL (dueño, 2026-10-03).
+ * EL HÉROE CON LA ESCENA DE UNTWICE (nivel 2c, 2026-12-09; antes, la captura
+ * del panel del 2026-10-03).
  *
- * Las cifras del héroe viven DENTRO de la imagen: el panel de verdad con los
- * datos del banco público (`panel-del-banco.ts`, que `panel-del-banco.test.ts`
- * cuadra contra los informes y contra la huella de la imagen). Lo que se lee
- * como texto —titular, línea, botones, pie, texto alternativo y franja— no
- * trae ningún número escrito a mano, el pie enlaza a /benchmarks, y la imagen
- * que la portada importa es esa captura.
+ * La escena del héroe ya no es una imagen del panel: es el patio del castillo
+ * de UnTwice (decoración, servida desde untwice.com) detrás de dos recibos en
+ * HTML. Sus cifras salen de constantes con verja —`BANCO_EN_VIVO` y
+ * `app/components/landing/dos-peticiones.ts`, que su propia prueba cuadra
+ * contra el informe— y llegan por parámetro: lo que se lee como texto
+ * —titular, línea, botones, pie y franja— no trae ningún número escrito a
+ * mano, y el pie enlaza a /benchmarks y al fichero de datos.
  */
-describe("el héroe: las cifras van en la captura del banco público, y el texto no trae ninguna", () => {
-  const CLAVES = ["sub", "ctaStart", "ctaBench", "panelAlt", "panelCaption", "medidoEnVivo"];
+describe("el héroe: las cifras salen de constantes con verja, y el texto no trae ninguna", () => {
+  const CLAVES = ["sub", "ctaStart", "ctaBench", "sceneCaption", "sceneSource", "medidoEnVivo"];
   for (const loc of LOCALES) {
     it(`${loc}: las claves del héroe existen, sin dígitos ni «%», y las viejas se fueron`, () => {
       const d = cargar(loc);
@@ -802,48 +804,42 @@ describe("el héroe: las cifras van en la captura del banco público, y el texto
         expect(v, `${loc} ${k}`).toBeTruthy();
         expect(v, `${loc} ${k}`).not.toMatch(/[0-9%]/);
       }
-      for (const k of ["eyebrow", "lede", "ctaOffers", "ctaPricing", "medidoEn"]) expect(d[`landing.hero.${k}`], `${loc} ${k}`).toBeUndefined();
+      for (const k of ["eyebrow", "lede", "ctaOffers", "ctaPricing", "medidoEn", "panelAlt", "panelCaption"]) expect(d[`landing.hero.${k}`], `${loc} ${k}`).toBeUndefined();
       // La llamada de 15 minutos salió del héroe pero NO de la portada: vive
       // en su franja antes de los precios, con sus nueve claves.
       for (const k of ["titulo", "sub", "placeholder", "boton", "enviando", "ok", "errorCorreo", "errorEnvio", "alterna"]) expect(d[`landing.cta15.${k}`], `${loc} cta15.${k}`).toBeTruthy();
     });
   }
 
-  it("el pie dice de dónde salen los datos del panel y por qué su titular no es la cifra del recibo (auditoría m10)", () => {
-    expect(cargar("es")["landing.hero.panelCaption"]).toBe(
-      "Panel de demostración con la tirada {bateria} del banco público: el {titular} es el de los cuatro modelos juntos. El recibo es solo {modelo}.",
-    );
-    expect(cargar("en")["landing.hero.panelCaption"]).toBe(
-      "Demo dashboard with the public bench's {bateria} run: {titular} is for the four models together. The receipt is {modelo} alone.",
-    );
-    // Los doce, con sus tres marcadores (las cifras llegan por parámetro).
+  it("el pie dice de qué tirada salen las dos peticiones del recibo, y cita su fichero de datos", () => {
+    expect(cargar("es")["landing.hero.sceneCaption"]).toBe("Peticiones {a} y {b} de la tirada {bateria} publicada: {modelo}, SDK {sdk}, {fecha}.");
+    expect(cargar("en")["landing.hero.sceneCaption"]).toBe("Requests {a} and {b} of the published {bateria} run: {modelo}, SDK {sdk}, {fecha}.");
+    // Los doce, con sus marcadores (las cifras llegan por parámetro).
     for (const loc of LOCALES) {
-      const v = cargar(loc)["landing.hero.panelCaption"]!;
-      for (const m of ["{bateria}", "{titular}", "{modelo}"]) expect(v, `${loc} ${m}`).toContain(m);
+      const v = cargar(loc)["landing.hero.sceneCaption"]!;
+      for (const m of ["{a}", "{b}", "{bateria}", "{modelo}", "{sdk}", "{fecha}"]) expect(v, `${loc} ${m}`).toContain(m);
+      expect(cargar(loc)["landing.hero.sceneSource"], loc).toContain("{fichero}");
     }
     expect(cargar("es")["landing.hero.medidoEnVivo"]).toBe("Medido en vivo con el contador de cada proveedor");
   });
 
-  it("la portada importa la captura del banco con next/image, con prioridad, alt traducido y el pie enlazado a /benchmarks", () => {
+  it("la escena no pone ninguna imagen en el HTML: el patio llega tarde desde untwice.com y los recibos son HTML", () => {
     const src = codigo("app/[locale]/page.tsx");
-    expect(src).toContain('import panelDelBanco from "@/assets/portada/panel-del-banco.png";');
-    expect(src).toContain('import panelDelBancoMovil from "@/assets/portada/panel-del-banco-movil.png";');
-    expect(src).toContain('import panelDelBancoEn from "@/assets/portada/panel-del-banco-en.png";');
-    expect(src).toContain('import panelDelBancoMovilEn from "@/assets/portada/panel-del-banco-movil-en.png";');
-    // Las dos tomas, con next/image (getImageProps) y prioridad: en español
-    // para es y ca, en inglés para el resto (idiomaDeLaCaptura).
-    expect(src).toMatch(/const capturaEnEspanol = idiomaDeLaCaptura\(locale\) === "es";/);
-    expect(src).toMatch(/const comunes = \{ alt: "", quality: 80, priority: true \} as const;/);
-    expect(src).toMatch(/getImageProps\(\{\s*\.\.\.comunes,\s*src: capturaEnEspanol \? panelDelBanco : panelDelBancoEn,/);
-    expect(src).toMatch(/getImageProps\(\{\s*\.\.\.comunes,\s*src: capturaEnEspanol \? panelDelBancoMovil : panelDelBancoMovilEn,/);
+    // Ni la captura del panel ni el paisaje anunciado: nada que pueda ser el LCP.
+    expect(src).not.toContain("panel-del-banco");
+    expect(src).not.toContain("getImageProps");
+    expect(src).not.toMatch(/\bpreload\(/);
     const ini = src.indexOf('className="hero hero-panel"');
     const heroe = src.slice(ini, src.indexOf("</section>", ini));
-    expect(heroe).toMatch(/<source\s+media="\(max-width: 640px\)"\s+srcSet=\{panelMovil\.srcSet\}/);
-    expect(heroe).toContain('<img {...panelEscritorio} alt={t("hero.panelAlt")} />');
-    expect(heroe).toMatch(
-      /<figcaption>\s*<Link href="\/benchmarks">\s*\{t\("hero\.panelCaption", \{ bateria: V\.bateria, titular: pct1\.format\(titularDelPanel\(\)\), modelo: V\.openai\.modelo\.split\("\/"\)\.pop\(\) \?\? "" \}\)\}\s*<\/Link>\s*<\/figcaption>/,
-    );
-    // El modelo del pie es el del recibo de al lado (V.openai).
+    expect(heroe).not.toMatch(/<img\b|<picture\b|hero-paisaje/);
+    // El arte es de untwice.com (piel.ts), solo en escritorio, y nunca una copia.
+    expect(heroe).toContain('<LaminaDeUntwice className="ut-patio" src={ESCENA_DEL_CASTILLO} ancho={1280} alto={720} desdeAncho={ANCHO_MINIMO_DE_LA_ESCENA} />');
+    expect(heroe).toContain("<ReciboDeDosPeticiones t={tp} locale={locale} />");
+    // El pie: la tirada (a /benchmarks) y el fichero de datos del repositorio.
+    expect(heroe).toMatch(/<figcaption>\s*<Link href="\/benchmarks">\s*\{t\("hero\.sceneCaption", \{/);
+    expect(heroe).toContain("<a href={`${URL_DEL_CODIGO}/blob/main/${DOS_PETICIONES.informe}`} target=\"_blank\" rel=\"noopener noreferrer\">");
+    expect(heroe).toContain('{t("hero.sceneSource", { fichero: DOS_PETICIONES.informe.split("/").pop() ?? "" })}');
+    // El recibo de la medición sigue al lado, con el modelo de V.openai.
     expect(heroe).toContain('{ etiqueta: t("receipt.model"), valor: V.openai.modelo.split("/").pop(), mono: true }');
     expect(heroe).toContain('{t("hero.medidoEnVivo")}');
     // Ni una cifra escrita en el JSX del héroe (fuera de atributos y del SVG del candado).

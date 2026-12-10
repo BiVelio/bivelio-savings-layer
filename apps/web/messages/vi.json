@@ -1260,7 +1260,7 @@
     }
   },
   "landing": {
-    "metaTitle": "Giảm chi phí API LLM bằng SDK mã nguồn mở | BiVelio",
+    "metaTitle": "Giảm chi phí API LLM bằng SDK mã nguồn mở | UnTwice",
     "metaDescription": "SDK TypeScript giúp giảm chi phí API của OpenAI, Anthropic và Gemini ở nơi lưu lượng lặp lại: cache chính xác, khử trùng lặp, prompt caching của Anthropic. Gateway đo lường agent lập trình của bạn.",
     "hero": {
       "title": "Tối ưu các lệnh gọi LLM.",
@@ -1271,8 +1271,8 @@
       "ctaStart": "Bắt đầu với Measure",
       "ctaStartNote": "Measure là gói miễn phí của UnTwice Cloud: {orgs} tổ chức, {seats} chỗ và {requests} yêu cầu mỗi ngày.",
       "ctaBench": "Xem kết quả có thể tái lập",
-      "panelAlt": "Bảng điều khiển UnTwice Cloud với dữ liệu của băng thử công khai: khoản tiết kiệm đo được và phân bổ theo mô hình.",
-      "panelCaption": "Bảng điều khiển demo với lượt {bateria} của băng thử công khai: {titular} là của cả bốn mô hình gộp lại. Biên lai chỉ là của {modelo}.",
+      "sceneCaption": "Yêu cầu {a} và {b} của lượt {bateria} đã công bố: {modelo}, SDK {sdk}, {fecha}.",
+      "sceneSource": "Dữ liệu nguồn: {fichero}",
       "medidoEnVivo": "Đo trực tiếp bằng bộ đếm của từng nhà cung cấp",
       "note": "Cài đặt trong vài phút. Tin nhắn của bạn không bao giờ đi qua máy chủ của chúng tôi.",
       "proofTitle": "Đo với nhà cung cấp thật",
@@ -1592,6 +1592,18 @@
       "sinRepeticiones": "với lưu lượng không lặp lại (MT-Bench, BFCL): không phân biệt được với không",
       "anthropic": "luồng rút gọn, khác với luồng OpenAI: {familias} họ / {peticiones} yêu cầu mỗi nhánh (khoảng tin cậy 95%: từ {bajo} đến {alto}). Khoảng {prefijo} chi phí theo giá niêm yết của A là một đối chiếu mô tả thuần về giá bộ nhớ đệm (lượt đọc bộ nhớ đệm của nhánh B được định giá theo giá đầu vào thông thường), không phải hiệu ứng nhân quả được xác định riêng biệt cũng không phải chiết khấu Anthropic có sẵn từ trước",
       "pie": "Tùy vào mức độ lặp lại của lưu lượng. Từng bộ thử, kèm báo cáo đầy đủ: <bench>băng thử công khai</bench>."
+    },
+    "pair": {
+      "title": "Biên lai",
+      "config": "cấu hình mặc định",
+      "provider": "nhà cung cấp",
+      "shortcut": "lối tắt",
+      "measured": "đo được",
+      "reference": "tham chiếu",
+      "tokens": "{entrada} + {salida} token",
+      "calls": "số lần gọi nhà cung cấp: {llamadas}",
+      "foot": "Cùng dấu vân tay {huella}. Các dòng lấy từ lượt benchmark đã công bố. Độ trễ là thời gian thực trên máy chạy benchmark.",
+      "aria": "Biên lai: yêu cầu {a} đi tới nhà cung cấp và tốn {coste} trong {ms} (đo được); yêu cầu {b}, cùng dấu vân tay, đi lối tắt và tốn {cero} trong {msAtajo} (định giá theo tham chiếu)."
     },
     "receipt": {
       "title": "Biên lai của một lần đo",
@@ -2701,6 +2713,7 @@
     "eyebrow": "Lỗi 404",
     "title": "Không tìm thấy trang",
     "body": "Trang này không tồn tại hoặc đã được chuyển đi.",
+    "gate": "Người gác đã kiểm tra ở cổng: không có gì đi qua địa chỉ này.",
     "home": "← Quay lại trang chủ",
     "explore": "Bạn cũng có thể đến",
     "artAlt": "Hình minh họa: ba cửa sổ trình duyệt chồng lên nhau với nội dung giữ chỗ."

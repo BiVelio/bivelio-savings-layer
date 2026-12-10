@@ -1260,7 +1260,7 @@
     }
   },
   "landing": {
-    "metaTitle": "Reduce el coste de la API de LLM con un SDK open source | BiVelio",
+    "metaTitle": "Reduce el coste de la API de LLM con un SDK open source | UnTwice",
     "metaDescription": "SDK de TypeScript que reduce el coste de las API de OpenAI, Anthropic y Gemini donde el tráfico se repite: caché exacta, deduplicación, caché de prompts de Anthropic. Un gateway mide tu agente de código.",
     "hero": {
       "title": "Optimiza tus llamadas a LLM.",
@@ -1271,8 +1271,8 @@
       "ctaStart": "Empezar con Measure",
       "ctaStartNote": "Measure es el plan gratis de UnTwice Cloud: {orgs, plural, one {# organización} other {# organizaciones}}, {seats} asientos y {requests} peticiones al día.",
       "ctaBench": "Ver resultados reproducibles",
-      "panelAlt": "El panel de UnTwice Cloud con los datos del banco público: el ahorro medido y su reparto por modelo.",
-      "panelCaption": "Panel de demostración con la tirada {bateria} del banco público: el {titular} es el de los cuatro modelos juntos. El recibo es solo {modelo}.",
+      "sceneCaption": "Peticiones {a} y {b} de la tirada {bateria} publicada: {modelo}, SDK {sdk}, {fecha}.",
+      "sceneSource": "Datos de origen: {fichero}",
       "medidoEnVivo": "Medido en vivo con el contador de cada proveedor",
       "note": "Se instala en minutos. Tus mensajes no pasan por nuestros servidores.",
       "proofTitle": "Medido contra proveedor real",
@@ -1592,6 +1592,18 @@
       "sinRepeticiones": "con tráfico sin repeticiones (MT-Bench, BFCL): indistinguible de cero",
       "anthropic": "flujo reducido, distinto del de OpenAI: {familias} familias / {peticiones} peticiones por brazo (intervalo del 95 %: de {bajo} a {alto}). Cerca de {prefijo} del coste de A a precios de lista es un contraste descriptivo neto de precios de caché (las lecturas de caché del brazo B valoradas frente al precio normal de entrada), no un efecto causal identificado por separado ni un descuento preexistente de Anthropic",
       "pie": "Depende de cuánto repita tu tráfico. Cada batería, con su informe completo: <bench>banco público</bench>."
+    },
+    "pair": {
+      "title": "Recibo",
+      "config": "configuración por defecto",
+      "provider": "proveedor",
+      "shortcut": "atajo",
+      "measured": "medida",
+      "reference": "de referencia",
+      "tokens": "{entrada} + {salida} tokens",
+      "calls": "llamadas al proveedor: {llamadas}",
+      "foot": "Misma huella {huella}. Filas de la tirada publicada. La latencia es tiempo de reloj en la máquina donde se ejecutó.",
+      "aria": "Recibo: la petición {a} fue al proveedor y costó {coste} en {ms} (medida); la petición {b}, con la misma huella, tomó el atajo y costó {cero} en {msAtajo} (valorada por referencia)."
     },
     "receipt": {
       "title": "Recibo de una medición",
@@ -2701,6 +2713,7 @@
     "eyebrow": "Error 404",
     "title": "Página no encontrada",
     "body": "Esta página no existe o se ha movido.",
+    "gate": "El guardián ha mirado en la puerta: por esta dirección no ha pasado nada.",
     "home": "← Volver al inicio",
     "explore": "También puedes ir a",
     "artAlt": "Ilustración: tres ventanas de navegador superpuestas con contenido de relleno."
