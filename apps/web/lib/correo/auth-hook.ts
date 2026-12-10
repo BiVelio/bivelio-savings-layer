@@ -1,5 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
+import { HOST_APP } from "@/lib/hosts/reglas";
+
 /**
  * EL «SEND EMAIL HOOK» DE SUPABASE — la mitad de fontanería.
  *
@@ -128,7 +130,7 @@ export function elegirProducto(redirectTo: string | null | undefined): Producto 
  *    con BVSALA_CORREO_SIN_PRIVACY=1. Un redirect cuyo HOST es hoy de Savings o
  *    de Privacy/Shield lo sigue siendo; app.bivelio.com no cambia.
  */
-const HOSTS_SAVINGS_NUEVOS: ReadonlySet<string> = new Set(["app.untwice.com"]);
+const HOSTS_SAVINGS_NUEVOS: ReadonlySet<string> = new Set([HOST_APP]);
 
 /**
  * El host de una URL https sin puerto ni usuario, en minúsculas; cadena vacía en

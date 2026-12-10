@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 
 import AuthForm from "@/app/components/AuthForm";
 import { AccesoShell } from "@/app/components/acceso/AccesoShell";
+import { cookiesDelAcceso } from "@/app/components/acceso/cookies-del-acceso";
 import { EnlaceConDestino } from "@/app/components/acceso/EnlaceConDestino";
 import { Icono } from "@/app/components/acceso/iconos";
 import { PanelDeMarca } from "@/app/components/acceso/PanelDeMarca";
@@ -97,6 +98,8 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
     <AccesoShell
       lateral={<PanelDeMarca locale={locale} />}
       etiquetaLateral={t("panel.receiptMeta")}
+      // En app.untwice.com: el aviso de cookies bajo la tarjeta y «Ajustes de cookies» al pie (AccesoShell).
+      cookies={await cookiesDelAcceso(locale, { conAviso: true })}
       pie={
         <Link href="/" className="acc-volver">
           {t("backToVerifier")}

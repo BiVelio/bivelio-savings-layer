@@ -4779,6 +4779,14 @@ a.pl-insignia:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px
 [data-tras-aviso-cookies]:focus { outline: none; }
 /* No se imprime (el paper tiene «Imprimir»): como la cabecera y el pie. */
 @media print { .aviso-cookies { display: none !important; } }
+/* LO QUE SOLO EXISTE EN app.untwice.com (SoloEnApp.tsx; el aviso bajo el
+   formulario de /login y /signup, y «Ajustes de cookies» al pie del acceso y
+   del panel). El HTML lo trae escondido mientras no se sabe el host: así no
+   ocupa sitio en ninguno, tampoco sin JavaScript. En app.untwice.com lo
+   muestra antes del primer pintado el guion previo del <head>
+   (`REGLA_SOLO_EN_APP`, más específica); en los demás hosts desaparece al
+   hidratar sin haberse visto. */
+[data-host-por-saber] { display: none; }
 /* Pantallas estrechas: la versión compacta (107 px a 360–390 px). Texto corto
    a la izquierda y los dos botones, iguales, uno sobre otro a la derecha: el
    mismo `.btn.ghost`, a 44 px como el acceso de la cabecera (`.nav-cta`): el

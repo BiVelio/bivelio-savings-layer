@@ -9,6 +9,7 @@ import { authConfigured } from "@/lib/supabase/env";
 import { corporateUrl } from "@/lib/corporate";
 import { safeNextPath } from "@/app/auth/safe-next";
 import { textoDeErrorDeAuth } from "@/lib/auth/error-de-auth";
+import { nextEnElIdioma } from "@/lib/auth/next-en-el-idioma";
 import { LICENSE_CLOUD_URL } from "@/app/components/LegalGoverns";
 import { sufijoDeIdsDeClicDelAlta } from "@/lib/medicion/ids-de-clic-navegador";
 
@@ -88,7 +89,11 @@ export default function AuthForm({ mode }: { mode: "signup" | "login" }) {
         // suite construye el enlace desde `{{ .RedirectTo }}` + `&token_hash=…`,
         // así que un redirectTo SIN query string produce una URL malformada. Y
         // además conserva el idioma, igual que ya hace la rama de recuperación.
-        const nextSignup = encodeURIComponent(destino ?? `/${locale}/dashboard`);
+        // El `next` pedido va en el idioma de ESTA página (auditoría del 10-12,
+        // ADS-M3): quien cambió de idioma en el alta recibe el correo, la
+        // confirmación y el panel en el que eligió (next-en-el-idioma.ts). Lo
+        // usan los dos correos de esta rama: el alta y el enlace de acceso.
+        const nextSignup = encodeURIComponent(destino ? nextEnElIdioma(destino, locale) : `/${locale}/dashboard`);
         // El clic del anuncio (`gclid`, `gbraid`, `wbraid`), si lo hay, viaja
         // en el enlace de confirmación como parámetros de primer nivel, junto
         // a `next`: el callback los pasa a /signup/success, donde se cuenta la

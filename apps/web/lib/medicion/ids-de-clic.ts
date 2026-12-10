@@ -1,3 +1,5 @@
+import { HOST_APP } from "@/lib/hosts/reglas";
+
 import { rutaParaVercel } from "./eventos";
 
 /**
@@ -43,13 +45,6 @@ export type IdsDeClic = Partial<Record<IdDeClic, string>>;
 
 /** Más estrecha que la limpieza de la barra (ID_DE_CLIC en google-ads.ts): aquí, sin punto (ver arriba). */
 const VALOR = /^[\w-]{1,256}$/;
-
-/**
- * El host al que se mudan las páginas de cuenta. Hoy ningún enlace apunta a
- * él: está aquí para que, el día que los enlaces de alta sean absolutos, sigan
- * llevando el identificador sin tocar este fichero.
- */
-export const HOST_DE_CUENTAS = "app.untwice.com";
 
 /** Los identificadores válidos de una query; de uno repetido, el primero válido. */
 export function idsDeClicDe(parametros: URLSearchParams): IdsDeClic {
@@ -124,7 +119,10 @@ export function enlaceConIdsDeClic(href: string, base: string, ids: IdsDeClic): 
     const pagina = new URL(base);
     const url = new URL(href, pagina);
     const propio = url.origin === pagina.origin;
-    if (!propio && (url.protocol !== "https:" || url.hostname !== HOST_DE_CUENTAS)) return null;
+    // Un enlace absoluto al host de las cuentas (HOST_APP, lib/hosts/reglas.ts)
+    // también: hoy ninguno apunta a él, pero el día que los enlaces de alta
+    // sean absolutos seguirán llevando el identificador sin tocar este fichero.
+    if (!propio && (url.protocol !== "https:" || url.hostname !== HOST_APP)) return null;
     if (!esRutaDeCuenta(url.pathname)) return null;
     const faltan: IdsDeClic = {};
     for (const nombre of IDS_DE_CLIC) if (ids[nombre] !== undefined && !url.searchParams.has(nombre)) faltan[nombre] = ids[nombre];

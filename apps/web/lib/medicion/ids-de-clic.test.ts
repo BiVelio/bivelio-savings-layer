@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { COOKIE_CONSENTIMIENTO, valorDeConsentimiento } from "@/lib/consentimiento/consentimiento";
 import { PARAMETROS_QUE_SE_QUEDAN, urlPermiteGoogleAds, urlSinParametrosSobrantes } from "./google-ads";
+import { HOST_APP } from "@/lib/hosts/reglas";
 import {
-  HOST_DE_CUENTAS,
   IDS_DE_CLIC,
   alUsarUnEnlace,
   reponerEnlace,
@@ -142,7 +142,7 @@ describe("los enlaces de las páginas públicas hacia el alta, el acceso y el pa
       "https://bivelio.com/signup",
       "https://github.com/BiVelio/bivelio-savings-layer",
       "https://evil.example/es/signup",
-      `http://${HOST_DE_CUENTAS}/es/signup`,
+      `http://${HOST_APP}/es/signup`,
       "mailto:support@bivelio.com",
       "javascript:void(0)",
       "http://[",
@@ -151,7 +151,7 @@ describe("los enlaces de las páginas públicas hacia el alta, el acceso y el pa
   });
 
   it("un enlace absoluto al host nuevo de las cuentas también los lleva, con su origen", () => {
-    expect(HOST_DE_CUENTAS).toBe("app.untwice.com");
+    expect(HOST_APP).toBe("app.untwice.com");
     expect(enlaceConIdsDeClic("https://app.untwice.com/es/signup?next=%2Fes%2Fdashboard", pagina, { gclid: "abc" })).toBe(
       "https://app.untwice.com/es/signup?next=%2Fes%2Fdashboard&gclid=abc",
     );
