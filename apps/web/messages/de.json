@@ -86,23 +86,87 @@
       "steps": {
         "welcome": {
           "title": "Willkommen bei UnTwice",
-          "body": "Dieses Dashboard zeigt, was du für LLMs ausgibst und was die Schicht einspart – gemessen an deinem eigenen Traffic. Was nicht gemessen ist, wird in Worten gesagt, nie als Null gezeigt."
+          "body": "Dieses Dashboard zeigt, was du für LLMs ausgibst und was die Schicht einspart – gemessen an deinem eigenen Traffic. Was nicht gemessen ist, wird in Worten gesagt, nie als Null gezeigt.",
+          "bodyPaid": "Deine Organisation hat einen bezahlten Plan. Diese Tour zeigt dir Schritt für Schritt, wo du alles findest, was er enthält, und wofür es gut ist.",
+          "bodyMeasure": "Deine Organisation nutzt die kostenlose Measure-Lizenz: Die Schicht wendet ihre Hebel an, und dieses Dashboard misst, was du sparst – innerhalb der Grenzen von Measure. Diese Tour zeigt dir, wo alles ist, und am Ende, was ein bezahlter Plan hinzufügt.",
+          "bodySinPlan": "Gerade hast du keine aktive Lizenz, deshalb misst dieses Dashboard noch nichts. Diese Tour zeigt dir, wo alles ist und wie du anfängst.",
+          "controls": "Mit „{next}“ geht es weiter, mit „{prev}“ zurück. Du kannst die Tour jederzeit schließen und über die Schaltfläche „{open}“ in der oberen Leiste wieder aufnehmen."
         },
-        "nav": {
-          "title": "Drei Gruppen, ein Weg",
-          "body": "Loslegen führt zur Übersicht und zur Installation. Sparen bündelt den Nachweis und die Abrechnung. Deine Organisation enthält Maschinen und Konto."
+        "plan": {
+          "title": "Dein Plan: {plan}",
+          "wherePill": "Oben neben dem Namen deiner Organisation zeigt dir das Label „{pill}“ jederzeit, mit welchem Plan dieses Dashboard arbeitet.",
+          "whereAccount": "Unter „{account}“ siehst du jederzeit, mit welchem Plan deine Organisation arbeitet.",
+          "howPro": "Pro wird pro Seat bezahlt. Ein Seat ist eine Maschine oder Dienstidentität, die die Schicht nutzt, keine Person: Du kannst dein ganzes Team einladen, ohne dass sich ändert, was du zahlst.",
+          "howTeam": "Team ist eine feste Gebühr, die bereits eine Anzahl Seats enthält. Ein Seat ist eine Maschine oder Dienstidentität, die die Schicht nutzt, keine Person: Du kannst dein ganzes Team einladen, ohne dass sich ändert, was du zahlst.",
+          "howOther": "Deine Organisation zahlt nach einem eigenen Modell. Wie sich dein Betrag berechnet, erklärt „{extracto}“ mit deinen eigenen Zahlen.",
+          "paidMeasures": "Mit einem bezahlten Plan misst dieses Dashboard alle deine Seats und deinen gesamten Traffic, ohne die Grenzen der kostenlosen Measure-Lizenz.",
+          "manageYes": "Seats, Karte und Rechnungsdaten änderst du unter „{account}“; wie, siehst du am Ende dieser Tour.",
+          "manageNo": "Änderungen am Plan, an den Seats oder an der Zahlungsart nimmt jemand mit der Rolle „{owner}“, „{admin}“ oder „{billing}“ vor."
+        },
+        "verdict": {
+          "title": "Was du sparst, auf einen Blick",
+          "body": "Diese Kennzahl fasst zusammen, was du im gewählten Zeitraum für Sprachmodelle ausgegeben hast und was dir die Schicht gespart hat – gemessen an deinem eigenen Traffic.",
+          "bodyOverview": "In „{overview}“ beginnt der Ergebnisbereich mit einer Kennzahl, die zusammenfasst, was du im gewählten Zeitraum für Sprachmodelle ausgegeben hast und was dir die Schicht gespart hat – gemessen an deinem eigenen Traffic.",
+          "range": "Mit der Zeitraumauswahl der Kennzahl änderst du, welche Tage zusammengefasst werden. Der Zeitraum steht in der Adresse der Seite, so kannst du ihn teilen oder später wieder aufrufen.",
+          "words": "Was sich noch nicht messen lässt, wird in Worten gesagt, nie als Null: Eine Null wäre eine erfundene Zahl."
+        },
+        "medir": {
+          "title": "Deine Ersparnis mit Measure",
+          "body": "Diese Karte trennt Gemessenes von Geschätztem. Gemessenes stammt aus dem Zähler deines eigenen Anbieters; geschätzt sind die Aufrufe, die die Schicht vermieden hat, bewertet zum Listenpreis.",
+          "bodyOverview": "In „{overview}“, im selben Bereich wie die Kennzahl, trennt eine Karte Gemessenes von Geschätztem. Gemessenes stammt aus dem Zähler deines eigenen Anbieters; geschätzt sind die Aufrufe, die die Schicht vermieden hat, bewertet zum Listenpreis.",
+          "shadow": "Wenn eine Maschine nur beobachtet (ein älterer Client oder der Nur-Beobachten-Modus), erscheint auch „{shadow}“: Das ist hypothetisch, entsprechend gekennzeichnet und wird nie zu deiner echten Ersparnis addiert.",
+          "free": "Was du mit Measure sparst, wird nicht berechnet: Die Lizenz ist kostenlos."
         },
         "setup": {
           "title": "Erste Schritte und dein Fortschritt",
-          "body": "Die Meilensteine der Einrichtung misst das Produkt. Wähle einen aus, um seine Anleitung zu öffnen: Erledigt wird er erst, wenn das echte Signal eintrifft."
+          "body": "Diese Karte verfolgt deine Einrichtung Meilenstein für Meilenstein: das Konto, die Lizenz, die Installation der Schicht, die erste echte Anfrage und den ersten Bericht. Wähle einen Meilenstein, um seine Anleitung zu öffnen.",
+          "bodyEntryKeys": "Unter „{install}“ findest du die Installationsanleitung Schritt für Schritt: deine Lizenz und deinen Schlüssel, die Installation der Schicht mit dem SDK oder dem Gateway und die erste echte Anfrage.",
+          "bodyEntryView": "Unter „{install}“ findest du die Installationsanleitung Schritt für Schritt. Schlüssel erstellt jemand mit der Rolle „{owner}“ oder „{admin}“; du kannst dort verfolgen, wie die Einrichtung vorankommt.",
+          "bodyEntry": "Unter „{install}“ findest du die Installationsanleitung Schritt für Schritt.",
+          "signal": "Jeder Meilenstein wechselt erst auf „{done}“, wenn das Produkt das echte Signal empfängt; niemand hakt ihn von Hand ab."
         },
         "proof": {
           "title": "Nachweis und Belege",
-          "body": "Drei Tabs: der öffentliche Benchmark, dein eigener A/B-Test und der Prüfer. Referenzdaten werden nie als deine ausgegeben."
+          "intro": "„{proof}“ bündelt in drei Tabs die Belege dafür, dass die Ersparnis echt ist.",
+          "bench": "„{proof}“ zeigt, was der öffentliche Benchmark gemessen hat, mit seinem Intervall: Das ist ein Referenzwert und wird nie als deine Ersparnis dargestellt.",
+          "yourBench": "„{yourBench}“ vergleicht an einer Stichprobe deines eigenen Traffics jede optimierte Anfrage mit derselben Anfrage ohne Optimierung, beide gemessen von deinem Anbieter. Das funktioniert, sobald du das Verifikations-Sampling aktivierst.",
+          "verify": "„{verify}“ berechnet in deinem Browser, wie viel du mit deinen eigenen Nutzungsdaten sparen würdest; nichts verlässt die Seite."
+        },
+        "extracto": {
+          "title": "Deine Abrechnung",
+          "body": "„{extracto}“ trennt drei Dinge: was du im Zeitraum ausgegeben und gespart hast, gemessen; wie dein Vertrag abgerechnet wird; und die Provisionshistorie, ein älteres Modell, das für Neukunden geschlossen ist.",
+          "fixed": "Mit {plan} zahlst du eine feste Gebühr, ob du sparst oder nicht, und auf deine Ersparnis fällt keine Provision an.",
+          "other": "Dort siehst du mit deinen Zahlen, nach welchem Modell deine Organisation abgerechnet wird."
         },
         "team": {
-          "title": "Dein Team · Konto und Tarif",
-          "body": "Lade Personen ein und vergib Rollen. Ein Mitglied ist kein Platz: Plätze sind Maschinen oder Dienstidentitäten. Sieh dir Tarif, Plätze und Abrechnung an und verwalte von hier aus dein Abo."
+          "title": "Dein Team und seine Rollen",
+          "body": "Unter „{team}“ lädst du Personen per E-Mail ein und wählst ihre Rolle: „{member}“ sieht das Dashboard; „{billing}“ kann zusätzlich buchen und die Abrechnung verwalten; „{admin}“ darf alles außer die Inhaberschaft zu übertragen; das kann nur „{owner}“.",
+          "seats": "Eine Person ist kein Seat: Seats sind die Maschinen oder Dienstidentitäten, die die Schicht nutzen."
+        },
+        "machines": {
+          "title": "Maschinen und Seats",
+          "body": "Unter „{maquinas}“ siehst du jede Maschine oder Dienstidentität, die die Schicht nutzt: Das sind deine Seats, gezählt pro Kalendermonat.",
+          "count": "Die Zahl neben „{maquinas}“ zeigt, wie viele deiner bezahlten Seats in diesem Monat genutzt werden.",
+          "overage": "Nutzt du in einem Monat mehr Seats als gebucht, wird der Überschuss zum Monatsabschluss berechnet; unter „{account}“ siehst du, wie – je nachdem, ob du monatlich oder jährlich zahlst.",
+          "measure": "Measure misst bis zu {seats, number} Seats pro Monat. Nutzt du mehr, spart die Schicht weiter auf allen deinen Maschinen, aber das Dashboard misst die über dieser Grenze nicht mehr."
+        },
+        "billing": {
+          "title": "Deinen Plan verwalten",
+          "body": "Unter „{account}“ siehst du deinen Plan und deine Seats. Die Schaltfläche „{manage}“ öffnet das Zahlungsportal von Stripe.",
+          "portal": "Dort änderst du deine Karte, lädst deine Rechnungen herunter, korrigierst deine Rechnungsdaten und passt die Anzahl der Seats an.",
+          "cancel": "Du kannst auch kündigen: Der Plan bleibt bis zum Ende des bereits bezahlten Zeitraums aktiv.",
+          "bodyOther": "Unter „{account}“ siehst du deinen Plan und deine Seats; dort wird auch das Abo deiner Organisation verwaltet."
+        },
+        "upgrade": {
+          "titleMeasure": "Was ein bezahlter Plan hinzufügt",
+          "limits": "Measure ist für eine Organisation kostenlos und misst bis zu {seats, number} Seats und {requests, number} Anfragen pro Tag. Darüber spart die Schicht weiter, aber das Dashboard misst den Überschuss nicht mehr.",
+          "paid": "Ein bezahlter Plan hebt diese Grenzen auf und misst alle deine Seats und deinen gesamten Traffic. Es gibt zwei: Pro, pro Seat bezahlt, und Team, eine feste Gebühr mit enthaltenen Seats. Keiner von beiden erhebt eine Provision auf deine Ersparnis.",
+          "buyYes": "Wenn du einen brauchst, buchst du ihn unter „{account}“.",
+          "buyNo": "Buchen kann jemand mit der Rolle „{owner}“, „{admin}“ oder „{billing}“.",
+          "titleSinPlan": "So fängst du an zu messen",
+          "none": "Ohne aktive Lizenz misst dieses Dashboard noch nichts.",
+          "measureYes": "Die Measure-Lizenz ist kostenlos und braucht keine Karte: Du aktivierst sie unter „{install}“. Sie misst bis zu {seats, number} Seats und {requests, number} Anfragen pro Tag.",
+          "measureNo": "Die Measure-Lizenz ist kostenlos und braucht keine Karte; aktiviert wird sie von jemandem mit der Rolle „{owner}“ oder „{admin}“. Sie misst bis zu {seats, number} Seats und {requests, number} Anfragen pro Tag."
         },
         "account": {
           "title": "Konto und Tarif",
@@ -110,7 +174,8 @@
         },
         "finish": {
           "title": "Jederzeit wiederholen",
-          "body": "Diese Tour startet erneut über „Tour ansehen“ in der oberen Leiste jeder Dashboard-Seite."
+          "body": "Diese Tour startet erneut über „Tour ansehen“ in der oberen Leiste jeder Dashboard-Seite.",
+          "planChange": "Wenn du den Plan wechselst, erscheint die Tour für den neuen Plan einmal, um dir zu zeigen, was sich ändert."
         }
       }
     }

@@ -86,23 +86,87 @@
       "steps": {
         "welcome": {
           "title": "Selamat datang di UnTwice",
-          "body": "Dasbor ini menampilkan pengeluaran LLM Anda dan penghematan dari layer, diukur dengan trafik Anda sendiri. Yang belum diukur dinyatakan dengan kata-kata, tidak pernah ditampilkan sebagai nol."
+          "body": "Dasbor ini menampilkan pengeluaran LLM Anda dan penghematan dari layer, diukur dengan trafik Anda sendiri. Yang belum diukur dinyatakan dengan kata-kata, tidak pernah ditampilkan sebagai nol.",
+          "bodyPaid": "Organisasi Anda menggunakan paket berbayar. Panduan ini menunjukkan, langkah demi langkah, letak setiap hal yang termasuk di dalamnya dan kegunaannya.",
+          "bodyMeasure": "Organisasi Anda menggunakan lisensi gratis Measure: lapisan menerapkan tuasnya dan dasbor ini mengukur penghematan Anda, dalam batas Measure. Panduan ini menunjukkan letak setiap hal dan, di akhir, apa yang ditambahkan paket berbayar.",
+          "bodySinPlan": "Saat ini Anda tidak memiliki lisensi aktif, jadi dasbor ini belum mengukur apa pun. Panduan ini menunjukkan letak setiap hal dan cara memulai.",
+          "controls": "Lanjutkan dengan “{next}” dan mundur dengan “{prev}”. Anda bisa menutupnya kapan saja dan membukanya lagi dari tombol “{open}” di bilah atas."
         },
-        "nav": {
-          "title": "Tiga grup, satu alur",
-          "body": "Mulai membawa Anda ke ikhtisar dan pemasangan. Hemat memuat bukti dan rekening. Organisasi Anda memuat mesin dan akun."
+        "plan": {
+          "title": "Paket Anda: {plan}",
+          "wherePill": "Di bagian atas, di samping nama organisasi Anda, label “{pill}” selalu menunjukkan paket yang dipakai dasbor ini.",
+          "whereAccount": "Di “{account}” Anda selalu bisa melihat paket yang dipakai organisasi Anda.",
+          "howPro": "Pro dibayar per kursi. Kursi adalah mesin atau identitas layanan yang memakai lapisan, bukan orang: Anda bisa mengundang seluruh tim tanpa mengubah jumlah yang Anda bayar.",
+          "howTeam": "Team adalah biaya tetap yang sudah mencakup sejumlah kursi. Kursi adalah mesin atau identitas layanan yang memakai lapisan, bukan orang: Anda bisa mengundang seluruh tim tanpa mengubah jumlah yang Anda bayar.",
+          "howOther": "Organisasi Anda membayar dengan skema tersendiri. Cara menghitung jumlah yang Anda bayar dijelaskan di “{extracto}”, dengan angka Anda sendiri.",
+          "paidMeasures": "Dengan paket berbayar, dasbor ini mengukur semua kursi dan seluruh trafik Anda, tanpa batas lisensi gratis Measure.",
+          "manageYes": "Kursi, kartu, dan data penagihan diubah dari “{account}”; caranya Anda lihat di akhir panduan ini.",
+          "manageNo": "Perubahan paket, kursi, atau metode pembayaran dilakukan oleh orang dengan peran “{owner}”, “{admin}”, atau “{billing}”."
+        },
+        "verdict": {
+          "title": "Penghematan Anda, sekilas",
+          "body": "Angka utama ini merangkum pengeluaran Anda untuk model bahasa dan penghematan dari lapisan selama periode yang dipilih, diukur dengan trafik Anda sendiri.",
+          "bodyOverview": "Di “{overview}”, bagian hasil dimulai dengan angka utama yang merangkum pengeluaran Anda untuk model bahasa dan penghematan dari lapisan selama periode yang dipilih, diukur dengan trafik Anda sendiri.",
+          "range": "Dengan pemilih periode pada angka utama, Anda mengubah hari yang dirangkum. Periode itu ikut tersimpan di alamat halaman, jadi Anda bisa membagikannya atau kembali ke sana.",
+          "words": "Apa yang belum bisa diukur dinyatakan dengan kata-kata, tidak pernah sebagai nol: nol berarti angka yang dikarang."
+        },
+        "medir": {
+          "title": "Penghematan Anda dengan Measure",
+          "body": "Kartu ini memisahkan yang terukur dari yang diperkirakan. Yang terukur berasal dari penghitung penyedia Anda sendiri; yang diperkirakan adalah panggilan yang dihindari lapisan, dinilai dengan harga daftar.",
+          "bodyOverview": "Di “{overview}”, pada bagian yang sama dengan angka utama, ada kartu yang memisahkan yang terukur dari yang diperkirakan. Yang terukur berasal dari penghitung penyedia Anda sendiri; yang diperkirakan adalah panggilan yang dihindari lapisan, dinilai dengan harga daftar.",
+          "shadow": "Jika ada mesin yang hanya mengamati (klien lama atau mode hanya-mengamati), “{shadow}” juga muncul: nilainya hipotetis, diberi label, dan tidak pernah ditambahkan ke penghematan nyata Anda.",
+          "free": "Penghematan Anda dengan Measure tidak ditagih: lisensinya gratis."
         },
         "setup": {
           "title": "Langkah pertama dan progres Anda",
-          "body": "Tonggak persiapan diukur oleh produk. Pilih salah satu untuk membuka petunjuknya: statusnya menjadi selesai hanya ketika sinyal nyata tiba."
+          "body": "Kartu ini mengikuti persiapan Anda tahap demi tahap: akun, lisensi, pemasangan lapisan, permintaan nyata pertama, dan laporan pertama. Pilih satu tahap untuk membuka petunjuknya.",
+          "bodyEntryKeys": "Di “{install}” ada panduan pemasangan langkah demi langkah: lisensi dan kunci Anda, pemasangan lapisan dengan SDK atau gateway, dan permintaan nyata pertama.",
+          "bodyEntryView": "Di “{install}” ada panduan pemasangan langkah demi langkah. Kunci dibuat oleh orang dengan peran “{owner}” atau “{admin}”; dari sana Anda bisa mengikuti kemajuan persiapan.",
+          "bodyEntry": "Di “{install}” ada panduan pemasangan langkah demi langkah.",
+          "signal": "Setiap tahap baru berubah menjadi “{done}” ketika produk menerima sinyal yang nyata; tidak ada yang menandainya secara manual."
         },
         "proof": {
           "title": "Bukti dan dasar pembuktian",
-          "body": "Tiga tab: benchmark publik, A/B milik Anda, dan pemverifikasi. Data referensi tidak pernah ditampilkan sebagai milik Anda."
+          "intro": "“{proof}” mengumpulkan, dalam tiga tab, bukti bahwa penghematan itu nyata.",
+          "bench": "“{proof}” menampilkan hasil pengukuran benchmark publik, beserta intervalnya: itu adalah acuan dan tidak pernah disajikan sebagai penghematan Anda.",
+          "yourBench": "“{yourBench}” membandingkan, pada sampel trafik Anda sendiri, setiap permintaan yang dioptimalkan dengan permintaan yang sama tanpa optimasi, keduanya diukur oleh penyedia Anda. Fitur ini berjalan setelah Anda mengaktifkan sampling verifikasi.",
+          "verify": "“{verify}” menghitung di browser Anda berapa yang akan Anda hemat dengan data penggunaan Anda sendiri; tidak ada yang keluar dari halaman."
+        },
+        "extracto": {
+          "title": "Rekening Anda",
+          "body": "“{extracto}” memisahkan tiga hal: pengeluaran dan penghematan Anda pada periode ini, terukur; cara kontrak Anda ditagih; dan riwayat komisi, skema lama yang sudah ditutup untuk pendaftaran baru.",
+          "fixed": "Dengan {plan}, Anda membayar biaya tetap, berhemat atau tidak, dan tidak ada komisi atas penghematan Anda.",
+          "other": "Di sana Anda melihat, dengan angka Anda sendiri, skema yang dipakai untuk menagih organisasi Anda."
         },
         "team": {
-          "title": "Tim Anda · Akun dan paket",
-          "body": "Undang orang dan tetapkan peran. Anggota bukanlah kursi: kursi adalah mesin atau identitas layanan. Periksa paket, kursi, dan penagihan Anda, serta kelola langganan dari sini."
+          "title": "Tim Anda dan perannya",
+          "body": "Di “{team}” Anda mengundang orang lewat email dan memilih perannya: “{member}” melihat dasbor; “{billing}” juga bisa berlangganan dan mengelola penagihan; “{admin}” bisa melakukan semuanya kecuali mengalihkan kepemilikan, yang hanya bisa dilakukan “{owner}”.",
+          "seats": "Orang bukan kursi: kursi adalah mesin atau identitas layanan yang memakai lapisan."
+        },
+        "machines": {
+          "title": "Mesin dan kursi",
+          "body": "Di “{maquinas}” Anda melihat setiap mesin atau identitas layanan yang memakai lapisan: itulah kursi Anda, dihitung per bulan kalender.",
+          "count": "Angka di samping “{maquinas}” menunjukkan berapa banyak kursi yang Anda bayar yang terpakai bulan ini.",
+          "overage": "Jika dalam satu bulan Anda memakai lebih banyak kursi daripada yang dikontrak, kelebihannya ditagih saat bulan ditutup; di “{account}” Anda melihat caranya, tergantung Anda membayar bulanan atau tahunan.",
+          "measure": "Measure mengukur hingga {seats, number} kursi per bulan. Jika Anda memakai lebih banyak, lapisan tetap berhemat di semua mesin Anda, tetapi dasbor berhenti mengukur mesin yang melewati batas itu."
+        },
+        "billing": {
+          "title": "Kelola paket Anda",
+          "body": "Di “{account}” Anda melihat paket dan kursi Anda. Tombol “{manage}” membuka portal pembayaran Stripe.",
+          "portal": "Di sana Anda mengganti kartu, mengunduh tagihan, memperbaiki data penagihan, dan menyesuaikan jumlah kursi.",
+          "cancel": "Anda juga bisa membatalkan: paket tetap aktif sampai akhir periode yang sudah Anda bayar.",
+          "bodyOther": "Di “{account}” Anda melihat paket dan kursi Anda, dan dari sana langganan organisasi Anda dikelola."
+        },
+        "upgrade": {
+          "titleMeasure": "Yang ditambahkan paket berbayar",
+          "limits": "Measure gratis untuk satu organisasi dan mengukur hingga {seats, number} kursi dan {requests, number} permintaan per hari. Di atas itu lapisan tetap berhemat, tetapi dasbor berhenti mengukur kelebihannya.",
+          "paid": "Paket berbayar menghapus batas itu dan mengukur semua kursi dan seluruh trafik Anda. Ada dua: Pro, dibayar per kursi, dan Team, biaya tetap dengan kursi yang sudah termasuk. Keduanya tidak memungut komisi atas penghematan Anda.",
+          "buyYes": "Jika Anda membutuhkannya, berlangganan di “{account}”.",
+          "buyNo": "Berlangganan dilakukan oleh orang dengan peran “{owner}”, “{admin}”, atau “{billing}”.",
+          "titleSinPlan": "Cara mulai mengukur",
+          "none": "Tanpa lisensi aktif, dasbor ini belum mengukur apa pun.",
+          "measureYes": "Lisensi Measure gratis dan tidak memerlukan kartu: Anda mengaktifkannya di “{install}”. Lisensi ini mengukur hingga {seats, number} kursi dan {requests, number} permintaan per hari.",
+          "measureNo": "Lisensi Measure gratis dan tidak memerlukan kartu; lisensi ini diaktifkan oleh orang dengan peran “{owner}” atau “{admin}”. Lisensi ini mengukur hingga {seats, number} kursi dan {requests, number} permintaan per hari."
         },
         "account": {
           "title": "Akun dan paket",
@@ -110,7 +174,8 @@
         },
         "finish": {
           "title": "Ulangi kapan saja",
-          "body": "Tur ini dimulai lagi dari “Lihat tur” di bilah atas setiap halaman dasbor."
+          "body": "Tur ini dimulai lagi dari “Lihat tur” di bilah atas setiap halaman dasbor.",
+          "planChange": "Jika Anda berganti paket, panduan untuk paket baru akan muncul sekali, untuk menunjukkan apa yang berubah."
         }
       }
     }

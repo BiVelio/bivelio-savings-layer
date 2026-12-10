@@ -86,23 +86,87 @@
       "steps": {
         "welcome": {
           "title": "Bem-vindo ao UnTwice",
-          "body": "Este painel mostra o que gastas em LLM e o que a camada poupa, medido com o teu próprio tráfego. O que não foi medido é dito por palavras, nunca com um zero."
+          "body": "Este painel mostra o que gastas em LLM e o que a camada poupa, medido com o teu próprio tráfego. O que não foi medido é dito por palavras, nunca com um zero.",
+          "bodyPaid": "A tua organização tem um plano pago. Este guia mostra-te, passo a passo, onde está cada coisa que inclui e para que serve.",
+          "bodyMeasure": "A tua organização usa a licença gratuita Measure: a camada aplica as suas alavancas e este painel mede o que poupas, dentro dos limites do Measure. Este guia mostra-te onde está cada coisa e, no fim, o que acrescenta um plano pago.",
+          "bodySinPlan": "Neste momento não tens nenhuma licença ativa, por isso este painel ainda não mede nada. Este guia mostra-te onde está cada coisa e como começar.",
+          "controls": "Avança com «{next}» e volta com «{prev}». Podes fechá-lo quando quiseres e retomá-lo a partir do botão «{open}» na barra de cima."
         },
-        "nav": {
-          "title": "Três grupos, um percurso",
-          "body": "Começar leva-te à visão geral e à instalação. Poupar reúne a prova e o extrato. A tua organização, as máquinas e a conta."
+        "plan": {
+          "title": "O teu plano: {plan}",
+          "wherePill": "Em cima, junto ao nome da tua organização, a etiqueta «{pill}» lembra-te a todo o momento com que plano trabalha este painel.",
+          "whereAccount": "Em «{account}» vês a todo o momento com que plano trabalha a tua organização.",
+          "howPro": "O Pro paga-se por lugar. Um lugar é uma máquina ou uma identidade de serviço que usa a camada, não uma pessoa: podes convidar toda a tua equipa sem que mude o que pagas.",
+          "howTeam": "O Team é uma quota fixa que já inclui um número de lugares. Um lugar é uma máquina ou uma identidade de serviço que usa a camada, não uma pessoa: podes convidar toda a tua equipa sem que mude o que pagas.",
+          "howOther": "A tua organização paga com uma modalidade própria. Como se calcula o que pagas é explicado em «{extracto}», com os teus próprios números.",
+          "paidMeasures": "Com um plano pago, este painel mede todos os teus lugares e todo o teu tráfego, sem os limites da licença gratuita Measure.",
+          "manageYes": "Os lugares, o cartão e os dados de faturação alteram-se em «{account}»; vais ver como no fim deste guia.",
+          "manageNo": "As alterações ao plano, aos lugares ou à forma de pagamento são feitas por quem tem o perfil «{owner}», «{admin}» ou «{billing}»."
+        },
+        "verdict": {
+          "title": "O que poupas, num relance",
+          "body": "Este valor principal resume o que gastaste em modelos de linguagem e o que a camada te poupou no período escolhido, medido com o teu próprio tráfego.",
+          "bodyOverview": "Em «{overview}», a secção de resultados começa com um valor principal que resume o que gastaste em modelos de linguagem e o que a camada te poupou no período escolhido, medido com o teu próprio tráfego.",
+          "range": "Com o seletor de período do valor principal mudas os dias que são resumidos. O período fica no endereço da página, por isso podes partilhá-lo ou voltar a ele.",
+          "words": "O que ainda não se pode medir é dito por palavras, nunca com um zero: um zero seria um número inventado."
+        },
+        "medir": {
+          "title": "A tua poupança com o Measure",
+          "body": "Este cartão separa o medido do estimado. O medido vem do contador do teu próprio fornecedor; o estimado são as chamadas que a camada evitou, valorizadas a preço de tabela.",
+          "bodyOverview": "Em «{overview}», na mesma secção do valor principal, há um cartão que separa o medido do estimado. O medido vem do contador do teu próprio fornecedor; o estimado são as chamadas que a camada evitou, valorizadas a preço de tabela.",
+          "shadow": "Se alguma máquina só observa (um cliente antigo ou o modo só-observar), aparece também «{shadow}»: é hipotético, vem com a sua etiqueta e nunca é somado à tua poupança real.",
+          "free": "O que poupas com o Measure não é faturado: a licença é grátis."
         },
         "setup": {
           "title": "Primeiros passos e o teu progresso",
-          "body": "Os marcos do arranque são medidos pelo produto. Carrega num para abrir a respetiva instrução: só passa a concluído quando chega o sinal real."
+          "body": "Este cartão acompanha o teu arranque marco a marco: a conta, a licença, a instalação da camada, o primeiro pedido real e o primeiro relatório. Carrega num marco para abrir as suas instruções.",
+          "bodyEntryKeys": "Em «{install}» tens o guia de instalação passo a passo: a tua licença e a tua chave, a instalação da camada com o SDK ou com o gateway, e o primeiro pedido real.",
+          "bodyEntryView": "Em «{install}» tens o guia de instalação passo a passo. As chaves são criadas por quem tem o perfil «{owner}» ou «{admin}»; tu podes acompanhar daí como avança o arranque.",
+          "bodyEntry": "Em «{install}» tens o guia de instalação passo a passo.",
+          "signal": "Cada marco passa a «{done}» só quando o produto recebe o sinal real; ninguém o marca à mão."
         },
         "proof": {
           "title": "Prova e evidência",
-          "body": "Três separadores: o banco público, o teu próprio A/B e o verificador. Os dados de referência nunca são apresentados como teus."
+          "intro": "«{proof}» reúne, em três separadores, a evidência de que a poupança é real.",
+          "bench": "«{proof}» mostra o que mediu o banco de ensaio público, com o seu intervalo: é uma referência e nunca é apresentado como a tua poupança.",
+          "yourBench": "«{yourBench}» compara, numa amostra do teu próprio tráfego, cada pedido otimizado com o mesmo pedido sem otimizar, ambos medidos pelo teu fornecedor. Funciona quando ativas a amostragem de verificação.",
+          "verify": "«{verify}» calcula no teu navegador quanto pouparias com os teus próprios dados de utilização; nada sai da página."
+        },
+        "extracto": {
+          "title": "O teu extrato",
+          "body": "«{extracto}» separa três coisas: o que gastaste e poupaste no período, medido; como é faturado o teu contrato; e o histórico da comissão, uma modalidade antiga fechada a novas adesões.",
+          "fixed": "Com o {plan} pagas uma quota, poupes ou não, e não há comissão sobre o que poupas.",
+          "other": "Aí vês, com os teus números, a modalidade com que a tua organização é faturada."
         },
         "team": {
-          "title": "A tua equipa · Conta e plano",
-          "body": "Convida pessoas e atribui funções. Um membro não é um lugar: os lugares são máquinas ou identidades de serviço. Consulta o teu plano, os lugares e a faturação, e gere a subscrição a partir daqui."
+          "title": "A tua equipa e os seus perfis",
+          "body": "Em «{team}» convidas pessoas por email e escolhes o perfil delas: «{member}» vê o painel; «{billing}» também subscreve e gere a faturação; «{admin}» pode tudo exceto transferir a propriedade, que só «{owner}» pode fazer.",
+          "seats": "Uma pessoa não é um lugar: os lugares são as máquinas ou identidades de serviço que usam a camada."
+        },
+        "machines": {
+          "title": "Máquinas e lugares",
+          "body": "Em «{maquinas}» vês cada máquina ou identidade de serviço que usa a camada: são os teus lugares, e contam-se por mês civil.",
+          "count": "O número ao lado de «{maquinas}» diz quantos dos lugares que pagas estão em uso este mês.",
+          "overage": "Se num mês usares mais lugares do que os contratados, o excesso é faturado no fecho do mês; em «{account}» vês como, consoante pagues ao mês ou ao ano.",
+          "measure": "O Measure mede até {seats, number} lugares por mês. Se usares mais, a camada continua a poupar em todas as tuas máquinas, mas o painel deixa de medir as que passem desse limite."
+        },
+        "billing": {
+          "title": "Gerir o teu plano",
+          "body": "Em «{account}» vês o teu plano e os teus lugares. O botão «{manage}» abre o portal de pagamento da Stripe.",
+          "portal": "Aí mudas o cartão, descarregas as tuas faturas, corriges os dados de faturação e ajustas o número de lugares.",
+          "cancel": "Também podes cancelar: o plano continua ativo até ao fim do período que já pagaste.",
+          "bodyOther": "Em «{account}» vês o teu plano e os teus lugares, e é aí que se gere a subscrição da tua organização."
+        },
+        "upgrade": {
+          "titleMeasure": "O que acrescenta um plano pago",
+          "limits": "O Measure é grátis para uma organização e mede até {seats, number} lugares e {requests, number} pedidos por dia. Acima disso a camada continua a poupar, mas o painel deixa de medir o excedente.",
+          "paid": "Um plano pago retira esses limites e mede todos os teus lugares e todo o teu tráfego. Há dois: o Pro, que se paga por lugar, e o Team, uma quota fixa com lugares incluídos. Nenhum cobra comissão sobre o que poupas.",
+          "buyYes": "Se precisares, subscreve-se em «{account}».",
+          "buyNo": "A subscrição é feita por quem tem o perfil «{owner}», «{admin}» ou «{billing}».",
+          "titleSinPlan": "Como começar a medir",
+          "none": "Sem uma licença ativa, este painel ainda não mede nada.",
+          "measureYes": "A licença Measure é grátis e não pede cartão: podes ativá-la em «{install}». Mede até {seats, number} lugares e {requests, number} pedidos por dia.",
+          "measureNo": "A licença Measure é grátis e não pede cartão; é ativada por quem tem o perfil «{owner}» ou «{admin}». Mede até {seats, number} lugares e {requests, number} pedidos por dia."
         },
         "account": {
           "title": "Conta e plano",
@@ -110,7 +174,8 @@
         },
         "finish": {
           "title": "Repete quando quiseres",
-          "body": "Esta visita recomeça em «Ver o tour», na barra superior de qualquer página do painel."
+          "body": "Esta visita recomeça em «Ver o tour», na barra superior de qualquer página do painel.",
+          "planChange": "Se mudares de plano, o guia do plano novo vai aparecer-te uma vez, para te mostrar o que muda."
         }
       }
     }

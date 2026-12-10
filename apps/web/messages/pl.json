@@ -86,23 +86,87 @@
       "steps": {
         "welcome": {
           "title": "Witaj w UnTwice",
-          "body": "Ten panel pokazuje, ile wydajesz na LLM i ile oszczędza warstwa — zmierzone na Twoim własnym ruchu. To, czego nie zmierzono, opisujemy słowami, nigdy jako zero."
+          "body": "Ten panel pokazuje, ile wydajesz na LLM i ile oszczędza warstwa — zmierzone na Twoim własnym ruchu. To, czego nie zmierzono, opisujemy słowami, nigdy jako zero.",
+          "bodyPaid": "Twoja organizacja ma plan płatny. Ten przewodnik pokaże Ci krok po kroku, gdzie jest wszystko, co obejmuje, i do czego służy.",
+          "bodyMeasure": "Twoja organizacja korzysta z bezpłatnej licencji Measure: warstwa stosuje swoje dźwignie, a ten panel mierzy, ile oszczędzasz, w granicach limitów Measure. Ten przewodnik pokaże Ci, gdzie co jest, a na końcu — co daje plan płatny.",
+          "bodySinPlan": "W tej chwili nie masz żadnej aktywnej licencji, więc ten panel jeszcze niczego nie mierzy. Ten przewodnik pokaże Ci, gdzie co jest i jak zacząć.",
+          "controls": "Przechodź dalej przyciskiem „{next}”, a wracaj przyciskiem „{prev}”. Możesz go zamknąć w każdej chwili i wrócić do niego przyciskiem „{open}” na górnym pasku."
         },
-        "nav": {
-          "title": "Trzy grupy, jedna ścieżka",
-          "body": "Zacznij prowadzi do przeglądu i instalacji. Oszczędzaj zbiera dowód i wyciąg. Twoja organizacja obejmuje maszyny i konto."
+        "plan": {
+          "title": "Twój plan: {plan}",
+          "wherePill": "U góry, obok nazwy Twojej organizacji, etykieta „{pill}” zawsze przypomina, na jakim planie działa ten panel.",
+          "whereAccount": "W sekcji „{account}” zawsze widzisz, na jakim planie działa Twoja organizacja.",
+          "howPro": "Za Pro płacisz za stanowisko. Stanowisko to maszyna albo tożsamość usługi, która korzysta z warstwy, a nie osoba: możesz zaprosić cały zespół, a kwota, którą płacisz, się nie zmieni.",
+          "howTeam": "Team to stała opłata, która obejmuje już określoną liczbę stanowisk. Stanowisko to maszyna albo tożsamość usługi, która korzysta z warstwy, a nie osoba: możesz zaprosić cały zespół, a kwota, którą płacisz, się nie zmieni.",
+          "howOther": "Twoja organizacja płaci według własnego modelu. Jak liczona jest Twoja opłata, wyjaśnia sekcja „{extracto}”, na Twoich własnych liczbach.",
+          "paidMeasures": "W planie płatnym ten panel mierzy wszystkie Twoje stanowiska i cały Twój ruch, bez limitów bezpłatnej licencji Measure.",
+          "manageYes": "Stanowiska, kartę i dane rozliczeniowe zmieniasz w sekcji „{account}”; zobaczysz to na końcu tego przewodnika.",
+          "manageNo": "Zmiany planu, stanowisk lub metody płatności wprowadza osoba z rolą „{owner}”, „{admin}” lub „{billing}”."
+        },
+        "verdict": {
+          "title": "Twoje oszczędności w skrócie",
+          "body": "Ten główny wynik podsumowuje Twoje wydatki na modele językowe i oszczędności, które dała Ci warstwa w wybranym okresie — zmierzone na Twoim własnym ruchu.",
+          "bodyOverview": "W sekcji „{overview}” część z wynikami zaczyna się od głównego wyniku, który podsumowuje Twoje wydatki na modele językowe i oszczędności, które dała Ci warstwa w wybranym okresie — zmierzone na Twoim własnym ruchu.",
+          "range": "Selektorem okresu przy głównym wyniku zmieniasz, ile dni jest podsumowanych. Okres zapisuje się w adresie strony, więc możesz go udostępnić albo do niego wrócić.",
+          "words": "To, czego jeszcze nie da się zmierzyć, opisujemy słowami, nigdy zerem: zero byłoby zmyśloną liczbą."
+        },
+        "medir": {
+          "title": "Twoje oszczędności z Measure",
+          "body": "Ta karta oddziela to, co zmierzone, od tego, co oszacowane. Zmierzone pochodzi z licznika Twojego własnego dostawcy; oszacowane to wywołania, których warstwa uniknęła, wycenione po cenie katalogowej.",
+          "bodyOverview": "W sekcji „{overview}”, w tej samej części co główny wynik, jest karta, która oddziela to, co zmierzone, od tego, co oszacowane. Zmierzone pochodzi z licznika Twojego własnego dostawcy; oszacowane to wywołania, których warstwa uniknęła, wycenione po cenie katalogowej.",
+          "shadow": "Jeśli któraś maszyna tylko obserwuje (starszy klient albo tryb samej obserwacji), pojawia się też „{shadow}”: to wartość hipotetyczna, oznaczona etykietą i nigdy niedoliczana do Twoich rzeczywistych oszczędności.",
+          "free": "To, co oszczędzasz z Measure, nie jest fakturowane: licencja jest bezpłatna."
         },
         "setup": {
           "title": "Pierwsze kroki i Twój postęp",
-          "body": "Kamienie milowe uruchomienia mierzy produkt. Wybierz jeden, aby otworzyć jego instrukcję: zmienia się na gotowe dopiero wtedy, gdy nadejdzie rzeczywisty sygnał."
+          "body": "Ta karta śledzi Twoje uruchomienie etap po etapie: konto, licencję, instalację warstwy, pierwsze prawdziwe żądanie i pierwszy raport. Kliknij etap, aby otworzyć jego instrukcje.",
+          "bodyEntryKeys": "W sekcji „{install}” znajdziesz przewodnik instalacji krok po kroku: Twoją licencję i klucz, instalację warstwy przez SDK albo gateway oraz pierwsze prawdziwe żądanie.",
+          "bodyEntryView": "W sekcji „{install}” znajdziesz przewodnik instalacji krok po kroku. Klucze tworzy osoba z rolą „{owner}” lub „{admin}”; Ty możesz tam śledzić postęp uruchomienia.",
+          "bodyEntry": "W sekcji „{install}” znajdziesz przewodnik instalacji krok po kroku.",
+          "signal": "Każdy etap zmienia się na „{done}” dopiero wtedy, gdy produkt odbierze prawdziwy sygnał; nikt nie zaznacza go ręcznie."
         },
         "proof": {
           "title": "Dowód i materiał dowodowy",
-          "body": "Trzy karty: publiczny benchmark, Twój własny test A/B i weryfikator. Dane referencyjne nigdy nie są przedstawiane jako Twoje."
+          "intro": "Sekcja „{proof}” zbiera w trzech kartach dowody na to, że oszczędności są prawdziwe.",
+          "bench": "Sekcja „{proof}” pokazuje, co zmierzył publiczny benchmark, wraz z jego przedziałem: to punkt odniesienia i nigdy nie jest przedstawiany jako Twoje oszczędności.",
+          "yourBench": "Sekcja „{yourBench}” porównuje na próbce Twojego własnego ruchu każde zoptymalizowane żądanie z tym samym żądaniem bez optymalizacji, oba zmierzone przez Twojego dostawcę. Działa, gdy włączysz próbkowanie weryfikacyjne.",
+          "verify": "Sekcja „{verify}” oblicza w Twojej przeglądarce, ile można zaoszczędzić przy Twoich własnych danych o użyciu; nic nie opuszcza strony."
+        },
+        "extracto": {
+          "title": "Twój wyciąg",
+          "body": "Sekcja „{extracto}” rozdziela trzy rzeczy: ile wydano i zaoszczędzono w okresie, zmierzone; jak rozliczana jest Twoja umowa; oraz historię prowizji, starszego modelu zamkniętego dla nowych klientów.",
+          "fixed": "W planie {plan} płacisz stałą opłatę niezależnie od tego, czy oszczędzasz, i nie ma prowizji od tego, co oszczędzasz.",
+          "other": "Tam widzisz, na swoich liczbach, model, według którego rozliczana jest Twoja organizacja."
         },
         "team": {
-          "title": "Twój zespół · Konto i plan",
-          "body": "Zapraszaj osoby i przydzielaj role. Członek to nie miejsce: miejsca to maszyny lub tożsamości usługowe. Sprawdź plan, miejsca i rozliczenia oraz zarządzaj subskrypcją z tego miejsca."
+          "title": "Twój zespół i role",
+          "body": "W sekcji „{team}” zapraszasz osoby e-mailem i wybierasz ich rolę: „{member}” widzi panel; „{billing}” może też wykupić plan i zarządzać rozliczeniami; „{admin}” może wszystko poza przeniesieniem własności, które może wykonać tylko „{owner}”.",
+          "seats": "Osoba to nie stanowisko: stanowiska to maszyny albo tożsamości usług, które korzystają z warstwy."
+        },
+        "machines": {
+          "title": "Maszyny i stanowiska",
+          "body": "W sekcji „{maquinas}” widzisz każdą maszynę albo tożsamość usługi, która korzysta z warstwy: to Twoje stanowiska, liczone w miesiącu kalendarzowym.",
+          "count": "Liczba obok „{maquinas}” pokazuje, ile z opłaconych stanowisk jest w użyciu w tym miesiącu.",
+          "overage": "Jeśli w danym miesiącu używasz więcej stanowisk, niż obejmuje Twoja umowa, nadwyżka jest rozliczana po zamknięciu miesiąca; w sekcji „{account}” zobaczysz jak, zależnie od tego, czy płacisz miesięcznie, czy rocznie.",
+          "measure": "Measure mierzy do {seats, number} stanowisk miesięcznie. Jeśli używasz więcej, warstwa dalej oszczędza na wszystkich Twoich maszynach, ale panel przestaje mierzyć te ponad limit."
+        },
+        "billing": {
+          "title": "Zarządzanie planem",
+          "body": "W sekcji „{account}” widzisz swój plan i stanowiska. Przycisk „{manage}” otwiera portal płatności Stripe.",
+          "portal": "Tam zmienisz kartę, pobierzesz faktury, poprawisz dane rozliczeniowe i dostosujesz liczbę stanowisk.",
+          "cancel": "Możesz też zrezygnować: plan pozostaje aktywny do końca już opłaconego okresu.",
+          "bodyOther": "W sekcji „{account}” widzisz swój plan i stanowiska; tam też zarządza się subskrypcją Twojej organizacji."
+        },
+        "upgrade": {
+          "titleMeasure": "Co daje plan płatny",
+          "limits": "Measure jest bezpłatny dla jednej organizacji i mierzy do {seats, number} stanowisk i {requests, number} żądań dziennie. Powyżej tego warstwa dalej oszczędza, ale panel przestaje mierzyć nadwyżkę.",
+          "paid": "Plan płatny znosi te limity i mierzy wszystkie Twoje stanowiska i cały Twój ruch. Są dwa: Pro, płatny za stanowisko, i Team, stała opłata z wliczonymi stanowiskami. Żaden nie pobiera prowizji od tego, co oszczędzasz.",
+          "buyYes": "Jeśli go potrzebujesz, wykupisz go w sekcji „{account}”.",
+          "buyNo": "Plan wykupuje osoba z rolą „{owner}”, „{admin}” lub „{billing}”.",
+          "titleSinPlan": "Jak zacząć mierzyć",
+          "none": "Bez aktywnej licencji ten panel jeszcze niczego nie mierzy.",
+          "measureYes": "Licencja Measure jest bezpłatna i nie wymaga karty: aktywujesz ją w sekcji „{install}”. Mierzy do {seats, number} stanowisk i {requests, number} żądań dziennie.",
+          "measureNo": "Licencja Measure jest bezpłatna i nie wymaga karty; aktywuje ją osoba z rolą „{owner}” lub „{admin}”. Mierzy do {seats, number} stanowisk i {requests, number} żądań dziennie."
         },
         "account": {
           "title": "Konto i plan",
@@ -110,7 +174,8 @@
         },
         "finish": {
           "title": "Powtórz, kiedy chcesz",
-          "body": "Ten przewodnik uruchomisz ponownie przyciskiem „Zobacz przewodnik” na górnym pasku każdej strony panelu."
+          "body": "Ten przewodnik uruchomisz ponownie przyciskiem „Zobacz przewodnik” na górnym pasku każdej strony panelu.",
+          "planChange": "Jeśli zmienisz plan, przewodnik po nowym planie pojawi się raz, aby pokazać Ci, co się zmienia."
         }
       }
     }

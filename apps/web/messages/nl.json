@@ -86,23 +86,87 @@
       "steps": {
         "welcome": {
           "title": "Welkom bij UnTwice",
-          "body": "Dit dashboard laat zien wat je aan LLM's uitgeeft en wat de laag bespaart, gemeten op je eigen verkeer. Wat niet is gemeten, wordt in woorden gezegd en nooit als nul getoond."
+          "body": "Dit dashboard laat zien wat je aan LLM's uitgeeft en wat de laag bespaart, gemeten op je eigen verkeer. Wat niet is gemeten, wordt in woorden gezegd en nooit als nul getoond.",
+          "bodyPaid": "Je organisatie heeft een betaald abonnement. Deze gids laat je stap voor stap zien waar alles staat wat erbij hoort en waarvoor het dient.",
+          "bodyMeasure": "Je organisatie gebruikt de gratis Measure-licentie: de laag past haar hefbomen toe en dit dashboard meet wat je bespaart, binnen de limieten van Measure. Deze gids laat je zien waar alles staat en, aan het eind, wat een betaald abonnement toevoegt.",
+          "bodySinPlan": "Op dit moment heb je geen actieve licentie, dus dit dashboard meet nog niets. Deze gids laat je zien waar alles staat en hoe je begint.",
+          "controls": "Ga verder met “{next}” en terug met “{prev}”. Je kunt de gids altijd sluiten en later hervatten via de knop “{open}” in de bovenbalk."
         },
-        "nav": {
-          "title": "Drie groepen, één route",
-          "body": "Aan de slag brengt je naar het overzicht en de installatie. Besparen bundelt het bewijs en het afschrift. Je organisatie bevat machines en het account."
+        "plan": {
+          "title": "Je abonnement: {plan}",
+          "wherePill": "Bovenaan, naast de naam van je organisatie, laat het label “{pill}” je altijd zien met welk abonnement dit dashboard werkt.",
+          "whereAccount": "In “{account}” zie je altijd met welk abonnement je organisatie werkt.",
+          "howPro": "Pro betaal je per seat. Een seat is een machine of service-identiteit die de laag gebruikt, geen persoon: je kunt je hele team uitnodigen zonder dat wat je betaalt verandert.",
+          "howTeam": "Team is een vast bedrag waarin al een aantal seats zit. Een seat is een machine of service-identiteit die de laag gebruikt, geen persoon: je kunt je hele team uitnodigen zonder dat wat je betaalt verandert.",
+          "howOther": "Je organisatie betaalt via een eigen regeling. Hoe je bedrag wordt berekend, legt “{extracto}” uit, met je eigen cijfers.",
+          "paidMeasures": "Met een betaald abonnement meet dit dashboard al je seats en al je verkeer, zonder de limieten van de gratis Measure-licentie.",
+          "manageYes": "Seats, kaart en factuurgegevens wijzig je via “{account}”; aan het eind van deze gids zie je hoe.",
+          "manageNo": "Wijzigingen in het abonnement, de seats of de betaalmethode worden gedaan door iemand met de rol “{owner}”, “{admin}” of “{billing}”."
+        },
+        "verdict": {
+          "title": "Wat je bespaart, in één oogopslag",
+          "body": "Dit hoofdcijfer vat samen wat je in de gekozen periode aan taalmodellen hebt uitgegeven en wat de laag je heeft bespaard, gemeten op je eigen verkeer.",
+          "bodyOverview": "In “{overview}” begint het resultatendeel met een hoofdcijfer dat samenvat wat je in de gekozen periode aan taalmodellen hebt uitgegeven en wat de laag je heeft bespaard, gemeten op je eigen verkeer.",
+          "range": "Met de periodekiezer van het hoofdcijfer verander je welke dagen worden samengevat. De periode staat in het adres van de pagina, zodat je die kunt delen of er later naar terug kunt gaan.",
+          "words": "Wat nog niet gemeten kan worden, wordt in woorden gezegd, nooit als nul: een nul zou een verzonnen cijfer zijn."
+        },
+        "medir": {
+          "title": "Je besparing met Measure",
+          "body": "Deze kaart houdt gemeten en geschat gescheiden. Gemeten komt van de teller van je eigen provider; geschat zijn de aanroepen die de laag heeft vermeden, gewaardeerd tegen de lijstprijs.",
+          "bodyOverview": "In “{overview}”, in hetzelfde deel als het hoofdcijfer, houdt een kaart gemeten en geschat gescheiden. Gemeten komt van de teller van je eigen provider; geschat zijn de aanroepen die de laag heeft vermeden, gewaardeerd tegen de lijstprijs.",
+          "shadow": "Als een machine alleen observeert (een oudere client of de alleen-observeren-modus), zie je ook “{shadow}”: dat is hypothetisch, staat als zodanig gelabeld en wordt nooit bij je echte besparing opgeteld.",
+          "free": "Wat je met Measure bespaart, wordt niet gefactureerd: de licentie is gratis."
         },
         "setup": {
           "title": "Eerste stappen en je voortgang",
-          "body": "De mijlpalen van de inrichting worden door het product gemeten. Kies er een om de instructie te openen: hij wordt pas voltooid als het echte signaal binnenkomt."
+          "body": "Deze kaart volgt je inrichting mijlpaal voor mijlpaal: het account, de licentie, de installatie van de laag, het eerste echte verzoek en het eerste rapport. Kies een mijlpaal om de instructies te openen.",
+          "bodyEntryKeys": "In “{install}” vind je de installatiegids stap voor stap: je licentie en sleutel, de installatie van de laag met de SDK of de gateway, en het eerste echte verzoek.",
+          "bodyEntryView": "In “{install}” vind je de installatiegids stap voor stap. Sleutels worden gemaakt door iemand met de rol “{owner}” of “{admin}”; daar kun je volgen hoe de inrichting vordert.",
+          "bodyEntry": "In “{install}” vind je de installatiegids stap voor stap.",
+          "signal": "Elke mijlpaal springt pas op “{done}” als het product het echte signaal ontvangt; niemand vinkt hem met de hand af."
         },
         "proof": {
           "title": "Bewijs en onderbouwing",
-          "body": "Drie tabbladen: de openbare benchmark, je eigen A/B en de verificateur. Referentiegegevens worden nooit als de jouwe gepresenteerd."
+          "intro": "“{proof}” bundelt in drie tabbladen het bewijs dat de besparing echt is.",
+          "bench": "“{proof}” toont wat de openbare benchmark heeft gemeten, met het bijbehorende interval: het is een referentie en wordt nooit als jouw besparing gepresenteerd.",
+          "yourBench": "“{yourBench}” vergelijkt op een steekproef van je eigen verkeer elk geoptimaliseerd verzoek met hetzelfde verzoek zonder optimalisatie, allebei gemeten door je provider. Het werkt zodra je verificatiesampling aanzet.",
+          "verify": "“{verify}” berekent in je browser hoeveel je met je eigen gebruiksgegevens zou besparen; er verlaat niets de pagina."
+        },
+        "extracto": {
+          "title": "Je afschrift",
+          "body": "“{extracto}” houdt drie dingen gescheiden: wat je in de periode hebt uitgegeven en bespaard, gemeten; hoe je contract wordt gefactureerd; en de commissiehistorie, een oudere regeling die gesloten is voor nieuwe klanten.",
+          "fixed": "Met {plan} betaal je een vast bedrag, of je nu bespaart of niet, en er is geen commissie op wat je bespaart.",
+          "other": "Daar zie je, met je eigen cijfers, volgens welke regeling je organisatie wordt gefactureerd."
         },
         "team": {
-          "title": "Je team · Account en abonnement",
-          "body": "Nodig mensen uit en wijs rollen toe. Een lid is geen plaats: plaatsen zijn machines of service-identiteiten. Bekijk je abonnement, plaatsen en facturering en beheer het abonnement vanaf hier."
+          "title": "Je team en hun rollen",
+          "body": "In “{team}” nodig je mensen uit per e-mail en kies je hun rol: “{member}” ziet het dashboard; “{billing}” kan daarnaast een abonnement afsluiten en de facturatie beheren; “{admin}” kan alles behalve het eigendom overdragen, wat alleen “{owner}” kan.",
+          "seats": "Een persoon is geen seat: seats zijn de machines of service-identiteiten die de laag gebruiken."
+        },
+        "machines": {
+          "title": "Machines en seats",
+          "body": "In “{maquinas}” zie je elke machine of service-identiteit die de laag gebruikt: dat zijn je seats, geteld per kalendermaand.",
+          "count": "Het getal naast “{maquinas}” laat zien hoeveel van de seats die je betaalt deze maand in gebruik zijn.",
+          "overage": "Gebruik je in een maand meer seats dan je hebt afgesloten, dan wordt het extra gebruik bij het afsluiten van de maand gefactureerd; in “{account}” zie je hoe, afhankelijk van of je per maand of per jaar betaalt.",
+          "measure": "Measure meet tot {seats, number} seats per maand. Gebruik je er meer, dan blijft de laag op al je machines besparen, maar meet het dashboard de machines boven die limiet niet meer."
+        },
+        "billing": {
+          "title": "Je abonnement beheren",
+          "body": "In “{account}” zie je je abonnement en je seats. De knop “{manage}” opent het betaalportaal van Stripe.",
+          "portal": "Daar wijzig je je kaart, download je je facturen, corrigeer je je factuurgegevens en pas je het aantal seats aan.",
+          "cancel": "Je kunt ook opzeggen: het abonnement blijft actief tot het einde van de periode die je al hebt betaald.",
+          "bodyOther": "In “{account}” zie je je abonnement en je seats, en van daaruit wordt het abonnement van je organisatie beheerd."
+        },
+        "upgrade": {
+          "titleMeasure": "Wat een betaald abonnement toevoegt",
+          "limits": "Measure is gratis voor één organisatie en meet tot {seats, number} seats en {requests, number} verzoeken per dag. Daarboven blijft de laag besparen, maar meet het dashboard het extra deel niet meer.",
+          "paid": "Een betaald abonnement heft die limieten op en meet al je seats en al je verkeer. Er zijn er twee: Pro, dat je per seat betaalt, en Team, een vast bedrag met inbegrepen seats. Geen van beide rekent commissie over wat je bespaart.",
+          "buyYes": "Heb je er een nodig, dan sluit je het af in “{account}”.",
+          "buyNo": "Afsluiten doet iemand met de rol “{owner}”, “{admin}” of “{billing}”.",
+          "titleSinPlan": "Zo begin je met meten",
+          "none": "Zonder actieve licentie meet dit dashboard nog niets.",
+          "measureYes": "De Measure-licentie is gratis en vraagt geen kaart: je activeert hem in “{install}”. Hij meet tot {seats, number} seats en {requests, number} verzoeken per dag.",
+          "measureNo": "De Measure-licentie is gratis en vraagt geen kaart; iemand met de rol “{owner}” of “{admin}” activeert hem. Hij meet tot {seats, number} seats en {requests, number} verzoeken per dag."
         },
         "account": {
           "title": "Account en abonnement",
@@ -110,7 +174,8 @@
         },
         "finish": {
           "title": "Herhaal wanneer je wilt",
-          "body": "Deze tour begint opnieuw via ‘Tour bekijken’ in de bovenbalk van elke dashboardpagina."
+          "body": "Deze tour begint opnieuw via ‘Tour bekijken’ in de bovenbalk van elke dashboardpagina.",
+          "planChange": "Als je van abonnement wisselt, verschijnt de gids voor je nieuwe abonnement één keer, om je te laten zien wat er verandert."
         }
       }
     }
