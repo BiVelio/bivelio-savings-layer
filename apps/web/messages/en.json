@@ -473,7 +473,7 @@
     "account": {
       "metaTitle": "Account · UnTwice",
       "eyebrow": "Account",
-      "title": "Your BiVelio account",
+      "title": "Your UnTwice account",
       "intro": "One account across the BiVelio suite."
     },
     "verdictHero": {
@@ -663,7 +663,7 @@
       "errNetwork": "Network error — please try again.",
       "errNotRecognized": "Not recognized — check for typos, or create a new key above.",
       "errUnexpected": "Unexpected response ({status}). Try again in a moment.",
-      "keyNoPlan": "Key recognized, but this organization has no active BiVelio license or subscription, so its usage is refused. Subscribe or renew from Account, then test again.",
+      "keyNoPlan": "Key recognized, but this organization has no active UnTwice license or subscription, so its usage is refused. Subscribe or renew from Account, then test again.",
       "keyLabel": "your service-account key{suffix} — shown once, copy it now",
       "passHint": "Pass it as <code>serviceAccountKey</code>. It's pre-filled below — hit <b>Test my key</b> to confirm it's live.",
       "creating": "Creating…",
@@ -1777,7 +1777,7 @@
     }
   },
   "invitacion": {
-    "metaTitle": "Invitation · BiVelio",
+    "metaTitle": "Invitation · UnTwice",
     "title": "You've been invited to an organization",
     "comprobando": "Checking the invitation…",
     "aceptar": "Accept the invitation",

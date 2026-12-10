@@ -473,7 +473,7 @@
     "account": {
       "metaTitle": "Account · UnTwice",
       "eyebrow": "Account",
-      "title": "Il tuo account BiVelio",
+      "title": "Il tuo account UnTwice",
       "intro": "Un unico account per tutta la suite BiVelio."
     },
     "verdictHero": {
@@ -663,7 +663,7 @@
       "errNetwork": "Errore di rete — riprova.",
       "errNotRecognized": "Non riconosciuta — controlla eventuali errori di battitura, o crea una nuova chiave sopra.",
       "errUnexpected": "Risposta imprevista ({status}). Riprova tra un momento.",
-      "keyNoPlan": "Chiave riconosciuta, ma questa organizzazione non ha né una licenza né un abbonamento BiVelio attivo, quindi il suo utilizzo viene rifiutato. Abbonati o rinnova da Account, poi riprova.",
+      "keyNoPlan": "Chiave riconosciuta, ma questa organizzazione non ha né una licenza né un abbonamento UnTwice attivo, quindi il suo utilizzo viene rifiutato. Abbonati o rinnova da Account, poi riprova.",
       "keyLabel": "la tua chiave dell'account di servizio{suffix} — mostrata una sola volta, copiala ora",
       "passHint": "Passala come <code>serviceAccountKey</code>. È già compilata sotto — premi <b>Prova la mia chiave</b> per confermare che è attiva.",
       "creating": "Creazione in corso…",
@@ -1777,7 +1777,7 @@
     }
   },
   "invitacion": {
-    "metaTitle": "Invito · BiVelio",
+    "metaTitle": "Invito · UnTwice",
     "title": "Le è stato chiesto di unirsi a un'organizzazione",
     "comprobando": "Verifica dell'invito…",
     "aceptar": "Accetta l'invito",
