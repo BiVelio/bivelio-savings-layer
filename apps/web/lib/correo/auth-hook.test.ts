@@ -101,6 +101,66 @@ describe("elegirProducto — por el dominio del redirect", () => {
   });
 });
 
+describe("elegirProducto — app.untwice.com es Savings (la mudanza de las cuentas)", () => {
+  it("un redirect a app.untwice.com recibe el correo de Savings, no el de GPOS", () => {
+    expect(elegirProducto("https://app.untwice.com/auth/callback?next=/en/dashboard")).toBe("savings");
+    expect(elegirProducto("https://app.untwice.com/auth/callback?next=%2Fes%2Fdashboard&gclid=abc")).toBe("savings");
+    expect(elegirProducto("https://APP.UnTwice.com/auth/callback")).toBe("savings");
+    expect(elegirProducto("https://app.untwice.com")).toBe("savings");
+  });
+
+  it("y lleva la plantilla de Savings, con el enlace al host del redirect", () => {
+    const redirect = "https://app.untwice.com/auth/callback?next=/en/dashboard";
+    const producto = elegirProducto(redirect);
+    const marca = elegirMarca(producto, redirect, {});
+    expect(marca).toBe("savings");
+    expect(idiomaDe(redirect)).toBe("en");
+    const enlace = construirEnlace(producto, redirect, "th_u", "signup", {});
+    expect(enlace).toBe("https://app.untwice.com/auth/callback?next=%2Fen%2Fdashboard&token_hash=th_u&type=signup");
+
+    // El mismo correo que recibe hoy un alta en savings.bivelio.com, salvo el enlace.
+    const base = { accion: "signup", idioma: "en", destinatario: "a@b.example" } as const;
+    const nuevo = componerCorreoAuth({ ...base, producto, marca, enlace });
+    const deHoy = componerCorreoAuth({ ...base, producto: "savings", marca: "savings", enlace: "ENLACE" });
+    const sinEnlace = (s: string) => s.split(enlace).join("ENLACE").split(enlace.replace(/&/g, "&amp;")).join("ENLACE");
+    expect(nuevo.asunto).toBe(deHoy.asunto);
+    expect(sinEnlace(nuevo.texto)).toBe(deHoy.texto);
+    expect(sinEnlace(nuevo.html)).toBe(deHoy.html);
+    // Y no es el de GPOS.
+    const gpos = componerCorreoAuth({ ...base, producto: "gpos", marca: "gpos", enlace: "ENLACE" });
+    expect(sinEnlace(nuevo.html)).not.toBe(gpos.html);
+  });
+
+  it("⛔ cuenta el HOST exacto, no que la cadena lo contenga", () => {
+    // Otros hosts de untwice y parecidos: como hasta hoy, GPOS.
+    expect(elegirProducto("https://untwice.com/auth/callback")).toBe("gpos");
+    expect(elegirProducto("https://www.untwice.com/auth/callback")).toBe("gpos");
+    expect(elegirProducto("https://app.untwice.com.otro.example/auth/callback")).toBe("gpos");
+    expect(elegirProducto("https://xapp.untwice.com/auth/callback")).toBe("gpos");
+    expect(elegirProducto("https://otro.example/app.untwice.com/auth/callback")).toBe("gpos");
+    expect(elegirProducto("https://app.untwice.com@otro.example/auth/callback")).toBe("gpos");
+    expect(elegirProducto("app.untwice.com")).toBe("gpos"); // no es una URL
+    // solo https, sin puerto ni usuario, como exige callbackPorDefecto para construir enlaces
+    expect(elegirProducto("http://app.untwice.com/auth/callback")).toBe("gpos");
+    expect(elegirProducto("https://app.untwice.com:8443/auth/callback")).toBe("gpos");
+    expect(elegirProducto("https://user@app.untwice.com/auth/callback")).toBe("gpos");
+    expect(elegirProducto("javascript://app.untwice.com/%0aalert(1)")).toBe("gpos");
+    expect(elegirProducto("ftp://app.untwice.com/x")).toBe("gpos");
+  });
+
+  it("⛔ un correo de Shield/Privacy o de GPOS que MENCIONA app.untwice.com no pasa a ser de Savings", () => {
+    const dentro = "?next=https%3A%2F%2Fapp.untwice.com%2Fen%2Fdashboard";
+    const crudo = "?next=https://app.untwice.com/en/dashboard";
+    for (const q of [dentro, crudo]) {
+      expect(elegirProducto(`https://shield.bivelio.com/auth/callback${q}`), q).toBe("privacy");
+      expect(elegirProducto(`https://privacy.bivelio.com/auth/callback${q}`), q).toBe("privacy");
+      expect(elegirProducto(`https://bivelio-shield-git-rama-x.vercel.app/auth/callback${q}`), q).toBe("privacy");
+      expect(elegirProducto(`https://app.bivelio.com/auth/callback${q}`), q).toBe("gpos");
+      expect(elegirProducto(`https://desconocido.example/auth/callback${q}`), q).toBe("gpos");
+    }
+  });
+});
+
 describe("el callback por defecto de privacy — el interruptor del día del cambio", () => {
   const SHIELD = "https://shield.bivelio.com/auth/callback";
   afterEach(() => vi.restoreAllMocks());

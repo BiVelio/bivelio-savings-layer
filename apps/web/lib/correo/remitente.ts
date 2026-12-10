@@ -13,6 +13,9 @@
  *   BVSALA_CORREO_RESPONDER_A         a dónde van las respuestas (reply_to)
  *   BVSALA_CORREO_REMITENTE_ALERTAS   remitente de las alertas críticas; si no
  *                                     está, se usa BVSALA_CORREO_REMITENTE
+ *   BVSALA_CORREO_REMITENTE_SAVINGS   remitente SOLO de los correos de Savings
+ *                                     (ver `remitenteDe`); si no está, se usa
+ *                                     BVSALA_CORREO_REMITENTE
  *
  * Vacías (hoy) = exactamente lo de antes. Un valor que no parezca una dirección
  * (o «Nombre <dirección>») se IGNORA con un aviso: una errata no puede dejar sin
@@ -31,6 +34,7 @@ export const REMITENTE_ALERTAS_POR_DEFECTO = "BiVelio Savings <alertas@bivelio.c
 export const VAR_REMITENTE = "BVSALA_CORREO_REMITENTE";
 export const VAR_RESPONDER_A = "BVSALA_CORREO_RESPONDER_A";
 export const VAR_REMITENTE_ALERTAS = "BVSALA_CORREO_REMITENTE_ALERTAS";
+export const VAR_REMITENTE_SAVINGS = "BVSALA_CORREO_REMITENTE_SAVINGS";
 
 const DIRECCION = /^[^\s@<>",;]+@[^\s@<>",;.]+(?:\.[^\s@<>",;.]+)+$/;
 const CON_NOMBRE = /^([^<>"\r\n,;]{1,80}) <([^<>\s]+)>$/;
@@ -52,6 +56,21 @@ function leer(env: Entorno, nombre: string): string | undefined {
 
 export function remitente(env: Entorno = process.env): string {
   return leer(env, VAR_REMITENTE) ?? REMITENTE_POR_DEFECTO;
+}
+
+/**
+ * EL REMITENTE DE CADA PRODUCTO. La ruta del Send Email Hook manda los correos
+ * de tres productos (Savings, Privacy/Shield y GPOS) y hasta hoy todos salían
+ * con el mismo nombre: cambiar `BVSALA_CORREO_REMITENTE` para Savings se lo
+ * cambiaba también a Shield y a GPOS.
+ *
+ * Savings puede llevar el suyo en `BVSALA_CORREO_REMITENTE_SAVINGS`. Vacía
+ * (hoy) = el remitente general, es decir, exactamente lo de antes; inválida =
+ * se ignora con aviso y queda el general. Privacy/Shield y GPOS NO la leen
+ * nunca: siempre el general. Deshacer = borrarla y redesplegar.
+ */
+export function remitenteDe(producto: "savings" | "privacy" | "gpos", env: Entorno = process.env): string {
+  return (producto === "savings" ? leer(env, VAR_REMITENTE_SAVINGS) : undefined) ?? remitente(env);
 }
 
 export function responderA(env: Entorno = process.env): string {
