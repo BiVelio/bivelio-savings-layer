@@ -281,7 +281,7 @@ prompts, completions or provider keys; [LICENSE-CLOUD.md](https://github.com/BiV
 **[savings.bivelio.com/privacy](https://savings.bivelio.com/privacy)** says how long
 each one is kept.
 
-Get a key at **[savings.bivelio.com](https://savings.bivelio.com)**.
+Get a key at **[app.untwice.com](https://app.untwice.com)**.
 Onboarding & general questions: **support@bivelio.com** · licensing & compliance:
 **privacy@bivelio.com** · technical: **team@bivelio.com**.
 
@@ -462,7 +462,7 @@ to a built‑in estimate and the reconstructed savings are less accurate. Either
 saving where the layer removed something is reported as `estimated` and kept apart
 from the measured figures — the SDK warns once when the tokenizer is missing.
 
-**2 · The cloud (optional)** — a [BiVelio key](https://savings.bivelio.com/dashboard/install)
+**2 · The cloud (optional)** — a [key](https://app.untwice.com/dashboard/install)
 adds the team dashboard, shared measurement, seats and license management. Skip this
 step and nothing changes except the dashboard: the layer keeps working, fully, offline.
 Take the free Measure key and no lever is switched off (a paid license has one exception in
@@ -973,9 +973,7 @@ export BVSALA_SEAT_ID=worker-03   # stable per replica; [A-Za-z0-9._:/-], max 12
 **#1 Project of the Week on Peerlist.** Thank you to everyone who upvoted, commented and tried it.
 
 <p align="center">
-  <a href="https://peerlist.io/bivelio/project/bivelio-savings-layer"><img src="https://raw.githubusercontent.com/BiVelio/bivelio-savings-layer/main/apps/web/public/brand/peerlist-gracias-1200.webp" alt="Thank you! The people who backed us on Peerlist" width="600"></a>
+  <a href="https://peerlist.io/bivelio/project/bivelio-savings-layer"><img src="https://raw.githubusercontent.com/BiVelio/bivelio-savings-layer/main/apps/web/public/brand/peerlist-gracias-1200.webp" alt="Our Peerlist supporters" width="600"></a>
 </p>
-
----
 
 © 2026 BiVelio Inc. All rights reserved. BV‑SALA is a trademark of BiVelio Inc.
