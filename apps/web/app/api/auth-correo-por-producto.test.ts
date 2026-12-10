@@ -12,7 +12,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
  *  1. Para las mismas entradas, lo que se entrega a Resend (remitente, reply_to,
  *     destinatario, asunto, HTML y texto) es idéntico BYTE A BYTE a lo que salía
  *     antes. Las huellas de abajo se generaron con el código de `main` ANTES de
- *     tocar nada (81434f5e) y no se han regenerado después.
+ *     tocar nada (81434f5e) y no se han regenerado después — salvo las de
+ *     Savings, que cambiaron A PROPÓSITO el 10-12-2026 cuando sus correos pasaron
+ *     a ser de UnTwice (carcasa, copy y remitente; pedido del dueño). Las de
+ *     Privacy/Shield y GPOS siguen siendo las de 81434f5e.
  *  2. Un redirect a app.untwice.com recibe la plantilla de Savings, no la de GPOS.
  *  3. El remitente propio de Savings no cambia nada mientras su variable esté
  *     vacía, y con ella puesta no toca ni a Shield ni a GPOS.
@@ -137,7 +140,8 @@ const DE_SIEMPRE: Record<string, Caso> = {
   "gpos · redirect vacío": { redirect: "" },
   "gpos · dominio desconocido": { redirect: "https://desconocido.example/auth/callback?next=/en/x" },
   "gpos · otro subdominio": { redirect: "https://otra.bivelio.com/auth/callback" },
-  // Savings en su dominio de hoy: tampoco cambia nada.
+  // Savings en su dominio de hoy. Desde el 10-12-2026 sale como UnTwice: sus
+  // huellas son las NUEVAS (ver la cabecera), y se fijan igual que las otras.
   "savings · signup · es": { redirect: "https://savings.bivelio.com/auth/callback?next=/es/dashboard" },
   "savings · signup · en": { redirect: "https://savings.bivelio.com/auth/callback?next=/en/dashboard" },
   "savings · recovery · de": { redirect: "https://savings.bivelio.com/auth/callback?next=/de/reset-password", accion: "recovery" },
@@ -155,7 +159,7 @@ async function huellasDeSiempre(): Promise<Record<string, string>> {
 }
 
 describe("los correos de siempre, byte a byte", () => {
-  it("lo entregado a Resend no cambia para Privacy/Shield, GPOS ni Savings en su dominio", async () => {
+  it("lo entregado a Resend no cambia para Privacy/Shield ni GPOS; Savings, el de UnTwice", async () => {
     expect(await huellasDeSiempre()).toMatchInlineSnapshot(`
       {
         "gpos · dominio desconocido": "941f832fa08927197217d2602e3c0b1acf2737a82a28e90d88d45e6549e4d554",
@@ -173,12 +177,12 @@ describe("los correos de siempre, byte a byte", () => {
         "privacy · signup · en": "9409b283eedf33a4b16ad054d851e2023aaf464694e17cb1863e1604cd466e4f",
         "privacy · signup · es": "e11c5c4c3a09852281b0aac87140378d69212fcb2044f4824da9094249272ab9",
         "privacy · sin ruta": "668b21373c197a0186c5efafc64105317903ace54412560f2011cd82fdb337ad",
-        "savings · magiclink · ca": "aad9c610f0d297efc284303a337ab997a8269195061ee19dfcc22057f7b59101",
-        "savings · preview": "6c35d1fdde6e85fa23d3b4f3d0745315eafdfcce50ac59f616f298939f8b573b",
-        "savings · reauthentication (código)": "f69401f7b91c1c7add862b06c1d2ea6e699052e5fe43225eb69c6a1164175fc4",
-        "savings · recovery · de": "662b06efe380e1adc7fa0d5d899c973040b7a6831a3e4cf25b6646653e7f127f",
-        "savings · signup · en": "477ad9f69cb4bc765449d17b5dc835610e9f1abe5a8b32eaab1c2f518bd1a08d",
-        "savings · signup · es": "0a20cbfd8b0bccef1b1a2e492cac10d9c266e684c34568cc36b961a9cecb72ad",
+        "savings · magiclink · ca": "e302cc5103e6ff1b65eeedbb0d92b967a56887bc557b557f6d4e436acc3ca20f",
+        "savings · preview": "dbc2d288bb07339b4153cca19e98305e3a586b3624fa76f0141f002e3a2a13b8",
+        "savings · reauthentication (código)": "2d8508669c3a07f37ec677c09ad5fcc941709162345a970993d911949381607d",
+        "savings · recovery · de": "d2a881d2c6c11aac14a2e7b27b72d6c5c83a6cc4f32b51d4fdc2b779d6b10e2a",
+        "savings · signup · en": "6fa43996807c04319d61df910205f4d26de6d799120b8cf2bc976f97e08b8273",
+        "savings · signup · es": "bd166ea984dc1439931cb5b688602b9d9c4ed981848abc89271e17a7166e7c4b",
         "shield · email_change · es": "85828f244760183096af4a418607a044364902fb23bf8bb201b292c7017fb41c",
         "shield · invite · en": "dd3b482e3658b442b87bee165a03d5ccb284b96eb3415658ed745edac6cc7b13",
         "shield · magiclink · ca": "d49825c4f5be3778e9e792253211d50e62311d85635956f8b6e2eb05182a5327",
@@ -192,10 +196,12 @@ describe("los correos de siempre, byte a byte", () => {
     `);
   });
 
-  it("y sale de quien salía: el remitente y el reply_to de siempre, en los tres productos", async () => {
+  it("y sale de quien salía: el remitente y el reply_to de siempre; Savings, con el nombre de UnTwice", async () => {
     for (const [nombre, caso] of Object.entries(DE_SIEMPRE)) {
       const { cuerpo } = await enviar(caso);
-      expect(cuerpo.from, nombre).toBe("BiVelio <no-reply@bivelio.com>");
+      expect(cuerpo.from, nombre).toBe(
+        nombre.startsWith("savings") ? "UnTwice <no-reply@bivelio.com>" : "BiVelio <no-reply@bivelio.com>",
+      );
       expect(cuerpo.reply_to, nombre).toBe("support@bivelio.com");
     }
   });
@@ -214,11 +220,12 @@ describe("app.untwice.com es Savings", () => {
     expect(nuevo.text).toContain("https://app.untwice.com/auth/callback?next=%2Fen%2Fdashboard&token_hash=th_congelado&type=signup");
 
     // Idéntico al de savings.bivelio.com salvo el host del enlace: misma plantilla,
-    // mismo logo, mismo pie, mismo remitente. Nada visible cambia todavía.
-    const aSavings = (s: string) => s.split("https://app.untwice.com/").join("https://savings.bivelio.com/");
+    // mismo logo, mismo pie, mismo remitente. (El logo vive en app.untwice.com en
+    // los dos: por eso se cambia solo el host del ENLACE.)
+    const aSavings = (s: string) => s.split("https://app.untwice.com/auth/").join("https://savings.bivelio.com/auth/");
     expect({ ...nuevo, html: aSavings(nuevo.html), text: aSavings(nuevo.text) }).toEqual(deHoy);
     // Y no es el de GPOS (su logo y su pie son los de app.bivelio.com).
-    expect(nuevo.html).toContain("https://savings.bivelio.com/correo/logo-savings.png");
+    expect(nuevo.html).toContain("https://app.untwice.com/correo/untwice-logo.png");
     expect(gpos.html).toContain("https://app.bivelio.com/logo-bivelio.png");
     expect(nuevo.html).not.toContain("app.bivelio.com");
   });
@@ -228,7 +235,7 @@ describe("app.untwice.com es Savings", () => {
       const redirect = "https://app.untwice.com/auth/callback?next=/es/dashboard";
       const nuevo = (await enviar({ redirect, accion, sinEnlace })).cuerpo;
       const deHoy = (await enviar({ redirect: redirect.replace("app.untwice.com", "savings.bivelio.com"), accion, sinEnlace })).cuerpo;
-      const aSavings = (s: string) => s.split("https://app.untwice.com/").join("https://savings.bivelio.com/");
+      const aSavings = (s: string) => s.split("https://app.untwice.com/auth/").join("https://savings.bivelio.com/auth/");
       expect({ ...nuevo, html: aSavings(nuevo.html), text: aSavings(nuevo.text) }, accion).toEqual(deHoy);
     }
   });
@@ -240,7 +247,9 @@ describe("app.untwice.com es Savings", () => {
 });
 
 describe("el remitente propio de Savings (BVSALA_CORREO_REMITENTE_SAVINGS)", () => {
-  const UNTWICE = "UnTwice <no-reply@bivelio.com>";
+  // Distinto del nombre por defecto de Savings («UnTwice <no-reply@bivelio.com>»),
+  // para que se vea que la variable manda.
+  const UNTWICE = "UnTwice <no-reply@correo.untwice.example>";
 
   it("con la variable puesta, Privacy/Shield y GPOS siguen byte a byte; de Savings solo cambia el remitente", async () => {
     const antes = await huellasDeSiempre();
@@ -265,11 +274,35 @@ describe("el remitente propio de Savings (BVSALA_CORREO_REMITENTE_SAVINGS)", () 
     }
   });
 
-  it("⛔ un valor inválido se ignora: Savings sale con el de siempre", async () => {
+  it("⛔ un valor inválido se ignora: Savings sale con el de por defecto (UnTwice, en bivelio.com)", async () => {
     const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
     process.env.BVSALA_CORREO_REMITENTE_SAVINGS = "UnTwice <no-reply@bivelio.com>\r\nBcc: x@y.z";
-    expect((await enviar(DE_SIEMPRE["savings · signup · es"]!)).cuerpo.from).toBe("BiVelio <no-reply@bivelio.com>");
+    expect((await enviar(DE_SIEMPRE["savings · signup · es"]!)).cuerpo.from).toBe("UnTwice <no-reply@bivelio.com>");
     expect(aviso).toHaveBeenCalled();
     aviso.mockRestore();
+  });
+});
+
+describe("Savings ya es UnTwice (10-12-2026), de punta a punta por la ruta", () => {
+  it("el alta desde app.untwice.com: remitente, asunto, logo, idioma y el enlace del hook, intacto", async () => {
+    const { cuerpo } = await enviar({ redirect: "https://app.untwice.com/auth/callback?next=/es/dashboard" });
+    const enlace = "https://app.untwice.com/auth/callback?next=%2Fes%2Fdashboard&token_hash=th_congelado&type=signup";
+    expect(cuerpo.from).toBe("UnTwice <no-reply@bivelio.com>");
+    expect(cuerpo.reply_to).toBe("support@bivelio.com");
+    expect(cuerpo.subject).toBe("Confirma tu correo para entrar en UnTwice");
+    expect(cuerpo.html).toContain('<html lang="es"');
+    expect(cuerpo.html).toContain('src="https://app.untwice.com/correo/untwice-logo.png" width="190" height="50" alt="UnTwice"');
+    // Solo en el botón (pedido del dueño, 2026-08-27); en el texto plano, tal cual.
+    expect(cuerpo.html.split(`href="${enlace.replace(/&/g, "&amp;")}"`).length - 1).toBe(1);
+    expect(cuerpo.text).toContain(enlace);
+    expect(cuerpo.html).not.toMatch(/Savings|Confirme|usted/);
+  });
+
+  it("⛔ ni Privacy/Shield ni GPOS llevan nada de UnTwice", async () => {
+    for (const [nombre, caso] of Object.entries(DE_SIEMPRE)) {
+      if (nombre.startsWith("savings")) continue;
+      const { cuerpo } = await enviar(caso);
+      expect(`${cuerpo.from}${cuerpo.subject}${cuerpo.html}${cuerpo.text}`, nombre).not.toMatch(/UnTwice|untwice/);
+    }
   });
 });

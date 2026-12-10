@@ -15,9 +15,10 @@
  *                                     está, se usa BVSALA_CORREO_REMITENTE
  *   BVSALA_CORREO_REMITENTE_SAVINGS   remitente SOLO de los correos de Savings
  *                                     (ver `remitenteDe`); si no está, se usa
- *                                     BVSALA_CORREO_REMITENTE
+ *                                     BVSALA_CORREO_REMITENTE, y si tampoco,
+ *                                     «UnTwice <no-reply@bivelio.com>»
  *
- * Vacías (hoy) = exactamente lo de antes. Un valor que no parezca una dirección
+ * Vacías (hoy) = los valores por defecto de abajo. Un valor que no parezca una dirección
  * (o «Nombre <dirección>») se IGNORA con un aviso: una errata no puede dejar sin
  * correo a nadie de una forma nueva; como mucho deja el remitente de siempre.
  * La clave de Resend sigue siendo `RESEND_API_KEY`: pasar a la clave de Savings
@@ -28,8 +29,17 @@
 export type Entorno = Readonly<Record<string, string | undefined>>;
 
 export const REMITENTE_POR_DEFECTO = "BiVelio <no-reply@bivelio.com>";
+/**
+ * Los correos de Savings (auth e invitaciones) se presentan como UnTwice desde el
+ * 10-12-2026 (decisión del dueño): la MISMA dirección, otro nombre. Pasar a una
+ * dirección @untwice.com necesita verificar ese dominio en Resend y su DNS (lo
+ * hace el dueño); hasta entonces, bivelio.com. Privacy/Shield y GPOS siguen con
+ * REMITENTE_POR_DEFECTO.
+ */
+export const REMITENTE_SAVINGS_POR_DEFECTO = "UnTwice <no-reply@bivelio.com>";
 export const RESPUESTAS_POR_DEFECTO = "support@bivelio.com";
-export const REMITENTE_ALERTAS_POR_DEFECTO = "BiVelio Savings <alertas@bivelio.com>";
+/** Las alertas las manda solo esta app (la de Savings, hoy UnTwice), a soporte. */
+export const REMITENTE_ALERTAS_POR_DEFECTO = "UnTwice <alertas@bivelio.com>";
 
 export const VAR_REMITENTE = "BVSALA_CORREO_REMITENTE";
 export const VAR_RESPONDER_A = "BVSALA_CORREO_RESPONDER_A";
@@ -64,13 +74,16 @@ export function remitente(env: Entorno = process.env): string {
  * con el mismo nombre: cambiar `BVSALA_CORREO_REMITENTE` para Savings se lo
  * cambiaba también a Shield y a GPOS.
  *
- * Savings puede llevar el suyo en `BVSALA_CORREO_REMITENTE_SAVINGS`. Vacía
- * (hoy) = el remitente general, es decir, exactamente lo de antes; inválida =
- * se ignora con aviso y queda el general. Privacy/Shield y GPOS NO la leen
- * nunca: siempre el general. Deshacer = borrarla y redesplegar.
+ * Savings, en este orden: `BVSALA_CORREO_REMITENTE_SAVINGS`; si no está (o no
+ * es válida: aviso), el general `BVSALA_CORREO_REMITENTE` si alguien lo ha
+ * puesto (p. ej. para pasar a la clave propia de Savings, limitada a su
+ * subdominio: un valor por defecto en bivelio.com no saldría); y si tampoco,
+ * «UnTwice <no-reply@bivelio.com>». Privacy/Shield y GPOS NO leen la de Savings
+ * ni su valor por defecto: siempre el general, como siempre.
  */
 export function remitenteDe(producto: "savings" | "privacy" | "gpos", env: Entorno = process.env): string {
-  return (producto === "savings" ? leer(env, VAR_REMITENTE_SAVINGS) : undefined) ?? remitente(env);
+  if (producto !== "savings") return remitente(env);
+  return leer(env, VAR_REMITENTE_SAVINGS) ?? leer(env, VAR_REMITENTE) ?? REMITENTE_SAVINGS_POR_DEFECTO;
 }
 
 export function responderA(env: Entorno = process.env): string {

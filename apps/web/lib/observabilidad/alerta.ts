@@ -33,9 +33,9 @@ export const MARCA = "[bv-sala:ALERTA]";
 
 /** Buzón por defecto. Decisión del dueño (2026-08-12). Ajustable por entorno. */
 const DESTINO_POR_DEFECTO = "support@bivelio.com";
-/* Remitente: `remitenteDeAlertas()` (lib/correo/remitente.ts). Por defecto el de
-   siempre, «BiVelio Savings <alertas@bivelio.com>»; cualquier dirección del
-   dominio verificado en la cuenta de Resend sirve. */
+/* Remitente: `remitenteDeAlertas()` (lib/correo/remitente.ts). Por defecto
+   «UnTwice <alertas@bivelio.com>» (antes «BiVelio Savings», la misma dirección);
+   cualquier dirección del dominio verificado en la cuenta de Resend sirve. */
 /** El procedimiento, versionado junto al código que dispara la alerta. */
 const MANUAL = "https://github.com/BiVelio/bivelio-savings-layer/blob/main/docs/RUNBOOK-ALERTAS.md";
 
