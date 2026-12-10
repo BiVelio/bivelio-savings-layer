@@ -8,6 +8,7 @@ import {
   HOST_DE_CUENTAS,
   IDS_DE_CLIC,
   alUsarUnEnlace,
+  reponerEnlace,
   enlaceConIdsDeClic,
   idsDeClicComoQuery,
   idsDeClicDe,
@@ -178,7 +179,7 @@ describe("el gesto sobre un enlace (lo que hace EnlacesConIdsDeClic en una pági
     return g;
   }
   function pagina(ids: Record<string, string>) {
-    const p = { href: PAGINA, ids, cambiados: new WeakSet<object>(), idas: [] as string[], ir: (href: string) => void p.idas.push(href) };
+    const p = { href: PAGINA, ids, cambiados: new WeakMap<object, { antes: string; puesto: string }>(), idas: [] as string[], ir: (href: string) => void p.idas.push(href) };
     return p;
   }
 
@@ -262,6 +263,69 @@ describe("el gesto sobre un enlace (lo que hace EnlacesConIdsDeClic en una pági
     alUsarUnEnlace(g, a, p);
     expect(g.anulado).toBe(false);
     expect(p.idas).toEqual([]);
+  });
+
+  it("⛔ «Rechazar» después de cambiar el enlace: el clic no se anula y el `href` vuelve a ser el suyo", () => {
+    for (const previo of ["focusin", "pointerdown", "touchstart", "mousedown"]) {
+      const p = pagina({ gclid: "G_1" });
+      const a = enlace("/es/signup?plan=pro");
+      alUsarUnEnlace(gesto(previo), a, p);
+      expect(a.getAttribute("href"), previo).toBe("/es/signup?plan=pro&gclid=G_1");
+      // Rechaza: ya no se recuerda ningún identificador.
+      p.ids = {};
+      const clic = gesto("click");
+      alUsarUnEnlace(clic, a, p);
+      expect(clic.anulado, previo).toBe(false);
+      expect(p.idas, previo).toEqual([]);
+      expect(a.getAttribute("href"), previo).toBe("/es/signup?plan=pro");
+      expect(p.cambiados.has(a), previo).toBe(false);
+      // Y sigue siendo un enlace cualquiera en los gestos siguientes.
+      const otro = gesto("click");
+      alUsarUnEnlace(otro, a, p);
+      expect(otro.anulado, previo).toBe(false);
+      expect(a.getAttribute("href"), previo).toBe("/es/signup?plan=pro");
+    }
+  });
+
+  it("⛔ sin identificadores, cualquier gesto sobre un enlace cambiado lo repone (abrir en otra pestaña, copiar enlace)", () => {
+    for (const g of [gesto("focusin"), gesto("contextmenu", { button: 2 }), gesto("auxclick", { button: 1 }), gesto("click", { metaKey: true })]) {
+      const p = pagina({ gclid: "G_1", wbraid: "W_1" });
+      const a = enlace("/es/login");
+      alUsarUnEnlace(gesto("pointerdown"), a, p);
+      expect(a.getAttribute("href")).toBe("/es/login?gclid=G_1&wbraid=W_1");
+      p.ids = {};
+      alUsarUnEnlace(g, a, p);
+      expect(a.getAttribute("href"), g.type).toBe("/es/login");
+      expect(g.anulado, g.type).toBe(false);
+      expect(p.idas).toEqual([]);
+    }
+  });
+
+  it("reponerEnlace: deja el `href` de antes, también tras dos cambios; si React ya lo repuso, no lo pisa", () => {
+    const p = pagina({ gclid: "G_1" });
+    const a = enlace("/es/signup?plan=pro#arriba");
+    alUsarUnEnlace(gesto("focusin"), a, p);
+    p.ids = { gclid: "G_1", gbraid: "B_1" };
+    alUsarUnEnlace(gesto("focusin"), a, p);
+    expect(a.getAttribute("href")).toBe("/es/signup?plan=pro&gclid=G_1&gbraid=B_1#arriba");
+    reponerEnlace(a, p.cambiados);
+    expect(a.getAttribute("href")).toBe("/es/signup?plan=pro#arriba");
+    expect(p.cambiados.has(a)).toBe(false);
+    reponerEnlace(a, p.cambiados); // ya olvidado: nada
+    expect(a.getAttribute("href")).toBe("/es/signup?plan=pro#arriba");
+
+    // React cambió la prop entre medias: el atributo ya no es el que pusimos.
+    const b = enlace("/es/signup");
+    alUsarUnEnlace(gesto("focusin"), b, p);
+    b.setAttribute("href", "/es/signup?plan=team");
+    reponerEnlace(b, p.cambiados);
+    expect(b.getAttribute("href")).toBe("/es/signup?plan=team");
+    expect(p.cambiados.has(b)).toBe(false);
+
+    // Un enlace que nunca se cambió no se toca.
+    const c = enlace("/es/pricing");
+    reponerEnlace(c, p.cambiados);
+    expect(c.getAttribute("href")).toBe("/es/pricing");
   });
 });
 
@@ -410,6 +474,8 @@ describe("dónde está enchufado", () => {
     expect(src).toMatch(/if \(!publica\.current\) return;[^]*alUsarUnEnlace\(/);
     // Se cambia en el gesto, no al cargar: nada de recorrer el documento.
     expect(src).not.toContain("querySelectorAll");
+    // Al rechazar, los enlaces ya cambiados vuelven a ser los suyos.
+    expect(src).toMatch(/if \(consentimiento !== "denied"\) return;[^]*?for \(const enlace of porReponer\.current\) reponerEnlace\(enlace, cambiados\.current\);/);
     // La propagación sigue: MedicionWeb cuenta el paso al alta.
     expect(src + leer("lib/medicion/ids-de-clic.ts")).not.toMatch(/stop(Immediate)?Propagation\(/);
   });

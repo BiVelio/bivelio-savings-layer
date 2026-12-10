@@ -156,14 +156,35 @@ export type GestoSobreUnEnlace = {
 };
 
 /**
+ * Los enlaces a los que se les cambió el `href`: cómo era el atributo (`antes`)
+ * y qué se le puso (`puesto`), para poder dejarlos como estaban.
+ */
+export type EnlacesCambiados = WeakMap<object, { antes: string; puesto: string }>;
+
+/**
+ * Deja un enlace cambiado como estaba y lo olvida. Si el atributo ya no es el
+ * que se le puso (React lo repuso al cambiar su prop), no se toca: solo se olvida.
+ */
+export function reponerEnlace(enlace: EnlaceDelDocumento, cambiados: EnlacesCambiados): void {
+  const cambio = cambiados.get(enlace);
+  if (!cambio) return;
+  cambiados.delete(enlace);
+  if (enlace.getAttribute("href") === cambio.puesto) enlace.setAttribute("href", cambio.antes);
+}
+
+/**
  * Un enlace está a punto de usarse (o se ha pulsado) en una página pública.
  *
  *  - Si va al alta, al acceso o al panel y le faltan identificadores, se le
- *    cambia el atributo `href` y se apunta en `cambiados`.
+ *    cambia el atributo `href` y se apunta en `cambiados`, con el que tenía.
  *  - Si el gesto es el CLIC normal sobre un enlace cambiado (ahora o en un
  *    gesto anterior: el puntero baja antes del clic), se anula y se abre su
  *    dirección completa con una carga nueva (`ir`): el `<Link>` de Next
  *    navegaría con su prop, sin la query.
+ *  - Si YA NO HAY identificadores (se pulsó «Rechazar» después de cambiarlo)
+ *    y el enlace estaba cambiado, se le repone el `href` que tenía y se
+ *    olvida: el clic sigue su curso, con la navegación de siempre y sin el
+ *    identificador (revisión del 10-12).
  *  - En cualquier otro caso —sin identificadores, otro enlace, clic con tecla
  *    o botón central, `target`, `download`, un clic ya anulado— no hace nada
  *    más: ni anula ni navega.
@@ -171,12 +192,19 @@ export type GestoSobreUnEnlace = {
 export function alUsarUnEnlace(
   gesto: GestoSobreUnEnlace,
   enlace: EnlaceDelDocumento,
-  pagina: { href: string; ids: IdsDeClic; cambiados: WeakSet<object>; ir: (href: string) => void },
+  pagina: { href: string; ids: IdsDeClic; cambiados: EnlacesCambiados; ir: (href: string) => void },
 ): void {
-  const href = enlaceConIdsDeClic(enlace.getAttribute("href") ?? "", pagina.href, pagina.ids);
+  if (idsDeClicComoQuery(pagina.ids) === "") {
+    reponerEnlace(enlace, pagina.cambiados);
+    return;
+  }
+  const actual = enlace.getAttribute("href") ?? "";
+  const href = enlaceConIdsDeClic(actual, pagina.href, pagina.ids);
   if (href !== null) {
+    // Si se cambia por segunda vez (llegó otro identificador), el de antes sigue siendo el primero.
+    const previo = pagina.cambiados.get(enlace);
     enlace.setAttribute("href", href);
-    pagina.cambiados.add(enlace);
+    pagina.cambiados.set(enlace, { antes: previo && previo.puesto === actual ? previo.antes : actual, puesto: href });
   }
   if (gesto.type !== "click" || !pagina.cambiados.has(enlace)) return;
   // React repuso el atributo (cambió su prop) y ya no hay nada que añadir: el enlace vuelve a ser el suyo.
