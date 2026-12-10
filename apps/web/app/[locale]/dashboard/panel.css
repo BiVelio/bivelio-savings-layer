@@ -145,6 +145,13 @@
 /* 1080px: la columna de la Firma de campaña (2026-11-17), la misma en todas
    las pantallas. */
 .app-inner { width: min(1080px, 100%); margin: 0 auto; }
+/* «Ajustes de cookies» al pie del panel, solo en app.untwice.com (layout.tsx,
+   SoloEnApp; 10-12-2026). En la columna del contenido, tras un filete, y con
+   cara de enlace, como en el pie de las páginas públicas. Sin `display`: la
+   regla que lo esconde mientras no se sabe el host vive en globals.css. */
+.app-pie-cookies { width: min(1080px, 100%); margin: 40px auto 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.app-ajustes-cookies { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: var(--ink-soft); cursor: pointer; }
+.app-ajustes-cookies:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 860px) {
   .app-sidebar {
     border-right: none; border-bottom: 1px solid var(--line); padding: 8px 12px;

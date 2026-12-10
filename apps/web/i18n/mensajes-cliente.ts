@@ -57,6 +57,7 @@ export const RAMAS_DEL_CLIENTE = {
     "dashboard.equipo.rolAdmin",
     "dashboard.equipo.rolBilling",
     "dashboard.equipo.rolMember",
+    "nav.newTab",
   ],
   /**
    * /dashboard/* y las galerías de desarrollo que pintan sus piezas: la

@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { GUIAS } from "@/app/[locale]/guides/lista";
 import { rutaParaVercel } from "@/lib/medicion/eventos";
 import { RUTAS_CON_GOOGLE_ADS } from "@/lib/medicion/google-ads";
-import { RUTAS_CON_AVISO_BAJO_EL_HEROE, lugarDelAviso } from "./lugar-del-aviso";
+import { RUTAS_CON_AVISO_BAJO_EL_HEROE, lugarDelAviso, type LugarDelAviso } from "./lugar-del-aviso";
 
 /**
  * EL AVISO DE COOKIES VA BAJO EL HÉROE, NO BAJO LA CABECERA (pedido del CEO,
@@ -23,6 +23,9 @@ import { RUTAS_CON_AVISO_BAJO_EL_HEROE, lugarDelAviso } from "./lugar-del-aviso"
  *  - Cada página de esa lista lo pinta JUSTO tras su héroe, y ninguna otra lo
  *    pinta.
  *  - La confirmación del alta (sin héroe) lo sigue teniendo bajo la cabecera.
+ *  - /login y /signup lo tienen bajo la tarjeta del formulario (lugar
+ *    `acceso`, lo pinta AccesoShell; solo sale en app.untwice.com:
+ *    aviso-en-el-acceso.test.ts).
  */
 
 const APP_WEB = fileURLToPath(new URL("../../", import.meta.url));
@@ -46,7 +49,7 @@ const { AvisoCookies } = await import("@/app/components/AvisoCookies");
 const { AvisoCookiesBajoElHeroe } = await import("@/app/components/AvisoCookiesBajoElHeroe");
 
 const TEXTOS = { titulo: "T", cuerpo: "C", cuerpoCorto: "c", aceptar: "A", rechazar: "R", privacidad: "P" };
-function pintar(pathname: string, lugar: "cabecera" | "heroe"): string {
+function pintar(pathname: string, lugar: LugarDelAviso): string {
   estado.pathname = pathname;
   return renderToStaticMarkup(createElement(AvisoCookies, { textos: TEXTOS, idContenido: "contenido", lugar }));
 }
@@ -66,8 +69,11 @@ describe("dónde va el aviso", () => {
       for (const camino of ["", "/how-it-works", "/pricing", "/benchmarks", "/paper", "/privacy", "/migrate-to-0.5", "/guides", `/guides/${slug}`]) {
         expect(lugarDelAviso(rutaParaVercel(`/${l}${camino}`).route), `/${l}${camino}`).toBe("heroe");
       }
-      for (const camino of ["/signup/success", "/signup", "/login", "/dashboard", "/no-existe", "/guides/no-existe"]) {
+      for (const camino of ["/signup/success", "/dashboard", "/reset-password", "/invitacion/abc", "/no-existe", "/guides/no-existe"]) {
         expect(lugarDelAviso(rutaParaVercel(`/${l}${camino}`).route), `/${l}${camino}`).toBe("cabecera");
+      }
+      for (const camino of ["/signup", "/login"]) {
+        expect(lugarDelAviso(rutaParaVercel(`/${l}${camino}`).route), `/${l}${camino}`).toBe("acceso");
       }
     }
   });
@@ -76,14 +82,23 @@ describe("dónde va el aviso", () => {
     const slug = GUIAS[0]!.slug;
     for (const ruta of ["/es", "/en", "/de/pricing", "/es/how-it-works", "/es/benchmarks", "/es/paper", "/es/privacy", "/es/migrate-to-0.5", "/es/guides", `/es/guides/${slug}`]) {
       expect(pintar(ruta, "cabecera"), ruta).toBe("");
+      expect(pintar(ruta, "acceso"), ruta).toBe("");
       const html = pintar(ruta, "heroe");
       expect(html, ruta).toMatch(/^<div role="region" class="aviso-cookies" data-lugar="heroe" aria-labelledby="[^"]+" tabindex="-1">/);
     }
     expect(pintar("/es/signup/success", "heroe")).toBe("");
+    expect(pintar("/es/signup/success", "acceso")).toBe("");
     expect(pintar("/es/signup/success", "cabecera")).toMatch(/^<div role="region" class="aviso-cookies" data-lugar="cabecera"/);
     // Sin Google Ads no hay nada que preguntar (solo sale al reabrirlo).
-    for (const ruta of ["/es/signup", "/es/login", "/es/no-existe"]) {
+    for (const ruta of ["/es/no-existe", "/es/dashboard", "/es/reset-password"]) {
+      expect(pintar(ruta, "cabecera") + pintar(ruta, "heroe") + pintar(ruta, "acceso"), ruta).toBe("");
+    }
+    // En /login y /signup, ni bajo la cabecera ni bajo un héroe: bajo la
+    // tarjeta, y en el HTML del servidor escondido hasta saber el host (solo
+    // se ve en app.untwice.com).
+    for (const ruta of ["/es/signup", "/es/login"]) {
       expect(pintar(ruta, "cabecera") + pintar(ruta, "heroe"), ruta).toBe("");
+      expect(pintar(ruta, "acceso"), ruta).toMatch(/^<div role="region" class="aviso-cookies" data-lugar="acceso" [^>]*data-host-por-saber="">/);
     }
   });
 
@@ -110,6 +125,8 @@ describe("dónde va el aviso", () => {
     expect(src).not.toContain("<section");
     // Elegido en la primera visita bajo el héroe, el foco sigue en lo que venía tras él.
     expect(src).toContain('if (lugar === "heroe" && siguiente instanceof HTMLElement) enfocarSinSaltar(siguiente);');
+    // Y bajo la tarjeta del acceso, en lo que viene tras él (el pie).
+    expect(src).toContain('else if (lugar === "acceso" && siguiente instanceof HTMLElement) enfocarSinSaltar(siguiente);');
   });
 });
 

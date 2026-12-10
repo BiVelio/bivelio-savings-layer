@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ConversionRegistro } from "@/app/components/ConversionRegistro";
 import { AccesoShell } from "@/app/components/acceso/AccesoShell";
+import { ContinuarTrasLaConversion } from "@/app/components/acceso/ContinuarTrasLaConversion";
+import { cookiesDelAcceso } from "@/app/components/acceso/cookies-del-acceso";
 import { Icono } from "@/app/components/acceso/iconos";
 import { safeNextPath } from "@/app/auth/safe-next";
 import { PLANES_EN_VENTA } from "@/lib/billing/planes";
@@ -64,7 +66,8 @@ export default async function SignupSuccessPage({
   const paso = siguientePaso(destino);
 
   return (
-    <AccesoShell>
+    // En app.untwice.com, «Ajustes de cookies» al pie: aquí se acepta para contar la conversión.
+    <AccesoShell cookies={await cookiesDelAcceso(locale)}>
       <ConversionRegistro idTransaccion={user.id} />
       <div className="acc-sent" data-tone="ok">
         <span className="acc-sent-icon" aria-hidden>
@@ -80,10 +83,11 @@ export default async function SignupSuccessPage({
         <div className="acc-sent-actions">
           {/* Navegación dura a propósito: `destino` ya trae su prefijo de idioma
               y el router de next-intl le añadiría otro (el mismo caso que el
-              login de AuthForm). */}
-          <a className="btn btn-primary btn-block" href={destino}>
+              login de AuthForm). Es el `<a>` de siempre; si la conversión aún
+              está saliendo, espera a que salga (como mucho 1,5 s). */}
+          <ContinuarTrasLaConversion className="btn btn-primary btn-block" href={destino}>
             {paso === "panel" ? t("successCta") : t("successContinue")}
-          </a>
+          </ContinuarTrasLaConversion>
         </div>
       </div>
     </AccesoShell>

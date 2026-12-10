@@ -1,5 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { cookiesDelAcceso } from "@/app/components/acceso/cookies-del-acceso";
+
 import { AceptarInvitacion } from "./AceptarInvitacion";
 
 // Las dos hojas de las páginas de acceso (el marco, la tarjeta, los campos y
@@ -33,5 +35,6 @@ export default async function PaginaInvitacion({
 }) {
   const { locale, token } = await params;
   setRequestLocale(locale);
-  return <AceptarInvitacion token={decodeURIComponent(token)} />;
+  // En app.untwice.com, «Ajustes de cookies» al pie del marco (AccesoShell).
+  return <AceptarInvitacion token={decodeURIComponent(token)} cookies={await cookiesDelAcceso(locale)} />;
 }

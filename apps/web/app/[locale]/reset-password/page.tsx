@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import ResetPasswordForm from "@/app/components/ResetPasswordForm";
 import { AccesoShell } from "@/app/components/acceso/AccesoShell";
+import { cookiesDelAcceso } from "@/app/components/acceso/cookies-del-acceso";
 import { EnlaceConDestino } from "@/app/components/acceso/EnlaceConDestino";
 
 // Las dos hojas de las páginas de acceso (el marco, la tarjeta, los campos y
@@ -23,6 +24,8 @@ export default async function ResetPasswordPage({ params }: { params: Promise<{ 
   const t = await getTranslations("auth");
   return (
     <AccesoShell
+      // En app.untwice.com, «Ajustes de cookies» al pie (AccesoShell).
+      cookies={await cookiesDelAcceso(locale)}
       pie={
         <EnlaceConDestino a="/login" className="acc-volver">
           {t("backToLogin")}
