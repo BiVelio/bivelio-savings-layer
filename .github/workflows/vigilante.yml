@@ -53,6 +53,26 @@ jobs:
             exit 1
           }
 
+      # Las cuentas viven en app.untwice.com desde el 10-12-2026, y los correos
+      # ya enviados enlazan su logo y las escenas de untwice.com: si cualquiera
+      # de los cuatro deja de responder, nadie entra o los correos salen rotos.
+      # Mismo job, cuatro curl más: no añade ejecuciones (repo público).
+      - name: app.untwice.com y las imágenes de los correos responden
+        run: |
+          fallos=0
+          comprobar() {
+            # Dos reintentos ante un 5xx o un corte pasajero; si curl no llega
+            # ni así, 000 y se siguen mirando las demás.
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 "$2") || codigo=000
+            echo "$1: $codigo"
+            [ "$codigo" = "200" ] || { echo "::error::$1 devolvió $codigo"; fallos=1; }
+          }
+          comprobar "entrar en app.untwice.com"  https://app.untwice.com/en/login
+          comprobar "alta en app.untwice.com"    https://app.untwice.com/es/signup
+          comprobar "logo de los correos"        https://app.untwice.com/correo/untwice-logo.png
+          comprobar "escena de los correos"      https://untwice.com/correo/verificar.jpg
+          exit $fallos
+
       - name: La lista de revocaciones se sirve firmada
         run: |
           codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://savings.bivelio.com/licenses/revocations)
