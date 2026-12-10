@@ -24,9 +24,11 @@ import { locales } from "@/i18n/config";
  * Dos reglas:
  *
  *  1. EN app.untwice.com (siempre, pero solo en ese host): la portada lleva al
- *     panel, y las páginas públicas llevan a la misma ruta de
- *     savings.bivelio.com. Las páginas de cuenta, la API y los ficheros se
- *     sirven.
+ *     acceso —o al panel, si el navegador trae una cookie de sesión—, y las
+ *     páginas públicas llevan a la misma ruta de savings.bivelio.com. Las
+ *     páginas de cuenta, la API y los ficheros se sirven. Ahí no hay portada:
+ *     los enlaces «al inicio» de sus páginas salen al sitio público
+ *     (`enlaceEnElHostDeCuentas`).
  *  2. LA FASE 3A, detrás de un interruptor APAGADO por defecto
  *     (`BVSALA_CUENTAS_EN_APP_UNTWICE=1`): en savings.bivelio.com y en la copia
  *     de Vercel, las páginas de cuenta y `/auth/callback` llevan a la misma ruta
@@ -42,6 +44,15 @@ import { locales } from "@/i18n/config";
 export const HOST_APP = "app.untwice.com";
 export const HOST_SAVINGS = "savings.bivelio.com";
 export const HOST_COPIA_VERCEL = "bivelio-savings-web.vercel.app";
+/** El sitio público. Hoy solo tiene `/en/` y `/es/` (ca y fr llegan en la fase 4). */
+export const HOST_SITIO_PUBLICO = "untwice.com";
+export const IDIOMAS_DEL_SITIO_PUBLICO: readonly string[] = ["en", "es"];
+
+/** La portada del sitio público en un idioma; los que aún no tiene, en inglés. */
+export function portadaDelSitioPublico(idioma: string | null | undefined): string {
+  const elegido = IDIOMAS_DEL_SITIO_PUBLICO.includes(idioma ?? "") ? idioma : "en";
+  return `https://${HOST_SITIO_PUBLICO}/${elegido}/`;
+}
 
 /** El nombre de la variable que enciende la fase 3A. Solo vale el valor `1`. */
 export const INTERRUPTOR_3A = "BVSALA_CUENTAS_EN_APP_UNTWICE";
@@ -119,11 +130,32 @@ export function clasificar(pathname: string): { idioma: string | null; clase: Cl
   return { idioma, clase: "otra" };
 }
 
+/** Adónde lleva la portada de app.untwice.com: al panel con sesión, al acceso sin ella. */
+export type PaginaDeEntrada = "dashboard" | "login";
+
 export type Decision =
   | { tipo: "servir" }
   | { tipo: "redirigir"; destino: string }
-  /** `/` en app.untwice.com: next-intl elige el idioma y se va a SU panel. */
-  | { tipo: "portada-de-app-sin-idioma" };
+  /** `/` en app.untwice.com: next-intl elige el idioma y se va a SU `pagina`. */
+  | { tipo: "portada-de-app-sin-idioma"; pagina: PaginaDeEntrada };
+
+/**
+ * ¿Trae el navegador una cookie de sesión de Auth? Se mira SOLO el nombre
+ * (`sb-<ref>-auth-token`, o sus trozos `.0`, `.1`…; con nombre propio —
+ * `NEXT_PUBLIC_BVSALA_COOKIE_SESION`—, solo esa): el middleware corre en Edge y
+ * no carga Supabase. El `-code-verifier` del PKCE no es una sesión.
+ *
+ * NO ES UNA DECISIÓN DE SEGURIDAD: solo elige a qué página lleva la portada de
+ * app.untwice.com. Con una cookie caducada, la guardia del panel (en el
+ * servidor) manda al acceso como siempre.
+ */
+export function hayCookieDeSesion(nombres: Iterable<string>, nombrePropio?: string): boolean {
+  for (const nombre of nombres) {
+    const base = nombre.replace(/\.\d+$/, "");
+    if (nombrePropio ? base === nombrePropio : /^sb-.+-auth-token$/.test(base)) return true;
+  }
+  return false;
+}
 
 /** `Host` sin puerto, en minúsculas y sin el punto final de un FQDN. */
 export function hostDe(cabecera: string | null | undefined): string {
@@ -138,17 +170,23 @@ export type Peticion = {
   search: string;
   /** El interruptor de la fase 3A; por defecto, lo que diga el entorno. */
   cuentasEnApp?: boolean;
+  /** ¿Trae cookie de sesión? (`hayCookieDeSesion`). Solo cuenta en la portada de app.untwice.com. */
+  conSesion?: boolean;
 };
 
-export function decidir({ host, pathname, search, cuentasEnApp = cuentasEnAppUntwice() }: Peticion): Decision {
+export function decidir({ host, pathname, search, cuentasEnApp = cuentasEnAppUntwice(), conSesion = false }: Peticion): Decision {
   const h = hostDe(host);
 
   if (h === HOST_APP) {
     const { idioma, clase } = clasificar(pathname);
     if (clase === "portada") {
+      // Sin sesión, DIRECTO al acceso. Antes iba siempre al panel, y su guardia
+      // devolvía al acceso tras cuatro saltos (/{L} → panel → /auth/refresh →
+      // /login → /{L}/login): un enlace «al inicio» parecía un bucle.
+      const pagina: PaginaDeEntrada = conSesion ? "dashboard" : "login";
       return idioma
-        ? { tipo: "redirigir", destino: `https://${HOST_APP}/${idioma}/dashboard${search}` }
-        : { tipo: "portada-de-app-sin-idioma" };
+        ? { tipo: "redirigir", destino: `https://${HOST_APP}/${idioma}/${pagina}${search}` }
+        : { tipo: "portada-de-app-sin-idioma", pagina };
     }
     if (clase === "publica") return { tipo: "redirigir", destino: `https://${HOST_SAVINGS}${pathname}${search}` };
     return { tipo: "servir" };
@@ -164,6 +202,41 @@ export function decidir({ host, pathname, search, cuentasEnApp = cuentasEnAppUnt
   }
 
   return { tipo: "servir" };
+}
+
+export type EnlaceEnApp =
+  /** Se queda como está: el `Link` de Next. */
+  | { tipo: "igual" }
+  /** Lleva a una página pública (otro host, tras un 307): un `<a>` normal a la misma ruta. */
+  | { tipo: "sin-next" }
+  /** «Al inicio»: un `<a>` normal al sitio público. */
+  | { tipo: "fuera"; href: string };
+
+/**
+ * QUÉ HACER CON UN ENLACE INTERNO CUANDO LA PÁGINA SE VE EN app.untwice.com
+ * (lo aplica `i18n/Enlace.tsx`, y solo en ese host). `ruta` es el `href` del
+ * `Link` de la app, sin idioma (`/`, `/#offers`, `/pricing#oferta`).
+ *
+ *  - A la portada (logo, «Volver al inicio», «Producto»…): ese host no tiene
+ *    portada, así que sale al sitio público, `https://untwice.com/{L}/`, con su
+ *    `#ancla` si la lleva.
+ *  - A una página pública: se sirve en otro host. El enlace apunta a la misma
+ *    ruta (el 307 de `decidir` lo lleva: dónde vive cada página se decide en
+ *    un solo sitio), pero como `<a>` normal. El `Link` de Next la pediría con
+ *    `fetch` —al precargarla y otra vez al pulsar—, ese `fetch` acaba en otro
+ *    origen y la CSP (`connect-src`) lo bloquea: un error en la consola por
+ *    enlace, y una petición al middleware para nada.
+ */
+export function enlaceEnElHostDeCuentas(ruta: string, idioma: string): EnlaceEnApp {
+  if (!ruta.startsWith("/") || ruta.startsWith("//")) return { tipo: "igual" };
+  const corte = ruta.search(/[?#]/);
+  const pathname = corte === -1 ? ruta : ruta.slice(0, corte);
+  const almohadilla = ruta.indexOf("#");
+  const { clase } = clasificar(pathname);
+  if (clase === "portada") {
+    return { tipo: "fuera", href: portadaDelSitioPublico(idioma) + (almohadilla === -1 ? "" : ruta.slice(almohadilla)) };
+  }
+  return clase === "publica" ? { tipo: "sin-next" } : { tipo: "igual" };
 }
 
 /** Lo mismo, desde un `Request` de un route handler (que no pasa por el middleware). */
@@ -188,12 +261,40 @@ export function decidirPeticion(request: Request): Decision {
 export function salidaTrasCerrarSesion(request: Request, cuentasEnApp: boolean = cuentasEnAppUntwice()): string | null {
   if (!cuentasEnApp) return null;
   const h = hostDe(request.headers.get("host") ?? new URL(request.url).host);
-  return h === HOST_SAVINGS || h === HOST_COPIA_VERCEL ? `https://${HOST_APP}/login` : null;
+  if (h !== HOST_SAVINGS && h !== HOST_COPIA_VERCEL) return null;
+  const idioma = idiomaDeQuienSale(request, h);
+  return `https://${HOST_APP}${idioma ? `/${idioma}` : ""}/login`;
+}
+
+/**
+ * El idioma que tenía elegido quien pulsa «Salir»: el de su cookie
+ * `NEXT_LOCALE` (next-intl la guarda cuando el idioma no es el del navegador)
+ * o, si no la hay, el de la página desde la que sale (el `Referer`, si es de
+ * este mismo host; con la `Referrer-Policy: strict-origin` de hoy llega sin
+ * ruta, así que es solo un respaldo). La cookie es de cada host: en
+ * app.untwice.com no existe, y sin esto el acceso saldría en el idioma del
+ * navegador y no en el elegido. Solo vale un idioma de la lista; si no hay,
+ * `null` (`/login` a secas, y elige next-intl allí, por el navegador).
+ */
+function idiomaDeQuienSale(request: Request, host: string): string | null {
+  const valido = (idioma: string | null | undefined) => ((locales as readonly string[]).includes(idioma ?? "") ? idioma! : null);
+  for (const trozo of (request.headers.get("cookie") ?? "").split(";")) {
+    const igual = trozo.indexOf("=");
+    if (igual === -1 || trozo.slice(0, igual).trim() !== "NEXT_LOCALE") continue;
+    const deLaCookie = valido(trozo.slice(igual + 1).trim());
+    if (deLaCookie) return deLaCookie;
+  }
+  try {
+    const origen = new URL(request.headers.get("referer") ?? "");
+    return hostDe(origen.host) === host ? valido(clasificar(origen.pathname).idioma) : null;
+  } catch {
+    return null; // Sin `Referer`, o ilegible.
+  }
 }
 
 /** La página de «Salir» de arriba: lleva a `destino` sin script y deja un enlace. */
 export function paginaDeSalida(destino: string): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${destino}"><title>Signed out</title></head><body><p>Signed out. <a href="${destino}">Continue to sign in</a></p></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${destino}"><title>Signed out</title></head><body><p>Signed out. <a href="${destino}">Continue to sign in</a></p></body></html>`;
 }
 
 /**

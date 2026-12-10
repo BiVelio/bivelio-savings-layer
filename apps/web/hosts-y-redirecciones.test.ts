@@ -8,11 +8,14 @@ import {
   HOST_APP,
   HOST_COPIA_VERCEL,
   HOST_SAVINGS,
+  HOST_SITIO_PUBLICO,
   INTERRUPTOR_3A,
   ROBOTS_DE_APP,
   clasificar,
   cuentasEnAppUntwice,
   decidir,
+  enlaceEnElHostDeCuentas,
+  hayCookieDeSesion,
   hostDe,
   paginaDeSalida,
   salidaTrasCerrarSesion,
@@ -558,25 +561,105 @@ describe("app.untwice.com (plan §3.2), igual con el interruptor apagado que enc
     }
   });
 
-  it("/<idioma> lleva al panel de ese idioma, con la consulta", async () => {
+  /** Las cookies de una sesión de Supabase, como las deja `@supabase/ssr` (a trozos). */
+  const CON_SESION = "NEXT_LOCALE=es; sb-abcdefghijklmnop-auth-token.0=base64-xxx; sb-abcdefghijklmnop-auth-token.1=yyy";
+  const enApp = async (rutaYConsulta: string, cabeceras: Record<string, string> = {}) => {
+    const res = await middleware(new NextRequest(`https://${HOST_APP}${rutaYConsulta}`, { headers: { host: HOST_APP, ...cabeceras } }));
+    return { status: res.status, location: res.headers.get("location") };
+  };
+
+  it("/<idioma> SIN sesión va directo al acceso de ese idioma, en un solo salto y con la consulta (no al panel: serían 4 saltos de vuelta al acceso)", async () => {
     for (const encendido of INTERRUPTOR) {
       for (const loc of locales) {
-        expect(await pedir(HOST_APP, `/${loc}`, encendido), loc).toEqual({ status: 307, location: `/${loc}/dashboard` });
-        expect(await pedir(HOST_APP, `/${loc}${CONSULTA}`, encendido), loc).toEqual({ status: 307, location: `/${loc}/dashboard${CONSULTA}` });
+        expect(await pedir(HOST_APP, `/${loc}`, encendido), loc).toEqual({ status: 307, location: `/${loc}/login` });
+        expect(await pedir(HOST_APP, `/${loc}${CONSULTA}`, encendido), loc).toEqual({ status: 307, location: `/${loc}/login${CONSULTA}` });
+        // El destino se SIRVE: la cadena acaba ahí.
+        expect(await pedir(HOST_APP, `/${loc}/login${CONSULTA}`, encendido), loc).toEqual({ status: 200, location: null });
       }
     }
   });
 
-  it("/ lleva al panel en el idioma que elige next-intl (cookie, navegador o el de respaldo), en un solo salto", async () => {
-    const raiz = async (cabeceras: Record<string, string>, consulta = "") => {
-      const res = await middleware(new NextRequest(`https://${HOST_APP}/${consulta}`, { headers: { host: HOST_APP, ...cabeceras } }));
-      return { status: res.status, location: res.headers.get("location") };
-    };
-    expect(await raiz({})).toEqual({ status: 307, location: `https://${HOST_APP}/en/dashboard` });
-    expect(await raiz({ "accept-language": "ja" })).toEqual({ status: 307, location: `https://${HOST_APP}/en/dashboard` });
-    expect(await raiz({ "accept-language": "es-ES,es;q=0.9" })).toEqual({ status: 307, location: `https://${HOST_APP}/es/dashboard` });
-    expect(await raiz({ cookie: "NEXT_LOCALE=ca", "accept-language": "en-US" })).toEqual({ status: 307, location: `https://${HOST_APP}/ca/dashboard` });
-    expect(await raiz({ "accept-language": "fr" }, CONSULTA)).toEqual({ status: 307, location: `https://${HOST_APP}/fr/dashboard${CONSULTA}` });
+  it("/<idioma> CON cookie de sesión va al panel de ese idioma, con la consulta", async () => {
+    for (const loc of locales) {
+      expect(await enApp(`/${loc}`, { cookie: CON_SESION }), loc).toEqual({ status: 307, location: `https://${HOST_APP}/${loc}/dashboard` });
+      expect(await enApp(`/${loc}${CONSULTA}`, { cookie: CON_SESION }), loc).toEqual({
+        status: 307,
+        location: `https://${HOST_APP}/${loc}/dashboard${CONSULTA}`,
+      });
+    }
+  });
+
+  it("/ va al acceso (sin sesión) o al panel (con ella) en el idioma que elige next-intl, en un solo salto", async () => {
+    const raiz = (cabeceras: Record<string, string>, consulta = "") => enApp(`/${consulta}`, cabeceras);
+    expect(await raiz({})).toEqual({ status: 307, location: `https://${HOST_APP}/en/login` });
+    expect(await raiz({ "accept-language": "ja" })).toEqual({ status: 307, location: `https://${HOST_APP}/en/login` });
+    expect(await raiz({ "accept-language": "es-ES,es;q=0.9" })).toEqual({ status: 307, location: `https://${HOST_APP}/es/login` });
+    expect(await raiz({ cookie: "NEXT_LOCALE=ca", "accept-language": "en-US" })).toEqual({ status: 307, location: `https://${HOST_APP}/ca/login` });
+    expect(await raiz({ "accept-language": "fr" }, CONSULTA)).toEqual({ status: 307, location: `https://${HOST_APP}/fr/login${CONSULTA}` });
+
+    expect(await raiz({ cookie: CON_SESION, "accept-language": "en-US" })).toEqual({ status: 307, location: `https://${HOST_APP}/es/dashboard` });
+    expect(await raiz({ cookie: "sb-abcdefghijklmnop-auth-token=zzz", "accept-language": "fr" }, CONSULTA)).toEqual({
+      status: 307,
+      location: `https://${HOST_APP}/fr/dashboard${CONSULTA}`,
+    });
+  });
+
+  it("la cookie de sesión se reconoce por su nombre; el code-verifier del PKCE y las cookies ajenas no cuentan", () => {
+    for (const nombres of [["sb-abc-auth-token"], ["NEXT_LOCALE", "sb-abc-auth-token.0", "sb-abc-auth-token.1"]]) {
+      expect(hayCookieDeSesion(nombres), nombres.join()).toBe(true);
+    }
+    for (const nombres of [[], ["NEXT_LOCALE"], ["sb-abc-auth-token-code-verifier"], ["bv_consent"], ["xsb-abc-auth-token"], ["sb--auth-token"]]) {
+      expect(hayCookieDeSesion(nombres), nombres.join()).toBe(false);
+    }
+    // Con nombre propio (NEXT_PUBLIC_BVSALA_COOKIE_SESION) solo cuenta ESA.
+    expect(hayCookieDeSesion(["bvsala-auth-token.0"], "bvsala-auth-token")).toBe(true);
+    expect(hayCookieDeSesion(["bvsala-auth-token"], "bvsala-auth-token")).toBe(true);
+    expect(hayCookieDeSesion(["sb-abc-auth-token", "bvsala-auth-token-code-verifier"], "bvsala-auth-token")).toBe(false);
+    // Sin cookie, la regla pura va al acceso: es el valor por defecto.
+    expect(decidir({ host: HOST_APP, pathname: "/es", search: "" })).toEqual({ tipo: "redirigir", destino: `https://${HOST_APP}/es/login` });
+    expect(decidir({ host: HOST_APP, pathname: "/", search: "", conSesion: true })).toEqual({ tipo: "portada-de-app-sin-idioma", pagina: "dashboard" });
+  });
+
+  it("la cookie de sesión no cambia NADA en savings.bivelio.com ni en los demás hosts", async () => {
+    for (const encendido of INTERRUPTOR) {
+      vi.stubEnv(INTERRUPTOR_3A, encendido ? "1" : "");
+      for (const host of [...HOSTS_DE_SAVINGS, ...OTROS_HOSTS]) {
+        for (const ruta of ["/", "/es", "/es/pricing", "/es/login", "/es/dashboard"]) {
+          const pide = async (cookie: string) => {
+            const res = await middleware(new NextRequest(`https://${host}${ruta}`, { headers: { host, cookie } }));
+            return { status: res.status, location: res.headers.get("location") };
+          };
+          expect(await pide(CON_SESION), `${host}${ruta}`).toEqual(await pide("NEXT_LOCALE=es"));
+        }
+      }
+    }
+  });
+
+  it("los enlaces «al inicio» salen al sitio público: es → /es/, en → /en/, y los demás idiomas → /en/ hasta la fase 4", () => {
+    expect(HOST_SITIO_PUBLICO).toBe("untwice.com");
+    for (const loc of locales) {
+      const portada = `https://untwice.com/${loc === "es" ? "es" : "en"}/`;
+      expect(enlaceEnElHostDeCuentas("/", loc), loc).toEqual({ tipo: "fuera", href: portada });
+      expect(enlaceEnElHostDeCuentas("/#offers", loc), loc).toEqual({ tipo: "fuera", href: `${portada}#offers` });
+      expect(enlaceEnElHostDeCuentas("/#sdk-install", loc), loc).toEqual({ tipo: "fuera", href: `${portada}#sdk-install` });
+      expect(enlaceEnElHostDeCuentas("/?x=1#offers", loc), loc).toEqual({ tipo: "fuera", href: `${portada}#offers` });
+    }
+    expect(enlaceEnElHostDeCuentas("/", "xx")).toEqual({ tipo: "fuera", href: "https://untwice.com/en/" });
+  });
+
+  it("los enlaces a páginas públicas dejan de ser un Link de Next (ni precarga ni fetch al pulsar), y los de cuenta y los de fuera se quedan como están", () => {
+    for (const pagina of PUBLICAS) {
+      const ruta = `/${concreta(pagina)}`;
+      for (const cola of ["", "#oferta", "?plan=pro", "?plan=pro#oferta"]) {
+        expect(enlaceEnElHostDeCuentas(ruta + cola, "es"), ruta + cola).toEqual({ tipo: "sin-next" });
+      }
+    }
+    for (const pagina of TABLA_3A) {
+      expect(enlaceEnElHostDeCuentas(`/${concreta(pagina)}?next=%2Fes`, "es"), pagina).toEqual({ tipo: "igual" });
+    }
+    for (const ruta of ["https://untwice.com/", "//evil.com", "mailto:a@b.c", "#ancla", "", "/api/health", "/no-existe"]) {
+      expect(enlaceEnElHostDeCuentas(ruta, "es"), ruta).toEqual({ tipo: "igual" });
+    }
   });
 
   it("cada página pública va a la MISMA ruta y consulta de savings.bivelio.com, con 307", async () => {
@@ -616,10 +699,10 @@ describe("app.untwice.com (plan §3.2), igual con el interruptor apagado que enc
 });
 
 describe("«Salir» (/auth/signout): plan §3.1, última fila", () => {
-  const salir = async (host: string, encendido: boolean) => {
+  const salir = async (host: string, encendido: boolean, cabeceras: Record<string, string> = {}) => {
     vi.stubEnv(INTERRUPTOR_3A, encendido ? "1" : "");
     const { POST } = await import("./app/auth/signout/route");
-    return POST(new Request(`https://${host}/auth/signout`, { method: "POST", headers: { host } }));
+    return POST(new Request(`https://${host}/auth/signout`, { method: "POST", headers: { host, ...cabeceras } }));
   };
 
   it("interruptor apagado: lo de hoy en todos los hosts, 303 a /login del mismo host", async () => {
@@ -648,6 +731,44 @@ describe("«Salir» (/auth/signout): plan §3.1, última fila", () => {
       expect(html).toContain(`<a href="https://${HOST_APP}/login">`);
       expect(html).not.toContain("<script");
       expect(salidas, "la sesión se cierra antes de responder").toBe(1);
+    }
+  });
+
+  it("interruptor encendido: el acceso de app.untwice.com sale en el idioma que el usuario tenía en savings (su cookie NEXT_LOCALE o, sin ella, la página de la que sale)", async () => {
+    for (const host of HOSTS_DE_SAVINGS) {
+      const destino = async (cabeceras: Record<string, string>) => {
+        const html = await (await salir(host, true, cabeceras)).text();
+        return /content="0;url=([^"]+)"/.exec(html)?.[1];
+      };
+      for (const loc of locales) {
+        expect(await destino({ referer: `https://${host}/${loc}/dashboard/account?x=1` }), loc).toBe(`https://${HOST_APP}/${loc}/login`);
+        expect(await destino({ cookie: `bv_consent=granted; NEXT_LOCALE=${loc}; otra=1` }), loc).toBe(`https://${HOST_APP}/${loc}/login`);
+      }
+      // Manda la cookie (lo elegido); la página de la que sale, solo si no hay cookie válida.
+      // Con `Referrer-Policy: strict-origin` el Referer llega sin ruta: la cookie es lo que cuenta.
+      expect(await destino({ referer: `https://${host}/ca/dashboard`, cookie: "NEXT_LOCALE=fr" })).toBe(`https://${HOST_APP}/fr/login`);
+      expect(await destino({ referer: `https://${host}/`, cookie: "NEXT_LOCALE=fr" })).toBe(`https://${HOST_APP}/fr/login`);
+      expect(await destino({ referer: `https://${host}/ca/dashboard`, cookie: "NEXT_LOCALE=xx" })).toBe(`https://${HOST_APP}/ca/login`);
+      expect(await destino({ referer: `https://${host}/` })).toBe(`https://${HOST_APP}/login`);
+      // ⛔ Nada que no sea un idioma de la lista llega a la URL: ni de la cookie ni de un Referer ajeno.
+      for (const cabeceras of [
+        {},
+        { cookie: "NEXT_LOCALE=xx" },
+        { cookie: "NEXT_LOCALE=es/../evil" },
+        { cookie: 'NEXT_LOCALE="><script>' },
+        { cookie: "XNEXT_LOCALE=es" },
+        { referer: "https://evil.com/es/dashboard" },
+        { referer: "no es una url" },
+        { referer: `https://${host}/%22%3E/dashboard` },
+      ] as Record<string, string>[]) {
+        expect(await destino(cabeceras), JSON.stringify(cabeceras)).toBe(`https://${HOST_APP}/login`);
+      }
+    }
+    // Apagado, o en app.untwice.com: lo de siempre, lleve el idioma que lleve.
+    for (const [host, encendido] of [[HOST_SAVINGS, false], [HOST_APP, true]] as const) {
+      const res = await salir(host, encendido, { referer: `https://${host}/ca/dashboard`, cookie: "NEXT_LOCALE=ca" });
+      expect(res.status, host).toBe(303);
+      expect(res.headers.get("location"), host).toBe(`https://${host}/login`);
     }
   });
 
