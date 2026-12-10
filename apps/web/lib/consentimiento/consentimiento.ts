@@ -1,3 +1,5 @@
+import { HOST_APP } from "@/lib/hosts/reglas";
+
 /**
  * EL CONSENTIMIENTO DE COOKIES DE PUBLICIDAD — la parte pura (sin DOM).
  *
@@ -125,6 +127,14 @@ export function eleccionVigente(fuentes: { cookies: string; sesion: string | nul
  * y no con un atributo en <html>, para no desajustar la hidratación (como el
  * guion previo de la franja, franja-lanzamiento.ts). Misma regla que
  * `leerEleccion`; lo prueba consentimiento.test.ts ejecutándolo.
+ *
+ * Y en app.untwice.com (y solo allí) muestra lo que el HTML trae escondido
+ * hasta saber el host (`data-host-por-saber`: el aviso bajo el formulario de
+ * /login y /signup, y «Ajustes de cookies» al pie del acceso y del panel; ver
+ * app/components/SoloEnApp.tsx), para que ocupe su sitio desde el primer
+ * pintado. Su regla es más específica que la que lo esconde en globals.css,
+ * y menos que la de arriba: con una elección hecha, el aviso sigue escondido.
+ * Va en su propio `try`: si falla, lo de arriba no cambia.
  */
 export function guionPrevioDelAviso(): string {
   const n = JSON.stringify(COOKIE_CONSENTIMIENTO);
@@ -135,6 +145,16 @@ export function guionPrevioDelAviso(): string {
     `if(k>0&&c[i].slice(0,k).trim()===n){e=v(c[i].slice(k+1).trim());break}}` +
     `if(!e){try{s=sessionStorage.getItem(n)}catch(x){}e=v(s)}` +
     `if(e){var h=new CSSStyleSheet();h.replaceSync(".aviso-cookies:not([data-reabierto]){display:none}");` +
-    `document.adoptedStyleSheets=document.adoptedStyleSheets.concat(h)}}catch(x){}`
+    `document.adoptedStyleSheets=document.adoptedStyleSheets.concat(h)}}catch(x){}` +
+    `try{if(location.hostname===${JSON.stringify(HOST_APP)}){var g=new CSSStyleSheet();g.replaceSync(${JSON.stringify(REGLA_SOLO_EN_APP)});` +
+    `document.adoptedStyleSheets=document.adoptedStyleSheets.concat(g)}}catch(x){}`
   );
 }
+
+/**
+ * La regla que el guion previo adopta en app.untwice.com: muestra lo que va
+ * escondido hasta saber el host (globals.css: `[data-host-por-saber]`, 0-1-0).
+ * Especificidad 0-1-1: gana a esa y pierde con la que esconde el aviso ya
+ * elegido (`.aviso-cookies:not([data-reabierto])`, 0-2-0).
+ */
+export const REGLA_SOLO_EN_APP = "html [data-host-por-saber]{display:block}";

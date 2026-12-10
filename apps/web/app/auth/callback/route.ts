@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { idsDeClicDe, ponerIdsDeClic } from "@/lib/medicion/ids-de-clic";
 import { createClient } from "@/lib/supabase/server";
 
 import { localeDelNext, safeNextPath } from "../safe-next";
@@ -45,6 +46,14 @@ export async function GET(request: Request) {
   // y saltos de línea ANTES de resolver, de modo que "/\t/evil.com" pasaba el
   // filtro y acababa en "//evil.com". Ver safeNextPath.
   const next = safeNextPath(searchParams.get("next"));
+  // EL ACCESO DE LAS SALIDAS DE ERROR, EN EL IDIOMA DEL `next` (AUTH-10). Un
+  // enlace de recuperación o un magic link caducado o ya usado llevaba a
+  // `/login` sin idioma, y next-intl elegía por la cookie o por el navegador:
+  // en app.untwice.com, donde aún nadie tiene la cookie, quien lo pidió en
+  // español con un navegador en inglés leía el error en inglés. Un `next` sin
+  // idioma sigue yendo a `/login`, y allí elige next-intl, como siempre.
+  const idiomaDelNext = localeDelNext(next, routing.locales);
+  const accesoConError = () => NextResponse.redirect(`${origin}${idiomaDelNext ? `/${idiomaDelNext}` : ""}/login?error=auth_callback`);
 
   if (tokenHash && type && VALID_OTP.has(type)) {
     const supabase = await createClient();
@@ -63,6 +72,11 @@ export async function GET(request: Request) {
         const locale = localeDelNext(next, routing.locales) ?? routing.defaultLocale;
         const exito = new URL(`/${locale}/signup/success`, origin);
         exito.searchParams.set("next", next);
+        // El clic del anuncio que el alta metió en el enlace (`gclid`,
+        // `gbraid`, `wbraid`) sigue hasta la página de la conversión; ningún
+        // otro parámetro pasa. Se hace aquí porque el middleware no corre en
+        // /auth. Sin ellos, la redirección es la de siempre (ids-de-clic.ts).
+        ponerIdsDeClic(exito.searchParams, idsDeClicDe(searchParams));
         return NextResponse.redirect(exito);
       }
       return NextResponse.redirect(new URL(next, origin));
@@ -81,7 +95,7 @@ export async function GET(request: Request) {
       entrada.searchParams.set("error", "enlace_usado");
       return NextResponse.redirect(entrada);
     }
-    return NextResponse.redirect(`${origin}/login?error=auth_callback`);
+    return accesoConError();
   }
 
   if (code) {
@@ -89,5 +103,5 @@ export async function GET(request: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(next, origin));
   }
-  return NextResponse.redirect(`${origin}/login?error=auth_callback`);
+  return accesoConError();
 }

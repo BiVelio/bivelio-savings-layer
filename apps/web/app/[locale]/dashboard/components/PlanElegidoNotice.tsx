@@ -84,8 +84,10 @@ export async function PlanElegidoNotice({ plan, role }: { plan: "pro" | "equipo"
             months: oferta.meses,
             until: oferta.fechaCorta,
             // «Condiciones de la oferta», el nombre de las tarjetas, para un
-            // lector de pantalla: «Condiciones» a secas no dice cuáles. Aquí,
-            // en la misma pestaña: en el panel no hay nada tecleado que perder.
+            // lector de pantalla: «Condiciones» a secas no dice cuáles. En
+            // savings, en la misma pestaña: en el panel no hay nada tecleado
+            // que perder. En app.untwice.com, `Link` la abre en otra pestaña:
+            // /pricing vive en savings, donde no hay sesión (AUTH-M1).
             terms: (c) => (
               <Link href="/pricing#oferta" aria-label={tp("cards.offer.terms")}>
                 {c}

@@ -1,49 +1,88 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
 
-import { HOST_APP, enlaceEnElHostDeCuentas } from "@/lib/hosts/reglas";
+import { tratoDelEnlace } from "@/lib/hosts/reglas";
 import { useHost } from "@/lib/hosts/useHost";
 
 import { Link as EnlaceDeNextIntl, getPathname } from "./base";
 
 type Props = ComponentProps<typeof EnlaceDeNextIntl>;
+type Href = Props["href"];
 
 /**
- * EL `Link` DE LA APP. En savings.bivelio.com (y en cualquier host que no sea
- * app.untwice.com) es el de next-intl, con las mismas props: no cambia nada.
+ * El `href` de un `<a>` normal: la ruta con su idioma, su consulta y su ancla,
+ * como la pintaría el `Link` de next-intl. `null` si el objeto apunta a otro
+ * sitio (`host`, `protocol`…): eso no es una ruta de la app.
+ */
+function hrefPlano(href: Href, idioma: string): string | null {
+  if (typeof href === "string") return getPathname({ href, locale: idioma });
+  if (href.host || href.hostname || href.protocol) return null;
+  let ruta = getPathname({ href: href.pathname ?? "/", locale: idioma });
+  const { query, search, hash } = href;
+  if (typeof search === "string" && search) {
+    ruta += search.startsWith("?") ? search : `?${search}`;
+  } else if (typeof query === "string") {
+    if (query) ruta += `?${query}`;
+  } else if (query) {
+    const consulta = new URLSearchParams();
+    for (const [clave, valor] of Object.entries(query)) {
+      if (Array.isArray(valor)) valor.forEach((v) => consulta.append(clave, String(v)));
+      else if (valor != null) consulta.set(clave, String(valor));
+    }
+    const texto = consulta.toString();
+    if (texto) ruta += `?${texto}`;
+  }
+  if (hash) ruta += hash.startsWith("#") ? hash : `#${hash}`;
+  return ruta;
+}
+
+/**
+ * EL `Link` DE LA APP. Casi siempre es el de next-intl, con las mismas props.
+ * Cambia solo donde el `Link` de Next acabaría pidiendo con `fetch` una página
+ * que se sirve en OTRO host —la respuesta es un 307 a otro origen y la CSP
+ * (`connect-src`) bloquea ese `fetch`, al precargar y al pulsar— o donde no
+ * hay página a la que ir (lib/hosts/reglas.ts, `tratoDelEnlace`):
  *
- * En app.untwice.com solo viven las cuentas (lib/hosts/reglas.ts), y dos
- * clases de enlace no pueden comportarse como en savings:
+ *  - En app.untwice.com, donde solo viven las cuentas:
+ *     · los enlaces a la portada (logo, «Volver al inicio», «Producto»…) son
+ *       un `<a>` al sitio público, untwice.com;
+ *     · los enlaces a una página pública son un `<a>` a la misma ruta, y se
+ *       abren EN OTRA PESTAÑA: la sesión vive en este host, y quien mira las
+ *       condiciones junto al botón de pagar no debe salir de él (AUTH-M1).
+ *       Cuando la pestaña nueva la pone esta regla (el enlace no traía
+ *       `target`), se avisa a quien usa lector de pantalla con el mismo texto
+ *       que el resto de enlaces que abren otra pestaña (`nav.newTab`): detrás
+ *       de su `aria-label`, si lo lleva, o en un `sr-only` tras el contenido.
+ *  - En cualquier otro host (savings.bivelio.com, su copia de Vercel…), con la
+ *    fase 3A ENCENDIDA, los enlaces a una página de cuenta son un `<a>`: en
+ *    savings y su copia, directo a app.untwice.com (H6, AUTH-M2). Con la 3A
+ *    apagada, no cambia nada: el `Link` de siempre.
  *
- *  - los que van a la portada (logo, «Volver al inicio», «Producto»…): allí no
- *    hay portada, así que son un `<a>` al sitio público, untwice.com;
- *  - los que van a una página pública: la misma ruta, pero como `<a>` normal.
- *    El `Link` de Next la pediría con `fetch` (al precargar y al pulsar), la
- *    respuesta es un 307 a otro origen y la CSP bloquea ese `fetch`.
- *
- * El host solo se sabe en el navegador (las páginas son estáticas): el
- * servidor pinta el enlace de siempre y, al hidratar, `useHost` lo corrige
- * antes del primer pintado y antes de que Next precargue nada. El `href` de
- * los enlaces a páginas públicas no cambia: es el mismo que pinta el servidor.
+ * EL HOST (`useHost`). En las páginas estáticas (las mismas para los tres
+ * hosts) el servidor no lo sabe: pinta el enlace sin host y lo corrige el
+ * navegador al hidratar, antes de que Next precargue nada. Hasta entonces (o
+ * sin JavaScript) el enlace es el del HTML: en app.untwice.com, uno a una
+ * página pública se abre en la misma pestaña y el 307 lo lleva a savings. Las
+ * páginas del panel, donde están los botones de pagar, se pintan en cada
+ * petición y su layout pasa el host (`HostDelServidor`): su primer HTML ya
+ * trae la pestaña nueva. El interruptor de la 3A, en cambio, es una constante
+ * del despliegue (`cuentasEnAppUntwice`), la misma que usa el middleware: el
+ * servidor y el navegador lo ven igual.
  */
 export function Link(props: Props) {
   const host = useHost();
   const idiomaActivo = useLocale();
-  if (host !== HOST_APP) return <EnlaceDeNextIntl {...props} />;
-
+  const tn = useTranslations("nav");
   const { href, locale } = props;
   const idioma = typeof locale === "string" ? locale : idiomaActivo;
   const ruta = typeof href === "string" ? href : (href.pathname ?? "");
-  const trato = enlaceEnElHostDeCuentas(ruta, idioma);
+  const trato = tratoDelEnlace({ ruta, idioma, host });
   if (trato.tipo === "igual") return <EnlaceDeNextIntl {...props} />;
-  // Un `href` en forma de objeto hacia una página pública (hoy no hay ninguno):
-  // al menos, sin precarga.
-  if (trato.tipo === "sin-next" && typeof href !== "string") return <EnlaceDeNextIntl {...props} prefetch={false} />;
 
   // Fuera lo que solo entiende el `Link` de Next; lo demás (clase, aria-*,
-  // onClick, hijos…) pasa tal cual al `<a>`.
+  // onClick, target, rel, hijos…) pasa tal cual al `<a>`.
   const {
     href: _href,
     locale: _locale,
@@ -57,5 +96,24 @@ export function Link(props: Props) {
     as: _as,
     ...resto
   } = props;
-  return <a {...resto} href={trato.tipo === "fuera" ? trato.href : getPathname({ href: ruta, locale: idioma })} />;
+  if (trato.tipo === "fuera") return <a {...resto} href={trato.href} />;
+
+  const destino = hrefPlano(href, idioma);
+  // Un objeto que no es una ruta de la app (hoy no hay ninguno): al menos, sin precarga.
+  if (destino === null) return <EnlaceDeNextIntl {...props} prefetch={false} />;
+  const url = trato.origen + destino;
+  if (!trato.pestanaNueva) return <a {...resto} href={url} />;
+  const pestana = { target: resto.target ?? "_blank", rel: resto.rel ?? "noopener" };
+  // El enlace ya decía dónde abrirse: se respeta, y su aviso (si lo hay) es suyo.
+  if (resto.target !== undefined) return <a {...resto} {...pestana} href={url} />;
+  const aviso = tn("newTab");
+  const etiqueta = resto["aria-label"];
+  // Con `aria-label`, el contenido no se lee: el aviso va detrás de la etiqueta.
+  if (typeof etiqueta === "string" && etiqueta) return <a {...resto} {...pestana} aria-label={`${etiqueta} ${aviso}`} href={url} />;
+  return (
+    <a {...resto} {...pestana} href={url}>
+      {resto.children}
+      <span className="sr-only"> {aviso}</span>
+    </a>
+  );
 }

@@ -5,8 +5,9 @@ import { usePathname } from "next/navigation";
 
 import { Link } from "@/i18n/navigation";
 import type { Eleccion } from "@/lib/consentimiento/consentimiento";
-import { lugarDelAviso, type LugarDelAviso } from "@/lib/consentimiento/lugar-del-aviso";
+import { avisoEnElAcceso, lugarDelAviso, type LugarDelAviso } from "@/lib/consentimiento/lugar-del-aviso";
 import { EVENTO_ABRIR_AVISO, guardarEleccion, useConsentimiento } from "@/lib/consentimiento/navegador";
+import { useHost } from "@/lib/hosts/useHost";
 import { rutaParaVercel } from "@/lib/medicion/eventos";
 import { RUTAS_CON_GOOGLE_ADS } from "@/lib/medicion/google-ads";
 
@@ -29,6 +30,18 @@ export type TextosDelAviso = { titulo: string; cuerpo: string; cuerpoCorto: stri
  * (RUTAS_CON_GOOGLE_ADS). En el alta, el acceso, el panel… no hay nada que
  * consentir, y no debe empujar su formulario. Al reabrirlo con «Ajustes de
  * cookies» sale donde se pida.
+ *
+ * LA EXCEPCIÓN, app.untwice.com (10-12): allí sale también en /login y
+ * /signup, solo para elegir (avisoEnElAcceso), porque la elección es de cada
+ * host y la conversión se cuenta después, en /signup/success. Y ahí tampoco
+ * empuja el formulario (auditoría del 10-12, ADS-04): lo pinta el marco de
+ * acceso BAJO la tarjeta (`lugar="acceso"`, AccesoShell), y va en el HTML
+ * escondido hasta saber el host (`data-host-por-saber`, como SoloEnApp.tsx):
+ * el guion previo lo muestra antes del primer pintado solo en app.untwice.com,
+ * así que ocupa su sitio desde el principio y nada se mueve al hidratar; en
+ * cualquier otro host desaparece al hidratar sin haberse visto. Al elegir
+ * tampoco se mueve nada: su sitio se queda, vacío, hasta cambiar de página
+ * (`data-hueco`, ADS-R3).
  *
  * BAJO EL HÉROE, NO BAJO LA CABECERA (pedido del CEO, 30-11: «coloca los
  * cookies debajo de la zona hero y no en el nav bar»). Del 23-11 al 30-11 iba
@@ -56,13 +69,16 @@ export type TextosDelAviso = { titulo: string; cuerpo: string; cuerpoCorto: stri
  * vuelve al botón que lo abrió. Si se eligió en la primera visita, el foco
  * sigue donde estaba el aviso: bajo el héroe, en lo que viene tras él; bajo la
  * cabecera, en el destino de «Saltar al contenido» (`idContenido`, el
- * ID_DEL_CONTENIDO que pasa el layout). Escape cierra el aviso reabierto sin
- * cambiar nada.
+ * ID_DEL_CONTENIDO que pasa el layout); bajo la tarjeta del acceso, en lo que
+ * viene tras él (el pie). Escape cierra el aviso reabierto sin cambiar nada.
  */
 export function AvisoCookies({ textos, idContenido, lugar }: { textos: TextosDelAviso; idContenido: string; lugar: LugarDelAviso }) {
   const estado = useConsentimiento();
   const pathname = usePathname();
+  const host = useHost();
   const [reabierto, setReabierto] = useState(false);
+  // Bajo la tarjeta del acceso: ya se eligió en esta página y su sitio se guarda (ver abajo).
+  const [hueco, setHueco] = useState(false);
   const seccion = useRef<HTMLDivElement>(null);
   const disparador = useRef<HTMLElement | null>(null);
   const idTitulo = useId();
@@ -80,7 +96,7 @@ export function AvisoCookies({ textos, idContenido, lugar }: { textos: TextosDel
     return () => window.removeEventListener(EVENTO_ABRIR_AVISO, abrir);
   }, [manda]);
 
-  const aqui = (RUTAS_CON_GOOGLE_ADS as readonly string[]).includes(ruta);
+  const aqui = (RUTAS_CON_GOOGLE_ADS as readonly string[]).includes(ruta) || (lugar === "acceso" && avisoEnElAcceso(ruta, host));
   const visible = manda && (reabierto || (aqui && (estado === "sin-eleccion" || estado === "pendiente")));
 
   useEffect(() => {
@@ -91,17 +107,27 @@ export function AvisoCookies({ textos, idContenido, lugar }: { textos: TextosDel
     seccion.current?.scrollIntoView({ block: "nearest" });
   }, [visible, reabierto]);
 
-  if (!visible) return null;
+  // EL SITIO SE GUARDA bajo la tarjeta del acceso (auditoría del 10-12,
+  // ADS-R3). Allí el aviso va en la columna que centra la tarjeta en la
+  // pantalla: si desapareciera al elegir, en una pantalla alta la columna se
+  // recentraría y la tarjeta del formulario bajaría de golpe. Así que, una
+  // vez elegido, se queda el mismo bloque, invisible e inerte (`data-hueco`,
+  // acceso.css), hasta cambiar de página: no se mueve nada. Si se reabre con
+  // «Ajustes de cookies», sale en ese mismo sitio.
+  const guardaSuSitio = !visible && hueco && manda && lugar === "acceso";
+  if (!visible && !guardaSuSitio) return null;
 
   const cerrar = (dentro: boolean) => {
     // Lo que viene tras el aviso, leído antes de que desaparezca.
     const siguiente = seccion.current?.nextElementSibling ?? null;
     setReabierto(false);
+    if (lugar === "acceso") setHueco(true);
     const volver = disparador.current;
     disparador.current = null;
     if (volver && volver.isConnected) volver.focus();
     else if (dentro) {
       if (lugar === "heroe" && siguiente instanceof HTMLElement) enfocarSinSaltar(siguiente);
+      else if (lugar === "acceso" && siguiente instanceof HTMLElement) enfocarSinSaltar(siguiente);
       else document.getElementById(idContenido)?.focus();
     }
   };
@@ -120,8 +146,14 @@ export function AvisoCookies({ textos, idContenido, lugar }: { textos: TextosDel
       className="aviso-cookies"
       data-lugar={lugar}
       aria-labelledby={idTitulo}
-      tabIndex={-1}
+      tabIndex={guardaSuSitio ? undefined : -1}
       data-reabierto={reabierto ? "" : undefined}
+      // Bajo la tarjeta del acceso, escondido mientras no se sabe el host (ver arriba).
+      data-host-por-saber={lugar === "acceso" && host === null ? "" : undefined}
+      // Ya elegido bajo la tarjeta del acceso: solo guarda su sitio (ver arriba).
+      data-hueco={guardaSuSitio ? "" : undefined}
+      aria-hidden={guardaSuSitio ? true : undefined}
+      inert={guardaSuSitio ? true : undefined}
       onKeyDown={(e) => {
         if (e.key === "Escape" && reabierto && estado !== "sin-eleccion") cerrar(true);
       }}
