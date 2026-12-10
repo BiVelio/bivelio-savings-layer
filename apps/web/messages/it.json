@@ -1260,7 +1260,7 @@
     }
   },
   "landing": {
-    "metaTitle": "Riduci i costi delle API LLM con un SDK open source | BiVelio",
+    "metaTitle": "Riduci i costi delle API LLM con un SDK open source | UnTwice",
     "metaDescription": "SDK TypeScript che riduce i costi delle API di OpenAI, Anthropic e Gemini dove il traffico si ripete: cache esatta, deduplicazione, prompt caching di Anthropic. Un gateway misura il tuo agente di codice.",
     "hero": {
       "title": "Ottimizza le tue chiamate LLM.",
@@ -1271,8 +1271,8 @@
       "ctaStart": "Inizia con Measure",
       "ctaStartNote": "Measure è il piano gratuito di UnTwice Cloud: {orgs, plural, one {# organizzazione} other {# organizzazioni}}, {seats} postazioni e {requests} richieste al giorno.",
       "ctaBench": "Vedi i risultati riproducibili",
-      "panelAlt": "La dashboard di UnTwice Cloud con i dati del banco pubblico: il risparmio misurato e la sua ripartizione per modello.",
-      "panelCaption": "Dashboard dimostrativa con l'esecuzione {bateria} del banco pubblico: il {titular} vale per i quattro modelli insieme. La ricevuta riguarda solo {modelo}.",
+      "sceneCaption": "Richieste {a} e {b} dell'esecuzione {bateria} pubblicata: {modelo}, SDK {sdk}, {fecha}.",
+      "sceneSource": "Dati di origine: {fichero}",
       "medidoEnVivo": "Misurato dal vivo con il contatore di ogni fornitore",
       "note": "Si installa in pochi minuti. I tuoi messaggi non passano mai dai nostri server.",
       "proofTitle": "Misurato contro un provider reale",
@@ -1592,6 +1592,18 @@
       "sinRepeticiones": "con traffico senza ripetizioni (MT-Bench, BFCL): indistinguibile da zero",
       "anthropic": "flusso ridotto, diverso da quello OpenAI: {familias} famiglie / {peticiones} richieste per braccio (intervallo al 95%: da {bajo} a {alto}). Circa {prefijo} del costo di A a prezzi di listino è un contrasto descrittivo netto dei prezzi della cache (le letture del braccio B valorizzate rispetto al prezzo normale di input), non un effetto causale identificato separatamente né uno sconto Anthropic preesistente",
       "pie": "Dipende da quanto si ripete il tuo traffico. Ogni batteria, con il suo report completo: <bench>banco pubblico</bench>."
+    },
+    "pair": {
+      "title": "Ricevuta",
+      "config": "configurazione predefinita",
+      "provider": "fornitore",
+      "shortcut": "scorciatoia",
+      "measured": "misurata",
+      "reference": "di riferimento",
+      "tokens": "{entrada} + {salida} token",
+      "calls": "chiamate al fornitore: {llamadas}",
+      "foot": "Stessa impronta {huella}. Righe dell'esecuzione pubblicata del benchmark. La latenza è il tempo reale trascorso sulla macchina del benchmark.",
+      "aria": "Ricevuta: la richiesta {a} è andata al fornitore ed è costata {coste} in {ms} (misurata); la richiesta {b}, con la stessa impronta, ha preso la scorciatoia ed è costata {cero} in {msAtajo} (valutata per riferimento)."
     },
     "receipt": {
       "title": "Ricevuta di una misurazione",
@@ -2701,6 +2713,7 @@
     "eyebrow": "Errore 404",
     "title": "Pagina non trovata",
     "body": "Questa pagina non esiste o è stata spostata.",
+    "gate": "Il guardiano ha controllato alla porta: da questo indirizzo non è passato nulla.",
     "home": "← Torna alla home",
     "explore": "Puoi anche andare a",
     "artAlt": "Illustrazione: tre finestre del browser sovrapposte con contenuto segnaposto."

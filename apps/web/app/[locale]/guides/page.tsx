@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const url = canonicalDe(undefined, locale);
   const social = tarjetaSocial(indice.idioma, indice.title);
   return {
-    title: `${indice.title} · BiVelio`,
+    title: `${indice.title} · UnTwice`,
     description: indice.description,
     alternates: { canonical: url, languages: alternativasDe() },
     openGraph: { title: indice.title, description: indice.description, url, siteName: "UnTwice", type: "website", ...social.openGraph },

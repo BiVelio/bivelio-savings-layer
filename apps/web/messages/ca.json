@@ -1260,7 +1260,7 @@
     }
   },
   "landing": {
-    "metaTitle": "Redueix el cost de l'API d'LLM amb un SDK open source | BiVelio",
+    "metaTitle": "Redueix el cost de l'API d'LLM amb un SDK open source | UnTwice",
     "metaDescription": "SDK de TypeScript que redueix el cost de les API d'OpenAI, Anthropic i Gemini on el trànsit es repeteix: memòria cau exacta, deduplicació, memòria cau de prompts d'Anthropic. Un gateway mesura el teu agent de codi.",
     "hero": {
       "title": "Optimitza les teves crides a LLM.",
@@ -1271,8 +1271,8 @@
       "ctaStart": "Comença amb Measure",
       "ctaStartNote": "Measure és el pla gratuït d'UnTwice Cloud: {orgs, plural, one {# organització} other {# organitzacions}}, {seats} seients i {requests} peticions al dia.",
       "ctaBench": "Veure resultats reproduïbles",
-      "panelAlt": "El tauler d'UnTwice Cloud amb les dades del banc públic: l'estalvi mesurat i el seu repartiment per model.",
-      "panelCaption": "Tauler de demostració amb la tirada {bateria} del banc públic: el {titular} és el dels quatre models junts. El rebut és només {modelo}.",
+      "sceneCaption": "Peticions {a} i {b} de la tirada {bateria} publicada: {modelo}, SDK {sdk}, {fecha}.",
+      "sceneSource": "Dades d’origen: {fichero}",
       "medidoEnVivo": "Mesurat en directe amb el comptador de cada proveïdor",
       "note": "S'instal·la en minuts. Els teus missatges no passen pels nostres servidors.",
       "proofTitle": "Mesurat contra proveïdor real",
@@ -1592,6 +1592,18 @@
       "sinRepeticiones": "amb trànsit sense repeticions (MT-Bench, BFCL): indistingible de zero",
       "anthropic": "flux reduït, diferent del d'OpenAI: {familias} famílies / {peticiones} peticions per braç (interval del 95 %: de {bajo} a {alto}). Prop de {prefijo} del cost d'A a preus de llista és un contrast descriptiu net de preus de memòria cau (les lectures del braç B valorades davant del preu normal d'entrada), no un efecte causal identificat per separat ni un descompte preexistent d'Anthropic",
       "pie": "Depèn de quant es repeteixi el teu trànsit. Cada bateria, amb el seu informe complet: <bench>banc públic</bench>."
+    },
+    "pair": {
+      "title": "Rebut",
+      "config": "configuració per defecte",
+      "provider": "proveïdor",
+      "shortcut": "drecera",
+      "measured": "mesurada",
+      "reference": "de referència",
+      "tokens": "{entrada} + {salida} tokens",
+      "calls": "crides al proveïdor: {llamadas}",
+      "foot": "Mateixa empremta {huella}. Files de la tirada publicada. La latència és temps de rellotge a la màquina on es va executar.",
+      "aria": "Rebut: la petició {a} va anar al proveïdor i va costar {coste} en {ms} (mesurada); la petició {b}, amb la mateixa empremta, va agafar la drecera i va costar {cero} en {msAtajo} (valorada per referència)."
     },
     "receipt": {
       "title": "Rebut d’un mesurament",
@@ -2701,6 +2713,7 @@
     "eyebrow": "Error 404",
     "title": "Pàgina no trobada",
     "body": "Aquesta pàgina no existeix o s'ha mogut.",
+    "gate": "El guardià ha mirat a la porta: per aquesta adreça no hi ha passat res.",
     "home": "← Torna a l'inici",
     "explore": "També pots anar a",
     "artAlt": "Il·lustració: tres finestres de navegador superposades amb contingut de farciment."

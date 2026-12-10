@@ -1260,7 +1260,7 @@
     }
   },
   "landing": {
-    "metaTitle": "Kurangi Biaya API LLM dengan SDK Open Source | BiVelio",
+    "metaTitle": "Kurangi Biaya API LLM dengan SDK Open Source | UnTwice",
     "metaDescription": "SDK TypeScript yang mengurangi biaya API OpenAI, Anthropic, dan Gemini di bagian trafik yang berulang: cache persis, deduplikasi, prompt caching Anthropic. Gateway mengukur agen coding Anda.",
     "hero": {
       "title": "Optimalkan panggilan LLM Anda.",
@@ -1271,8 +1271,8 @@
       "ctaStart": "Mulai dengan Measure",
       "ctaStartNote": "Measure adalah paket gratis UnTwice Cloud: {orgs} organisasi, {seats} kursi, dan {requests} permintaan per hari.",
       "ctaBench": "Lihat hasil yang dapat direproduksi",
-      "panelAlt": "Dasbor UnTwice Cloud dengan data bangku uji publik: penghematan yang diukur dan pembagiannya per model.",
-      "panelCaption": "Dasbor demo dengan putaran {bateria} bangku uji publik: {titular} adalah gabungan keempat model. Struknya hanya untuk {modelo}.",
+      "sceneCaption": "Permintaan {a} dan {b} dari putaran {bateria} yang dipublikasikan: {modelo}, SDK {sdk}, {fecha}.",
+      "sceneSource": "Data sumber: {fichero}",
       "medidoEnVivo": "Diukur langsung dengan penghitung milik setiap penyedia",
       "note": "Terpasang dalam hitungan menit. Pesan Anda tidak pernah melewati server kami.",
       "proofTitle": "Diukur terhadap penyedia nyata",
@@ -1592,6 +1592,18 @@
       "sinRepeticiones": "pada lalu lintas tanpa pengulangan (MT-Bench, BFCL): tidak dapat dibedakan dari nol",
       "anthropic": "aliran yang diperkecil, berbeda dari aliran OpenAI: {familias} keluarga / {peticiones} permintaan per cabang (interval 95%: {bajo} hingga {alto}). Sekitar {prefijo} biaya harga daftar A merupakan kontras deskriptif bersih harga cache (pembacaan cache cabang B dinilai terhadap harga input normal), bukan efek kausal yang diidentifikasi terpisah maupun diskon Anthropic yang sudah ada sebelumnya",
       "pie": "Bergantung pada seberapa sering lalu lintas Anda berulang. Setiap baterai, dengan laporan lengkapnya: <bench>bangku uji publik</bench>."
+    },
+    "pair": {
+      "title": "Struk",
+      "config": "konfigurasi bawaan",
+      "provider": "penyedia",
+      "shortcut": "jalan pintas",
+      "measured": "terukur",
+      "reference": "referensi",
+      "tokens": "{entrada} + {salida} token",
+      "calls": "panggilan ke penyedia: {llamadas}",
+      "foot": "Sidik jari sama {huella}. Baris dari putaran benchmark yang dipublikasikan. Latensi adalah waktu nyata di mesin benchmark.",
+      "aria": "Struk: permintaan {a} dikirim ke penyedia dan berbiaya {coste} dalam {ms} (terukur); permintaan {b}, dengan sidik jari yang sama, mengambil jalan pintas dan berbiaya {cero} dalam {msAtajo} (dinilai dengan referensi)."
     },
     "receipt": {
       "title": "Struk satu pengukuran",
@@ -2701,6 +2713,7 @@
     "eyebrow": "Kesalahan 404",
     "title": "Halaman tidak ditemukan",
     "body": "Halaman ini tidak ada atau telah dipindahkan.",
+    "gate": "Penjaga sudah memeriksa gerbang: tidak ada yang lewat di alamat ini.",
     "home": "← Kembali ke beranda",
     "explore": "Anda juga bisa membuka",
     "artAlt": "Ilustrasi: tiga jendela browser yang bertumpuk dengan konten contoh."

@@ -1260,7 +1260,7 @@
     }
   },
   "landing": {
-    "metaTitle": "Açık Kaynak SDK ile LLM API Maliyetlerini Düşürün | BiVelio",
+    "metaTitle": "Açık Kaynak SDK ile LLM API Maliyetlerini Düşürün | UnTwice",
     "metaDescription": "OpenAI, Anthropic ve Gemini API maliyetlerini trafiğin tekrarlandığı yerde düşüren TypeScript SDK: birebir önbellek, tekilleştirme, Anthropic prompt önbelleği. Bir ağ geçidi kodlama aracınızı ölçer.",
     "hero": {
       "title": "LLM çağrılarınızı optimize edin.",
@@ -1271,8 +1271,8 @@
       "ctaStart": "Measure ile başlayın",
       "ctaStartNote": "Measure, UnTwice Cloud'un ücretsiz planıdır: {orgs} kuruluş, {seats} koltuk ve günde {requests} istek.",
       "ctaBench": "Tekrarlanabilir sonuçları görün",
-      "panelAlt": "Herkese açık test tezgâhının verileriyle UnTwice Cloud paneli: ölçülen tasarruf ve modele göre dağılımı.",
-      "panelCaption": "Herkese açık test tezgâhının {bateria} koşusuyla demo paneli: {titular} dört modelin birlikte sonucudur. Fiş yalnızca {modelo} içindir.",
+      "sceneCaption": "Yayımlanan {bateria} koşusunun {a} ve {b} numaralı istekleri: {modelo}, SDK {sdk}, {fecha}.",
+      "sceneSource": "Kaynak veri: {fichero}",
       "medidoEnVivo": "Her sağlayıcının kendi sayacıyla canlı ölçüldü",
       "note": "Dakikalar içinde kurulur. Mesajlarınız asla bizim sunucularımızdan geçmez.",
       "proofTitle": "Gerçek sağlayıcıya karşı ölçüldü",
@@ -1592,6 +1592,18 @@
       "sinRepeticiones": "tekrar içermeyen trafikte (MT-Bench, BFCL): sıfırdan ayırt edilemez",
       "anthropic": "OpenAI akışından farklı, azaltılmış akış: {familias} aile / kol başına {peticiones} istek (%95 aralık: {bajo} ile {alto} arası). A'nın liste fiyatı maliyetinin yaklaşık {prefijo} kadarı tanımlayıcı bir net önbellek fiyatlandırma kontrastıdır (B kolunun önbellek okumaları normal girdi fiyatıyla değerlenir); ayrı olarak tanımlanmış bir nedensel etki veya önceden var olan bir Anthropic indirimi değildir",
       "pie": "Trafiğinizin ne kadar tekrarlandığına bağlıdır. Her batarya, tam raporuyla: <bench>herkese açık test tezgâhı</bench>."
+    },
+    "pair": {
+      "title": "Fiş",
+      "config": "varsayılan yapılandırma",
+      "provider": "sağlayıcı",
+      "shortcut": "kestirme",
+      "measured": "ölçüldü",
+      "reference": "referans",
+      "tokens": "{entrada} + {salida} token",
+      "calls": "sağlayıcı çağrısı: {llamadas}",
+      "foot": "Aynı parmak izi {huella}. Satırlar yayımlanan kıyaslama koşusundan. Gecikme, kıyaslama makinesinde geçen gerçek süredir.",
+      "aria": "Fiş: {a} numaralı istek sağlayıcıya gitti ve {ms} içinde {coste} tuttu (ölçüldü); aynı parmak izine sahip {b} numaralı istek kestirmeden gitti ve {msAtajo} içinde {cero} tuttu (referansla değerlendi)."
     },
     "receipt": {
       "title": "Bir ölçümün fişi",
@@ -2701,6 +2713,7 @@
     "eyebrow": "Hata 404",
     "title": "Sayfa bulunamadı",
     "body": "Bu sayfa mevcut değil veya taşınmış.",
+    "gate": "Bekçi kapıya baktı: bu adresten hiçbir şey geçmedi.",
     "home": "← Ana sayfaya dön",
     "explore": "Şuraya da gidebilirsiniz",
     "artAlt": "İllüstrasyon: yer tutucu içerikli, üst üste binen üç tarayıcı penceresi."

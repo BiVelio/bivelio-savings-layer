@@ -1260,7 +1260,7 @@
     }
   },
   "landing": {
-    "metaTitle": "Verlaag je LLM-API-kosten met een open-source SDK | BiVelio",
+    "metaTitle": "Verlaag je LLM-API-kosten met een open-source SDK | UnTwice",
     "metaDescription": "TypeScript-SDK die je API-kosten bij OpenAI, Anthropic en Gemini verlaagt waar verkeer zich herhaalt: exacte cache, deduplicatie, Anthropic-prompt caching. Een gateway meet je coding-agent.",
     "hero": {
       "title": "Optimaliseer je LLM-aanroepen.",
@@ -1271,8 +1271,8 @@
       "ctaStart": "Starten met Measure",
       "ctaStartNote": "Measure is het gratis plan van UnTwice Cloud: {orgs, plural, one {# organisatie} other {# organisaties}}, {seats} seats en {requests} verzoeken per dag.",
       "ctaBench": "Reproduceerbare resultaten bekijken",
-      "panelAlt": "Het UnTwice Cloud-dashboard met de gegevens van de publieke benchmark: de gemeten besparing en de verdeling per model.",
-      "panelCaption": "Demodashboard met de {bateria}-run van de publieke benchmark: {titular} geldt voor de vier modellen samen. De bon gaat alleen over {modelo}.",
+      "sceneCaption": "Verzoeken {a} en {b} van de gepubliceerde {bateria}-run: {modelo}, SDK {sdk}, {fecha}.",
+      "sceneSource": "Brongegevens: {fichero}",
       "medidoEnVivo": "Live gemeten met de teller van elke provider",
       "note": "In minuten geïnstalleerd. Je berichten gaan nooit via onze servers.",
       "proofTitle": "Gemeten tegen een echte provider",
@@ -1592,6 +1592,18 @@
       "sinRepeticiones": "bij verkeer zonder herhalingen (MT-Bench, BFCL): niet te onderscheiden van nul",
       "anthropic": "verkleinde stroom, anders dan die van OpenAI: {familias} families / {peticiones} verzoeken per arm (95%-interval: {bajo} tot {alto}). Ongeveer {prefijo} van de catalogusprijskosten van A is een beschrijvend netto cacheprijscontrast (de cachelezingen van arm B, gewaardeerd tegen de normale invoerprijs), geen afzonderlijk geïdentificeerd causaal effect en geen reeds bestaande Anthropic-korting",
       "pie": "Het hangt af van hoeveel je verkeer zich herhaalt. Elke batterij, met haar volledige rapport: <bench>publieke benchmark</bench>."
+    },
+    "pair": {
+      "title": "Bon",
+      "config": "standaardconfiguratie",
+      "provider": "provider",
+      "shortcut": "kortere weg",
+      "measured": "gemeten",
+      "reference": "referentie",
+      "tokens": "{entrada} + {salida} tokens",
+      "calls": "provider-aanroepen: {llamadas}",
+      "foot": "Zelfde vingerafdruk {huella}. Rijen uit de gepubliceerde benchmarkrun. De latentie is de werkelijk verstreken tijd op de benchmarkmachine.",
+      "aria": "Bon: verzoek {a} ging naar de provider en kostte {coste} in {ms} (gemeten); verzoek {b}, met dezelfde vingerafdruk, nam de kortere weg en kostte {cero} in {msAtajo} (gewaardeerd op referentie)."
     },
     "receipt": {
       "title": "Bon van één meting",
@@ -2701,6 +2713,7 @@
     "eyebrow": "Fout 404",
     "title": "Pagina niet gevonden",
     "body": "Deze pagina bestaat niet of is verplaatst.",
+    "gate": "De wachter heeft bij de poort gekeken: via dit adres is niets binnengekomen.",
     "home": "← Terug naar de startpagina",
     "explore": "Je kunt ook naar",
     "artAlt": "Illustratie: drie overlappende browservensters met opvulinhoud."
