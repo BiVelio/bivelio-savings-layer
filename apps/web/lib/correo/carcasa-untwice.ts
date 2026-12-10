@@ -195,8 +195,12 @@ function logo(portada: string): string {
 
 function escena(e: NonNullable<CorreoUntwice["escena"]>): string {
   // Fuera de Outlook de Windows (no hace falta allí y ahorra la descarga).
+  // Decorativa: alt vacío. Con las imágenes bloqueadas, su descripción salía
+  // como primera línea de la tarjeta, encima del título (revisión del #658).
+  // `e.alt` se conserva en los textos por si un día se usa en otra parte.
+  void e.alt;
   return (
-    `<!--[if !mso]><!--><img src="${urlDeEscena(e.nombre)}" width="598" alt="${escapar(e.alt)}" ` +
+    `<!--[if !mso]><!--><img src="${urlDeEscena(e.nombre)}" width="598" alt="" ` +
     `style="display:block;width:100%;max-width:598px;height:auto;border:0;border-radius:21px 21px 0 0;background-color:${CIELO};` +
     `font-family:${TEXTO};font-size:13px;line-height:1.4;color:${TINTA_SUAVE}" /><!--<![endif]-->`
   );

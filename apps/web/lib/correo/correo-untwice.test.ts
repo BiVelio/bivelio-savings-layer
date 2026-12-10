@@ -431,17 +431,18 @@ describe("las imágenes", () => {
     expect(html.match(/alt="UnTwice"/g)).toHaveLength(2);
   });
 
-  it(`las escenas de untwice.com: ${ARTE_PUBLICADO ? "ENCENDIDAS" : "apagadas"} por defecto; encendidas, con su alt y fuera de Outlook`, () => {
+  it(`las escenas de untwice.com: ${ARTE_PUBLICADO ? "ENCENDIDAS" : "apagadas"} por defecto; encendidas, decorativas (alt vacío) y fuera de Outlook`, () => {
     const porDefecto = correo("signup", "es");
     expect(porDefecto.html.includes("https://untwice.com/correo/")).toBe(ARTE_PUBLICADO);
     for (const idioma of ["es", "en", "ca"] as Idioma[]) {
       for (const accion of TODAS) {
         const { html } = correo(accion, idioma, false, true);
         const escena = ESCENA_DE[accionUntwice(accion)];
-        const alt = COMUNES_UNTWICE[idioma].arte[escena];
+        // Con las imágenes bloqueadas no sale su descripción encima del título.
         expect(html, `${accion}/${idioma}`).toContain(
-          `<!--[if !mso]><!--><img src="${urlDeEscena(escena)}" width="598" alt="${enHtml(alt)}"`,
+          `<!--[if !mso]><!--><img src="${urlDeEscena(escena)}" width="598" alt=""`,
         );
+        expect(html, `${accion}/${idioma}`).not.toContain(enHtml(COMUNES_UNTWICE[idioma].arte[escena]));
       }
     }
     const inv = componerInvitacion({ org: "Acme", quienInvita: "a@b.example", rol: "admin", enlace: "https://x.example/i", dias: 7, idioma: "es" }, { arte: true });
@@ -484,8 +485,8 @@ describe("la invitación a un equipo", () => {
     };
     expect({ es: huella("es"), en: huella("en") }).toMatchInlineSnapshot(`
       {
-        "en": "89da469949abd30f2053ae723f9100b7cbbb47cda6293b8c9569ebe49278853a",
-        "es": "15f136d0525630c53055844642228049d7bb5039dba56d3a1853d802d3c1f6da",
+        "en": "ded1aa488089d17c3316ce91f301dae50824e5acdb96f4482fa3949dc4780f9e",
+        "es": "04c762cb5a0e3e4696d90483f3a000cbbb7b480362041d89b7afe990e1db254c",
       }
     `);
   });

@@ -113,8 +113,8 @@ export function componerInvitacion(d: DatosInvitacion, opciones: OpcionesCarcasa
   const pie = { lema: k.lema, propiedad: PROPIEDAD[d.idioma] };
   const letraPequena = [caduca, t.ignorar];
 
-  // El enlace va en el botón y en texto debajo (para cuando el botón no
-  // funciona). El texto plano lo lleva siempre.
+  // El enlace va solo en el botón (petición del propietario del 27-08-2026,
+  // sin dirección suelta debajo). El texto plano lo lleva siempre entero.
   const html = correoUntwice(
     {
       idioma: d.idioma,
