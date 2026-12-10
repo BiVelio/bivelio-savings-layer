@@ -5,6 +5,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Marcado } from "@/app/components/campana/Marcado";
 import { HeroeDeCampana } from "@/app/components/campana/HeroeDeCampana";
 import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
+import { ConGuia } from "@/app/components/documento/Guias";
+import "@/app/untwice-documento.css";
 import { Migas } from "@/app/components/docs/Migas";
 import Footer from "@/app/components/Footer";
 import { PlanesCloud } from "@/app/components/landing/PlanesCloud";
@@ -132,7 +134,10 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
               <span className="sr-only"> {tn("newTab")}</span>
             </a>
           </div>
-          <p className="terms-governs">{t.rich("governs", etiquetasQueRigen(locale))}</p>
+          {/* Level 2c: the guardian beside the notice that says which terms govern. */}
+          <ConGuia personaje="guardian">
+            <p className="terms-governs">{t.rich("governs", etiquetasQueRigen(locale))}</p>
+          </ConGuia>
         </section>
         </GridBackground>
         </HeroeDeCampana>

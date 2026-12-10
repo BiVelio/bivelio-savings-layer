@@ -2,6 +2,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { BancoPublico, type Traductor } from "@/app/components/BancoPublico";
 import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
+import { ConGuia } from "@/app/components/documento/Guias";
+import "@/app/untwice-documento.css";
 import { TarjetaPaper } from "@/app/components/campana/TarjetaPaper";
 import { CentroDeEvidencia, type SeccionDelIndice } from "@/app/components/evidencia/CentroDeEvidencia";
 import { ComparacionAB } from "@/app/components/evidencia/ComparacionAB";
@@ -173,7 +175,10 @@ export default async function BenchmarksPage({ params }: { params: Promise<{ loc
                     alto: pct1.format(V.openai.ahorro.upper),
                   })}
                 </p>
-                <p className="nota">{tl("step2.plainNote")}</p>
+                {/* Level 2c: the guardian, reading, beside the note on how to read the figure. */}
+                <ConGuia personaje="lector">
+                  <p className="nota">{tl("step2.plainNote")}</p>
+                </ConGuia>
               </div>
             </div>
           </section>

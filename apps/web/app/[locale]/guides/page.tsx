@@ -3,6 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { HeroeDeCampana } from "@/app/components/campana/HeroeDeCampana";
 import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
+import { IlustracionDeCabecera } from "@/app/components/documento/Guias";
+import "@/app/untwice-documento.css";
 import Footer from "@/app/components/Footer";
 import { ArrowRightIcon } from "@/app/components/icons";
 import { Link } from "@/i18n/navigation";
@@ -89,6 +91,8 @@ export default async function GuidesIndexPage({ params }: { params: Promise<{ lo
               <p lang={lang}>
                 <EnLineaR c={leerEnLinea(indice.sources)} />
               </p>
+              {/* Level 2c: the three carriers as the head illustration (desktop only, late). */}
+              <IlustracionDeCabecera artes={["erizo", "conejo", "gato"]} variante="trio" />
             </section>
           </GridBackground>
         </HeroeDeCampana>
