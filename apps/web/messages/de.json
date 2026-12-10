@@ -208,7 +208,7 @@
       "offerMonthly": "{months, plural, one {# Monat} other {# Monate}}, danach {after}",
       "offerYearly": "erstes Jahr, danach {after}",
       "offerFine": "Bis zum {until} (Madrid)",
-      "exclVat": "zzgl. MwSt.",
+      "exclVat": "keine MwSt.",
       "offerTerms": "Bedingungen"
     },
     "openSourceQuestion": "Du willst nur die Open-Source-Engine?",
@@ -805,7 +805,7 @@
       "seatsOverManage": "Du kannst die Anzahl auch unter „Plan verwalten“ anpassen.",
       "seatsLastMonth": "{period}: {used, plural, one {# Seat genutzt} other {# Seats genutzt}}, {paid, plural, one {# bezahlt} other {# bezahlt}}. Zusätzlich: {extra, plural, one {# Seat} other {# Seats}} ({amount}). Bei monatlicher Zahlung steht der Betrag auf deiner nächsten Rechnung, und die gebuchte Anzahl steigt auf die genutzten Seats. Bei jährlicher Zahlung wird er zum Monatsabschluss zum Jahrespreis geteilt durch zwölf berechnet, ohne die gebuchte Anzahl zu ändern.",
       "seatsRotated": "{used, plural, one {# Seat} other {# Seats}} in diesem Monat gezählt. Du hast einen Service-Account-Schlüssel widerrufen, und beim Rotieren bekommen deine Maschinen eine neue Seat-Identität — deshalb zählt dieser Monat sie doppelt. Nächsten Monat ist es wieder normal; du musst deinen Plan nicht ändern.",
-      "taxNote": "Zzgl. MwSt. Bei Unternehmen mit EU-USt-IdNr. gilt das Reverse-Charge-Verfahren.",
+      "taxNote": "Endpreise für Unternehmen: Beim Bezahlen kommt keine MwSt. hinzu.",
       "errYaSuscrito": "Dieses Konto hat schon ein aktives Abonnement. Nutze „Plan verwalten“, um Plätze oder Abrechnung zu ändern.",
       "errPagoEnCurso": "Deine Zahlung wird noch verarbeitet: eine Lastschrift kann ein paar Tage brauchen. Du bekommst Zugang, sobald sie durch ist. Starte kein zweites Abonnement.",
       "errSuscripcionEnStripe": "Stripe hat schon ein Abonnement für dieses Konto, aber es ist hier noch nicht aktiv. Kauf nicht noch mal: schreib an support@bivelio.com und wir schalten es von Hand frei.",
@@ -844,7 +844,7 @@
       "planProPrice": "{monthly} pro Seat im Monat · {yearly} pro Seat im Jahr",
       "planTeamPrice": "{monthly} im Monat · {yearly} im Jahr · {included} Seats inklusive",
       "summaryLabel": "Du kaufst",
-      "summaryNote": "Den genauen Betrag inklusive Steuern bestätigt Stripe vor der Zahlung.",
+      "summaryNote": "Den genauen Betrag bestätigt Stripe vor der Zahlung.",
       "summary": "{plan} · {seats, plural, one {# Seat} other {# Seats}}",
       "roleNote": "Mit deiner Rolle kannst du weder kaufen noch die Abrechnung verwalten. Bitte eine Person mit der Rolle Inhaber, Administrator oder Buchhaltung darum.",
       "paidPlan": "Bezahlter Plan",
@@ -1445,7 +1445,7 @@
           "rest": "Die Abrechnung liest denselben SavingsReport, den du oben verifizierst — keine Blackbox."
         }
       ],
-      "taxNote": "Zzgl. MwSt. Bei Unternehmen mit EU-USt-IdNr. gilt das Reverse-Charge-Verfahren.",
+      "taxNote": "Endpreise für Unternehmen: Beim Bezahlen kommt keine MwSt. hinzu.",
       "community": "<b>Community ist kein Tarif.</b> Die Open-Source-Engine ist kostenlos und läuft ohne Konto: <install>installiere sie</install>, wann du willst. Die vier Tarife unten gehören zu UnTwice Cloud.",
       "fullTerms": "Veröffentlichte Preise ansehen",
       "offer": "<b>Black Friday:</b> {pct} Rabatt auf Pro und Team, {months, plural, one {im ersten Monat} other {in den ersten # Monaten}} bei monatlicher oder im ersten Jahr bei jährlicher Zahlung; danach der reguläre Preis. Abschließbar bis zum {until}, Madrider Zeit. <terms>Angebotsbedingungen</terms>",
@@ -2373,13 +2373,13 @@
       "duration": "<b>Wie lange es gilt:</b> Der Rabatt gilt {months, plural, one {einen Monat} other {# Monate}} ab Abschluss. Bei monatlicher Zahlung deckt er {months, plural, one {die erste Monatszahlung} other {die ersten # Monatszahlungen}} ab, bei jährlicher Zahlung die Zahlung für das erste Jahr. Seats, die du {months, plural, one {in diesem Monat} other {in diesen # Monaten}} hinzufügst, sind ebenfalls rabattiert; später hinzugefügte Seats werden anteilig zum regulären Preis berechnet. Danach zahlst du den regulären Preis: bei Pro {proMonthly} pro Seat und Monat oder {proYearly} pro Seat und Jahr; bei Team {teamMonthly} pro Monat oder {teamYearly} pro Jahr, dazu {extraMonthly} pro Monat oder {extraYearly} pro Jahr für jeden zusätzlichen Seat.",
       "until": "<b>Bis wann:</b> Es gilt für neue Pro- oder Team-Abonnements, die bis zum {until} (Madrider Zeit, {utc} UTC) über dein Konto abgeschlossen werden. Ab dann kehren Website und Bezahlvorgang von selbst zu den regulären Preisen zurück. Wer mit dem Angebot abonniert hat, behält, was von {months, plural, one {seinem ersten Monat} other {seinen ersten # Monaten}} oder seinem ersten Jahr übrig ist.",
       "rules": "<b>Nicht rückwirkend:</b> Der Preis von Abonnements, die vor dem Angebot abgeschlossen wurden, ändert sich nicht. <b>Nicht kombinierbar</b> mit anderen Aktionscodes: Es gilt nur ein Rabatt. Hast du einen eigenen Code, der persönlich für dein Konto ist oder mindestens genauso viel mindestens genauso lange rabattiert, gilt deiner statt des Angebots; sonst dieses Angebot.",
-      "scope": "Der Rabatt gilt für die Abonnementgebühr. Die Nachberechnung für zusätzlich genutzte Seats in einem abgeschlossenen Monat (siehe „Wie ein Seat gezählt und abgerechnet wird“) erfolgt zum regulären Preis. <b>Alle Preise zzgl. MwSt.</b>"
+      "scope": "Der Rabatt gilt für die Abonnementgebühr. Die Nachberechnung für zusätzlich genutzte Seats in einem abgeschlossenen Monat (siehe „Wie ein Seat gezählt und abgerechnet wird“) erfolgt zum regulären Preis. <b>Endpreise für Unternehmen: Beim Bezahlen kommt keine MwSt. hinzu.</b>"
     },
     "seat": {
       "title": "Wie ein Seat gezählt und abgerechnet wird",
       "cycle": "Die Gebühr pro Seat wird über Stripe für jeden monatlichen oder jährlichen Zyklus deines Abos abgerechnet, gezählt ab dem Tag, an dem es beginnt.",
       "paidAlways": "Die Gebühr pro Seat wird bezahlt, <b>ob die Software eine Ersparnis erzielt oder nicht</b>.",
-      "vat": "Die Beträge verstehen sich ohne MwSt. Beim Bezahlen werden deine Rechnungsadresse und, optional, deine USt-IdNr. abgefragt; beide stehen auf deiner Rechnung.",
+      "vat": "Endpreise für Unternehmen: Beim Bezahlen kommt keine MwSt. hinzu. Abgefragt werden deine Rechnungsadresse und, optional, deine USt-IdNr.; beide stehen auf deiner Rechnung.",
       "whatTitle": "Was ein Seat ist",
       "what": "Ein Seat ist eine <b>Maschine oder Dienstidentität</b>, auf der die Software läuft – keine Person. Du wählst, wie viele Seats dein Abo abdeckt (bis zu {max} beim Bezahlen), und deine Lizenz deckt genau so viele ab.",
       "counted": "In jedem Kalendermonat (UTC) zählt BiVelio jede eindeutige Seat-Kennung als genutzt, die an mindestens {dias} verschiedenen Tagen dieses Monats aktiv war. Als CI oder kurzlebige Runner markierte Identitäten zählen nicht. Dein Dashboard vergleicht diese Zahl mit den Seats, die dein Abo abdeckt.",
@@ -2468,7 +2468,7 @@
       "amountMonthly": "{amount} pro Monat",
       "amountYearly": "{amount} pro Jahr",
       "terms": "Bedingungen ansehen",
-      "provider": "Die Gebühr deckt nicht den Verbrauch bei deinem LLM-Anbieter: Den zahlst du weiterhin selbst, zu dessen Bedingungen. Beträge ohne MwSt.",
+      "provider": "Die Gebühr deckt nicht den Verbrauch bei deinem LLM-Anbieter: Den zahlst du weiterhin selbst, zu dessen Bedingungen. Beim Bezahlen kommt keine MwSt. hinzu.",
       "medir": {
         "unit": "Der kostenlose Cloud-Plan für kleine Teams.",
         "summary": "Das Dashboard mit dem, was du wirklich sparst, und genau dieselben Hebel wie ohne Schlüssel. Spart ab @bivelio/savings-layer {saves}; ältere Versionen beobachten nur.",

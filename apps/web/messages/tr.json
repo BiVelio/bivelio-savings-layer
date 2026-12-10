@@ -208,7 +208,7 @@
       "offerMonthly": "ilk {months, plural, one {# ay} other {# ay}}, sonrasında {after}",
       "offerYearly": "ilk yıl, sonrasında {after}",
       "offerFine": "{until} tarihine kadar (Madrid)",
-      "exclVat": "KDV hariç",
+      "exclVat": "KDV eklenmez",
       "offerTerms": "Koşullar"
     },
     "openSourceQuestion": "Yalnızca açık kaynak motoru mu istiyorsunuz?",
@@ -805,7 +805,7 @@
       "seatsOverManage": "Sayıyı «Planı yönet»ten de ayarlayabilirsiniz.",
       "seatsLastMonth": "{period}: {used, plural, other {# koltuk}} kullanıldı, {paid, plural, other {# koltuk}} ödendi. Fazla: {extra, plural, other {# koltuk}} ({amount}). Aylık ödemede bir sonraki faturanıza eklenir ve abone olduğunuz koltuk sayısı kullanılan koltuk sayısına yükselir. Yıllık ödemede ay kapanışında, yıllık tarifenin on ikiye bölünmüş tutarıyla faturalandırılır; abone olduğunuz koltuk sayısı değişmez.",
       "seatsRotated": "Bu ay {used, plural, other {# koltuk}} sayıldı. Bir servis hesabı anahtarını iptal ettiniz; anahtar değişince makineleriniz yeni bir koltuk kimliği alır, bu yüzden bu ay iki kez sayılıyorlar. Gelecek ay kendiliğinden düzelir; planınızı değiştirmenize gerek yok.",
-      "taxNote": "KDV hariçtir. Şirketinizin AB KDV numarası varsa tersine ödeme (reverse charge) uygulanır.",
+      "taxNote": "İşletmeler için nihai fiyatlar: ödemede KDV eklenmez.",
       "errYaSuscrito": "Bu hesabın zaten etkin bir aboneliği var. Koltukları veya faturalandırmayı değiştirmek için «Planı yönet»i kullanın.",
       "errPagoEnCurso": "Ödemeniz hâlâ işleniyor: banka borçlandırması birkaç gün sürebilir. Tamamlanır tamamlanmaz erişim alacaksınız. İkinci bir abonelik başlatmayın.",
       "errSuscripcionEnStripe": "Stripe'ta bu hesap için zaten bir abonelik var, ancak burada henüz etkinleştirilmedi. Tekrar satın almayın: support@bivelio.com adresine yazın, elle etkinleştirelim.",
@@ -844,7 +844,7 @@
       "planProPrice": "Koltuk başına aylık {monthly} · koltuk başına yıllık {yearly}",
       "planTeamPrice": "Aylık {monthly} · yıllık {yearly} · {included} koltuk dahil",
       "summaryLabel": "Satın alacağınız",
-      "summaryNote": "Vergiler dahil kesin tutarı ödeme öncesinde Stripe onaylar.",
+      "summaryNote": "Kesin tutarı ödeme öncesinde Stripe onaylar.",
       "summary": "{plan} · {seats, plural, other {# koltuk}}",
       "roleNote": "Rolünüz satın almaya veya faturalandırmayı yönetmeye izin vermiyor. Sahip, yönetici veya faturalandırma rolündeki birinden bunu yapmasını isteyin.",
       "paidPlan": "Ücretli plan",
@@ -1445,7 +1445,7 @@
           "rest": "Faturalandırma, yukarıda doğruladığınız SavingsReport'un aynısını okur — kara kutu yok."
         }
       ],
-      "taxNote": "KDV hariçtir. Şirketinizin AB KDV numarası varsa tersine ödeme (reverse charge) uygulanır.",
+      "taxNote": "İşletmeler için nihai fiyatlar: ödemede KDV eklenmez.",
       "community": "<b>Community bir plan değildir.</b> Açık kaynak motor ücretsizdir ve hesap olmadan çalışır: dilediğiniz zaman <install>kurun</install>. Aşağıdaki dört plan UnTwice Cloud'a aittir.",
       "fullTerms": "Yayımlanan fiyatları görün",
       "offer": "<b>Black Friday:</b> Pro ve Team’de {pct} indirim; aylık ödemede ilk {months, plural, one {# ay} other {# ay}}, yıllık ödemede ilk yıl; sonrasında normal fiyat. {until} tarihine kadar (Madrid saati) geçerlidir. <terms>Kampanya koşulları</terms>",
@@ -2373,13 +2373,13 @@
       "duration": "<b>Ne kadar sürer:</b> indirim abone olduğunuz günden itibaren {months, plural, one {# ay} other {# ay}} sürer. Aylık ödemede ilk {months, plural, one {# ödemeyi} other {# ödemeyi}}, yıllık ödemede ilk yılın ödemesini kapsar. Bu süre içinde eklediğiniz koltuklar da indirimlidir; sonradan eklenen koltuklar orantılı olarak normal fiyattan faturalandırılır. Sonrasında normal fiyatı ödersiniz: Pro’da koltuk başına aylık {proMonthly} ya da yıllık {proYearly}; Team’de aylık {teamMonthly} ya da yıllık {teamYearly}, ayrıca her ek koltuk için aylık {extraMonthly} ya da yıllık {extraYearly}.",
       "until": "<b>Ne zamana kadar:</b> hesabınızdan {until} (Madrid saati, {utc} UTC) tarihine kadar başlatılan yeni Pro veya Team abonelikleri için geçerlidir. O andan itibaren site ve ödeme kendiliğinden normal fiyatlara döner. Kampanyayla abone olanlar, ilk {months, plural, one {# ayından} other {# ayından}} ya da ilk yılından kalan kısmı korur.",
       "rules": "<b>Geriye dönük değildir:</b> kampanyadan önce başlatılan aboneliklerin fiyatını değiştirmez. <b>Başka promosyon kodlarıyla birleştirilemez:</b> yalnızca bir indirim uygulanır. Hesabınıza özel ya da en az aynı süre boyunca en az aynı indirimi sağlayan kendi kodunuz varsa, kampanya yerine sizin kodunuz uygulanır; yoksa bu kampanya.",
-      "scope": "İndirim abonelik ücretine uygulanır. Kapanmış bir ayda aboneliğin üzerinde kullanılan koltuklar için yapılan ek faturalama (bkz. “Bir koltuk nasıl sayılır ve faturalanır”) normal fiyattan yapılır. <b>Fiyatlara KDV dahil değildir.</b>"
+      "scope": "İndirim abonelik ücretine uygulanır. Kapanmış bir ayda aboneliğin üzerinde kullanılan koltuklar için yapılan ek faturalama (bkz. “Bir koltuk nasıl sayılır ve faturalanır”) normal fiyattan yapılır. <b>İşletmeler için nihai fiyatlar: ödemede KDV eklenmez.</b>"
     },
     "seat": {
       "title": "Bir koltuk nasıl sayılır ve faturalanır",
       "cycle": "Koltuk başına ücret, aboneliğinin başladığı günden itibaren sayılan her aylık ya da yıllık döngü için Stripe üzerinden faturalanır.",
       "paidAlways": "Koltuk başına ücret, <b>Yazılım tasarruf sağlasa da sağlamasa da</b> ödenir.",
-      "vat": "Tutarlara KDV dahil değildir. Ödeme sırasında fatura adresin ve isteğe bağlı olarak KDV numaran istenir; ikisi de faturanda yer alır.",
+      "vat": "İşletmeler için nihai fiyatlar: ödemede KDV eklenmez. Ödeme sırasında fatura adresin ve isteğe bağlı olarak KDV numaran istenir; ikisi de faturanda yer alır.",
       "whatTitle": "Koltuk nedir",
       "what": "Koltuk, Yazılımı çalıştıran bir <b>makine ya da servis kimliğidir</b>, bir kişi değil. Aboneliğinin kaç koltuğu kapsayacağını sen seçersin (ödemede en fazla {max}), lisansın da o kadarını kapsar.",
       "counted": "BiVelio her takvim ayında (UTC), o ayın en az {dias} farklı gününde etkin olan her ayrı koltuk kimliğini kullanımda sayar. CI ya da geçici çalıştırıcı olarak işaretlenen kimlikler sayılmaz. Panelin bu sayıyı aboneliğinin kapsadığı koltuklarla karşılaştırır.",
@@ -2468,7 +2468,7 @@
       "amountMonthly": "aylık {amount}",
       "amountYearly": "yıllık {amount}",
       "terms": "Koşulları görün",
-      "provider": "Ücret, LLM sağlayıcınızın kullanım bedelini kapsamaz: onu kendi koşullarıyla siz ödemeye devam edersiniz. Tutarlara KDV dahil değildir.",
+      "provider": "Ücret, LLM sağlayıcınızın kullanım bedelini kapsamaz: onu kendi koşullarıyla siz ödemeye devam edersiniz. Ödemede KDV eklenmez.",
       "medir": {
         "unit": "Küçük ekipler için ücretsiz bulut planı.",
         "summary": "Gerçekte ne tasarruf ettiğinizi gösteren panel ve anahtarsız kullanımdaki kolların birebir aynısı. @bivelio/savings-layer {saves} ve üzeriyle tasarruf eder; eski sürümler yalnızca gözlemler.",

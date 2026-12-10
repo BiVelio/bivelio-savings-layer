@@ -208,7 +208,7 @@
       "offerMonthly": "{months, plural, one {# mois} other {# mois}}, puis {after}",
       "offerYearly": "la première année, puis {after}",
       "offerFine": "Jusqu’au {until} (Madrid)",
-      "exclVat": "hors TVA",
+      "exclVat": "pas de TVA",
       "offerTerms": "Conditions"
     },
     "openSourceQuestion": "Vous voulez seulement le moteur open source ?",
@@ -805,7 +805,7 @@
       "seatsOverManage": "Vous pouvez aussi ajuster la quantité depuis « Gérer le forfait ».",
       "seatsLastMonth": "{period} : {used, plural, one {# siège utilisé} other {# sièges utilisés}}, {paid, plural, one {# payé} other {# payés}}. Excédent : {extra, plural, one {# siège} other {# sièges}} ({amount}). En paiement mensuel, il figure sur votre prochaine facture et la quantité souscrite passe au nombre de sièges utilisés. En paiement annuel, il est facturé à la clôture du mois, au tarif annuel divisé par douze, sans modifier la quantité souscrite.",
       "seatsRotated": "{used, plural, one {# siège compté} other {# sièges comptés}} ce mois-ci. Vous avez révoqué une clé de compte de service : en la remplaçant, vos machines changent d'identité de siège, donc ce mois-ci elles sont comptées deux fois. Cela se règle tout seul le mois prochain — inutile de changer de forfait.",
-      "taxNote": "TVA non comprise. Si votre entreprise a un numéro de TVA intracommunautaire, l'autoliquidation s'applique.",
+      "taxNote": "Prix finaux pour les entreprises : aucune TVA n'est ajoutée au paiement.",
       "errYaSuscrito": "Ce compte a déjà un abonnement actif. Utilisez « Gérer le plan » pour modifier les sièges ou la facturation.",
       "errPagoEnCurso": "Votre paiement est encore en cours : un prélèvement bancaire peut mettre quelques jours à être confirmé. Vous aurez accès dès qu'il sera réglé. Ne démarrez pas un second abonnement.",
       "errSuscripcionEnStripe": "Stripe a déjà un abonnement pour ce compte, mais il n'est pas encore activé ici. Ne rachetez pas : écrivez à support@bivelio.com et nous l'activerons à la main.",
@@ -844,7 +844,7 @@
       "planProPrice": "{monthly} par siège par mois · {yearly} par siège par an",
       "planTeamPrice": "{monthly} par mois · {yearly} par an · {included} sièges inclus",
       "summaryLabel": "Vous achetez",
-      "summaryNote": "Stripe confirme le montant exact, taxes comprises, avant le paiement.",
+      "summaryNote": "Stripe confirme le montant exact avant le paiement.",
       "summary": "{plan} · {seats, plural, one {# siège} other {# sièges}}",
       "roleNote": "Votre profil ne permet ni d'acheter ni de gérer la facturation. Demandez à une personne ayant le profil propriétaire, administrateur ou facturation de le faire.",
       "paidPlan": "Forfait payant",
@@ -1445,7 +1445,7 @@
           "rest": "La facturation lit le même SavingsReport que celui que vous vérifiez ci-dessus — aucune boîte noire."
         }
       ],
-      "taxNote": "TVA non comprise. Si votre entreprise a un numéro de TVA intracommunautaire, l'autoliquidation s'applique.",
+      "taxNote": "Prix finaux pour les entreprises : aucune TVA n'est ajoutée au paiement.",
       "community": "<b>Community n’est pas une formule.</b> Le moteur open source est gratuit et fonctionne sans compte : <install>installez-le</install> quand vous voulez. Les quatre formules ci-dessous sont celles d'UnTwice Cloud.",
       "fullTerms": "Voir les tarifs publiés",
       "offer": "<b>Black Friday :</b> −{pct} sur Pro et Team, {months, plural, one {le premier mois} other {les # premiers mois}} en paiement mensuel ou la première année en paiement annuel ; ensuite, le prix normal. À souscrire jusqu’au {until}, heure de Madrid. <terms>Conditions de l’offre</terms>",
@@ -2373,13 +2373,13 @@
       "duration": "<b>Durée :</b> la réduction dure {months, plural, one {un mois} other {# mois}} à partir de la souscription. En paiement mensuel, elle couvre {months, plural, one {la première échéance} other {les # premières échéances}} ; en paiement annuel, l’échéance de la première année. Les sièges ajoutés {months, plural, one {pendant ce mois} other {pendant ces # mois}} bénéficient aussi de la réduction ; ceux ajoutés ensuite sont facturés, au prorata, au prix normal. Ensuite, vous payez le prix normal : pour Pro, {proMonthly} par siège et par mois ou {proYearly} par siège et par an ; pour Team, {teamMonthly} par mois ou {teamYearly} par an, plus {extraMonthly} par mois ou {extraYearly} par an pour chaque siège supplémentaire.",
       "until": "<b>Jusqu’à quand :</b> elle vaut pour les nouveaux abonnements Pro ou Team souscrits depuis votre compte jusqu’au {until}, heure de Madrid ({utc} UTC). À partir de ce moment, le site et le paiement reviennent d’eux-mêmes aux prix normaux. Si vous vous êtes abonné avec l’offre, vous conservez ce qui reste {months, plural, one {de votre premier mois} other {de vos # premiers mois}} ou de votre première année.",
       "rules": "<b>Elle n’est pas rétroactive :</b> elle ne change pas le prix des abonnements souscrits avant l’offre. <b>Elle ne se cumule pas</b> avec d’autres codes promotionnels : une seule réduction s’applique. Si vous avez votre propre code, personnel pour votre compte ou qui offre au moins la même réduction pendant au moins la même durée, c’est le vôtre qui s’applique à la place de l’offre ; sinon, cette offre.",
-      "scope": "La réduction s’applique à l’abonnement. L’ajustement pour les sièges utilisés en plus au cours d’un mois clôturé (voir « Comment un siège est compté et facturé ») est facturé au prix normal. <b>Les montants s’entendent hors TVA.</b>"
+      "scope": "La réduction s’applique à l’abonnement. L’ajustement pour les sièges utilisés en plus au cours d’un mois clôturé (voir « Comment un siège est compté et facturé ») est facturé au prix normal. <b>Prix finaux pour les entreprises : aucune TVA n’est ajoutée au paiement.</b>"
     },
     "seat": {
       "title": "Comment un siège est compté et facturé",
       "cycle": "La redevance par siège est facturée via Stripe pour chaque cycle mensuel ou annuel de votre abonnement, compté à partir du jour où il commence.",
       "paidAlways": "La redevance par siège est due <b>que le Logiciel produise une économie ou non</b>.",
-      "vat": "Les montants s'entendent hors TVA. Le paiement demande votre adresse de facturation et, en option, votre numéro de TVA ; les deux figurent sur votre facture.",
+      "vat": "Prix finaux pour les entreprises : aucune TVA n'est ajoutée lors du paiement, qui demande votre adresse de facturation et, en option, votre numéro de TVA ; les deux figurent sur votre facture.",
       "whatTitle": "Ce qu'est un siège",
       "what": "Un siège est une <b>machine ou identité de service</b> qui exécute le Logiciel, pas une personne. Vous choisissez le nombre de sièges couverts par votre abonnement (jusqu'à {max} au paiement), et votre licence couvre ce nombre.",
       "counted": "Chaque mois civil (UTC), BiVelio compte comme utilisé chaque identifiant de siège distinct actif au moins {dias} jours différents de ce mois. Les identités marquées comme CI ou exécuteurs éphémères ne comptent pas. Votre tableau de bord compare ce décompte aux sièges couverts par votre abonnement.",
@@ -2468,7 +2468,7 @@
       "amountMonthly": "{amount} par mois",
       "amountYearly": "{amount} par an",
       "terms": "Voir les conditions",
-      "provider": "Le tarif n’inclut pas la consommation de votre fournisseur LLM : vous continuez à la payer vous-même, à ses conditions. Montants hors TVA.",
+      "provider": "Le tarif n’inclut pas la consommation de votre fournisseur LLM : vous continuez à la payer vous-même, à ses conditions. Aucune TVA n’est ajoutée au paiement.",
       "medir": {
         "unit": "La formule cloud gratuite, pour les petites équipes.",
         "summary": "Le tableau de bord avec ce que vous économisez vraiment, et exactement les mêmes leviers que sans clé. Économise avec @bivelio/savings-layer {saves} ou plus récent ; les versions antérieures ne font qu’observer.",

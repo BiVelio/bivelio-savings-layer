@@ -40,7 +40,7 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
   // /pricing. Se pinta en el navegador, y solo si el `next` trae ese plan.
   const planes = terminosDeLosPlanes(locale, await tarifasDeLosPlanes());
   const seats = planes.equipo.incluidos;
-  /** «sin IVA»: tras el precio sin la oferta y en la letra pequeña con ella. */
+  /** «no se añade IVA»: tras el precio sin la oferta y en la letra pequeña con ella. */
   const sinIva = t("signupPlan.exclVat");
   /** El precio de cada plan y periodo, con los importes que se le pasen (los normales o los de la oferta) y lo que vaya detrás. */
   const precios = (p: { pro: { mensual: string; anual: string }; equipo: { mensual: string; anual: string } }, cola = "") => ({
@@ -58,13 +58,13 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
       pro: t("signupPlan.chosen", { plan: tp("plans.pro.name") }),
       equipo: t("signupPlan.chosen", { plan: tp("plans.team.name") }),
     },
-    // Sin la oferta (sin la variable, o pasado el plazo), el «sin IVA» va tras
+    // Sin la oferta (sin la variable, o pasado el plazo), el «no se añade IVA» va tras
     // el precio: si no, el alta dejaría de decirlo justo cuando se apaga la oferta.
     precio: precios(planes, ` · ${sinIva}`),
   };
   // Con la oferta Black Friday en plazo: el distintivo de las tarjetas, el
   // importe con la oferta, cuánto dura y el precio de después y, en pequeño,
-  // hasta cuándo (hora de Madrid), sin IVA y el enlace a sus condiciones, en
+  // hasta cuándo (hora de Madrid), que no se añade IVA y el enlace a sus condiciones, en
   // otra pestaña y con el nombre de las tarjetas para un lector de pantalla
   // («Condiciones de la oferta»: «Condiciones» a secas no dice cuáles). El
   // componente vuelve al aviso normal si se abre pasado el fin (lib/billing/oferta.ts).

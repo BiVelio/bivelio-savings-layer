@@ -154,10 +154,12 @@ describe("llms.txt (formato de llmstxt.org)", () => {
       `${eur(equipo.yearly.fijaCentimos)} per year`,
       `then ${eur(equipo.yearly.asientoCentimos)} per extra seat`,
       "Enterprise (by contract)",
-      "VAT not included",
+      "Final prices for businesses: no VAT is added at checkout",
     ]) {
       expect(linea, cifra).toContain(cifra);
     }
+    // Sin IVA (CEO, 10-12-2026): ni «VAT not included» ni inversión del sujeto pasivo.
+    expect(linea).not.toMatch(/VAT not included|excl(?:\.|uding|udes?)\s+VAT|reverse.charge/i);
     // Y son las del README (y de la LICENSE-CLOUD §6, a la que remite): «€15», «€1,290»…
     const precios = readme.slice(readme.indexOf("**Pricing.**"), readme.indexOf("<summary><b>Cloud pricing"));
     for (const c of [pro.monthly.asientoCentimos, pro.yearly.asientoCentimos, equipo.monthly.fijaCentimos, equipo.monthly.asientoCentimos, equipo.yearly.fijaCentimos, equipo.yearly.asientoCentimos]) {

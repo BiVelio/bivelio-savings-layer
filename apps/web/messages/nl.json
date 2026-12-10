@@ -208,7 +208,7 @@
       "offerMonthly": "{months, plural, one {# maand} other {# maanden}}, daarna {after}",
       "offerYearly": "het eerste jaar, daarna {after}",
       "offerFine": "Tot {until} (Madrid)",
-      "exclVat": "excl. btw",
+      "exclVat": "geen btw",
       "offerTerms": "Voorwaarden"
     },
     "openSourceQuestion": "Wil je alleen de open-source-engine?",
@@ -805,7 +805,7 @@
       "seatsOverManage": "Je kunt het aantal ook aanpassen via “Abonnement beheren”.",
       "seatsLastMonth": "{period}: {used, plural, one {# seat gebruikt} other {# seats gebruikt}}, {paid, plural, one {# betaald} other {# betaald}}. Extra: {extra, plural, one {# seat} other {# seats}} ({amount}). Bij maandelijkse betaling staat het op je volgende factuur en gaat het afgenomen aantal omhoog naar de gebruikte seats. Bij jaarlijkse betaling wordt het bij het afsluiten van de maand gefactureerd tegen het jaartarief gedeeld door twaalf, zonder het afgenomen aantal te wijzigen.",
       "seatsRotated": "{used, plural, one {# seat} other {# seats}} deze maand geteld. Je hebt een service-account-sleutel ingetrokken, en bij het roteren krijgen je machines een nieuwe seat-identiteit — daardoor telt deze maand ze dubbel. Volgende maand klopt het weer; je hoeft je abonnement niet te wijzigen.",
-      "taxNote": "Exclusief btw. Heeft uw bedrijf een EU-btw-nummer, dan geldt de verleggingsregeling.",
+      "taxNote": "Eindprijzen voor bedrijven: bij het afrekenen komt er geen btw bij.",
       "errYaSuscrito": "Dit account heeft al een actief abonnement. Gebruik ‘Abonnement beheren’ om zetels of facturering te wijzigen.",
       "errPagoEnCurso": "Je betaling wordt nog verwerkt: een bankincasso kan een paar dagen duren. Je krijgt toegang zodra hij is verwerkt. Start geen tweede abonnement.",
       "errSuscripcionEnStripe": "Stripe heeft al een abonnement voor dit account, maar het is hier nog niet geactiveerd. Koop niet opnieuw: mail naar support@bivelio.com en we activeren het handmatig.",
@@ -844,7 +844,7 @@
       "planProPrice": "{monthly} per seat per maand · {yearly} per seat per jaar",
       "planTeamPrice": "{monthly} per maand · {yearly} per jaar · {included} seats inbegrepen",
       "summaryLabel": "Je koopt",
-      "summaryNote": "Stripe bevestigt het exacte bedrag, inclusief belasting, voordat je betaalt.",
+      "summaryNote": "Stripe bevestigt het exacte bedrag voordat je betaalt.",
       "summary": "{plan} · {seats, plural, one {# seat} other {# seats}}",
       "roleNote": "Met jouw rol kun je niet kopen en de facturering niet beheren. Vraag iemand met de rol eigenaar, beheerder of facturatie om dit te doen.",
       "paidPlan": "Betaald abonnement",
@@ -1445,7 +1445,7 @@
           "rest": "De facturering leest hetzelfde SavingsReport dat je hierboven verifieert — geen black box."
         }
       ],
-      "taxNote": "Exclusief btw. Heeft uw bedrijf een EU-btw-nummer, dan geldt de verleggingsregeling.",
+      "taxNote": "Eindprijzen voor bedrijven: bij het afrekenen komt er geen btw bij.",
       "community": "<b>Community is geen abonnement.</b> De open-source-engine is gratis en werkt zonder account: <install>installeer hem</install> wanneer je wilt. De vier abonnementen hieronder zijn van UnTwice Cloud.",
       "fullTerms": "Gepubliceerde prijzen bekijken",
       "offer": "<b>Black Friday:</b> {pct} korting op Pro en Team, {months, plural, one {de eerste maand} other {de eerste # maanden}} bij maandelijkse betaling of het eerste jaar bij jaarlijkse betaling; daarna de normale prijs. Af te sluiten tot {until}, Madrid-tijd. <terms>Voorwaarden van de aanbieding</terms>",
@@ -2373,13 +2373,13 @@
       "duration": "<b>Hoe lang het geldt:</b> de korting geldt {months, plural, one {één maand} other {# maanden}} vanaf je aanmelding. Bij maandelijkse betaling dekt ze {months, plural, one {de eerste maandbetaling} other {de eerste # maandbetalingen}}; bij jaarlijkse betaling de betaling voor het eerste jaar. Seats die je {months, plural, one {in die maand} other {in die # maanden}} toevoegt, krijgen ook de korting; seats die je later toevoegt, worden naar rato tegen de normale prijs gefactureerd. Daarna betaal je de normale prijs: bij Pro {proMonthly} per seat per maand of {proYearly} per seat per jaar; bij Team {teamMonthly} per maand of {teamYearly} per jaar, plus {extraMonthly} per maand of {extraYearly} per jaar voor elke extra seat.",
       "until": "<b>Tot wanneer:</b> de aanbieding geldt voor nieuwe Pro- of Team-abonnementen die je tot {until} (Madrid-tijd, {utc} UTC) via je account afsluit. Vanaf dat moment gaan de website en de betaling vanzelf terug naar de normale prijzen. Wie met de aanbieding een abonnement nam, houdt wat er over is van {months, plural, one {de eerste maand} other {de eerste # maanden}} of van het eerste jaar.",
       "rules": "<b>Niet met terugwerkende kracht:</b> de prijs van abonnementen die vóór de aanbieding zijn afgesloten, verandert niet. <b>Niet te combineren</b> met andere promotiecodes: er geldt maar één korting. Heb je een eigen code die persoonlijk is voor je account, of die minstens evenveel korting geeft gedurende minstens even lang, dan geldt jouw code in plaats van de aanbieding; anders deze aanbieding.",
-      "scope": "De korting geldt voor de abonnementsprijs. De verrekening voor extra gebruikte seats in een afgesloten maand (zie ‘Hoe een seat wordt geteld en gefactureerd’) wordt tegen de normale prijs gefactureerd. <b>Alle bedragen zijn exclusief btw.</b>"
+      "scope": "De korting geldt voor de abonnementsprijs. De verrekening voor extra gebruikte seats in een afgesloten maand (zie ‘Hoe een seat wordt geteld en gefactureerd’) wordt tegen de normale prijs gefactureerd. <b>Eindprijzen voor bedrijven: bij het afrekenen komt er geen btw bij.</b>"
     },
     "seat": {
       "title": "Hoe een seat wordt geteld en gefactureerd",
       "cycle": "De vergoeding per seat wordt via Stripe gefactureerd voor elke maandelijkse of jaarlijkse cyclus van je abonnement, gerekend vanaf de dag waarop het begint.",
       "paidAlways": "De vergoeding per seat wordt betaald <b>of de Software nu besparing oplevert of niet</b>.",
-      "vat": "De bedragen zijn exclusief btw. Bij het afrekenen wordt om je factuuradres en, optioneel, je btw-nummer gevraagd; beide staan op je factuur.",
+      "vat": "Eindprijzen voor bedrijven: bij het afrekenen komt er geen btw bij. Er wordt wel om je factuuradres en, optioneel, je btw-nummer gevraagd; beide staan op je factuur.",
       "whatTitle": "Wat een seat is",
       "what": "Een seat is één <b>machine- of service-identiteit</b> waarop de Software draait, geen persoon. Je kiest zelf hoeveel seats je abonnement dekt (tot {max} bij het afrekenen), en je licentie dekt er evenveel.",
       "counted": "Elke kalendermaand (UTC) telt BiVelio elke afzonderlijke seat-ID als in gebruik die op minstens {dias} verschillende dagen van die maand actief was. Identiteiten die als CI of kortstondige runner zijn gemarkeerd, tellen niet mee. Je dashboard vergelijkt dat aantal met de seats die je abonnement dekt.",
@@ -2468,7 +2468,7 @@
       "amountMonthly": "{amount} per maand",
       "amountYearly": "{amount} per jaar",
       "terms": "Voorwaarden bekijken",
-      "provider": "Het tarief dekt niet het verbruik bij je LLM-provider: dat blijf je zelf betalen, tegen hun voorwaarden. Bedragen exclusief btw.",
+      "provider": "Het tarief dekt niet het verbruik bij je LLM-provider: dat blijf je zelf betalen, tegen hun voorwaarden. Bij het afrekenen komt er geen btw bij.",
       "medir": {
         "unit": "Het gratis cloudplan, voor kleine teams.",
         "summary": "Het dashboard met wat je echt bespaart, en precies dezelfde hendels als zonder sleutel. Bespaart vanaf @bivelio/savings-layer {saves}; oudere versies kijken alleen mee.",

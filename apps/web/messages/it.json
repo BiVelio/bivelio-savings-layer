@@ -208,7 +208,7 @@
       "offerMonthly": "{months, plural, one {# mese} other {# mesi}}, poi {after}",
       "offerYearly": "il primo anno, poi {after}",
       "offerFine": "Fino al {until} (Madrid)",
-      "exclVat": "IVA esclusa",
+      "exclVat": "nessuna IVA aggiunta",
       "offerTerms": "Condizioni"
     },
     "openSourceQuestion": "Vuoi solo il motore open source?",
@@ -805,7 +805,7 @@
       "seatsOverManage": "Puoi anche modificare la quantità da «Gestisci piano».",
       "seatsLastMonth": "{period}: {used, plural, one {# postazione usata} other {# postazioni usate}} e {paid, plural, one {# pagata} other {# pagate}}. Eccedenza: {extra, plural, one {# postazione} other {# postazioni}} ({amount}). Con pagamento mensile va nella tua prossima fattura e la quantità sottoscritta sale alle postazioni usate. Con pagamento annuale si fattura alla chiusura del mese, alla tariffa annuale divisa per dodici, senza cambiare la quantità sottoscritta.",
       "seatsRotated": "{used, plural, one {# postazione conteggiata} other {# postazioni conteggiate}} questo mese. Hai revocato una chiave di servizio e, ruotandola, le tue macchine cambiano identità di postazione: per questo il mese le conta due volte. Si sistema da solo il mese prossimo, non devi cambiare piano.",
-      "taxNote": "IVA esclusa. Se la Sua azienda ha una partita IVA intracomunitaria, si applica l'inversione contabile.",
+      "taxNote": "Prezzi finali per le aziende: al pagamento non si aggiunge l'IVA.",
       "errYaSuscrito": "Questo account ha già un abbonamento attivo. Usa «Gestisci piano» per cambiare posti o fatturazione.",
       "errPagoEnCurso": "Il tuo pagamento è ancora in elaborazione: un addebito bancario può richiedere qualche giorno. Avrai accesso appena verrà regolato. Non avviare un secondo abbonamento.",
       "errSuscripcionEnStripe": "Stripe ha già un abbonamento per questo account, ma qui non è ancora attivato. Non ricomprare: scrivi a support@bivelio.com e lo attiviamo a mano.",
@@ -844,7 +844,7 @@
       "planProPrice": "{monthly} per postazione al mese · {yearly} per postazione all'anno",
       "planTeamPrice": "{monthly} al mese · {yearly} all'anno · {included} postazioni incluse",
       "summaryLabel": "Stai acquistando",
-      "summaryNote": "L'importo esatto, con le imposte, lo conferma Stripe prima del pagamento.",
+      "summaryNote": "L'importo esatto lo conferma Stripe prima del pagamento.",
       "summary": "{plan} · {seats, plural, one {# postazione} other {# postazioni}}",
       "roleNote": "Il tuo profilo non può acquistare né gestire la fatturazione. Chiedi a una persona con profilo di proprietario, amministratore o fatturazione di farlo.",
       "paidPlan": "Piano a pagamento",
@@ -1445,7 +1445,7 @@
           "rest": "La fatturazione legge lo stesso SavingsReport che verifichi sopra — nessuna scatola nera."
         }
       ],
-      "taxNote": "IVA esclusa. Se la Sua azienda ha una partita IVA intracomunitaria, si applica l'inversione contabile.",
+      "taxNote": "Prezzi finali per le aziende: al pagamento non si aggiunge l'IVA.",
       "community": "<b>Community non è un piano.</b> Il motore open source è gratuito e funziona senza account: <install>installalo</install> quando vuoi. I quattro piani qui sotto sono di UnTwice Cloud.",
       "fullTerms": "Vedi i prezzi pubblicati",
       "offer": "<b>Black Friday:</b> −{pct} su Pro e Team, {months, plural, one {il primo mese} other {i primi # mesi}} con pagamento mensile o il primo anno con pagamento annuale; poi il prezzo normale. Puoi sottoscriverla fino al {until}, ora di Madrid. <terms>Condizioni dell’offerta</terms>",
@@ -2373,13 +2373,13 @@
       "duration": "<b>Quanto dura:</b> lo sconto dura {months, plural, one {un mese} other {# mesi}} dalla sottoscrizione. Con pagamento mensile copre {months, plural, one {la prima rata} other {le prime # rate}}; con pagamento annuale, la rata del primo anno. Le postazioni che aggiungi {months, plural, one {in quel mese} other {in quei # mesi}} hanno anch’esse lo sconto; quelle aggiunte dopo si fatturano, in proporzione, al prezzo normale. Dopo paghi il prezzo normale: per Pro, {proMonthly} per postazione al mese o {proYearly} per postazione all’anno; per Team, {teamMonthly} al mese o {teamYearly} all’anno, più {extraMonthly} al mese o {extraYearly} all’anno per ogni postazione aggiuntiva.",
       "until": "<b>Fino a quando:</b> vale per i nuovi abbonamenti Pro o Team sottoscritti dal tuo account fino al {until}, ora di Madrid ({utc} UTC). Da quel momento il sito e il pagamento tornano da soli ai prezzi normali. Chi si è abbonato con l’offerta conserva ciò che gli resta {months, plural, one {del primo mese} other {dei primi # mesi}} o del primo anno.",
       "rules": "<b>Non è retroattiva:</b> non cambia il prezzo degli abbonamenti sottoscritti prima dell’offerta. <b>Non è cumulabile</b> con altri codici promozionali: si applica un solo sconto. Se hai un codice tuo, personale per il tuo account o che sconta almeno altrettanto per almeno lo stesso tempo, si applica il tuo al posto dell’offerta; altrimenti, questa offerta.",
-      "scope": "Lo sconto si applica alla quota dell’abbonamento. Il conguaglio per le postazioni usate in più in un mese chiuso (vedi «Come si conta e si fattura una postazione») si fattura al prezzo normale. <b>Gli importi non includono l’IVA.</b>"
+      "scope": "Lo sconto si applica alla quota dell’abbonamento. Il conguaglio per le postazioni usate in più in un mese chiuso (vedi «Come si conta e si fattura una postazione») si fattura al prezzo normale. <b>Prezzi finali per le aziende: al pagamento non si aggiunge l’IVA.</b>"
     },
     "seat": {
       "title": "Come si conta e si fattura una postazione",
       "cycle": "La quota per postazione viene addebitata tramite Stripe per ogni ciclo mensile o annuale del tuo abbonamento, contato dal giorno in cui inizia.",
       "paidAlways": "La quota per postazione si paga <b>che il Software produca un risparmio o no</b>.",
-      "vat": "Gli importi sono IVA esclusa. Il pagamento chiede il tuo indirizzo di fatturazione e, facoltativamente, la tua partita IVA; entrambi compaiono in fattura.",
+      "vat": "Prezzi finali per le aziende: al pagamento non si aggiunge l'IVA. Ti vengono chiesti l'indirizzo di fatturazione e, facoltativamente, la partita IVA; entrambi compaiono in fattura.",
       "whatTitle": "Che cos'è una postazione",
       "what": "Una postazione è una <b>macchina o identità di servizio</b> che esegue il Software, non una persona. Scegli tu quante postazioni copre il tuo abbonamento (fino a {max} al pagamento) e la tua licenza ne copre altrettante.",
       "counted": "Ogni mese solare (UTC), BiVelio conta come in uso ogni identificativo di postazione distinto che è stato attivo in almeno {dias} giorni diversi di quel mese. Le identità contrassegnate come CI o runner effimeri non contano. La tua dashboard confronta questo conteggio con le postazioni coperte dal tuo abbonamento.",
@@ -2468,7 +2468,7 @@
       "amountMonthly": "{amount} al mese",
       "amountYearly": "{amount} all’anno",
       "terms": "Vedi le condizioni",
-      "provider": "Il canone non include il consumo del tuo provider LLM: continui a pagarlo tu, alle sue condizioni. Importi IVA esclusa.",
+      "provider": "Il canone non include il consumo del tuo provider LLM: continui a pagarlo tu, alle sue condizioni. Al pagamento non si aggiunge l’IVA.",
       "medir": {
         "unit": "Il piano cloud gratuito, per team piccoli.",
         "summary": "La dashboard con ciò che risparmi davvero, e esattamente le stesse leve che senza chiave. Risparmia con @bivelio/savings-layer {saves} o successivo; le versioni precedenti osservano soltanto.",
