@@ -21,14 +21,22 @@ const intl = createMiddleware(routing);
 // interruptor de la fase 3A apagado (lo está por defecto), `decidir` responde
 // siempre «servir» y esto es lo de antes. En app.untwice.com la portada lleva
 // al acceso (o al panel, si hay cookie de sesión: solo se mira su NOMBRE, sin
-// Supabase) y las páginas públicas a savings.bivelio.com.
+// Supabase) y las páginas públicas a savings.bivelio.com. Con la 3A, una ruta
+// de cuenta sin idioma se lleva a app.untwice.com el de la cookie NEXT_LOCALE
+// (esa cookie es de cada host: allí no existe).
 export default function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const conSesion = hayCookieDeSesion(
     request.cookies.getAll().map((c) => c.name),
     COOKIE_DE_SESION,
   );
-  const decision = decidir({ host: request.headers.get("host"), pathname, search, conSesion });
+  const decision = decidir({
+    host: request.headers.get("host"),
+    pathname,
+    search,
+    conSesion,
+    idiomaElegido: request.cookies.get("NEXT_LOCALE")?.value ?? null,
+  });
   if (decision.tipo === "redirigir") return NextResponse.redirect(decision.destino, 307);
 
   const respuesta = intl(conDestino(request));

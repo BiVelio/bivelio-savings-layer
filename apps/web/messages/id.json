@@ -186,6 +186,8 @@
     "resetLinkExpired": "Tautan ini tidak valid atau kedaluwarsa. Minta yang baru.",
     "callbackFailed": "Kami tidak dapat memvalidasi tautan ini. Minta yang baru.",
     "signupLinkUsed": "Tautan konfirmasi ini sudah dipakai atau kedaluwarsa. Filter keamanan email terkadang membuka tautan sebelum Anda. Jika akun Anda sudah dikonfirmasi, masuk dengan email dan kata sandi Anda.",
+    "checkoutReturnedSignIn": "Anda kembali dari Stripe. Masuk untuk melihat status paket Anda; jangan membayar lagi.",
+    "checkoutCancelledSignIn": "Anda tidak dikenai biaya apa pun.",
     "errors": {
       "userExists": "Sudah ada akun dengan email itu. Masuk atau atur ulang kata sandi.",
       "weakPassword": "Kata sandi terlalu lemah: gunakan minimal 8 karakter dengan huruf dan angka.",
