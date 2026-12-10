@@ -11,7 +11,7 @@ import {
   type CargaHook,
 } from "@/lib/correo/auth-hook";
 import { componerCorreoAuth } from "@/lib/correo/auth-plantillas";
-import { remitente, responderA } from "@/lib/correo/remitente";
+import { remitenteDe, responderA } from "@/lib/correo/remitente";
 import { alertar } from "@/lib/observabilidad/alerta";
 
 /**
@@ -120,7 +120,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       method: "POST",
       headers: { authorization: `Bearer ${clave}`, "content-type": "application/json" },
       body: JSON.stringify({
-        from: remitente(),
+        from: remitenteDe(producto),
         reply_to: responderA(),
         to: [destinatario],
         subject: asunto,

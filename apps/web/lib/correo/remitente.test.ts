@@ -7,6 +7,7 @@ import {
   RESPUESTAS_POR_DEFECTO,
   esRemitenteValido,
   remitente,
+  remitenteDe,
   remitenteDeAlertas,
   responderA,
 } from "./remitente";
@@ -69,11 +70,49 @@ describe("remitente — encendido", () => {
   });
 });
 
+describe("remitenteDe — el remitente de cada producto", () => {
+  const PRODUCTOS = ["savings", "privacy", "gpos"] as const;
+  const UNTWICE = "UnTwice <no-reply@bivelio.com>";
+
+  it("sin la variable de Savings (hoy), los tres productos salen como salían", () => {
+    for (const p of PRODUCTOS) {
+      expect(remitenteDe(p, {}), p).toBe(REMITENTE_POR_DEFECTO);
+      expect(remitenteDe(p, { BVSALA_CORREO_REMITENTE_SAVINGS: "  " }), p).toBe(REMITENTE_POR_DEFECTO);
+      // Con el general puesto, el general: lo mismo que devolvía `remitente()`.
+      const env = { BVSALA_CORREO_REMITENTE: "b@y.example" };
+      expect(remitenteDe(p, env), p).toBe(remitente(env));
+    }
+  });
+
+  it("con la variable, solo cambia Savings; Privacy/Shield y GPOS siguen con el general", () => {
+    const env = { BVSALA_CORREO_REMITENTE_SAVINGS: UNTWICE };
+    expect(remitenteDe("savings", env)).toBe(UNTWICE);
+    expect(remitenteDe("privacy", env)).toBe(REMITENTE_POR_DEFECTO);
+    expect(remitenteDe("gpos", env)).toBe(REMITENTE_POR_DEFECTO);
+
+    const conGeneral = { ...env, BVSALA_CORREO_REMITENTE: "b@y.example" };
+    expect(remitenteDe("savings", conGeneral)).toBe(UNTWICE);
+    expect(remitenteDe("privacy", conGeneral)).toBe("b@y.example");
+    expect(remitenteDe("gpos", conGeneral)).toBe("b@y.example");
+    // Y el remitente general y el de alertas no la leen.
+    expect(remitente(env)).toBe(REMITENTE_POR_DEFECTO);
+    expect(remitenteDeAlertas(env)).toBe(REMITENTE_ALERTAS_POR_DEFECTO);
+  });
+
+  it("⛔ un valor inválido se ignora con aviso y Savings queda con el general", () => {
+    const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const malo = "UnTwice <no-reply@bivelio.com>\r\nBcc: alguien@fuera.example";
+    expect(remitenteDe("savings", { BVSALA_CORREO_REMITENTE_SAVINGS: malo })).toBe(REMITENTE_POR_DEFECTO);
+    expect(remitenteDe("savings", { BVSALA_CORREO_REMITENTE_SAVINGS: malo, BVSALA_CORREO_REMITENTE: "b@y.example" })).toBe("b@y.example");
+    expect(aviso).toHaveBeenCalled();
+  });
+});
+
 describe("los cuatro sitios que mandan correo usan el remitente configurable", () => {
   const WEB = new URL("../../", import.meta.url);
   it.each([
-    ["app/api/auth/correo/route.ts", ["from: remitente()", "reply_to: responderA()"]],
-    ["lib/correo/invitacion.ts", ["from: remitente()", "reply_to: responderA()"]],
+    ["app/api/auth/correo/route.ts", ["from: remitenteDe(producto)", "reply_to: responderA()"]],
+    ["lib/correo/invitacion.ts", ["from: remitenteDe(\"savings\")", "reply_to: responderA()"]],
     ["app/api/contacto/route.ts", ["from: remitente()"]],
     ["lib/observabilidad/alerta.ts", ["from: remitenteDeAlertas()"]],
   ])("%s", (fichero, trozos) => {
