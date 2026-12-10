@@ -146,15 +146,14 @@
   "auth": {
     "signinTitle": "Inicia la sessió · UnTwice",
     "signupTitle": "Crea el teu compte · UnTwice",
-    "welcomeBack": "Benvingut de nou",
-    "loginSubtitle": "Inicia la sessió amb el teu compte de BiVelio, el mateix que fas servir a tota la suite.",
-    "loginSubtitleSinSuite": "Inicia la sessió amb el teu compte de BiVelio.",
-    "newToBivelio": "Nou a BiVelio?",
-    "createAnAccount": "Crea un compte",
-    "backToVerifier": "← Torna a l'inici",
-    "createYourAccount": "Crea el teu compte Cloud",
-    "signupSubtitle": "Un compte BiVelio per al núvol: tauler d'equip, mesurament compartit, seients i llicències.",
-    "alreadyHaveAccount": "Ja tens un compte de BiVelio?",
+    "welcomeBack": "Inicia la sessió",
+    "loginSubtitle": "Un sol compte per a UnTwice, BiVelio Shield i Privacy.",
+    "loginSubtitleSinSuite": "Entra amb el teu correu de la feina.",
+    "newToBivelio": "Encara no tens compte?",
+    "createAnAccount": "Crea'n un",
+    "createYourAccount": "Crea el teu compte",
+    "signupSubtitle": "Comença gratis amb Measure: sense targeta, fins a {seats} seients i {requests} peticions al dia.",
+    "alreadyHaveAccount": "Ja tens compte d'UnTwice, BiVelio Shield o Privacy?",
     "signIn": "Inicia la sessió",
     "workEmail": "Correu de la feina",
     "emailPlaceholder": "tu@empresa.com",
@@ -166,18 +165,15 @@
     "notWired": "L'inici de sessió encara no està configurat: defineix NEXT_PUBLIC_SUPABASE_ANON_KEY al desplegament.",
     "checkEmail": "Revisa el teu correu per confirmar el compte i després inicia sessió.",
     "existingAccountLoginLink": "Aquest correu ja té un compte. T'hem enviat un enllaç per entrar-hi directament: revisa'l (i la carpeta de correu brossa) i entra sense contrasenya.",
-    "signupSsoNote": "Ja fas servir BiVelio Shield, Privacy o l'app de BiVelio? El mateix compte et serveix aquí: inicia sessió en lloc de crear-ne un altre.",
     "successTitle": "Compte verificat",
     "successBody": "El teu correu està confirmat i el teu compte d'UnTwice Cloud queda llest. Benvingut — el mesurador t'espera.",
     "successCta": "Anar al panell",
     "somethingWrong": "Alguna cosa ha anat malament.",
-    "forgotPassword": "Has oblidat la contrasenya?",
-    "resetSubtitle": "Escriu el teu correu i t'enviarem un enllaç per restablir la contrasenya.",
+    "resetSubtitle": "Escriu el teu correu i t'enviarem un enllaç per triar-ne una altra.",
     "sendResetLink": "Envia l'enllaç →",
     "resetEmailSent": "Si aquest correu està registrat, t'hem enviat un enllaç. Revisa la safata.",
     "backToLogin": "← Torna a iniciar sessió",
     "resetTitle": "Restableix la contrasenya",
-    "newPasswordSubtitle": "Tria una nova contrasenya per al teu compte.",
     "newPassword": "Nova contrasenya",
     "confirmPassword": "Confirma la contrasenya",
     "updatePassword": "Actualitza la contrasenya →",
@@ -193,14 +189,13 @@
       "weakPassword": "La contrasenya és massa feble: fes servir almenys 8 caràcters i barreja lletres i números.",
       "rateLimit": "Massa intents seguits. Espera un minut i torna-ho a provar.",
       "invalidCredentials": "Correu o contrasenya incorrectes.",
-      "emailNotConfirmed": "Encara no has confirmat el correu. Busca el missatge de BiVelio a la safata (i a spam).",
+      "emailNotConfirmed": "Encara no has confirmat el correu. Busca el missatge d'UnTwice a la safata (i a spam).",
       "samePassword": "La contrasenya nova ha de ser diferent de l'actual.",
       "emailInvalid": "Aquest correu no sembla vàlid. Revisa'l.",
       "signupDisabled": "El registre està tancat de moment. Escriu-nos a support@bivelio.com.",
       "network": "Sense connexió. Comprova la xarxa i torna-ho a intentar.",
       "missingFields": "Escriu el teu correu i la contrasenya."
     },
-    "signupMedir": "O comença gratis amb Measure: el pla de núvol gratuït per a equips petits, sense targeta, fins a {seats} seients i {requests} peticions al dia, amb exactament les mateixes palanques que sense clau i el teu estalvi real al tauler. Estalvia amb @bivelio/savings-layer {saves} o posterior; les versions anteriors només observen.",
     "signupPlan": {
       "chosen": "Has triat {plan}",
       "proMonthly": "{price} / seient / mes",
@@ -213,8 +208,6 @@
       "exclVat": "no s'afegeix IVA",
       "offerTerms": "Condicions"
     },
-    "openSourceQuestion": "Només vols el motor open source?",
-    "openSourceLink": "Instal·la'l sense compte",
     "showPassword": "Mostra la contrasenya",
     "hidePassword": "Amaga la contrasenya",
     "working": "Un moment…",
@@ -228,17 +221,24 @@
     "successPlan": "Has triat un pla: el confirmes a Compte, dins del panell. Encara no s'ha comprat res.",
     "successInvite": "Et tornem a la teva invitació perquè l'acceptis.",
     "successContinue": "Continua",
-    "panel": {
-      "title": "Cada xifra, amb la seva <em>procedència</em>.",
-      "body": "El tauler d'UnTwice Cloud et mostra què s'ha comptat a cada crida i d'on surt la dada.",
-      "receiptTitle": "Rebut d'una crida",
-      "receiptMeta": "El que veuràs al teu tauler",
-      "rowBaseline": "Tokens d'entrada, sense optimitzar",
-      "rowActual": "Tokens d'entrada, optimitzats",
-      "rowOutput": "Tokens de sortida",
-      "total": "Entrada de menys",
-      "provenance": "Les xifres d'aquest rebut són inventades. Les teves surten del comptador del teu proveïdor."
-    }
+    "alreadyHaveAccountPlain": "Ja tens compte?",
+    "crossSignIn": "Inicia la sessió",
+    "forgotShort": "L'has oblidada?",
+    "forgotShortSr": "Restableix la contrasenya",
+    "openSourceCta": "Instal·la el motor open source sense compte",
+    "newPasswordHeading": "Tria una contrasenya nova",
+    "newPasswordTitle": "Contrasenya nova · UnTwice",
+    "resetTabTitle": "Restableix la contrasenya · UnTwice",
+    "escena": {
+      "linea1": "Per què pagar",
+      "linea2": "dues vegades?",
+      "lema": "Reutilitza les respostes que ja vas pagar, amb un rebut de cada crida."
+    },
+    "cabecera": {
+      "idioma": "Idioma",
+      "portada": "UnTwice by BiVelio: ves a la portada"
+    },
+    "footerOwner": "UnTwice és programari propietat de BiVelio Inc, EIN 35-2973094."
   },
   "dashboard": {
     "overview": {
@@ -1777,7 +1777,7 @@
     }
   },
   "invitacion": {
-    "metaTitle": "Invitació · BiVelio",
+    "metaTitle": "Invitació · UnTwice",
     "title": "Us han convidat a una organització",
     "comprobando": "Comprovant la invitació…",
     "aceptar": "Acceptar la invitació",
@@ -1808,12 +1808,8 @@
     "sesionActual": "Ara mateix heu iniciat la sessió com a <b>{email}</b>.",
     "cerrarYContinuar": "Tancar la sessió i usar un altre compte",
     "cerrando": "Tancant la sessió…",
-    "kicker": "Invitació",
     "labelOrg": "Organització",
-    "labelFor": "Per a",
-    "panelTitle": "Un equip, <em>un tauler</em>.",
-    "panelBody": "En acceptar, entreu al tauler de l'organització amb el vostre propi compte. Els seients de la subscripció compten màquines o identitats de servei, no persones.",
-    "arteAlt": "Il·lustració: una organització i el seu tauler d'UnTwice Cloud ja connectats, i un tercer cercle que entra a l'espai lliure."
+    "labelFor": "Per a"
   },
   "benchmarksPage": {
     "metaTitle": "Benchmarks d'estalvi en LLM: resultats A/B públics · UnTwice",

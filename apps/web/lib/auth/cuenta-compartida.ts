@@ -3,8 +3,8 @@
  *
  * Hoy sí: Savings y Privacy usan el mismo proyecto de Supabase, y la web lo
  * promete en cuatro sitios (claves en `LAS_PROMESAS`, cuenta-compartida.test.ts):
- *   · la entradilla de la entrada    `auth.loginSubtitle`  («…la misma que usas en toda la suite»);
- *   · la nota del alta               `auth.signupSsoNote`  («¿Ya usas BiVelio Shield o Privacy? La misma cuenta te sirve aquí»);
+ *   · la entradilla de la entrada    `auth.loginSubtitle`  («Una sola cuenta para UnTwice, BiVelio Shield y Privacy»);
+ *   · el cruce del alta a la entrada `auth.alreadyHaveAccount` («¿Ya tienes cuenta de UnTwice, BiVelio Shield o Privacy?»);
  *   · la entradilla de Cuenta        `dashboard.account.intro`;
  *   · la nota «Personal» del plan    `dashboard.accountPlanStrip.personalNote`.
  * Eran cinco: la entradilla del alta (`auth.signupSubtitle`) decía «Una cuenta
@@ -13,9 +13,10 @@
  * en el suyo) esas frases pasan a ser falsas: quien siga el consejo e intente
  * entrar con la cuenta de Privacy no podrá.
  *
- * `BVSALA_CUENTA_PROPIA=1` las quita: la entradilla de la entrada y la nota
- * «Personal» pasan a su variante `…SinSuite` (la misma frase sin la parte de la
- * suite), y la nota del alta y la entradilla de Cuenta no se pintan. Un test
+ * `BVSALA_CUENTA_PROPIA=1` las quita: la entradilla de la entrada, el cruce
+ * del alta y la nota «Personal» pasan a su variante (`…SinSuite`,
+ * `alreadyHaveAccountPlain`: lo mismo sin la suite), y la entradilla de
+ * Cuenta no se pinta. Un test
  * busca la suite y Shield en todos los mensajes para que no se escape una
  * quinta. Se enciende EL MISMO DÍA que se separan
  * las cuentas, no antes. Vacía o con cualquier otro valor (hoy) = como siempre.

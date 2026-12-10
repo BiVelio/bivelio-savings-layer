@@ -146,15 +146,14 @@
   "auth": {
     "signinTitle": "Anmelden · UnTwice",
     "signupTitle": "Konto erstellen · UnTwice",
-    "welcomeBack": "Willkommen zurück",
-    "loginSubtitle": "Melde dich mit deinem BiVelio-Konto an — demselben, das du in der gesamten Suite verwendest.",
-    "loginSubtitleSinSuite": "Melde dich mit deinem BiVelio-Konto an.",
-    "newToBivelio": "Neu bei BiVelio?",
-    "createAnAccount": "Konto erstellen",
-    "backToVerifier": "← Zurück zur Startseite",
-    "createYourAccount": "Erstelle dein Cloud-Konto",
-    "signupSubtitle": "Ein BiVelio-Konto für die Cloud: Team-Dashboard, gemeinsame Messung, Seats und Lizenzen.",
-    "alreadyHaveAccount": "Du hast bereits ein BiVelio-Konto?",
+    "welcomeBack": "Anmelden",
+    "loginSubtitle": "Ein Konto für UnTwice, BiVelio Shield und Privacy.",
+    "loginSubtitleSinSuite": "Melde dich mit deiner geschäftlichen E-Mail an.",
+    "newToBivelio": "Noch kein Konto?",
+    "createAnAccount": "Erstelle eins",
+    "createYourAccount": "Erstelle dein Konto",
+    "signupSubtitle": "Starte gratis mit Measure: ohne Karte, bis zu {seats} Seats und {requests} Anfragen pro Tag.",
+    "alreadyHaveAccount": "Du hast schon ein Konto bei UnTwice, BiVelio Shield oder Privacy?",
     "signIn": "Anmelden",
     "workEmail": "Geschäftliche E-Mail",
     "emailPlaceholder": "du@firma.com",
@@ -166,18 +165,15 @@
     "notWired": "Die Anmeldung ist noch nicht eingerichtet — setze NEXT_PUBLIC_SUPABASE_ANON_KEY im Deployment.",
     "checkEmail": "Prüfe deine E-Mail, um dein Konto zu bestätigen, und melde dich dann an.",
     "existingAccountLoginLink": "Für diese E-Mail gibt es bereits ein Konto. Wir haben dir einen Link zum direkten Anmelden geschickt: prüfe deinen Posteingang (und den Spam) und melde dich ohne Passwort an.",
-    "signupSsoNote": "Nutzt du bereits BiVelio Shield, Privacy oder die BiVelio-App? Dasselbe Konto funktioniert auch hier: melde dich an, statt ein neues zu erstellen.",
     "successTitle": "Konto bestätigt",
     "successBody": "Deine E-Mail ist bestätigt und dein UnTwice-Cloud-Konto ist bereit. Willkommen — der Meter wartet.",
     "successCta": "Zum Dashboard",
     "somethingWrong": "Etwas ist schiefgelaufen.",
-    "forgotPassword": "Passwort vergessen?",
-    "resetSubtitle": "Gib deine E-Mail ein und wir senden dir einen Link zum Zurücksetzen des Passworts.",
+    "resetSubtitle": "Gib deine E-Mail ein und wir senden dir einen Link, um ein neues Passwort zu wählen.",
     "sendResetLink": "Link senden →",
     "resetEmailSent": "Falls diese E-Mail registriert ist, haben wir einen Link gesendet. Prüfe dein Postfach.",
     "backToLogin": "← Zurück zur Anmeldung",
     "resetTitle": "Passwort zurücksetzen",
-    "newPasswordSubtitle": "Wähle ein neues Passwort für dein Konto.",
     "newPassword": "Neues Passwort",
     "confirmPassword": "Passwort bestätigen",
     "updatePassword": "Passwort aktualisieren →",
@@ -193,14 +189,13 @@
       "weakPassword": "Das Passwort ist zu schwach: mindestens 8 Zeichen, mit Buchstaben und Zahlen.",
       "rateLimit": "Zu viele Versuche hintereinander. Warte eine Minute und versuch es noch mal.",
       "invalidCredentials": "E-Mail oder Passwort falsch.",
-      "emailNotConfirmed": "Du hast deine E-Mail noch nicht bestätigt. Such die Nachricht von BiVelio in deinem Posteingang (und im Spam).",
+      "emailNotConfirmed": "Du hast deine E-Mail noch nicht bestätigt. Such die Nachricht von UnTwice in deinem Posteingang (und im Spam).",
       "samePassword": "Das neue Passwort muss sich vom aktuellen unterscheiden.",
       "emailInvalid": "Diese E-Mail sieht nicht gültig aus. Prüf sie noch mal.",
       "signupDisabled": "Die Registrierung ist gerade geschlossen. Schreib an support@bivelio.com.",
       "network": "Keine Verbindung. Prüf dein Netzwerk und versuch es noch mal.",
       "missingFields": "Gib deine E-Mail und dein Passwort ein."
     },
-    "signupMedir": "Oder starte gratis mit Measure: der kostenlose Cloud-Plan für kleine Teams, ohne Karte, bis zu {seats} Seats und {requests} Anfragen pro Tag, mit genau denselben Hebeln wie ohne Schlüssel und deiner echten Ersparnis im Dashboard. Er spart ab @bivelio/savings-layer {saves}; ältere Versionen beobachten nur.",
     "signupPlan": {
       "chosen": "Du hast {plan} gewählt",
       "proMonthly": "{price} / Seat / Monat",
@@ -213,8 +208,6 @@
       "exclVat": "keine MwSt.",
       "offerTerms": "Bedingungen"
     },
-    "openSourceQuestion": "Du willst nur die Open-Source-Engine?",
-    "openSourceLink": "Installiere sie ohne Konto",
     "showPassword": "Passwort anzeigen",
     "hidePassword": "Passwort verbergen",
     "working": "Einen Moment…",
@@ -228,17 +221,24 @@
     "successPlan": "Du hast einen Plan gewählt: Du bestätigst ihn im Dashboard unter Konto. Gekauft wurde noch nichts.",
     "successInvite": "Wir bringen dich zurück zu deiner Einladung, damit du sie annehmen kannst.",
     "successContinue": "Weiter",
-    "panel": {
-      "title": "Jede Zahl, mit ihrer <em>Herkunft</em>.",
-      "body": "Das UnTwice-Cloud-Dashboard zeigt, was bei jedem Aufruf gezählt wurde und woher die Zahl stammt.",
-      "receiptTitle": "Beleg für einen Aufruf",
-      "receiptMeta": "Was du in deinem Dashboard siehst",
-      "rowBaseline": "Eingabe-Tokens, unoptimiert",
-      "rowActual": "Eingabe-Tokens, optimiert",
-      "rowOutput": "Ausgabe-Tokens",
-      "total": "Weniger Eingabe",
-      "provenance": "Die Zahlen auf diesem Beleg sind erfunden. Deine stammen aus dem Zähler deines Anbieters."
-    }
+    "alreadyHaveAccountPlain": "Du hast schon ein Konto?",
+    "crossSignIn": "Anmelden",
+    "forgotShort": "Vergessen?",
+    "forgotShortSr": "Passwort zurücksetzen",
+    "openSourceCta": "Hol dir die Open-Source-Engine ohne Konto",
+    "newPasswordHeading": "Wähle ein neues Passwort",
+    "newPasswordTitle": "Neues Passwort · UnTwice",
+    "resetTabTitle": "Passwort zurücksetzen · UnTwice",
+    "escena": {
+      "linea1": "Warum",
+      "linea2": "zweimal zahlen?",
+      "lema": "Verwende die Antworten wieder, die du schon bezahlt hast – mit einem Beleg für jeden Aufruf."
+    },
+    "cabecera": {
+      "idioma": "Sprache",
+      "portada": "UnTwice by BiVelio: zur Startseite"
+    },
+    "footerOwner": "UnTwice ist Software im Eigentum der BiVelio Inc, EIN 35-2973094."
   },
   "dashboard": {
     "overview": {
@@ -1777,7 +1777,7 @@
     }
   },
   "invitacion": {
-    "metaTitle": "Einladung · BiVelio",
+    "metaTitle": "Einladung · UnTwice",
     "title": "Sie wurden zu einer Organisation eingeladen",
     "comprobando": "Einladung wird geprüft…",
     "aceptar": "Einladung annehmen",
@@ -1808,12 +1808,8 @@
     "sesionActual": "Sie sind derzeit als <b>{email}</b> angemeldet.",
     "cerrarYContinuar": "Abmelden und anderes Konto verwenden",
     "cerrando": "Wird abgemeldet…",
-    "kicker": "Einladung",
     "labelOrg": "Organisation",
-    "labelFor": "Für",
-    "panelTitle": "Ein Team, <em>ein Dashboard</em>.",
-    "panelBody": "Wenn Sie annehmen, erhalten Sie mit Ihrem eigenen Konto Zugang zum Dashboard der Organisation. Die Seats des Abos zählen Maschinen oder Dienstidentitäten, keine Personen.",
-    "arteAlt": "Illustration: eine Organisation und ihr UnTwice-Cloud-Dashboard, bereits verbunden, und ein dritter Kreis, der in den freien Platz rückt."
+    "labelFor": "Für"
   },
   "benchmarksPage": {
     "metaTitle": "LLM-Einsparungs-Benchmarks: öffentliche A/B-Ergebnisse · UnTwice",

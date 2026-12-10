@@ -57,7 +57,7 @@ describe("la hoja de acceso", () => {
 
   it("existe y tiene las reglas del marco de acceso", () => {
     expect(reglas(hoja).length).toBeGreaterThan(60);
-    for (const sel of [".auth-wrap.acc", ".auth-card.acc-card", ".acc-aside", ".inv-ficha"]) expect(hoja, sel).toContain(`\n${sel} {`);
+    for (const sel of [".acc-cuerpo", ".acc-card", ".acc-escena", ".inv-ficha"]) expect(hoja, sel).toContain(`\n${sel} {`);
   });
 
   it("no tiene ninguna regla que una página sin ella (marketing o panel) pueda pintar", () => {
@@ -122,6 +122,6 @@ describe("qué cuenta como «sin la hoja de acceso»", () => {
   it("las clases de la portada y del panel cuentan; las del marco de acceso, no", () => {
     const voc = vocabularioSinAcceso();
     for (const c of ["lp", "btn", "hero-panel", "app-sidebar", "field"]) expect(laProduce(c, voc), c).toBe(true);
-    for (const c of ["acc-card", "acc-aside", "inv-ficha", "auth-wrap"]) expect(laProduce(c, voc), c).toBe(false);
+    for (const c of ["acc-card", "acc-escena", "acc-cuerpo", "inv-ficha"]) expect(laProduce(c, voc), c).toBe(false);
   });
 });

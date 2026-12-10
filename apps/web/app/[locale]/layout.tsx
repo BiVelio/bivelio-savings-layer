@@ -24,7 +24,7 @@ import { EtiquetaGoogleAds } from "@/app/components/EtiquetaGoogleAds";
 import { MedicionWeb } from "@/app/components/MedicionWeb";
 import { NavBar } from "@/app/components/NavBar";
 import { PielPublica } from "@/app/components/PielPublica";
-import { SiteNavGate } from "@/app/components/SiteNavGate";
+import { FueraDelAcceso, SiteNavGate } from "@/app/components/SiteNavGate";
 import { ID_DEL_CONTENIDO, SkipLink, SkipTarget } from "@/app/components/SkipLink";
 import { routing } from "@/i18n/routing";
 import { metaFor } from "@/i18n/locale-meta";
@@ -108,8 +108,13 @@ export default async function LocaleLayout({
                 (AvisoCookiesBajoElHeroe); este, tras la cabecera y antes de la
                 página, solo pinta donde no hay héroe —la confirmación del alta—
                 y al reabrirlo en las páginas sin Google Ads. Los textos llegan
-                del servidor: el aviso no pide mensajes al cliente. */}
-            <AvisoCookies lugar="cabecera" textos={textosDelAviso(tc)} idContenido={ID_DEL_CONTENIDO} />
+                del servidor: el aviso no pide mensajes al cliente. En las cinco
+                pantallas de acceso lo pinta su marco tras SU cabecera
+                (AccesoShell): aquí quedaría delante de ella en el DOM, y el
+                orden del tabulador no sería el que se ve (WCAG 2.4.3). */}
+            <FueraDelAcceso>
+              <AvisoCookies lugar="cabecera" textos={textosDelAviso(tc)} idContenido={ID_DEL_CONTENIDO} />
+            </FueraDelAcceso>
             {children}
           </PielPublica>
           {/* Medición de la WEB, no del paquete (que sigue sin telemetría):

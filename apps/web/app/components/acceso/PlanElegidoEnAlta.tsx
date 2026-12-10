@@ -123,11 +123,11 @@ export function AvisoDelPlan({
         <p className="acc-plan-precio">{(oferta ?? avisos).precio[plan][periodo]}</p>
         {/* El enlace abre en otra pestaña, como los dos legales de debajo
             (AuthForm): leer las condiciones no saca del alta ni borra lo
-            tecleado. El espacio duro tras «·» lleva el separador con el
-            enlace a la línea siguiente: nunca queda «·» solo al final. */}
+            tecleado. Espacios duros a los dos lados del «·»: nunca queda
+            solo al final de una línea ni al principio de la siguiente. */}
         {oferta ? (
           <p className="acc-plan-letra">
-            {oferta.letra} ·{"\u00a0"}
+            {oferta.letra}{"\u00a0·\u00a0"}
             <Link href="/pricing#oferta" target="_blank" rel="noopener noreferrer" aria-label={oferta.nombreDeCondiciones}>
               {oferta.condiciones}
             </Link>

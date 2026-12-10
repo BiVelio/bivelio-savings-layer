@@ -3,7 +3,7 @@
 import { useTranslations, useLocale } from "next-intl";
 
 import { useRouter } from "@/i18n/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { authConfigured } from "@/lib/supabase/env";
 import { corporateUrl } from "@/lib/corporate";
@@ -20,10 +20,52 @@ import { AccesoEnviado, MensajeDeAcceso } from "./acceso/AccesoEstado";
 import { CampoClave } from "./acceso/CampoClave";
 import { EnlaceConDestino } from "./acceso/EnlaceConDestino";
 import { Icono } from "./acceso/iconos";
+import { IntroDeAcceso } from "./acceso/PersonajeDeAcceso";
 
 type Msg = { type: "error" | "info" | "idle"; text: string };
 
-export default function AuthForm({ mode }: { mode: "signup" | "login" }) {
+/**
+ * «BV-SALA» no se parte por el guion (a 320 px salía «BV-» al final de una
+ * línea y «SALA» al principio de la siguiente). Solo se envuelve el nombre:
+ * el texto del mensaje no cambia.
+ */
+function sinPartirElNombre(trozos: ReactNode): ReactNode {
+  const lista = Array.isArray(trozos) ? trozos : [trozos];
+  return lista.flatMap((trozo, i) =>
+    typeof trozo === "string"
+      ? trozo.split(/(BV-SALA)/).map((parte, j) => (parte === "BV-SALA" ? <span key={`${i}-${j}`} className="acc-nw">{parte}</span> : parte))
+      : [trozo],
+  );
+}
+
+/**
+ * EL FORMULARIO DE ENTRADA Y DE ALTA, con lo que lo rodea en la tarjeta.
+ *
+ * Desde la propuesta «castillo» (10-12-2026) la tarjeta entera depende de la
+ * vista, así que el formulario pinta también lo de alrededor, que le llega ya
+ * escrito desde la página (servidor):
+ *   · `intro`: el titular y la entradilla de la vista normal. La vista
+ *     «¿La olvidaste?» pinta los suyos («Restablece tu contraseña»): la
+ *     pantalla tiene siempre UN `<h1>`, el de lo que se ve;
+ *   · `avisos`: lo que va entre el titular y los campos (la vuelta de Stripe,
+ *     el enlace ya usado, el plan elegido en el alta);
+ *   · `pie`: lo que va bajo el formulario (el cruce entre entrada y alta, la
+ *     salida al motor open source). En la vista de recuperación, en su lugar,
+ *     «← Volver a iniciar sesión».
+ * Cuando ya se envió algo (la subvista «revisa tu correo») no queda nada de
+ * eso: su título pasa a ser el `<h1>`.
+ */
+export default function AuthForm({
+  mode,
+  intro,
+  avisos,
+  pie,
+}: {
+  mode: "signup" | "login";
+  intro: ReactNode;
+  avisos?: ReactNode;
+  pie?: ReactNode;
+}) {
   const t = useTranslations("auth");
   const locale = useLocale();
   const router = useRouter();
@@ -35,6 +77,24 @@ export default function AuthForm({ mode }: { mode: "signup" | "login" }) {
   // enlace de reset. El cambio de contraseña se hace en /reset-password, adonde
   // lleva ese enlace tras pasar por /auth/callback.
   const [view, setView] = useState<"form" | "reset">("form");
+  const formulario = useRef<HTMLFormElement>(null);
+  const vistaAnterior = useRef(view);
+
+  // AL CAMBIAR DE VISTA (no al montar): el foco va al titular nuevo —el botón
+  // que se pulsó ya no existe— y la pestaña dice dónde se está.
+  useEffect(() => {
+    if (vistaAnterior.current === view) return;
+    vistaAnterior.current = view;
+    formulario.current?.closest(".acc-card")?.querySelector<HTMLElement>("h1")?.focus();
+  }, [view]);
+  useEffect(() => {
+    if (view !== "reset") return;
+    const antes = document.title;
+    document.title = t("resetTabTitle");
+    return () => {
+      document.title = antes;
+    };
+  }, [view, t]);
 
   /**
    * ADÓNDE VOLVER DESPUÉS DE ENTRAR. Lo trae `?next=` y lo pone, por ahora, el
@@ -170,6 +230,7 @@ export default function AuthForm({ mode }: { mode: "signup" | "login" }) {
     return (
       <AccesoEnviado
         icono="correo"
+        nivel={1}
         titulo={
           enviado === "existente"
             ? t("sentTitleExisting")
@@ -188,7 +249,7 @@ export default function AuthForm({ mode }: { mode: "signup" | "login" }) {
             ) : null}
             <button
               type="button"
-              className="auth-link"
+              className="acc-enlace"
               onClick={() => {
                 setMsg({ type: "idle", text: "" });
                 if (enviado === "recuperacion") setView("form");
@@ -207,85 +268,114 @@ export default function AuthForm({ mode }: { mode: "signup" | "login" }) {
   const conError = msg.type === "error";
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-busy={loading || undefined}>
-      {msg.type !== "idle" ? (
-        <MensajeDeAcceso tipo={msg.type} id="auth-aviso">
-          {msg.text}
-        </MensajeDeAcceso>
-      ) : null}
-      {enReset ? <p className="sub acc-reset-sub">{t("resetSubtitle")}</p> : null}
-      <TextField
-        className="acc-campo"
-        id="email"
-        label={t("workEmail")}
-        type="email"
-        icon={<Icono nombre="correo" />}
-        autoComplete="email"
-        inputMode="email"
-        autoCapitalize="none"
-        spellCheck={false}
-        required
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder={t("emailPlaceholder")}
-        invalid={conError}
-        aria-describedby={conError ? "auth-aviso" : undefined}
-      />
-      {!enReset ? (
-        <CampoClave
-          id="password"
-          etiqueta={t("password")}
-          valor={password}
-          alCambiar={setPassword}
-          autoComplete={mode === "signup" ? "new-password" : "current-password"}
-          placeholder="••••••••"
-          invalido={conError}
-          descritoPor={conError ? "auth-aviso" : undefined}
-          mostrar={t("showPassword")}
-          ocultar={t("hidePassword")}
+    <>
+      {/* La vista «¿La olvidaste?» es del login: su mismo personaje (el
+          guardián), así que la tira de la escena —los otros tres— no lo
+          repite en el móvil. El gato es el de /reset-password. */}
+      {enReset ? (
+        <IntroDeAcceso titulo={t("resetTitle")} sub={<p className="sub">{t("resetSubtitle")}</p>} personaje="guardian" />
+      ) : (
+        intro
+      )}
+      {enReset ? null : avisos}
+      <form ref={formulario} onSubmit={onSubmit} noValidate aria-busy={loading || undefined} data-vista={view}>
+        {msg.type !== "idle" ? (
+          <MensajeDeAcceso tipo={msg.type} id="auth-aviso">
+            {msg.text}
+          </MensajeDeAcceso>
+        ) : null}
+        <TextField
+          className="acc-campo"
+          id="email"
+          label={t("workEmail")}
+          type="email"
+          icon={<Icono nombre="correo" />}
+          autoComplete="email"
+          inputMode="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder={t("emailPlaceholder")}
+          invalid={conError}
+          aria-describedby={conError ? "auth-aviso" : undefined}
         />
-      ) : null}
-      {/* El Button de affectUI: mientras se espera al servidor no admite otro
-          envío (`aria-disabled` + clic anulado) y una banda de luz recorre el
-          rótulo. Es el único movimiento de la pantalla, y solo en ese rato. */}
-      <Button className="acc-enviar" type="submit" variant="primary" size="xl" block loading={loading}>
-        {loading ? t("working") : enReset ? t("sendResetLink") : mode === "signup" ? t("createAccountCta") : t("signInCta")}
-      </Button>
-      {/* Bajo el botón de alta, qué se acepta al crear la cuenta: las
-          condiciones de la nube (LICENSE-CLOUD.md) y la política de privacidad
-          de BiVelio, que es la que cubre el correo y la organización
-          (`privacyPage.account`). Mismo estilo que «¿Has olvidado la
-          contraseña?» en el login: no cambia el diseño de la tarjeta. */}
-      {mode === "signup" ? (
-        <p className="auth-alt acc-olvido">
-          {t.rich("signupLegal", {
-            terms: (c) => (
-              <a href={LICENSE_CLOUD_URL} target="_blank" rel="noopener noreferrer">
-                {c}
-              </a>
-            ),
-            privacy: (c) => (
-              <a href={corporateUrl("/privacy", locale)} target="_blank" rel="noopener noreferrer">
-                {c}
-              </a>
-            ),
-          })}
-        </p>
-      ) : null}
-      {mode === "login" ? (
-        <p className="auth-alt acc-olvido">
+        {!enReset ? (
+          <CampoClave
+            id="password"
+            etiqueta={t("password")}
+            valor={password}
+            alCambiar={setPassword}
+            autoComplete={mode === "signup" ? "new-password" : "current-password"}
+            placeholder="••••••••"
+            invalido={conError}
+            descritoPor={conError ? "auth-aviso" : undefined}
+            mostrar={t("showPassword")}
+            ocultar={t("hidePassword")}
+            // «¿La olvidaste?», en la fila de la etiqueta y detrás del campo en
+            // el DOM: abre aquí mismo la vista de recuperación (como antes).
+            accesorio={
+              mode === "login" ? (
+                <button
+                  type="button"
+                  className="acc-olvido"
+                  onClick={() => {
+                    setMsg({ type: "idle", text: "" });
+                    setView("reset");
+                  }}
+                >
+                  {t("forgotShort")}
+                  <span className="sr-only"> {t("forgotShortSr")}</span>
+                </button>
+              ) : undefined
+            }
+          />
+        ) : null}
+        {/* El Button de affectUI: mientras se espera al servidor no admite otro
+            envío (`aria-disabled` + clic anulado) y una banda de luz recorre el
+            rótulo. Es el único movimiento de la pantalla, y solo en ese rato. */}
+        <Button className="acc-enviar" type="submit" variant="primary" size="xl" block loading={loading}>
+          {loading ? t("working") : enReset ? t("sendResetLink") : mode === "signup" ? t("createAccountCta") : t("signInCta")}
+        </Button>
+        {/* Bajo el botón de alta, qué se acepta al crear la cuenta: las
+            condiciones de la nube (LICENSE-CLOUD.md) y la política de privacidad
+            de BiVelio, que es la que cubre el correo y la organización
+            (`privacyPage.account`). En otra pestaña: leerlas no borra lo
+            tecleado. */}
+        {mode === "signup" ? (
+          <p className="acc-legal">
+            {t.rich("signupLegal", {
+              terms: (c) => (
+                <a href={LICENSE_CLOUD_URL} target="_blank" rel="noopener noreferrer">
+                  {sinPartirElNombre(c)}
+                </a>
+              ),
+              privacy: (c) => (
+                <a href={corporateUrl("/privacy", locale)} target="_blank" rel="noopener noreferrer">
+                  {c}
+                </a>
+              ),
+            })}
+          </p>
+        ) : null}
+      </form>
+      {enReset ? (
+        <p className="acc-cruce">
           <button
             type="button"
-            className="auth-link"
+            className="acc-enlace"
             onClick={() => {
               setMsg({ type: "idle", text: "" });
-              setView(enReset ? "form" : "reset");
+              setView("form");
             }}
           >
-            {enReset ? t("backToLogin") : t("forgotPassword")}
+            {t("backToLogin")}
           </button>
         </p>
-      ) : null}
-    </form>
+      ) : (
+        pie
+      )}
+    </>
   );
 }

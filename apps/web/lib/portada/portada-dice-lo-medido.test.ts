@@ -517,18 +517,20 @@ describe("Medir: sus límites donde se ofrece, y su versión mínima en sus cond
   // La versión mínima (VERSION_MINIMA_MEDIR) es una CONDICIÓN de Measure y se
   // queda en sus condiciones (/pricing#medir). Donde Measure se ofrece —la
   // tarjeta, el alta y la banda final— no se escribe ninguna versión que
-  // caduque con cada release (m27, 2026-11-21). El alta sí dice desde qué
-  // versión AHORRA (`{saves}`, VERSION_MEDIR_AHORRA): es un umbral fijo, no «la
-  // última», y llega por parámetro.
+  // caduque con cada release (m27, 2026-11-21). Desde qué versión AHORRA
+  // (`{saves}`, VERSION_MEDIR_AHORRA) lo dicen la tarjeta y el panel; el alta,
+  // desde la propuesta «castillo» (10-12-2026), solo la frase de Measure con
+  // sus límites (`auth.signupSubtitle`).
   const CON_VERSION = ["landing.pricing.plans.medir.body", "pricingPage.plans.medir.body"];
-  const SIN_VERSION = ["auth.signupMedir", "pricingPage.cards.medir.version", "landing.footer.ctaSub"];
+  const SIN_VERSION = ["auth.signupSubtitle", "pricingPage.cards.medir.version", "landing.footer.ctaSub"];
   for (const loc of LOCALES) {
     it(`${loc}: /pricing y /signup llevan asientos y peticiones al día; la versión mínima solo en las condiciones`, () => {
       const d = cargar(loc);
-      for (const k of [...CON_VERSION, "auth.signupMedir"]) {
+      for (const k of [...CON_VERSION, "auth.signupSubtitle"]) {
         const v = d[k];
         expect(v, `${loc} ${k}`).toBeTruthy();
-        for (const p of ["{seats}", "{requests}", "@bivelio/savings-layer"]) expect(v, `${loc} ${k}`).toContain(p);
+        for (const p of ["{seats}", "{requests}"]) expect(v, `${loc} ${k}`).toContain(p);
+        if (CON_VERSION.includes(k)) expect(v, `${loc} ${k}`).toContain("@bivelio/savings-layer");
         // Los números llegan por parámetro, nunca escritos a mano.
         expect(v, `${loc} ${k}`).not.toMatch(/[0-9]/);
       }
@@ -566,7 +568,7 @@ describe("los textos nuevos se formatean en los 12 idiomas (ICU sin errores)", (
     "landing.footer.ctaSub": {},
     "howItWorks.billWith": {},
     "howItWorks.billDepends": {},
-    "auth.signupMedir": { seats: 5, requests: "20.000", saves: "1.2.5" },
+    "auth.signupSubtitle": { seats: 5, requests: "20.000" },
   };
   for (const loc of LOCALES) {
     it(`${loc}`, () => {

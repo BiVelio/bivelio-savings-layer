@@ -106,3 +106,34 @@ export const ANCHO_MINIMO_DE_LA_ESCENA = 761;
  * still arrives after `load` and fades in (LaminaDeUntwice.tsx).
  */
 export const GUARDIAN_DE_UNTWICE = `${URL_DE_UNTWICE}/media/sprites/pose/guardian-reposo.webp`;
+
+/**
+ * THE ART OF THE ACCESS SCREENS («castillo», 10-12-2026): the WHOLE castle
+ * plate next to the form on desktop, and whole characters standing still on
+ * phones (acceso/EscenaDeAcceso.tsx, acceso/PersonajeDeAcceso.tsx).
+ * Referenced from untwice.com exactly like the plate above and never copied
+ * here: this repository is public (Apache-2.0) and the art is proprietary.
+ *
+ * Unlike on the public pages, here the plate is not a backdrop behind text:
+ * it is a picture of its own beside the card, whole (16:9, never cropped,
+ * never veiled). It is a plain `<img loading="lazy">`: where the access sheet
+ * does not show it (a phone, a short window) nothing is downloaded, and it is
+ * never preloaded. The three sizes are the ones untwice.com publishes; the
+ * plate is drawn from about 430 to 1820 CSS px wide, so a large Retina window
+ * needs the 2560 one. Natural sizes, measured on the published files.
+ */
+export const PLANCHA_DE_ACCESO = {
+  ancho: 1280,
+  alto: 720,
+  src: `${URL_DE_UNTWICE}/media/plancha-dia-1280.webp`,
+  srcSet: [1280, 1920, 2560].map((w) => `${URL_DE_UNTWICE}/media/plancha-dia-${w}.webp ${w}w`).join(", "),
+} as const;
+
+/** The four characters of untwice.com, standing still, with their natural size. */
+export const PERSONAJES_DE_UNTWICE = {
+  erizo: { src: `${URL_DE_UNTWICE}/media/sprites/pose/erizo-reposo.webp`, ancho: 186, alto: 240 },
+  gato: { src: `${URL_DE_UNTWICE}/media/sprites/pose/gato-reposo.webp`, ancho: 167, alto: 240 },
+  guardian: { src: GUARDIAN_DE_UNTWICE, ancho: 172, alto: 240 },
+  conejo: { src: `${URL_DE_UNTWICE}/media/sprites/pose/conejo-reposo.webp`, ancho: 156, alto: 240 },
+} as const;
+export type PersonajeDeUntwice = keyof typeof PERSONAJES_DE_UNTWICE;

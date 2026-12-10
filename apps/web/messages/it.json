@@ -146,15 +146,14 @@
   "auth": {
     "signinTitle": "Accedi · UnTwice",
     "signupTitle": "Crea il tuo account · UnTwice",
-    "welcomeBack": "Bentornato",
-    "loginSubtitle": "Accedi con il tuo account BiVelio, lo stesso che usi in tutta la suite.",
-    "loginSubtitleSinSuite": "Accedi con il tuo account BiVelio.",
-    "newToBivelio": "Nuovo su BiVelio?",
-    "createAnAccount": "Crea un account",
-    "backToVerifier": "← Torna alla home",
-    "createYourAccount": "Crea il tuo account Cloud",
-    "signupSubtitle": "Un account BiVelio per il cloud: dashboard di team, misurazione condivisa, postazioni e licenze.",
-    "alreadyHaveAccount": "Hai già un account BiVelio?",
+    "welcomeBack": "Accedi",
+    "loginSubtitle": "Un solo account per UnTwice, BiVelio Shield e Privacy.",
+    "loginSubtitleSinSuite": "Accedi con la tua email di lavoro.",
+    "newToBivelio": "Non hai ancora un account?",
+    "createAnAccount": "Creane uno",
+    "createYourAccount": "Crea il tuo account",
+    "signupSubtitle": "Inizia gratis con Measure: senza carta, fino a {seats} postazioni e {requests} richieste al giorno.",
+    "alreadyHaveAccount": "Hai già un account UnTwice, BiVelio Shield o Privacy?",
     "signIn": "Accedi",
     "workEmail": "Email di lavoro",
     "emailPlaceholder": "tu@azienda.com",
@@ -166,18 +165,15 @@
     "notWired": "L'accesso non è ancora configurato: imposta NEXT_PUBLIC_SUPABASE_ANON_KEY nel deploy.",
     "checkEmail": "Controlla la tua email per confermare l'account e poi accedi.",
     "existingAccountLoginLink": "Questa email ha già un account. Ti abbiamo inviato un link per accedere direttamente: controlla la posta (e lo spam) ed entra senza password.",
-    "signupSsoNote": "Usi già BiVelio Shield, Privacy o l'app BiVelio? Lo stesso account funziona qui: accedi invece di crearne un altro.",
     "successTitle": "Account verificato",
     "successBody": "La tua email è confermata e il tuo account UnTwice Cloud è pronto. Benvenuto — il misuratore ti aspetta.",
     "successCta": "Vai al pannello",
     "somethingWrong": "Qualcosa è andato storto.",
-    "forgotPassword": "Password dimenticata?",
-    "resetSubtitle": "Inserisci la tua email e ti invieremo un link per reimpostare la password.",
+    "resetSubtitle": "Inserisci la tua email e ti invieremo un link per sceglierne una nuova.",
     "sendResetLink": "Invia il link →",
     "resetEmailSent": "Se quell'email è registrata, ti abbiamo inviato un link. Controlla la posta.",
     "backToLogin": "← Torna all'accesso",
     "resetTitle": "Reimposta la password",
-    "newPasswordSubtitle": "Scegli una nuova password per il tuo account.",
     "newPassword": "Nuova password",
     "confirmPassword": "Conferma la password",
     "updatePassword": "Aggiorna la password →",
@@ -193,14 +189,13 @@
       "weakPassword": "La password è troppo debole: usa almeno 8 caratteri, con lettere e numeri.",
       "rateLimit": "Troppi tentativi di seguito. Aspetta un minuto e riprova.",
       "invalidCredentials": "Email o password errati.",
-      "emailNotConfirmed": "Non hai ancora confermato l'email. Cerca il messaggio di BiVelio nella posta (e nello spam).",
+      "emailNotConfirmed": "Non hai ancora confermato l'email. Cerca il messaggio di UnTwice nella posta (e nello spam).",
       "samePassword": "La nuova password deve essere diversa da quella attuale.",
       "emailInvalid": "Questa email non sembra valida. Controllala.",
       "signupDisabled": "La registrazione è chiusa per ora. Scrivi a support@bivelio.com.",
       "network": "Nessuna connessione. Controlla la rete e riprova.",
       "missingFields": "Inserisci email e password."
     },
-    "signupMedir": "Oppure parti gratis con Measure: il piano cloud gratuito per team piccoli, senza carta, fino a {seats} postazioni e {requests} richieste al giorno, con esattamente le stesse leve che senza chiave e il tuo risparmio reale nella dashboard. Risparmia con @bivelio/savings-layer {saves} o successivo; le versioni precedenti osservano soltanto.",
     "signupPlan": {
       "chosen": "Hai scelto {plan}",
       "proMonthly": "{price} / postazione / mese",
@@ -213,8 +208,6 @@
       "exclVat": "nessuna IVA aggiunta",
       "offerTerms": "Condizioni"
     },
-    "openSourceQuestion": "Vuoi solo il motore open source?",
-    "openSourceLink": "Installalo senza account",
     "showPassword": "Mostra la password",
     "hidePassword": "Nascondi la password",
     "working": "Un momento…",
@@ -228,17 +221,24 @@
     "successPlan": "Hai scelto un piano: lo confermi in Account, nella dashboard. Non è ancora stato acquistato nulla.",
     "successInvite": "Ti riportiamo al tuo invito, così puoi accettarlo.",
     "successContinue": "Continua",
-    "panel": {
-      "title": "Ogni cifra, con la sua <em>provenienza</em>.",
-      "body": "La dashboard di UnTwice Cloud mostra che cosa è stato contato in ogni chiamata e da dove viene il dato.",
-      "receiptTitle": "Ricevuta di una chiamata",
-      "receiptMeta": "Quello che vedrai nella tua dashboard",
-      "rowBaseline": "Token di input, non ottimizzati",
-      "rowActual": "Token di input, ottimizzati",
-      "rowOutput": "Token di output",
-      "total": "Input in meno",
-      "provenance": "Le cifre di questa ricevuta sono inventate. Le tue arrivano dal contatore del tuo provider."
-    }
+    "alreadyHaveAccountPlain": "Hai già un account?",
+    "crossSignIn": "Accedi",
+    "forgotShort": "Dimenticata?",
+    "forgotShortSr": "Reimposta la password",
+    "openSourceCta": "Installa il motore open source senza account",
+    "newPasswordHeading": "Scegli una nuova password",
+    "newPasswordTitle": "Nuova password · UnTwice",
+    "resetTabTitle": "Reimposta la password · UnTwice",
+    "escena": {
+      "linea1": "Perché pagare",
+      "linea2": "due volte?",
+      "lema": "Riusa le risposte che hai già pagato, con una ricevuta per ogni chiamata."
+    },
+    "cabecera": {
+      "idioma": "Lingua",
+      "portada": "UnTwice by BiVelio: vai alla home"
+    },
+    "footerOwner": "UnTwice è un software di proprietà di BiVelio Inc, EIN 35-2973094."
   },
   "dashboard": {
     "overview": {
@@ -1777,7 +1777,7 @@
     }
   },
   "invitacion": {
-    "metaTitle": "Invito · BiVelio",
+    "metaTitle": "Invito · UnTwice",
     "title": "Le è stato chiesto di unirsi a un'organizzazione",
     "comprobando": "Verifica dell'invito…",
     "aceptar": "Accetta l'invito",
@@ -1808,12 +1808,8 @@
     "sesionActual": "Al momento ha effettuato l'accesso come <b>{email}</b>.",
     "cerrarYContinuar": "Esci e usa un altro account",
     "cerrando": "Disconnessione…",
-    "kicker": "Invito",
     "labelOrg": "Organizzazione",
-    "labelFor": "Per",
-    "panelTitle": "Un team, <em>un pannello</em>.",
-    "panelBody": "Accettando, entra nel pannello dell'organizzazione con il Suo account personale. Le postazioni dell'abbonamento contano macchine o identità di servizio, non persone.",
-    "arteAlt": "Illustrazione: un'organizzazione e il suo pannello UnTwice Cloud già collegati, e un terzo cerchio che entra nello spazio libero."
+    "labelFor": "Per"
   },
   "benchmarksPage": {
     "metaTitle": "Benchmark di risparmio LLM: risultati A/B pubblici · UnTwice",

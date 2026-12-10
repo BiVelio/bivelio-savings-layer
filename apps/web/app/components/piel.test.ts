@@ -1,7 +1,16 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { ANCHO_MINIMO_DE_LA_ESCENA, ESCENA_DEL_CASTILLO, esPaginaPublica, esPantallaDeAcceso, tieneEscena, urlDeUntwice } from "./piel";
+import {
+  ANCHO_MINIMO_DE_LA_ESCENA,
+  ESCENA_DEL_CASTILLO,
+  PERSONAJES_DE_UNTWICE,
+  PLANCHA_DE_ACCESO,
+  esPaginaPublica,
+  esPantallaDeAcceso,
+  tieneEscena,
+  urlDeUntwice,
+} from "./piel";
 
 /**
  * WHO WEARS THE UNTWICE FAMILY LOOK, AND WHO DOES NOT.
@@ -57,37 +66,31 @@ describe("UnTwice family skin · it cannot leak", () => {
     expect(envoltorio.indexOf("if (esPantallaDeAcceso(pathname))")).toBeLessThan(envoltorio.indexOf("if (!esPaginaPublica(pathname))"));
   });
 
-  it("on the access screens the wrapper is the page's column, with the same three rules <body> had", () => {
-    // globals.css writes the «sign in never scrolls» layout against
-    // `body:has(> main.auth-wrap.acc)`. A wrapper between the two stops that
-    // matching (a `display: contents` one broke the sign-in screen in level
-    // 1), so the wrapper repeats the rules one level down.
-    const global = leer("../globals.css");
-    expect(global).toContain("body:has(> main.auth-wrap.acc) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }");
-    expect(global).toContain("body:has(> main.auth-wrap.acc) > :not(main) { flex: none; }");
-    expect(global).toMatch(/@media \(max-height: 500px\) and \(min-width: 560px\) \{\s*body:has\(> main\.auth-wrap\.acc\) > \.announce \{ display: none; \}/);
+  it("on the access screens the wrapper is the page's column, and the access frame lays itself out inside it", () => {
+    // Level 2a wrote the «sign in never scrolls» layout against
+    // `body:has(> main.auth-wrap.acc)` and repeated it on the wrapper. Since
+    // «castillo» (10-12-2026) the frame has its own header and lays out its
+    // card and scene inside the wrapper's column (acceso.css): the wrapper
+    // only has to be that column, as tall as the window.
     expect(leer("./PielPublica.tsx")).toContain('if (esPantallaDeAcceso(pathname)) return <div className="ut ut--columna">{children}</div>;');
     expect(css).toMatch(/\n\.ut \{[^}]*min-height: 100vh; min-height: 100dvh;/);
-    // …and the header keeps the height those screens were measured against.
-    expect(css).toContain(".ut--columna { display: flex; flex-direction: column; --nav-h: 56px; }");
+    expect(css).toContain(".ut--columna { display: flex; flex-direction: column; }");
     expect(css).toContain(".ut--columna > :not(main) { flex: none; }");
-    expect(css).toContain("@media (max-height: 500px) and (min-width: 560px) { .ut--columna > .announce { display: none; } }");
+    // The old frame's rules are gone from the global sheet.
+    expect(leer("../globals.css")).not.toMatch(/auth-wrap|\.acc-panel/);
+    // No public header, no announcement band, on the access screens: their own header has the brand and the language.
+    const puerta = leer("./SiteNavGate.tsx");
+    expect(puerta).toContain("if (esPantallaDeAcceso(pathname)) return null;");
+    const cabecera = leer("./acceso/CabeceraDeAcceso.tsx").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(cabecera).toContain('<a className="acc-marca" href={urlDeUntwice(locale)} aria-label={t("portada")}>');
+    expect(cabecera).toContain("<IdiomasDeAcceso");
+    expect(cabecera).not.toMatch(/NavBar|announce|AnnouncementBar/);
   });
 
-  it("what is only of the access frame lives in the access sheet, and every rule of that block hangs from the wrapper", () => {
+  it("the access sheet paints only the access frame, and its art comes as images, never from the sheet", () => {
     const acceso = leer("./acceso/acceso.css");
-    const ini = acceso.indexOf("/* ==== SLOT LA FAMILIA UNTWICE EN EL ACCESO");
-    const fin = acceso.indexOf("/* ==== FIN SLOT LA FAMILIA UNTWICE EN EL ACCESO ==== */");
-    expect(ini).toBeGreaterThan(0);
-    expect(fin).toBeGreaterThan(ini);
-    // Nothing of the family before the block: the rest of the sheet is as it was.
-    expect(acceso.slice(0, ini)).not.toMatch(/\.ut\b/);
-    const bloque = acceso.slice(ini, fin).replace(/\/\*[\s\S]*?\*\//g, "");
-    const selectores = [...bloque.matchAll(/(?:^|\})\s*([^{}]+)\{/g)].flatMap((m) => m[1]!.split(",").map((x) => x.trim()));
-    expect(selectores.length).toBeGreaterThan(5);
-    for (const sel of selectores) expect(sel.startsWith(".ut "), sel).toBe(true);
-    // Paint only: no rule of the block changes a box.
-    expect(bloque).not.toMatch(/(?:^|[;{\s])(?:display|position|margin|padding|min-height|max-height|max-width|gap|grid|flex)[\w-]*\s*:(?! none; \})/);
+    expect(acceso).not.toMatch(/url\(/);
+    expect(acceso.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/:root\b|(^|[\s,}])(html|body)\b/m);
   });
 
   it("every token override hangs from the public wrapper, never from :root", () => {
@@ -115,7 +118,7 @@ describe("UnTwice family skin · it cannot leak", () => {
   it("the art is referenced from untwice.com, never copied here, and only as an image", () => {
     // UnTwice's art is proprietary (this repository is public, Apache-2.0).
     expect(css).not.toMatch(/url\(/);
-    expect(leer("./acceso/acceso.css").slice(leer("./acceso/acceso.css").indexOf("SLOT LA FAMILIA UNTWICE"))).not.toMatch(/url\(/);
+    expect(leer("./acceso/acceso.css")).not.toMatch(/url\(/);
     expect(ESCENA_DEL_CASTILLO).toBe("https://untwice.com/media/plancha-dia-1280.webp");
     const config = leer("../../next.config.mjs");
     expect(config).toContain('const untwiceImg = ["https://untwice.com"];');
@@ -212,5 +215,40 @@ describe("UnTwice family skin · the account footer", () => {
     expect(pie).toMatch(/<span className="ftr-wordmark" style=\{\{ filter: "url\(#ftr-glass\)" \}\}>\s*BiVelio\s*<\/span>/);
     // …and it does not send account screens to untwice.com.
     expect(pie).toContain('...(untwice ? [["untwice.com", urlDeUntwice(locale)]] : [])');
+  });
+});
+
+describe("UnTwice family skin · the art of the access screens («castillo», 10-12-2026)", () => {
+  const escena = leer("./acceso/EscenaDeAcceso.tsx");
+  const personaje = leer("./acceso/PersonajeDeAcceso.tsx");
+  const marco = leer("./acceso/AccesoShell.tsx");
+
+  it("the whole plate and the four characters are referenced from untwice.com, never copied here", () => {
+    expect(PLANCHA_DE_ACCESO.src).toBe("https://untwice.com/media/plancha-dia-1280.webp");
+    expect(PLANCHA_DE_ACCESO.srcSet).toBe(
+      "https://untwice.com/media/plancha-dia-1280.webp 1280w, https://untwice.com/media/plancha-dia-1920.webp 1920w, https://untwice.com/media/plancha-dia-2560.webp 2560w",
+    );
+    // 16:9, the natural size of the published files.
+    expect(PLANCHA_DE_ACCESO.ancho / PLANCHA_DE_ACCESO.alto).toBeCloseTo(16 / 9, 5);
+    expect(Object.keys(PERSONAJES_DE_UNTWICE).sort()).toEqual(["conejo", "erizo", "gato", "guardian"]);
+    for (const [nombre, p] of Object.entries(PERSONAJES_DE_UNTWICE)) {
+      expect(p.src, nombre).toBe(`https://untwice.com/media/sprites/pose/${nombre}-reposo.webp`);
+      expect(p.alto, nombre).toBe(240);
+    }
+    // Nothing of untwice.com's art in this repository's public folder.
+    expect(() => leer("../../public/brand/untwice/plancha-dia-1280.webp")).toThrow();
+  });
+
+  it("every piece of it is a lazy, decorative <img> with its size: never preloaded, never a background", () => {
+    for (const fuente of [escena, personaje]) {
+      expect(fuente).toContain('loading="lazy"');
+      expect(fuente).toContain('decoding="async"');
+      expect(fuente).toContain('alt=""');
+      expect(fuente).not.toMatch(/preload|fetchPriority="high"|loading="eager"/);
+    }
+    expect(escena).toContain("width={PLANCHA_DE_ACCESO.ancho}");
+    expect(escena).toContain("height={PLANCHA_DE_ACCESO.alto}");
+    expect(personaje).toContain("width={p.ancho} height={p.alto}");
+    expect(marco).not.toMatch(/preload|dia-1600/);
   });
 });

@@ -146,15 +146,14 @@
   "auth": {
     "signinTitle": "Sign in · UnTwice",
     "signupTitle": "Create your account · UnTwice",
-    "welcomeBack": "Welcome back",
-    "loginSubtitle": "Sign in with your BiVelio account — the same one you use across the suite.",
-    "loginSubtitleSinSuite": "Sign in with your BiVelio account.",
-    "newToBivelio": "New to BiVelio?",
-    "createAnAccount": "Create an account",
-    "backToVerifier": "← Back to home",
-    "createYourAccount": "Create your Cloud account",
-    "signupSubtitle": "One BiVelio account for the cloud: team dashboard, shared measurement, seats and licences.",
-    "alreadyHaveAccount": "Already have a BiVelio account?",
+    "welcomeBack": "Sign in",
+    "loginSubtitle": "One account for UnTwice, BiVelio Shield and Privacy.",
+    "loginSubtitleSinSuite": "Sign in with your work email.",
+    "newToBivelio": "No account yet?",
+    "createAnAccount": "Create one",
+    "createYourAccount": "Create your account",
+    "signupSubtitle": "Start free with Measure: no card, up to {seats} seats and {requests} requests a day.",
+    "alreadyHaveAccount": "Already have an UnTwice, BiVelio Shield or Privacy account?",
     "signIn": "Sign in",
     "workEmail": "Work email",
     "emailPlaceholder": "you@company.com",
@@ -166,18 +165,15 @@
     "notWired": "Sign-in isn't wired up yet — set NEXT_PUBLIC_SUPABASE_ANON_KEY in the deploy.",
     "checkEmail": "Check your email to confirm your account, then sign in.",
     "existingAccountLoginLink": "This email already has an account. We've sent you a link to sign in directly: check your inbox (and spam) and enter without a password.",
-    "signupSsoNote": "Already using BiVelio Shield, Privacy or the BiVelio app? The same account works here: sign in instead of creating a new one.",
     "successTitle": "Account verified",
     "successBody": "Your email is confirmed and your UnTwice Cloud account is ready. Welcome — the meter is waiting.",
     "successCta": "Go to the dashboard",
     "somethingWrong": "Something went wrong.",
-    "forgotPassword": "Forgot your password?",
-    "resetSubtitle": "Enter your email and we'll send you a link to reset your password.",
+    "resetSubtitle": "Enter your email and we’ll send you a link to choose a new one.",
     "sendResetLink": "Send reset link →",
     "resetEmailSent": "If that email is registered, we've sent a reset link. Check your inbox.",
     "backToLogin": "← Back to sign in",
     "resetTitle": "Reset your password",
-    "newPasswordSubtitle": "Choose a new password for your account.",
     "newPassword": "New password",
     "confirmPassword": "Confirm password",
     "updatePassword": "Update password →",
@@ -193,14 +189,13 @@
       "weakPassword": "That password is too weak: use at least 8 characters and mix letters and numbers.",
       "rateLimit": "Too many attempts in a row. Wait a minute and try again.",
       "invalidCredentials": "Wrong email or password.",
-      "emailNotConfirmed": "You haven't confirmed your email yet. Look for the BiVelio message in your inbox (and spam).",
+      "emailNotConfirmed": "You haven't confirmed your email yet. Look for the UnTwice message in your inbox (and spam).",
       "samePassword": "The new password must be different from the current one.",
       "emailInvalid": "That email doesn't look valid. Check it.",
       "signupDisabled": "Sign-up is closed for now. Write to support@bivelio.com.",
       "network": "No connection. Check your network and try again.",
       "missingFields": "Enter your email and password."
     },
-    "signupMedir": "Or start free with Measure: the free cloud plan for small teams, no card, up to {seats} seats and {requests} requests a day, with exactly the same levers as with no key and your real savings in the dashboard. It saves with @bivelio/savings-layer {saves} or later; older versions only observe.",
     "signupPlan": {
       "chosen": "You chose {plan}",
       "proMonthly": "{price} / seat / month",
@@ -213,8 +208,6 @@
       "exclVat": "no VAT added",
       "offerTerms": "Terms"
     },
-    "openSourceQuestion": "Only want the open-source engine?",
-    "openSourceLink": "Install it without an account",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "working": "One moment…",
@@ -228,17 +221,24 @@
     "successPlan": "You chose a plan: you'll confirm it under Account, in the dashboard. Nothing has been bought yet.",
     "successInvite": "We'll take you back to your invitation so you can accept it.",
     "successContinue": "Continue",
-    "panel": {
-      "title": "Every figure, with its <em>source</em>.",
-      "body": "The UnTwice Cloud dashboard shows what was counted on each call and where the number comes from.",
-      "receiptTitle": "Receipt for one call",
-      "receiptMeta": "What you'll see in your dashboard",
-      "rowBaseline": "Input tokens, unoptimized",
-      "rowActual": "Input tokens, optimized",
-      "rowOutput": "Output tokens",
-      "total": "Input tokens saved",
-      "provenance": "The figures on this receipt are made up. Yours come from your provider's own meter."
-    }
+    "alreadyHaveAccountPlain": "Already have an account?",
+    "crossSignIn": "Sign in",
+    "forgotShort": "Forgot it?",
+    "forgotShortSr": "Reset your password",
+    "openSourceCta": "Get the open-source engine without an account",
+    "newPasswordHeading": "Choose a new password",
+    "newPasswordTitle": "New password · UnTwice",
+    "resetTabTitle": "Reset your password · UnTwice",
+    "escena": {
+      "linea1": "Why pay",
+      "linea2": "twice?",
+      "lema": "Reuse the answers you already paid for, with a receipt for each call."
+    },
+    "cabecera": {
+      "idioma": "Language",
+      "portada": "UnTwice by BiVelio: go to the home page"
+    },
+    "footerOwner": "UnTwice is software owned by BiVelio Inc, EIN 35-2973094."
   },
   "dashboard": {
     "overview": {
@@ -1777,7 +1777,7 @@
     }
   },
   "invitacion": {
-    "metaTitle": "Invitation · BiVelio",
+    "metaTitle": "Invitation · UnTwice",
     "title": "You've been invited to an organization",
     "comprobando": "Checking the invitation…",
     "aceptar": "Accept the invitation",
@@ -1808,12 +1808,8 @@
     "sesionActual": "You're currently signed in as <b>{email}</b>.",
     "cerrarYContinuar": "Sign out and use another account",
     "cerrando": "Signing out…",
-    "kicker": "Invitation",
     "labelOrg": "Organization",
-    "labelFor": "For",
-    "panelTitle": "One team, <em>one dashboard</em>.",
-    "panelBody": "Accepting gives you access to the organization's dashboard with your own account. The subscription's seats count machines or service identities, not people.",
-    "arteAlt": "Illustration: an organization and its UnTwice Cloud dashboard already connected, and a third circle moving into the empty slot."
+    "labelFor": "For"
   },
   "benchmarksPage": {
     "metaTitle": "LLM Cost Savings Benchmarks: Public A/B Results · UnTwice",
