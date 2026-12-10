@@ -186,6 +186,8 @@
     "resetLinkExpired": "Ten link jest nieprawidłowy lub wygasł. Poproś o nowy.",
     "callbackFailed": "Nie udało się zweryfikować tego linku. Poproś o nowy.",
     "signupLinkUsed": "Ten link potwierdzający został już użyty lub wygasł. Filtry bezpieczeństwa poczty czasem otwierają linki wcześniej niż Ty. Jeśli Twoje konto jest potwierdzone, zaloguj się adresem e-mail i hasłem.",
+    "checkoutReturnedSignIn": "Wracasz ze Stripe. Zaloguj się, aby zobaczyć stan swojego planu; nie płać ponownie.",
+    "checkoutCancelledSignIn": "Nie pobraliśmy żadnej opłaty.",
     "errors": {
       "userExists": "Konto z tym adresem e-mail już istnieje. Zaloguj się lub zresetuj hasło.",
       "weakPassword": "To hasło jest za słabe: użyj co najmniej 8 znaków, z literami i cyframi.",
@@ -208,7 +210,7 @@
       "offerMonthly": "{months, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}}, potem {after}",
       "offerYearly": "pierwszy rok, potem {after}",
       "offerFine": "Do {until} (czas madrycki)",
-      "exclVat": "bez VAT",
+      "exclVat": "bez doliczania VAT",
       "offerTerms": "Warunki"
     },
     "openSourceQuestion": "Chcesz tylko silnik open source?",
@@ -805,7 +807,7 @@
       "seatsOverManage": "Możesz też zmienić liczbę w „Zarządzaj planem”.",
       "seatsLastMonth": "{period}: w użyciu {used, plural, one {# stanowisko} few {# stanowiska} many {# stanowisk} other {# stanowiska}}, opłacone {paid, plural, one {# stanowisko} few {# stanowiska} many {# stanowisk} other {# stanowiska}}. Nadwyżka: {extra, plural, one {# stanowisko} few {# stanowiska} many {# stanowisk} other {# stanowiska}} ({amount}). Przy płatności miesięcznej trafia na następną fakturę, a liczba wykupionych stanowisk rośnie do liczby użytych. Przy płatności rocznej jest fakturowana po zamknięciu miesiąca według stawki rocznej podzielonej przez dwanaście, bez zmiany liczby wykupionych stanowisk.",
       "seatsRotated": "W tym miesiącu policzono {used, plural, one {# stanowisko} few {# stanowiska} many {# stanowisk} other {# stanowiska}}. Unieważniłeś klucz konta serwisowego, a po jego wymianie maszyny dostają nową tożsamość stanowiska — dlatego w tym miesiącu liczone są podwójnie. W następnym miesiącu wróci do normy; nie musisz zmieniać planu.",
-      "taxNote": "Bez VAT. Jeśli Państwa firma ma unijny numer VAT, stosuje się odwrotne obciążenie.",
+      "taxNote": "Ceny końcowe dla firm: przy płatności VAT nie jest doliczany.",
       "errYaSuscrito": "To konto ma już aktywną subskrypcję. Użyj „Zarządzaj planem”, aby zmienić liczbę miejsc lub rozliczenia.",
       "errPagoEnCurso": "Twoja płatność jest wciąż przetwarzana: polecenie zapłaty może potrzebować kilku dni. Dostęp otrzymasz, gdy tylko zostanie rozliczona. Nie rozpoczynaj drugiej subskrypcji.",
       "errSuscripcionEnStripe": "Stripe ma już subskrypcję dla tego konta, ale nie jest tu jeszcze aktywowana. Nie kupuj ponownie: napisz na support@bivelio.com, a aktywujemy ją ręcznie.",
@@ -844,7 +846,7 @@
       "planProPrice": "{monthly} za stanowisko miesięcznie · {yearly} za stanowisko rocznie",
       "planTeamPrice": "{monthly} miesięcznie · {yearly} rocznie · w cenie stanowiska: {included}",
       "summaryLabel": "Kupujesz",
-      "summaryNote": "Dokładną kwotę z podatkami potwierdza Stripe przed płatnością.",
+      "summaryNote": "Dokładną kwotę potwierdza Stripe przed płatnością.",
       "summary": "{plan} · {seats, plural, one {# stanowisko} few {# stanowiska} many {# stanowisk} other {# stanowiska}}",
       "roleNote": "Twoja rola nie pozwala kupować ani zarządzać rozliczeniami. Poproś o to osobę z rolą właściciela, administratora lub rozliczeń.",
       "paidPlan": "Plan płatny",
@@ -1445,7 +1447,7 @@
           "rest": "Rozliczenia odczytują ten sam SavingsReport, który weryfikujesz powyżej — bez czarnej skrzynki."
         }
       ],
-      "taxNote": "Bez VAT. Jeśli Państwa firma ma unijny numer VAT, stosuje się odwrotne obciążenie.",
+      "taxNote": "Ceny końcowe dla firm: przy płatności VAT nie jest doliczany.",
       "community": "<b>Community to nie plan.</b> Silnik open source jest darmowy i działa bez konta: <install>zainstaluj go</install>, kiedy chcesz. Cztery plany poniżej to UnTwice Cloud.",
       "fullTerms": "Zobacz opublikowany cennik",
       "offer": "<b>Black Friday:</b> −{pct} na Pro i Team {months, plural, one {przez pierwszy miesiąc} few {przez pierwsze # miesiące} many {przez pierwsze # miesięcy} other {przez pierwsze # miesiąca}} przy płatności miesięcznej lub przez pierwszy rok przy płatności rocznej; potem cena standardowa. Do zamówienia do {until} czasu madryckiego. <terms>Warunki oferty</terms>",
@@ -2373,13 +2375,13 @@
       "duration": "<b>Jak długo obowiązuje:</b> rabat obowiązuje przez {months, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}} od zamówienia. Przy płatności miesięcznej obejmuje {months, plural, one {pierwszą płatność} few {pierwsze # płatności} many {pierwsze # płatności} other {pierwsze # płatności}}, a przy płatności rocznej płatność za pierwszy rok. Stanowiska dodane w tym czasie również mają rabat; dodane później są rozliczane proporcjonalnie po cenie standardowej. Potem obowiązuje cena standardowa: w Pro {proMonthly} za stanowisko miesięcznie lub {proYearly} za stanowisko rocznie; w Team {teamMonthly} miesięcznie lub {teamYearly} rocznie oraz {extraMonthly} miesięcznie lub {extraYearly} rocznie za każde dodatkowe stanowisko.",
       "until": "<b>Do kiedy:</b> dotyczy nowych subskrypcji Pro lub Team zamówionych z poziomu konta do {until} czasu madryckiego ({utc} UTC). Od tej chwili strona i płatność same wracają do cen standardowych. Kto zasubskrybował z ofertą, zachowuje to, co zostało z {months, plural, one {pierwszego miesiąca} few {pierwszych # miesięcy} many {pierwszych # miesięcy} other {pierwszych # miesiąca}} albo z pierwszego roku.",
       "rules": "<b>Nie działa wstecz:</b> nie zmienia ceny subskrypcji zamówionych przed ofertą. <b>Nie łączy się</b> z innymi kodami promocyjnymi: stosowany jest tylko jeden rabat. Jeśli masz własny kod, osobisty dla twojego konta albo dający co najmniej taki sam rabat przez co najmniej tyle samo czasu, zostanie zastosowany twój kod zamiast oferty; w przeciwnym razie ta oferta.",
-      "scope": "Rabat dotyczy opłaty za subskrypcję. Rozliczenie za stanowiska użyte ponad subskrypcję w zamkniętym miesiącu (zob. „Jak liczy się i rozlicza stanowisko”) jest fakturowane po cenie standardowej. <b>Kwoty nie zawierają VAT.</b>"
+      "scope": "Rabat dotyczy opłaty za subskrypcję. Rozliczenie za stanowiska użyte ponad subskrypcję w zamkniętym miesiącu (zob. „Jak liczy się i rozlicza stanowisko”) jest fakturowane po cenie standardowej. <b>Ceny końcowe dla firm: przy płatności VAT nie jest doliczany.</b>"
     },
     "seat": {
       "title": "Jak liczy się i rozlicza stanowisko",
       "cycle": "Opłata za stanowisko jest pobierana przez Stripe za każdy miesięczny lub roczny cykl Twojej subskrypcji, liczony od dnia jej rozpoczęcia.",
       "paidAlways": "Opłatę za stanowisko płaci się <b>niezależnie od tego, czy Oprogramowanie przynosi oszczędności</b>.",
-      "vat": "Kwoty nie zawierają VAT. Przy płatności podajesz adres rozliczeniowy i opcjonalnie numer VAT; oba widnieją na fakturze.",
+      "vat": "Ceny końcowe dla firm: przy płatności VAT nie jest doliczany. Podajesz wtedy adres rozliczeniowy i opcjonalnie numer VAT; oba widnieją na fakturze.",
       "whatTitle": "Czym jest stanowisko",
       "what": "Stanowisko to jedna <b>maszyna lub tożsamość usługi</b>, na której działa Oprogramowanie, a nie osoba. Sam wybierasz, ile stanowisk obejmuje Twoja subskrypcja (do {max} przy płatności), i tyle obejmuje Twoja licencja.",
       "counted": "W każdym miesiącu kalendarzowym (UTC) BiVelio liczy jako używany każdy odrębny identyfikator stanowiska, który był aktywny w co najmniej {dias} różnych dniach tego miesiąca. Tożsamości oznaczone jako CI lub efemeryczne runnery się nie liczą. Twój panel porównuje tę liczbę ze stanowiskami objętymi subskrypcją.",
@@ -2468,7 +2470,7 @@
       "amountMonthly": "{amount} miesięcznie",
       "amountYearly": "{amount} rocznie",
       "terms": "Zobacz warunki",
-      "provider": "Opłata nie obejmuje zużycia u Twojego dostawcy LLM: nadal płacisz za nie samodzielnie, na jego warunkach. Kwoty bez VAT.",
+      "provider": "Opłata nie obejmuje zużycia u Twojego dostawcy LLM: nadal płacisz za nie samodzielnie, na jego warunkach. Przy płatności VAT nie jest doliczany.",
       "medir": {
         "unit": "Darmowy plan chmurowy dla małych zespołów.",
         "summary": "Panel z tym, co naprawdę oszczędzasz, i dokładnie te same dźwignie co bez klucza. Oszczędza od @bivelio/savings-layer {saves}; starsze wersje tylko obserwują.",

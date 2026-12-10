@@ -1,5 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
+import { HOST_APP } from "@/lib/hosts/reglas";
+
 /**
  * EL «SEND EMAIL HOOK» DE SUPABASE — la mitad de fontanería.
  *
@@ -98,10 +100,14 @@ export function verificarFirma(
  */
 export function elegirProducto(redirectTo: string | null | undefined): Producto {
   const s = (redirectTo ?? "").toLowerCase();
-  if (s.includes("savings.bivelio.com") || s.includes("bivelio-savings")) return "savings";
-  if (s.includes("privacy.bivelio.com") || s.includes("bivelio-privacy")) return "privacy";
-  if (s.includes("shield.bivelio.com") || s.includes("bivelio-shield")) return "privacy";
+  // Lo PRIMERO, el host exacto de las cuentas nuevas de Savings: lo que venga en
+  // su ruta o en su query (un `&gclid=bivelio-shield` fabricado) no lo cambia.
   if (HOSTS_SAVINGS_NUEVOS.has(hostDe(s))) return "savings";
+  // Las reglas de siempre, ahora sobre el HOST del redirect y no sobre la URL entera.
+  const h = dondeSeBuscaElProducto(s);
+  if (h.includes("savings.bivelio.com") || h.includes("bivelio-savings")) return "savings";
+  if (h.includes("privacy.bivelio.com") || h.includes("bivelio-privacy")) return "privacy";
+  if (h.includes("shield.bivelio.com") || h.includes("bivelio-shield")) return "privacy";
   // app.bivelio.com, el site_url de respaldo y cualquier cosa desconocida.
   return "gpos";
 }
@@ -116,11 +122,15 @@ export function elegirProducto(redirectTo: string | null | undefined): Producto 
  *  - se mira el HOST de la URL, exacto, no si la cadena lo contiene: un
  *    `?next=https://app.untwice.com/…` dentro del redirect de otro producto, o
  *    un `app.untwice.com.otro.example`, no cuentan;
- *  - se mira lo ÚLTIMO, después de las reglas de siempre: lo que hoy es Savings
- *    o Privacy/Shield lo sigue siendo, y de lo que hoy cae en GPOS solo cambia
- *    lo que apunta a ese host. app.bivelio.com no cambia.
+ *  - se mira lo PRIMERO (revisión del 10-12), y las tres reglas de siempre miran
+ *    el host del redirect, no la URL entera. El alta de Savings mete en el
+ *    redirect el identificador del anuncio (`&gclid=…`, letras, cifras, `_` y
+ *    `-`): mirando la cadena entera, un `?gclid=bivelio-shield` fabricado hacía
+ *    que un alta en app.untwice.com recibiera el correo de Privacy, o ninguno
+ *    con BVSALA_CORREO_SIN_PRIVACY=1. Un redirect cuyo HOST es hoy de Savings o
+ *    de Privacy/Shield lo sigue siendo; app.bivelio.com no cambia.
  */
-const HOSTS_SAVINGS_NUEVOS: ReadonlySet<string> = new Set(["app.untwice.com"]);
+const HOSTS_SAVINGS_NUEVOS: ReadonlySet<string> = new Set([HOST_APP]);
 
 /**
  * El host de una URL https sin puerto ni usuario, en minúsculas; cadena vacía en
@@ -135,6 +145,22 @@ function hostDe(url: string): string {
   } catch {
     return "";
   }
+}
+
+/**
+ * Dónde buscan las reglas por subcadena: en el host, si el redirect es una URL
+ * http(s) (que es lo que mandan las tres apps); si no lo es —vacío, sin esquema,
+ * otro esquema—, en lo que haya antes de la query, como hasta ahora. Nunca en
+ * la query ni en el fragmento: ahí escribe el visitante.
+ */
+function dondeSeBuscaElProducto(s: string): string {
+  try {
+    const u = new URL(s);
+    if ((u.protocol === "https:" || u.protocol === "http:") && u.hostname) return u.hostname;
+  } catch {
+    /* no es una URL: se mira el texto */
+  }
+  return s.split(/[?#]/, 1)[0] ?? "";
 }
 
 import { IDIOMAS, type Idioma } from "./invitacion";

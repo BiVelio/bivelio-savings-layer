@@ -4,6 +4,8 @@ import { useEffect, useId, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Link, usePathname } from "@/i18n/navigation";
+import { entradaALaCuenta } from "@/lib/hosts/reglas";
+import { useHost } from "@/lib/hosts/useHost";
 
 import { BivelioWordmark } from "./BivelioWordmark";
 import { esPaginaPublica, urlDeUntwice } from "./piel";
@@ -99,6 +101,35 @@ export function NavSections() {
 }
 
 /**
+ * «Entrar» / «Panel», el botón de la cabecera y el del menú móvil. Va a
+ * `/dashboard` con sesión y a `/login` sin ella; con la fase 3A, en
+ * savings.bivelio.com y su copia, a la portada de app.untwice.com en el idioma
+ * de la página, que elige panel o acceso con la sesión de AQUEL host (M1,
+ * `entradaALaCuenta`). Antes de hidratar no se sabe el host: va el enlace de
+ * siempre, que `Link` ya pinta sin Next cuando la 3A está encendida.
+ */
+function BotonDeEntrada({ authed, className, onClick }: { authed: boolean; className: string; onClick?: () => void }) {
+  const t = useTranslations("nav");
+  const locale = useLocale();
+  const entrada = entradaALaCuenta(useHost(), locale);
+  const contenido = (
+    <>
+      {authed ? t("dashboard") : t("signIn")}
+      <ArrowRightIcon />
+    </>
+  );
+  return entrada ? (
+    <a className={className} href={entrada} onClick={onClick}>
+      {contenido}
+    </a>
+  ) : (
+    <Link className={className} href={authed ? "/dashboard" : "/login"} onClick={onClick}>
+      {contenido}
+    </Link>
+  );
+}
+
+/**
  * El CTA persistente: un solo botón tinta, como el del nav corporativo.
  * "Dashboard" si ya hay sesión, "Sign in" si no. Oculto en las propias
  * pantallas de login / signup, que ya son ese destino. La sesión la mira el
@@ -106,17 +137,11 @@ export function NavSections() {
  * estática.
  */
 export function NavCta() {
-  const t = useTranslations("nav");
   const pathname = usePathname();
   const authed = useHaySesion();
   if (pathname === "/login" || pathname === "/signup") return null;
 
-  return (
-    <Link className="btn btn-primary nav-cta" href={authed ? "/dashboard" : "/login"}>
-      {authed ? t("dashboard") : t("signIn")}
-      <ArrowRightIcon />
-    </Link>
-  );
+  return <BotonDeEntrada authed={authed} className="btn btn-primary nav-cta" />;
 }
 
 /**
@@ -254,12 +279,7 @@ export function MobileMenu() {
                 </a>
               </>
             )}
-            {!enAcceso && (
-              <Link href={authed ? "/dashboard" : "/login"} onClick={cerrar} className="btn btn-primary nav-mobile-cta">
-                {authed ? t("dashboard") : t("signIn")}
-                <ArrowRightIcon />
-              </Link>
-            )}
+            {!enAcceso && <BotonDeEntrada authed={authed} onClick={cerrar} className="btn btn-primary nav-mobile-cta" />}
           </nav>
         </div>
       )}

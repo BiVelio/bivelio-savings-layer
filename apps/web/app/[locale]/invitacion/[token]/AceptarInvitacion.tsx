@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { AccesoEnviado, MensajeDeAcceso } from "@/app/components/acceso/AccesoEstado";
-import { AccesoShell } from "@/app/components/acceso/AccesoShell";
+import { AccesoShell, type CookiesDelAcceso } from "@/app/components/acceso/AccesoShell";
 import { CampoClave } from "@/app/components/acceso/CampoClave";
 import { Icono } from "@/app/components/acceso/iconos";
 import { srcSetDelLogo } from "@/app/components/SavingsLogo";
@@ -47,7 +47,7 @@ interface Vista {
  *
  * El token va en la RUTA y no se pinta nunca en pantalla.
  */
-export function AceptarInvitacion({ token }: { token: string }) {
+export function AceptarInvitacion({ token, cookies }: { token: string; cookies?: CookiesDelAcceso }) {
   const t = useTranslations("invitacion");
   // Textos que YA existen en otros dos sitios y aquí solo se reutilizan: los
   // nombres de perfil del panel de Equipo y el «ver/ocultar» de las contraseñas.
@@ -210,6 +210,7 @@ export function AceptarInvitacion({ token }: { token: string }) {
   return (
     <AccesoShell
       etiquetaLateral={t("title")}
+      cookies={cookies}
       lateral={
         // LA ESCENA: una organización y su panel ya unidos, y quien llega
         // entrando en el hueco. Glifos, no retratos: aquí no se inventa a nadie.

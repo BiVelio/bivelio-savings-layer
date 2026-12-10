@@ -245,9 +245,9 @@ export async function AccountPlanStrip({
           />
         )}
 
-        {/* EL IMPUESTO VA APARTE, Y HAY QUE DECIRLO. Los precios son `exclusive`:
-            anunciar un importe a secas sin esta línea es enseñar uno que no es
-            el que se cobra. */}
+        {/* NO SE AÑADE IVA, Y HAY QUE DECIRLO (decisión del CEO del 10-12-2026:
+            «somos empresa B2B no tenemos IVA en ninguna jurisdiccion»; sin
+            Stripe Tax). El importe anunciado es el final para empresas. */}
         <p className="ck-note acct-tax">{t("accountPlanStrip.taxNote")}</p>
         <details className="acct-more">
           <summary>{t("accountPlanStrip.howBilledTitle")}</summary>

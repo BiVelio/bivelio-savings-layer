@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { locales } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resolverOrgSiExiste } from "@/lib/org/resolver";
@@ -37,7 +38,14 @@ export async function GET(req: NextRequest) {
   if (!user) {
     // El middleware de i18n antepone el locale que toque; `next` devuelve al
     // visitante aquí tras entrar (el mismo patrón que el resto del panel).
-    const login = new URL("/login", req.url);
+    // `?idioma=` (uno de la lista; cualquier otra cosa se ignora) lo pone el
+    // enlace de savings que, con la fase 3A, viene directo a app.untwice.com
+    // (EnlaceConSesion): allí no hay cookie NEXT_LOCALE y, sin él, el acceso
+    // saldría en el idioma del navegador y no en el de la página que se leía.
+    // Sin él, `/login` como siempre.
+    const idioma = new URL(req.url).searchParams.get("idioma");
+    const elegido = idioma && (locales as readonly string[]).includes(idioma) ? idioma : null;
+    const login = new URL(elegido ? `/${elegido}/login` : "/login", req.url);
     login.searchParams.set("next", "/api/skill/descargar");
     return NextResponse.redirect(login, { status: 302 });
   }

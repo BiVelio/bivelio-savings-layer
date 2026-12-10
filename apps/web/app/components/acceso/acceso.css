@@ -136,7 +136,7 @@
 .acc-plan-nombre { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-weight: 600; }
 /* Si el importe o la letra parten en dos líneas (Team, o un idioma largo), que
    no dejen una palabra sola. Los espacios duros de los mensajes («6 months»,
-   «excl. VAT») y el de tras el último «·» hacen el resto. */
+   «no VAT added») y el de tras el último «·» hacen el resto. */
 .acc-plan-precio { text-wrap: pretty; }
 .acc-plan-letra { font-size: var(--fs-note); line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
 .acc-card .auth-alt { margin: 20px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); text-align: center; text-wrap: balance; }
@@ -343,3 +343,31 @@
 .ut .acc-aside { background: var(--surface-2); }
 .ut .acc-volver { font-family: var(--font-editorial); font-weight: 600; }
 /* ==== FIN SLOT LA FAMILIA UNTWICE EN EL ACCESO ==== */
+
+/* ==== SLOT LAS COOKIES EN EL ACCESO (app.untwice.com, 10-12-2026) ==== */
+/* Solo en app.untwice.com (AccesoShell, `cookies`): en cualquier otro host
+   no queda nada en la página (SoloEnApp.tsx, AvisoCookies.tsx). Ninguna de
+   estas reglas pone `display` al elemento que se esconde mientras no se sabe
+   el host: esa regla vive en globals.css y el guion previo la levanta.
+   1. EL AVISO DE COOKIES BAJO LA TARJETA de /login y /signup
+      (`data-lugar="acceso"`): bajo el formulario, nunca encima, así que no lo
+      empuja. La misma tarjeta del sitio que bajo el héroe, al ancho de la del
+      formulario; el texto arriba y los dos botones, iguales, debajo (al lado
+      no caben en 440 px). Al elegir, su sitio se queda vacío hasta cambiar de
+      página (`data-hueco`, AvisoCookies.tsx; auditoría del 10-12, ADS-R3): la
+      columna centra la tarjeta en la pantalla, y si el aviso desapareciera, en
+      una pantalla alta la tarjeta bajaría de golpe. `visibility`, no `display`:
+      el bloque sigue midiendo lo mismo, a cualquier ancho.
+   2. «AJUSTES DE COOKIES» AL PIE, para cambiar o retirar la elección: un
+      botón con cara de enlace, como la vuelta al inicio. Va fuera de
+      `.acc-pie` porque el escalón 2 recoge el pie en pantallas bajas, y esto
+      no puede faltar. */
+.acc-main > .aviso-cookies[data-lugar="acceso"] { width: 100%; max-width: 440px; border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); }
+.acc-main > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; max-width: none; padding: 12px 16px; }
+.acc-main > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-acciones { grid-template-columns: 1fr 1fr; }
+.acc-main > .aviso-cookies[data-lugar="acceso"][data-hueco] { visibility: hidden; }
+.acc-cookies { margin: 0; font-size: 14px; }
+.acc-ajustes-cookies { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--r-control); background: none; font: inherit; color: var(--ink-soft); cursor: pointer; transition: color var(--dur-1) var(--ease-out); }
+.acc-ajustes-cookies:hover { color: var(--ink); }
+.ut .acc-ajustes-cookies { font-family: var(--font-editorial); font-weight: 600; }
+/* ==== FIN SLOT LAS COOKIES EN EL ACCESO ==== */
