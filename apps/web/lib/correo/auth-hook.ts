@@ -101,8 +101,40 @@ export function elegirProducto(redirectTo: string | null | undefined): Producto 
   if (s.includes("savings.bivelio.com") || s.includes("bivelio-savings")) return "savings";
   if (s.includes("privacy.bivelio.com") || s.includes("bivelio-privacy")) return "privacy";
   if (s.includes("shield.bivelio.com") || s.includes("bivelio-shield")) return "privacy";
+  if (HOSTS_SAVINGS_NUEVOS.has(hostDe(s))) return "savings";
   // app.bivelio.com, el site_url de respaldo y cualquier cosa desconocida.
   return "gpos";
+}
+
+/**
+ * LA MUDANZA DE LAS CUENTAS DE SAVINGS A app.untwice.com (decisión del dueño,
+ * 2026-12-10). El día que ese dominio exista, un alta hecha allí manda su
+ * redirect con ese host, que no contiene «savings.bivelio.com»: sin esto caería
+ * en «cualquier cosa desconocida» y recibiría el correo de GPOS.
+ *
+ * Dos cautelas, porque esta función la comparten tres productos:
+ *  - se mira el HOST de la URL, exacto, no si la cadena lo contiene: un
+ *    `?next=https://app.untwice.com/…` dentro del redirect de otro producto, o
+ *    un `app.untwice.com.otro.example`, no cuentan;
+ *  - se mira lo ÚLTIMO, después de las reglas de siempre: lo que hoy es Savings
+ *    o Privacy/Shield lo sigue siendo, y de lo que hoy cae en GPOS solo cambia
+ *    lo que apunta a ese host. app.bivelio.com no cambia.
+ */
+const HOSTS_SAVINGS_NUEVOS: ReadonlySet<string> = new Set(["app.untwice.com"]);
+
+/**
+ * El host de una URL https sin puerto ni usuario, en minúsculas; cadena vacía en
+ * cualquier otro caso (otro esquema, puerto, user@ o algo que no es una URL), igual
+ * que exige callbackPorDefecto para construir enlaces.
+ */
+function hostDe(url: string): string {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "https:" || u.port || u.username || u.password) return "";
+    return u.hostname.toLowerCase();
+  } catch {
+    return "";
+  }
 }
 
 import { IDIOMAS, type Idioma } from "./invitacion";

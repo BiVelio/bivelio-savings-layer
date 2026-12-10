@@ -17,7 +17,7 @@
  */
 
 import { botonTinta, escapar, tarjetaClara } from "./carcasa";
-import { remitente, responderA } from "./remitente";
+import { remitenteDe, responderA } from "./remitente";
 
 export type Idioma =
   | "es" | "en" | "ca" | "de" | "fr" | "id" | "it" | "nl" | "pl" | "pt" | "tr" | "vi";
@@ -254,7 +254,7 @@ export function componerInvitacion(d: DatosInvitacion): CorreoCompuesto {
   return { asunto, html, texto };
 }
 
-/* El remitente (`remitente()`, por defecto `no-reply@`, porque nadie lee las
+/* El remitente (`remitenteDe("savings")`, por defecto `no-reply@`, porque nadie lee las
    respuestas a ese buzón) y `reply_to` (`responderA()`, por defecto el soporte
    real, para que quien conteste llegue a alguien): lib/correo/remitente.ts. */
 
@@ -278,7 +278,7 @@ export async function enviarInvitacion(
       method: "POST",
       headers: { authorization: `Bearer ${clave}`, "content-type": "application/json" },
       body: JSON.stringify({
-        from: remitente(),
+        from: remitenteDe("savings"),
         reply_to: responderA(),
         to: [destinatario],
         subject: asunto,
