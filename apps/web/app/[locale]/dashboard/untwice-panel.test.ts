@@ -97,6 +97,16 @@ describe("the dashboard's UnTwice skin · where it applies", () => {
   });
 });
 
+describe("the dashboard's UnTwice skin · the key button after paying stays legible", () => {
+  it("the mint button in the checkout banner keeps its dark label against panel.css's white", () => {
+    // panel.css paints every link-button of the banner white (it predates the
+    // mint); the skin must win on the primary, or «Get your license key →»
+    // reads white on mint, as the owner saw it on 10-12-2026.
+    expect(lee("app/[locale]/dashboard/panel.css")).toMatch(/\.acct-banner \.notice-body a\.btn \{ color: #fff;/);
+    expect(sinComentarios).toMatch(/\.app\.utp \.acct-banner \.notice-body a\.btn-primary,[\s\S]*?\{ color: #07111F; \}/);
+  });
+});
+
 describe("the dashboard's UnTwice skin · it paints, it does not rebuild", () => {
   it("the rail keeps its 288 px: no rule of the skin sizes or moves the shell's columns", () => {
     expect(lee("app/globals.css")).toMatch(/grid-template-columns: 288px minmax\(0, 1fr\)/);
