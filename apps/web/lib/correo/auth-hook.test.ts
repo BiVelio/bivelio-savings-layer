@@ -8,7 +8,9 @@ import {
   idiomaDe,
   construirEnlace,
   callbackPorDefecto,
+  enviosDe,
   VAR_CALLBACK_PRIVACY,
+  type CargaHook,
 } from "./auth-hook";
 import { componerCorreoAuth, juegoPara } from "./auth-plantillas";
 import { IDIOMAS } from "./invitacion";
@@ -480,5 +482,124 @@ describe("las plantillas", () => {
     });
     expect(c.html).toContain("123456");
     expect(c.texto).toContain("123456");
+  });
+});
+
+describe("enviosDe — a quién va cada correo (y el cambio de correo, con sus nombres al revés)", () => {
+  const ACTUAL = "actual@ejemplo.com";
+  const NUEVA = "nueva@ejemplo.com";
+  const REDIRECT = "https://savings.bivelio.com/auth/callback?next=/es/dashboard";
+
+  /**
+   * Una carga de email_change tal como la manda GoTrue. Con «Secure email
+   * change» (ON): token = código de la ACTUAL, token_hash = hash de la NUEVA,
+   * token_new = código de la NUEVA, token_hash_new = hash de la ACTUAL. Sin él
+   * (OFF): token y token_hash, los dos de la NUEVA.
+   */
+  function cambio(seguro: boolean, user: CargaHook["user"] = { email: ACTUAL, new_email: NUEVA }): CargaHook {
+    return {
+      user,
+      email_data: seguro
+        ? {
+            token: "111111",
+            token_hash: "th_de_la_nueva",
+            token_new: "222222",
+            token_hash_new: "th_de_la_actual",
+            redirect_to: REDIRECT,
+            email_action_type: "email_change",
+            site_url: "https://app.bivelio.com",
+          }
+        : {
+            token: "333333",
+            token_hash: "th_de_la_nueva",
+            redirect_to: REDIRECT,
+            email_action_type: "email_change",
+            site_url: "https://app.bivelio.com",
+          },
+    };
+  }
+
+  it("Secure email change ACTIVADO: dos correos, primero la nueva, cada uno con su pareja cruzada", () => {
+    expect(enviosDe(cambio(true))).toEqual([
+      { destinatario: NUEVA, tokenHash: "th_de_la_nueva", codigo: "222222", papel: "nuevo" },
+      { destinatario: ACTUAL, tokenHash: "th_de_la_actual", codigo: "111111", papel: "actual" },
+    ]);
+  });
+
+  it("⛔ token_hash_new NUNCA va a la nueva, ni token_hash a la actual (los nombres engañan)", () => {
+    const envios = enviosDe(cambio(true));
+    const aLaNueva = envios.filter((e) => e.destinatario === NUEVA);
+    const aLaActual = envios.filter((e) => e.destinatario === ACTUAL);
+    expect(aLaNueva).toHaveLength(1);
+    expect(aLaActual).toHaveLength(1);
+    expect(aLaNueva[0]!.tokenHash).not.toBe("th_de_la_actual"); // token_hash_new
+    expect(aLaNueva[0]!.codigo).not.toBe("111111"); // token
+    expect(aLaActual[0]!.tokenHash).not.toBe("th_de_la_nueva"); // token_hash
+    expect(aLaActual[0]!.codigo).not.toBe("222222"); // token_new
+    // Y los dos enlaces verifican como email_change, cada uno con SU hash.
+    for (const e of envios) {
+      const enlace = new URL(construirEnlace("savings", REDIRECT, e.tokenHash, "email_change", {}));
+      expect(enlace.searchParams.get("type")).toBe("email_change");
+      expect(enlace.searchParams.get("token_hash")).toBe(e.destinatario === NUEVA ? "th_de_la_nueva" : "th_de_la_actual");
+    }
+  });
+
+  it("Secure email change DESACTIVADO: un solo correo, a la nueva, con token y token_hash", () => {
+    expect(enviosDe(cambio(false))).toEqual([
+      { destinatario: NUEVA, tokenHash: "th_de_la_nueva", codigo: "333333", papel: "nuevo" },
+    ]);
+    // La doc admite también token_new en vez de token cuando solo hay una pareja.
+    const soloNew = cambio(false);
+    soloNew.email_data = { ...soloNew.email_data, token: undefined, token_new: "444444" };
+    expect(enviosDe(soloNew)[0]!.codigo).toBe("444444");
+  });
+
+  it("DESACTIVADO y sin dirección actual (cuenta de teléfono que añade correo): a la nueva igual", () => {
+    expect(enviosDe(cambio(false, { new_email: NUEVA }))).toEqual([
+      { destinatario: NUEVA, tokenHash: "th_de_la_nueva", codigo: "333333", papel: "nuevo" },
+    ]);
+  });
+
+  it("⛔ sin user.new_email no sale NADA: nunca se cae a user.email", () => {
+    expect(enviosDe(cambio(true, { email: ACTUAL }))).toEqual([]);
+    expect(enviosDe(cambio(false, { email: ACTUAL }))).toEqual([]);
+    expect(enviosDe(cambio(false, { email: ACTUAL, new_email: "" }))).toEqual([]);
+    expect(enviosDe(cambio(true, {}))).toEqual([]);
+    expect(enviosDe({ email_data: cambio(true).email_data })).toEqual([]);
+  });
+
+  it("⛔ ACTIVADO sin dirección actual: tampoco sale nada (el cambio no podría completarse)", () => {
+    expect(enviosDe(cambio(true, { new_email: NUEVA }))).toEqual([]);
+  });
+
+  it("las demás acciones, exactamente como siempre: uno a user.email con token_hash y token", () => {
+    for (const accion of ["signup", "recovery", "magiclink", "invite", "email", "algo_nuevo_de_gotrue"]) {
+      const carga: CargaHook = {
+        user: { email: ACTUAL },
+        email_data: { token: "123456", token_hash: "th_x", redirect_to: REDIRECT, email_action_type: accion },
+      };
+      expect(enviosDe(carga), accion).toEqual([{ destinatario: ACTUAL, tokenHash: "th_x", codigo: "123456", papel: "unico" }]);
+    }
+    // reauthentication: sin token_hash, el código.
+    expect(
+      enviosDe({ user: { email: ACTUAL }, email_data: { token: "654321", email_action_type: "reauthentication" } }),
+    ).toEqual([{ destinatario: ACTUAL, tokenHash: "", codigo: "654321", papel: "unico" }]);
+  });
+
+  it("⛔ un cambio de correo a medias (new_email en la carga) no desvía las demás acciones", () => {
+    // GoTrue serializa el usuario entero: si hay un cambio pendiente, new_email
+    // viene también en una recuperación, un magic link… Esos siguen yendo a la actual.
+    for (const accion of ["signup", "recovery", "magiclink", "invite", "reauthentication"]) {
+      const carga: CargaHook = {
+        user: { email: ACTUAL, new_email: NUEVA },
+        email_data: { token: "123456", token_hash: "th_x", token_new: "999999", token_hash_new: "th_y", email_action_type: accion },
+      };
+      expect(enviosDe(carga), accion).toEqual([{ destinatario: ACTUAL, tokenHash: "th_x", codigo: "123456", papel: "unico" }]);
+    }
+  });
+
+  it("sin user.email, las demás acciones no mandan nada (la ruta responde 400, como siempre)", () => {
+    expect(enviosDe({ email_data: { token_hash: "th_x", email_action_type: "signup" } })).toEqual([]);
+    expect(enviosDe({ user: { email: "" }, email_data: { token_hash: "th_x", email_action_type: "recovery" } })).toEqual([]);
   });
 });

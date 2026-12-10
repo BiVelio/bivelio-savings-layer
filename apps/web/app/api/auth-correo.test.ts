@@ -13,7 +13,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 const SECRETO_CRUDO = Buffer.from("secreto-de-la-ruta-de-pruebas").toString("base64");
 
 let resendLlamadas: { to: string[]; subject: string; html: string; text: string }[] = [];
+/** Las cabeceras de cada llamada a Resend, en el mismo orden que resendLlamadas. */
+let resendCabeceras: Headers[] = [];
 let resendFalla = false;
+/** Para fallos sueltos: el estado HTTP de la llamada i (0, 1…), o un Error si «se cae la red». */
+let respuestaDe: ((i: number) => number | Error | undefined) | null = null;
 
 function firmar(cuerpo: string, crudo: string = SECRETO_CRUDO): Headers {
   const id = "msg_route_1";
@@ -49,15 +53,21 @@ const CARGA = JSON.stringify({
 
 beforeEach(() => {
   resendLlamadas = [];
+  resendCabeceras = [];
   resendFalla = false;
+  respuestaDe = null;
   process.env.SUPABASE_SEND_EMAIL_HOOK_SECRET = `v1,whsec_${SECRETO_CRUDO}`;
   process.env.RESEND_API_KEY = "re_prueba";
   vi.stubGlobal(
     "fetch",
     vi.fn(async (_url: string, init?: RequestInit) => {
       const cuerpo = JSON.parse(String(init?.body)) as { to: string[]; subject: string; html: string; text: string };
+      const i = resendLlamadas.length;
       resendLlamadas.push(cuerpo);
-      return new Response(resendFalla ? "{}" : "{}", { status: resendFalla ? 500 : 200 });
+      resendCabeceras.push(new Headers(init?.headers));
+      const r = respuestaDe?.(i);
+      if (r instanceof Error) throw r;
+      return new Response(resendFalla ? "{}" : "{}", { status: r ?? (resendFalla ? 500 : 200) });
     }),
   );
 });
@@ -267,5 +277,208 @@ describe("POST /api/auth/correo — varios secretos (el viejo y el nuevo mientra
     const tercero = Buffer.from("un-tercero").toString("base64");
     expect((await POST(peticion(CARGA, firmar(CARGA, tercero)))).status).toBe(401);
     expect(resendLlamadas).toHaveLength(2);
+  });
+});
+
+/**
+ * EL CAMBIO DE CORREO (email_change), arreglado el 10-12-2026. Antes salía UN
+ * correo a `user.email` (la dirección ACTUAL) con `token_hash`, que es el de la
+ * NUEVA: con «Secure email change» el cambio no se completaba nunca, y sin él la
+ * dirección nueva quedaba confirmada desde el buzón viejo sin haberse probado.
+ * Quién recibe qué lo decide enviosDe (lib/correo/auth-hook.ts).
+ */
+describe("POST /api/auth/correo — cambio de correo (email_change)", () => {
+  const ACTUAL = "actual@ejemplo.com";
+  const NUEVA = "nueva@ejemplo.com";
+  /** Todo lo que no puede aparecer en un log ni en una alerta. */
+  const SENSIBLE = [ACTUAL, NUEVA, "111111", "222222", "333333", "th_de_la_nueva", "th_de_la_actual"];
+  const SAVINGS = "https://savings.bivelio.com/auth/callback?next=/es/dashboard";
+  const SHIELD = "https://shield.bivelio.com/auth/callback?next=/es/dashboard";
+  const GPOS = "https://app.bivelio.com/auth/callback";
+
+  /** La carga tal como la manda GoTrue (ver enviosDe): con o sin «Secure email change». */
+  function cambio(redirect: string, seguro: boolean, user: Record<string, string> = { email: ACTUAL, new_email: NUEVA }): string {
+    return JSON.stringify({
+      user,
+      email_data: seguro
+        ? {
+            token: "111111",
+            token_hash: "th_de_la_nueva",
+            token_new: "222222",
+            token_hash_new: "th_de_la_actual",
+            redirect_to: redirect,
+            email_action_type: "email_change",
+            site_url: "https://app.bivelio.com",
+          }
+        : {
+            token: "333333",
+            token_hash: "th_de_la_nueva",
+            redirect_to: redirect,
+            email_action_type: "email_change",
+            site_url: "https://app.bivelio.com",
+          },
+    });
+  }
+
+  const alUsuario = () => resendLlamadas.filter((c) => c.to.includes(ACTUAL) || c.to.includes(NUEVA));
+
+  it.each([
+    ["savings", SAVINGS, "Confirma el cambio de correo en UnTwice"],
+    ["shield", SHIELD, "Acción pendiente en su cuenta de BiVelio"],
+    ["gpos", GPOS, "Acción pendiente en su cuenta de BiVelio"],
+  ])("Secure email change ACTIVADO (%s): dos correos, primero la nueva, cada uno con SU enlace", async (_p, redirect, asunto) => {
+    const { POST } = await import("./auth/correo/route");
+    const res = await POST(peticion(cambio(redirect, true)));
+    expect(res.status).toBe(200);
+    expect(resendLlamadas).toHaveLength(2);
+    const [aLaNueva, aLaActual] = resendLlamadas as [(typeof resendLlamadas)[0], (typeof resendLlamadas)[0]];
+
+    expect(aLaNueva.to).toEqual([NUEVA]);
+    expect(aLaNueva.text).toContain("token_hash=th_de_la_nueva&type=email_change");
+    expect(aLaNueva.html).toContain("token_hash=th_de_la_nueva&amp;type=email_change");
+    expect(aLaActual.to).toEqual([ACTUAL]);
+    expect(aLaActual.text).toContain("token_hash=th_de_la_actual&type=email_change");
+    expect(aLaActual.html).toContain("token_hash=th_de_la_actual&amp;type=email_change");
+
+    // ⛔ token_hash_new nunca va a la nueva, ni token_hash a la actual.
+    expect(`${aLaNueva.html}${aLaNueva.text}`).not.toContain("th_de_la_actual");
+    expect(`${aLaActual.html}${aLaActual.text}`).not.toContain("th_de_la_nueva");
+
+    // La misma plantilla y la misma copy en los dos: solo cambia el enlace.
+    expect(aLaNueva.subject).toBe(asunto);
+    expect(aLaActual.subject).toBe(asunto);
+    expect(aLaActual.html.split("th_de_la_actual").join("th_de_la_nueva")).toBe(aLaNueva.html);
+    expect(aLaActual.text.split("th_de_la_actual").join("th_de_la_nueva")).toBe(aLaNueva.text);
+
+    // Si GoTrue reintenta la misma llamada, Resend no repite el que ya salió.
+    expect(resendCabeceras[0]!.get("idempotency-key")).toBe("msg_route_1:nuevo");
+    expect(resendCabeceras[1]!.get("idempotency-key")).toBe("msg_route_1:actual");
+  });
+
+  it.each([
+    ["savings", SAVINGS],
+    ["shield", SHIELD],
+    ["gpos", GPOS],
+  ])("Secure email change DESACTIVADO (%s): un solo correo, a la NUEVA", async (_p, redirect) => {
+    const { POST } = await import("./auth/correo/route");
+    const res = await POST(peticion(cambio(redirect, false)));
+    expect(res.status).toBe(200);
+    expect(resendLlamadas).toHaveLength(1);
+    expect(resendLlamadas[0]!.to).toEqual([NUEVA]);
+    expect(resendLlamadas[0]!.text).toContain("token_hash=th_de_la_nueva&type=email_change");
+    expect(resendCabeceras[0]!.get("idempotency-key")).toBe("msg_route_1:nuevo");
+  });
+
+  it("⛔ sin user.new_email: 400 y CERO correos — nunca cae en user.email", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { POST } = await import("./auth/correo/route");
+    for (const seguro of [true, false]) {
+      expect((await POST(peticion(cambio(SAVINGS, seguro, { email: ACTUAL })))).status, String(seguro)).toBe(400);
+      expect((await POST(peticion(cambio(SHIELD, seguro, { email: ACTUAL, new_email: "" })))).status, String(seguro)).toBe(400);
+    }
+    // Con Secure email change y sin la actual, tampoco: el cambio no podría completarse.
+    expect((await POST(peticion(cambio(GPOS, true, { new_email: NUEVA })))).status).toBe(400);
+    expect(resendLlamadas).toHaveLength(0);
+    error.mockRestore();
+  });
+
+  it("⛔ si falla el SEGUNDO envío: 500 (GoTrue descarta los dos tokens)", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+    respuestaDe = (i) => (i === 1 ? 500 : undefined);
+    const { POST } = await import("./auth/correo/route");
+    const res = await POST(peticion(cambio(SAVINGS, true)));
+    expect(res.status).toBe(500);
+    expect(resendLlamadas.map((c) => c.to)).toEqual([[NUEVA], [ACTUAL]]);
+    error.mockRestore();
+    aviso.mockRestore();
+  });
+
+  it("⛔ si falla el PRIMERO (la nueva), la actual ni se intenta: 500", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+    respuestaDe = (i) => (i === 0 ? 422 : undefined);
+    const { POST } = await import("./auth/correo/route");
+    const res = await POST(peticion(cambio(SHIELD, true)));
+    expect(res.status).toBe(500);
+    expect(resendLlamadas.map((c) => c.to)).toEqual([[NUEVA]]);
+    error.mockRestore();
+    aviso.mockRestore();
+  });
+
+  it("con BVSALA_CORREO_SIN_PRIVACY=1, un cambio de correo de Privacy/Shield hace lo mismo que un alta: 422, alerta y CERO correos", async () => {
+    process.env.BVSALA_CORREO_SIN_PRIVACY = "1";
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { POST } = await import("./auth/correo/route");
+    const alta = await POST(peticion(cargaCon("https://shield.bivelio.com/auth/callback?next=/es/dashboard")));
+    const asuntoDelAlta = resendLlamadas.at(-1)!.subject;
+    for (const r of [SHIELD, "https://privacy.bivelio.com/auth/callback?next=/es/dashboard"]) {
+      for (const seguro of [true, false]) {
+        const res = await POST(peticion(cambio(r, seguro)));
+        expect(res.status, `${r} ${seguro}`).toBe(alta.status);
+        expect(res.status).toBe(422);
+      }
+    }
+    expect(alUsuario()).toHaveLength(0);
+    const alertas = resendLlamadas.filter((c) => c.to.includes("support@bivelio.com"));
+    expect(alertas).toHaveLength(5); // la del alta y las cuatro del cambio
+    for (const a of alertas) expect(a.subject).toBe(asuntoDelAlta);
+    error.mockRestore();
+  });
+
+  it("⛔ ni las direcciones ni los tokens aparecen en un log ni en una alerta", async () => {
+    const espias = (["error", "warn", "log", "info", "debug"] as const).map((m) =>
+      vi.spyOn(console, m).mockImplementation(() => {}),
+    );
+    const { POST } = await import("./auth/correo/route");
+
+    respuestaDe = (i) => (i === 1 ? 500 : undefined); // falla la actual
+    expect((await POST(peticion(cambio(SAVINGS, true)))).status).toBe(500);
+    resendLlamadas = [];
+    respuestaDe = (i) => (i === 0 ? 429 : undefined); // tope de Resend: alerta crítica por correo
+    expect((await POST(peticion(cambio(SHIELD, true)))).status).toBe(500);
+    const alertaDel429 = resendLlamadas.filter((c) => c.to.includes("support@bivelio.com"));
+    expect(alertaDel429).toHaveLength(1);
+    resendLlamadas = [];
+    respuestaDe = (i) => (i === 1 ? new TypeError("fetch failed") : undefined); // se cae la red
+    expect((await POST(peticion(cambio(GPOS, true)))).status).toBe(500);
+    respuestaDe = null;
+    expect((await POST(peticion(cambio(SAVINGS, true, { email: ACTUAL })))).status).toBe(400);
+    process.env.BVSALA_CORREO_SIN_PRIVACY = "1";
+    expect((await POST(peticion(cambio(SHIELD, false)))).status).toBe(422);
+    const alertaDePrivacy = resendLlamadas.filter((c) => c.to.includes("support@bivelio.com"));
+    delete process.env.BVSALA_CORREO_SIN_PRIVACY;
+    delete process.env.RESEND_API_KEY;
+    expect((await POST(peticion(cambio(SAVINGS, false)))).status).toBe(500);
+
+    const registrado = espias
+      .flatMap((s) => s.mock.calls)
+      .map((args) => args.map((a) => (typeof a === "string" ? a : JSON.stringify(a))).join(" "))
+      .join("\n");
+    // Se ha registrado algo, y dice QUÉ mitad falló…
+    expect(registrado).toContain("email_change/actual");
+    expect(registrado).toContain("email_change/nuevo");
+    // …pero ni una dirección ni un token, tampoco en el cuerpo de las alertas por correo.
+    const alertas = [...alertaDel429, ...alertaDePrivacy].map((c) => `${c.subject}${c.html}`).join("\n");
+    expect(alertas).not.toBe("");
+    for (const s of SENSIBLE) {
+      expect(registrado, s).not.toContain(s);
+      expect(alertas, s).not.toContain(s);
+    }
+    for (const s of espias) s.mockRestore();
+  });
+
+  it("⛔ las demás acciones: la petición a Resend de siempre, sin Idempotency-Key", async () => {
+    const { POST } = await import("./auth/correo/route");
+    // Aunque haya un cambio de correo a medias (new_email en la carga).
+    const conPendiente = JSON.stringify({ ...JSON.parse(CARGA), user: { email: "alguien@empresa.com", new_email: NUEVA } });
+    for (const c of [CARGA, conPendiente]) {
+      expect((await POST(peticion(c))).status).toBe(200);
+    }
+    expect(resendLlamadas.map((c) => c.to)).toEqual([["alguien@empresa.com"], ["alguien@empresa.com"]]);
+    expect(resendLlamadas[1]).toEqual(resendLlamadas[0]);
+    for (const cab of resendCabeceras) {
+      expect([...cab.keys()]).toEqual(["authorization", "content-type"]);
+    }
   });
 });
