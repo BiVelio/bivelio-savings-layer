@@ -186,6 +186,8 @@
     "resetLinkExpired": "Dieser Link ist ungültig oder abgelaufen. Fordere einen neuen an.",
     "callbackFailed": "Wir konnten diesen Link nicht überprüfen. Fordere einen neuen an.",
     "signupLinkUsed": "Dieser Bestätigungslink wurde bereits verwendet oder ist abgelaufen. Sicherheitsfilter von E-Mail-Diensten öffnen Links manchmal vor dir. Wenn dein Konto bestätigt ist, melde dich mit deiner E-Mail-Adresse und deinem Passwort an.",
+    "checkoutReturnedSignIn": "Du bist von Stripe zurück. Melde dich an, um den Status deines Plans zu sehen; bezahle nicht erneut.",
+    "checkoutCancelledSignIn": "Dir wurde nichts berechnet.",
     "errors": {
       "userExists": "Mit dieser E-Mail gibt es schon ein Konto. Melde dich an oder setze dein Passwort zurück.",
       "weakPassword": "Das Passwort ist zu schwach: mindestens 8 Zeichen, mit Buchstaben und Zahlen.",

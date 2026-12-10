@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { HeroeDeCampana } from "@/app/components/campana/HeroeDeCampana";
 import { AvisoCookiesBajoElHeroe } from "@/app/components/AvisoCookiesBajoElHeroe";
+import { EnlaceConSesion } from "@/app/components/EnlaceConSesion";
 import { ConGuia } from "@/app/components/documento/Guias";
 import "@/app/untwice-documento.css";
 import Footer from "@/app/components/Footer";
@@ -305,10 +306,12 @@ export default async function HowItWorksPage({ params }: { params: Promise<{ loc
                           <p className="skill-descarga">
                             {/* Sin atributo `download`: sin sesión la ruta redirige a
                                 /login y un download-attr guardaría el HTML del login
-                                como fichero. El Content-Disposition ya hace el resto. */}
-                            <a className="btn ghost" href="/api/skill/descargar">
+                                como fichero. El Content-Disposition ya hace el resto.
+                                Con la fase 3A, desde savings va directo a la misma
+                                ruta de app.untwice.com, donde vive la sesión (M1). */}
+                            <EnlaceConSesion className="btn ghost" ruta="/api/skill/descargar">
                               {tl("skill.aiDescargar")}
-                            </a>
+                            </EnlaceConSesion>
                           </p>
                           <p className="lp-nota">
                             {tl("skill.aiCuenta")} {tl("skill.aiPaso1")} {tl("skill.aiPaso2")}
