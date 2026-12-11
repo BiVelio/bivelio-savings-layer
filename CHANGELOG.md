@@ -57,6 +57,20 @@ them inside the report, `report.measure.upgradeUrl`), names and the package page
   PyPI, the description, keywords and README present UnTwice too, and the project
   links point to untwice.com (homepage, pricing, privacy) and to CHANGELOG.md. The
   Python module docstring says the same.
+- **On PyPI, the page shows the same README as GitHub and npm**, whole and in the
+  same order, images included, with a short section for the Python client after the
+  announcement and the Python client reference (API, examples, requirements, errors)
+  at the end. The short section says that pip installs the client only: the gateway
+  and the `bvsala` command that the rest of the page uses come from the npm package.
+  `scripts/readme-pypi.ts` builds the page from README.md and
+  `packages/python/README-python.md`, and a test fails if the two drift apart. The
+  PyPI project links add Documentation (that page on GitHub) and Issues, and the npm
+  package is listed as "TypeScript SDK and gateway (npm)"; the keywords add
+  `observability`, as on npm, and `gateway`; the classifiers add
+  `Environment :: Console`, `Framework :: AsyncIO`, `Natural Language :: English`,
+  `Topic :: Scientific/Engineering :: Artificial Intelligence` and
+  `Topic :: System :: Monitoring`. This changes the PyPI page only: npm 1.2.7 was
+  already published with this README.
 - **NOTICE presents UnTwice.** Its first line is now "UnTwice by BiVelio (formerly
   BiVelio Savings Layer; engine: BV-SALA)", where it said "BiVelio Savings Layer
   (BV-SALA)"; under the copyright line it states that UnTwice is software owned by
