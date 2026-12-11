@@ -122,6 +122,22 @@ describe("los parámetros que gtag llega a ver", () => {
     expect(urlSinParametrosSobrantes("no es una url")).toBeNull();
   });
 
+  it("el periodo de pago (`period`) NO se queda, ni dentro del `next` ni suelto: la política publicada solo nombra destino, plan e identificador de clic", () => {
+    // untwice.com/<idioma>/privacy (adonde redirige la /privacy de la app) dice
+    // «solo se quedan el destino tras el alta, el plan elegido y el identificador
+    // de clic del propio Google». Añadir otro aquí exige cambiar antes ese texto.
+    // El periodo llega al panel igual: «Continuar» de /signup/success se pinta en
+    // el servidor con el `next` original (app/[locale]/periodo-elegido.test.ts).
+    expect([...PARAMETROS_QUE_SE_QUEDAN]).toEqual(["next", "plan", "gclid", "gbraid", "wbraid"]);
+    for (const periodo of ["yearly", "monthly"]) {
+      const next = `/es/dashboard?plan=pro&period=${periodo}`;
+      expect(urlSinParametrosSobrantes(`${O}/es/signup/success?${new URLSearchParams({ next })}&utm_source=x`), periodo).toBe(
+        "/es/signup/success?next=%2Fes%2Fdashboard%3Fplan%3Dpro",
+      );
+      expect(urlSinParametrosSobrantes(`${O}/es/pricing?plan=equipo&period=${periodo}`), periodo).toBe("/es/pricing?plan=equipo");
+    }
+  });
+
   it("un `next` que no se puede leer se quita y la limpieza sigue (revisión 3)", () => {
     for (const next of ["http:", "https://", "http://[", "https://host:99999/", "//evil.example"]) {
       const href = `${O}/es/pricing?next=${encodeURIComponent(next)}&fbclid=abc&email=x%40y.z&utm_source=boletin`;

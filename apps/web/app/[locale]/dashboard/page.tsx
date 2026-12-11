@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { CabeceraDePagina } from "@/app/components/app/CabeceraDePagina";
 import { Notice } from "@/app/components/ui";
 import { authConfigured } from "@/lib/supabase/env";
+import { periodoElegidoDe } from "@/lib/billing/planes";
 import { activationSteps, getAsientos, getSesiones } from "./data";
 import { cortarPorPeriodo } from "./explorer-datos";
 import { loadDashboard } from "./load";
@@ -44,7 +45,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function OverviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ range?: string | string[]; plan?: string | string[] }>;
+  searchParams: Promise<{ range?: string | string[]; plan?: string | string[]; period?: string | string[] }>;
 }) {
   const t = await getTranslations("dashboard");
   if (!authConfigured) {
@@ -68,12 +69,14 @@ export default async function OverviewPage({
     orgFallo,
     asientos: medidaDeAsientos,
   } = await loadDashboard();
-  const { range: rangoPedido, plan: planPedido } = await searchParams;
+  const { range: rangoPedido, plan: planPedido, period: periodoPedido } = await searchParams;
   const rango = rangoDesdeParametro(rangoPedido);
   // El plan elegido en la portada llega aquí por `?plan=`; el selector vive en
   // Cuenta. Con un plan ya activo, o con una suscripción viva o en curso (un
   // adeudo SEPA sin liquidar), no hay nada que confirmar.
   const planElegido = planElegidoDe(planPedido);
+  // Y el periodo («Anual» o «Mensual» en /pricing), que el aviso lleva a Cuenta con el plan.
+  const periodoElegido = periodoElegidoDe(periodoPedido);
   const yaConPlan = sobraElPlanElegido(ctx);
   // Plan activo de verdad (el mismo criterio que AccountPlanStrip), no «tiene
   // alguna fila de suscripción».
@@ -121,7 +124,7 @@ export default async function OverviewPage({
       {/* 1 · Lo que exige atención: cobro y servicio primero, solo si hay algo. */}
       <div className="ov-attention">
         <BillingStateBanner ctx={ctx} />
-        {planElegido && !yaConPlan ? <PlanElegidoNotice plan={planElegido} role={ctx.role} /> : null}
+        {planElegido && !yaConPlan ? <PlanElegidoNotice plan={planElegido} periodo={periodoElegido} role={ctx.role} /> : null}
         <GatewayVersionBanner asientos={asientos.rows} />
         <GatewayBrutoBanner asientos={asientos.rows} />
         <SdkReferenciaBanner asientos={asientos.rows} />

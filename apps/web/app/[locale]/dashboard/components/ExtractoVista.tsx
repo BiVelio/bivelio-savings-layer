@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { EvidenceBadge, Notice, Recibo } from "@/app/components/ui";
 import { Link } from "@/i18n/navigation";
 import type { Extracto } from "@/lib/billing/extracto";
+import { formatoDeImporte } from "@/lib/format/precio";
 import { Badge, type BadgeTone } from "@/vendor/affectui/badge-clean";
 import { DataTable } from "@/vendor/affectui/data-table-clean";
 import { EmptyCalendar } from "@/vendor/affectui/empty-calendar";
@@ -78,8 +79,11 @@ export async function ExtractoVista({
   const t = await getTranslations("dashboard");
   const tu = await getTranslations("ui");
   const locale = await getLocale();
-  const eur = (n: number) => n.toLocaleString(locale, { style: "currency", currency: "EUR" });
-  const usd = (n: number) => n.toLocaleString(locale, { style: "currency", currency: "USD" });
+  // Importes con los millares siempre agrupados, como los precios (`formatoDeImporte`).
+  const eurFmt = formatoDeImporte(locale, { currency: "EUR" });
+  const usdFmt = formatoDeImporte(locale, { currency: "USD" });
+  const eur = (n: number) => eurFmt.format(n);
+  const usd = (n: number) => usdFmt.format(n);
   const pct = (n: number) => (n * 100).toLocaleString(locale, { maximumFractionDigits: 1 }) + "%";
 
   // Un periodo sin tráfico medido no se pinta como una fila de ceros.

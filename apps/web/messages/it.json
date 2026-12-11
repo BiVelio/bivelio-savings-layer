@@ -211,6 +211,8 @@
   "auth": {
     "signinTitle": "Accedi · UnTwice",
     "signupTitle": "Crea il tuo account · UnTwice",
+    "metaDescriptionSignin": "Accedi al tuo account UnTwice Cloud: la tua dashboard ti mostra quanto risparmi sull'IA, con una ricevuta per ogni chiamata.",
+    "metaDescriptionSignup": "Crea il tuo account UnTwice Cloud e inizia gratis con Measure, senza carta. Riusa le risposte che hai già pagato, con una ricevuta per ogni chiamata.",
     "welcomeBack": "Accedi",
     "loginSubtitle": "Un solo account per UnTwice, BiVelio Shield e Privacy.",
     "loginSubtitleSinSuite": "Accedi con la tua email di lavoro.",
@@ -293,6 +295,7 @@
     "openSourceCta": "Installa il motore open source senza account",
     "newPasswordHeading": "Scegli una nuova password",
     "newPasswordTitle": "Nuova password · UnTwice",
+    "metaDescriptionNewPassword": "Scegli una nuova password per il tuo account UnTwice Cloud.",
     "resetTabTitle": "Reimposta la password · UnTwice",
     "escena": {
       "linea1": "Perché pagare",

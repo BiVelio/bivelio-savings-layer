@@ -211,6 +211,8 @@
   "auth": {
     "signinTitle": "Inicia la sessió · UnTwice",
     "signupTitle": "Crea el teu compte · UnTwice",
+    "metaDescriptionSignin": "Inicia la sessió al teu compte d'UnTwice Cloud: el teu tauler et mostra el que estalvies en IA, amb un rebut de cada crida.",
+    "metaDescriptionSignup": "Crea el teu compte d'UnTwice Cloud i comença gratis amb Measure, sense targeta. Reutilitza les respostes que ja vas pagar, amb un rebut de cada crida.",
     "welcomeBack": "Inicia la sessió",
     "loginSubtitle": "Un sol compte per a UnTwice, BiVelio Shield i Privacy.",
     "loginSubtitleSinSuite": "Entra amb el teu correu de la feina.",
@@ -293,6 +295,7 @@
     "openSourceCta": "Instal·la el motor open source sense compte",
     "newPasswordHeading": "Tria una contrasenya nova",
     "newPasswordTitle": "Contrasenya nova · UnTwice",
+    "metaDescriptionNewPassword": "Tria una contrasenya nova per al teu compte d'UnTwice Cloud.",
     "resetTabTitle": "Restableix la contrasenya · UnTwice",
     "escena": {
       "linea1": "Per què pagar",

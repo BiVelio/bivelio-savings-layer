@@ -1378,27 +1378,34 @@ describe("app.untwice.com (plan §3.2), igual con el interruptor apagado que enc
 
   it("los enlaces «al inicio» salen al sitio público: en, es, ca y fr a la suya (las sirve untwice.com desde la fase 4), y los demás idiomas a /en/", () => {
     expect(HOST_SITIO_PUBLICO).toBe("untwice.com");
+    const fuera = (href: string) => ({ tipo: "fuera", href, pestanaNueva: false });
     for (const loc of locales) {
       const portada = `https://untwice.com/${IDIOMAS_DE_UNTWICE.includes(loc) ? loc : "en"}/`;
-      expect(enlaceEnElHostDeCuentas("/", loc), loc).toEqual({ tipo: "fuera", href: portada });
-      expect(enlaceEnElHostDeCuentas("/#offers", loc), loc).toEqual({ tipo: "fuera", href: `${portada}#offers` });
-      expect(enlaceEnElHostDeCuentas("/#sdk-install", loc), loc).toEqual({ tipo: "fuera", href: `${portada}#sdk-install` });
-      expect(enlaceEnElHostDeCuentas("/?x=1#offers", loc), loc).toEqual({ tipo: "fuera", href: `${portada}#offers` });
+      expect(enlaceEnElHostDeCuentas("/", loc), loc).toEqual(fuera(portada));
+      expect(enlaceEnElHostDeCuentas("/#offers", loc), loc).toEqual(fuera(`${portada}#offers`));
+      expect(enlaceEnElHostDeCuentas("/#sdk-install", loc), loc).toEqual(fuera(`${portada}#sdk-install`));
+      // La consulta viaja con el enlace, como en cualquier otra gemela.
+      expect(enlaceEnElHostDeCuentas("/?x=1#offers", loc), loc).toEqual(fuera(`${portada}?x=1#offers`));
     }
-    expect(enlaceEnElHostDeCuentas("/", "xx")).toEqual({ tipo: "fuera", href: "https://untwice.com/en/" });
+    expect(enlaceEnElHostDeCuentas("/", "xx")).toEqual(fuera("https://untwice.com/en/"));
   });
 
-  it("los enlaces a páginas públicas dejan de ser un Link de Next (ni precarga ni fetch al pulsar) y se abren EN OTRA PESTAÑA (AUTH-M1); los de cuenta y los de fuera se quedan como están", () => {
+  it("los enlaces a páginas públicas van DIRECTOS a su gemela de untwice.com (sin el 307), sin el Link de Next (ni precarga ni fetch al pulsar), y se abren EN OTRA PESTAÑA (AUTH-M1); los de cuenta y los de fuera se quedan como están", () => {
     for (const pagina of PUBLICAS) {
       const ruta = `/${concreta(pagina)}`;
-      for (const cola of ["", "#oferta", "?plan=pro", "?plan=pro#oferta"]) {
-        expect(enlaceEnElHostDeCuentas(ruta + cola, "es"), ruta + cola).toEqual({ tipo: "sin-next", origen: "", pestanaNueva: true });
-        // Igual con la 3A encendida o apagada: en app.untwice.com el interruptor no cuenta.
-        for (const encendido of INTERRUPTOR) {
-          expect(tratoDelEnlace({ ruta: ruta + cola, idioma: "es", host: HOST_APP, cuentasEnApp: encendido })).toEqual({ tipo: "sin-next", origen: "", pestanaNueva: true });
+      for (const [cola, consulta, ancla] of [["", "", ""], ["#oferta", "", "#oferta"], ["?plan=pro", "?plan=pro", ""], ["?plan=pro#oferta", "?plan=pro", "#oferta"]]) {
+        for (const loc of locales) {
+          const esperado = { tipo: "fuera", href: gemela(pagina, loc, consulta) + ancla, pestanaNueva: true };
+          expect(enlaceEnElHostDeCuentas(ruta + cola, loc), `${loc} ${ruta + cola}`).toEqual(esperado);
+          // Igual con la 3A encendida o apagada: en app.untwice.com el interruptor no cuenta.
+          for (const encendido of INTERRUPTOR) {
+            expect(tratoDelEnlace({ ruta: ruta + cola, idioma: loc, host: HOST_APP, cuentasEnApp: encendido })).toEqual(esperado);
+          }
         }
       }
     }
+    // Lo que no tiene gemela (una guía que no existe) sigue siendo un <a> a la misma ruta, que el 307 lleva.
+    expect(enlaceEnElHostDeCuentas("/guides/una-guia", "es")).toEqual({ tipo: "sin-next", origen: "", pestanaNueva: true });
     for (const pagina of TABLA_3A) {
       expect(enlaceEnElHostDeCuentas(`/${concreta(pagina)}?next=%2Fes`, "es"), pagina).toEqual({ tipo: "igual" });
     }
@@ -1497,28 +1504,94 @@ describe("los enlaces de cuenta fuera de app.untwice.com (H6, AUTH-M2, M1)", () 
     }
   });
 
-  it("fase 4 · un enlace a una página que YA se ha mudado es SIEMPRE un <a> a la misma ruta, en la misma pestaña, fuera de app.untwice.com (el Link de Next la precargaría con fetch, recibiría el 308 a untwice.com y la CSP lo bloquearía); a una que esperase a su gemela (hoy, ninguna), el Link de siempre", () => {
+  /**
+   * Adónde lleva cada enlace de la fase 4 en es, de y fr, escrito a mano (no
+   * con la función que se prueba): la gemela de untwice.com, con la consulta y
+   * el ancla del enlace; de va a la inglesa.
+   */
+  const DESTINOS_DE_LA_FASE_4: Record<string, Record<"es" | "de" | "fr", string>> = {
+    "/": { es: "https://untwice.com/es/", de: "https://untwice.com/en/", fr: "https://untwice.com/fr/" },
+    "/#offers": { es: "https://untwice.com/es/#offers", de: "https://untwice.com/en/#offers", fr: "https://untwice.com/fr/#offers" },
+    "/?x=1#offers": { es: "https://untwice.com/es/?x=1#offers", de: "https://untwice.com/en/?x=1#offers", fr: "https://untwice.com/fr/?x=1#offers" },
+    "/pricing": { es: "https://untwice.com/es/pricing/", de: "https://untwice.com/en/pricing/", fr: "https://untwice.com/fr/pricing/" },
+    "/pricing#oferta": { es: "https://untwice.com/es/pricing/#oferta", de: "https://untwice.com/en/pricing/#oferta", fr: "https://untwice.com/fr/pricing/#oferta" },
+    "/pricing?plan=pro#oferta": {
+      es: "https://untwice.com/es/pricing/?plan=pro#oferta",
+      de: "https://untwice.com/en/pricing/?plan=pro#oferta",
+      fr: "https://untwice.com/fr/pricing/?plan=pro#oferta",
+    },
+    "/privacy": { es: "https://untwice.com/es/privacy/", de: "https://untwice.com/en/privacy/", fr: "https://untwice.com/fr/privacy/" },
+    "/how-it-works": { es: "https://untwice.com/es/how-it-works/", de: "https://untwice.com/en/how-it-works/", fr: "https://untwice.com/fr/how-it-works/" },
+    "/how-it-works#donde": {
+      es: "https://untwice.com/es/how-it-works/#donde",
+      de: "https://untwice.com/en/how-it-works/#donde",
+      fr: "https://untwice.com/fr/how-it-works/#donde",
+    },
+    "/benchmarks": { es: "https://untwice.com/es/benchmarks/", de: "https://untwice.com/en/benchmarks/", fr: "https://untwice.com/fr/benchmarks/" },
+    "/benchmarks#compat": {
+      es: "https://untwice.com/es/benchmarks/#compat",
+      de: "https://untwice.com/en/benchmarks/#compat",
+      fr: "https://untwice.com/fr/benchmarks/#compat",
+    },
+    "/kit": { es: "https://untwice.com/es/kit/", de: "https://untwice.com/en/kit/", fr: "https://untwice.com/fr/kit/" },
+    "/kit?x=1": { es: "https://untwice.com/es/kit/?x=1", de: "https://untwice.com/en/kit/?x=1", fr: "https://untwice.com/fr/kit/?x=1" },
+    "/guides": { es: "https://untwice.com/es/guides/", de: "https://untwice.com/en/guides/", fr: "https://untwice.com/fr/guides/" },
+    "/guides/reduce-openai-api-costs": {
+      es: "https://untwice.com/es/guides/reduce-openai-api-costs/",
+      de: "https://untwice.com/en/guides/reduce-openai-api-costs/",
+      fr: "https://untwice.com/fr/guides/reduce-openai-api-costs/",
+    },
+    "/paper": { es: "https://untwice.com/es/paper/", de: "https://untwice.com/en/paper/", fr: "https://untwice.com/fr/paper/" },
+    "/migrate-to-0.5": { es: "https://untwice.com/es/migrate-to-0.5", de: "https://untwice.com/en/migrate-to-0.5", fr: "https://untwice.com/fr/migrate-to-0.5" },
+    "/llms.txt": { es: "https://untwice.com/llms.txt", de: "https://untwice.com/llms.txt", fr: "https://untwice.com/llms.txt" },
+    "/llms-full.txt": { es: "https://untwice.com/llms-full.txt", de: "https://untwice.com/llms-full.txt", fr: "https://untwice.com/llms-full.txt" },
+  };
+
+  it("fase 4 · un enlace a la portada o a una página que YA se ha mudado es SIEMPRE un <a> DIRECTO a su gemela de untwice.com, en la misma pestaña, fuera de app.untwice.com y mientras el host no se sabe (el primer HTML de las páginas estáticas, el que ve app.untwice.com antes de hidratar); a una que esperase a su gemela (hoy, ninguna), el Link de siempre", () => {
     for (const p of Object.keys(TABLA_FASE_4)) expect(ENLACES_DE_LA_FASE_4.some(([pagina]) => pagina === p), `falta un enlace a «${p}»`).toBe(true);
     for (const host of [null, undefined, ...HOSTS_DE_SAVINGS, "SAVINGS.bivelio.com:443", ...OTROS_HOSTS]) {
       for (const encendido of INTERRUPTOR) {
         for (const [pagina, ruta] of [...ENLACES_DE_LA_FASE_4, ...FICHEROS_FASE_4.map((f): [string, string] => ["", f])]) {
           const mudado = FICHEROS_FASE_4.includes(ruta) ? FICHEROS_MUDADOS.includes(ruta) : MUDADAS.includes(pagina);
-          expect(tratoDelEnlace({ ruta, idioma: "es", host, cuentasEnApp: encendido }), `${host} ${ruta}`).toEqual(
-            mudado ? { tipo: "sin-next", origen: "", pestanaNueva: false } : { tipo: "igual" },
-          );
+          for (const idioma of ["es", "de", "fr"] as const) {
+            expect(tratoDelEnlace({ ruta, idioma, host, cuentasEnApp: encendido }), `${host} ${idioma} ${ruta}`).toEqual(
+              mudado ? { tipo: "fuera", href: DESTINOS_DE_LA_FASE_4[ruta]![idioma], pestanaNueva: false } : { tipo: "igual" },
+            );
+          }
         }
       }
+    }
+    // Y es la misma gemela a la que el middleware muda esa ruta en savings: el enlace y la redirección dicen lo mismo.
+    for (const [, ruta] of ENLACES_DE_LA_FASE_4) {
+      const [camino, cola = ""] = ruta.split(/(?=[?#])/, 2) as [string, string?];
+      const consulta = cola.startsWith("?") ? cola.split("#")[0]! : "";
+      const ancla = ruta.includes("#") ? ruta.slice(ruta.indexOf("#")) : "";
+      const pathname = `/es${camino}`.replace(/\/$/, "");
+      const r = decidir({ host: HOST_SAVINGS, pathname, search: consulta });
+      expect(r.tipo === "mudada" ? r.destino + ancla : null, ruta).toBe(DESTINOS_DE_LA_FASE_4[ruta]!.es);
     }
     // Y esa ruta, en savings, es la que el middleware muda (o sirve): el enlace y la redirección dicen lo mismo.
     for (const [pagina, ruta] of ENLACES_DE_LA_FASE_4) {
       const pathname = `/es${ruta.split(/[?#]/)[0]}`.replace(/\/$/, "");
       expect(decidir({ host: HOST_SAVINGS, pathname, search: "" }).tipo, pathname).toBe(MUDADAS.includes(pagina) ? "mudada" : "servir");
     }
-    // En app.untwice.com, lo de antes: la portada sale a untwice.com y las públicas, en otra pestaña.
-    expect(tratoDelEnlace({ ruta: "/", idioma: "es", host: HOST_APP })).toEqual({ tipo: "fuera", href: "https://untwice.com/es/" });
-    expect(tratoDelEnlace({ ruta: "/", idioma: "fr", host: HOST_APP })).toEqual({ tipo: "fuera", href: "https://untwice.com/fr/" });
-    expect(tratoDelEnlace({ ruta: "/how-it-works", idioma: "es", host: HOST_APP })).toEqual({ tipo: "sin-next", origen: "", pestanaNueva: true });
-    expect(tratoDelEnlace({ ruta: "/benchmarks", idioma: "es", host: HOST_APP })).toEqual({ tipo: "sin-next", origen: "", pestanaNueva: true });
+    // En app.untwice.com, el mismo destino: la portada en la misma pestaña y las públicas, en otra.
+    expect(tratoDelEnlace({ ruta: "/", idioma: "es", host: HOST_APP })).toEqual({ tipo: "fuera", href: "https://untwice.com/es/", pestanaNueva: false });
+    expect(tratoDelEnlace({ ruta: "/", idioma: "fr", host: HOST_APP })).toEqual({ tipo: "fuera", href: "https://untwice.com/fr/", pestanaNueva: false });
+    expect(tratoDelEnlace({ ruta: "/how-it-works", idioma: "es", host: HOST_APP })).toEqual({ tipo: "fuera", href: "https://untwice.com/es/how-it-works/", pestanaNueva: true });
+    expect(tratoDelEnlace({ ruta: "/benchmarks", idioma: "de", host: HOST_APP })).toEqual({ tipo: "fuera", href: "https://untwice.com/en/benchmarks/", pestanaNueva: true });
+  });
+
+  it("el enlace «Instala el motor open source sin cuenta» del alta (`/#sdk-install`) lleva a untwice.com/{L}/#sdk-install en los 12 idiomas y en cualquier host, nunca al acceso de app.untwice.com", () => {
+    for (const loc of locales) {
+      const esperado = `https://untwice.com/${IDIOMAS_DE_UNTWICE.includes(loc) ? loc : "en"}/#sdk-install`;
+      for (const host of [null, HOST_APP, ...HOSTS_DE_SAVINGS, ...OTROS_HOSTS]) {
+        const trato = tratoDelEnlace({ ruta: "/#sdk-install", idioma: loc, host, cuentasEnApp: true });
+        expect(trato.tipo === "fuera" ? trato.href : null, `${host} ${loc}`).toBe(esperado);
+      }
+    }
+    // La ruta relativa de antes, en app.untwice.com, acaba en el acceso: por eso no se puede pintar.
+    expect(decidir({ host: HOST_APP, pathname: "/es", search: "" })).toEqual({ tipo: "redirigir", destino: "https://app.untwice.com/es/login" });
   });
 
   it("interruptor ENCENDIDO: en savings y su copia, un <a> DIRECTO a app.untwice.com (un salto, sin fetch que choque con la CSP)", () => {
@@ -1538,7 +1611,7 @@ describe("los enlaces de cuenta fuera de app.untwice.com (H6, AUTH-M2, M1)", () 
   it("interruptor ENCENDIDO: mientras el host no se sabe (el servidor) o en otro host, un <a> a la ruta de este host (sin JavaScript, el 307 la lleva igual)", () => {
     for (const host of [null, undefined, ...OTROS_HOSTS]) {
       for (const ruta of ENLACES_DE_CUENTA) {
-        expect(enlaceFueraDelHostDeCuentas(ruta, host, true), `${host} ${ruta}`).toEqual({ tipo: "sin-next", origen: "", pestanaNueva: false });
+        expect(enlaceFueraDelHostDeCuentas(ruta, "es", host, true), `${host} ${ruta}`).toEqual({ tipo: "sin-next", origen: "", pestanaNueva: false });
       }
     }
     // Y la ruta de este host acaba, en savings, en la misma de app.untwice.com: el enlace y el middleware dicen lo mismo.

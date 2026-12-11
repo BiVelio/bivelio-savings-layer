@@ -1,3 +1,5 @@
+import { portadaDelSitioPublico } from "@/lib/hosts/reglas";
+
 /**
  * WHICH SKIN A ROUTE WEARS (09-12-2026).
  *
@@ -43,10 +45,16 @@ export function esPaginaPublica(pathname: string): boolean {
   return !RUTAS_DE_CUENTA.some((ruta) => bajo(pathname, ruta));
 }
 
-/** untwice.com is published in English and Spanish; every other locale lands on English. */
 export const URL_DE_UNTWICE = "https://untwice.com";
+/**
+ * The untwice.com home in the page's locale: untwice.com is published in
+ * English, Spanish, Catalan and French (GET, 11-12-2026: /ca/ and /fr/ answer
+ * 200, /de/ 404), and every other locale lands on English. One list for the
+ * logo, the emails and the links of the app (`portadaDelSitioPublico`,
+ * lib/hosts/reglas.ts). Until 11-12-2026 Catalan and French landed on English.
+ */
 export function urlDeUntwice(locale: string): string {
-  return `${URL_DE_UNTWICE}/${locale === "es" ? "es" : "en"}/`;
+  return portadaDelSitioPublico(locale);
 }
 
 /**

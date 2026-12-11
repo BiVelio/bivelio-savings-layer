@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { Notice } from "@/app/components/ui";
 import { Link } from "@/i18n/navigation";
-import { PLANES_EN_VENTA } from "@/lib/billing/planes";
+import { PLANES_EN_VENTA, type PeriodoDePago } from "@/lib/billing/planes";
 import { plazoDeLaOferta } from "@/lib/legal/precios-publicados";
 import { puede } from "@/lib/org/permisos";
 import { Badge } from "@/vendor/affectui/badge-clean";
@@ -44,15 +44,26 @@ export function sobraElPlanElegido(ctx: {
  * quien eligió Team acababa ante un selector que arranca en Pro.
  *
  * Solo ENLAZA a `/dashboard/account?plan=…`: no compra nada ni abre el
- * checkout. A quien no puede comprar (lib/org/permisos) se le dice a quién
- * pedírselo. Rol desconocido (`null`): se le deja el enlace — decide el servidor.
+ * checkout. Si en /pricing se eligió también el periodo (`period=yearly` o
+ * `monthly`, ya validado con `periodoElegidoDe`), el enlace lo lleva
+ * (`?plan=…&period=…`) y en Cuenta su botón de pago es el principal. A quien
+ * no puede comprar (lib/org/permisos) se le dice a quién pedírselo. Rol
+ * desconocido (`null`): se le deja el enlace — decide el servidor.
  *
  * Corto, con el mismo criterio que el aviso del alta (PlanElegidoEnAlta): el
  * botón ya dice adónde se va, así que el camino del pago no se cuenta; la
  * oferta va en una línea pequeña tras su distintivo, con la fecha corta y el
  * enlace a sus condiciones (/pricing#oferta), donde sigue todo lo legal.
  */
-export async function PlanElegidoNotice({ plan, role }: { plan: "pro" | "equipo"; role: string | null }) {
+export async function PlanElegidoNotice({
+  plan,
+  periodo = null,
+  role,
+}: {
+  plan: "pro" | "equipo";
+  periodo?: PeriodoDePago | null;
+  role: string | null;
+}) {
   const t = await getTranslations("dashboard");
   const tp = await getTranslations("pricingPage");
   const puedeComprar = role == null || puede(role, "comprar");
@@ -68,7 +79,7 @@ export async function PlanElegidoNotice({ plan, role }: { plan: "pro" | "equipo"
       })}
       acciones={
         puedeComprar ? (
-          <Link className="btn btn-primary btn-sm" href={{ pathname: "/dashboard/account", query: { plan } }}>
+          <Link className="btn btn-primary btn-sm" href={{ pathname: "/dashboard/account", query: periodo ? { plan, period: periodo } : { plan } }}>
             {t("overview.planChosen.cta")}
           </Link>
         ) : undefined

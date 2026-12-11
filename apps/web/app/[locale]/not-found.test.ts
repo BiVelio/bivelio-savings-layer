@@ -77,7 +77,10 @@ describe("la 404 de la web es propia y traducida", () => {
     expect(src).toMatch(/import "\.\/globals\.css"/);
     // `next/error` es justo el componente con `next-error-h1` que se quiere fuera.
     expect(src).not.toMatch(/next\/error/);
-    expect(src).toMatch(/href="\/"/);
+    // «Volver al inicio», a la portada de untwice.com (que negocia el idioma), y no a `/`,
+    // que en app.untwice.com acababa en el acceso.
+    expect(src).toContain("href={`https://${HOST_SITIO_PUBLICO}/`}");
+    expect(src).not.toMatch(/href="\/"/);
   });
 
   for (const loc of LOCALES) {

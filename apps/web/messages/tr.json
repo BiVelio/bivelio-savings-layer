@@ -211,6 +211,8 @@
   "auth": {
     "signinTitle": "Giriş yap · UnTwice",
     "signupTitle": "Hesabınızı oluşturun · UnTwice",
+    "metaDescriptionSignin": "UnTwice Cloud hesabınıza giriş yapın: paneliniz, her çağrı için bir makbuzla yapay zekâda ne kadar tasarruf ettiğinizi gösterir.",
+    "metaDescriptionSignup": "UnTwice Cloud hesabınızı oluşturun ve Measure ile kartsız, ücretsiz başlayın. Parasını zaten ödediğiniz yanıtları yeniden kullanın; her çağrı için bir makbuzla.",
     "welcomeBack": "Giriş yapın",
     "loginSubtitle": "UnTwice, BiVelio Shield ve Privacy için tek hesap.",
     "loginSubtitleSinSuite": "İş e-postanızla giriş yapın.",
@@ -293,6 +295,7 @@
     "openSourceCta": "Açık kaynak motoru hesap açmadan kurun",
     "newPasswordHeading": "Yeni bir şifre seçin",
     "newPasswordTitle": "Yeni şifre · UnTwice",
+    "metaDescriptionNewPassword": "UnTwice Cloud hesabınız için yeni bir şifre seçin.",
     "resetTabTitle": "Şifrenizi sıfırlayın · UnTwice",
     "escena": {
       "linea1": "Neden iki kez",
