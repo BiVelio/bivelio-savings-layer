@@ -29,6 +29,7 @@ import { ID_DEL_CONTENIDO, SkipLink, SkipTarget } from "@/app/components/SkipLin
 import { routing } from "@/i18n/routing";
 import { metaFor } from "@/i18n/locale-meta";
 import { MensajesCliente } from "@/i18n/MensajesCliente";
+import { guionPrevioDelTema } from "@/app/components/acceso/tema";
 import { guionPrevioDelAviso } from "@/lib/consentimiento/consentimiento";
 
 // Pre-render one static shell per live locale.
@@ -52,9 +53,12 @@ export default async function LocaleLayout({
   const tc = await getTranslations({ locale, namespace: "cookieBanner" });
 
   return (
-    // Superficie light-only, igual que bivelio.com: no hay script de tema, ni
-    // atributo que corregir antes del primer paint, ni parpadeo que evitar.
-    <html lang={locale} dir={dir}>
+    // De día, salvo las pantallas de acceso, que tienen el modo noche de
+    // untwice.com (11-12-2026): su guion, abajo, pone `data-tema` en <html>
+    // antes del primer pintado. React no lo conoce ni lo quita; sin
+    // `suppressHydrationWarning` (que solo mira los atributos de este
+    // elemento, no sus hijos) avisaría de él en desarrollo. Ver acceso/tema.ts.
+    <html lang={locale} dir={dir} suppressHydrationWarning>
       <head>
         {/* Las @font-face viven dentro de globals.css, así que el navegador no
             descubre los woff2 hasta parsear la hoja — un round-trip extra justo
@@ -69,6 +73,11 @@ export default async function LocaleLayout({
             esconde (va en el HTML de las páginas estáticas para quien aún no
             ha elegido). Ver guionPrevioDelAviso. */}
         <script dangerouslySetInnerHTML={{ __html: guionPrevioDelAviso() }} />
+        {/* Antes del primer pintado: el tema (día o noche) de las pantallas de
+            acceso, con las reglas de untwice.com (`ut-tema`, `?tema=`, el
+            sistema), y en ellas el color de la barra del navegador. Sin
+            destello. Ver guionPrevioDelTema. */}
+        <script dangerouslySetInnerHTML={{ __html: guionPrevioDelTema() }} />
       </head>
       <body>
         {/* Al navegador va solo lo que piden los componentes cliente de la

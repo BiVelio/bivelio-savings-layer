@@ -36,8 +36,10 @@ export const metadata: Metadata = {
 };
 
 // Color con el que se tiñe la barra de direcciones del móvil. Un solo valor:
-// esta superficie es light-only, así que no procede el par light/dark que
+// esta superficie es de día, así que no procede el par light/dark que
 // declara bivelio.com (cuyo tema tampoco conmuta ya, pero mantiene ambos).
+// Las pantallas de acceso, que tienen modo noche (11-12-2026), anteponen el
+// suyo según el tema elegido (app/components/acceso/tema.ts).
 export const viewport: Viewport = {
   themeColor: "#FFFFFF",
   colorScheme: "light",

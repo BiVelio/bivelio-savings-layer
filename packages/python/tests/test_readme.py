@@ -12,6 +12,14 @@ E2E 1.2.4, dos «minor»:
   juntaba cuatro afirmaciones): faltaban líneas en blanco. `twine check` no lo
   ve (no renderiza Markdown). Aquí cada frase compartida vive en su propio
   bloque de Markdown.
+
+Desde la 1.2.7 la página de PyPI es el README de GitHub y npm ENTERO, más las
+secciones del cliente de Python (scripts/readme-pypi.ts la genera; las secciones
+salen de packages/python/README-python.md y van entre marcas
+`<!-- python-client:start -->` / `<!-- python-client:end -->`). Las pruebas de
+arriba miran esas secciones, que son las del cliente. Los bloques de Python del
+README de GitHub (el gateway con el SDK oficial, sin `bvsala`) no se ejecutan
+aquí, pero tienen que compilar.
 """
 
 from __future__ import annotations
@@ -22,12 +30,39 @@ from typing import List
 
 import pytest
 
-README = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+PAGINA = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+MARCA_INICIO = "<!-- python-client:start -->"
+MARCA_FIN = "<!-- python-client:end -->"
+SECCIONES: List[str] = re.findall(re.escape(MARCA_INICIO) + r"(.*?)" + re.escape(MARCA_FIN), PAGINA, re.S)
+# Lo del cliente de Python: las secciones entre marcas, en su orden.
+README = "\n\n".join(SECCIONES)
 BLOQUES: List[str] = re.findall(r"^```python\n(.*?)^```", README, re.S | re.M)
+TODOS_LOS_BLOQUES: List[str] = re.findall(r"^```python\n(.*?)^```", PAGINA, re.S | re.M)
+
+
+def test_las_secciones_del_cliente_estan_en_la_pagina():
+    assert len(SECCIONES) == 2
+    assert SECCIONES[0].lstrip().startswith("## Python client on PyPI")
+    assert SECCIONES[1].lstrip().startswith("## Python client reference")
+    assert "pip install bivelio-savings-layer" in SECCIONES[0]
+    assert "import bvsala" in SECCIONES[0]
+    # El resto de la página (la de GitHub) usa el comando `bvsala` y npx: son de npm.
+    # Este paquete no instala ningún comando (pyproject sin [project.scripts]).
+    corta = " ".join(SECCIONES[0].split())
+    assert "the gateway comes from npm" in corta
+    assert "pip installs no `bvsala` command" in corta
+    assert "`npx @bivelio/savings-layer gateway`" in corta
 
 
 def test_hay_bloques_de_python():
     assert len(BLOQUES) >= 3
+
+
+def test_los_demas_bloques_de_python_de_la_pagina_compilan():
+    otros = [b for b in TODOS_LOS_BLOQUES if b not in BLOQUES]
+    assert otros, "la página debería traer también los bloques de Python del README de GitHub"
+    for i, codigo in enumerate(otros):
+        compile(codigo, f"README.md other python block {i + 1}", "exec")
 
 
 @pytest.mark.parametrize("i", range(len(BLOQUES)))

@@ -211,6 +211,8 @@
   "auth": {
     "signinTitle": "Inloggen · UnTwice",
     "signupTitle": "Maak je account aan · UnTwice",
+    "metaDescriptionSignin": "Log in op je UnTwice Cloud-account: je dashboard laat zien wat je op AI bespaart, met een bon voor elke aanroep.",
+    "metaDescriptionSignup": "Maak je UnTwice Cloud-account aan en begin gratis met Measure, zonder kaart. Hergebruik de antwoorden waarvoor je al hebt betaald, met een bon voor elke aanroep.",
     "welcomeBack": "Inloggen",
     "loginSubtitle": "Log in om je besparingen, je sleutels en je abonnement te zien.",
     "newToBivelio": "Nog geen account?",
@@ -291,6 +293,7 @@
     "openSourceCta": "Installeer de open-source-engine zonder account",
     "newPasswordHeading": "Kies een nieuw wachtwoord",
     "newPasswordTitle": "Nieuw wachtwoord · UnTwice",
+    "metaDescriptionNewPassword": "Kies een nieuw wachtwoord voor je UnTwice Cloud-account.",
     "resetTabTitle": "Wachtwoord opnieuw instellen · UnTwice",
     "escena": {
       "linea1": "Waarom",
@@ -299,7 +302,8 @@
     },
     "cabecera": {
       "idioma": "Taal",
-      "portada": "UnTwice by BiVelio: naar de homepage"
+      "portada": "UnTwice by BiVelio: naar de homepage",
+      "tema": "Nachtmodus"
     },
     "footerOwner": "UnTwice is software in eigendom van BiVelio Inc, EIN 35-2973094."
   },

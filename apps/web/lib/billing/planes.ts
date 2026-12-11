@@ -56,6 +56,20 @@ export const PLANES_EN_VENTA: readonly PlanDePago[] = ["pro", "equipo"];
 export const PLAN_POR_DEFECTO: PlanDePago = "pro";
 
 /**
+ * EL PERIODO DE PAGO QUE SE ELIGIÓ EN /pricing («Mensual» o «Anual»), leído de
+ * `?period=`. Desde UnTwice #20, untwice.com/<idioma>/pricing con «Anual»
+ * manda al alta con `next=/<idioma>/dashboard?plan=…&period=yearly`, y ese
+ * destino viaja por la confirmación del correo, /signup/success y el panel.
+ *
+ * Solo `monthly` o `yearly`, escritos así. Cualquier otra cosa (`YEARLY`,
+ * `anual`, vacío, repetido en una lista) es `null`: sin elección, y todo queda
+ * como sin el parámetro. Nunca se refleja el valor recibido.
+ */
+export function periodoElegidoDe(pedido: unknown): PeriodoDePago | null {
+  return pedido === "monthly" || pedido === "yearly" ? pedido : null;
+}
+
+/**
  * ¿Lleva este plan la comisión sobre el ahorro medido? SOLO la modalidad
  * «comision». Pro y Equipo no la llevan nunca: el cierre y la facturación los
  * tratan como exentos (lib/billing/plan-de-la-org.ts).

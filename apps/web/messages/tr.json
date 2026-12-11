@@ -211,6 +211,8 @@
   "auth": {
     "signinTitle": "Giriş yap · UnTwice",
     "signupTitle": "Hesabınızı oluşturun · UnTwice",
+    "metaDescriptionSignin": "UnTwice Cloud hesabınıza giriş yapın: paneliniz, her çağrı için bir makbuzla yapay zekâda ne kadar tasarruf ettiğinizi gösterir.",
+    "metaDescriptionSignup": "UnTwice Cloud hesabınızı oluşturun ve Measure ile kartsız, ücretsiz başlayın. Parasını zaten ödediğiniz yanıtları yeniden kullanın; her çağrı için bir makbuzla.",
     "welcomeBack": "Giriş yapın",
     "loginSubtitle": "Tasarrufunuzu, anahtarlarınızı ve planınızı görmek için giriş yapın.",
     "newToBivelio": "Henüz hesabınız yok mu?",
@@ -291,6 +293,7 @@
     "openSourceCta": "Açık kaynak motoru hesap açmadan kurun",
     "newPasswordHeading": "Yeni bir şifre seçin",
     "newPasswordTitle": "Yeni şifre · UnTwice",
+    "metaDescriptionNewPassword": "UnTwice Cloud hesabınız için yeni bir şifre seçin.",
     "resetTabTitle": "Şifrenizi sıfırlayın · UnTwice",
     "escena": {
       "linea1": "Neden iki kez",
@@ -299,7 +302,8 @@
     },
     "cabecera": {
       "idioma": "Dil",
-      "portada": "UnTwice by BiVelio: ana sayfaya git"
+      "portada": "UnTwice by BiVelio: ana sayfaya git",
+      "tema": "Gece modu"
     },
     "footerOwner": "UnTwice, BiVelio Inc, EIN 35-2973094 mülkiyetinde bir yazılımdır."
   },

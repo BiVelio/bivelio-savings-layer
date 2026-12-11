@@ -31,7 +31,10 @@
    untwice.com by EscenaDelCastillo.tsx (piel.ts says how and why); this file
    has no image reference of any kind.
 
-   Day theme only, like the rest of this site.
+   Day theme only, like the rest of this site. The one exception, since
+   11-12-2026, is the access screens' night mode (untwice.com's own): it lives
+   in components/acceso/acceso.css («El modo noche»), plus the page behind
+   the frame in globals.css; nothing here changes at night.
    ============================================================================ */
 
 /* ── The «UnTwice.» and «BiVelio.» wordmarks ───────────────────────────────

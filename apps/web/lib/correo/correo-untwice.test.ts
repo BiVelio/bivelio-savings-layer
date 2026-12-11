@@ -128,6 +128,21 @@ describe("cada acción × cada idioma: un correo de UnTwice entero y sano", () =
     expect(hrefs.filter((h) => h === enHtml(c.enlace)).length).toBe(1); // solo el botón
     expect(new Set(otros)).toEqual(new Set(["https://untwice.com/es/"]));
   });
+
+  it("el logo, «untwice.com» del pie y la línea del sitio en el texto plano llevan a la portada de untwice.com en el idioma del correo: en, es, ca y fr a la suya (OK del CEO, 11-12-2026); los demás, a la inglesa", () => {
+    for (const idioma of IDIOMAS) {
+      const portada = `https://untwice.com/${["en", "es", "ca", "fr"].includes(idioma) ? idioma : "en"}/`;
+      const alta = correo("signup", idioma);
+      for (const [c, enlace] of [
+        [alta, alta.enlace],
+        [invitacion(idioma), INVITACION.enlace],
+      ] as const) {
+        const hrefs = [...c.html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]).filter((h) => h !== enHtml(enlace));
+        expect(new Set(hrefs), idioma).toEqual(new Set([portada]));
+        expect(c.texto.split("\n"), idioma).toContain(portada);
+      }
+    }
+  });
 });
 
 describe("es y en: la copy de UnTwice", () => {

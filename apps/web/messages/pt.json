@@ -211,6 +211,8 @@
   "auth": {
     "signinTitle": "Iniciar sessão · UnTwice",
     "signupTitle": "Cria a tua conta · UnTwice",
+    "metaDescriptionSignin": "Inicia sessão na tua conta UnTwice Cloud: o teu painel mostra-te quanto poupas em IA, com um recibo de cada chamada.",
+    "metaDescriptionSignup": "Cria a tua conta UnTwice Cloud e começa grátis com o Measure, sem cartão. Reutiliza as respostas que já pagaste, com um recibo de cada chamada.",
     "welcomeBack": "Inicia sessão",
     "loginSubtitle": "Entra para veres a tua poupança, as tuas chaves e o teu plano.",
     "newToBivelio": "Ainda não tens conta?",
@@ -291,6 +293,7 @@
     "openSourceCta": "Instala o motor open source sem conta",
     "newPasswordHeading": "Escolhe uma palavra-passe nova",
     "newPasswordTitle": "Palavra-passe nova · UnTwice",
+    "metaDescriptionNewPassword": "Escolhe uma palavra-passe nova para a tua conta UnTwice Cloud.",
     "resetTabTitle": "Redefine a palavra-passe · UnTwice",
     "escena": {
       "linea1": "Porquê pagar",
@@ -299,7 +302,8 @@
     },
     "cabecera": {
       "idioma": "Idioma",
-      "portada": "UnTwice by BiVelio: ir para a página inicial"
+      "portada": "UnTwice by BiVelio: ir para a página inicial",
+      "tema": "Modo noturno"
     },
     "footerOwner": "O UnTwice é software propriedade da BiVelio Inc, EIN 35-2973094."
   },

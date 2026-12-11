@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
 import { MAX_ASIENTOS, normalizarAsientos } from "@/lib/billing/asientos";
+import type { PeriodoDePago } from "@/lib/billing/planes";
 import { Badge } from "@/vendor/affectui/badge-clean";
 import { NumberInput } from "@/vendor/affectui/number-input";
 import { Spinner } from "@/vendor/affectui/spinner-clean";
@@ -62,6 +63,7 @@ export function BillingButtons({
   precios,
   codigo = null,
   oferta = null,
+  periodo = null,
 }: {
   isActive: boolean;
   precios: PreciosDelPanel;
@@ -73,6 +75,15 @@ export function BillingButtons({
    * oferta. El panel dice esa regla en vez de prometer el código.
    */
   oferta?: OfertaDelPanel | null;
+  /**
+   * EL PERIODO QUE SE ELIGIÓ EN /pricing (`?period=monthly|yearly`, ya
+   * validado en el servidor con `periodoElegidoDe`). Su botón va PRIMERO —en la
+   * página y en el orden de tabulación— y con el estilo principal; el otro
+   * sigue ahí, secundario. Sin él (`null`), como siempre: primero el mensual.
+   * Llega como prop y no se lee en un efecto para que el HTML del servidor ya
+   * salga en su orden: sin salto de botones al hidratar.
+   */
+  periodo?: PeriodoDePago | null;
 }) {
   const t = useTranslations("dashboard");
   const locale = useLocale();
@@ -133,6 +144,51 @@ export function BillingButtons({
       setLoading(null);
     }
   }
+
+  /**
+   * LOS DOS BOTONES DE PAGO. El principal (`btn-primary`) es el del periodo
+   * elegido en /pricing; sin elección, el mensual, como siempre. El principal
+   * va PRIMERO en el HTML, así que es también el primero al tabular, y el otro
+   * sigue a su lado como secundario (`btn-ghost`). Lo que mandan al checkout no
+   * cambia: su periodo, el plan y los asientos.
+   */
+  const principal: PeriodoDePago = periodo ?? "monthly";
+  const botonMensual = (
+    <button
+      key="monthly"
+      type="button"
+      className={principal === "monthly" ? "btn btn-primary" : "btn btn-ghost"}
+      disabled={loading !== null}
+      onClick={() => go("/api/stripe/checkout", { plan, period: "monthly", seats: asientos }, "m")}
+    >
+      {loading === "m" ? <Spinner size={15} /> : null}
+      {oferta
+        ? plan === "equipo"
+          ? t("accountPlanStrip.offerCheckoutTeamMonthly", { monthly: oferta.equipo.monthly, months: oferta.meses })
+          : t("accountPlanStrip.offerCheckoutMonthly", { monthly: oferta.pro.monthly, months: oferta.meses })
+        : plan === "equipo"
+          ? t("accountPlanStrip.checkoutTeamMonthly", { monthly: precios.equipo.monthly, included: precios.equipo.incluidos })
+          : t("accountPlanStrip.checkoutMonthly", { monthly: precios.pro.monthly })}
+    </button>
+  );
+  const botonAnual = (
+    <button
+      key="yearly"
+      type="button"
+      className={principal === "yearly" ? "btn btn-primary" : "btn btn-ghost"}
+      disabled={loading !== null}
+      onClick={() => go("/api/stripe/checkout", { plan, period: "yearly", seats: asientos }, "y")}
+    >
+      {loading === "y" ? <Spinner size={15} /> : null}
+      {oferta
+        ? plan === "equipo"
+          ? t("accountPlanStrip.offerCheckoutTeamYearly", { yearly: oferta.equipo.yearly })
+          : t("accountPlanStrip.offerCheckoutYearly", { yearly: oferta.pro.yearly })
+        : plan === "equipo"
+          ? t("accountPlanStrip.checkoutTeamYearly", { yearly: precios.equipo.yearly, included: precios.equipo.incluidos })
+          : t("accountPlanStrip.checkoutYearly", { yearly: precios.pro.yearly })}
+    </button>
+  );
 
   return (
     <div className="billing-cta">
@@ -303,36 +359,7 @@ export function BillingButtons({
             </p>
           ) : null}
           <div className="acct-buy">
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={loading !== null}
-              onClick={() => go("/api/stripe/checkout", { plan, period: "monthly", seats: asientos }, "m")}
-            >
-              {loading === "m" ? <Spinner size={15} /> : null}
-              {oferta
-                ? plan === "equipo"
-                  ? t("accountPlanStrip.offerCheckoutTeamMonthly", { monthly: oferta.equipo.monthly, months: oferta.meses })
-                  : t("accountPlanStrip.offerCheckoutMonthly", { monthly: oferta.pro.monthly, months: oferta.meses })
-                : plan === "equipo"
-                  ? t("accountPlanStrip.checkoutTeamMonthly", { monthly: precios.equipo.monthly, included: precios.equipo.incluidos })
-                  : t("accountPlanStrip.checkoutMonthly", { monthly: precios.pro.monthly })}
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              disabled={loading !== null}
-              onClick={() => go("/api/stripe/checkout", { plan, period: "yearly", seats: asientos }, "y")}
-            >
-              {loading === "y" ? <Spinner size={15} /> : null}
-              {oferta
-                ? plan === "equipo"
-                  ? t("accountPlanStrip.offerCheckoutTeamYearly", { yearly: oferta.equipo.yearly })
-                  : t("accountPlanStrip.offerCheckoutYearly", { yearly: oferta.pro.yearly })
-                : plan === "equipo"
-                  ? t("accountPlanStrip.checkoutTeamYearly", { yearly: precios.equipo.yearly, included: precios.equipo.incluidos })
-                  : t("accountPlanStrip.checkoutYearly", { yearly: precios.pro.yearly })}
-            </button>
+            {principal === "yearly" ? [botonAnual, botonMensual] : [botonMensual, botonAnual]}
           </div>
         </>
       )}
