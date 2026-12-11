@@ -212,13 +212,12 @@
     "signinTitle": "Inloggen · UnTwice",
     "signupTitle": "Maak je account aan · UnTwice",
     "welcomeBack": "Inloggen",
-    "loginSubtitle": "Eén account voor UnTwice, BiVelio Shield en Privacy.",
-    "loginSubtitleSinSuite": "Log in met je zakelijke e-mailadres.",
+    "loginSubtitle": "Log in om je besparingen, je sleutels en je abonnement te zien.",
     "newToBivelio": "Nog geen account?",
     "createAnAccount": "Maak er een aan",
     "createYourAccount": "Maak je account aan",
     "signupSubtitle": "Begin gratis met Measure: zonder kaart, tot {seats} seats en {requests} verzoeken per dag.",
-    "alreadyHaveAccount": "Heb je al een account bij UnTwice, BiVelio Shield of Privacy?",
+    "alreadyHaveAccount": "Heb je al een account?",
     "signIn": "Inloggen",
     "workEmail": "Zakelijk e-mailadres",
     "emailPlaceholder": "jij@bedrijf.com",
@@ -286,7 +285,6 @@
     "successPlan": "Je hebt een abonnement gekozen: je bevestigt het onder Account, in het dashboard. Er is nog niets gekocht.",
     "successInvite": "We brengen je terug naar je uitnodiging, zodat je die kunt accepteren.",
     "successContinue": "Doorgaan",
-    "alreadyHaveAccountPlain": "Heb je al een account?",
     "crossSignIn": "Inloggen",
     "forgotShort": "Vergeten?",
     "forgotShortSr": "Wachtwoord opnieuw instellen",
@@ -538,8 +536,7 @@
     "account": {
       "metaTitle": "Account · UnTwice",
       "eyebrow": "Account",
-      "title": "Jouw UnTwice-account",
-      "intro": "Eén account voor de hele BiVelio-suite."
+      "title": "Jouw UnTwice-account"
     },
     "verdictHero": {
       "eyebrow": "Jouw besparing · gemeten aan je factuur",
@@ -856,8 +853,7 @@
     "accountPlanStrip": {
       "noActivePlan": "Geen actief abonnement",
       "signedInAs": "ingelogd als",
-      "personalNote": "Persoonlijk — nog geen organisatie gekoppeld. Eén BiVelio-account, gedeeld over de hele suite.",
-      "personalNoteSinSuite": "Persoonlijk — nog geen organisatie gekoppeld.",
+      "personalNote": "Persoonlijk — nog geen organisatie gekoppeld.",
       "plan": "abonnement",
       "planBody": "BV-SALA is open core — zonder sleutel draait het in de Community-modus; een ingestelde maar ongeldige sleutel blijft fail-closed. De cloud voegt het teamdashboard, gedeelde meting, seats en licenties toe. Pro: {monthly} per seat per maand of {yearly} per seat per jaar. Team: {teamMonthly} per maand met {included} seats inbegrepen. Geen commissie op je besparing. Een seat is een actieve machine of service-identiteit, geen persoon.",
       "planBodyOffer": "<terms>Black Friday-aanbieding</terms>: {pct} korting op deze prijzen {months, plural, one {de eerste maand} other {de eerste # maanden}} bij maandelijkse betaling, of op de eerste jaarfactuur, als je afsluit tot {until}, Madrid-tijd.",
@@ -2313,7 +2309,7 @@
       "f1Body": "Prompts en antwoorden gaan van je infrastructuur naar de provider die je instelt, met jouw sleutel. Ze lopen niet via de servers van BiVelio.",
       "f2Title": "Geen account, nul telemetrie",
       "f2Body": "De open-source-engine draait lokaal zonder BiVelio-sleutel en verstuurt standaard niets.",
-      "f3Title": "Cloud ontvangt wat Privacy vastlegt",
+      "f3Title": "Cloud ontvangt wat de privacypagina vastlegt",
       "f3Body": "Als je UnTwice Cloud koppelt, ontvangt het dashboard alleen de gegevens die <link>de privacypagina</link> opsomt."
     },
     "ways": {

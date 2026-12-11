@@ -11,7 +11,6 @@ import { IntroDeAcceso } from "@/app/components/acceso/PersonajeDeAcceso";
 import { PlanElegidoEnAlta, SoloSinPlanElegido } from "@/app/components/acceso/PlanElegidoEnAlta";
 import { terminosDeLaOferta, terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
 import { LIMITES_MEDIR } from "@/lib/license/medir-publico";
-import { cuentaCompartidaConLaSuite } from "@/lib/auth/cuenta-compartida";
 import { tarifasDeLosPlanes } from "@/lib/stripe/pricing";
 
 // Las dos hojas de las páginas de acceso (el marco, la tarjeta, los campos y
@@ -129,13 +128,11 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
         pie={
           <>
             {/* Estático en el HTML; en el navegador conserva el `next` (el plan
-                elegido en la portada o la invitación) al pasar al login. Mientras
-                la identidad sea COMPARTIDA con Shield y Privacy, el cruce lo dice:
-                quien ya tenga cuenta allí no debe crear otra. El día que se
-                separen las cuentas (BVSALA_CUENTA_PROPIA=1,
-                lib/auth/cuenta-compartida.ts), la pregunta a secas. */}
+                elegido en la portada o la invitación) al pasar al login. La
+                pregunta a secas: app.untwice.com no nombra otros productos de
+                BiVelio (decisión del CEO, 11-12-2026). */}
             <p className="acc-cruce">
-              {cuentaCompartidaConLaSuite() ? t("alreadyHaveAccount") : t("alreadyHaveAccountPlain")}{" "}
+              {t("alreadyHaveAccount")}{" "}
               <EnlaceConDestino a="/login">{t("crossSignIn")}</EnlaceConDestino>
             </p>
             {/* El motor es open source y no pide cuenta: la salida tiene que verse

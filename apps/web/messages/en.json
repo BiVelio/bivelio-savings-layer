@@ -212,13 +212,12 @@
     "signinTitle": "Sign in · UnTwice",
     "signupTitle": "Create your account · UnTwice",
     "welcomeBack": "Sign in",
-    "loginSubtitle": "One account for UnTwice, BiVelio Shield and Privacy.",
-    "loginSubtitleSinSuite": "Sign in with your work email.",
+    "loginSubtitle": "Sign in to see your savings, your keys and your plan.",
     "newToBivelio": "No account yet?",
     "createAnAccount": "Create one",
     "createYourAccount": "Create your account",
     "signupSubtitle": "Start free with Measure: no card, up to {seats} seats and {requests} requests a day.",
-    "alreadyHaveAccount": "Already have an UnTwice, BiVelio Shield or Privacy account?",
+    "alreadyHaveAccount": "Already have an account?",
     "signIn": "Sign in",
     "workEmail": "Work email",
     "emailPlaceholder": "you@company.com",
@@ -286,7 +285,6 @@
     "successPlan": "You chose a plan: you'll confirm it under Account, in the dashboard. Nothing has been bought yet.",
     "successInvite": "We'll take you back to your invitation so you can accept it.",
     "successContinue": "Continue",
-    "alreadyHaveAccountPlain": "Already have an account?",
     "crossSignIn": "Sign in",
     "forgotShort": "Forgot it?",
     "forgotShortSr": "Reset your password",
@@ -538,8 +536,7 @@
     "account": {
       "metaTitle": "Account · UnTwice",
       "eyebrow": "Account",
-      "title": "Your UnTwice account",
-      "intro": "One account across the BiVelio suite."
+      "title": "Your UnTwice account"
     },
     "verdictHero": {
       "eyebrow": "Your savings · measured against your bill",
@@ -856,8 +853,7 @@
     "accountPlanStrip": {
       "noActivePlan": "No active plan",
       "signedInAs": "signed in as",
-      "personalNote": "Personal — no organization linked yet. One BiVelio account, shared across the suite.",
-      "personalNoteSinSuite": "Personal — no organization linked yet.",
+      "personalNote": "Personal — no organization linked yet.",
       "plan": "plan",
       "planBody": "BV-SALA is open core — with no key it runs in COMMUNITY mode; a key that is set but invalid fails closed. The cloud adds the team dashboard, shared measurement, seats and licences. Pro: {monthly} per seat per month or {yearly} per seat per year. Team: {teamMonthly} per month with {included} seats included. No commission on your savings. A seat is one active machine or service identity, not a person.",
       "planBodyOffer": "<terms>Black Friday offer</terms>: {pct} off these prices for the {months, plural, one {first month} other {first # months}} on monthly billing, or on the first yearly invoice, if you subscribe by {until}, Madrid time.",
@@ -2313,7 +2309,7 @@
       "f1Body": "Prompts and responses travel from your infrastructure to the provider you configure, with your key. They do not pass through BiVelio's servers.",
       "f2Title": "No account, zero telemetry",
       "f2Body": "The open-source engine runs locally without a BiVelio key and, by default, sends nothing.",
-      "f3Title": "Cloud receives what Privacy defines",
+      "f3Title": "Cloud receives what the privacy page defines",
       "f3Body": "If you connect UnTwice Cloud, the dashboard receives only the data listed on <link>the privacy page</link>."
     },
     "ways": {

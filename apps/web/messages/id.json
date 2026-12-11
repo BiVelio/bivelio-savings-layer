@@ -212,13 +212,12 @@
     "signinTitle": "Masuk · UnTwice",
     "signupTitle": "Buat akun Anda · UnTwice",
     "welcomeBack": "Masuk",
-    "loginSubtitle": "Satu akun untuk UnTwice, BiVelio Shield, dan Privacy.",
-    "loginSubtitleSinSuite": "Masuk dengan email kerja Anda.",
+    "loginSubtitle": "Masuk untuk melihat penghematan, kunci, dan paket Anda.",
     "newToBivelio": "Belum punya akun?",
     "createAnAccount": "Buat akun",
     "createYourAccount": "Buat akun Anda",
     "signupSubtitle": "Mulai gratis dengan Measure: tanpa kartu, hingga {seats} kursi dan {requests} permintaan per hari.",
-    "alreadyHaveAccount": "Sudah punya akun UnTwice, BiVelio Shield, atau Privacy?",
+    "alreadyHaveAccount": "Sudah punya akun?",
     "signIn": "Masuk",
     "workEmail": "Email kerja",
     "emailPlaceholder": "kamu@perusahaan.com",
@@ -286,7 +285,6 @@
     "successPlan": "Anda telah memilih paket: Anda mengonfirmasinya di Akun, di dalam dasbor. Belum ada yang dibeli.",
     "successInvite": "Kami mengembalikan Anda ke undangan agar Anda dapat menerimanya.",
     "successContinue": "Lanjutkan",
-    "alreadyHaveAccountPlain": "Sudah punya akun?",
     "crossSignIn": "Masuk",
     "forgotShort": "Lupa?",
     "forgotShortSr": "Atur ulang kata sandi",
@@ -538,8 +536,7 @@
     "account": {
       "metaTitle": "Akun · UnTwice",
       "eyebrow": "Akun",
-      "title": "Akun UnTwice Anda",
-      "intro": "Satu akun untuk seluruh suite BiVelio."
+      "title": "Akun UnTwice Anda"
     },
     "verdictHero": {
       "eyebrow": "Penghematan Anda · diukur terhadap tagihan Anda",
@@ -856,8 +853,7 @@
     "accountPlanStrip": {
       "noActivePlan": "Tidak ada paket aktif",
       "signedInAs": "masuk sebagai",
-      "personalNote": "Pribadi — belum ada organisasi yang tertaut. Satu akun BiVelio, dibagikan di seluruh suite.",
-      "personalNoteSinSuite": "Pribadi — belum ada organisasi yang tertaut.",
+      "personalNote": "Pribadi — belum ada organisasi yang tertaut.",
       "plan": "paket",
       "planBody": "BV-SALA adalah open core — tanpa kunci ia berjalan dalam mode Community; kunci yang diatur tetapi tidak valid tetap fail-closed. Cloud menambahkan dasbor tim, pengukuran bersama, kursi, dan lisensi. Pro: {monthly} per kursi per bulan atau {yearly} per kursi per tahun. Team: {teamMonthly} per bulan dengan {included} kursi termasuk. Tanpa komisi atas penghematan Anda. Satu kursi adalah satu mesin atau identitas layanan yang aktif, bukan orang.",
       "planBodyOffer": "<terms>Penawaran Black Friday</terms>: diskon {pct} dari harga ini selama {months, plural, other {# bulan pertama}} dengan pembayaran bulanan, atau pada tagihan tahunan pertama, jika berlangganan hingga {until} waktu Madrid.",

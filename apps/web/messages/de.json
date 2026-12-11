@@ -212,13 +212,12 @@
     "signinTitle": "Anmelden · UnTwice",
     "signupTitle": "Konto erstellen · UnTwice",
     "welcomeBack": "Anmelden",
-    "loginSubtitle": "Ein Konto für UnTwice, BiVelio Shield und Privacy.",
-    "loginSubtitleSinSuite": "Melde dich mit deiner geschäftlichen E-Mail an.",
+    "loginSubtitle": "Melde dich an, um deine Einsparungen, deine Schlüssel und deinen Plan zu sehen.",
     "newToBivelio": "Noch kein Konto?",
     "createAnAccount": "Erstelle eins",
     "createYourAccount": "Erstelle dein Konto",
     "signupSubtitle": "Starte gratis mit Measure: ohne Karte, bis zu {seats} Seats und {requests} Anfragen pro Tag.",
-    "alreadyHaveAccount": "Du hast schon ein Konto bei UnTwice, BiVelio Shield oder Privacy?",
+    "alreadyHaveAccount": "Du hast schon ein Konto?",
     "signIn": "Anmelden",
     "workEmail": "Geschäftliche E-Mail",
     "emailPlaceholder": "du@firma.com",
@@ -286,7 +285,6 @@
     "successPlan": "Du hast einen Plan gewählt: Du bestätigst ihn im Dashboard unter Konto. Gekauft wurde noch nichts.",
     "successInvite": "Wir bringen dich zurück zu deiner Einladung, damit du sie annehmen kannst.",
     "successContinue": "Weiter",
-    "alreadyHaveAccountPlain": "Du hast schon ein Konto?",
     "crossSignIn": "Anmelden",
     "forgotShort": "Vergessen?",
     "forgotShortSr": "Passwort zurücksetzen",
@@ -538,8 +536,7 @@
     "account": {
       "metaTitle": "Konto · UnTwice",
       "eyebrow": "Konto",
-      "title": "Dein UnTwice-Konto",
-      "intro": "Ein Konto für die gesamte BiVelio-Suite."
+      "title": "Dein UnTwice-Konto"
     },
     "verdictHero": {
       "eyebrow": "Ihre Ersparnis · an Ihrer Rechnung gemessen",
@@ -856,8 +853,7 @@
     "accountPlanStrip": {
       "noActivePlan": "Kein aktiver Plan",
       "signedInAs": "angemeldet als",
-      "personalNote": "Persönlich — noch keine Organisation verknüpft. Ein BiVelio-Konto, das in der gesamten Suite geteilt wird.",
-      "personalNoteSinSuite": "Persönlich — noch keine Organisation verknüpft.",
+      "personalNote": "Persönlich — noch keine Organisation verknüpft.",
       "plan": "Plan",
       "planBody": "BV-SALA ist Open Core — ohne Schlüssel läuft es im Community-Modus; ein gesetzter, aber ungültiger Schlüssel bleibt fail-closed. Die Cloud ergänzt Team-Dashboard, gemeinsame Messung, Seats und Lizenzen. Pro: {monthly} pro Sitz und Monat oder {yearly} pro Sitz und Jahr. Team: {teamMonthly} pro Monat mit {included} Sitzen enthalten. Keine Provision auf deine Ersparnis. Ein Sitz ist eine aktive Maschine oder Dienstidentität, keine Person.",
       "planBodyOffer": "<terms>Black-Friday-Angebot</terms>: {pct} Rabatt auf diese Preise {months, plural, one {im ersten Monat} other {in den ersten # Monaten}} bei monatlicher Zahlung oder auf die erste Jahresrechnung, bei Abschluss bis zum {until}, Madrider Zeit.",

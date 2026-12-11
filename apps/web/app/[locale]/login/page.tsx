@@ -6,7 +6,6 @@ import { AccesoShell } from "@/app/components/acceso/AccesoShell";
 import { cookiesDelAcceso } from "@/app/components/acceso/cookies-del-acceso";
 import { EnlaceConDestino } from "@/app/components/acceso/EnlaceConDestino";
 import { IntroDeAcceso } from "@/app/components/acceso/PersonajeDeAcceso";
-import { cuentaCompartidaConLaSuite } from "@/lib/auth/cuenta-compartida";
 import { pagoDelDestino } from "@/lib/auth/destino";
 
 // Las dos hojas de las páginas de acceso (el marco, la tarjeta, los campos y
@@ -58,9 +57,10 @@ export default async function LoginPage({
             titulo={t("welcomeBack")}
             personaje="guardian"
             sub={
-              // «Una sola cuenta para UnTwice, BiVelio Shield y Privacy» solo
-              // mientras lo sea (BVSALA_CUENTA_PROPIA, lib/auth/cuenta-compartida.ts).
-              <p className="sub">{cuentaCompartidaConLaSuite() ? t("loginSubtitle") : t("loginSubtitleSinSuite")}</p>
+              // Lo que hay dentro, y nada más: app.untwice.com no nombra otros
+              // productos de BiVelio ni «la suite» (decisión del CEO, 11-12-2026;
+              // messages/sin-otras-plataformas.test.ts).
+              <p className="sub">{t("loginSubtitle")}</p>
             }
           />
         }

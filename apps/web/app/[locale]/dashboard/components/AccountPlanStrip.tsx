@@ -10,7 +10,6 @@ import { avisoDeAsientos, DIAS_ACTIVOS_PARA_CONTAR_ASIENTO } from "@/lib/billing
 import type { AjusteDeAsientosVisible } from "@/lib/billing/asientos-usados";
 import { formatearPrecio } from "@/lib/format/precio";
 import { puede } from "@/lib/org/permisos";
-import { cuentaCompartidaConLaSuite } from "@/lib/auth/cuenta-compartida";
 import { Notice } from "@/app/components/ui";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/vendor/affectui/avatar";
@@ -310,13 +309,9 @@ export async function AccountPlanStrip({
             </div>
           ) : null}
         </dl>
-        {/* «Una sola cuenta de BiVelio, compartida en toda la suite» solo mientras
-            lo sea (BVSALA_CUENTA_PROPIA, lib/auth/cuenta-compartida.ts). */}
-        {ctx.org ? null : (
-          <p className="acct-side-note">
-            {cuentaCompartidaConLaSuite() ? t("accountPlanStrip.personalNote") : t("accountPlanStrip.personalNoteSinSuite")}
-          </p>
-        )}
+        {/* Solo el estado: sin «una sola cuenta de BiVelio, compartida en toda la
+            suite» desde el 11-12-2026 (messages/sin-otras-plataformas.test.ts). */}
+        {ctx.org ? null : <p className="acct-side-note">{t("accountPlanStrip.personalNote")}</p>}
         {/* MIEMBROS ≠ ASIENTOS: las personas se gestionan en Equipo, aparte de lo
             que se paga. El enlace solo para quien puede abrir esa página. */}
         <p className="acct-side-note">
