@@ -1,6 +1,21 @@
 # Changelog
 
-## Unreleased
+## 1.2.7 — 2026-12-11 — BiVelio Savings Layer is now UnTwice
+
+UnTwice by BiVelio is the new name of BiVelio Savings Layer. The engine is still
+BV-SALA, and the packages keep their names: `@bivelio/savings-layer` on npm (`bvsala`
+on the command line) and `bivelio-savings-layer` on PyPI (`import bvsala`). UnTwice is
+software owned by BiVelio Inc, EIN 35-2973094.
+
+No saving lever changed: what is sent to the provider, the caches, the trimming and
+what a key unlocks behave as in 1.2.5. What changes is what people read: links (one of
+them inside the report, `report.measure.upgradeUrl`), names and the package pages.
+
+1.2.6 was never published to npm or PyPI: its README fix (below) reaches users in
+1.2.7. Upgrading from 1.2.5, there is nothing to change in your code. Upgrading from
+1.2.3, also read the 1.2.5 and 1.2.4 entries in CHANGELOG.md.
+
+### Changed
 
 - **Links go to UnTwice.** What the SDK, the `bvsala` gateway and `init` print, the README
   and the npm and PyPI metadata now send people to untwice.com (website, pricing,
@@ -8,8 +23,41 @@
   `report.measure.upgradeUrl` is now `https://app.untwice.com/dashboard/account`.
   The license and metering API keeps its address, savings.bivelio.com: installed
   versions, and the `licenseServerUrl` already in your code, keep working unchanged.
+- **`bvsala --help` cites the source of its 2.49 % figure**: the dated report
+  `docs/benchmarks/2026-10-03/ttl.md` on GitHub (written in Spanish), where 1.2.5
+  linked savings.bivelio.com/en/benchmarks. Its last line is now `More: untwice.com`.
+- **"UnTwice Cloud", not "Savings Cloud".** The comment that `init` prints above the
+  three optional cloud lines, its note on `BIVELIO_LICENSE_KEY` and the closing hint of
+  `bvsala skill` now name the optional cloud "UnTwice Cloud". Only the words change.
+
+### Documentation
+
+- **The README presents UnTwice.** It opens with the UnTwice banner and announcement,
+  links untwice.com and app.untwice.com, and adds the Peerlist "#1 Project of the
+  Week" badge and a thank-you section. It now says plainly that today only the
+  TypeScript SDK serves repeated calls from its cache; the local gateway measures by
+  default (it has no cache, and shares one answer between identical requests in
+  flight only if you switch on coalescing), and the Python package measures through
+  the gateway. Cloud prices are stated as final prices for businesses, with no VAT
+  added at checkout. The setup examples say "UnTwice Cloud" instead of "Savings
+  Cloud", and so does the Codex guide in `docs/terminales/`.
+- **From 1.2.6, which was never published.** The README no longer says that saving
+  with a Measure key is "new in 1.2.4": 1.2.4 was never published either, so it says
+  to update to 1.2.5 or later.
+- **Package pages.** The npm description and keywords present UnTwice by BiVelio
+  (formerly BiVelio Savings Layer; engine: BV-SALA), with untwice.com as homepage. On
+  PyPI, the description, keywords and README present UnTwice too, and the project
+  links point to untwice.com (homepage, pricing, privacy) and to CHANGELOG.md. The
+  Python module docstring says the same.
+- **NOTICE** lists "UnTwice", its route mark and its "UnTwice." wordmark among BiVelio
+  Inc's trademarks.
+
+The Python client is also 1.2.7. Its code is the same as in 1.2.5; only its version,
+its docstring, its README and its PyPI metadata change.
 
 ## 1.2.6 — 2026-11-23 — documentation only
+
+1.2.6 was never published to npm or PyPI: its changes reach users in 1.2.7.
 
 No code changes: same surface as 1.2.5. This release refreshes the README that npm
 shows. The one published with 1.2.5 said that saving with a Measure key was "new in

@@ -9,7 +9,7 @@ import { AnthropicProvider, createSavingsLayer } from "@bivelio/savings-layer";
 const layer = createSavingsLayer({
   provider: new AnthropicProvider({ apiKey: process.env.ANTHROPIC_API_KEY }),
   // OPEN CORE: no license needed. With no BiVelio keys set, the layer runs free and sends nothing
-  // to BiVelio. Savings Cloud (optional): set BIVELIO_LICENSE_KEY and BIVELIO_SERVICE_KEY and usage
+  // to BiVelio. UnTwice Cloud (optional): set BIVELIO_LICENSE_KEY and BIVELIO_SERVICE_KEY and usage
   // reaches your dashboard and the license renews itself. A key only adds the cloud: the free Measure
   // license applies exactly the same levers as no key (with a paid license, the SDK only trims superseded
   // tool results inside a tool loop on Anthropic). A license key that IS set but invalid still fails

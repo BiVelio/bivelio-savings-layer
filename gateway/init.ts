@@ -479,7 +479,7 @@ export function planear(
     {
       nombre: "BIVELIO_LICENSE_KEY",
       puesta: entorno.env("BIVELIO_LICENSE_KEY"),
-      para: "OPTIONAL: the license of your Savings Cloud plan. Without it the layer runs free in COMMUNITY mode; a key only adds the cloud",
+      para: "OPTIONAL: the license of your UnTwice Cloud plan. Without it the layer runs free in COMMUNITY mode; a key only adds the cloud",
     },
     { nombre: "BIVELIO_SERVICE_KEY", puesta: entorno.env("BIVELIO_SERVICE_KEY"), para: "OPTIONAL: sends usage to your cloud dashboard and renews the license by itself" },
   ];

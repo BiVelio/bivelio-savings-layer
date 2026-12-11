@@ -11,7 +11,8 @@ client-side, so gating *install* buys nothing while adding real onboarding frict
 - **Runtime:** `createSavingsLayer({ provider })` runs with no key. A key that is
   configured but invalid, expired or revoked fails closed: `LicenseError`.
 - **Nothing secret ships:** the tarball is what `files` in `package.json` lists: `dist/`,
-  `docs/terminales/`, `skills/`, `README.md` and `LICENSE`. It embeds the Ed25519
+  `docs/terminales/`, `skills/`, `README.md`, `CHANGELOG.md`, `LICENSE`,
+  `LICENSE-CLOUD.md` and `NOTICE` (npm adds `package.json`). It embeds the Ed25519
   **public** key (for offline verification). The **private** key is never part of the
   package: the release workflow refuses a tarball that contains a PEM private key, as
   text or base64-encoded. Confirm with `npm pack --dry-run`. Where the private key is
