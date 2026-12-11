@@ -435,3 +435,40 @@ describe("el CHANGELOG va en inglés y la ficha de PyPI no pide una clave ni se 
     expect(py).toMatch(/No keys required/);
   });
 });
+
+/**
+ * 1.2.7 · LAS IMÁGENES DEL README NO DEPENDEN DEL SITIO VIEJO.
+ *
+ * El diagrama de «Where it installs» se cargaba de
+ * https://savings.bivelio.com/en/how-it-works/opengraph-image, que enseña
+ * «savings.bivelio.com» como sitio y depende de que el sitio viejo siga sirviéndolo.
+ * untwice.com no sirve una imagen equivalente (su og:image de /en/how-it-works/ es
+ * la tarjeta general de UnTwice), así que la imagen se quitó: el párrafo que la
+ * seguía ya dice lo mismo («Your application → BV‑SALA → provider API»). El README
+ * que sube a npm queda congelado: cada imagen propia sale del repositorio por
+ * raw.githubusercontent.com, como el banner.
+ */
+describe("1.2.7 · las imágenes del README no dependen de savings.bivelio.com", () => {
+  const fuentes = [...readme.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]!);
+  const RAW = "https://raw.githubusercontent.com/BiVelio/bivelio-savings-layer/main/";
+
+  it("⛔ ninguna imagen sale de savings.bivelio.com ni de una ruta opengraph-image", () => {
+    expect(fuentes.length).toBeGreaterThan(0);
+    for (const f of fuentes) {
+      expect(f, f).not.toMatch(/savings\.bivelio\.com/);
+      expect(f, f).not.toMatch(/opengraph-image/);
+    }
+  });
+
+  it("«Where it installs» abre con el texto del diagrama, sin imagen", () => {
+    const seccion = readme.slice(readme.indexOf("## Where it installs"), readme.indexOf("**Is this for me?**"));
+    expect(seccion).not.toMatch(/<img\b/);
+    expect(seccion).toContain("Your application → **BV‑SALA** → provider API.");
+  });
+
+  it("cada imagen propia se enlaza por raw.githubusercontent.com a un fichero que existe en el repositorio", () => {
+    const propias = fuentes.filter((f) => f.startsWith(RAW));
+    expect(propias.some((f) => f.endsWith("docs/brand/untwice-banner.jpg"))).toBe(true);
+    for (const f of propias) expect(existsSync(join(RAIZ, f.slice(RAW.length))), f).toBe(true);
+  });
+});

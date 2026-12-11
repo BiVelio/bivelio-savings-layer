@@ -275,7 +275,7 @@ export function crearServidorMcp(o: OpcionesDeMcp): { manejar(linea: string): Pr
         return ok(id, {
           protocolVersion: version,
           capabilities: { tools: { listChanged: false } },
-          serverInfo: { name: "bvsala", title: "BiVelio Savings Layer (local, read-only)", version: o.version },
+          serverInfo: { name: "bvsala", title: "UnTwice by BiVelio (local, read-only)", version: o.version },
           instructions:
             "Read-only metadata of the local bvsala gateway: status, cost per session, and tool-output compaction decisions. No content is ever returned and nothing can be changed from here.",
         });

@@ -5,8 +5,8 @@
 **BiVelio Savings Layer is now UnTwice.** Same engine (BV‑SALA by BiVelio), same packages
 (`@bivelio/savings-layer` on npm, `bivelio-savings-layer` on PyPI), same Apache-2.0 license.
 Website: [untwice.com](https://untwice.com) · Accounts, dashboard and billing:
-[app.untwice.com](https://app.untwice.com). UnTwice is software owned by BiVelio Inc
-(EIN 35-2973094).
+[app.untwice.com](https://app.untwice.com). UnTwice is software owned by BiVelio Inc,
+EIN 35-2973094.
 
 <p align="center">
   <sub><b>Announcement</b> · From an idea to a product of its own</sub><br>
@@ -296,10 +296,6 @@ license ([NOTICE](https://github.com/BiVelio/bivelio-savings-layer/blob/main/NOT
 <summary><b>Where it installs — the full story</b></summary>
 
 ## Where it installs
-
-<p align="center">
-  <img src="https://savings.bivelio.com/en/how-it-works/opengraph-image" alt="Your application → BV-SALA → provider API. Traffic goes straight from your app to your provider; the layer runs inside your code." width="720">
-</p>
 
 Your application → **BV‑SALA** → provider API. Traffic always goes straight from
 your app to your provider — the SDK is a library inside your code, never a
@@ -974,7 +970,7 @@ export BVSALA_SEAT_ID=worker-03   # stable per replica; [A-Za-z0-9._:/-], max 12
 **#1 Project of the Week on Peerlist.** Thank you to everyone who upvoted, commented and tried it.
 
 <p align="center">
-  <a href="https://peerlist.io/bivelio/project/bivelio-savings-layer"><img src="https://raw.githubusercontent.com/BiVelio/bivelio-savings-layer/main/apps/web/public/brand/peerlist-gracias-1200.webp" alt="Our Peerlist supporters" width="600"></a>
+  <a href="https://peerlist.io/bivelio/project/bivelio-savings-layer"><img src="https://raw.githubusercontent.com/BiVelio/bivelio-savings-layer/main/docs/brand/peerlist-gracias-1200.webp" alt="Our Peerlist supporters" width="600"></a>
 </p>
 
-© 2026 BiVelio Inc. All rights reserved. BV‑SALA is a trademark of BiVelio Inc.
+© 2026 BiVelio Inc. All rights reserved. UnTwice and BV‑SALA are trademarks of BiVelio Inc.

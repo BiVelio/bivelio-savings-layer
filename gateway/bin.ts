@@ -115,7 +115,7 @@ const PIE_DE_PALANCAS = enLineas(
 const UMBRAL_TTL_PCT = Math.round(UMBRAL_REESCRITURA * 100);
 
 function ayuda(): void {
-  console.log(`bvsala ${BV_SALA_VERSION} — BiVelio Savings Layer
+  console.log(`bvsala ${BV_SALA_VERSION} — UnTwice by BiVelio (engine: BV-SALA)
 
 Commands:
   gateway [--port N] [--upstream U]
@@ -397,7 +397,7 @@ if (comando === "init") {
   // `@latest`: con una versión anterior ya instalada en el proyecto, `npx` a secas
   // ejecutaría la local, que puede no tener `init`.
   console.log(
-    textoDelPlan(plan, `bvsala init · BiVelio Savings Layer ${BV_SALA_VERSION}`, "npx @bivelio/savings-layer@latest init", {
+    textoDelPlan(plan, `bvsala init · UnTwice by BiVelio ${BV_SALA_VERSION}`, "npx @bivelio/savings-layer@latest init", {
       escribira: opciones.escribir,
     }),
   );

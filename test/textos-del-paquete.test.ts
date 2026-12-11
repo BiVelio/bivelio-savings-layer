@@ -369,11 +369,19 @@ describe("`bvsala doctor` e `init` (grupo 3)", () => {
 
 describe.skipIf(process.platform === "win32")("`bvsala --help` (grupo 3), ejecutado de verdad", () => {
   let ayuda = "";
+  let primeraLinea = "";
   beforeAll(() => {
     exigirBinCompilado();
     const r = spawnSync(process.execPath, [BIN, "--help"], { encoding: "utf8", env: { PATH: process.env.PATH ?? "" } });
     expect(r.status).toBe(0);
+    primeraLinea = r.stdout.split("\n")[0] ?? "";
     ayuda = plano(r.stdout);
+  });
+
+  it("la primera línea nombra UnTwice by BiVelio y el motor BV-SALA, con la versión del paquete", () => {
+    const version = (JSON.parse(leer("package.json")) as { version: string }).version;
+    expect(primeraLinea).toBe(`bvsala ${version} — UnTwice by BiVelio (engine: BV-SALA)`);
+    expect(ayuda).not.toContain("BiVelio Savings Layer");
   });
 
   it("dice las dos frases comunes y nombra la variable de solo observar", () => {

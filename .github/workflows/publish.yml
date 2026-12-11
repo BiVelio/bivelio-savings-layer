@@ -3,7 +3,7 @@ name: publish
 # Publish @bivelio/savings-layer to the PUBLIC npm registry on a published GitHub
 # Release. The package is open core (Apache-2.0): with no key it runs every local
 # saving lever (COMMUNITY mode, zero telemetry). A BiVelio key is optional and only
-# governs Savings Cloud; a key that is configured but invalid fails closed. Install
+# governs UnTwice Cloud; a key that is configured but invalid fails closed. Install
 # is a friction-free `pnpm add @bivelio/savings-layer`.
 #
 # AUTENTICACIÓN: npm TRUSTED PUBLISHING (OIDC), sin token guardado. GitHub emite

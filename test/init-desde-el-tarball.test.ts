@@ -56,7 +56,7 @@ describe("init desde el tarball, como lo corre el cliente", () => {
     const r = spawnSync(process.execPath, [bin, "init"], { cwd: proyecto, env: ENTORNO(), encoding: "utf8", timeout: 30_000 });
     expect(r.status, r.stderr).toBe(0);
     const version = (JSON.parse(readFileSync(join(RAIZ, "package.json"), "utf8")) as { version: string }).version;
-    expect(r.stdout).toContain(`bvsala init · BiVelio Savings Layer ${version}`);
+    expect(r.stdout).toContain(`bvsala init · UnTwice by BiVelio ${version}`);
     expect(r.stdout).toMatch(/LLM calls:  the SDK directly \(no framework\) with OpenAI models → @bivelio\/savings-layer/);
     // Ya es dependencia: solo falta el tokenizador exacto.
     expect(r.stdout).toMatch(/npm i gpt-tokenizer/);
