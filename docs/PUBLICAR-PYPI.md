@@ -140,6 +140,36 @@ un repositorio privado (hoy es público), así que antes de publicar no lo leía
 cliente. La web sí era pública: esa nota cambia en su propio PR, que se fusiona solo con el paquete ya
 servido por PyPI.
 
+## La página de PyPI: el README de GitHub, más el cliente de Python
+
+Desde la 1.2.7, `packages/python/README.md` (lo que PyPI pinta) **no se edita a
+mano**: lo genera `scripts/readme-pypi.ts` con el `README.md` de la raíz entero y en
+su orden (el de GitHub y npm, imágenes incluidas) y las dos secciones de
+`packages/python/README-python.md`: «Python client on PyPI» tras el anuncio y
+«Python client reference» al final, antes de «Thank you».
+
+```bash
+pnpm exec tsx scripts/readme-pypi.ts           # después de tocar README.md o README-python.md
+pnpm exec tsx scripts/readme-pypi.ts --check   # ¿está al día?
+```
+
+`test/readme-pypi.test.ts` falla si no está al día, si hay un enlace o una imagen
+relativos (en pypi.org dan 404) o si un `#ancla` no tiene su título. Las anclas
+funcionan en PyPI: su renderizador (`readme-renderer[md]` 46.0 con comrak, el que
+fija pypi/warehouse) pone a cada título el id `user-content-<ancla>` y reescribe los
+`href="#…"` con ese prefijo. Para verlo como lo verá PyPI, en un entorno aparte y,
+como el resto, fijado por versión y por hash (`packages/python/requirements-pagina.txt`:
+`readme-renderer[md]` 46.0, comrak 0.0.16 y nh3 0.3.8, las de warehouse; no se usa
+para publicar):
+
+```bash
+md="$(mktemp -d)" && python -m venv "$md/venv"
+"$md/venv/bin/python" -m pip install --require-hashes --only-binary :all: -r packages/python/requirements-pagina.txt
+"$md/venv/bin/python" -m readme_renderer packages/python/README.md -o "$md/pypi.html"
+```
+
+`twine check --strict` no renderiza Markdown: no sustituye a esa comprobación.
+
 ## Versiones siguientes
 
 1. Subir `__version__` en `packages/python/src/bvsala/__init__.py` y fusionar.

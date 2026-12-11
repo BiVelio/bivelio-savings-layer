@@ -30,6 +30,7 @@ import { cableado } from "../gateway/init-fragmentos.js";
 import { conFicheros, detectar, planear, textoDelPlan, type SondaDeProyecto } from "../gateway/init.js";
 import { NIVELES_QUE_REBAJAN } from "../gateway/esfuerzo.js";
 import { BIN, RAIZ, exigirBinCompilado } from "./helpers/bvsala-proceso.js";
+import { seccionesMarcadas } from "../scripts/readme-pypi.js";
 
 /**
  * LO QUE VIAJA DENTRO DEL PAQUETE DICE LO QUE HACE LA 1.2.4.
@@ -56,13 +57,18 @@ const leer = (ruta: string): string => readFileSync(join(RAIZ, ruta), "utf8");
 const plano = (s: string): string => s.replace(/\s+/g, " ");
 const readme = plano(leer("README.md"));
 const pypi = plano(leer("packages/python/README.md"));
+// Desde la 1.2.7 la página de PyPI lleva el README de la raíz entero (scripts/readme-pypi.ts):
+// lo que tiene que DECIR el cliente de Python se busca solo en sus secciones, o
+// cualquier frase del README de la raíz lo daría por bueno. Lo que NO debe decir
+// se sigue buscando en la página entera (`pypi`).
+const pypiPython = plano(seccionesMarcadas(leer("packages/python/README.md")).join("\n\n"));
 const guiaDeTerminales = plano(leer("docs/terminales/README.md"));
 const guias = readdirSync(join(RAIZ, "docs/terminales")).filter((f) => f.endsWith(".md"));
 
 describe("m17 · una sola frase sobre qué palancas van encendidas, igual en todos los sitios", () => {
   it("el README de npm y el de PyPI dicen la frase del SDK, palabra por palabra", () => {
     expect(readme).toContain(FRASE_PALANCAS_SDK);
-    expect(pypi).toContain(FRASE_PALANCAS_SDK);
+    expect(pypiPython).toContain(FRASE_PALANCAS_SDK);
   });
 
   it("la frase del SDK nombra las seis de por defecto y ninguna de las que se encienden a mano", () => {
@@ -86,7 +92,7 @@ describe("m17 · una sola frase sobre qué palancas van encendidas, igual en tod
 
   it("el README, PyPI y la guía de terminales dicen la frase del gateway: una de por defecto", () => {
     expect(readme).toContain(FRASE_PALANCAS_GATEWAY);
-    expect(pypi).toContain(FRASE_PALANCAS_GATEWAY);
+    expect(pypiPython).toContain(FRASE_PALANCAS_GATEWAY);
     expect(guiaDeTerminales).toContain(FRASE_PALANCAS_GATEWAY);
     // 1.2.4 · Medir = sin clave; con una licencia de pago, el gateway como la 1.2.3.
     expect(guiaDeTerminales).toContain(FRASE_CLAVE_DE_SERVICIO_Y_PALANCAS);
@@ -119,13 +125,13 @@ describe("m17 · una sola frase sobre qué palancas van encendidas, igual en tod
 describe("m01 · la clave solo añade la nube; Measure ya no apaga nada; la sombra es opcional", () => {
   it("el README y PyPI dicen que la clave no apaga ninguna palanca, con la misma frase", () => {
     expect(readme).toContain(FRASE_LA_CLAVE_SOLO_ANADE);
-    expect(pypi).toContain(FRASE_LA_CLAVE_SOLO_ANADE);
+    expect(pypiPython).toContain(FRASE_LA_CLAVE_SOLO_ANADE);
     // 1.2.4 · y que en el gateway una licencia de pago va como en la 1.2.3 (decisión del dueño).
     const gateway =
       "In the `bvsala` gateway the free Measure license applies the same levers as no key, and a paid license works " +
       "as in 1.2.3: each lever also needs your organization's license to include it, checked fail-closed.";
     expect(readme).toContain(gateway);
-    expect(pypi).toContain(gateway);
+    expect(pypiPython).toContain(gateway);
   });
 
   it("⛔ el párrafo de Measure ya no dice sombra forzada, ni «a lower bound, never part of any commission», ni «the levers need a paid plan»", () => {
@@ -179,7 +185,7 @@ describe("m03 · BiVelio no aloja ninguna caché: fuera «shared caches», y la 
     expect(readme).toContain("A PostgreSQL adapter is a release candidate and is not on npm yet.");
     expect(readme).toContain("| One cache for several machines, in a store you run (for example Redis) | ✅ | ✅ |");
     expect(readme).not.toMatch(/own PostgreSQL/);
-    expect(pypi).toContain("BiVelio hosts no cache.");
+    expect(pypiPython).toContain("BiVelio hosts no cache.");
   });
 });
 
@@ -203,7 +209,7 @@ describe("el −82,76 % dice con qué opción y contra qué", () => {
   });
 
   it("PyPI: lo mismo, en su titular", () => {
-    expect(pypi).toMatch(/with the opt-in `savings\.cachePrefix: true` against the layer itself without that option: 0 % → 95 % hit-rate, −82\.76 % per request/);
+    expect(pypiPython).toMatch(/with the opt-in `savings\.cachePrefix: true` against the layer itself without that option: 0 % → 95 % hit-rate, −82\.76 % per request/);
   });
 
   it("⛔ lo que arregló la auditoría sigue: el titular «recomputed from the public artifacts»", () => {
@@ -214,8 +220,8 @@ describe("el −82,76 % dice con qué opción y contra qué", () => {
 describe("Claude Code: el paquete dice que el gateway MIDE, no promete ahorro", () => {
   it("el README, PyPI y la guía de Claude Code dicen cuándo actúa la única palanca de por defecto", () => {
     expect(readme).toMatch(/With a coding agent, the local gateway measures your spend/);
-    expect(pypi).toContain("by default only one acts: cache TTL tuning, which saves only when your client pays per token and asks for the one-hour cache");
-    expect(pypi).toContain("OpenAI traffic is measured when the request reports usage, and by default it is never changed.");
+    expect(pypiPython).toContain("by default only one acts: cache TTL tuning, which saves only when your client pays per token and asks for the one-hour cache");
+    expect(pypiPython).toContain("OpenAI traffic is measured when the request reports usage, and by default it is never changed.");
     const claude = plano(leer("docs/terminales/claude-code.md"));
     expect(claude).toMatch(/By default the gateway \*\*measures\*\* there/);
     expect(claude).toContain("with a claude.ai login, or on an API key with the five-minute cache, that is $0.00 and the line says why");
@@ -468,7 +474,7 @@ describe("verificación final 1.2.4 · la clave trae una dependencia, y se dice"
   });
 
   it("la ficha de PyPI y la guía de terminales dicen la del gateway (arrancar, no 72 h)", () => {
-    expect(pypi).toContain(FRASE_DEPENDENCIA_GATEWAY);
+    expect(pypiPython).toContain(FRASE_DEPENDENCIA_GATEWAY);
     expect(guiaDeTerminales).toContain(FRASE_DEPENDENCIA_GATEWAY);
   });
 
@@ -495,8 +501,8 @@ describe("verificación final 1.2.4 · las cifras de cabecera llevan su condici�
   });
 
   it("PyPI: lo mismo en su titular", () => {
-    expect(pypi).toContain("31.50 % / 75.08 % on a public workload built from GSM8K questions, 30 % of them exact repeats");
-    expect(pypi).toContain("about 41 points of the 75.08 % are Anthropic's cache pricing");
+    expect(pypiPython).toContain("31.50 % / 75.08 % on a public workload built from GSM8K questions, 30 % of them exact repeats");
+    expect(pypiPython).toContain("about 41 points of the 75.08 % are Anthropic's cache pricing");
   });
 
   it("las cifras que se citan son las del paper (30 % de repeticiones, 41,08 puntos)", () => {

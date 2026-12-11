@@ -17,10 +17,16 @@ requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "BiVelio Inc.", email = "support@bivelio.com" }]
-keywords = ["llm", "cost-optimization", "llm-costs", "token-accounting", "openai", "anthropic", "bivelio", "untwice"]
+# Las de npm (package.json) más las que son de este paquete: openai, anthropic y
+# gateway (el cliente habla con el gateway local). Ni caching, ni claude-code, ni
+# typescript: el cliente no cachea ni envuelve agentes (test/readme-pypi.test.ts).
+keywords = ["llm", "cost-optimization", "llm-costs", "token-accounting", "observability", "openai", "anthropic", "gateway", "bivelio", "untwice"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Framework :: AsyncIO",
   "Intended Audience :: Developers",
+  "Natural Language :: English",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
@@ -29,7 +35,9 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
   "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: System :: Monitoring",
   "Typing :: Typed",
 ]
 # Sin clasificador «License :: …»: con `license` como expresión SPDX (PEP 639)
@@ -39,14 +47,20 @@ classifiers = [
 dependencies = []
 
 # «Repository» es el mismo repositorio público que `repository.url` del
-# package.json de npm (test/publicar-pypi.test.ts lo exige).
+# package.json de npm (test/publicar-pypi.test.ts lo exige); Homepage e Issues,
+# los `homepage` y `bugs.url` de npm (test/readme-pypi.test.ts). Documentation es
+# esta misma página en GitHub (el README de GitHub entero más la referencia del
+# cliente de Python): el README de la raíz no documenta `import bvsala`. PyPI admite
+# etiquetas de 32 caracteres como mucho: la de npm tiene 32.
 [project.urls]
 Homepage = "https://untwice.com"
+Documentation = "https://github.com/BiVelio/bivelio-savings-layer/tree/main/packages/python#readme"
 Repository = "https://github.com/BiVelio/bivelio-savings-layer"
+Changelog = "https://github.com/BiVelio/bivelio-savings-layer/blob/main/CHANGELOG.md"
+Issues = "https://github.com/BiVelio/bivelio-savings-layer/issues"
 Pricing = "https://untwice.com/en/pricing/"
 Privacy = "https://untwice.com/en/privacy/"
-Changelog = "https://github.com/BiVelio/bivelio-savings-layer/blob/main/CHANGELOG.md"
-"Gateway (npm)" = "https://www.npmjs.com/package/@bivelio/savings-layer"
+"TypeScript SDK and gateway (npm)" = "https://www.npmjs.com/package/@bivelio/savings-layer"
 
 [tool.hatch.version]
 path = "src/bvsala/__init__.py"
