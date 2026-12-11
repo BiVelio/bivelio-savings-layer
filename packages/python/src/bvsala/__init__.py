@@ -1,4 +1,4 @@
-"""BiVelio Savings Layer for Python — a thin client for the local ``bvsala`` gateway.
+"""UnTwice by BiVelio (formerly BiVelio Savings Layer) for Python — a thin client for the local ``bvsala`` gateway.
 
 The gateway ships in the npm package ``@bivelio/savings-layer`` (start it with
 ``npx @bivelio/savings-layer gateway``). It forwards your requests to the
@@ -25,7 +25,7 @@ from ._gateway import DEFAULT_URL, ENV_URL, REPORT_HEADER, REPORT_HEADERS, Gatew
 from ._keys import REQUEST_ID_HEADER
 from ._report import Calls, Cost, GatewayStatus, Report, Tokens, Totals
 
-__version__ = "1.2.6"
+__version__ = "1.2.7"
 
 __all__ = [
     "BvsalaError",

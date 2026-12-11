@@ -26,4 +26,12 @@ describe("la versión declarada", () => {
   it("es una versión semántica de tres partes, no un texto cualquiera", () => {
     expect(BV_SALA_VERSION).toMatch(/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/);
   });
+
+  // CHANGELOG.md viaja en el tarball: la versión que se publica tiene que llegar con su
+  // entrada, y esa entrada es la primera con número (encima solo cabe «## Unreleased»).
+  it("tiene su entrada en CHANGELOG.md, y es la primera con número", () => {
+    const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
+    const titulos = [...changelog.matchAll(/^## (\S+)/gm)].map((m) => m[1]).filter((t) => t !== "Unreleased");
+    expect(titulos[0], "el primer título con número de CHANGELOG.md").toBe(pkg.version);
+  });
 });

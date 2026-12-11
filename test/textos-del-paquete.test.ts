@@ -369,11 +369,19 @@ describe("`bvsala doctor` e `init` (grupo 3)", () => {
 
 describe.skipIf(process.platform === "win32")("`bvsala --help` (grupo 3), ejecutado de verdad", () => {
   let ayuda = "";
+  let primeraLinea = "";
   beforeAll(() => {
     exigirBinCompilado();
     const r = spawnSync(process.execPath, [BIN, "--help"], { encoding: "utf8", env: { PATH: process.env.PATH ?? "" } });
     expect(r.status).toBe(0);
+    primeraLinea = r.stdout.split("\n")[0] ?? "";
     ayuda = plano(r.stdout);
+  });
+
+  it("la primera línea nombra UnTwice by BiVelio y el motor BV-SALA, con la versión del paquete", () => {
+    const version = (JSON.parse(leer("package.json")) as { version: string }).version;
+    expect(primeraLinea).toBe(`bvsala ${version} — UnTwice by BiVelio (engine: BV-SALA)`);
+    expect(ayuda).not.toContain("BiVelio Savings Layer");
   });
 
   it("dice las dos frases comunes y nombra la variable de solo observar", () => {
@@ -408,8 +416,9 @@ describe.skipIf(process.platform === "win32")("`bvsala --help` (grupo 3), ejecut
     // La cifra que sí cita tiene fuente: el replay de la página de benchmarks (apps/web/lib/portada/palanca-ttl.ts).
     expect(ayuda).toContain("a counterfactual replay, not an A/B) it left a net 2.49% of the list-price bill");
     expect(leer("apps/web/lib/portada/palanca-ttl.ts")).toContain("neto: { point: 0.0249,");
-    // Y la fuente que enlaza la muestra: el informe del repositorio, no una página web
-    // que puede cambiar de contenido (untwice.com/en/benchmarks/ no la publica).
+    // Y la fuente que enlaza la muestra: el informe con fecha del repositorio, no una
+    // página web que puede cambiar de contenido (untwice.com/en/benchmarks/ enseña hoy
+    // la fila «Net +2.49% · $113.45», pero la ayuda viaja congelada en el tarball).
     expect(ayuda).toContain("https://github.com/BiVelio/bivelio-savings-layer/blob/main/docs/benchmarks/2026-10-03/ttl.md");
     expect(leer("docs/benchmarks/2026-10-03/ttl.md")).toContain("**+$113,45 (+2,49 %)**");
   });

@@ -181,53 +181,29 @@ const nextConfig = {
       beforeFiles: [{ source: "/robots.txt", has: SOLO_EN_APP, destination: "/api/robots-de-app" }],
     };
   },
-  /**
-   * La landing de marketing ES la página React de `app/[locale]/page.tsx`. Hubo una
-   * versión estática previa en `public/landing.html` que se quedó publicada por
-   * inercia: nadie la enlazaba, pero era alcanzable por URL, `robots.ts` no la
-   * bloqueaba —así que era indexable— y anunciaba el precio en DÓLARES cuando Stripe
-   * cobra euros. Además llevaba incrustado el banco de pruebas MOCK antiguo.
-   *
-   * Se ha borrado, y su URL se redirige en vez de dar 404 para no romper enlaces
-   * externos y para que los buscadores trasladen el histórico a la página buena.
-   *
-   * Se fija `statusCode: 301` explícitamente en vez de `permanent: true`, que en Next
-   * emite **308**. Los dos son permanentes y Google los trata igual, pero el 301 lo
-   * entiende cualquier cliente viejo o comprobador de enlaces. Son mutuamente
-   * excluyentes: o uno, o el otro.
-   *
-   * Destino `/` y no `/es`: el middleware negocia el idioma del visitante. Mandar a
-   * `/es` serviría español a quien llegue desde un enlace en inglés, que es otra
-   * variante del mismo problema que esto viene a cerrar.
-   */
   /*
-   * `/migrate-to-0.5` SIN IDIOMA ya no se redirige aquí (fase 4, 11-12-2026).
+   * SIN `redirects()` DESDE EL 11-12-2026. Las que había aquí corrían ANTES que
+   * el middleware y valían igual en todos los hosts, y en savings.bivelio.com
+   * eso eran dos saltos hasta untwice.com:
+   *  - `/landing.html` (la landing estática que se borró), 301 a `/`;
+   *  - `/.well-known/llms.txt` y `/.well-known/llms-full.txt` (auditoría SEO,
+   *    2026-11-30), 308 a `/llms.txt` y `/llms-full.txt`.
+   * Ahora las decide lib/hosts/reglas.ts (`DIRECCIONES_VIEJAS`), que es quien
+   * conoce el host: en savings y su copia, un solo 308 de un día a la gemela de
+   * untwice.com; en app.untwice.com, 307 allí; en los demás hosts, lo de antes,
+   * con el mismo código. Ahí está también por qué existe cada una.
+   *
+   * `/migrate-to-0.5` SIN IDIOMA tampoco se redirige aquí (fase 4, 11-12-2026).
    * Aquí iba con un 301 a `/en/migrate-to-0.5` en el mismo host: el `matcher`
    * del middleware excluía entonces toda ruta con un punto, y ya no. Ahora la
    * ve el middleware, como a cualquier otra página: en savings.bivelio.com
-   * y su copia es un solo 308 a la gemela inglesa de untwice.com
-   * (https://untwice.com/en/migrate-to-0.5), y no dos saltos (este 301 y
-   * luego el 308); en app.untwice.com, un 307 allí mismo. En los demás hosts
-   * (desarrollo, previews), y si volviera a esperar a su gemela
-   * (`ESPERAN_A_SU_GEMELA`, lib/hosts/reglas.ts, vacía desde el 11-12-2026),
-   * next-intl le pone el idioma (307, en el mismo host; la página existe en
-   * los doce, con la canónica en /en).
+   * y su copia es un solo 308 a su gemela sin idioma de untwice.com
+   * (https://untwice.com/migrate-to-0.5, que elige el idioma allí); en
+   * app.untwice.com, un 307 allí mismo. En los demás hosts (desarrollo,
+   * previews), y si volviera a esperar a su gemela (`ESPERAN_A_SU_GEMELA`,
+   * vacía desde el 11-12-2026), next-intl le pone el idioma (307, en el mismo
+   * host; la página existe en los doce, con la canónica en /en).
    */
-  /*
-   * `/.well-known/llms.txt` y `/.well-known/llms-full.txt` (auditoría SEO,
-   * 2026-11-30). La propuesta de llmstxt.org pone los ficheros en la raíz, pero
-   * algunos comprobadores y agentes los buscan también ahí. Sin esto, next-intl
-   * los llevaba a `/en/.well-known/llms.txt`, que es un 404: una redirección que
-   * acaba en 404 es peor que un 404. Las redirecciones de aquí corren ANTES del
-   * middleware, así que su `matcher` no cambia.
-   */
-  async redirects() {
-    return [
-      { source: "/landing.html", destination: "/", statusCode: 301 },
-      { source: "/.well-known/llms.txt", destination: "/llms.txt", statusCode: 308 },
-      { source: "/.well-known/llms-full.txt", destination: "/llms-full.txt", statusCode: 308 },
-    ];
-  },
 };
 
 export default withNextIntl(nextConfig);

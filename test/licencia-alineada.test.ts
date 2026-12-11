@@ -234,15 +234,48 @@ describe("la LICENSE remite a páginas que existen", () => {
     }
   };
 
-  it("⛔ la «Published Pricing» de la §6 es /pricing, y la ruta existe en la web", () => {
-    expect(plano(seccion(6))).toContain('https://savings.bivelio.com/pricing (the "Published Pricing")');
-    expect(existe("../apps/web/app/[locale]/pricing/page.tsx")).toBe(true);
+  // Precios y privacidad viven en untwice.com (decisión del CEO, 11-12-2026).
+  // La LICENSE cita la página sin idioma, que elige el idioma allí, y es
+  // EXACTAMENTE la gemela a la que savings.bivelio.com manda /pricing y
+  // /privacy: quien siga la dirección vieja acaba en la misma página que quien
+  // lea la nueva. Eso lo fija apps/web/hosts-y-redirecciones.test.ts (este
+  // fichero no puede importar lib/hosts/reglas.ts: usa el alias `@/` de la web,
+  // que el typecheck de la raíz no resuelve).
+  //
+  // Que la página citada EXISTA no se ve desde aquí: es de otro repositorio
+  // (UnTwice). Lo comprueba desde fuera, cada 6 h, el vigilante (paso (b),
+  // filas `sin_idioma /pricing` y `/privacy`: el 308 de savings hasta ella, y
+  // que allí elija el idioma y la página responda 200), y aquí se exige que
+  // esas dos filas sigan, con la dirección EXACTA de la LICENSE. Lo que sí
+  // está en este repositorio es la página de savings de la que es gemela: sus
+  // pruebas (lib/legal/precios-publicados.test.ts, lo-que-sale.test.ts) atan
+  // su contenido al código, y por eso se exige que siga existiendo.
+  const vigilante = leer("../.github/workflows/vigilante.yml");
+  const vigila = (ruta: string, gemela: string) =>
+    vigilante.split("\n").some((l) => l.trim().split(/\s+/).join(" ") === `sin_idioma ${ruta} ${gemela}`);
+  /** La LICENSE del paquete de Postgres lleva su propia copia de las §5 y §6. */
+  const licenciaPostgres = leer("../packages/persistence-postgres/LICENSE");
+
+  it("⛔ la «Published Pricing» de la §6 es https://untwice.com/pricing/, y el vigilante comprueba que responde", () => {
+    expect(plano(seccion(6))).toContain('https://untwice.com/pricing/ (the "Published Pricing")');
+    expect(licencia).not.toMatch(/savings\.bivelio\.com\/pricing/);
+    expect(vigila("/pricing", "https://untwice.com/pricing/")).toBe(true);
+    expect(existe("../apps/web/app/[locale]/pricing/page.tsx"), "la página de savings de la que es gemela").toBe(true);
   });
 
-  it("⛔ la §5 remite a /privacy para cada campo y su retención, y la ruta existe en la web", () => {
-    expect(plano(seccion(5))).toContain("is further described at https://savings.bivelio.com/privacy");
+  it("⛔ la §5 remite a https://untwice.com/privacy/ para cada campo y su retención, y el vigilante comprueba que responde", () => {
+    expect(plano(seccion(5))).toContain("is further described at https://untwice.com/privacy/.");
     expect(plano(seccion(5))).not.toMatch(/BiVelio's privacy terms/);
-    expect(existe("../apps/web/app/[locale]/privacy/page.tsx")).toBe(true);
+    expect(licencia).not.toMatch(/savings\.bivelio\.com\/privacy/);
+    expect(vigila("/privacy", "https://untwice.com/privacy/")).toBe(true);
+    expect(existe("../apps/web/app/[locale]/privacy/page.tsx"), "la página de savings de la que es gemela").toBe(true);
+  });
+
+  it("⛔ la LICENSE del paquete de Postgres cita las mismas dos direcciones de untwice.com", () => {
+    const texto = plano(licenciaPostgres);
+    expect(texto).toContain('https://untwice.com/pricing/ (the "Published Pricing")');
+    expect(texto).toContain("is further described at https://untwice.com/privacy/.");
+    expect(licenciaPostgres).not.toMatch(/savings\.bivelio\.com\/(pricing|privacy)/);
   });
 
   it("el README (npm) enlaza las dos páginas, en untwice.com", () => {
