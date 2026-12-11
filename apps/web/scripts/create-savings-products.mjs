@@ -1,9 +1,18 @@
 /**
- * Crea en Stripe los dos productos de BiVelio Savings, con la misma jerga que
- * BiVelio Shield: dos productos separados, precio por asiento en EUR.
+ * SCRIPT HISTÓRICO: crea en Stripe los dos productos del plan ANTERIOR por
+ * asiento (el de 4 €), con la misma jerga que BiVelio Shield: dos productos
+ * separados, precio por asiento en EUR. No hace falta volver a ejecutarlo.
  *
- *   BiVelio Savings — Monthly seat   4,00 €/asiento/mes
- *   BiVelio Savings — Annual seat   39,00 €/asiento/año
+ *   UnTwice Pro - Monthly seat (earlier plan)   4,00 €/asiento/mes
+ *   UnTwice Pro - Annual seat (earlier plan)   39,00 €/asiento/año
+ *
+ * Los nombres siguen la marca del catálogo vivo. En Stripe, el producto mensual
+ * de este plan se llama «UnTwice Pro - Monthly seat (earlier plan)» desde el
+ * 11-12-2026; el anual se archivó el 29-11-2026 y no se renombró. Lo que se vende
+ * hoy son los productos «UnTwice Pro» y «UnTwice Team», creados el 29-11-2026
+ * fuera de estos scripts (`provision-planes.mjs` crea Prices, no productos). Si
+ * se volviera a ejecutar, crearía dos productos NUEVOS con los nombres de arriba.
+ * Los precios son los de entonces y NO se tocan.
  *
  * Cero dependencias: usa `fetch` contra la API de Stripe. Tu clave secreta se lee
  * del entorno y NUNCA se escribe ni se versiona.
@@ -66,9 +75,9 @@ async function crearProductoConPrecio(nombre, unitAmount, interval, nickname) {
 }
 
 try {
-  console.log("Creando catálogo de BiVelio Savings...\n");
-  const monthly = await crearProductoConPrecio("BiVelio Savings — Monthly seat", 400, "month", "Savings monthly (per seat)");
-  const annual = await crearProductoConPrecio("BiVelio Savings — Annual seat", 3900, "year", "Savings annual (per seat)");
+  console.log("Creando el catálogo anterior de UnTwice (plan por asiento)...\n");
+  const monthly = await crearProductoConPrecio("UnTwice Pro - Monthly seat (earlier plan)", 400, "month", "UnTwice monthly (per seat, earlier plan)");
+  const annual = await crearProductoConPrecio("UnTwice Pro - Annual seat (earlier plan)", 3900, "year", "UnTwice annual (per seat, earlier plan)");
 
   console.log("\n────────────────────────────────────────────────");
   console.log("LISTO. Pega estos dos valores cuando configuremos el entorno:\n");
