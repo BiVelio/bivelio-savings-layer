@@ -56,8 +56,9 @@
    el logotipo de UnTwice, texto y SVG en línea: su corte en el móvil (520px,
    porque aquí la cuenta ocupa la derecha) está en untwice-panel.css. */
 .app-brand { flex: none; }
-.app-spacer { margin-left: auto; }
-.app-account { display: flex; align-items: center; gap: 12px; }
+/* La cuenta va a la derecha por su margen automático. Antes lo hacía un
+   `.app-spacer` vacío, que se llevaba un hueco más de la barra (11-12-2026). */
+.app-account { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 /* El correo ES el enlace a Cuenta (privacy, 06-09): la única cosa de la barra
    que la gente ya intentaba pulsar. Tinta, no azul: es identidad, no acción. */
 .app-account .email {
@@ -266,7 +267,11 @@
 .app-ctx-sep { flex: none; font-size: 20px; font-weight: 300; line-height: 1; color: var(--line-strong); }
 .app-ctx .app-org { font-size: 13.5px; font-weight: 500; color: var(--ink); max-width: 24ch; }
 .app-ctx .app-plan { flex: none; }
-.app .app-account { gap: 4px; min-width: 0; }
+/* `flex: none`: tour, idioma y cuenta no encogen nunca. Con `min-width: 0` la
+   cuenta se repartía el recorte con el contexto y el avatar acababa fuera de
+   la ventana (11-12-2026). Lo que cede, y en qué orden, está en «La barra en
+   estrecho», más abajo. */
+.app .app-account { gap: 4px; flex: none; }
 /* «Ver tour»: botón fantasma con línea; en estrecho, solo el icono. */
 .app-tour {
   display: inline-flex; align-items: center; gap: 7px; flex: none; cursor: pointer;
@@ -1583,13 +1588,65 @@
 @media (max-width: 520px) {
   .app-topbar .app-ctx { display: flex; gap: 8px; }
   .app-topbar .app-ctx-sep { display: none; }
-  .app-topbar .app-ctx .app-org { display: block; font-size: 14px; max-width: none; min-width: 0; }
+  .app-topbar .app-ctx .app-org { font-size: 14px; max-width: none; }
   .app-topbar .app-ctx .app-plan { display: inline-flex; height: 22px; padding: 0 8px; font-size: 11px; }
   .app-topbar .lang-trigger { padding: 0 8px; }
 }
 @media (pointer: coarse) {
   .app-topbar .app-tour, .app-topbar .lang-trigger { height: 44px; }
   .app-topbar .app-tour { min-width: 44px; }
+}
+
+/* ── La barra en estrecho: qué cede, y en qué orden (11-12-2026) ──────────
+   Medido en un Chrome de verdad: de 320 a 768 px la barra era más ancha que
+   la ventana en todos los planes, Gratis incluido (y a 1024 px con nombres
+   largos), y el botón de la cuenta (avatar, correo y flecha) quedaba cortado
+   por la derecha; a 320, casi entero fuera. html y body llevan
+   `overflow-x: clip`, así que ninguna barra de desplazamiento lo delataba.
+   Ahora la marca, «Ver tour», el idioma y la
+   cuenta no encogen nunca (`flex: none` en `.app-account`) y lo que cede es
+   esto, siempre sin perder nada:
+     1. el nombre de la organización, que se recorta con puntos suspensivos
+        y, si no le caben ni dos letras, sale de la vista. Sigue en el
+        `title`, en el árbol accesible y en la cabecera del menú de la cuenta;
+     2. por debajo de 1024 px, el correo junto al avatar. Sigue en el nombre
+        accesible del botón y en el menú;
+     3. a ≤520 px, la píldora del plan parte su texto en dos líneas antes que
+        salirse («Betaald / abonnement»): el plan se sigue leyendo entero;
+     4. a ≤360 px, la flecha de la cuenta y el código del idioma. El código
+        sigue en el nombre accesible del botón del idioma.
+   Con el dedo, todo lo que se pulsa en la barra mide al menos 44 × 44 px
+   (la marca, en el móvil, medía 36 × 19). */
+/* El nombre: `flex-shrink` alto para que encoja él antes que nada. Si le
+   quedan menos de 2,75 em, el texto salta a una segunda línea que el alto de
+   una sola recorta: sale de la vista sin dejar unos puntos suspensivos
+   sueltos, y sin salir del árbol accesible. El `::before` vacío, de una línea
+   de alto, es lo que deja saltar al texto (el primer elemento de una línea
+   nunca salta) y lo que empuja la segunda línea fuera de la caja. */
+.app-topbar .app-ctx .app-org { display: flex; flex-wrap: wrap; flex: 0 1000 auto; min-width: 0; height: 1.3em; line-height: 1.3; }
+.app-topbar .app-ctx .app-org::before { content: ""; flex: none; width: 0; height: 1.3em; }
+.app-topbar .app-org-nombre { flex: 1 1 2.75em; min-width: 2.75em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1023px) {
+  .app-topbar .ui-pmc__trigger-text { display: none; }
+  .app-topbar .ui-pmc__trigger { gap: 4px; padding: 0 6px 0 4px; }
+}
+@media (max-width: 520px) {
+  .app .app-topbar { gap: 8px; }
+  /* La píldora no encoge mientras al nombre le quede sitio que ceder: solo
+     parte su texto cuando el contexto entero ya no da para una línea (el
+     `- 8px` es el hueco que deja el nombre, aunque se haya quedado en nada). */
+  .app-topbar .app-ctx .app-plan { flex: none; max-width: calc(100% - 8px); height: auto; min-height: 22px; padding: 3px 8px; border-radius: 11px; line-height: 1.15; text-align: center; white-space: normal; }
+  .app-topbar .ui-pmc__trigger { gap: 2px; padding: 0 4px; }
+}
+@media (max-width: 360px) {
+  .app .app-topbar { padding: 0 12px; }
+  .app-topbar .ui-pmc__trigger .ui-pmc__chev { display: none; }
+  .app-topbar .ui-pmc__trigger, .app-topbar .lang-trigger { justify-content: center; min-width: 36px; padding: 0; }
+  .app-topbar .lang-trigger-code { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (pointer: coarse) {
+  .app-topbar .app-brand { justify-content: center; min-width: 44px; min-height: 44px; }
+  .app-topbar .lang-trigger, .app-topbar .ui-pmc__trigger { min-width: 44px; }
 }
 
 /* ── El raíl ───────────────────────────────────────────────────────────── */

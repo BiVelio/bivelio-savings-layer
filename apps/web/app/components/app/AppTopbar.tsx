@@ -32,6 +32,14 @@ import type { ModalidadDePago, PlanDelTour } from "./tour-pasos";
  * quita). La semántica no cambia: sin organización LEÍDA no hay nombre ni
  * píldora de plan.
  *
+ * EN ESTRECHO (11-12-2026): la marca, «Ver tour», el idioma y la cuenta no
+ * encogen nunca; cede el contexto. Primero el nombre de la organización
+ * (puntos suspensivos y, si no le caben ni dos letras, fuera de la vista), por
+ * debajo de 1024 px el correo junto al avatar, a ≤520 px la píldora parte su
+ * texto en dos líneas y a ≤360 px se quedan fuera la flecha de la cuenta y el
+ * código del idioma. Lo que sale de la vista sigue en el menú de la cuenta o en
+ * un nombre accesible. El detalle, en «La barra en estrecho» de `panel.css`.
+ *
  * «ESPECTACULAR» 2026-11: la cuenta deja de ser un correo suelto y un botón de
  * salir y pasa a ser el Profile Menu de affectUI (`CuentaMenu`). La tarjeta
  * dice lo que el panel ya sabe —organización, correo, rol y plan— y enlaza a
@@ -139,15 +147,17 @@ export async function AppTopbar({
       </Link>
       {orgName || planLabel ? (
         // `data-tour="plan"`: el paso de la guía que cuenta tu plan (en los de
-        // pago). A ≤520 px la barra esconde nombre y píldora, y la guía usa
-        // «Cuenta» en su lugar (`tour-pasos.ts`).
+        // pago). La píldora se ve en todos los anchos; si el contexto no se
+        // viera, la guía usaría «Cuenta» en su lugar (`tour-pasos.ts`).
         <div className="app-ctx" data-tour="plan">
           <span className="app-ctx-sep" aria-hidden>
             /
           </span>
           {orgName ? (
+            // El nombre va en su propio `span` para poder salir de la vista
+            // cuando no le caben ni dos letras (`.app-org-nombre`, panel.css).
             <span className="app-org" title={a("orgLabel", { org: orgName })}>
-              {orgName}
+              <span className="app-org-nombre">{orgName}</span>
             </span>
           ) : null}
           {planLabel ? (
@@ -161,7 +171,6 @@ export async function AppTopbar({
           ) : null}
         </div>
       ) : null}
-      <div className="app-spacer" />
       <div className="app-account">
         <TourGuide
           guia={guia}

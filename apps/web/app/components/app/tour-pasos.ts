@@ -79,8 +79,9 @@ export const ancla = (valor: string) => `[data-tour="${valor}"]`;
 /** Los destinos de cada paso, en orden de preferencia. Vacío = centrado. */
 const DESTINOS: Record<IdDelPaso, readonly string[]> = {
   welcome: [],
-  // La organización y la píldora del plan (`.app-ctx`, barra superior). A
-  // ≤520 px la barra esconde los dos: entonces «Cuenta», que dice lo mismo.
+  // La organización y la píldora del plan (`.app-ctx`, barra superior). La
+  // píldora se ve en todos los anchos (11-12-2026); si el contexto no se
+  // viera, «Cuenta», que dice lo mismo.
   plan: [ancla("plan"), ancla("nav-account")],
   // El titular del Resumen (las dos ramas de `VerdictHero`).
   verdict: [ancla("verdict")],
@@ -224,8 +225,8 @@ export function pasosDelRecorrido(
 }
 
 /**
- * ¿Se ve? Existe, ocupa SITIO —ancho y alto, no solo una caja: a ≤520 px la
- * barra deja su `.app-ctx` con la barra «/» sola— y no está dentro de un
+ * ¿Se ve? Existe, ocupa SITIO —ancho y alto, no solo una caja vacía que
+ * quede en la barra— y no está dentro de un
  * `[hidden]` (React deja lo que llega por streaming en un `<div hidden>` hasta
  * el fotograma siguiente).
  */
