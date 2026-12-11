@@ -31,7 +31,8 @@ export async function MedirSavingsCard({ usage, conComision }: { usage: UsageRol
   const real = ahorroRealDeMedir(usage);
   const haySombra = s.habriasAhorradoUsd != null && s.habriasAhorradoUsd > 0;
   return (
-    <section className="card card-pad" data-testid="medir-savings-card">
+    // `data-tour="medir"`: el paso de la guía de Measure que explica esta tarjeta.
+    <section className="card card-pad" data-testid="medir-savings-card" data-tour="medir">
       <p className="eyebrow">{t("card.eyebrow")}</p>
       <div className="n card-title">{t("card.title")}</div>
       {real.hay ? (

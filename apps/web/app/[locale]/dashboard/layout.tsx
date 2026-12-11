@@ -34,7 +34,9 @@ import { MensajesCliente } from "@/i18n/MensajesCliente";
 import { destinoDeLaPeticion } from "@/lib/auth/destino";
 import { HostDelServidor } from "@/lib/hosts/HostDelServidor";
 import { hostDe } from "@/lib/hosts/reglas";
+import { preciosSinComision } from "@/lib/stripe/env";
 import { authConfigured } from "@/lib/supabase/env";
+import { ambitoDelTour, guiaDelTour } from "./guia-del-tour";
 import { loadDashboard, planDeLaBarra } from "./load";
 
 export const dynamic = "force-dynamic";
@@ -83,6 +85,9 @@ export default async function DashboardLayout({
   // las condiciones junto al botón de pagar salen ya en otra pestaña (AUTH-M1),
   // sin esperar a que hidrate. El panel ya es dinámico: no cuesta nada.
   const host = hostDe((await headers()).get("host"));
+  // La guía del panel, por plan (`guia-del-tour.ts`): de la misma lectura que
+  // la píldora, y con su marca de «vista» por persona (un resumen del id).
+  const { guia, modalidad } = guiaDelTour({ conSesion: Boolean(user), ctx, orgFallo }, preciosSinComision());
 
   return (
     // Los componentes cliente del panel piden su parte del catálogo (`panel`):
@@ -100,6 +105,9 @@ export default async function DashboardLayout({
             plan={planDeLaBarra(ctx)}
             orgName={ctx.org?.name ?? ""}
             role={ctx.role}
+            guia={guia}
+            modalidad={modalidad}
+            ambito={ambitoDelTour(user?.id)}
           />
           <div className="app-body">
             <AppSidebar role={ctx.role} unknownOrg={orgFallo} />

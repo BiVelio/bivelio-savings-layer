@@ -86,23 +86,87 @@
       "steps": {
         "welcome": {
           "title": "Welcome to UnTwice",
-          "body": "This dashboard shows what you spend on LLMs and what the layer saves, measured on your own traffic. Anything not measured is said in words, never shown as a zero."
+          "body": "This dashboard shows what you spend on LLMs and what the layer saves, measured on your own traffic. Anything not measured is said in words, never shown as a zero.",
+          "bodyPaid": "Your organization is on a paid plan. This guide shows you, step by step, where everything it includes lives and what it is for.",
+          "bodyMeasure": "Your organization uses the free Measure license: the layer applies its levers and this dashboard measures what you save, within Measure's limits. This guide shows you where everything is and, at the end, what a paid plan adds.",
+          "bodySinPlan": "Right now you have no active license, so this dashboard isn't measuring anything yet. This guide shows you where everything is and how to get started.",
+          "controls": "Move on with “{next}” and go back with “{prev}”. You can close it at any time and pick it up again from the “{open}” button in the top bar."
         },
-        "nav": {
-          "title": "Three groups, one path",
-          "body": "Get started takes you to the overview and the install guide. Save holds the proof and the statement. Your organization holds machines and the account."
+        "plan": {
+          "title": "Your plan: {plan}",
+          "wherePill": "At the top, next to your organization's name, the “{pill}” label always tells you which plan this dashboard runs on.",
+          "whereAccount": "In “{account}” you can always see which plan your organization is on.",
+          "howPro": "Pro is paid per seat. A seat is a machine or service identity that uses the layer, not a person: you can invite your whole team without changing what you pay.",
+          "howTeam": "Team is a fixed fee that already includes a number of seats. A seat is a machine or service identity that uses the layer, not a person: you can invite your whole team without changing what you pay.",
+          "howOther": "Your organization pays under its own arrangement. “{extracto}” explains how your bill is worked out, with your own numbers.",
+          "paidMeasures": "On a paid plan, this dashboard measures all your seats and all your traffic, without the caps of the free Measure license.",
+          "manageYes": "Seats, card and billing details are changed from “{account}”; you'll see how at the end of this guide.",
+          "manageNo": "Changes to the plan, the seats or the payment method are made by someone with the “{owner}”, “{admin}” or “{billing}” profile."
+        },
+        "verdict": {
+          "title": "What you save, at a glance",
+          "body": "This headline sums up what you have spent on language models and what the layer has saved you over the chosen period, measured on your own traffic.",
+          "bodyOverview": "In “{overview}”, the results section opens with a headline that sums up what you have spent on language models and what the layer has saved you over the chosen period, measured on your own traffic.",
+          "range": "The headline's period selector changes the days it covers. The period travels in the page address, so you can share it or come back to it.",
+          "words": "Anything that can't be measured yet is said in words, never shown as a zero: a zero would be an invented figure."
+        },
+        "medir": {
+          "title": "Your savings with Measure",
+          "body": "This card keeps measured and estimated apart. Measured comes from your own provider's meter; estimated is the calls the layer avoided, valued at list price.",
+          "bodyOverview": "In “{overview}”, in the same section as the headline, a card keeps measured and estimated apart. Measured comes from your own provider's meter; estimated is the calls the layer avoided, valued at list price.",
+          "shadow": "If any machine only observes (an older client or observe-only mode), you'll also see “{shadow}”: it's hypothetical, labelled as such, and never added to your real savings.",
+          "free": "What you save with Measure is never billed: the license is free."
         },
         "setup": {
           "title": "First steps and your progress",
-          "body": "The product measures the setup milestones. Select one to open its instructions: it only turns done when the real signal arrives."
+          "body": "This card follows your setup milestone by milestone: the account, the license, installing the layer, the first real request and the first report. Select a milestone to open its instructions.",
+          "bodyEntryKeys": "“{install}” has the step-by-step install guide: your license and key, installing the layer with the SDK or the gateway, and the first real request.",
+          "bodyEntryView": "“{install}” has the step-by-step install guide. Keys are created by someone with the “{owner}” or “{admin}” profile; from there you can follow how the setup is going.",
+          "bodyEntry": "“{install}” has the step-by-step install guide.",
+          "signal": "Each milestone turns “{done}” only when the product receives the real signal; nobody ticks it by hand."
         },
         "proof": {
           "title": "Proof and evidence",
-          "body": "Three tabs: the public benchmark, your own A/B and the verifier. Reference data is never presented as yours."
+          "intro": "“{proof}” gathers, in three tabs, the evidence that the savings are real.",
+          "bench": "“{proof}” shows what the public benchmark measured, with its interval: it is a reference and is never presented as your savings.",
+          "yourBench": "“{yourBench}” compares, on a sample of your own traffic, each optimized request with the same one unoptimized, both measured by your provider. It works once you turn on verification sampling.",
+          "verify": "“{verify}” works out in your browser how much you would save with your own usage data; nothing leaves the page."
+        },
+        "extracto": {
+          "title": "Your statement",
+          "body": "“{extracto}” keeps three things apart: what you spent and saved in the period, measured; how your contract is billed; and the commission history, an older arrangement closed to new sign-ups.",
+          "fixed": "With {plan} you pay a fee whether you save or not, and there is no commission on what you save.",
+          "other": "There you can see, with your numbers, the arrangement your organization is billed under."
         },
         "team": {
-          "title": "Your team · Account and plan",
-          "body": "Invite people and assign roles. A member is not a seat: seats are machines or service identities. Check your plan, seats and billing, and manage the subscription from here."
+          "title": "Your team and their profiles",
+          "body": "In “{team}” you invite people by email and choose their profile: “{member}” sees the dashboard; “{billing}” can also subscribe and manage billing; “{admin}” can do everything except transfer ownership, which only “{owner}” can do.",
+          "seats": "A person is not a seat: seats are the machines or service identities that use the layer."
+        },
+        "machines": {
+          "title": "Machines and seats",
+          "body": "In “{maquinas}” you see every machine or service identity that uses the layer: those are your seats, counted per calendar month.",
+          "count": "The figure next to “{maquinas}” shows how many of the seats you pay for are in use this month.",
+          "overage": "If you use more seats than you've contracted in a month, the excess is billed when the month closes; “{account}” explains how, depending on whether you pay monthly or yearly.",
+          "measure": "Measure measures up to {seats, number} seats a month. If you use more, the layer keeps saving on all your machines, but the dashboard stops measuring the ones over that cap."
+        },
+        "billing": {
+          "title": "Manage your plan",
+          "body": "In “{account}” you see your plan and your seats. The “{manage}” button opens Stripe's payment portal.",
+          "portal": "There you change your card, download your invoices, correct your billing details and adjust the number of seats.",
+          "cancel": "You can also cancel: the plan stays active until the end of the period you've already paid for.",
+          "bodyOther": "In “{account}” you see your plan and your seats, and your organization's subscription is managed from there."
+        },
+        "upgrade": {
+          "titleMeasure": "What a paid plan adds",
+          "limits": "Measure is free for one organization and measures up to {seats, number} seats and {requests, number} requests a day. Above that the layer keeps saving, but the dashboard stops measuring the excess.",
+          "paid": "A paid plan lifts those caps and measures all your seats and all your traffic. There are two: Pro, paid per seat, and Team, a fixed fee with seats included. Neither charges a commission on what you save.",
+          "buyYes": "If you need one, you can subscribe in “{account}”.",
+          "buyNo": "Subscribing is done by someone with the “{owner}”, “{admin}” or “{billing}” profile.",
+          "titleSinPlan": "How to start measuring",
+          "none": "Without an active license, this dashboard isn't measuring anything yet.",
+          "measureYes": "The Measure license is free and needs no card: you activate it in “{install}”. It measures up to {seats, number} seats and {requests, number} requests a day.",
+          "measureNo": "The Measure license is free and needs no card; someone with the “{owner}” or “{admin}” profile activates it. It measures up to {seats, number} seats and {requests, number} requests a day."
         },
         "account": {
           "title": "Account and plan",
@@ -110,7 +174,8 @@
         },
         "finish": {
           "title": "Replay it anytime",
-          "body": "This tour starts again from “Take the tour”, in the top bar of every dashboard page."
+          "body": "This tour starts again from “Take the tour”, in the top bar of every dashboard page.",
+          "planChange": "If you change plans, the guide for your new plan will show up once, to walk you through what changed."
         }
       }
     }
