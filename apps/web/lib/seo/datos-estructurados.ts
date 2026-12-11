@@ -1,5 +1,5 @@
 import { URL_CORPORATIVA, URL_DEL_CODIGO } from "@/app/components/sitio";
-import { SITE_URL, absolute } from "@/i18n/site";
+import { SITE_URL, absolute, dondeVive } from "@/i18n/site";
 
 /**
  * DATOS ESTRUCTURADOS (JSON-LD, schema.org) de la portada.
@@ -40,7 +40,8 @@ export function sitioWeb(): Nodo {
     "@id": ID_SITIO,
     name: "UnTwice",
     alternateName: ["UnTwice by BiVelio", "BiVelio Savings Layer"],
-    url: `${SITE_URL}/`,
+    // Donde vive (fase 4): la raíz de untwice.com. Los `@id` son solo nombres.
+    url: dondeVive(`${SITE_URL}/`),
     publisher: { "@id": ID_ORGANIZACION },
   };
 }
@@ -68,7 +69,7 @@ export function aplicacion(locale: string, descripcion: string): Nodo {
     name: "UnTwice",
     alternateName: ["BV-SALA", "BiVelio Savings Layer", "@bivelio/savings-layer"],
     description: descripcion,
-    url: absolute(`/${locale}`),
+    url: dondeVive(absolute(`/${locale}`)),
     applicationCategory: "DeveloperApplication",
     applicationSubCategory: "LLM API cost optimization",
     // docs/terminales/README.md: «identical on the three systems».

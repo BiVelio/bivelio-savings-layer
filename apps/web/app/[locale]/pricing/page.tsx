@@ -13,7 +13,7 @@ import { PlanesCloud } from "@/app/components/landing/PlanesCloud";
 import { etiquetasQueRigen } from "@/app/components/LegalGoverns";
 import { URL_DEL_CODIGO } from "@/app/components/sitio";
 import { Link } from "@/i18n/navigation";
-import { absolute, languageAlternates, tarjetaSocial } from "@/i18n/site";
+import { absolute, dondeVive, languageAlternates, tarjetaSocial } from "@/i18n/site";
 import { DIAS_DE_DEVOLUCION_PRIMERA_COMPRA_MENSUAL } from "@/lib/billing/planes";
 import { terminosDeLaOferta, terminosDeLosPlanes, terminosDePrecio } from "@/lib/legal/precios-publicados";
 import { HORAS_SIN_RESPUESTA_CON_CLAVE, LIMITES_MEDIR, VERSION_MEDIR_AHORRA, VERSION_MINIMA_MEDIR } from "@/lib/license/medir-publico";
@@ -65,7 +65,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "pricingPage" });
   const title = t("metaTitle");
   const description = t("metaDescription");
-  const url = absolute(`/${locale}/pricing`);
+  const url = dondeVive(absolute(`/${locale}/pricing`));
   const social = tarjetaSocial(locale, title);
 
   return {

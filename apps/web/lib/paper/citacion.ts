@@ -1,5 +1,5 @@
 import { CABECERA } from "@/app/[locale]/paper/contenido";
-import { absolute, IMAGEN_AL_COMPARTIR } from "@/i18n/site";
+import { absolute, dondeVive, IMAGEN_AL_COMPARTIR } from "@/i18n/site";
 
 import { EDICION_PAPER } from "./edicion";
 
@@ -14,8 +14,14 @@ import { EDICION_PAPER } from "./edicion";
  * /en/paper, la única edición indexable (el `canonical` de las otras once).
  */
 
-/** La URL canónica del artículo: la de /en (ver `generateMetadata` de /paper). */
-export const URL_DEL_ARTICULO = absolute("/en/paper");
+/**
+ * La URL canónica del artículo: la de /en (ver `generateMetadata` de /paper),
+ * donde vive (fase 4, `dondeVive`): desde el 11-12-2026, cuando UnTwice #17
+ * lo publicó allí con su canónica propia, https://untwice.com/en/paper/ (la
+ * misma canónica que declara esa página: GET, 11-12-2026). Si volviera a
+ * esperar a su gemela, la de savings. El PDF se queda en savings (plan §2 E).
+ */
+export const URL_DEL_ARTICULO = dondeVive(absolute("/en/paper"));
 
 /**
  * Las etiquetas `citation_*` (Highwire Press) de Google Scholar: título, autor,

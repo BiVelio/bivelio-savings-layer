@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { locales } from "@/i18n/config";
+import { dondeVive } from "@/i18n/site";
 import { leerEnLinea, leerMarkdown, type Bloque, type EnLinea } from "@/lib/guia-migracion/markdown";
 
 import { cargarTexto, hayIndiceTraducido, hayTraduccion, metaDelIdioma } from "./cargar";
@@ -312,15 +313,16 @@ describe("un idioma sin traducción sirve el original, como antes", () => {
     expect(indiceEnIdioma("ja")).toMatchObject({ title: INDICE.title, idioma: "en", enIngles: true });
   });
 
+  // El canonical, donde vive la página (`dondeVive`): desde el 11-12-2026 (UnTwice #17), su gemela de untwice.com (en savings solo si volviera a esperarla).
   it("su canonical es /en y no entra en los hreflang", () => {
-    expect(canonicalDe(g.slug, "ja")).toBe(urlDeGuia(g.slug, "en"));
-    expect(canonicalDe(undefined, "ja")).toBe(urlDeGuia(undefined, "en"));
+    expect(canonicalDe(g.slug, "ja")).toBe(dondeVive(urlDeGuia(g.slug, "en")));
+    expect(canonicalDe(undefined, "ja")).toBe(dondeVive(urlDeGuia(undefined, "en")));
     expect(idiomasDe(g.slug)).not.toContain("ja");
     expect(Object.keys(alternativasDe(g.slug))).not.toContain("ja");
   });
 
   it("con traducción, el canonical es la URL de su idioma", () => {
-    for (const l of TRADUCCIONES) if (hayTraduccion(g.slug, l)) expect(canonicalDe(g.slug, l)).toBe(urlDeGuia(g.slug, l));
+    for (const l of TRADUCCIONES) if (hayTraduccion(g.slug, l)) expect(canonicalDe(g.slug, l)).toBe(dondeVive(urlDeGuia(g.slug, l)));
   });
 });
 

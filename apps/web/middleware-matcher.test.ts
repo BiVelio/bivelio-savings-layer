@@ -1,6 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { NextRequest } from "next/server";
 import { describe, it, expect } from "vitest";
+
+import { ESPERAN_A_SU_GEMELA, FICHEROS_CON_GEMELA } from "./lib/hosts/reglas";
+import middleware from "./middleware";
 
 /**
  * EL MIDDLEWARE TIENE QUE VER TODA URL QUE NO SEA UN FICHERO.
@@ -70,8 +74,6 @@ describe("el matcher del middleware", () => {
       "/_vercel/insights/event",
       "/robots.txt",
       "/sitemap.xml",
-      "/llms.txt",
-      "/llms-full.txt",
     ]) {
       expect(pasaPorElMiddleware(ruta), ruta).toBe(false);
     }
@@ -84,11 +86,56 @@ describe("el matcher del middleware", () => {
     }
   });
 
-  it("/llms.txt y /llms-full.txt se excluyen por su ruta exacta, no como prefijo (antes: 307 a /en/llms.txt, un 404)", () => {
-    // Con algo detrás ya no son el fichero: next-intl las lleva a /<idioma>/… y
-    // allí las atrapa la 404 propia, en vez de llegar a [locale] sin idioma.
-    for (const ruta of ["/llms.txt/x", "/llms.txtx", "/llms-full.txt/x", "/en/llms.txt"]) {
+  it("/llms.txt y /llms-full.txt pasan por él desde la fase 4 (para mudarse a untwice.com desde savings), y él los deja pasar tal cual donde no se mudan", async () => {
+    // Hasta la fase 4 se excluían por su ruta exacta. Ahora el middleware los
+    // ve para poder responder el 308 de savings.bivelio.com (el handler es
+    // estático, el mismo en todos los hosts, y no puede decidirlo él). En los
+    // demás hosts no deben llegar a next-intl, que los llevaría a /en/llms.txt
+    // (un 404): el middleware deja pasar SOLO la ruta exacta, la única que
+    // llega a su handler. Con algo detrás, o escrita de otra forma
+    // (`/LLMS.TXT`, `/%6Clms.txt`), ya no es el fichero: va a next-intl y a la
+    // 404 propia, como siempre (dejarla pasar la llevaba a [locale] y a un 500).
+    for (const ruta of ["/llms.txt", "/llms-full.txt", "/llms.txt/x", "/llms.txtx", "/llms-full.txt/x", "/en/llms.txt", "/LLMS.TXT"]) {
       expect(pasaPorElMiddleware(ruta), ruta).toBe(true);
+    }
+    expect([...FICHEROS_CON_GEMELA].sort()).toEqual(["/llms-full.txt", "/llms.txt"]);
+    // Desde el 11-12-2026 (UnTwice #17) ninguno espera a su gemela: en
+    // app.untwice.com van, con 307, a los de untwice.com (lib/hosts/reglas.ts).
+    expect(["/llms.txt", "/llms-full.txt"].filter((r) => ESPERAN_A_SU_GEMELA.has(r)), "desde el 11-12-2026 ninguno espera a su gemela").toEqual([]);
+    for (const ruta of ["/llms.txt", "/llms-full.txt"]) {
+      const res = await middleware(new NextRequest(`https://app.untwice.com${ruta}`, { headers: { host: "app.untwice.com" } }));
+      expect(res.status, ruta).toBe(307);
+      expect(res.headers.get("location"), ruta).toBe(`https://untwice.com${ruta}`);
+    }
+    // En savings.bivelio.com y su copia se mudan: 308 de un día a los de untwice.com,
+    // escritos como se escriban (la regla decide como `clasificar`).
+    for (const host of ["savings.bivelio.com", "bivelio-savings-web.vercel.app"]) {
+      for (const [ruta, destino] of [
+        ["/llms.txt", "https://untwice.com/llms.txt"],
+        ["/llms-full.txt", "https://untwice.com/llms-full.txt"],
+        ["/LLMS.TXT", "https://untwice.com/llms.txt"],
+        ["/%6Clms-full.txt", "https://untwice.com/llms-full.txt"],
+      ]) {
+        const res = await middleware(new NextRequest(`https://${host}${ruta}`, { headers: { host } }));
+        expect(res.status, `${host}${ruta}`).toBe(308);
+        expect(res.headers.get("location"), `${host}${ruta}`).toBe(destino);
+        expect(res.headers.get("cache-control"), `${host}${ruta}`).toBe("max-age=86400");
+      }
+    }
+    // Donde no se mudan (desarrollo y previews), el middleware los deja pasar tal cual.
+    for (const host of ["localhost:4612", "bivelio-savings-web-git-una-rama-bivelio.vercel.app"]) {
+      for (const ruta of ["/llms.txt", "/llms-full.txt"]) {
+        const res = await middleware(new NextRequest(`https://${host}${ruta}`, { headers: { host } }));
+        expect(res.status, `${host}${ruta}`).toBe(200);
+        expect(res.headers.get("location"), `${host}${ruta}`).toBeNull();
+        expect(res.headers.get("x-middleware-next"), `${host}${ruta}`).toBe("1");
+      }
+      for (const ruta of ["/LLMS.TXT", "/Llms.txt", "/LLMS-FULL.TXT", "/%6Clms.txt", "/llms.txt/x"]) {
+        const res = await middleware(new NextRequest(`https://${host}${ruta}`, { headers: { host } }));
+        expect(res.headers.get("x-middleware-next"), `${host}${ruta}: no es el handler, no se deja pasar tal cual`).toBeNull();
+        expect(res.status, `${host}${ruta}`).toBe(307);
+        expect(new URL(res.headers.get("location")!).pathname, `${host}${ruta}`).toMatch(/^\/en\//);
+      }
     }
   });
 
@@ -111,9 +158,11 @@ describe("el matcher del middleware", () => {
     expect(handlers.length).toBeGreaterThan(3);
     for (const h of handlers) {
       // Un handler que ES un fichero de la raíz (app/llms.txt/route.ts) sirve
-      // solo esa ruta exacta: se comprueba esa, no un prefijo.
+      // solo esa ruta exacta. Desde la fase 4 es la excepción: pasa por el
+      // middleware, que lo muda desde savings o lo deja pasar tal cual.
       if (!h.includes("/") && h.includes(".")) {
-        expect(pasaPorElMiddleware(`/${h}`), `app/${h}/route.ts → /${h}`).toBe(false);
+        expect(pasaPorElMiddleware(`/${h}`), `app/${h}/route.ts → /${h}`).toBe(true);
+        expect(FICHEROS_CON_GEMELA.has(`/${h}`), `app/${h}/route.ts: el middleware lo deja pasar`).toBe(true);
         continue;
       }
       const estatico = h.split("/").filter((s, i, a) => !a.slice(0, i + 1).some((x) => x.startsWith("[")));

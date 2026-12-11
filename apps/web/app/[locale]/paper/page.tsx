@@ -12,7 +12,7 @@ import { DocIndice } from "@/app/components/docs/DocIndice";
 import { Migas } from "@/app/components/docs/Migas";
 import Footer from "@/app/components/Footer";
 import { Link } from "@/i18n/navigation";
-import { absolute, tarjetaSocial } from "@/i18n/site";
+import { absolute, dondeVive, tarjetaSocial } from "@/i18n/site";
 import { articuloAcademico, metaDeCitacion } from "@/lib/paper/citacion";
 import { EDICION_PAPER } from "@/lib/paper/edicion";
 import { formulaHtml } from "@/lib/paper/formulas";
@@ -67,7 +67,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   // pasaba de 100 caracteres. El H1 de la página sigue siendo el completo.
   const title = "Verifiable Measurement of Cost Savings in LLM Applications — Preprint";
   const description = DESCRIPCION;
-  const url = absolute("/en/paper");
+  const url = dondeVive(absolute("/en/paper"));
   const social = tarjetaSocial("en", CABECERA.titulo);
   return {
     title,

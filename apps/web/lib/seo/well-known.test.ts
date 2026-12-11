@@ -21,7 +21,7 @@ describe("/.well-known/llms*.txt", () => {
     }
   });
 
-  it("el destino es la ruta de verdad: un route handler de la raíz, fuera del middleware", async () => {
+  it("el destino es la ruta de verdad: un route handler de la raíz, sin otra redirección de next.config en cadena", async () => {
     const reglas = await (config as { redirects: () => Promise<Redireccion[]> }).redirects();
     const destinos = reglas.filter((x) => x.source.startsWith("/.well-known/")).map((x) => x.destination);
     expect(destinos).toEqual(["/llms.txt", "/llms-full.txt"]);

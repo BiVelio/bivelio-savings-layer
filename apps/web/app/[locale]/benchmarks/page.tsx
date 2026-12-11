@@ -11,7 +11,7 @@ import { filasAB } from "@/app/components/evidencia/filas-ab";
 import Footer from "@/app/components/Footer";
 import { LogoProveedor } from "@/app/components/LogoProveedor";
 import { VideoExplicativo } from "@/app/components/VideoExplicativo";
-import { absolute, languageAlternates, tarjetaSocial } from "@/i18n/site";
+import { absolute, dondeVive, languageAlternates, tarjetaSocial } from "@/i18n/site";
 import { cargarBanco } from "@/lib/banco-publico/cargar";
 import { BANCO_EN_VIVO, GEMINI_EN_EL_SEMANAL, VERSION_GEMINI_NATIVO } from "@/lib/portada/banco-en-vivo";
 import { PALANCA_TTL } from "@/lib/portada/palanca-ttl";
@@ -76,7 +76,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "benchmarksPage" });
   const title = t("metaTitle");
   const description = t("metaDescription");
-  const url = absolute(`/${locale}/benchmarks`);
+  const url = dondeVive(absolute(`/${locale}/benchmarks`));
   const social = tarjetaSocial(locale, title);
 
   return {

@@ -527,7 +527,7 @@ describe("banco público: 12 idiomas y las reglas de la copia", () => {
     expect(JSON.stringify((mensajes("en") as { benchmarksPage: unknown }).benchmarksPage)).not.toMatch(/\bup to\b/i);
   });
 
-  it("la página se enlaza desde el pie y entra en el sitemap, sin tocar /pricing", () => {
+  it("la página se enlaza desde el pie y está en la lista del sitemap (que la anuncia mientras no se mude a untwice.com: lib/seo/sitemap.test.ts), sin tocar /pricing", () => {
     const pie = readFileSync(join(WEB, "app/components/Footer.tsx"), "utf8");
     expect(pie).toContain('[t("footer.benchmarks"), "/benchmarks"]');
     expect(readFileSync(join(WEB, "app/sitemap.ts"), "utf8")).toContain("/benchmarks");

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { locales } from "@/i18n/config";
 import { absolute, languageAlternates } from "@/i18n/site";
+import { gemelaEnElSitioPublico } from "@/lib/hosts/reglas";
 import { EDICION_PAPER } from "@/lib/paper/edicion";
 
 import { GUIAS, entradasDelSitemap as guias } from "./[locale]/guides/registry";
@@ -28,6 +29,25 @@ import { GUIAS, entradasDelSitemap as guias } from "./[locale]/guides/registry";
  * FUERA DEL SITEMAP (la página sigue publicada): la guía de migración 0.4 → 0.5
  * (/en/migrate-to-0.5). Es de una versión antigua; quien la necesita llega por
  * el enlace del README o de las notas de versión, no por un buscador.
+ *
+ * FASE 4 (plan v2 de la migración, §3.4): una página que se ha mudado a
+ * untwice.com responde aquí un 308, y listar una URL que redirige le dice al
+ * buscador dos cosas contrarias. Por eso el sitemap se filtra con la MISMA
+ * tabla que usa el middleware (`gemelaEnElSitioPublico`, lib/hosts/reglas.ts):
+ * se muda una página y sale de aquí sola, y vuelve si se deshace (si se añade
+ * a `ESPERAN_A_SU_GEMELA`).
+ *
+ * DESDE EL 11-12-2026 ESTÁ VACÍO, y es lo correcto. Ese día UnTwice #17
+ * publicó en untwice.com las guías, el paper y la guía de migración con
+ * canónicas propias, y su sitemap pasó a listar 66 URL, las guías y el paper
+ * entre ellas (GET); con eso no queda nada esperando a su gemela
+ * (`ESPERAN_A_SU_GEMELA`, vacía) y todo lo de arriba se ha mudado (decisión
+ * del CEO: «no dejes nada, lo quiero todo migrado y totalmente controlado»).
+ * Lo que savings sigue sirviendo (la API, los ficheros, las imágenes) no es
+ * una página que indexar, y las de cuenta llevan `noindex` y redirigen a
+ * app.untwice.com. La dirección se sigue sirviendo, vacía (plan §2 G), para
+ * quien la tenga dada de alta en Search Console; el sitemap que vale es el de
+ * untwice.com, el único que anuncia app/robots.ts.
  */
 /**
  * La fecha de la guía más reciente (publicada o revisada): el `<lastmod>` del
@@ -50,6 +70,11 @@ function enLosDoceIdiomas(ruta: string, changeFrequency: "weekly" | "monthly", p
     priority,
     alternates: { languages },
   }));
+}
+
+/** ¿Se sirve esta URL en savings, o se ha mudado a untwice.com (fase 4)? */
+function seSirveAqui(url: string): boolean {
+  return gemelaEnElSitioPublico(new URL(url).pathname, "") === null;
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -86,5 +111,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       const lastModified = e.lastModified ?? GUIA_MAS_RECIENTE;
       return lastModified ? { ...e, lastModified } : e;
     }),
-  ];
+  ].filter((e) => seSirveAqui(e.url));
 }

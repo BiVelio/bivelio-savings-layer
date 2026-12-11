@@ -1,3 +1,5 @@
+import { gemelaEnElSitioPublico, IDIOMAS_DE_LAS_GEMELAS } from "@/lib/hosts/reglas";
+
 import { locales, defaultLocale } from "./config";
 
 /**
@@ -16,9 +18,38 @@ export function absolute(path: string): string {
 }
 
 /**
+ * FASE 4 · DÓNDE VIVE UNA PÁGINA. Lo que una página declara de sí misma
+ * (`canonical`, `og:url`, `hreflang`, datos estructurados) no puede ser una
+ * URL que redirige: si la página se ha mudado a untwice.com (la MISMA tabla
+ * que usa el middleware, lib/hosts/reglas.ts), su gemela; si no, la URL tal
+ * cual. Un fichero (imagen, PDF) no está en la tabla y se queda como está.
+ */
+export function dondeVive(url: string): string {
+  return gemelaEnElSitioPublico(new URL(url).pathname, "") ?? url;
+}
+
+/**
+ * Un mapa `hreflang` → URL, con cada URL donde vive (`dondeVive`). Si una URL
+ * se ha mudado a untwice.com y ese idioma no existe allí (de, id, it, nl, pl,
+ * pt, tr, vi: su gemela es la inglesa), la entrada se quita: un `hreflang="de"`
+ * no puede señalar una página en inglés. `x-default` se queda siempre.
+ */
+export function alternativasDondeViven(mapa: Record<string, string>): Record<string, string> {
+  const fuera: Record<string, string> = {};
+  for (const [idioma, url] of Object.entries(mapa)) {
+    const gemela = gemelaEnElSitioPublico(new URL(url).pathname, "");
+    if (gemela === null) fuera[idioma] = url;
+    else if (idioma === "x-default" || IDIOMAS_DE_LAS_GEMELAS.includes(idioma)) fuera[idioma] = gemela;
+  }
+  return fuera;
+}
+
+/**
  * Mapa hreflang -> URL absoluta para una ruta SIN prefijo de idioma (`""` = la
  * landing). Incluye `x-default`, que es lo que le dice a Google qué servir a
  * quien no encaje en ninguno de los 12 idiomas; sin él, elige por su cuenta.
+ * Cada URL, donde vive (`alternativasDondeViven`): una página mudada a
+ * untwice.com declara las de allí, en los idiomas que allí existen.
  */
 export function languageAlternates(pathSinLocale = ""): Record<string, string> {
   const cola = pathSinLocale.replace(/^\/+/, "");
@@ -26,7 +57,7 @@ export function languageAlternates(pathSinLocale = ""): Record<string, string> {
   const mapa: Record<string, string> = {};
   for (const loc of locales) mapa[loc] = url(loc);
   mapa["x-default"] = url(defaultLocale);
-  return mapa;
+  return alternativasDondeViven(mapa);
 }
 
 /**

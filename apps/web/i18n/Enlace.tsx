@@ -59,15 +59,21 @@ function hrefPlano(href: Href, idioma: string): string | null {
  *    fase 3A ENCENDIDA, los enlaces a una página de cuenta son un `<a>`: en
  *    savings y su copia, directo a app.untwice.com (H6, AUTH-M2). Con la 3A
  *    apagada, no cambia nada: el `Link` de siempre.
+ *  - En cualquier otro host también, desde la FASE 4 y sin interruptor, los
+ *    enlaces a una página que ya se ha mudado a untwice.com (la tabla de
+ *    lib/hosts/reglas.ts, menos lo que espere a su gemela: desde el
+ *    11-12-2026, nada) son un `<a>` a la misma ruta, en la misma pestaña: en
+ *    savings los lleva el 308, y el `Link` de Next lo pediría con un `fetch`
+ *    que la CSP bloquea.
  *
  * EL HOST (`useHost`). En las páginas estáticas (las mismas para los tres
  * hosts) el servidor no lo sabe: pinta el enlace sin host y lo corrige el
  * navegador al hidratar, antes de que Next precargue nada. Hasta entonces (o
  * sin JavaScript) el enlace es el del HTML: en app.untwice.com, uno a una
- * página pública se abre en la misma pestaña y el 307 lo lleva a savings. Las
- * páginas del panel, donde están los botones de pagar, se pintan en cada
- * petición y su layout pasa el host (`HostDelServidor`): su primer HTML ya
- * trae la pestaña nueva. El interruptor de la 3A, en cambio, es una constante
+ * página pública se abre en la misma pestaña y el 307 lo lleva a su gemela de
+ * untwice.com. Las páginas del panel, donde están los botones de pagar, se
+ * pintan en cada petición y su layout pasa el host (`HostDelServidor`): su
+ * primer HTML ya trae la pestaña nueva. El interruptor de la 3A, en cambio, es una constante
  * del despliegue (`cuentasEnAppUntwice`), la misma que usa el middleware: el
  * servidor y el navegador lo ven igual.
  */

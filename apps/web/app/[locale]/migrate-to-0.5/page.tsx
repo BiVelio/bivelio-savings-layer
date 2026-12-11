@@ -10,7 +10,7 @@ import { DocIndice } from "@/app/components/docs/DocIndice";
 import { Migas } from "@/app/components/docs/Migas";
 import Footer from "@/app/components/Footer";
 import { CodeFrame } from "@/app/components/ui";
-import { absolute, tarjetaSocial } from "@/i18n/site";
+import { absolute, dondeVive, tarjetaSocial } from "@/i18n/site";
 import { cargarGuia } from "@/lib/guia-migracion/cargar";
 import { textoPlano, type Bloque, type EnLinea } from "@/lib/guia-migracion/markdown";
 import { CodeLines } from "@/vendor/affectui/code-block-clean";
@@ -48,7 +48,7 @@ const DESCRIPCION =
   "Every breaking change of @bivelio/savings-layer 0.5 in one place: renamed and removed exports, the closed finishReason set, and the CLI, each with a before and after.";
 
 export function generateMetadata() {
-  const url = absolute("/en/migrate-to-0.5");
+  const url = dondeVive(absolute("/en/migrate-to-0.5"));
   const social = tarjetaSocial("en", TITULO);
   return {
     title: `${TITULO} · UnTwice`,
