@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### License
+
+- Sections 5 and 6 of LICENSE now cite https://untwice.com/privacy/ and
+  https://untwice.com/pricing/ (the "Published Pricing"), where those pages live;
+  the old savings.bivelio.com addresses redirect there. No other wording changes.
+
 ### Production-readiness evidence
 
 - Add an opt-in live canary that installs the built tarballs in a temporary

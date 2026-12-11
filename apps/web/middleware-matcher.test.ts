@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { NextRequest } from "next/server";
 import { describe, it, expect } from "vitest";
 
-import { ESPERAN_A_SU_GEMELA, FICHEROS_CON_GEMELA } from "./lib/hosts/reglas";
+import { DIRECCIONES_VIEJAS, ESPERAN_A_SU_GEMELA, FICHEROS_CON_GEMELA } from "./lib/hosts/reglas";
 import middleware from "./middleware";
 
 /**
@@ -57,6 +57,11 @@ describe("el matcher del middleware", () => {
     for (const ruta of ["/", "/es", "/en/pricing", "/pricing", "/en/migrate-to-0.5", "/es/foo.png", "/en/opengraph-image"]) {
       expect(pasaPorElMiddleware(ruta), ruta).toBe(true);
     }
+  });
+
+  it("las direcciones viejas de la raíz (/landing.html, /.well-known/llms*.txt) pasan por él: desde el 11-12-2026 es él quien las lleva a su sitio", () => {
+    expect([...DIRECCIONES_VIEJAS.keys()].sort()).toEqual(["/.well-known/llms-full.txt", "/.well-known/llms.txt", "/landing.html"]);
+    for (const ruta of DIRECCIONES_VIEJAS.keys()) expect(pasaPorElMiddleware(ruta), ruta).toBe(true);
   });
 
   it("los route handlers sin idioma y lo interno de Next/Vercel quedan fuera", () => {
