@@ -75,7 +75,7 @@ describe("revokeLicense — la columna revoked no se traga si falla", () => {
 });
 
 describe("revokeAllLicenses — la cancelación conserva la Medir", () => {
-  function adminConFilas(filas: { id: string; plan: string }[]) {
+  function adminConFilas(filas: { id: string; plan: string; subscription_id?: string | null }[]) {
     const ledger: string[] = [];
     const admin = {
       from: (tabla: string) => {
@@ -108,5 +108,53 @@ describe("revokeAllLicenses — la cancelación conserva la Medir", () => {
     const d = adminConFilas(filas);
     expect(await revokeAllLicenses(d.admin, "org", "subscription canceled", { conservarMedir: true })).toEqual(["pago-1", "pago-0"]);
     expect(d.ledger).not.toContain("medir");
+  });
+
+  it("con `soloEstas` revoca solo las de la lista que siguen vivas: una emitida después no se toca", async () => {
+    const { revokeAllLicenses } = await import("./issue");
+    const d = adminConFilas([...filas, { id: "pago-nueva", plan: "pro" }]);
+    expect(
+      await revokeAllLicenses(d.admin, "org", "subscription canceled", {
+        conservarMedir: true,
+        soloEstas: ["pago-1", "pago-0", "medir", "ya-revocada"],
+      }),
+    ).toEqual(["pago-1", "pago-0"]);
+    expect(d.ledger).toEqual(["pago-1", "pago-0"]);
+  });
+
+  it("con `soloEstas` vacía no revoca nada", async () => {
+    const { revokeAllLicenses } = await import("./issue");
+    const d = adminConFilas(filas);
+    expect(await revokeAllLicenses(d.admin, "org", "subscription canceled", { soloEstas: [] })).toEqual([]);
+    expect(d.ledger).toEqual([]);
+  });
+
+  it("con `tambienLasDe` revoca además TODAS las vivas de esa suscripción, estén o no en `soloEstas` (pero la Medir se conserva)", async () => {
+    const { revokeAllLicenses } = await import("./issue");
+    const d = adminConFilas([
+      { id: "pago-1", plan: "pro", subscription_id: "fila-b" },
+      { id: "pago-2", plan: "pro", subscription_id: "fila-a" },
+      { id: "pago-3", plan: "pro", subscription_id: "fila-c" },
+      { id: "pago-4", plan: "pro", subscription_id: null },
+      { id: "medir", plan: "measure", subscription_id: null },
+    ]);
+    expect(
+      await revokeAllLicenses(d.admin, "org", "subscription canceled", {
+        conservarMedir: true,
+        soloEstas: ["pago-1"],
+        tambienLasDe: "fila-a",
+      }),
+    ).toEqual(["pago-1", "pago-2"]);
+    expect(d.ledger).toEqual(["pago-1", "pago-2"]);
+  });
+
+  it("`tambienLasDe` nulo no hace coincidir las licencias sin suscripción", async () => {
+    const { revokeAllLicenses } = await import("./issue");
+    const d = adminConFilas([
+      { id: "pago-1", plan: "pro", subscription_id: null },
+      { id: "pago-2", plan: "pro", subscription_id: "fila-a" },
+    ]);
+    expect(await revokeAllLicenses(d.admin, "org", "subscription canceled", { soloEstas: [], tambienLasDe: null })).toEqual([]);
+    expect(d.ledger).toEqual([]);
   });
 });

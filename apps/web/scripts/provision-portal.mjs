@@ -44,7 +44,7 @@
 //   STRIPE_PRICE_ID_PRO_MONTHLY=price_… STRIPE_PRICE_ID_PRO_YEARLY=price_… \
 //   STRIPE_PRICE_ID_TEAM_MONTHLY=price_… STRIPE_PRICE_ID_TEAM_YEARLY=price_… \
 //   node scripts/provision-portal.mjs
-//   # opcional: BVSALA_PORTAL_RETURN_URL=https://savings.bivelio.com/es/dashboard/account
+//   # opcional: BVSALA_PORTAL_RETURN_URL=https://app.untwice.com/es/dashboard/account
 // Las cuatro variables son las mismas que lee la web (lib/stripe/env.ts).
 // lib/billing/provision-portal.test.ts ejecuta el script contra un Stripe falso.
 
@@ -180,7 +180,8 @@ async function main() {
   });
 
   const business_profile = {
-    headline: "BiVelio Savings Layer — gestiona tu plan",
+    // El mismo título que tienen ya los dos portales vivos desde el 11-12-2026 (UnTwice).
+    headline: "UnTwice — gestiona tu plan",
     privacy_policy_url: "https://bivelio.com/privacy",
     terms_of_service_url: "https://bivelio.com/terms",
   };
