@@ -86,23 +86,87 @@
       "steps": {
         "welcome": {
           "title": "Chào mừng đến với UnTwice",
-          "body": "Bảng điều khiển này cho thấy bạn chi bao nhiêu cho LLM và lớp tiết kiệm được bao nhiêu, đo trên chính lưu lượng của bạn. Những gì chưa đo được sẽ được nói bằng lời, không bao giờ hiển thị thành số không."
+          "body": "Bảng điều khiển này cho thấy bạn chi bao nhiêu cho LLM và lớp tiết kiệm được bao nhiêu, đo trên chính lưu lượng của bạn. Những gì chưa đo được sẽ được nói bằng lời, không bao giờ hiển thị thành số không.",
+          "bodyPaid": "Tổ chức của bạn đang dùng gói trả phí. Phần hướng dẫn này chỉ cho bạn, từng bước một, mọi thứ có trong gói nằm ở đâu và dùng để làm gì.",
+          "bodyMeasure": "Tổ chức của bạn đang dùng giấy phép Measure miễn phí: lớp áp dụng các đòn bẩy của nó và bảng điều khiển này đo khoản bạn tiết kiệm, trong giới hạn của Measure. Phần hướng dẫn này chỉ cho bạn mọi thứ nằm ở đâu và, ở cuối, gói trả phí bổ sung những gì.",
+          "bodySinPlan": "Hiện bạn chưa có giấy phép nào đang hoạt động, nên bảng điều khiển này chưa đo gì cả. Phần hướng dẫn này chỉ cho bạn mọi thứ nằm ở đâu và cách bắt đầu.",
+          "controls": "Đi tiếp bằng “{next}” và quay lại bằng “{prev}”. Bạn có thể đóng phần hướng dẫn bất cứ lúc nào và mở lại từ nút “{open}” trên thanh trên cùng."
         },
-        "nav": {
-          "title": "Ba nhóm, một lộ trình",
-          "body": "Bắt đầu đưa bạn đến tổng quan và phần cài đặt. Tiết kiệm gồm bằng chứng và sao kê. Tổ chức của bạn gồm máy và tài khoản."
+        "plan": {
+          "title": "Gói của bạn: {plan}",
+          "wherePill": "Ở trên cùng, cạnh tên tổ chức của bạn, nhãn “{pill}” luôn cho bạn biết bảng điều khiển này đang chạy theo gói nào.",
+          "whereAccount": "Trong “{account}”, bạn luôn thấy tổ chức của mình đang dùng gói nào.",
+          "howPro": "Pro tính phí theo ghế. Một ghế là một máy hoặc một danh tính dịch vụ dùng lớp, không phải một người: bạn có thể mời cả nhóm mà số tiền phải trả không đổi.",
+          "howTeam": "Team là một mức phí cố định đã bao gồm một số ghế. Một ghế là một máy hoặc một danh tính dịch vụ dùng lớp, không phải một người: bạn có thể mời cả nhóm mà số tiền phải trả không đổi.",
+          "howOther": "Tổ chức của bạn thanh toán theo một hình thức riêng. “{extracto}” giải thích cách tính số tiền bạn trả, bằng chính số liệu của bạn.",
+          "paidMeasures": "Với gói trả phí, bảng điều khiển này đo tất cả ghế và toàn bộ lưu lượng của bạn, không bị giới hạn như giấy phép Measure miễn phí.",
+          "manageYes": "Số ghế, thẻ và thông tin thanh toán được thay đổi trong “{account}”; bạn sẽ thấy cách làm ở cuối phần hướng dẫn này.",
+          "manageNo": "Việc thay đổi gói, số ghế hoặc phương thức thanh toán do người có vai trò “{owner}”, “{admin}” hoặc “{billing}” thực hiện."
+        },
+        "verdict": {
+          "title": "Khoản bạn tiết kiệm, nhìn qua là thấy",
+          "body": "Con số chính này tóm tắt số tiền bạn đã chi cho các mô hình ngôn ngữ và khoản lớp đã giúp bạn tiết kiệm trong kỳ đã chọn, đo trên chính lưu lượng của bạn.",
+          "bodyOverview": "Trong “{overview}”, phần kết quả mở đầu bằng con số chính tóm tắt số tiền bạn đã chi cho các mô hình ngôn ngữ và khoản lớp đã giúp bạn tiết kiệm trong kỳ đã chọn, đo trên chính lưu lượng của bạn.",
+          "range": "Bộ chọn khoảng thời gian của con số chính cho phép bạn đổi số ngày được tóm tắt. Khoảng thời gian nằm trong địa chỉ trang, nên bạn có thể chia sẻ hoặc quay lại sau.",
+          "words": "Những gì chưa đo được sẽ được nói bằng lời, không bao giờ hiển thị thành số không: số không sẽ là một con số bịa ra."
+        },
+        "medir": {
+          "title": "Khoản tiết kiệm của bạn với Measure",
+          "body": "Thẻ này tách phần đo được khỏi phần ước tính. Phần đo được lấy từ bộ đếm của chính nhà cung cấp của bạn; phần ước tính là các lệnh gọi mà lớp đã tránh được, tính theo giá niêm yết.",
+          "bodyOverview": "Trong “{overview}”, cùng phần với con số chính, có một thẻ tách phần đo được khỏi phần ước tính. Phần đo được lấy từ bộ đếm của chính nhà cung cấp của bạn; phần ước tính là các lệnh gọi mà lớp đã tránh được, tính theo giá niêm yết.",
+          "shadow": "Nếu có máy chỉ quan sát (một máy khách cũ hoặc chế độ chỉ quan sát), bạn cũng sẽ thấy “{shadow}”: đây là con số giả định, có nhãn riêng và không bao giờ được cộng vào khoản tiết kiệm thực của bạn.",
+          "free": "Khoản bạn tiết kiệm với Measure không bị tính phí: giấy phép này miễn phí."
         },
         "setup": {
           "title": "Những bước đầu và tiến độ của bạn",
-          "body": "Các mốc thiết lập do sản phẩm đo. Chọn một mốc để mở hướng dẫn của nó: mốc chỉ chuyển sang xong khi tín hiệu thực sự đến."
+          "body": "Thẻ này theo dõi quá trình thiết lập của bạn qua từng mốc: tài khoản, giấy phép, cài đặt lớp, yêu cầu thật đầu tiên và báo cáo đầu tiên. Nhấn vào một mốc để mở hướng dẫn của mốc đó.",
+          "bodyEntryKeys": "Trong “{install}” có hướng dẫn cài đặt từng bước: giấy phép và khóa của bạn, cài đặt lớp bằng SDK hoặc gateway, và yêu cầu thật đầu tiên.",
+          "bodyEntryView": "Trong “{install}” có hướng dẫn cài đặt từng bước. Khóa do người có vai trò “{owner}” hoặc “{admin}” tạo; bạn có thể theo dõi tiến độ thiết lập từ đó.",
+          "bodyEntry": "Trong “{install}” có hướng dẫn cài đặt từng bước.",
+          "signal": "Mỗi mốc chỉ chuyển sang “{done}” khi sản phẩm nhận được tín hiệu thật; không ai đánh dấu bằng tay."
         },
         "proof": {
           "title": "Bằng chứng và căn cứ",
-          "body": "Ba thẻ: benchmark công khai, thử nghiệm A/B của riêng bạn và trình xác minh. Dữ liệu tham chiếu không bao giờ được trình bày như dữ liệu của bạn."
+          "intro": "“{proof}” tập hợp, trong ba tab, bằng chứng cho thấy khoản tiết kiệm là thật.",
+          "bench": "“{proof}” cho thấy kết quả đo của bài đo công khai, kèm khoảng tin cậy: đó là một mốc tham chiếu và không bao giờ được trình bày như khoản tiết kiệm của bạn.",
+          "yourBench": "“{yourBench}” so sánh, trên một mẫu lưu lượng của chính bạn, từng yêu cầu đã tối ưu với chính yêu cầu đó khi chưa tối ưu, cả hai đều do nhà cung cấp của bạn đo. Tính năng này hoạt động khi bạn bật lấy mẫu xác minh.",
+          "verify": "“{verify}” tính ngay trong trình duyệt của bạn số tiền bạn sẽ tiết kiệm được với dữ liệu sử dụng của chính bạn; không có gì rời khỏi trang."
+        },
+        "extracto": {
+          "title": "Sao kê của bạn",
+          "body": "“{extracto}” tách riêng ba điều: khoản bạn đã chi và đã tiết kiệm trong kỳ, được đo; cách hợp đồng của bạn được tính phí; và lịch sử hoa hồng, một hình thức cũ đã đóng với đăng ký mới.",
+          "fixed": "Với {plan}, bạn trả một mức phí cố định dù có tiết kiệm hay không, và không có hoa hồng trên khoản bạn tiết kiệm.",
+          "other": "Tại đó, bạn thấy bằng chính số liệu của mình hình thức tính phí áp dụng cho tổ chức của bạn."
         },
         "team": {
-          "title": "Nhóm của bạn · Tài khoản và gói",
-          "body": "Mời thành viên và gán vai trò. Thành viên không phải là một chỗ: chỗ là máy hoặc danh tính dịch vụ. Xem gói, số chỗ và thanh toán, đồng thời quản lý gói đăng ký tại đây."
+          "title": "Nhóm của bạn và vai trò của họ",
+          "body": "Trong “{team}”, bạn mời mọi người qua email và chọn vai trò cho họ: “{member}” xem bảng điều khiển; “{billing}” còn có thể đăng ký gói và quản lý thanh toán; “{admin}” làm được mọi việc trừ chuyển quyền sở hữu, việc mà chỉ “{owner}” làm được.",
+          "seats": "Một người không phải là một ghế: ghế là các máy hoặc danh tính dịch vụ dùng lớp."
+        },
+        "machines": {
+          "title": "Máy và ghế",
+          "body": "Trong “{maquinas}”, bạn thấy từng máy hoặc danh tính dịch vụ dùng lớp: đó là các ghế của bạn, được tính theo tháng dương lịch.",
+          "count": "Con số cạnh “{maquinas}” cho biết trong số ghế bạn trả tiền, bao nhiêu ghế đang được dùng trong tháng này.",
+          "overage": "Nếu trong một tháng bạn dùng nhiều ghế hơn số đã đăng ký, phần vượt sẽ được tính phí khi khép tháng; trong “{account}” bạn xem cách tính, tùy bạn trả theo tháng hay theo năm.",
+          "measure": "Measure đo tối đa {seats, number} ghế mỗi tháng. Nếu bạn dùng nhiều hơn, lớp vẫn tiếp tục tiết kiệm trên mọi máy của bạn, nhưng bảng điều khiển ngừng đo các máy vượt quá giới hạn đó."
+        },
+        "billing": {
+          "title": "Quản lý gói của bạn",
+          "body": "Trong “{account}”, bạn thấy gói và số ghế của mình. Nút “{manage}” mở cổng thanh toán của Stripe.",
+          "portal": "Tại đó, bạn đổi thẻ, tải hóa đơn, sửa thông tin thanh toán và điều chỉnh số ghế.",
+          "cancel": "Bạn cũng có thể hủy: gói vẫn hoạt động đến hết kỳ bạn đã thanh toán.",
+          "bodyOther": "Trong “{account}”, bạn thấy gói và số ghế của mình, và gói đăng ký của tổ chức được quản lý từ đó."
+        },
+        "upgrade": {
+          "titleMeasure": "Gói trả phí bổ sung những gì",
+          "limits": "Measure miễn phí cho một tổ chức và đo tối đa {seats, number} ghế và {requests, number} yêu cầu mỗi ngày. Vượt quá mức đó, lớp vẫn tiếp tục tiết kiệm, nhưng bảng điều khiển ngừng đo phần dư.",
+          "paid": "Gói trả phí bỏ các giới hạn đó và đo tất cả ghế và toàn bộ lưu lượng của bạn. Có hai gói: Pro, tính phí theo ghế, và Team, một mức phí cố định đã bao gồm ghế. Không gói nào thu hoa hồng trên khoản bạn tiết kiệm.",
+          "buyYes": "Nếu cần, bạn đăng ký trong “{account}”.",
+          "buyNo": "Việc đăng ký do người có vai trò “{owner}”, “{admin}” hoặc “{billing}” thực hiện.",
+          "titleSinPlan": "Cách bắt đầu đo",
+          "none": "Khi chưa có giấy phép đang hoạt động, bảng điều khiển này chưa đo gì cả.",
+          "measureYes": "Giấy phép Measure miễn phí và không cần thẻ: bạn kích hoạt trong “{install}”. Giấy phép này đo tối đa {seats, number} ghế và {requests, number} yêu cầu mỗi ngày.",
+          "measureNo": "Giấy phép Measure miễn phí và không cần thẻ; người có vai trò “{owner}” hoặc “{admin}” sẽ kích hoạt. Giấy phép này đo tối đa {seats, number} ghế và {requests, number} yêu cầu mỗi ngày."
         },
         "account": {
           "title": "Tài khoản và gói",
@@ -110,7 +174,8 @@
         },
         "finish": {
           "title": "Xem lại bất cứ lúc nào",
-          "body": "Phần hướng dẫn này bắt đầu lại từ “Xem hướng dẫn” trên thanh trên cùng của mọi trang trong bảng điều khiển."
+          "body": "Phần hướng dẫn này bắt đầu lại từ “Xem hướng dẫn” trên thanh trên cùng của mọi trang trong bảng điều khiển.",
+          "planChange": "Nếu bạn đổi gói, phần hướng dẫn cho gói mới sẽ hiện một lần để cho bạn thấy những gì thay đổi."
         }
       }
     }
@@ -146,15 +211,14 @@
   "auth": {
     "signinTitle": "Đăng nhập · UnTwice",
     "signupTitle": "Tạo tài khoản của bạn · UnTwice",
-    "welcomeBack": "Chào mừng trở lại",
-    "loginSubtitle": "Đăng nhập bằng tài khoản BiVelio của bạn — cùng tài khoản bạn dùng trên toàn bộ bộ sản phẩm.",
-    "loginSubtitleSinSuite": "Đăng nhập bằng tài khoản BiVelio của bạn.",
-    "newToBivelio": "Mới đến với BiVelio?",
+    "welcomeBack": "Đăng nhập",
+    "loginSubtitle": "Một tài khoản cho UnTwice, BiVelio Shield và Privacy.",
+    "loginSubtitleSinSuite": "Đăng nhập bằng email công việc của bạn.",
+    "newToBivelio": "Chưa có tài khoản?",
     "createAnAccount": "Tạo tài khoản",
-    "backToVerifier": "← Quay lại trang chủ",
-    "createYourAccount": "Tạo tài khoản Cloud của bạn",
-    "signupSubtitle": "Một tài khoản BiVelio cho cloud: bảng điều khiển nhóm, đo lường dùng chung, ghế và giấy phép.",
-    "alreadyHaveAccount": "Đã có tài khoản BiVelio?",
+    "createYourAccount": "Tạo tài khoản của bạn",
+    "signupSubtitle": "Bắt đầu miễn phí với Measure: không cần thẻ, tối đa {seats} chỗ và {requests} yêu cầu mỗi ngày.",
+    "alreadyHaveAccount": "Đã có tài khoản UnTwice, BiVelio Shield hoặc Privacy?",
     "signIn": "Đăng nhập",
     "workEmail": "Email công việc",
     "emailPlaceholder": "ban@congty.com",
@@ -166,18 +230,15 @@
     "notWired": "Tính năng đăng nhập chưa được kết nối — hãy đặt NEXT_PUBLIC_SUPABASE_ANON_KEY trong bản triển khai.",
     "checkEmail": "Kiểm tra email để xác nhận tài khoản, sau đó đăng nhập.",
     "existingAccountLoginLink": "Email này đã có tài khoản. Chúng tôi đã gửi bạn một liên kết để đăng nhập trực tiếp: hãy kiểm tra hộp thư (và thư rác) rồi vào mà không cần mật khẩu.",
-    "signupSsoNote": "Bạn đã dùng BiVelio Shield, Privacy hoặc ứng dụng BiVelio? Cùng một tài khoản dùng được ở đây: hãy đăng nhập thay vì tạo tài khoản mới.",
     "successTitle": "Tài khoản đã xác minh",
     "successBody": "Email của bạn đã được xác nhận và tài khoản UnTwice Cloud đã sẵn sàng. Chào mừng — bộ đo đang chờ bạn.",
     "successCta": "Vào bảng điều khiển",
     "somethingWrong": "Đã xảy ra lỗi.",
-    "forgotPassword": "Quên mật khẩu?",
-    "resetSubtitle": "Nhập email của bạn và chúng tôi sẽ gửi liên kết để đặt lại mật khẩu.",
+    "resetSubtitle": "Nhập email của bạn và chúng tôi sẽ gửi liên kết để bạn chọn mật khẩu mới.",
     "sendResetLink": "Gửi liên kết →",
     "resetEmailSent": "Nếu email đó đã đăng ký, chúng tôi đã gửi liên kết. Kiểm tra hộp thư của bạn.",
     "backToLogin": "← Quay lại đăng nhập",
     "resetTitle": "Đặt lại mật khẩu",
-    "newPasswordSubtitle": "Chọn mật khẩu mới cho tài khoản của bạn.",
     "newPassword": "Mật khẩu mới",
     "confirmPassword": "Xác nhận mật khẩu",
     "updatePassword": "Cập nhật mật khẩu →",
@@ -193,14 +254,13 @@
       "weakPassword": "Mật khẩu quá yếu: dùng ít nhất 8 ký tự, kết hợp chữ và số.",
       "rateLimit": "Quá nhiều lần thử liên tiếp. Đợi một phút rồi thử lại.",
       "invalidCredentials": "Email hoặc mật khẩu không đúng.",
-      "emailNotConfirmed": "Bạn chưa xác nhận email. Tìm thư của BiVelio trong hộp thư đến (và thư rác).",
+      "emailNotConfirmed": "Bạn chưa xác nhận email. Tìm thư của UnTwice trong hộp thư đến (và thư rác).",
       "samePassword": "Mật khẩu mới phải khác mật khẩu hiện tại.",
       "emailInvalid": "Email này có vẻ không hợp lệ. Hãy kiểm tra lại.",
       "signupDisabled": "Đăng ký tạm thời đóng. Hãy viết cho support@bivelio.com.",
       "network": "Không có kết nối. Kiểm tra mạng và thử lại.",
       "missingFields": "Nhập email và mật khẩu của bạn."
     },
-    "signupMedir": "Hoặc bắt đầu miễn phí với Measure: gói cloud miễn phí cho nhóm nhỏ, không cần thẻ, tối đa {seats} chỗ và {requests} yêu cầu mỗi ngày, với các đòn bẩy y hệt như khi không có khóa và khoản tiết kiệm thực trong bảng điều khiển. Tiết kiệm từ @bivelio/savings-layer {saves} trở lên; các phiên bản cũ hơn chỉ quan sát.",
     "signupPlan": {
       "chosen": "Bạn đã chọn {plan}",
       "proMonthly": "{price} / ghế / tháng",
@@ -213,8 +273,6 @@
       "exclVat": "không cộng VAT",
       "offerTerms": "Điều khoản"
     },
-    "openSourceQuestion": "Chỉ muốn dùng engine mã nguồn mở?",
-    "openSourceLink": "Cài đặt không cần tài khoản",
     "showPassword": "Hiện mật khẩu",
     "hidePassword": "Ẩn mật khẩu",
     "working": "Chờ một chút…",
@@ -228,17 +286,24 @@
     "successPlan": "Bạn đã chọn một gói: bạn xác nhận trong mục Tài khoản của bảng điều khiển. Chưa có gì được mua.",
     "successInvite": "Chúng tôi sẽ đưa bạn trở lại lời mời để bạn chấp nhận.",
     "successContinue": "Tiếp tục",
-    "panel": {
-      "title": "Mỗi con số, kèm <em>nguồn gốc</em>.",
-      "body": "Bảng điều khiển UnTwice Cloud cho thấy mỗi lệnh gọi đã đếm những gì và con số đến từ đâu.",
-      "receiptTitle": "Biên nhận của một lệnh gọi",
-      "receiptMeta": "Những gì bạn sẽ thấy trong bảng điều khiển",
-      "rowBaseline": "Token đầu vào, chưa tối ưu",
-      "rowActual": "Token đầu vào, đã tối ưu",
-      "rowOutput": "Token đầu ra",
-      "total": "Đầu vào giảm được",
-      "provenance": "Các con số trên biên nhận này là giả định. Số liệu của bạn đến từ bộ đếm của chính nhà cung cấp."
-    }
+    "alreadyHaveAccountPlain": "Đã có tài khoản?",
+    "crossSignIn": "Đăng nhập",
+    "forgotShort": "Quên mật khẩu?",
+    "forgotShortSr": "Đặt lại mật khẩu",
+    "openSourceCta": "Cài engine mã nguồn mở không cần tài khoản",
+    "newPasswordHeading": "Chọn mật khẩu mới",
+    "newPasswordTitle": "Mật khẩu mới · UnTwice",
+    "resetTabTitle": "Đặt lại mật khẩu · UnTwice",
+    "escena": {
+      "linea1": "Sao phải trả",
+      "linea2": "hai lần?",
+      "lema": "Dùng lại những câu trả lời bạn đã trả tiền, kèm biên lai cho từng lệnh gọi."
+    },
+    "cabecera": {
+      "idioma": "Ngôn ngữ",
+      "portada": "UnTwice by BiVelio: về trang chủ"
+    },
+    "footerOwner": "UnTwice là phần mềm thuộc sở hữu của BiVelio Inc, EIN 35-2973094."
   },
   "dashboard": {
     "overview": {
@@ -473,7 +538,7 @@
     "account": {
       "metaTitle": "Tài khoản · UnTwice",
       "eyebrow": "Tài khoản",
-      "title": "Tài khoản BiVelio của bạn",
+      "title": "Tài khoản UnTwice của bạn",
       "intro": "Một tài khoản dùng chung cho cả bộ sản phẩm BiVelio."
     },
     "verdictHero": {
@@ -663,7 +728,7 @@
       "errNetwork": "Lỗi mạng — vui lòng thử lại.",
       "errNotRecognized": "Không nhận diện được — kiểm tra lỗi chính tả, hoặc tạo khóa mới ở trên.",
       "errUnexpected": "Phản hồi ngoài dự kiến ({status}). Hãy thử lại sau giây lát.",
-      "keyNoPlan": "Khóa đã được nhận diện, nhưng tổ chức này chưa có giấy phép hay gói đăng ký BiVelio đang hoạt động, nên mức sử dụng của tổ chức bị từ chối. Hãy đăng ký hoặc gia hạn ở mục Tài khoản, rồi kiểm tra lại.",
+      "keyNoPlan": "Khóa đã được nhận diện, nhưng tổ chức này chưa có giấy phép hay gói đăng ký UnTwice đang hoạt động, nên mức sử dụng của tổ chức bị từ chối. Hãy đăng ký hoặc gia hạn ở mục Tài khoản, rồi kiểm tra lại.",
       "keyLabel": "khóa tài khoản dịch vụ của bạn{suffix} — chỉ hiển thị một lần, hãy sao chép ngay",
       "passHint": "Truyền nó dưới dạng <code>serviceAccountKey</code>. Nó đã được điền sẵn bên dưới — nhấn <b>Kiểm tra khóa của tôi</b> để xác nhận nó đang hoạt động.",
       "creating": "Đang tạo…",
@@ -1777,7 +1842,7 @@
     }
   },
   "invitacion": {
-    "metaTitle": "Lời mời · BiVelio",
+    "metaTitle": "Lời mời · UnTwice",
     "title": "Quý vị được mời tham gia một tổ chức",
     "comprobando": "Đang kiểm tra lời mời…",
     "aceptar": "Chấp nhận lời mời",
@@ -1808,12 +1873,8 @@
     "sesionActual": "Hiện quý vị đang đăng nhập với <b>{email}</b>.",
     "cerrarYContinuar": "Đăng xuất và dùng tài khoản khác",
     "cerrando": "Đang đăng xuất…",
-    "kicker": "Lời mời",
     "labelOrg": "Tổ chức",
-    "labelFor": "Gửi tới",
-    "panelTitle": "Một nhóm, <em>một bảng điều khiển</em>.",
-    "panelBody": "Khi chấp nhận, quý vị vào bảng điều khiển của tổ chức bằng tài khoản của riêng mình. Số ghế của gói đăng ký tính theo máy hoặc danh tính dịch vụ, không tính theo người.",
-    "arteAlt": "Hình minh họa: một tổ chức và bảng điều khiển UnTwice Cloud đã kết nối, cùng một vòng tròn thứ ba đi vào ô trống."
+    "labelFor": "Gửi tới"
   },
   "benchmarksPage": {
     "metaTitle": "Benchmark tiết kiệm LLM: kết quả A/B công khai · UnTwice",

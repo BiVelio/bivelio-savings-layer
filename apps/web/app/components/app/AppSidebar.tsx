@@ -88,7 +88,9 @@ export async function AppSidebar({
     {
       label: "groupStart",
       items: [
-        { href: "/dashboard", label: "overview", icon: "overview" },
+        // `nav-overview`: el respaldo de la guía cuando el titular o la tarjeta
+        // de Measure no caben junto a su explicación (`tour-pasos.ts`, RESPALDOS).
+        { href: "/dashboard", label: "overview", icon: "overview", tour: "nav-overview" },
         // La cifra de la derecha es la misma puesta en marcha del bloque de
         // arriba, en pequeño, para que siga visible cuando el bloque se haya
         // ido scrolleando — y para el rol que no ve el bloque, nada.
@@ -107,7 +109,7 @@ export async function AppSidebar({
       label: "groupSave",
       items: [
         { href: "/dashboard/proof", label: "proof", icon: "proof", tour: "nav-proof" },
-        { href: "/dashboard/extracto", label: "extracto", icon: "extracto" },
+        { href: "/dashboard/extracto", label: "extracto", icon: "extracto", tour: "nav-extracto" },
       ],
     },
     {
@@ -130,6 +132,7 @@ export async function AppSidebar({
           href: "/dashboard#maquinas",
           label: "maquinas",
           icon: "machines",
+          tour: "nav-maquinas",
           badge: state.seats
             ? s("badge.seats", { used: state.seats.used, seats: state.seats.seats })
             : null,

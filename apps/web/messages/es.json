@@ -85,24 +85,88 @@
       "step": "Paso {n} de {total}",
       "steps": {
         "welcome": {
-          "title": "Bienvenido a UnTwice",
-          "body": "Este panel enseña lo que gastas en LLM y lo que ahorra la capa, medido con tu propio tráfico. Lo que no se ha medido se dice con palabras, nunca con un cero."
+          "title": "Te damos la bienvenida a UnTwice",
+          "body": "Este panel enseña lo que gastas en modelos de lenguaje y lo que la capa te ahorra, medido sobre tu propio tráfico. Lo que aún no se ha medido se dice con palabras, nunca con un cero.",
+          "bodyPaid": "Tu organización tiene un plan de pago. Esta guía te enseña, paso a paso, dónde está cada cosa que incluye y para qué sirve.",
+          "bodyMeasure": "Tu organización usa la licencia gratuita Measure: la capa aplica sus palancas y este panel mide lo que ahorras, dentro de los topes de Measure. Esta guía te enseña dónde está cada cosa y, al final, qué añade un plan de pago.",
+          "bodySinPlan": "Ahora mismo no tienes ninguna licencia activa, así que este panel todavía no mide nada. Esta guía te enseña dónde está cada cosa y cómo empezar.",
+          "controls": "Avanza con «{next}» y vuelve con «{prev}». Puedes cerrarla cuando quieras y retomarla desde el botón «{open}» de la barra de arriba."
         },
-        "nav": {
-          "title": "Tres grupos, un recorrido",
-          "body": "Empezar te lleva al resumen y a la instalación. Ahorrar reúne la prueba y el extracto. Tu organización, las máquinas y la cuenta."
+        "plan": {
+          "title": "Tu plan: {plan}",
+          "wherePill": "Arriba, junto al nombre de tu organización, la etiqueta «{pill}» te recuerda en todo momento con qué plan trabaja este panel.",
+          "whereAccount": "En «{account}» ves en todo momento con qué plan trabaja tu organización.",
+          "howPro": "Pro se paga por asiento. Un asiento es una máquina o una identidad de servicio que usa la capa, no una persona: puedes invitar a todo tu equipo sin que cambie lo que pagas.",
+          "howTeam": "Team es una cuota fija que ya incluye un número de asientos. Un asiento es una máquina o una identidad de servicio que usa la capa, no una persona: puedes invitar a todo tu equipo sin que cambie lo que pagas.",
+          "howOther": "Tu organización paga con una modalidad propia. Cómo se calcula lo que pagas lo explica «{extracto}», con tus propios números.",
+          "paidMeasures": "Con un plan de pago, este panel mide todos tus asientos y todo tu tráfico, sin los topes de la licencia gratuita Measure.",
+          "manageYes": "Los asientos, la tarjeta y los datos de facturación se cambian desde «{account}»; lo verás al final de esta guía.",
+          "manageNo": "Los cambios en el plan, en los asientos o en la forma de pago los hace quien tenga el perfil «{owner}», «{admin}» o «{billing}»."
+        },
+        "verdict": {
+          "title": "Lo que ahorras, de un vistazo",
+          "body": "Este titular resume lo que has gastado en modelos de lenguaje y lo que la capa te ha ahorrado en el periodo elegido, medido sobre tu propio tráfico.",
+          "bodyOverview": "En «{overview}», el apartado de resultados empieza con un titular que resume lo que has gastado en modelos de lenguaje y lo que la capa te ha ahorrado en el periodo elegido, medido sobre tu propio tráfico.",
+          "range": "Con el selector de periodo del titular cambias los días que se resumen. El periodo viaja en la dirección de la página, así que puedes compartirlo o volver a él.",
+          "words": "Lo que todavía no se puede medir se dice con palabras, nunca con un cero: un cero sería una cifra inventada."
+        },
+        "medir": {
+          "title": "Tu ahorro con Measure",
+          "body": "Esta tarjeta separa lo medido de lo estimado. Lo medido sale del contador de tu propio proveedor; lo estimado son las llamadas que la capa evitó, valoradas a precio de lista.",
+          "bodyOverview": "En «{overview}», en el mismo apartado que el titular, hay una tarjeta que separa lo medido de lo estimado. Lo medido sale del contador de tu propio proveedor; lo estimado son las llamadas que la capa evitó, valoradas a precio de lista.",
+          "shadow": "Si alguna máquina solo observa (un cliente antiguo o el modo solo-observar), aparece también «{shadow}»: es hipotético, va con su etiqueta y nunca se suma a tu ahorro real.",
+          "free": "Lo que ahorras con Measure no se factura: la licencia es gratis."
         },
         "setup": {
           "title": "Primeros pasos y tu progreso",
-          "body": "Los hitos de la puesta en marcha los mide el producto. Pulsa uno para abrir su instrucción: pasa a listo solo cuando llega la señal real."
+          "body": "Esta tarjeta sigue tu puesta en marcha hito a hito: la cuenta, la licencia, la instalación de la capa, la primera petición real y el primer informe. Pulsa un hito para abrir sus instrucciones.",
+          "bodyEntryKeys": "En «{install}» tienes la guía de instalación paso a paso: tu licencia y tu clave, la instalación de la capa con el SDK o con el gateway, y la primera petición real.",
+          "bodyEntryView": "En «{install}» tienes la guía de instalación paso a paso. Las claves las crea quien tenga el perfil «{owner}» o «{admin}»; tú puedes seguir desde ahí cómo avanza la puesta en marcha.",
+          "bodyEntry": "En «{install}» tienes la guía de instalación paso a paso.",
+          "signal": "Cada hito pasa a «{done}» solo cuando el producto recibe la señal real; nadie lo marca a mano."
         },
         "proof": {
           "title": "Prueba y evidencia",
-          "body": "Tres pestañas: el banco público, tu propio A/B y el verificador. Los datos de referencia nunca se presentan como tuyos."
+          "intro": "«{proof}» reúne, en tres pestañas, la evidencia de que el ahorro es real.",
+          "bench": "«{proof}» enseña lo que midió el banco de pruebas público, con su intervalo: es una referencia y nunca se presenta como tu ahorro.",
+          "yourBench": "«{yourBench}» compara, sobre una muestra de tu propio tráfico, cada petición optimizada con la misma sin optimizar, medidas las dos por tu proveedor. Funciona cuando activas el muestreo de verificación.",
+          "verify": "«{verify}» calcula en tu navegador cuánto ahorrarías con tus propios datos de uso; no sale nada de la página."
+        },
+        "extracto": {
+          "title": "Tu extracto",
+          "body": "«{extracto}» separa tres cosas: lo que has gastado y ahorrado en el periodo, medido; cómo se factura tu contrato; y el histórico de la comisión, una modalidad antigua cerrada a nuevas altas.",
+          "fixed": "Con {plan} pagas una cuota, ahorres o no, y no hay comisión sobre lo que ahorras.",
+          "other": "Ahí ves, con tus números, la modalidad con la que se factura tu organización."
         },
         "team": {
-          "title": "Tu equipo · Cuenta y plan",
-          "body": "Invita a personas y asigna roles. Un miembro no es un asiento: los asientos son máquinas o identidades de servicio. Consulta tu plan, los asientos y la facturación, y gestiona la suscripción desde aquí."
+          "title": "Tu equipo y sus perfiles",
+          "body": "En «{team}» invitas a personas por correo y eliges su perfil: «{member}» ve el panel; «{billing}» además contrata y gestiona la facturación; «{admin}» puede todo salvo transferir la propiedad, que solo puede hacer «{owner}».",
+          "seats": "Una persona no es un asiento: los asientos son las máquinas o identidades de servicio que usan la capa."
+        },
+        "machines": {
+          "title": "Máquinas y asientos",
+          "body": "En «{maquinas}» ves cada máquina o identidad de servicio que usa la capa: son tus asientos, y se cuentan por mes natural.",
+          "count": "La cifra junto a «{maquinas}» dice cuántos asientos están en uso este mes de los que pagas.",
+          "overage": "Si un mes usas más asientos de los contratados, el exceso se factura al cerrar el mes; en «{account}» ves cómo, según pagues al mes o al año.",
+          "measure": "Measure mide hasta {seats, number} asientos al mes. Si usas más, la capa sigue ahorrando en todas tus máquinas, pero el panel deja de medir las que pasen de ese tope."
+        },
+        "billing": {
+          "title": "Gestionar tu plan",
+          "body": "En «{account}» ves tu plan y tus asientos. El botón «{manage}» abre el portal de pago de Stripe.",
+          "portal": "Allí cambias la tarjeta, descargas tus facturas, corriges los datos de facturación y ajustas el número de asientos.",
+          "cancel": "También puedes cancelar: el plan sigue activo hasta el final del periodo que ya pagaste.",
+          "bodyOther": "En «{account}» ves tu plan y tus asientos, y desde ahí se gestiona la suscripción de tu organización."
+        },
+        "upgrade": {
+          "titleMeasure": "Lo que añade un plan de pago",
+          "limits": "Measure es gratis para una organización y mide hasta {seats, number} asientos y {requests, number} peticiones al día. Por encima de eso la capa sigue ahorrando, pero el panel deja de medir lo que sobra.",
+          "paid": "Un plan de pago quita esos topes y mide todos tus asientos y todo tu tráfico. Hay dos: Pro, que se paga por asiento, y Team, una cuota fija con asientos incluidos. Ninguno cobra comisión sobre lo que ahorras.",
+          "buyYes": "Si lo necesitas, se contrata en «{account}».",
+          "buyNo": "Contratarlo lo hace quien tenga el perfil «{owner}», «{admin}» o «{billing}».",
+          "titleSinPlan": "Cómo empezar a medir",
+          "none": "Sin una licencia activa, este panel todavía no mide nada.",
+          "measureYes": "La licencia Measure es gratis y no pide tarjeta: la activas en «{install}». Mide hasta {seats, number} asientos y {requests, number} peticiones al día.",
+          "measureNo": "La licencia Measure es gratis y no pide tarjeta; la activa quien tenga el perfil «{owner}» o «{admin}». Mide hasta {seats, number} asientos y {requests, number} peticiones al día."
         },
         "account": {
           "title": "Cuenta y plan",
@@ -110,7 +174,8 @@
         },
         "finish": {
           "title": "Repítelo cuando quieras",
-          "body": "Este recorrido vuelve a empezar desde «Ver tour», en la barra superior de cualquier página del panel."
+          "body": "Este recorrido vuelve a empezar desde «Ver tour», en la barra superior de cualquier página del panel.",
+          "planChange": "Si cambias de plan, la guía del plan nuevo te aparecerá una vez, para enseñarte lo que cambia."
         }
       }
     }
@@ -146,15 +211,14 @@
   "auth": {
     "signinTitle": "Iniciar sesión · UnTwice",
     "signupTitle": "Crea tu cuenta · UnTwice",
-    "welcomeBack": "Bienvenido de nuevo",
-    "loginSubtitle": "Inicia sesión con tu cuenta de BiVelio, la misma que usas en toda la suite.",
-    "loginSubtitleSinSuite": "Inicia sesión con tu cuenta de BiVelio.",
-    "newToBivelio": "¿Nuevo en BiVelio?",
-    "createAnAccount": "Crear una cuenta",
-    "backToVerifier": "← Volver al inicio",
-    "createYourAccount": "Crea tu cuenta Cloud",
-    "signupSubtitle": "Una cuenta BiVelio para la nube: panel de equipo, medición compartida, asientos y licencias.",
-    "alreadyHaveAccount": "¿Ya tienes una cuenta de BiVelio?",
+    "welcomeBack": "Inicia sesión",
+    "loginSubtitle": "Una sola cuenta para UnTwice, BiVelio Shield y Privacy.",
+    "loginSubtitleSinSuite": "Entra con tu correo de trabajo.",
+    "newToBivelio": "¿Aún no tienes cuenta?",
+    "createAnAccount": "Crea una",
+    "createYourAccount": "Crea tu cuenta",
+    "signupSubtitle": "Empieza gratis con Measure: sin tarjeta, hasta {seats} asientos y {requests} peticiones al día.",
+    "alreadyHaveAccount": "¿Ya tienes cuenta de UnTwice, BiVelio Shield o Privacy?",
     "signIn": "Iniciar sesión",
     "workEmail": "Correo de trabajo",
     "emailPlaceholder": "tu@empresa.com",
@@ -166,18 +230,15 @@
     "notWired": "El inicio de sesión aún no está configurado: define NEXT_PUBLIC_SUPABASE_ANON_KEY en el despliegue.",
     "checkEmail": "Revisa tu correo para confirmar tu cuenta y luego inicia sesión.",
     "existingAccountLoginLink": "Este correo ya tiene una cuenta. Te hemos enviado un enlace para entrar directamente: revísalo (y la carpeta de spam) y entra sin contraseña.",
-    "signupSsoNote": "¿Ya usas BiVelio Shield, Privacy o la app de BiVelio? La misma cuenta te sirve aquí: inicia sesión en vez de crear otra.",
     "successTitle": "Cuenta verificada",
     "successBody": "Tu correo está confirmado y tu cuenta de UnTwice Cloud queda lista. Bienvenido — el medidor te espera.",
     "successCta": "Ir al panel",
     "somethingWrong": "Algo salió mal.",
-    "forgotPassword": "¿Olvidaste tu contraseña?",
-    "resetSubtitle": "Escribe tu correo y te enviaremos un enlace para restablecer la contraseña.",
+    "resetSubtitle": "Escribe tu correo y te enviaremos un enlace para elegir otra.",
     "sendResetLink": "Enviar enlace →",
     "resetEmailSent": "Si ese correo está registrado, te hemos enviado un enlace. Revisa tu bandeja.",
     "backToLogin": "← Volver a iniciar sesión",
     "resetTitle": "Restablece tu contraseña",
-    "newPasswordSubtitle": "Elige una nueva contraseña para tu cuenta.",
     "newPassword": "Nueva contraseña",
     "confirmPassword": "Confirma la contraseña",
     "updatePassword": "Actualizar contraseña →",
@@ -193,14 +254,13 @@
       "weakPassword": "La contraseña es demasiado débil: usa al menos 8 caracteres y mezcla letras y números.",
       "rateLimit": "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.",
       "invalidCredentials": "Correo o contraseña incorrectos.",
-      "emailNotConfirmed": "Aún no has confirmado tu correo. Busca el mensaje de BiVelio en tu bandeja (y en spam).",
+      "emailNotConfirmed": "Aún no has confirmado tu correo. Busca el mensaje de UnTwice en tu bandeja (y en spam).",
       "samePassword": "La nueva contraseña tiene que ser distinta de la actual.",
       "emailInvalid": "Ese correo no parece válido. Revísalo.",
       "signupDisabled": "El registro está cerrado por ahora. Escríbenos a support@bivelio.com.",
       "network": "Sin conexión. Comprueba tu red y vuelve a intentarlo.",
       "missingFields": "Escribe tu correo y tu contraseña."
     },
-    "signupMedir": "O empieza gratis con Measure: el plan de nube gratis para equipos pequeños, sin tarjeta, hasta {seats} asientos y {requests} peticiones al día, con exactamente las mismas palancas que sin clave y tu ahorro real en el panel. Ahorra con @bivelio/savings-layer {saves} o posterior; las versiones anteriores solo observan.",
     "signupPlan": {
       "chosen": "Has elegido {plan}",
       "proMonthly": "{price} / asiento / mes",
@@ -213,8 +273,6 @@
       "exclVat": "no se añade IVA",
       "offerTerms": "Condiciones"
     },
-    "openSourceQuestion": "¿Solo quieres el motor open source?",
-    "openSourceLink": "Instálalo sin cuenta",
     "showPassword": "Mostrar la contraseña",
     "hidePassword": "Ocultar la contraseña",
     "working": "Un momento…",
@@ -228,17 +286,24 @@
     "successPlan": "Has elegido un plan: lo confirmas en Cuenta, dentro del panel. Todavía no se ha comprado nada.",
     "successInvite": "Te devolvemos a tu invitación para que la aceptes.",
     "successContinue": "Continuar",
-    "panel": {
-      "title": "Cada cifra, con su <em>procedencia</em>.",
-      "body": "El panel de UnTwice Cloud te enseña qué se contó en cada llamada y de dónde sale el dato.",
-      "receiptTitle": "Recibo de una llamada",
-      "receiptMeta": "Lo que verás en tu panel",
-      "rowBaseline": "Tokens de entrada, sin optimizar",
-      "rowActual": "Tokens de entrada, optimizados",
-      "rowOutput": "Tokens de salida",
-      "total": "Entrada de menos",
-      "provenance": "Las cifras de este recibo son inventadas. Las tuyas salen del contador de tu proveedor."
-    }
+    "alreadyHaveAccountPlain": "¿Ya tienes cuenta?",
+    "crossSignIn": "Inicia sesión",
+    "forgotShort": "¿La olvidaste?",
+    "forgotShortSr": "Restablece la contraseña",
+    "openSourceCta": "Instala el motor open source sin cuenta",
+    "newPasswordHeading": "Elige una contraseña nueva",
+    "newPasswordTitle": "Contraseña nueva · UnTwice",
+    "resetTabTitle": "Restablece tu contraseña · UnTwice",
+    "escena": {
+      "linea1": "¿Por qué pagar",
+      "linea2": "dos veces?",
+      "lema": "Reutiliza las respuestas que ya pagaste, con un recibo de cada llamada."
+    },
+    "cabecera": {
+      "idioma": "Idioma",
+      "portada": "UnTwice by BiVelio: ir a la portada"
+    },
+    "footerOwner": "UnTwice es software propiedad de BiVelio Inc, EIN 35-2973094."
   },
   "dashboard": {
     "overview": {
@@ -473,7 +538,7 @@
     "account": {
       "metaTitle": "Cuenta · UnTwice",
       "eyebrow": "Cuenta",
-      "title": "Tu cuenta de BiVelio",
+      "title": "Tu cuenta de UnTwice",
       "intro": "Una sola cuenta para toda la suite de BiVelio."
     },
     "verdictHero": {
@@ -663,7 +728,7 @@
       "errNetwork": "Error de red: vuelve a intentarlo.",
       "errNotRecognized": "No reconocida: revisa que no haya errores de escritura, o crea una nueva clave arriba.",
       "errUnexpected": "Respuesta inesperada ({status}). Vuelve a intentarlo en un momento.",
-      "keyNoPlan": "Clave reconocida, pero esta organización no tiene licencia ni suscripción activa de BiVelio, así que su uso se rechaza. Suscríbete o renueva desde Cuenta y vuelve a probar.",
+      "keyNoPlan": "Clave reconocida, pero esta organización no tiene licencia ni suscripción activa de UnTwice, así que su uso se rechaza. Suscríbete o renueva desde Cuenta y vuelve a probar.",
       "keyLabel": "tu clave de cuenta de servicio{suffix}: se muestra una sola vez, cópiala ahora",
       "passHint": "Pásala como <code>serviceAccountKey</code>. Ya está rellenada abajo: pulsa <b>Probar mi clave</b> para confirmar que está activa.",
       "creating": "Creando…",
@@ -1777,7 +1842,7 @@
     }
   },
   "invitacion": {
-    "metaTitle": "Invitación · BiVelio",
+    "metaTitle": "Invitación · UnTwice",
     "title": "Le han invitado a una organización",
     "comprobando": "Comprobando la invitación…",
     "aceptar": "Aceptar la invitación",
@@ -1808,12 +1873,8 @@
     "sesionActual": "Ahora mismo ha iniciado sesión como <b>{email}</b>.",
     "cerrarYContinuar": "Cerrar sesión y usar otra cuenta",
     "cerrando": "Cerrando sesión…",
-    "kicker": "Invitación",
     "labelOrg": "Organización",
-    "labelFor": "Para",
-    "panelTitle": "Un equipo, <em>un panel</em>.",
-    "panelBody": "Al aceptar, entra en el panel de la organización con su propia cuenta. Los asientos de la suscripción cuentan máquinas o identidades de servicio, no personas.",
-    "arteAlt": "Ilustración: una organización y su panel de UnTwice Cloud ya conectados, y un tercer círculo que entra en el hueco libre."
+    "labelFor": "Para"
   },
   "benchmarksPage": {
     "metaTitle": "Benchmarks de ahorro en LLM: resultados A/B públicos · UnTwice",

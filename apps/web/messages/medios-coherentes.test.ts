@@ -113,7 +113,7 @@ describe("medios coherentes (auditoría de lanzamiento, nov-2026)", () => {
 
     it("bajo el botón de alta: condiciones de la nube y política de privacidad, con sus enlaces", () => {
       const form = leerApp("app/components/AuthForm.tsx");
-      expect(form).toMatch(/mode === "signup" \? \(\s*<p className="auth-alt acc-olvido">\s*\{t\.rich\("signupLegal"/);
+      expect(form).toMatch(/mode === "signup" \? \(\s*<p className="acc-legal">\s*\{t\.rich\("signupLegal"/);
       expect(form).toContain("<a href={LICENSE_CLOUD_URL}");
       expect(form).toContain('<a href={corporateUrl("/privacy", locale)}');
       const sinEtiquetas = LOCALES.filter((loc) => {

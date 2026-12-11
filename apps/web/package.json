@@ -8,7 +8,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prueba:tour": "node pruebas/tour-encaje.mjs"
   },
   "dependencies": {
     "@sjmc11/tourguidejs": "0.0.27",

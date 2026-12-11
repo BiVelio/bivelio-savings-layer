@@ -86,23 +86,87 @@
       "steps": {
         "welcome": {
           "title": "Witaj w UnTwice",
-          "body": "Ten panel pokazuje, ile wydajesz na LLM i ile oszczędza warstwa — zmierzone na Twoim własnym ruchu. To, czego nie zmierzono, opisujemy słowami, nigdy jako zero."
+          "body": "Ten panel pokazuje, ile wydajesz na LLM i ile oszczędza warstwa — zmierzone na Twoim własnym ruchu. To, czego nie zmierzono, opisujemy słowami, nigdy jako zero.",
+          "bodyPaid": "Twoja organizacja ma plan płatny. Ten przewodnik pokaże Ci krok po kroku, gdzie jest wszystko, co obejmuje, i do czego służy.",
+          "bodyMeasure": "Twoja organizacja korzysta z bezpłatnej licencji Measure: warstwa stosuje swoje dźwignie, a ten panel mierzy, ile oszczędzasz, w granicach limitów Measure. Ten przewodnik pokaże Ci, gdzie co jest, a na końcu — co daje plan płatny.",
+          "bodySinPlan": "W tej chwili nie masz żadnej aktywnej licencji, więc ten panel jeszcze niczego nie mierzy. Ten przewodnik pokaże Ci, gdzie co jest i jak zacząć.",
+          "controls": "Przechodź dalej przyciskiem „{next}”, a wracaj przyciskiem „{prev}”. Możesz go zamknąć w każdej chwili i wrócić do niego przyciskiem „{open}” na górnym pasku."
         },
-        "nav": {
-          "title": "Trzy grupy, jedna ścieżka",
-          "body": "Zacznij prowadzi do przeglądu i instalacji. Oszczędzaj zbiera dowód i wyciąg. Twoja organizacja obejmuje maszyny i konto."
+        "plan": {
+          "title": "Twój plan: {plan}",
+          "wherePill": "U góry, obok nazwy Twojej organizacji, etykieta „{pill}” zawsze przypomina, na jakim planie działa ten panel.",
+          "whereAccount": "W sekcji „{account}” zawsze widzisz, na jakim planie działa Twoja organizacja.",
+          "howPro": "Za Pro płacisz za stanowisko. Stanowisko to maszyna albo tożsamość usługi, która korzysta z warstwy, a nie osoba: możesz zaprosić cały zespół, a kwota, którą płacisz, się nie zmieni.",
+          "howTeam": "Team to stała opłata, która obejmuje już określoną liczbę stanowisk. Stanowisko to maszyna albo tożsamość usługi, która korzysta z warstwy, a nie osoba: możesz zaprosić cały zespół, a kwota, którą płacisz, się nie zmieni.",
+          "howOther": "Twoja organizacja płaci według własnego modelu. Jak liczona jest Twoja opłata, wyjaśnia sekcja „{extracto}”, na Twoich własnych liczbach.",
+          "paidMeasures": "W planie płatnym ten panel mierzy wszystkie Twoje stanowiska i cały Twój ruch, bez limitów bezpłatnej licencji Measure.",
+          "manageYes": "Stanowiska, kartę i dane rozliczeniowe zmieniasz w sekcji „{account}”; zobaczysz to na końcu tego przewodnika.",
+          "manageNo": "Zmiany planu, stanowisk lub metody płatności wprowadza osoba z rolą „{owner}”, „{admin}” lub „{billing}”."
+        },
+        "verdict": {
+          "title": "Twoje oszczędności w skrócie",
+          "body": "Ten główny wynik podsumowuje Twoje wydatki na modele językowe i oszczędności, które dała Ci warstwa w wybranym okresie — zmierzone na Twoim własnym ruchu.",
+          "bodyOverview": "W sekcji „{overview}” część z wynikami zaczyna się od głównego wyniku, który podsumowuje Twoje wydatki na modele językowe i oszczędności, które dała Ci warstwa w wybranym okresie — zmierzone na Twoim własnym ruchu.",
+          "range": "Selektorem okresu przy głównym wyniku zmieniasz, ile dni jest podsumowanych. Okres zapisuje się w adresie strony, więc możesz go udostępnić albo do niego wrócić.",
+          "words": "To, czego jeszcze nie da się zmierzyć, opisujemy słowami, nigdy zerem: zero byłoby zmyśloną liczbą."
+        },
+        "medir": {
+          "title": "Twoje oszczędności z Measure",
+          "body": "Ta karta oddziela to, co zmierzone, od tego, co oszacowane. Zmierzone pochodzi z licznika Twojego własnego dostawcy; oszacowane to wywołania, których warstwa uniknęła, wycenione po cenie katalogowej.",
+          "bodyOverview": "W sekcji „{overview}”, w tej samej części co główny wynik, jest karta, która oddziela to, co zmierzone, od tego, co oszacowane. Zmierzone pochodzi z licznika Twojego własnego dostawcy; oszacowane to wywołania, których warstwa uniknęła, wycenione po cenie katalogowej.",
+          "shadow": "Jeśli któraś maszyna tylko obserwuje (starszy klient albo tryb samej obserwacji), pojawia się też „{shadow}”: to wartość hipotetyczna, oznaczona etykietą i nigdy niedoliczana do Twoich rzeczywistych oszczędności.",
+          "free": "To, co oszczędzasz z Measure, nie jest fakturowane: licencja jest bezpłatna."
         },
         "setup": {
           "title": "Pierwsze kroki i Twój postęp",
-          "body": "Kamienie milowe uruchomienia mierzy produkt. Wybierz jeden, aby otworzyć jego instrukcję: zmienia się na gotowe dopiero wtedy, gdy nadejdzie rzeczywisty sygnał."
+          "body": "Ta karta śledzi Twoje uruchomienie etap po etapie: konto, licencję, instalację warstwy, pierwsze prawdziwe żądanie i pierwszy raport. Kliknij etap, aby otworzyć jego instrukcje.",
+          "bodyEntryKeys": "W sekcji „{install}” znajdziesz przewodnik instalacji krok po kroku: Twoją licencję i klucz, instalację warstwy przez SDK albo gateway oraz pierwsze prawdziwe żądanie.",
+          "bodyEntryView": "W sekcji „{install}” znajdziesz przewodnik instalacji krok po kroku. Klucze tworzy osoba z rolą „{owner}” lub „{admin}”; Ty możesz tam śledzić postęp uruchomienia.",
+          "bodyEntry": "W sekcji „{install}” znajdziesz przewodnik instalacji krok po kroku.",
+          "signal": "Każdy etap zmienia się na „{done}” dopiero wtedy, gdy produkt odbierze prawdziwy sygnał; nikt nie zaznacza go ręcznie."
         },
         "proof": {
           "title": "Dowód i materiał dowodowy",
-          "body": "Trzy karty: publiczny benchmark, Twój własny test A/B i weryfikator. Dane referencyjne nigdy nie są przedstawiane jako Twoje."
+          "intro": "Sekcja „{proof}” zbiera w trzech kartach dowody na to, że oszczędności są prawdziwe.",
+          "bench": "Sekcja „{proof}” pokazuje, co zmierzył publiczny benchmark, wraz z jego przedziałem: to punkt odniesienia i nigdy nie jest przedstawiany jako Twoje oszczędności.",
+          "yourBench": "Sekcja „{yourBench}” porównuje na próbce Twojego własnego ruchu każde zoptymalizowane żądanie z tym samym żądaniem bez optymalizacji, oba zmierzone przez Twojego dostawcę. Działa, gdy włączysz próbkowanie weryfikacyjne.",
+          "verify": "Sekcja „{verify}” oblicza w Twojej przeglądarce, ile można zaoszczędzić przy Twoich własnych danych o użyciu; nic nie opuszcza strony."
+        },
+        "extracto": {
+          "title": "Twój wyciąg",
+          "body": "Sekcja „{extracto}” rozdziela trzy rzeczy: ile wydano i zaoszczędzono w okresie, zmierzone; jak rozliczana jest Twoja umowa; oraz historię prowizji, starszego modelu zamkniętego dla nowych klientów.",
+          "fixed": "W planie {plan} płacisz stałą opłatę niezależnie od tego, czy oszczędzasz, i nie ma prowizji od tego, co oszczędzasz.",
+          "other": "Tam widzisz, na swoich liczbach, model, według którego rozliczana jest Twoja organizacja."
         },
         "team": {
-          "title": "Twój zespół · Konto i plan",
-          "body": "Zapraszaj osoby i przydzielaj role. Członek to nie miejsce: miejsca to maszyny lub tożsamości usługowe. Sprawdź plan, miejsca i rozliczenia oraz zarządzaj subskrypcją z tego miejsca."
+          "title": "Twój zespół i role",
+          "body": "W sekcji „{team}” zapraszasz osoby e-mailem i wybierasz ich rolę: „{member}” widzi panel; „{billing}” może też wykupić plan i zarządzać rozliczeniami; „{admin}” może wszystko poza przeniesieniem własności, które może wykonać tylko „{owner}”.",
+          "seats": "Osoba to nie stanowisko: stanowiska to maszyny albo tożsamości usług, które korzystają z warstwy."
+        },
+        "machines": {
+          "title": "Maszyny i stanowiska",
+          "body": "W sekcji „{maquinas}” widzisz każdą maszynę albo tożsamość usługi, która korzysta z warstwy: to Twoje stanowiska, liczone w miesiącu kalendarzowym.",
+          "count": "Liczba obok „{maquinas}” pokazuje, ile z opłaconych stanowisk jest w użyciu w tym miesiącu.",
+          "overage": "Jeśli w danym miesiącu używasz więcej stanowisk, niż obejmuje Twoja umowa, nadwyżka jest rozliczana po zamknięciu miesiąca; w sekcji „{account}” zobaczysz jak, zależnie od tego, czy płacisz miesięcznie, czy rocznie.",
+          "measure": "Measure mierzy do {seats, number} stanowisk miesięcznie. Jeśli używasz więcej, warstwa dalej oszczędza na wszystkich Twoich maszynach, ale panel przestaje mierzyć te ponad limit."
+        },
+        "billing": {
+          "title": "Zarządzanie planem",
+          "body": "W sekcji „{account}” widzisz swój plan i stanowiska. Przycisk „{manage}” otwiera portal płatności Stripe.",
+          "portal": "Tam zmienisz kartę, pobierzesz faktury, poprawisz dane rozliczeniowe i dostosujesz liczbę stanowisk.",
+          "cancel": "Możesz też zrezygnować: plan pozostaje aktywny do końca już opłaconego okresu.",
+          "bodyOther": "W sekcji „{account}” widzisz swój plan i stanowiska; tam też zarządza się subskrypcją Twojej organizacji."
+        },
+        "upgrade": {
+          "titleMeasure": "Co daje plan płatny",
+          "limits": "Measure jest bezpłatny dla jednej organizacji i mierzy do {seats, number} stanowisk i {requests, number} żądań dziennie. Powyżej tego warstwa dalej oszczędza, ale panel przestaje mierzyć nadwyżkę.",
+          "paid": "Plan płatny znosi te limity i mierzy wszystkie Twoje stanowiska i cały Twój ruch. Są dwa: Pro, płatny za stanowisko, i Team, stała opłata z wliczonymi stanowiskami. Żaden nie pobiera prowizji od tego, co oszczędzasz.",
+          "buyYes": "Jeśli go potrzebujesz, wykupisz go w sekcji „{account}”.",
+          "buyNo": "Plan wykupuje osoba z rolą „{owner}”, „{admin}” lub „{billing}”.",
+          "titleSinPlan": "Jak zacząć mierzyć",
+          "none": "Bez aktywnej licencji ten panel jeszcze niczego nie mierzy.",
+          "measureYes": "Licencja Measure jest bezpłatna i nie wymaga karty: aktywujesz ją w sekcji „{install}”. Mierzy do {seats, number} stanowisk i {requests, number} żądań dziennie.",
+          "measureNo": "Licencja Measure jest bezpłatna i nie wymaga karty; aktywuje ją osoba z rolą „{owner}” lub „{admin}”. Mierzy do {seats, number} stanowisk i {requests, number} żądań dziennie."
         },
         "account": {
           "title": "Konto i plan",
@@ -110,7 +174,8 @@
         },
         "finish": {
           "title": "Powtórz, kiedy chcesz",
-          "body": "Ten przewodnik uruchomisz ponownie przyciskiem „Zobacz przewodnik” na górnym pasku każdej strony panelu."
+          "body": "Ten przewodnik uruchomisz ponownie przyciskiem „Zobacz przewodnik” na górnym pasku każdej strony panelu.",
+          "planChange": "Jeśli zmienisz plan, przewodnik po nowym planie pojawi się raz, aby pokazać Ci, co się zmienia."
         }
       }
     }
@@ -146,15 +211,14 @@
   "auth": {
     "signinTitle": "Zaloguj się · UnTwice",
     "signupTitle": "Załóż konto · UnTwice",
-    "welcomeBack": "Witaj ponownie",
-    "loginSubtitle": "Zaloguj się kontem BiVelio — tym samym, którego używasz w całym pakiecie.",
-    "loginSubtitleSinSuite": "Zaloguj się kontem BiVelio.",
-    "newToBivelio": "Pierwszy raz w BiVelio?",
-    "createAnAccount": "Załóż konto",
-    "backToVerifier": "← Powrót na stronę główną",
-    "createYourAccount": "Załóż konto Cloud",
-    "signupSubtitle": "Jedno konto BiVelio do chmury: panel zespołu, wspólne pomiary, stanowiska i licencje.",
-    "alreadyHaveAccount": "Masz już konto BiVelio?",
+    "welcomeBack": "Zaloguj się",
+    "loginSubtitle": "Jedno konto do UnTwice, BiVelio Shield i Privacy.",
+    "loginSubtitleSinSuite": "Zaloguj się służbowym adresem e-mail.",
+    "newToBivelio": "Nie masz jeszcze konta?",
+    "createAnAccount": "Załóż je",
+    "createYourAccount": "Załóż konto",
+    "signupSubtitle": "Zacznij za darmo z Measure: bez karty, do {seats} stanowisk i {requests} żądań dziennie.",
+    "alreadyHaveAccount": "Masz już konto w UnTwice, BiVelio Shield lub Privacy?",
     "signIn": "Zaloguj się",
     "workEmail": "Służbowy e-mail",
     "emailPlaceholder": "ty@firma.com",
@@ -166,18 +230,15 @@
     "notWired": "Logowanie nie jest jeszcze skonfigurowane — ustaw NEXT_PUBLIC_SUPABASE_ANON_KEY we wdrożeniu.",
     "checkEmail": "Sprawdź e-mail, aby potwierdzić konto, a następnie zaloguj się.",
     "existingAccountLoginLink": "Ten e-mail ma już konto. Wysłaliśmy Ci link do bezpośredniego zalogowania: sprawdź skrzynkę (i spam) i wejdź bez hasła.",
-    "signupSsoNote": "Korzystasz już z BiVelio Shield, Privacy lub aplikacji BiVelio? To samo konto działa tutaj: zaloguj się zamiast tworzyć nowe.",
     "successTitle": "Konto zweryfikowane",
     "successBody": "Twój e-mail jest potwierdzony, a konto UnTwice Cloud gotowe. Witaj — miernik czeka.",
     "successCta": "Przejdź do panelu",
     "somethingWrong": "Coś poszło nie tak.",
-    "forgotPassword": "Nie pamiętasz hasła?",
-    "resetSubtitle": "Podaj swój e-mail, a wyślemy link do zresetowania hasła.",
+    "resetSubtitle": "Podaj swój e-mail, a wyślemy link do ustawienia nowego hasła.",
     "sendResetLink": "Wyślij link →",
     "resetEmailSent": "Jeśli ten e-mail jest zarejestrowany, wysłaliśmy link. Sprawdź skrzynkę.",
     "backToLogin": "← Powrót do logowania",
     "resetTitle": "Zresetuj hasło",
-    "newPasswordSubtitle": "Wybierz nowe hasło do swojego konta.",
     "newPassword": "Nowe hasło",
     "confirmPassword": "Potwierdź hasło",
     "updatePassword": "Zaktualizuj hasło →",
@@ -193,14 +254,13 @@
       "weakPassword": "To hasło jest za słabe: użyj co najmniej 8 znaków, z literami i cyframi.",
       "rateLimit": "Zbyt wiele prób z rzędu. Odczekaj minutę i spróbuj ponownie.",
       "invalidCredentials": "Błędny e-mail lub hasło.",
-      "emailNotConfirmed": "Nie potwierdzono jeszcze adresu e-mail. Poszukaj wiadomości od BiVelio w skrzynce (i w spamie).",
+      "emailNotConfirmed": "Nie potwierdzono jeszcze adresu e-mail. Poszukaj wiadomości od UnTwice w skrzynce (i w spamie).",
       "samePassword": "Nowe hasło musi różnić się od obecnego.",
       "emailInvalid": "Ten e-mail nie wygląda na prawidłowy. Sprawdź go.",
       "signupDisabled": "Rejestracja jest na razie zamknięta. Napisz na support@bivelio.com.",
       "network": "Brak połączenia. Sprawdź sieć i spróbuj ponownie.",
       "missingFields": "Wpisz e-mail i hasło."
     },
-    "signupMedir": "Albo zacznij za darmo z Measure: darmowy plan chmurowy dla małych zespołów, bez karty, do {seats} stanowisk i {requests} żądań dziennie, z dokładnie tymi samymi dźwigniami co bez klucza i Twoimi rzeczywistymi oszczędnościami w panelu. Oszczędza od @bivelio/savings-layer {saves}; starsze wersje tylko obserwują.",
     "signupPlan": {
       "chosen": "Wybrano {plan}",
       "proMonthly": "{price} / stanowisko / miesiąc",
@@ -213,8 +273,6 @@
       "exclVat": "bez doliczania VAT",
       "offerTerms": "Warunki"
     },
-    "openSourceQuestion": "Chcesz tylko silnik open source?",
-    "openSourceLink": "Zainstaluj go bez konta",
     "showPassword": "Pokaż hasło",
     "hidePassword": "Ukryj hasło",
     "working": "Chwileczkę…",
@@ -228,17 +286,24 @@
     "successPlan": "Wybrano plan: potwierdzisz go w sekcji Konto, w panelu. Nic jeszcze nie zostało kupione.",
     "successInvite": "Wrócisz do swojego zaproszenia, aby je przyjąć.",
     "successContinue": "Dalej",
-    "panel": {
-      "title": "Każda liczba, ze swoim <em>źródłem</em>.",
-      "body": "Panel UnTwice Cloud pokazuje, co policzono przy każdym wywołaniu i skąd pochodzi liczba.",
-      "receiptTitle": "Paragon jednego wywołania",
-      "receiptMeta": "Co zobaczysz w swoim panelu",
-      "rowBaseline": "Tokeny wejściowe, bez optymalizacji",
-      "rowActual": "Tokeny wejściowe, po optymalizacji",
-      "rowOutput": "Tokeny wyjściowe",
-      "total": "Mniej na wejściu",
-      "provenance": "Liczby na tym paragonie są zmyślone. Twoje pochodzą z licznika Twojego dostawcy."
-    }
+    "alreadyHaveAccountPlain": "Masz już konto?",
+    "crossSignIn": "Zaloguj się",
+    "forgotShort": "Nie pamiętasz?",
+    "forgotShortSr": "Zresetuj hasło",
+    "openSourceCta": "Zainstaluj silnik open source bez konta",
+    "newPasswordHeading": "Ustaw nowe hasło",
+    "newPasswordTitle": "Nowe hasło · UnTwice",
+    "resetTabTitle": "Zresetuj hasło · UnTwice",
+    "escena": {
+      "linea1": "Po co płacić",
+      "linea2": "dwa razy?",
+      "lema": "Wykorzystuj ponownie już opłacone odpowiedzi, z rachunkiem za każde wywołanie."
+    },
+    "cabecera": {
+      "idioma": "Język",
+      "portada": "UnTwice by BiVelio: przejdź na stronę główną"
+    },
+    "footerOwner": "UnTwice to oprogramowanie należące do BiVelio Inc, EIN 35-2973094."
   },
   "dashboard": {
     "overview": {
@@ -473,7 +538,7 @@
     "account": {
       "metaTitle": "Konto · UnTwice",
       "eyebrow": "Konto",
-      "title": "Twoje konto BiVelio",
+      "title": "Twoje konto UnTwice",
       "intro": "Jedno konto w całym pakiecie BiVelio."
     },
     "verdictHero": {
@@ -663,7 +728,7 @@
       "errNetwork": "Błąd sieci — spróbuj ponownie.",
       "errNotRecognized": "Nierozpoznany — sprawdź literówki lub utwórz nowy klucz powyżej.",
       "errUnexpected": "Nieoczekiwana odpowiedź ({status}). Spróbuj ponownie za chwilę.",
-      "keyNoPlan": "Klucz rozpoznany, ale ta organizacja nie ma aktywnej licencji ani subskrypcji BiVelio, więc jej użycie jest odrzucane. Wykup subskrypcję lub odnów ją w zakładce Konto, a potem przetestuj ponownie.",
+      "keyNoPlan": "Klucz rozpoznany, ale ta organizacja nie ma aktywnej licencji ani subskrypcji UnTwice, więc jej użycie jest odrzucane. Wykup subskrypcję lub odnów ją w zakładce Konto, a potem przetestuj ponownie.",
       "keyLabel": "Twój klucz konta serwisowego{suffix} — pokazany raz, skopiuj go teraz",
       "passHint": "Przekaż go jako <code>serviceAccountKey</code>. Jest wstępnie wypełniony poniżej — kliknij <b>Przetestuj klucz</b>, aby potwierdzić, że działa.",
       "creating": "Tworzenie…",
@@ -1777,7 +1842,7 @@
     }
   },
   "invitacion": {
-    "metaTitle": "Zaproszenie · BiVelio",
+    "metaTitle": "Zaproszenie · UnTwice",
     "title": "Zaproszenie do organizacji",
     "comprobando": "Sprawdzanie zaproszenia…",
     "aceptar": "Przyjmij zaproszenie",
@@ -1808,12 +1873,8 @@
     "sesionActual": "Obecnie są Państwo zalogowani jako <b>{email}</b>.",
     "cerrarYContinuar": "Wyloguj się i użyj innego konta",
     "cerrando": "Wylogowywanie…",
-    "kicker": "Zaproszenie",
     "labelOrg": "Organizacja",
-    "labelFor": "Dla",
-    "panelTitle": "Jeden zespół, <em>jeden panel</em>.",
-    "panelBody": "Po zaakceptowaniu zyskują Państwo dostęp do panelu organizacji z własnego konta. Stanowiska w subskrypcji liczą maszyny lub tożsamości usług, a nie osoby.",
-    "arteAlt": "Ilustracja: organizacja i jej panel UnTwice Cloud już połączone oraz trzeci krąg, który zajmuje wolne miejsce."
+    "labelFor": "Dla"
   },
   "benchmarksPage": {
     "metaTitle": "Benchmarki oszczędności na LLM: publiczne wyniki A/B · UnTwice",

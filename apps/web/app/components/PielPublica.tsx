@@ -19,14 +19,11 @@ import { esPaginaPublica, esPantallaDeAcceso, tieneEscena } from "./piel";
  * straight into <body>, exactly as before. The same goes for a 404 under an
  * account prefix.
  *
- * THE ACCESS SCREENS GET `.ut.ut--columna`. Their layout was written against
- * `body:has(> main.auth-wrap.acc)` (globals.css): the page is one column of
- * the screen's height —notice, header, access frame— and the frame takes what
- * is left, so sign in never scrolls. A wrapper between <body> and <main> stops
- * that selector matching (level 1 tried a `display: contents` wrapper and the
- * sign-in screen lost its full-height column), so here the WRAPPER is that
- * column: `.ut--columna` in untwice.css repeats the same three rules one level
- * down. Nothing inside the frame moves.
+ * THE ACCESS SCREENS GET `.ut.ut--columna`: the wrapper is the page's column,
+ * as tall as the window, and the access frame (AccesoShell, «castillo» since
+ * 10-12-2026) lays out its own header, card and castle scene inside it
+ * (acceso.css), so signing in never scrolls on a laptop or a desktop. The
+ * public header is not painted there (SiteNavGate).
  *
  * The route is read with next-intl's `usePathname`, which also works in the
  * static prerender: the wrapper is in the HTML, there is no flash and no page

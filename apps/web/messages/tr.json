@@ -86,23 +86,87 @@
       "steps": {
         "welcome": {
           "title": "UnTwice'a hoş geldiniz",
-          "body": "Bu panel, LLM'lere ne harcadığınızı ve katmanın ne kadar tasarruf sağladığını kendi trafiğinizle ölçülmüş olarak gösterir. Ölçülmeyen şey sözle söylenir, asla sıfır olarak gösterilmez."
+          "body": "Bu panel, LLM'lere ne harcadığınızı ve katmanın ne kadar tasarruf sağladığını kendi trafiğinizle ölçülmüş olarak gösterir. Ölçülmeyen şey sözle söylenir, asla sıfır olarak gösterilmez.",
+          "bodyPaid": "Kuruluşunuz ücretli bir plan kullanıyor. Bu rehber, planın içerdiği her şeyin nerede olduğunu ve ne işe yaradığını adım adım gösterir.",
+          "bodyMeasure": "Kuruluşunuz ücretsiz Measure lisansını kullanıyor: katman kollarını uygular ve bu panel, Measure sınırları içinde ne kadar tasarruf ettiğinizi ölçer. Bu rehber her şeyin nerede olduğunu ve sonunda ücretli bir planın neler eklediğini gösterir.",
+          "bodySinPlan": "Şu anda etkin bir lisansınız yok, bu yüzden bu panel henüz hiçbir şey ölçmüyor. Bu rehber her şeyin nerede olduğunu ve nasıl başlayacağınızı gösterir.",
+          "controls": "“{next}” ile ilerleyin, “{prev}” ile geri dönün. Rehberi istediğiniz zaman kapatabilir ve üst çubuktaki “{open}” düğmesinden yeniden açabilirsiniz."
         },
-        "nav": {
-          "title": "Üç grup, tek yol",
-          "body": "Başla sizi genel bakışa ve kuruluma götürür. Tasarruf et kanıtı ve ekstreyi bir araya getirir. Kuruluşunuz makineleri ve hesabı içerir."
+        "plan": {
+          "title": "Planınız: {plan}",
+          "wherePill": "Üstte, kuruluşunuzun adının yanındaki “{pill}” etiketi, bu panelin hangi planla çalıştığını her zaman gösterir.",
+          "whereAccount": "“{account}” bölümünde kuruluşunuzun hangi planla çalıştığını her zaman görebilirsiniz.",
+          "howPro": "Pro koltuk başına ödenir. Koltuk, katmanı kullanan bir makine veya hizmet kimliğidir, bir kişi değil: ödediğiniz tutar değişmeden tüm ekibinizi davet edebilirsiniz.",
+          "howTeam": "Team, belirli sayıda koltuğu zaten içeren sabit bir ücrettir. Koltuk, katmanı kullanan bir makine veya hizmet kimliğidir, bir kişi değil: ödediğiniz tutar değişmeden tüm ekibinizi davet edebilirsiniz.",
+          "howOther": "Kuruluşunuz kendine özgü bir modelle ödeme yapıyor. Ödediğiniz tutarın nasıl hesaplandığını, kendi rakamlarınızla “{extracto}” bölümü açıklar.",
+          "paidMeasures": "Ücretli bir planda bu panel, ücretsiz Measure lisansının sınırları olmadan tüm koltuklarınızı ve tüm trafiğinizi ölçer.",
+          "manageYes": "Koltuklar, kart ve fatura bilgileri “{account}” bölümünden değiştirilir; nasıl yapıldığını bu rehberin sonunda göreceksiniz.",
+          "manageNo": "Plan, koltuk veya ödeme yöntemi değişikliklerini “{owner}”, “{admin}” veya “{billing}” rolüne sahip kişi yapar."
+        },
+        "verdict": {
+          "title": "Tasarrufunuz bir bakışta",
+          "body": "Bu başlık değeri, seçilen dönemde dil modellerine ne harcadığınızı ve katmanın size ne kadar tasarruf sağladığını, kendi trafiğiniz üzerinden ölçülmüş olarak özetler.",
+          "bodyOverview": "“{overview}” bölümünde sonuçlar kısmı, seçilen dönemde dil modellerine ne harcadığınızı ve katmanın size ne kadar tasarruf sağladığını kendi trafiğiniz üzerinden ölçülmüş olarak özetleyen bir başlık değeriyle başlar.",
+          "range": "Başlık değerinin dönem seçicisiyle özetlenen günleri değiştirirsiniz. Dönem sayfa adresinde yer alır; böylece paylaşabilir veya ona geri dönebilirsiniz.",
+          "words": "Henüz ölçülemeyen şey sözle söylenir, asla sıfır olarak gösterilmez: sıfır uydurma bir rakam olurdu."
+        },
+        "medir": {
+          "title": "Measure ile tasarrufunuz",
+          "body": "Bu kart ölçüleni tahmin edilenden ayırır. Ölçülen kısım kendi sağlayıcınızın sayacından gelir; tahmin edilen kısım katmanın önlediği çağrılardır ve liste fiyatıyla değerlenir.",
+          "bodyOverview": "“{overview}” bölümünde, başlık değeriyle aynı kısımda, ölçüleni tahmin edilenden ayıran bir kart var. Ölçülen kısım kendi sağlayıcınızın sayacından gelir; tahmin edilen kısım katmanın önlediği çağrılardır ve liste fiyatıyla değerlenir.",
+          "shadow": "Bir makine yalnızca gözlem yapıyorsa (eski bir istemci veya salt-gözlem modu), “{shadow}” da görünür: varsayımsaldır, kendi etiketini taşır ve gerçek tasarrufunuza asla eklenmez.",
+          "free": "Measure ile ettiğiniz tasarruf faturalandırılmaz: lisans ücretsizdir."
         },
         "setup": {
           "title": "İlk adımlar ve ilerlemeniz",
-          "body": "Kurulum aşamalarını ürün ölçer. Talimatını açmak için birini seçin: yalnızca gerçek sinyal geldiğinde tamamlandı olur."
+          "body": "Bu kart kurulumunuzu aşama aşama izler: hesap, lisans, katmanın kurulumu, ilk gerçek istek ve ilk rapor. Talimatlarını açmak için bir aşamaya tıklayın.",
+          "bodyEntryKeys": "“{install}” bölümünde adım adım kurulum rehberi var: lisansınız ve anahtarınız, katmanın SDK veya gateway ile kurulumu ve ilk gerçek istek.",
+          "bodyEntryView": "“{install}” bölümünde adım adım kurulum rehberi var. Anahtarları “{owner}” veya “{admin}” rolüne sahip kişi oluşturur; siz oradan kurulumun nasıl ilerlediğini takip edebilirsiniz.",
+          "bodyEntry": "“{install}” bölümünde adım adım kurulum rehberi var.",
+          "signal": "Her aşama yalnızca ürün gerçek sinyali aldığında “{done}” durumuna geçer; kimse elle işaretlemez."
         },
         "proof": {
           "title": "Kanıt ve dayanak",
-          "body": "Üç sekme: herkese açık kıyaslama, kendi A/B testiniz ve doğrulayıcı. Referans verileri asla sizinmiş gibi sunulmaz."
+          "intro": "“{proof}” bölümü, tasarrufun gerçek olduğunun kanıtlarını üç sekmede toplar.",
+          "bench": "“{proof}” bölümü, herkese açık test düzeneğinin ölçtüğünü aralığıyla birlikte gösterir: bu bir referanstır ve asla sizin tasarrufunuz olarak sunulmaz.",
+          "yourBench": "“{yourBench}”, kendi trafiğinizden alınan bir örneklem üzerinde her optimize edilmiş isteği aynı isteğin optimize edilmemiş hâliyle karşılaştırır; ikisini de sağlayıcınız ölçer. Doğrulama örneklemesini açtığınızda çalışır.",
+          "verify": "“{verify}”, kendi kullanım verilerinizle ne kadar tasarruf edeceğinizi tarayıcınızda hesaplar; sayfadan hiçbir şey çıkmaz."
+        },
+        "extracto": {
+          "title": "Ekstreniz",
+          "body": "“{extracto}” üç şeyi ayırır: dönem içinde ölçülen harcamanız ve tasarrufunuz; sözleşmenizin nasıl faturalandırıldığı; ve yeni kayıtlara kapalı eski bir model olan komisyonun geçmişi.",
+          "fixed": "{plan} ile tasarruf etseniz de etmeseniz de sabit bir ücret ödersiniz ve tasarrufunuz üzerinden komisyon alınmaz.",
+          "other": "Orada, kendi rakamlarınızla, kuruluşunuzun hangi modelle faturalandırıldığını görürsünüz."
         },
         "team": {
-          "title": "Ekibiniz · Hesap ve plan",
-          "body": "Kişileri davet edin ve roller atayın. Üye bir koltuk değildir: koltuklar makineler veya hizmet kimlikleridir. Planınızı, koltukları ve faturalandırmayı görün; aboneliği buradan yönetin."
+          "title": "Ekibiniz ve rolleri",
+          "body": "“{team}” bölümünde kişileri e-postayla davet eder ve rollerini seçersiniz: “{member}” paneli görür; “{billing}” ayrıca abone olabilir ve faturalandırmayı yönetebilir; “{admin}” sahipliği devretmek dışında her şeyi yapabilir, bunu yalnızca “{owner}” yapabilir.",
+          "seats": "Bir kişi koltuk değildir: koltuklar, katmanı kullanan makineler veya hizmet kimlikleridir."
+        },
+        "machines": {
+          "title": "Makineler ve koltuklar",
+          "body": "“{maquinas}” bölümünde katmanı kullanan her makineyi veya hizmet kimliğini görürsünüz: bunlar koltuklarınızdır ve takvim ayına göre sayılır.",
+          "count": "“{maquinas}” yanındaki sayı, ödediğiniz koltuklardan kaçının bu ay kullanımda olduğunu gösterir.",
+          "overage": "Bir ay sözleşmedekinden fazla koltuk kullanırsanız fazlası ay kapandığında faturalandırılır; aylık mı yıllık mı ödediğinize göre nasıl yapıldığını “{account}” bölümünde görürsünüz.",
+          "measure": "Measure ayda en fazla {seats, number} koltuk ölçer. Daha fazlasını kullanırsanız katman tüm makinelerinizde tasarruf etmeye devam eder, ancak panel bu sınırı aşanları ölçmeyi bırakır."
+        },
+        "billing": {
+          "title": "Planınızı yönetin",
+          "body": "“{account}” bölümünde planınızı ve koltuklarınızı görürsünüz. “{manage}” düğmesi Stripe ödeme portalını açar.",
+          "portal": "Orada kartınızı değiştirir, faturalarınızı indirir, fatura bilgilerinizi düzeltir ve koltuk sayısını ayarlarsınız.",
+          "cancel": "İptal de edebilirsiniz: plan, ödemesini yaptığınız dönemin sonuna kadar etkin kalır.",
+          "bodyOther": "“{account}” bölümünde planınızı ve koltuklarınızı görürsünüz; kuruluşunuzun aboneliği de oradan yönetilir."
+        },
+        "upgrade": {
+          "titleMeasure": "Ücretli bir plan neler ekler",
+          "limits": "Measure bir kuruluş için ücretsizdir ve en fazla {seats, number} koltuk ile günde {requests, number} istek ölçer. Bunun üzerinde katman tasarruf etmeye devam eder, ancak panel fazlasını ölçmeyi bırakır.",
+          "paid": "Ücretli bir plan bu sınırları kaldırır ve tüm koltuklarınızı ve tüm trafiğinizi ölçer. İki plan var: koltuk başına ödenen Pro ve koltukları içeren sabit ücretli Team. İkisi de tasarrufunuz üzerinden komisyon almaz.",
+          "buyYes": "İhtiyacınız varsa “{account}” bölümünden abone olabilirsiniz.",
+          "buyNo": "Abonelik işlemini “{owner}”, “{admin}” veya “{billing}” rolüne sahip kişi yapar.",
+          "titleSinPlan": "Ölçmeye nasıl başlanır",
+          "none": "Etkin bir lisans olmadan bu panel henüz hiçbir şey ölçmez.",
+          "measureYes": "Measure lisansı ücretsizdir ve kart istemez: “{install}” bölümünden etkinleştirirsiniz. En fazla {seats, number} koltuk ile günde {requests, number} istek ölçer.",
+          "measureNo": "Measure lisansı ücretsizdir ve kart istemez; “{owner}” veya “{admin}” rolüne sahip kişi etkinleştirir. En fazla {seats, number} koltuk ile günde {requests, number} istek ölçer."
         },
         "account": {
           "title": "Hesap ve plan",
@@ -110,7 +174,8 @@
         },
         "finish": {
           "title": "İstediğiniz zaman tekrarlayın",
-          "body": "Bu tur, panelin her sayfasındaki üst çubukta yer alan “Turu izle” ile yeniden başlar."
+          "body": "Bu tur, panelin her sayfasındaki üst çubukta yer alan “Turu izle” ile yeniden başlar.",
+          "planChange": "Planınızı değiştirirseniz, yeni planın rehberi size neyin değiştiğini göstermek için bir kez görünür."
         }
       }
     }
@@ -146,15 +211,14 @@
   "auth": {
     "signinTitle": "Giriş yap · UnTwice",
     "signupTitle": "Hesabınızı oluşturun · UnTwice",
-    "welcomeBack": "Tekrar hoş geldiniz",
-    "loginSubtitle": "BiVelio hesabınızla giriş yapın — tüm pakette kullandığınız hesabın aynısı.",
-    "loginSubtitleSinSuite": "BiVelio hesabınızla giriş yapın.",
-    "newToBivelio": "BiVelio'da yeni misiniz?",
-    "createAnAccount": "Hesap oluştur",
-    "backToVerifier": "← Ana sayfaya dön",
-    "createYourAccount": "Cloud hesabınızı oluşturun",
-    "signupSubtitle": "Bulut için tek BiVelio hesabı: ekip paneli, ortak ölçüm, koltuklar ve lisanslar.",
-    "alreadyHaveAccount": "Zaten bir BiVelio hesabınız var mı?",
+    "welcomeBack": "Giriş yapın",
+    "loginSubtitle": "UnTwice, BiVelio Shield ve Privacy için tek hesap.",
+    "loginSubtitleSinSuite": "İş e-postanızla giriş yapın.",
+    "newToBivelio": "Henüz hesabınız yok mu?",
+    "createAnAccount": "Hesap oluşturun",
+    "createYourAccount": "Hesabınızı oluşturun",
+    "signupSubtitle": "Measure ile ücretsiz başlayın: kart gerekmez, {seats} koltuğa ve günde {requests} isteğe kadar.",
+    "alreadyHaveAccount": "Zaten bir UnTwice, BiVelio Shield veya Privacy hesabınız var mı?",
     "signIn": "Giriş yap",
     "workEmail": "İş e-postası",
     "emailPlaceholder": "sen@sirket.com",
@@ -166,18 +230,15 @@
     "notWired": "Giriş henüz yapılandırılmadı — dağıtımda NEXT_PUBLIC_SUPABASE_ANON_KEY değerini ayarlayın.",
     "checkEmail": "Hesabını onaylamak için e-postanı kontrol et, ardından giriş yap.",
     "existingAccountLoginLink": "Bu e-posta zaten bir hesaba sahip. Doğrudan giriş yapman için bir bağlantı gönderdik: gelen kutunu (ve spam'i) kontrol et ve şifresiz gir.",
-    "signupSsoNote": "BiVelio Shield, Privacy veya BiVelio uygulamasını zaten kullanıyor musun? Aynı hesap burada da çalışır: yeni hesap oluşturmak yerine giriş yap.",
     "successTitle": "Hesap doğrulandı",
     "successBody": "E-postan doğrulandı ve UnTwice Cloud hesabın hazır. Hoş geldin — sayaç seni bekliyor.",
     "successCta": "Panele git",
     "somethingWrong": "Bir şeyler ters gitti.",
-    "forgotPassword": "Şifreni mi unuttun?",
-    "resetSubtitle": "E-postanı gir, şifreni sıfırlaman için bir bağlantı gönderelim.",
+    "resetSubtitle": "E-postanızı girin, yeni bir şifre seçmeniz için size bir bağlantı gönderelim.",
     "sendResetLink": "Bağlantı gönder →",
     "resetEmailSent": "Bu e-posta kayıtlıysa bir bağlantı gönderdik. Gelen kutunu kontrol et.",
     "backToLogin": "← Girişe dön",
-    "resetTitle": "Şifreni sıfırla",
-    "newPasswordSubtitle": "Hesabın için yeni bir şifre seç.",
+    "resetTitle": "Şifrenizi sıfırlayın",
     "newPassword": "Yeni şifre",
     "confirmPassword": "Şifreyi onayla",
     "updatePassword": "Şifreyi güncelle →",
@@ -193,14 +254,13 @@
       "weakPassword": "Bu şifre çok zayıf: en az 8 karakter kullanın, harf ve rakam karıştırın.",
       "rateLimit": "Art arda çok fazla deneme. Bir dakika bekleyip tekrar deneyin.",
       "invalidCredentials": "E-posta veya şifre hatalı.",
-      "emailNotConfirmed": "E-postanızı henüz doğrulamadınız. BiVelio'nun mesajını gelen kutunuzda (ve spamda) arayın.",
+      "emailNotConfirmed": "E-postanızı henüz doğrulamadınız. UnTwice'ın mesajını gelen kutunuzda (ve spamda) arayın.",
       "samePassword": "Yeni şifre mevcut şifreden farklı olmalı.",
       "emailInvalid": "Bu e-posta geçerli görünmüyor. Kontrol edin.",
       "signupDisabled": "Kayıt şimdilik kapalı. support@bivelio.com adresine yazın.",
       "network": "Bağlantı yok. Ağınızı kontrol edip tekrar deneyin.",
       "missingFields": "E-postanızı ve şifrenizi girin."
     },
-    "signupMedir": "Ya da Measure ile ücretsiz başlayın: küçük ekipler için ücretsiz bulut planı, kartsız, {seats} koltuğa ve günde {requests} isteğe kadar; anahtarsız kullanımdaki kolların birebir aynısı ve panelde gerçek tasarrufunuz. @bivelio/savings-layer {saves} ve üzeriyle tasarruf eder; eski sürümler yalnızca gözlemler.",
     "signupPlan": {
       "chosen": "{plan} planını seçtiniz",
       "proMonthly": "{price} / koltuk / ay",
@@ -213,8 +273,6 @@
       "exclVat": "KDV eklenmez",
       "offerTerms": "Koşullar"
     },
-    "openSourceQuestion": "Yalnızca açık kaynak motoru mu istiyorsunuz?",
-    "openSourceLink": "Hesap açmadan kurun",
     "showPassword": "Parolayı göster",
     "hidePassword": "Parolayı gizle",
     "working": "Bir saniye…",
@@ -228,17 +286,24 @@
     "successPlan": "Bir plan seçtiniz: paneldeki Hesap bölümünde onaylarsınız. Henüz hiçbir şey satın alınmadı.",
     "successInvite": "Kabul edebilmeniz için sizi davetinize geri götürüyoruz.",
     "successContinue": "Devam et",
-    "panel": {
-      "title": "Her rakam, <em>kaynağıyla</em> birlikte.",
-      "body": "UnTwice Cloud paneli, her çağrıda neyin sayıldığını ve verinin nereden geldiğini gösterir.",
-      "receiptTitle": "Tek bir çağrının fişi",
-      "receiptMeta": "Panelinizde görecekleriniz",
-      "rowBaseline": "Girdi token'ları, optimize edilmeden",
-      "rowActual": "Girdi token'ları, optimize edilmiş",
-      "rowOutput": "Çıktı token'ları",
-      "total": "Azalan girdi",
-      "provenance": "Bu fişteki rakamlar uydurmadır. Sizinkiler sağlayıcınızın kendi sayacından gelir."
-    }
+    "alreadyHaveAccountPlain": "Zaten hesabınız var mı?",
+    "crossSignIn": "Giriş yapın",
+    "forgotShort": "Unuttunuz mu?",
+    "forgotShortSr": "Şifrenizi sıfırlayın",
+    "openSourceCta": "Açık kaynak motoru hesap açmadan kurun",
+    "newPasswordHeading": "Yeni bir şifre seçin",
+    "newPasswordTitle": "Yeni şifre · UnTwice",
+    "resetTabTitle": "Şifrenizi sıfırlayın · UnTwice",
+    "escena": {
+      "linea1": "Neden iki kez",
+      "linea2": "ödeyesiniz?",
+      "lema": "Parasını zaten ödediğiniz yanıtları yeniden kullanın; her çağrı için bir makbuzla."
+    },
+    "cabecera": {
+      "idioma": "Dil",
+      "portada": "UnTwice by BiVelio: ana sayfaya git"
+    },
+    "footerOwner": "UnTwice, BiVelio Inc, EIN 35-2973094 mülkiyetinde bir yazılımdır."
   },
   "dashboard": {
     "overview": {
@@ -473,7 +538,7 @@
     "account": {
       "metaTitle": "Hesap · UnTwice",
       "eyebrow": "Hesap",
-      "title": "BiVelio hesabınız",
+      "title": "UnTwice hesabınız",
       "intro": "BiVelio paketinin tamamı için tek bir hesap."
     },
     "verdictHero": {
@@ -663,7 +728,7 @@
       "errNetwork": "Ağ hatası — lütfen tekrar deneyin.",
       "errNotRecognized": "Tanınmadı — yazım hatalarını kontrol edin ya da yukarıdan yeni bir anahtar oluşturun.",
       "errUnexpected": "Beklenmeyen yanıt ({status}). Birazdan tekrar deneyin.",
-      "keyNoPlan": "Anahtar tanındı, ancak bu kuruluşun etkin bir BiVelio lisansı veya aboneliği yok, bu yüzden kullanımı reddediliyor. Hesap'tan abone olun ya da yenileyin, ardından tekrar test edin.",
+      "keyNoPlan": "Anahtar tanındı, ancak bu kuruluşun etkin bir UnTwice lisansı veya aboneliği yok, bu yüzden kullanımı reddediliyor. Hesap'tan abone olun ya da yenileyin, ardından tekrar test edin.",
       "keyLabel": "servis hesabı anahtarınız{suffix} — yalnızca bir kez gösterilir, şimdi kopyalayın",
       "passHint": "<code>serviceAccountKey</code> olarak geçirin. Aşağıda önceden doldurulmuş — canlı olduğunu doğrulamak için <b>Anahtarımı test et</b>'e basın.",
       "creating": "Oluşturuluyor…",
@@ -1777,7 +1842,7 @@
     }
   },
   "invitacion": {
-    "metaTitle": "Davet · BiVelio",
+    "metaTitle": "Davet · UnTwice",
     "title": "Bir kuruluşa davet edildiniz",
     "comprobando": "Davet kontrol ediliyor…",
     "aceptar": "Daveti kabul edin",
@@ -1808,12 +1873,8 @@
     "sesionActual": "Şu anda <b>{email}</b> olarak oturum açtınız.",
     "cerrarYContinuar": "Oturumu kapat ve başka hesap kullan",
     "cerrando": "Oturum kapatılıyor…",
-    "kicker": "Davet",
     "labelOrg": "Kuruluş",
-    "labelFor": "Kime",
-    "panelTitle": "Tek ekip, <em>tek panel</em>.",
-    "panelBody": "Kabul ettiğinizde kuruluşun paneline kendi hesabınızla erişirsiniz. Aboneliğin koltukları kişileri değil, makineleri veya servis kimliklerini sayar.",
-    "arteAlt": "İllüstrasyon: zaten bağlı bir kuruluş ve UnTwice Cloud paneli ile boş yuvaya giren üçüncü bir daire."
+    "labelFor": "Kime"
   },
   "benchmarksPage": {
     "metaTitle": "LLM tasarruf benchmarkları: herkese açık A/B sonuçları · UnTwice",

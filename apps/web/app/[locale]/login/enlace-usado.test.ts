@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { createElement, type ReactNode } from "react";
+import { createElement, Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator, type AbstractIntlMessages } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
@@ -40,8 +40,11 @@ vi.mock("next-intl/server", () => ({
 }));
 // Lo que necesita el runtime de Next o un navegador: fuera.
 vi.mock("@/i18n/navigation", () => ({ Link: ({ children }: { children: ReactNode }) => createElement("a", null, children) }));
-vi.mock("@/app/components/AuthForm", () => ({ default: () => null }));
-vi.mock("@/app/components/acceso/PanelDeMarca", () => ({ PanelDeMarca: () => null }));
+// El formulario pinta en la tarjeta lo que le da la página (titular, avisos
+// y pie): aquí, solo eso.
+vi.mock("@/app/components/AuthForm", () => ({
+  default: ({ intro, avisos, pie }: { intro: ReactNode; avisos?: ReactNode; pie?: ReactNode }) => createElement(Fragment, null, intro, avisos, pie),
+}));
 vi.mock("@/app/components/acceso/EnlaceConDestino", () => ({
   EnlaceConDestino: ({ children }: { children: ReactNode }) => createElement("a", null, children),
 }));

@@ -1,93 +1,104 @@
 import type { ReactNode } from "react";
-import { preload } from "react-dom";
+import { useTranslations } from "next-intl";
 
 import { AjustesCookies } from "@/app/components/AjustesCookies";
 import { AvisoCookies, type TextosDelAviso } from "@/app/components/AvisoCookies";
+import type { PersonajeDeUntwice } from "@/app/components/piel";
 import { SoloEnApp } from "@/app/components/SoloEnApp";
-import { UnTwiceLogo } from "@/app/components/UnTwiceLogo";
+
+import { CabeceraDeAcceso } from "./CabeceraDeAcceso";
+import { EscenaDeAcceso } from "./EscenaDeAcceso";
 
 /**
- * LAS COOKIES DE PUBLICIDAD EN EL MARCO DE ACCESO, solo en app.untwice.com
- * (migración, fase 0; auditoría del 10-12, ADS-04 y ADS-M1). Allí la elección
- * es de ese host y las páginas públicas (su pie, /privacy) están en otro, así
- * que hacen falta aquí:
- *  - `ajustes`: «Ajustes de cookies» al pie, para cambiar o retirar la
- *    elección en cualquier momento, como promete /privacy;
- *  - `aviso` (solo /login y /signup): el aviso para elegir, BAJO la tarjeta,
- *    nunca encima del formulario (AvisoCookies, lugar `acceso`).
- * En cualquier otro host no se ve ni ocupa sitio (SoloEnApp.tsx). Los textos
- * llegan del servidor (cookiesDelAcceso).
+ * LAS COOKIES DE PUBLICIDAD EN EL MARCO DE ACCESO. Los textos llegan del
+ * servidor (cookiesDelAcceso).
+ *  - `ajustes`, solo en app.untwice.com (migración, fase 0; auditoría del
+ *    10-12, ADS-04 y ADS-M1): «Ajustes de cookies» al pie, para cambiar o
+ *    retirar la elección en cualquier momento, como promete /privacy. Allí la
+ *    elección es de ese host y las páginas públicas (su pie, /privacy) están
+ *    en otro. En cualquier otro host no se ve ni ocupa sitio (SoloEnApp.tsx).
+ *  - `aviso`: el aviso, que el marco pinta en uno de dos sitios:
+ *     · con `bajoLaTarjeta` (solo /login y /signup, para elegir en
+ *       app.untwice.com): nunca encima del formulario (AvisoCookies, lugar
+ *       `acceso`). Bajo la tarjeta en una columna; en dos, la hoja lo lleva
+ *       al hueco del titular de la escena, que le cede el sitio mientras se ve
+ *       (acceso.css), para que la página no se desplace en una ventana baja;
+ *     · sin él (confirmación, contraseña nueva, invitación): el del lugar
+ *       `cabecera`, justo tras la cabecera de acceso. Lo pintaba el layout,
+ *       DELANTE de ella en el DOM (el tabulador lo alcanzaba antes que la
+ *       cabecera que se ve encima, WCAG 2.4.3); allí ya no se pinta en estas
+ *       pantallas (FueraDelAcceso, SiteNavGate.tsx).
  */
 export type CookiesDelAcceso = {
   ajustes: string;
-  aviso?: { textos: TextosDelAviso; idContenido: string };
+  aviso: { textos: TextosDelAviso; idContenido: string };
+  bajoLaTarjeta?: boolean;
 };
 
 /**
- * EL MARCO DE TODAS LAS PANTALLAS DE ACCESO — login, alta, confirmación,
- * nueva contraseña e invitación.
+ * EL MARCO DE TODAS LAS PANTALLAS DE ACCESO — login (y su vista «¿La
+ * olvidaste?»), alta, confirmación, nueva contraseña e invitación. Propuesta
+ * «castillo» del 10-12-2026, tras «tendremos que mejorar claramente las
+ * páginas de login dado que no consiguen transmitir lo que sí transmitimos en
+ * la landing y se sobrepasan en todos los dispositivos» (CEO).
  *
- * Una tarjeta blanca sobre el cielo de la familia UnTwice (nivel 2a: los
- * colores, la letra y los botones los pone el envoltorio `.ut` de
- * PielPublica y el bloque final de `acceso.css`; aquí solo cambia la marca de
- * la tarjeta) y, cuando se pasa `lateral`, un panel de
- * marca a su derecha (solo desde 1024px: en móvil y tableta la tarjeta va sola,
- * que es donde se escribe). Es presentación pura: sin hooks ni lecturas de
- * servidor, así que sirve igual dentro de un componente de cliente (la
- * invitación) que de una página estática (el alta). Lo que depende del host
+ *   cabecera   la marca y el idioma (CabeceraDeAcceso), sin menú ni franja;
+ *   tarjeta    el formulario, con su titular (el único <h1>);
+ *   escena     lo que cuenta la portada (EscenaDeAcceso): a la derecha en un
+ *              escritorio apaisado, debajo en una tableta o un móvil, y solo
+ *              lo que quepa ENTERO;
+ *   pie        la línea de propiedad (solo en ventanas altas, donde no quita
+ *              sitio) y, en app.untwice.com, «Ajustes de cookies», que tiene
+ *              que poder alcanzarse siempre.
+ *
+ * La página mide la ventana y en un portátil o un escritorio no se desplaza:
+ * lo comprueba a mano `scripts/acceso-encaje.mjs`. Todo lo coloca la hoja
+ * (acceso.css), sin medir nada con JavaScript.
+ *
+ * Sin estado ni efectos: sirve igual dentro de un componente de cliente (la
+ * invitación) que de una página de servidor. Lo que depende del host
  * (`cookies`) lo deciden en el navegador AvisoCookies y SoloEnApp.
+ * `personaje`: el que acompaña al titular en el móvil; la tira de la escena
+ * lleva los otros tres.
  */
 export function AccesoShell({
   children,
-  lateral,
-  pie,
-  etiquetaLateral,
+  personaje,
   cookies,
 }: {
   children: ReactNode;
-  /** El panel de marca. Sin él la tarjeta va centrada, sola. */
-  lateral?: ReactNode;
-  /** Lo que va bajo la tarjeta: la vuelta al inicio. */
-  pie?: ReactNode;
-  etiquetaLateral?: string;
+  personaje: PersonajeDeUntwice;
   /** Las cookies en el acceso (ver arriba). Sin ellas, el marco de siempre. */
   cookies?: CookiesDelAcceso;
 }) {
-  // El paisaje del panel lateral es el LCP del acceso en escritorio y, como
-  // fondo CSS, se pedía tarde: se anuncia con el mismo corte que .acc-aside
-  // (desde 1024 px; por debajo el panel no se pinta y no se descarga nada).
-  if (lateral) {
-    preload("/brand/paisaje/dia-1600.avif", { as: "image", type: "image/avif", media: "(min-width: 1024px)", fetchPriority: "high" });
-  }
+  const t = useTranslations("auth");
   return (
-    <main className={lateral ? "auth-wrap acc acc--split" : "auth-wrap acc"}>
-      <div className="acc-main">
-        <div className="auth-card acc-card">
-          <div className="auth-brand">
-            {/* La marca de la familia UnTwice (nivel 2a, 09-12-2026): el dibujo
-                de la ruta, en SVG en línea —sin imagen que pedir—. Las palabras
-                van en la cabecera, justo encima, y aquí el CSS las oculta; en el
-                móvil oculta el bloque entero (.acc-card .auth-brand,
-                acceso/acceso.css). Decorativo: el nombre lo da la cabecera. */}
-            <UnTwiceLogo id="acceso" />
-          </div>
-          {children}
+    <div className="acc-pagina">
+      <CabeceraDeAcceso />
+      {/* El aviso bajo la cabecera, en el orden en que se ve (ver arriba). Solo
+          pinta donde manda su lugar (lugarDelAviso): en /login y /signup, nada. */}
+      {cookies && !cookies.bajoLaTarjeta ? <AvisoCookies lugar="cabecera" textos={cookies.aviso.textos} idContenido={cookies.aviso.idContenido} /> : null}
+      {/* El destino del foco cuando se cierra el aviso de cookies desde
+          dentro (AvisoCookies): «contenido» es ID_DEL_CONTENIDO de
+          SkipLink.tsx, que no se importa aquí porque es de servidor y este
+          marco lo pinta también la invitación, que es de cliente. */}
+      <main className="acc-cuerpo" id="contenido" tabIndex={-1}>
+        <div className="acc-col">
+          <div className="acc-card">{children}</div>
+          {cookies?.bajoLaTarjeta ? <AvisoCookies lugar="acceso" textos={cookies.aviso.textos} idContenido={cookies.aviso.idContenido} /> : null}
         </div>
-        {cookies?.aviso ? <AvisoCookies lugar="acceso" textos={cookies.aviso.textos} idContenido={cookies.aviso.idContenido} /> : null}
-        {pie ? <div className="acc-pie">{pie}</div> : null}
-        {/* Fuera de `.acc-pie` a propósito: en una pantalla baja el pie se
-            recoge (acceso.css, escalón 2) y esto no puede faltar. */}
-        {cookies ? (
-          <SoloEnApp className="acc-cookies">
-            <AjustesCookies className="acc-ajustes-cookies" texto={cookies.ajustes} />
-          </SoloEnApp>
-        ) : null}
-      </div>
-      {lateral ? (
-        <aside className="acc-aside" aria-label={etiquetaLateral}>
-          {lateral}
-        </aside>
-      ) : null}
-    </main>
+        <EscenaDeAcceso personaje={personaje} />
+        {/* En la columna de la tarjeta y DENTRO de <main>: en dos columnas la
+            escena ocupa también su fila, así que el pie no suma alto. */}
+        <footer className="acc-pie">
+          <p className="acc-dueno">{t("footerOwner")}</p>
+          {cookies ? (
+            <SoloEnApp className="acc-cookies">
+              <AjustesCookies className="acc-ajustes-cookies" texto={cookies.ajustes} />
+            </SoloEnApp>
+          ) : null}
+        </footer>
+      </main>
+    </div>
   );
 }

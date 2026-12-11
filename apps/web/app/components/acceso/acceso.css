@@ -1,373 +1,422 @@
 /* ============================================================================
-   BiVelio Savings — LA HOJA DE ACCESO.
+   UnTwice — LA HOJA DE ACCESO (propuesta «castillo», 10-12-2026).
 
-   Las reglas que solo pueden casar en las páginas de acceso: el marco con el
-   panel de marca, la tarjeta, sus campos, avisos y subvistas (alta pendiente,
-   correo enviado, contraseña cambiada) y la ficha de la invitación. Salieron
-   de `app/globals.css` (2026-11) porque bloqueaban el primer pintado de la
-   portada —la página de aterrizaje de los anuncios— sin que la portada
-   pintase ninguna. La importan las cinco páginas de acceso (`login`, `signup`,
-   `signup/success`, `reset-password` e `invitacion/[token]`), cada una justo
-   antes de `affectui-acceso.css`; ni el marketing ni el panel la cargan.
+   Las pantallas de acceso —login y su vista «¿La olvidaste?», alta (con o sin
+   plan elegido), confirmación, contraseña nueva e invitación— son una escena
+   de la portada de untwice.com: a un lado, una tarjeta compacta con el
+   formulario; al otro (o debajo), la plancha del castillo ENTERA (16:9,
+   escalada para caber, nunca recortada ni velada). Donde no cabe entera, una
+   tira de personajes enteros; donde tampoco, nada. Nunca un trozo de dibujo.
+   Todo lo coloca esta hoja: nada se mide con JavaScript.
+
+   La página mide la ventana y en un portátil o un escritorio no se desplaza.
+   Lo comprueba a mano `scripts/acceso-encaje.mjs` (198 tamaños × es, en, de ×
+   cinco pantallas, más el modo táctil), con sus controles negativos.
 
    QUÉ PUEDE VIVIR AQUÍ: solo reglas en las que TODOS los selectores exigen una
    clase que no puede producir el código de las páginas sin esta hoja (el
    marketing y el panel). El criterio y el porqué, en
    `scripts/hoja-del-panel.mjs`; la valla, `components/acceso/acceso-css.test.ts`.
-   Los tokens, `:root`, los `@font-face` y los `@keyframes` (`acc-giro`, el
-   giro del «un momento…») se quedan en la global.
+   Los tokens de `:root`, los `@font-face` y los `@keyframes` (`bv-rise`, el
+   giro del «un momento…») se quedan en la global. Los tokens de la familia
+   (`--bg`, `--ink`, `--brand`…) los pone el envoltorio `.ut` (untwice.css).
 
-   EL ORDEN ES CONTRATO. Las reglas conservan el orden relativo que tenían en
-   `globals.css`, pero esta hoja carga DESPUÉS de la global y de `affectui.css`:
-   a igual especificidad, lo de aquí gana a lo de allí. Por eso NO se movieron
-   las de acceso que empatan con una regla posterior de la global o con una
-   pieza de affectUI sobre el mismo elemento (p. ej. `.auth-card .sub`, que
-   empata con `.ritmo .sub`; `.acc-enviar` y `.acc-panel-tilt`, con la raíz de
-   su pieza; `.acc-intro .kicker`): siguen en `globals.css` a propósito. Antes
-   de traer una regla, comprueba que ningún estilo computado cambia.
+   CON `affectui-acceso.css` NO HAY ORDEN GARANTIZADO (Next las emite como
+   quiere): cada regla de aquí que toca una pieza de affectUI (el Text Field,
+   el Button) lleva una clase más que la de la pieza, así que gana siempre.
 
-   Con `affectui-acceso.css` NO HAY ORDEN GARANTIZADO (Next las emite como
-   quiere): ninguna regla de aquí empata con una de esa hoja sobre el mismo
-   elemento, y así debe seguir. Cada bloque dice de qué sección de la global
-   viene; las secciones de allí que se quedaron vacías apuntan aquí.
+   EL ARTE NUNCA SE COPIA AQUÍ: es de untwice.com y se pide allí, como
+   `<img>` (piel.ts). Esta hoja no pide ninguna imagen (piel.test.ts).
+
+   Sintaxis `min-width`/`max-height` (no la de rangos) para los navegadores de
+   hace dos años, y la escena solo con consultas de contenedor: sin ellas, no
+   se pinta (el formulario sigue igual).
 
    NO PASAR prettier NI stylelint (mismo contrato que `globals.css`): hay tests
    que leen esta hoja como texto.
    ============================================================================ */
 
-/* ↓ de globals.css · Escalera de interlineado (las utilidades leading-* del origen) */
-.auth-link:hover { text-decoration-thickness: 2px; }
-
-/* ↓ de globals.css · Tarjeta de autenticación (login / signup) */
-/* El alto se descuenta del chrome que tiene encima (franja + nav); con 100dvh
-   a secas, login y signup arrastraban ~102px de scroll que no llevaba a nada. */
-.auth-wrap {
-  min-height: calc(100dvh - var(--nav-h)); display: grid; place-items: center; padding: 32px 20px;
-  background-color: var(--bg);
-  background-image: radial-gradient(rgba(20, 22, 28, .06) 1px, transparent 1px);
-  background-size: 22px 22px;
+/* ── La página: cabecera + acceso, una columna del alto de la ventana ──────
+   El envoltorio `.ut.ut--columna` (PielPublica) ya es la columna, con el alto
+   de la ventana. `.acc-pagina` no pinta caja propia (`display: contents`): sus
+   hijos son hijos de la columna, en el orden del DOM, que es el que se ve: la
+   cabecera, el aviso de cookies cuando va bajo ella (lugar `cabecera`:
+   confirmación, contraseña nueva e invitación; lo pinta AccesoShell) y el
+   acceso. Los valores van en variables porque la escena de escritorio
+   descuenta del alto de la ventana la cabecera y los dos rellenos. */
+.acc-pagina {
+  display: contents;
+  --acc-lado: max(clamp(16px, 4.6vw, 80px), env(safe-area-inset-left, 0px));
+  --acc-cab-h: clamp(64px, 4.4vw, 84px);
+  --acc-pad-arriba: clamp(8px, 2.4vh, 28px);
+  --acc-pad-abajo: clamp(12px, 3vh, 36px);
+  /* Dos valores cambiados para AA: el filo de los campos (3,7:1 sobre blanco,
+     WCAG 1.4.11) y el texto de muestra (80 % de la tinta suave, 5,3:1). */
+  --acc-filo: #76879F;
+  --acc-muestra: color-mix(in srgb, var(--ink-soft) 80%, var(--surface));
+  --acc-aviso: #E3EDFF;
+  --acc-aviso-borde: #BCD0FB;
+  --acc-halo: rgba(47, 107, 255, .22);
+  --acc-sombra-tarjeta: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 30px 60px -40px rgba(20, 40, 90, .45), 0 2px 6px -2px rgba(20, 40, 90, .08);
+  --acc-sombra-cuadro: 0 28px 60px -36px rgba(20, 40, 90, .5), 0 0 0 1px rgba(10, 15, 31, .08);
 }
-.auth-card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-2xl); box-shadow: var(--shadow-elevated); padding: 32px; }
-.auth-card h1 { font-size: 1.5rem; letter-spacing: -.03em; margin: 4px 0 6px; }
-/* Logo oficial en la cabecera de las tarjetas de auth (login/signup/reset). */
-.auth-brand { margin-bottom: 22px; }
-.auth-alt { margin: 18px 0 0; font-size: .88rem; color: var(--ink-soft); text-align: center; }
-.auth-msg { border-radius: var(--radius-lg); padding: 10px 13px; font-size: .85rem; margin-bottom: 16px; }
-.auth-msg.error { background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger); }
-.auth-msg.info { background: var(--mint-soft); color: var(--good-ink); }
+@media (max-width: 599px), (max-height: 700px) { .acc-pagina { --acc-cab-h: 58px; } }
+@media (max-width: 599px) { .acc-pagina { --acc-lado: max(10px, env(safe-area-inset-left, 0px)); } }
 
-/* ↓ de globals.css · F·2 Tipografía editorial y utilidades */
-.serif-accent--brand { color: var(--brand); }
+/* ── La cabecera: la marca (a la portada de untwice.com) y el idioma ─────── */
+.acc-cab { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: var(--acc-cab-h); padding: 0 var(--acc-lado); }
+.acc-marca { display: inline-flex; align-items: center; min-width: 0; min-height: 44px; padding-right: 4px; border-radius: 12px; color: var(--ink); text-decoration: none; }
+.acc-marca:hover { text-decoration: none; }
+.acc-marca .ut-logo { gap: 10px; color: var(--ink); }
+.acc-marca .ut-logo-ruta { width: clamp(44px, 3.4vw, 68px); }
+.acc-marca .ut-logo-nombre { font-size: clamp(21px, 1.6vw, 30px); }
+.acc-marca .ut-logo-por { margin-top: 3px; font-size: 14px; font-weight: 500; color: var(--ink-soft); opacity: 1; }
+@media (max-width: 599px) {
+  .acc-marca .ut-logo { gap: 8px; }
+  .acc-marca .ut-logo-ruta { width: 40px; }
+  .acc-marca .ut-logo-nombre { font-size: 20px; }
+}
+.acc-idiomas { display: flex; flex: none; gap: 4px; }
+.acc-idioma { display: inline-grid; place-items: center; min-width: 44px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--surface) 75%, transparent); font: 600 14px/1 var(--font-sans); color: var(--ink-soft); text-decoration: none; }
+a.acc-idioma:hover { border-color: var(--acc-filo); color: var(--ink); text-decoration: none; }
+.acc-idioma[aria-current] { background: color-mix(in srgb, var(--ink) 10%, var(--surface)); color: var(--ink); }
+@media (pointer: coarse) { .acc-idioma { min-height: 44px; } }
 
-/* ↓ de globals.css · F2·1 Acceso: el marco */
-.auth-wrap.acc { display: block; padding: 0; min-height: calc(100dvh - var(--nav-h)); background-color: var(--bg); background-image: none; }
-.acc-main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: inherit; padding: clamp(24px, 6vh, 56px) 16px clamp(28px, 6vh, 56px); }
-.auth-card.acc-card { width: 100%; max-width: 440px; padding: clamp(22px, 5.5vw, 36px); border: 1px solid var(--line); border-radius: var(--r-card-lg); background: var(--surface); box-shadow: var(--shadow-card), 0 28px 56px -36px rgba(15, 18, 40, .22); }
-.acc-card .auth-brand { margin: 0 0 22px; line-height: 0; }
-/* En móvil la marca ya está justo encima, en la cabecera: no se repite. */
-@media (max-width: 640px) { .acc-card .auth-brand { display: none; } }
-.acc-aside { display: none; }
-@media (min-width: 1024px) {
-  /* Sin tope de ancho: con el antiguo `max-width: 1680px` centrado, en un
-     monitor ancho el panel del paisaje se quedaba corto y dejaba una franja
-     vacía a la derecha (dueño, 2026-11-17). Las dos mitades llenan la
-     pantalla; la tarjeta ya tiene su propio ancho máximo. */
-  .auth-wrap.acc--split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); place-items: stretch; }
-  .auth-wrap.acc--split .acc-aside { display: flex; }
+/* ── El acceso: la tarjeta, la escena y el pie ──────────────────────────────
+   En una columna (móvil, tableta, ventana cuadrada o de pie): la tarjeta, y
+   bajo ella la escena con lo que quede de alto (la fila `1fr`). Una rejilla y
+   no una columna flexible: con `flex`, Chrome evalúa las consultas de
+   contenedor de la escena con el alto de su primera medida (0) y no con el
+   que le queda, y en una columna no se veía nunca nada (lo vigila la regla 11
+   de scripts/acceso-encaje.mjs). */
+/* Recibe el foco por programa (adonde vuelve al elegir en el aviso de
+   cookies): sin anillo alrededor de toda la pantalla, como `.skip-target` en
+   globals.css. Una clase más que el anillo de la familia (untwice.css), que
+   no tiene orden garantizado respecto a esta hoja. */
+.acc-pagina .acc-cuerpo:focus, .acc-pagina .acc-cuerpo:focus-visible { outline: none; }
+.acc-cuerpo { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: calc(100vh - var(--acc-cab-h)); min-height: calc(100dvh - var(--acc-cab-h)); padding: var(--acc-pad-arriba) var(--acc-lado) var(--acc-pad-abajo); }
+.acc-col { flex: none; display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
+.acc-card {
+  width: 100%; max-width: 460px; min-width: 0;
+  padding: clamp(16px, 3vh, 30px) clamp(18px, 4.6vw, 32px);
+  border: 1px solid var(--line); border-radius: 22px;
+  /* El filete de la ruta, del azul al menta, en el borde alto. */
+  background: linear-gradient(90deg, #2F6BFF, #22D3EE 55%, #5EF2A5) top / 100% 3px no-repeat, var(--surface);
+  box-shadow: var(--acc-sombra-tarjeta);
 }
-.acc-aside { position: relative; isolation: isolate; align-items: center; justify-content: center; margin: 12px 12px 12px 0; padding: clamp(32px, 4vw, 64px); border-radius: var(--r-hero); overflow: hidden; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
-/* El paisaje de bivelio.com, solo en el tercio inferior y fundido hacia
-   arriba: el texto queda siempre sobre color liso. Quieto, sin animación. */
-.acc-aside::before {
-  content: ""; position: absolute; z-index: -1; inset: auto 0 0 0; height: 52%;
-  /* La de 1600: el panel es media pantalla, así que cubre hasta 1600 px de
-     panel a densidad 1 y el doble de densidad en un portátil; la de tamaño
-     completo pesaba 235 KB y era el LCP del acceso en escritorio. AccesoShell
-     la anuncia desde el HTML. En un panel ancho, `cover` recorta la foto por
-     arriba y por abajo, nunca por los lados. */
-  background-image: url("/brand/paisaje/dia-1600.webp");
-  background-image: image-set(url("/brand/paisaje/dia-1600.avif") type("image/avif"), url("/brand/paisaje/dia-1600.webp") type("image/webp"));
-  background-size: cover; background-position: 50% 78%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .5) 38%, #000 78%);
-  mask-image: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .5) 38%, #000 78%);
-}
-.acc-panel-texto { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-.acc-panel-titulo { font-size: clamp(1.75rem, 2.7vw, 2.5rem); line-height: 1.05; }
-.acc-panel-lede { font-size: 15.5px; max-width: 40ch; }
-/* Sobre la foto, las muescas del tique enseñarían manchas oscuras del bosque:
-   aquí el recibo va sin ellas (la línea de corte y el festón se conservan). */
-.acc-panel-recibo { --recibo-notch: 0px; max-width: 400px; }
+@media (max-width: 599px) { .acc-card { padding-inline: 16px; border-radius: 18px; } }
 
-/* ↓ de globals.css · F2·2 Acceso: lo que va dentro de la tarjeta */
-.acc-intro { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0 0 24px; }
-.auth-card.acc-card h1 { margin: 0; font-family: var(--font-editorial); font-weight: 800; font-size: clamp(1.6rem, 2.5vw, 1.9rem); line-height: 1.1; letter-spacing: -.035em; text-wrap: balance; }
-.auth-card.acc-card .sub { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); text-wrap: pretty; }
-.auth-card.acc-card > .sub, .auth-card.acc-card form > .sub { margin: 0 0 16px; }
-.acc-card .field { gap: 6px; margin-bottom: 16px; }
-.acc-card .field label { font-size: 13.5px; font-weight: 500; line-height: 1.35; color: var(--ink); }
-.acc-card .field input {
-  width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; font-size: 16px; line-height: 1.3;
-  border: 1px solid var(--line-strong); border-radius: var(--r-control); background: var(--surface); color: var(--ink);
-  transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+/* La cabeza de la tarjeta: el titular, la entradilla y, en el móvil, un
+   personaje entero a la derecha que no suma alto. */
+.acc-intro { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: 0 0 clamp(12px, 2.2vh, 22px); }
+.acc-intro-texto { min-width: 0; }
+.acc-card h1 { margin: 0; font-family: var(--font-editorial); font-size: clamp(24px, 3.6vh, 30px); font-weight: 800; line-height: 1.12; letter-spacing: -.03em; color: var(--ink); text-wrap: balance; }
+/* El titular recibe el foco por programa al cambiar de vista: no es una parada del tabulador. */
+.acc-card h1:focus-visible { outline: none; }
+.acc-card .sub { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+/* Una entradilla suelta en la tarjeta (la invitación: «Crea una contraseña…»,
+   sobre el formulario), con su aire debajo. */
+.acc-card > .sub { margin: 0 0 clamp(10px, 1.8vh, 16px); }
+.acc-personaje { display: none; }
+@media (max-width: 599px) {
+  .acc-personaje { display: block; flex: none; width: auto; height: 64px; margin-top: -2px; }
+  /* Con un plan elegido la cabeza ya es alta: el personaje encoge. */
+  .acc-card:has(.acc-plan-elegido) .acc-personaje { height: 44px; margin-block: -8px -6px; }
 }
-.acc-card .field input::placeholder { color: color-mix(in srgb, var(--ink-soft) 60%, var(--surface)); }
-.acc-card .field input:hover:not(:disabled):not(:focus) { border-color: color-mix(in srgb, var(--ink-soft) 50%, var(--line-strong)); }
-/* Foco: borde de marca + halo de 3px. Se ve sin depender de un cambio de gris. */
-.acc-card .field input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 20%, transparent); }
-.acc-card .field input[aria-invalid="true"] { border-color: var(--danger); }
-.acc-card .field input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 18%, transparent); }
-.acc-card .field input:disabled { background: var(--surface-3); border-color: var(--line); color: var(--ink-soft); cursor: not-allowed; }
-.acc-progreso { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
-/* Avisos: tono por icono y por texto, no solo por color. */
-.acc-card .auth-msg { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 16px; padding: 11px 12px; border: 1px solid transparent; border-radius: 12px; font-size: 14px; line-height: 1.45; color: var(--ink); }
+
+/* Los avisos: tono por icono y por texto, no solo por color. */
+.acc-card .auth-msg { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 clamp(10px, 1.8vh, 16px); padding: 10px 12px; border: 1px solid transparent; border-radius: 12px; font-size: 14px; line-height: 1.45; color: var(--ink); }
 .acc-card .auth-msg svg { flex: none; width: 18px; height: 18px; margin-top: 1px; }
 .acc-card .auth-msg > span { min-width: 0; overflow-wrap: anywhere; }
 .acc-card .auth-msg.error { background: var(--bad-soft); border-color: color-mix(in srgb, var(--danger) 24%, transparent); }
 .acc-card .auth-msg.error svg { color: var(--danger); }
-.acc-card .auth-msg.info { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 18%, transparent); }
+.acc-card .auth-msg.info { background: var(--acc-aviso); border-color: var(--acc-aviso-borde); }
 .acc-card .auth-msg.info svg { color: var(--brand); }
-/* El plan elegido en el alta (PlanElegidoEnAlta): tres líneas que se leen de
-   un vistazo — el plan con el distintivo de la oferta (`.bf-distintivo`, el de
-   las tarjetas), el importe y, en la letra de las notas, el plazo, el IVA y
-   el enlace a las condiciones (con el estilo de los enlaces de la tarjeta,
-   dos reglas más abajo). */
+
+/* El plan elegido en el alta (PlanElegidoEnAlta): tres líneas — el plan con
+   el distintivo de la oferta, el importe y, en letra de 14, el plazo, el IVA
+   y las condiciones. Ocupa el sitio de la entradilla. */
 .acc-plan { display: grid; gap: 2px; min-width: 0; }
 .acc-plan > p { margin: 0; overflow-wrap: anywhere; }
-.acc-plan-nombre { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-weight: 600; }
-/* Si el importe o la letra parten en dos líneas (Team, o un idioma largo), que
-   no dejen una palabra sola. Los espacios duros de los mensajes («6 months»,
-   «no VAT added») y el de tras el último «·» hacen el resto. */
-.acc-plan-precio { text-wrap: pretty; }
-.acc-plan-letra { font-size: var(--fs-note); line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
-.acc-card .auth-alt { margin: 20px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); text-align: center; text-wrap: balance; }
-.acc-card .auth-alt a, .acc-card .auth-link, .acc-card .acc-plan-letra a { color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line-strong); text-underline-offset: 3px; transition: text-decoration-color var(--dur-1) var(--ease-out); }
-.acc-card .auth-alt a:hover, .acc-card .auth-link:hover, .acc-card .acc-plan-letra a:hover { text-decoration-color: currentColor; text-decoration-thickness: 1px; }
-.acc-card .auth-link { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 4px 8px; font-size: 14px; }
-.acc-card .acc-olvido { margin-top: 10px; }
-.acc-otro-enlace { margin: 0 0 16px; }
-.acc-reset-sub { margin-top: 0; }
-@media (pointer: coarse) {
-  .acc-card .auth-link { min-height: 44px; }
-  .acc-card .auth-alt a { display: inline-block; padding-block: 10px; }
+.acc-plan-nombre { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-family: var(--font-editorial); font-size: 15px; font-weight: 700; line-height: 1.4; }
+.acc-plan-nombre .ui-bdgc.bf-distintivo { font-size: 14px; }
+.acc-plan-precio { font-size: 15px; line-height: 1.45; text-wrap: pretty; }
+.acc-plan-letra { font-size: 14px; line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
+.acc-card:has(.acc-plan-elegido) .acc-intro .sub { display: none; }
+
+/* Los campos: el Text Field de affectUI con el filo, el foco y la medida de
+   la familia — etiqueta encima a 14/600, caja de 46 px, texto de 16 px (sin
+   zoom en iOS), filo #76879F, foco de marca con halo. */
+.acc-campo { margin: 0 0 clamp(10px, 1.8vh, 16px); }
+.acc-card .ui-tfc {
+  --h: 46px;
+  --radius: 12px;
+  --ui-tfc-shadow: 0 0 0 1px var(--acc-filo);
+  --ui-tfc-shadow-hover: 0 0 0 1px var(--ink-soft);
+  --ui-tfc-shadow-focus: 0 0 0 2px var(--ut-azul), 0 0 0 5px var(--acc-halo);
+  --ui-tfc-faint: var(--acc-muestra);
+  --ui-tfc-icon: var(--ink-soft);
+  --ui-tfc-title: var(--ink);
+  gap: 6px;
 }
-/* Alta: las dos notas (Measure y cuenta compartida) y la salida al open source. */
-.acc-notas { display: grid; gap: 10px; margin: 24px 0 0; padding-top: 20px; border-top: 1px solid var(--line); }
-.acc-nota { margin: 0; font-size: 13px; line-height: 1.55; color: var(--ink-soft); overflow-wrap: anywhere; text-wrap: pretty; }
-.acc-oss { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 14px; margin: 18px 0 0; padding: 8px 8px 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-3); font-size: 13.5px; line-height: 1.4; }
-.acc-oss-q { padding-block: 6px; color: var(--ink-soft); }
-.acc-oss-a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding-inline-end: 6px; border-radius: var(--radius-sm); font-weight: 600; color: var(--ink); text-decoration: none; }
-.acc-oss-a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.acc-oss-a svg { flex: none; width: 16px; height: 16px; transition: transform var(--dur-2) var(--ease-out); }
-.acc-oss-a:hover svg { transform: translateX(2px); }
-@media (pointer: coarse) { .acc-oss-a { min-height: 44px; } }
-@media (prefers-reduced-motion: reduce) { .acc-oss-a:hover svg { transform: none; } }
-.acc-pie { font-size: 14px; }
-.acc-volver { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border-radius: var(--r-control); color: var(--ink-soft); text-decoration: none; transition: color var(--dur-1) var(--ease-out); }
-.acc-volver:hover { color: var(--ink); text-decoration: none; }
-/* La subvista «ya está»: enviado, verificado, cambiado, aceptado. Cuando
-   aparece, lo que rodeaba al formulario (titular, cruce, notas) se retira. */
+.acc-card .ui-tfc .ui-tfc__label { font-family: var(--font-sans); font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--ink); }
+/* «¿La olvidaste?» en la fila de la etiqueta, a la derecha, pero DETRÁS del
+   campo en el DOM (CampoClave, `accesorio`): el tabulador pasa antes por la
+   contraseña. El Text Field se deshace en la rejilla (`display: contents`). */
+.acc-con-accesorio { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 12px; }
+.acc-con-accesorio > .ui-tfc { display: contents; }
+.acc-con-accesorio > .ui-tfc > .ui-tfc__head { grid-column: 1; grid-row: 1; }
+.acc-con-accesorio > .ui-tfc > .ui-tfc__box { grid-column: 1 / -1; grid-row: 2; }
+.acc-con-accesorio > .ui-tfc > .ui-tfc__foot { grid-column: 1 / -1; grid-row: 3; }
+.acc-con-accesorio > .acc-olvido { grid-column: 2; grid-row: 1; justify-self: end; }
+
+/* Los enlaces de la tarjeta, en el azul de texto de la familia (8,6:1 sobre
+   blanco), subrayados siempre. `.acc-olvido` y `.acc-enlace` son botones
+   (cambian la vista sin navegar) con cara de enlace. */
+.acc-cruce a, .acc-legal a, .acc-oss a, .acc-plan-letra a, .acc-card .acc-olvido, .acc-card .acc-enlace {
+  color: var(--brand); font-weight: 600;
+  text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--brand) 45%, transparent); text-underline-offset: 3px;
+}
+.acc-cruce a:hover, .acc-legal a:hover, .acc-oss a:hover, .acc-plan-letra a:hover, .acc-card .acc-olvido:hover, .acc-card .acc-enlace:hover { text-decoration: underline; text-decoration-color: currentColor; }
+.acc-card .acc-olvido, .acc-card .acc-enlace { margin: 0; padding: 4px 0; border: 0; background: none; font-family: var(--font-sans); font-size: 14px; line-height: 1.35; cursor: pointer; }
+.acc-card .acc-enlace { font-size: 15px; }
+
+/* El botón: la píldora menta de la portada; la etiqueta en tinta oscura
+   (13,4:1). 48 px, 17/800. */
+.acc-card .acc-enviar[data-variant="primary"] {
+  --h: 48px;
+  --px: 20px;
+  --fs: 17px;
+  --lh: 1.2;
+  --radius: 999px;
+  --ui-btnc-solid: linear-gradient(135deg, #8BF5C6, #6FF0B6 55%, #4FE6A6);
+  --ui-btnc-solid-hover: linear-gradient(135deg, #9AF7CE, #7DF2BE 55%, #5EEAAF);
+  --ui-btnc-on-solid: #07111F;
+  --ui-btnc-shine-on-solid: #07111F;
+  margin: clamp(2px, .8vh, 6px) 0 0;
+  font-family: var(--font-editorial); font-weight: 800; letter-spacing: -.01em;
+  box-shadow: 0 10px 26px -12px rgba(40, 200, 140, .7), inset 0 1px 0 rgba(255, 255, 255, .6), 0 0 0 1px rgba(7, 17, 31, .08);
+}
+
+/* Bajo el botón: la línea legal del alta, el cruce entre entrada y alta, y
+   la salida al motor open source. */
+.acc-legal { margin: clamp(8px, 1.4vh, 12px) 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); text-align: center; text-wrap: balance; }
+/* «BV-SALA» no se parte por el guion (salía «BV-» / «SALA» a 320 px). */
+.acc-nw { white-space: nowrap; }
+.acc-cruce { margin: clamp(10px, 2vh, 18px) 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-soft); text-align: center; text-wrap: balance; }
+.acc-cruce a { display: inline-block; padding-block: 2px; }
+.acc-oss { margin: clamp(10px, 1.8vh, 16px) 0 0; padding-top: clamp(10px, 1.8vh, 16px); border-top: 1px solid var(--line); font-size: 14px; line-height: 1.45; text-align: center; }
+.acc-oss a { display: inline-flex; align-items: center; gap: 6px; }
+.acc-oss a svg { flex: none; width: 15px; height: 15px; transition: transform var(--dur-2) var(--ease-out); }
+.acc-oss a:hover svg { transform: translateX(2px); }
+.acc-otro-enlace { margin: 0 0 clamp(10px, 1.8vh, 16px); }
+.acc-volver { font-weight: 600; }
+@media (pointer: coarse) {
+  .acc-cruce a, .acc-oss a { padding-block: 8px; }
+  .acc-card .acc-olvido { padding-block: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .acc-oss a svg { transition: none; } .acc-oss a:hover svg { transform: none; } }
+
+/* Lo que se retira primero en una ventana baja (700 px o menos: la del CEO
+   mide 641):
+   · aire;
+   · con un plan elegido, el enlace al motor open source: quien llega con Pro
+     o Team viene a contratarlo (tampoco ve la entradilla de Measure), y con
+     la oferta Black Friday el aviso del plan ocupa cuatro líneas: sin esto,
+     el alta con Pro se desplazaba 15 px a 1288 × 641 (32 en app.untwice.com)
+     y la tarjeta acababa en 637.
+   Y hasta 768 px de alto, cuando hay un error que leer (el error dice ya lo
+   que importa): la entradilla, el enlace al motor y la letra pequeña de la
+   oferta (plazo, IVA y condiciones, que siguen en /pricing). Sin esto, en un
+   móvil con el plan elegido el botón o la línea legal quedaban bajo el borde,
+   y en app.untwice.com el alta de una tableta apaisada (1024 × 740, con
+   «Ajustes de cookies» al pie) se desplazaba.
+   Lo mide `scripts/acceso-encaje.mjs`, también con la oferta (`--oferta`). */
+@media (max-height: 700px) {
+  .acc-card .sub { margin-top: 4px; }
+  .acc-card .ui-tfc { gap: 4px; }
+  .acc-cruce { margin-top: 8px; }
+  .acc-card:has(.acc-plan-elegido) .acc-oss { display: none; }
+}
+@media (max-height: 768px) {
+  .acc-card:has([role="alert"]) :is(.acc-intro .sub, .acc-oss, .acc-plan-letra) { display: none; }
+}
+
+/* ── La subvista «ya está»: enviado, verificado, cambiado, aceptado ─────── */
 .acc-sent { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; }
 .acc-sent-icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 6px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); }
 .acc-sent[data-tone="ok"] .acc-sent-icon { background: var(--mint-soft); color: var(--good-ink); }
 .acc-sent-icon svg { width: 22px; height: 22px; }
-.auth-card.acc-card .acc-sent-title { margin: 0; font-family: var(--font-editorial); font-weight: 800; font-size: clamp(1.4rem, 2.2vw, 1.6rem); line-height: 1.15; letter-spacing: -.035em; text-wrap: balance; outline: none; }
-.acc-sent-text { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); text-wrap: pretty; }
-.acc-sent-mail { max-width: 100%; margin: 4px 0 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--surface-3); font-family: var(--mono); font-size: 13px; line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; }
-.acc-sent-next { width: 100%; margin: 6px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); text-wrap: pretty; }
+.acc-card .acc-sent-title { margin: 0; font-family: var(--font-editorial); font-size: clamp(24px, 3.6vh, 28px); font-weight: 800; line-height: 1.15; letter-spacing: -.03em; color: var(--ink); text-wrap: balance; outline: none; }
+.acc-sent-text { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-soft); text-wrap: pretty; }
+.acc-sent-mail { max-width: 100%; margin: 4px 0 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-3); font-family: var(--mono); font-size: 14px; line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; }
+.acc-sent-next { width: 100%; margin: 6px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.55; color: var(--ink-soft); text-wrap: pretty; }
 .acc-sent-actions { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; margin-top: 12px; }
-.acc-sent-actions .auth-link { align-self: center; }
-.acc-card:has(.acc-sent) > .auth-brand, .acc-card:has(.acc-sent) > .acc-intro, .acc-card:has(.acc-sent) > .acc-cruce, .acc-card:has(.acc-sent) > .acc-notas, .acc-card:has(.acc-sent) > .acc-oss, .acc-card:has(.acc-sent) > .acc-plan-elegido { display: none; }
+.acc-sent-actions .acc-enlace { align-self: center; min-height: 44px; }
 @media (prefers-reduced-motion: no-preference) { .acc-sent { animation: bv-rise var(--dur-4) var(--ease-out) both; } }
 
-/* ↓ de globals.css · F2·3 Invitación: la ficha (organización, destinatario, perfil) */
-.inv-ficha { margin: 0 0 20px; padding: 2px 16px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface-3); }
+/* ── La invitación: la ficha (organización, destinatario, perfil) ───────── */
+.acc-progreso { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
+.acc-progreso .ui-spnc { color: var(--brand); }
+.inv-ficha { margin: 0 0 20px; padding: 2px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-3); }
 .inv-fila { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; min-width: 0; padding: 12px 0; }
 .inv-fila + .inv-fila { border-top: 1px solid var(--line); }
-.inv-fila dt { flex: none; font-size: 11.5px; font-weight: 600; letter-spacing: .1em; line-height: 1.5; text-transform: uppercase; color: var(--ink-soft); }
-.inv-fila dd { margin: 0; min-width: 0; text-align: end; font-size: 14.5px; font-weight: 500; line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; }
+.inv-fila dt { flex: none; font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--ink-soft); }
+.inv-fila dd { margin: 0; min-width: 0; text-align: end; font-size: 15px; font-weight: 500; line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; }
 .inv-fila--org { flex-direction: column; align-items: flex-start; gap: 2px; padding-block: 14px; }
-.inv-fila--org dd { text-align: start; font-family: var(--font-editorial); font-weight: 800; font-size: 1.375rem; line-height: 1.2; letter-spacing: -.03em; }
-.inv-fila .inv-correo { font-family: var(--mono); font-size: 13.5px; }
+.inv-fila--org dd { text-align: start; font-family: var(--font-editorial); font-size: 1.375rem; font-weight: 800; line-height: 1.2; letter-spacing: -.03em; }
+.inv-fila .inv-correo { font-family: var(--mono); font-size: 14px; }
+.inv-fila .ui-bdgc { vertical-align: baseline; }
 .inv-ficha--hueco { display: grid; align-content: center; gap: 13px; min-height: 172px; padding: 16px; }
-.auth-card.acc-card .inv-sesion { margin: 0 0 14px; }
+.acc-card .inv-sesion { margin: 0 0 14px; }
 .inv-sesion b { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
 
-/* ↓ de globals.css · E4·1 Acceso: Text Field, Button, Tilt Card */
-.acc-campo { margin: 0 0 16px; }
-.acc-card .acc-campo .ui-tfc__label { font-size: 13.5px; font-weight: 500; line-height: 1.35; color: var(--ink); }
-.acc-card form > .acc-enviar:first-child { margin-top: 0; }
-.acc-progreso .ui-spnc { color: var(--brand); }
-.acc-panel-tilt .acc-panel-recibo { max-width: none; }
-.inv-escena { width: 100%; padding: 6px; border-radius: var(--r-card-lg); background: color-mix(in srgb, var(--surface) 86%, transparent); box-shadow: 0 0 0 1px var(--line), var(--shadow-elevated); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.inv-escena .ui-ti { border-radius: calc(var(--r-card-lg) - 6px); background: radial-gradient(120% 90% at 50% 0%, var(--surface) 0%, var(--surface-3) 100%); }
-.inv-fila .ui-bdgc { vertical-align: baseline; }
+/* ── La escena: la plancha del castillo ENTERA ──────────────────────────────
+   Un contenedor de tamaño: lo que mide decide qué se enseña. El marco
+   (título de la portada + lema + plancha) mide exactamente lo que cabe:
+   ancho = el menor entre el ancho disponible y el alto disponible (menos el
+   texto) × 16/9. La plancha va a 16:9 justo, sin recorte, sin velo encima;
+   solo esquinas redondeadas. Sin consultas de contenedor, no se pinta. */
+.acc-escena { display: none; }
+@supports (container-type: size) {
+  .acc-escena { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; container: acc-escena / size; }
+}
+.acc-escena-marco {
+  /* El título, en dos líneas que no se parten: su letra sale del ancho
+     (según la línea más larga del idioma, `--acc-escena-letras`) y del alto. */
+  --acc-ft: clamp(24px, min(100cqw / max(9.6, var(--acc-escena-letras, 14) * .68), 7.2cqh), 60px);
+  --acc-fl: clamp(15px, min(2.3cqw, 2.9cqh), 19px);
+  --acc-hueco-t: clamp(6px, 1.4cqh, 12px);
+  --acc-hueco-i: clamp(12px, 2.6cqh, 24px);
+  --acc-texto-h: calc(var(--acc-ft) * 1.04 * 2 + var(--acc-ft) * .22 + var(--acc-fl) * 1.45 * 2 + var(--acc-hueco-t) + var(--acc-hueco-i));
+  display: flex; flex-direction: column; min-width: 0;
+  width: min(100cqw, (100cqh - var(--acc-texto-h) - var(--acc-aire, 0px)) * 16 / 9);
+}
+.acc-escena-titulo { margin: 0; font-family: var(--font-editorial); font-size: var(--acc-ft); font-weight: 800; line-height: 1.04; letter-spacing: -.035em; color: var(--ink); }
+.acc-escena-linea { display: block; position: relative; width: fit-content; max-width: 100%; white-space: nowrap; }
+.acc-escena-ultima { padding-bottom: .22em; }
+.acc-escena-subrayado { position: absolute; left: 2%; bottom: -.2em; width: 90%; height: .2em; overflow: visible; }
+.acc-lema { margin: var(--acc-hueco-t) 0 var(--acc-hueco-i); font-size: var(--acc-fl); font-weight: 500; line-height: 1.45; color: var(--ink-soft); text-wrap: balance; }
+.acc-cuadro { margin: 0; width: 100%; aspect-ratio: 16 / 9; border-radius: clamp(12px, 2cqw, 22px); overflow: hidden; background: var(--bg); box-shadow: var(--acc-sombra-cuadro); }
+.acc-plancha { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; }
 
-/* ==== SLOT ACCESO A LA MEDIDA DE LA PANTALLA ==== */
-/* Va al FINAL de esta hoja, no en la global: corrige reglas que viven aquí
-   (`.acc-main`, `.acc-campo`, `.auth-wrap.acc`, `.acc-pie`…) con la misma
-   especificidad, y esta hoja carga después de `globals.css`. Las cuatro
-   reglas que `hoja-del-panel.mjs` no puede atribuir al acceso (las de
-   `body:has(…)`, que no lee dentro de `:has()`, y `.acc-panel`, que se quedó
-   en la global) están al final de `globals.css`, en «ACCESO A LA MEDIDA DE
-   LA PANTALLA (PARTE GLOBAL)». */
-/* ============================================================================
-   EL ACCESO OCUPA EXACTAMENTE LA PANTALLA, SIN SCROLL (dueño, 2026-11-17).
-   Login, alta, contraseña nueva e invitación usan el mismo marco (AccesoShell).
+/* La tira: tres personajes enteros sobre la línea de la ruta, y el lema de la
+   portada encima cuando hay sitio. Solo en una columna. */
+.acc-tira-grupo { display: none; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.acc-tira-lema { display: none; max-width: 30ch; margin: 0; font-size: 15px; font-weight: 500; line-height: 1.45; color: var(--ink-soft); text-align: center; text-wrap: balance; }
+.acc-tira { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: clamp(10px, 4cqw, 28px); height: clamp(64px, 100cqh - 28px, 112px); padding-bottom: 8px; }
+.acc-tira img { display: block; width: auto; height: 100%; max-width: none; }
+.acc-tira::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; border-radius: 99px; background: linear-gradient(90deg, #2F6BFF, #22D3EE 55%, #5EF2A5); }
 
-   1. LA CUENTA DE LA ALTURA. Antes el acceso medía `100dvh - var(--nav-h)`,
-      como si encima solo estuviera la cabecera (56 px); pero encima está la
-      barra de aviso (36 px, 50 en móvil, y se puede cerrar) y la cabecera
-      mide 57 con su filete: sobraban 37–51 px en TODAS las pantallas. Ahora la
-      página entera es una columna de 100dvh (aviso + cabecera + acceso) y el
-      acceso se queda con lo que sobre, mida lo que mida lo de arriba.
-   2. LOS ESPACIOS SE AJUSTAN AL ALTO. Rellenos y separaciones verticales en
-      `vh` con su tope de siempre: en una pantalla alta se ve como antes (la
-      tarjeta va centrada en el hueco) y en una baja se recogen.
-   3. EN PANTALLAS BAJAS SE RECOGE LO SECUNDARIO, por escalones de alto: la
-      vuelta al inicio (el logo de la cabecera ya lleva al inicio), el logo de
-      la tarjeta, la entradilla del panel lateral y, más abajo, su recibo. En
-      un móvil en horizontal la tarjeta se parte en dos columnas (texto a un
-      lado, formulario al otro) y la barra de aviso se oculta.
-   Nunca `overflow: hidden`: si alguien amplía el texto o abre el teclado, la
-   página puede seguir desplazándose (WCAG 1.4.10).
-   ========================================================================== */
-.auth-wrap.acc { flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; }
-.auth-wrap.acc > .acc-main { flex: 1 0 auto; min-height: 0; }
-@media (min-width: 1024px) {
-  .auth-wrap.acc--split { display: grid; }
-}
-.acc-main { gap: clamp(4px, 1.4vh, 12px); padding-block: clamp(8px, 4vh, 56px); }
-.auth-card.acc-card { padding-block: clamp(16px, 3.8vh, 36px); }
-.acc-card .auth-brand { margin-bottom: clamp(12px, 2.4vh, 22px); }
-.acc-intro { margin-bottom: clamp(12px, 2.6vh, 24px); }
-.acc-campo { margin-bottom: clamp(8px, 1.8vh, 16px); }
-.acc-card .acc-olvido { margin-top: clamp(2px, 1vh, 10px); }
-.acc-card .auth-alt.acc-cruce { margin-top: clamp(8px, 2.2vh, 20px); }
-.acc-aside { padding: clamp(20px, min(4vw, 5vh), 64px); margin-block: clamp(8px, 1.4vh, 12px); }
-
-/* Escalón 1 — por debajo de ~760 px de alto: fuera la entradilla del lateral. */
-@media (min-width: 1024px) and (max-height: 760px) {
-  .acc-aside .acc-panel-lede { display: none; }
-}
-/* Escalón 2 — por debajo de ~680 px: fuera la vuelta al inicio y el logo de la tarjeta. */
-@media (max-height: 680px) {
-  .acc-pie { display: none; }
-  .acc-card .auth-brand { display: none; }
-}
-/* Escalón 3 — portátil con poca ventana: el recibo del lateral ya no cabe.
-   Con el lateral delante: la hoja de affectUI (`.ui-tc`) va después. */
-@media (min-width: 1024px) and (max-height: 640px) {
-  .acc-aside .acc-panel-tilt { display: none; }
-}
-/* Escalón 4 — móvil bajo: titular y campos un punto más compactos. */
-@media (max-height: 600px) {
-  .acc-main { padding-block: clamp(6px, 1.6vh, 12px); }
-  /* En alemán o vietnamita el subtítulo parte en tres líneas a 320px: el aire
-     de la tarjeta cede antes que el texto. */
-  .auth-card.acc-card { padding-block: clamp(12px, 2.2vh, 20px); }
-  .auth-card.acc-card h1 { font-size: 1.45rem; }
-  .acc-intro { gap: 4px; }
-  .auth-card.acc-card .sub { font-size: 13.5px; line-height: 1.45; }
-}
-/* Con un plan elegido en el alta, su aviso (PlanElegidoEnAlta, 90–130 px)
-   ADELANTA la escalera: el logo de la tarjeta se va ya por debajo de 760 px
-   (el escalón 2; el logo sigue en la cabecera) y, entre 601 y 680, la tarjeta
-   se recoge como en el escalón 4, que por debajo de 600 ya rige para todos.
-   Así el formulario entero, también la línea legal bajo el botón, cabe en la
-   ventana de un portátil de 1280×800 o 1366×768 con el navegador abierto
-   (dueño, 29-11-2026: «la pantalla no se adapta»). */
-@media (max-height: 760px) {
-  .acc-card:has(> .acc-plan-elegido) > .auth-brand { display: none; }
-}
-@media (min-height: 601px) and (max-height: 680px) {
-  .acc-main:has(> .acc-card > .acc-plan-elegido) { padding-block: clamp(6px, 1.6vh, 12px); }
-  .auth-card.acc-card:has(> .acc-plan-elegido) { padding-block: clamp(12px, 2.2vh, 20px); }
-  .auth-card.acc-card:has(> .acc-plan-elegido) h1 { font-size: 1.45rem; }
-  .acc-card:has(> .acc-plan-elegido) > .acc-intro { gap: 4px; }
-  .auth-card.acc-card:has(> .acc-plan-elegido) .sub { font-size: 13.5px; line-height: 1.45; }
-}
-/* Móvil en horizontal (ancho y muy bajo): sin la barra de aviso y la tarjeta en
-   dos columnas — el texto a un lado, el formulario al otro. */
-@media (max-height: 500px) and (min-width: 560px) {
-  .auth-card.acc-card:has(> form) {
-    max-width: 760px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    column-gap: clamp(20px, 4vw, 40px); align-items: center;
+/* En una columna la escena va bajo la tarjeta y se enseña por escalones,
+   según el hueco que deje la tarjeta (el aire entre las dos va DENTRO de la
+   escena: si no cabe nada, tampoco suma ese aire):
+   · 420 px o más de alto (y 560 de ancho): título, lema y plancha;
+   · 260–419 px: la plancha sola, entera;
+   · menos, o en un móvil estrecho: la tira de personajes (a 300 px de ancho
+     la plancha dejaría a cada uno en 25 px), con el lema encima desde 216 px;
+   · menos de 92 px de alto o de 240 de ancho: nada. */
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 6/5) {
+  .acc-escena { justify-content: flex-end; }
+  .acc-escena-marco { --acc-aire: clamp(12px, 2.4vh, 24px); max-width: 1200px; margin-top: var(--acc-aire); }
+  .acc-tira-grupo { margin-top: clamp(12px, 2.4vh, 24px); }
+  @container acc-escena (max-height: 419px) {
+    .acc-escena-marco { --acc-texto-h: 0px; }
+    .acc-escena-titulo, .acc-lema { display: none; }
   }
-  .auth-card.acc-card:has(> form) > * { grid-column: 1; }
-  .auth-card.acc-card:has(> form) > form { grid-column: 2; grid-row: 1 / span 6; align-self: center; }
-  .auth-card.acc-card:has(> form) > .acc-intro { margin-bottom: 8px; }
-  .auth-card.acc-card:has(> form) > .acc-cruce { margin-top: 0; text-align: start; }
-  .auth-card.acc-card { padding-block: 12px; }
-  .acc-main { padding-block: 8px; }
+  @container acc-escena (max-height: 259px) or (max-width: 559px) {
+    .acc-escena-marco { display: none; }
+    .acc-tira-grupo { display: flex; }
+  }
+  @container acc-escena (min-height: 216px) {
+    .acc-tira-lema { display: block; }
+    .acc-tira { height: 104px; }
+  }
 }
-/* Móvil pequeño en horizontal (≤ 380 px de alto): campos y botón de 40 px. */
-@media (max-height: 380px) {
-  .acc-card .ui-tfc { --h: 40px; gap: 4px; }
-  .acc-card .acc-enviar { --h: 40px; }
-  .acc-campo { margin-bottom: 6px; }
-  .acc-card .auth-link { min-height: 28px; }
+@container acc-escena (max-height: 91px) { .acc-tira-grupo { display: none; } }
+@container acc-escena (max-width: 239px) { .acc-escena-marco, .acc-tira-grupo { display: none; } }
+
+/* ── El pie: la línea de propiedad y, en app.untwice.com, las cookies ──────
+   La línea de propiedad solo en ventanas de 900 px o más: nunca a costa de
+   la primera pantalla. */
+.acc-pie { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 16px; min-width: 0; }
+.acc-dueno { display: none; margin: 0; padding-top: 12px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); text-align: center; text-wrap: balance; }
+@media (min-height: 900px) { .acc-dueno { display: block; } }
+
+/* ── Desde 1024 px y en apaisado (ancho ≥ 1,2 × alto): dos columnas ─────────
+   La tarjeta a la izquierda, alineada con la marca, y el pie bajo ella; la
+   escena a la derecha, del alto de la ventana (menos la cabecera y los
+   rellenos) y fija al desplazar. Ocupa las dos filas: el pie no suma alto. En
+   una ventana más cuadrada o de pie la escena luce más debajo. */
+@media (min-width: 1024px) and (min-aspect-ratio: 6/5) {
+  .acc-cuerpo { display: grid; grid-template-columns: clamp(440px, 21vw + 200px, 460px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: clamp(32px, 4vw, 80px); align-items: center; }
+  /* La tarjeta y el aviso de cookies, cada uno en su celda (ver más abajo). */
+  .acc-col { display: contents; }
+  .acc-card { grid-column: 1; grid-row: 1; }
+  /* El pie entra en el relleno de abajo: «Ajustes de cookies» (app.untwice.com)
+     ya trae su aire dentro, y así no le quita alto a la tarjeta. */
+  .acc-pie { grid-column: 1; grid-row: 2; margin-bottom: calc(-1 * var(--acc-pad-abajo)); }
+  .acc-escena {
+    grid-column: 2; grid-row: 1 / span 2;
+    align-self: start; align-items: flex-start; position: sticky; top: var(--acc-pad-arriba);
+    height: calc(100vh - var(--acc-cab-h) - var(--acc-pad-arriba) - var(--acc-pad-abajo));
+    height: calc(100dvh - var(--acc-cab-h) - var(--acc-pad-arriba) - var(--acc-pad-abajo));
+  }
 }
-/* ==== FIN SLOT ACCESO A LA MEDIDA DE LA PANTALLA ==== */
-
-/* ==== SLOT LA FAMILIA UNTWICE EN EL ACCESO (nivel 2a, 09-12-2026) ==== */
-/* Las cinco pantallas de acceso van dentro del envoltorio `.ut` (PielPublica):
-   de él heredan el cielo, la tinta, la cabecera, el foco y la letra de la
-   familia UnTwice (`app/untwice.css`). Aquí solo está lo que es del marco de
-   acceso, y TODO cuelga de `.ut`: sin el envoltorio, ninguna regla casa.
-
-   SOLO PINTURA. Ni una caja cambia de sitio ni de tamaño: la tarjeta, sus
-   campos y su botón miden lo mismo (el botón sigue a 44 px), así que la
-   escalera de «el acceso cabe en la pantalla» de arriba sigue valiendo.
-   Ningún campo, etiqueta, nombre ni acción se toca: eso vive en los
-   formularios, no aquí. */
-/* El filete de la ruta —del azul al menta— en el borde alto de la tarjeta. */
-.ut .auth-card.acc-card { background: linear-gradient(90deg, #2F6BFF, #22D3EE 55%, #5EF2A5) top / 100% 3px no-repeat, var(--surface); }
-/* La marca de la tarjeta: el dibujo de la ruta, al alto del isotipo que había
-   (32 px). Las palabras ya están en la cabecera, justo encima. */
-.ut .acc-card .auth-brand .ut-logo-ruta { width: 60px; height: 32px; }
-.ut .acc-card .auth-brand .ut-logo-palabras { display: none; }
-/* El botón de enviar: la píldora menta de la familia. El menta es RELLENO; la
-   etiqueta va en la tinta oscura #07111F (13,4:1). */
-.ut .acc-card .acc-enviar[data-variant="primary"] {
-  --radius: 999px;
-  --ui-btnc-solid: linear-gradient(180deg, #8BF5C6 0%, #6FF0B6 52%, #4FE6A6 100%);
-  --ui-btnc-solid-hover: linear-gradient(180deg, #9AF7CE 0%, #7DF2BE 52%, #5EEAAF 100%);
-  --ui-btnc-on-solid: #07111F;
-  --ui-btnc-shine-on-solid: #07111F;
-  font-family: var(--font-editorial); font-weight: 650;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 10px 24px -14px rgba(16, 120, 80, .55), 0 0 0 1px rgba(7, 17, 31, .08);
+/* Pantalla grande y alta: la tarjeta crece un punto para no quedarse chica. */
+@media (min-width: 1600px) and (min-height: 860px) and (min-aspect-ratio: 6/5) {
+  .acc-cuerpo { grid-template-columns: minmax(380px, 500px) minmax(0, 1fr); }
+  .acc-card { max-width: 500px; }
+  .acc-card h1 { font-size: 32px; }
 }
-/* Los enlaces de la tarjeta, en el azul de texto de la familia (6,98:1 sobre el cielo, 8,6:1 sobre blanco). */
-.ut .acc-card .auth-alt a, .ut .acc-card .auth-link, .ut .acc-card .acc-plan-letra a { color: var(--brand); text-decoration-color: color-mix(in srgb, var(--brand) 40%, transparent); }
-/* El panel lateral: la bandeja clara de la familia bajo el paisaje. */
-.ut .acc-aside { background: var(--surface-2); }
-.ut .acc-volver { font-family: var(--font-editorial); font-weight: 600; }
-/* ==== FIN SLOT LA FAMILIA UNTWICE EN EL ACCESO ==== */
 
-/* ==== SLOT LAS COOKIES EN EL ACCESO (app.untwice.com, 10-12-2026) ==== */
-/* Solo en app.untwice.com (AccesoShell, `cookies`): en cualquier otro host
-   no queda nada en la página (SoloEnApp.tsx, AvisoCookies.tsx). Ninguna de
-   estas reglas pone `display` al elemento que se esconde mientras no se sabe
-   el host: esa regla vive en globals.css y el guion previo la levanta.
-   1. EL AVISO DE COOKIES BAJO LA TARJETA de /login y /signup
-      (`data-lugar="acceso"`): bajo el formulario, nunca encima, así que no lo
-      empuja. La misma tarjeta del sitio que bajo el héroe, al ancho de la del
-      formulario; el texto arriba y los dos botones, iguales, debajo (al lado
-      no caben en 440 px). Al elegir, su sitio se queda vacío hasta cambiar de
-      página (`data-hueco`, AvisoCookies.tsx; auditoría del 10-12, ADS-R3): la
-      columna centra la tarjeta en la pantalla, y si el aviso desapareciera, en
-      una pantalla alta la tarjeta bajaría de golpe. `visibility`, no `display`:
-      el bloque sigue midiendo lo mismo, a cualquier ancho.
+/* ── Las cookies en el acceso (solo app.untwice.com, 10-12-2026) ────────────
+   Ninguna de estas reglas pone `display` al elemento que se esconde mientras
+   no se sabe el host: esa regla vive en globals.css y el guion previo la
+   levanta.
+   1. EL AVISO de /login y /signup (`data-lugar="acceso"`), nunca encima del
+      formulario, así que no lo empuja. En una columna, bajo la tarjeta. En
+      dos columnas, en el hueco del titular de la escena (más abajo): bajo la
+      tarjeta haría desplazarse la página en una ventana de 641 px de alto, y
+      encima de la plancha la taparía. Al elegir, su sitio se queda vacío
+      hasta cambiar de página (`data-hueco`): nada salta. `visibility`, no
+      `display`: el bloque sigue midiendo lo mismo. Letra de 14 px como mínimo,
+      también en un móvil (globals.css la baja a 12,5 px en el resto del
+      sitio).
    2. «AJUSTES DE COOKIES» AL PIE, para cambiar o retirar la elección: un
-      botón con cara de enlace, como la vuelta al inicio. Va fuera de
-      `.acc-pie` porque el escalón 2 recoge el pie en pantallas bajas, y esto
-      no puede faltar. */
-.acc-main > .aviso-cookies[data-lugar="acceso"] { width: 100%; max-width: 440px; border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); }
-.acc-main > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; max-width: none; padding: 12px 16px; }
-.acc-main > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-acciones { grid-template-columns: 1fr 1fr; }
-.acc-main > .aviso-cookies[data-lugar="acceso"][data-hueco] { visibility: hidden; }
+      botón con cara de enlace, que no se recoge nunca (ni en una ventana
+      baja): tiene que poder alcanzarse en todas las pantallas de acceso. */
+/* La primera capa corta (la de los móviles en el resto del sitio) a cualquier
+   ancho: lo largo está en «Detalles de privacidad». El texto a la izquierda y
+   los dos botones a la derecha, uno sobre otro; en una tarjeta estrecha,
+   debajo y uno al lado del otro. */
+.acc-col > .aviso-cookies[data-lugar="acceso"] { width: 100%; max-width: 460px; border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-card); font-size: 14px; line-height: 1.45; container: acc-aviso / inline-size; }
+.acc-col > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-largo { display: none; }
+.acc-col > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-corto { display: inline; }
+.acc-col > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-in { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 10px 16px; max-width: none; padding: 12px 16px; }
+.acc-col > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-acciones { grid-template-columns: 1fr 1fr; gap: 8px; }
+.acc-col > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-acciones .btn { min-width: 0; min-height: 40px; padding: 6px 14px; font-size: 14px; }
+@media (pointer: coarse) { .acc-col > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-acciones .btn { min-height: 44px; } }
+@container acc-aviso (min-width: 380px) {
+  .acc-col > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-in { grid-template-columns: minmax(0, 1fr) auto; }
+  .acc-col > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-acciones { grid-template-columns: 1fr; gap: 6px; }
+}
+.acc-col > .aviso-cookies[data-lugar="acceso"][data-hueco] { visibility: hidden; }
+@media (min-width: 1024px) and (min-aspect-ratio: 6/5) {
+  /* En el hueco del titular de la escena (arriba a la derecha, a la altura de
+     la tarjeta), por encima de ella. El titular y el lema ceden su sitio
+     mientras se ve el aviso; la plancha no se mueve. Hasta saber el host (al
+     hidratar) no se enseña aquí: así nunca coinciden el aviso y el titular. */
+  .acc-col > .aviso-cookies[data-lugar="acceso"] { grid-column: 2; grid-row: 1; align-self: start; justify-self: start; position: relative; z-index: 1; width: min(100%, 620px); max-width: none; }
+  .acc-col > .aviso-cookies[data-lugar="acceso"][data-host-por-saber] { visibility: hidden; }
+  .acc-cuerpo:has(> .acc-col > .aviso-cookies[data-lugar="acceso"]:not([data-hueco]):not([data-host-por-saber])) :is(.acc-escena-titulo, .acc-lema) { visibility: hidden; }
+  /* Ancho de sobra: los dos botones, uno al lado del otro. */
+  @container acc-aviso (min-width: 540px) {
+    .acc-col > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-acciones { grid-template-columns: 1fr 1fr; gap: 8px; }
+  }
+}
 .acc-cookies { margin: 0; font-size: 14px; }
-.acc-ajustes-cookies { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--r-control); background: none; font: inherit; color: var(--ink-soft); cursor: pointer; transition: color var(--dur-1) var(--ease-out); }
+.acc-ajustes-cookies { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: none; font-family: var(--font-editorial); font-size: 14px; font-weight: 600; color: var(--ink-soft); cursor: pointer; transition: color var(--dur-1) var(--ease-out); }
 .acc-ajustes-cookies:hover { color: var(--ink); }
-.ut .acc-ajustes-cookies { font-family: var(--font-editorial); font-weight: 600; }
-/* ==== FIN SLOT LAS COOKIES EN EL ACCESO ==== */
+/* Con ratón, 36 px de alto (WCAG 2.5.8 pide 24); con el dedo, los 44. */
+@media (pointer: fine) { .acc-ajustes-cookies { min-height: 36px; } }

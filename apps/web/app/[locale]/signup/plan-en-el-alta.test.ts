@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { createElement, type ReactNode } from "react";
+import { createElement, Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator, type AbstractIntlMessages } from "next-intl";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -10,7 +10,7 @@ import { FIN_DE_LA_OFERTA } from "@/lib/billing/oferta";
 import { PRECIOS_DE_LOS_PLANES, type PeriodoDePago } from "@/lib/billing/planes";
 import type { TarifasDeLosPlanes } from "@/lib/stripe/pricing";
 import { terminosDeLaOferta, terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
-import { LIMITES_MEDIR, VERSION_MEDIR_AHORRA } from "@/lib/license/medir-publico";
+import { LIMITES_MEDIR } from "@/lib/license/medir-publico";
 
 /**
  * m26 · EL ALTA DICE QUÉ PLAN SE ELIGIÓ Y CUÁNTO CUESTA — EN TRES LÍNEAS.
@@ -91,8 +91,12 @@ vi.mock("@/i18n/navigation", () => ({
   Link: ({ children, href, ...resto }: { children: ReactNode; href?: unknown }) =>
     createElement("a", { href: typeof href === "string" ? href : undefined, ...resto }, children),
 }));
-vi.mock("@/app/components/AuthForm", () => ({ default: () => createElement("form") }));
-vi.mock("@/app/components/acceso/PanelDeMarca", () => ({ PanelDeMarca: () => null }));
+// El formulario pinta en la tarjeta lo que le da la página (titular, avisos y
+// pie) alrededor de su <form>.
+vi.mock("@/app/components/AuthForm", () => ({
+  default: ({ intro, avisos, pie }: { intro: ReactNode; avisos?: ReactNode; pie?: ReactNode }) =>
+    createElement(Fragment, null, intro, avisos, createElement("form"), pie),
+}));
 vi.mock("@/app/components/acceso/EnlaceConDestino", () => ({
   EnlaceConDestino: ({ children }: { children: ReactNode }) => createElement("a", null, children),
 }));
@@ -228,8 +232,10 @@ describe("el aviso, tal como lo lee quien llega desde las tarjetas (tarifas de s
     expect(pro.letra).toContain(
       '<a href="/pricing#oferta" target="_blank" rel="noopener noreferrer" aria-label="Condiciones de la oferta (se abre en una pestaña nueva)">Condiciones</a>',
     );
-    // Ni «no se añade IVA» ni «· / Condiciones» se separan al partir la línea.
-    expect(pro.letra).toContain("no\u00a0se\u00a0añade\u00a0IVA ·\u00a0<a ");
+    // Ni «no se añade IVA» ni «· / Condiciones» se separan al partir la línea,
+    // y ninguna línea empieza por «·» (espacio duro delante, «castillo»).
+    expect(pro.letra).toContain("no\u00a0se\u00a0añade\u00a0IVA\u00a0·\u00a0<a ");
+    expect(pro.precio).toContain("\u00a0· 6\u00a0meses");
     expect(pro.precio).toContain("6\u00a0meses");
 
     const team = lineas(await pintar("es", { plan: "equipo", periodo: "monthly" }, { oferta: true, tarifas: RESPALDO }));
@@ -294,14 +300,16 @@ describe("m26 · /signup con y sin plan elegido, en los 12 idiomas", () => {
     const oferta = terminosDeLaOferta(loc, TARIFAS, EN_PLAZO, { STRIPE_PROMO_BLACK_FRIDAY: PROMO })!;
     const nombres = { pro: m.pricingPage.plans.pro!.name, equipo: m.pricingPage.plans.team!.name };
     const seats = planes.equipo.incluidos;
-    const medir = t("signupMedir", { seats: LIMITES_MEDIR.asientos, requests: LIMITES_MEDIR.peticionesDiarias.toLocaleString(loc), saves: VERSION_MEDIR_AHORRA });
+    // Measure, en la entradilla del alta (propuesta «castillo», 10-12-2026).
+    const medir = t("signupSubtitle", { seats: LIMITES_MEDIR.asientos, requests: LIMITES_MEDIR.peticionesDiarias.toLocaleString(loc) });
     const clave = (plan: "pro" | "equipo", periodo: PeriodoDePago) => `signupPlan.${plan === "pro" ? "pro" : "team"}${periodo === "monthly" ? "Monthly" : "Yearly"}`;
     const importe = (de: typeof planes | typeof oferta, plan: "pro" | "equipo", periodo: PeriodoDePago) => de[plan][periodo === "monthly" ? "mensual" : "anual"];
     /** La línea del precio que tiene que salir, con los mismos mensajes y cifras que la página. */
     const sinIva = t("signupPlan.exclVat");
-    const precioSin = (plan: "pro" | "equipo", periodo: PeriodoDePago) => `${t(clave(plan, periodo), { price: importe(planes, plan, periodo), seats })} · ${sinIva}`;
+    // « · » con espacio duro delante: una línea nunca empieza por «·».
+    const precioSin = (plan: "pro" | "equipo", periodo: PeriodoDePago) => `${t(clave(plan, periodo), { price: importe(planes, plan, periodo), seats })}\u00a0· ${sinIva}`;
     const precioCon = (plan: "pro" | "equipo", periodo: PeriodoDePago) =>
-      `${t(clave(plan, periodo), { price: importe(oferta, plan, periodo), seats })} · ${
+      `${t(clave(plan, periodo), { price: importe(oferta, plan, periodo), seats })}\u00a0· ${
         periodo === "monthly"
           ? t("signupPlan.offerMonthly", { months: oferta.meses, after: importe(planes, plan, periodo) })
           : t("signupPlan.offerYearly", { after: importe(planes, plan, periodo) })
@@ -344,7 +352,7 @@ describe("m26 · /signup con y sin plan elegido, en los 12 idiomas", () => {
           expect(l.precio).toContain(enHtml(importe(planes, plan, periodo)));
           // Línea 3: hasta cuándo, con la fecha corta del idioma, que no se añade IVA y el
           // enlace a las condiciones, en otra pestaña y con el nombre de las tarjetas.
-          expect(l.letra).toContain(enHtml(`${t("signupPlan.offerFine", { until: oferta.fechaCorta })} · ${sinIva} ·\u00a0`));
+          expect(l.letra).toContain(enHtml(`${t("signupPlan.offerFine", { until: oferta.fechaCorta })}\u00a0· ${sinIva}\u00a0·\u00a0`));
           expect(l.letra).toContain(
             `<a href="/pricing#oferta" target="_blank" rel="noopener noreferrer" aria-label="${enHtml(`${tc("offer.terms")} ${tn("newTab")}`)}">${enHtml(t("signupPlan.offerTerms"))}</a>`,
           );
@@ -379,10 +387,15 @@ describe("m26 · /signup con y sin plan elegido, en los 12 idiomas", () => {
       for (const k of ["signupPlanPro", "signupPlanTeam", "signupPlanProOffer", "signupPlanTeamOffer"]) expect(m.auth, `${loc} ${k}`).not.toHaveProperty(k);
     });
 
-    it(`${loc}: la entradilla del alta es UNA frase (la cuenta compartida y el open source ya los dicen las notas de abajo)`, () => {
+    it(`${loc}: la entradilla del alta es UNA frase, la de Measure, con sus límites por parámetro`, () => {
       const entradilla = m.auth.signupSubtitle as string;
       expect(entradilla.trim().split(/[.!?…]\s+/), entradilla).toHaveLength(1);
-      expect(entradilla.length, entradilla).toBeLessThanOrEqual(100);
+      expect(entradilla.length, entradilla).toBeLessThanOrEqual(110);
+      expect(entradilla).toContain("Measure");
+      // Cada cifra pegada a su unidad: «5 asientos» no se parte.
+      expect(entradilla).toMatch(/\{seats\}\u00a0/);
+      expect(entradilla).toMatch(/\{requests\}\u00a0/);
+      expect(entradilla).not.toMatch(/[0-9]/);
     });
   }
 

@@ -26,10 +26,15 @@ export function MensajeDeAcceso({ tipo, id, children }: { tipo: "error" | "info"
  * Al aparecer recibe el foco el título: quien navega con teclado o con lector
  * de pantalla acababa de pulsar un botón que ya no existe, y sin esto el foco
  * se quedaba en el vacío.
+ *
+ * `nivel`: 1 cuando la subvista SUSTITUYE al titular de la pantalla (el login,
+ * el alta y la contraseña nueva ya no lo pintan al terminar), para que la
+ * pantalla siga teniendo un `<h1>`; 2 donde el titular sigue en el DOM.
  */
 export function AccesoEnviado({
   icono,
   tono = "info",
+  nivel = 2,
   titulo,
   correo,
   etiquetaCorreo,
@@ -38,6 +43,7 @@ export function AccesoEnviado({
 }: {
   icono: NombreDeIcono;
   tono?: "info" | "ok";
+  nivel?: 1 | 2;
   titulo: string;
   /** La dirección que se escribió, para que se vea adónde mirar. */
   correo?: string;
@@ -49,15 +55,16 @@ export function AccesoEnviado({
   useEffect(() => {
     ref.current?.focus();
   }, []);
+  const Titulo = nivel === 1 ? "h1" : "h2";
 
   return (
     <div className="acc-sent" data-tone={tono} role="status">
       <span className="acc-sent-icon" aria-hidden>
         <Icono nombre={icono} />
       </span>
-      <h2 className="acc-sent-title" tabIndex={-1} ref={ref}>
+      <Titulo className="acc-sent-title" tabIndex={-1} ref={ref}>
         {titulo}
-      </h2>
+      </Titulo>
       {children ? <p className="acc-sent-text">{children}</p> : null}
       {correo ? (
         <p className="acc-sent-mail">

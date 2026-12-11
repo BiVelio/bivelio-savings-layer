@@ -86,23 +86,87 @@
       "steps": {
         "welcome": {
           "title": "Willkommen bei UnTwice",
-          "body": "Dieses Dashboard zeigt, was du für LLMs ausgibst und was die Schicht einspart – gemessen an deinem eigenen Traffic. Was nicht gemessen ist, wird in Worten gesagt, nie als Null gezeigt."
+          "body": "Dieses Dashboard zeigt, was du für LLMs ausgibst und was die Schicht einspart – gemessen an deinem eigenen Traffic. Was nicht gemessen ist, wird in Worten gesagt, nie als Null gezeigt.",
+          "bodyPaid": "Deine Organisation hat einen bezahlten Plan. Diese Tour zeigt dir Schritt für Schritt, wo du alles findest, was er enthält, und wofür es gut ist.",
+          "bodyMeasure": "Deine Organisation nutzt die kostenlose Measure-Lizenz: Die Schicht wendet ihre Hebel an, und dieses Dashboard misst, was du sparst – innerhalb der Grenzen von Measure. Diese Tour zeigt dir, wo alles ist, und am Ende, was ein bezahlter Plan hinzufügt.",
+          "bodySinPlan": "Gerade hast du keine aktive Lizenz, deshalb misst dieses Dashboard noch nichts. Diese Tour zeigt dir, wo alles ist und wie du anfängst.",
+          "controls": "Mit „{next}“ geht es weiter, mit „{prev}“ zurück. Du kannst die Tour jederzeit schließen und über die Schaltfläche „{open}“ in der oberen Leiste wieder aufnehmen."
         },
-        "nav": {
-          "title": "Drei Gruppen, ein Weg",
-          "body": "Loslegen führt zur Übersicht und zur Installation. Sparen bündelt den Nachweis und die Abrechnung. Deine Organisation enthält Maschinen und Konto."
+        "plan": {
+          "title": "Dein Plan: {plan}",
+          "wherePill": "Oben neben dem Namen deiner Organisation zeigt dir das Label „{pill}“ jederzeit, mit welchem Plan dieses Dashboard arbeitet.",
+          "whereAccount": "Unter „{account}“ siehst du jederzeit, mit welchem Plan deine Organisation arbeitet.",
+          "howPro": "Pro wird pro Seat bezahlt. Ein Seat ist eine Maschine oder Dienstidentität, die die Schicht nutzt, keine Person: Du kannst dein ganzes Team einladen, ohne dass sich ändert, was du zahlst.",
+          "howTeam": "Team ist eine feste Gebühr, die bereits eine Anzahl Seats enthält. Ein Seat ist eine Maschine oder Dienstidentität, die die Schicht nutzt, keine Person: Du kannst dein ganzes Team einladen, ohne dass sich ändert, was du zahlst.",
+          "howOther": "Deine Organisation zahlt nach einem eigenen Modell. Wie sich dein Betrag berechnet, erklärt „{extracto}“ mit deinen eigenen Zahlen.",
+          "paidMeasures": "Mit einem bezahlten Plan misst dieses Dashboard alle deine Seats und deinen gesamten Traffic, ohne die Grenzen der kostenlosen Measure-Lizenz.",
+          "manageYes": "Seats, Karte und Rechnungsdaten änderst du unter „{account}“; wie, siehst du am Ende dieser Tour.",
+          "manageNo": "Änderungen am Plan, an den Seats oder an der Zahlungsart nimmt jemand mit der Rolle „{owner}“, „{admin}“ oder „{billing}“ vor."
+        },
+        "verdict": {
+          "title": "Was du sparst, auf einen Blick",
+          "body": "Diese Kennzahl fasst zusammen, was du im gewählten Zeitraum für Sprachmodelle ausgegeben hast und was dir die Schicht gespart hat – gemessen an deinem eigenen Traffic.",
+          "bodyOverview": "In „{overview}“ beginnt der Ergebnisbereich mit einer Kennzahl, die zusammenfasst, was du im gewählten Zeitraum für Sprachmodelle ausgegeben hast und was dir die Schicht gespart hat – gemessen an deinem eigenen Traffic.",
+          "range": "Mit der Zeitraumauswahl der Kennzahl änderst du, welche Tage zusammengefasst werden. Der Zeitraum steht in der Adresse der Seite, so kannst du ihn teilen oder später wieder aufrufen.",
+          "words": "Was sich noch nicht messen lässt, wird in Worten gesagt, nie als Null: Eine Null wäre eine erfundene Zahl."
+        },
+        "medir": {
+          "title": "Deine Ersparnis mit Measure",
+          "body": "Diese Karte trennt Gemessenes von Geschätztem. Gemessenes stammt aus dem Zähler deines eigenen Anbieters; geschätzt sind die Aufrufe, die die Schicht vermieden hat, bewertet zum Listenpreis.",
+          "bodyOverview": "In „{overview}“, im selben Bereich wie die Kennzahl, trennt eine Karte Gemessenes von Geschätztem. Gemessenes stammt aus dem Zähler deines eigenen Anbieters; geschätzt sind die Aufrufe, die die Schicht vermieden hat, bewertet zum Listenpreis.",
+          "shadow": "Wenn eine Maschine nur beobachtet (ein älterer Client oder der Nur-Beobachten-Modus), erscheint auch „{shadow}“: Das ist hypothetisch, entsprechend gekennzeichnet und wird nie zu deiner echten Ersparnis addiert.",
+          "free": "Was du mit Measure sparst, wird nicht berechnet: Die Lizenz ist kostenlos."
         },
         "setup": {
           "title": "Erste Schritte und dein Fortschritt",
-          "body": "Die Meilensteine der Einrichtung misst das Produkt. Wähle einen aus, um seine Anleitung zu öffnen: Erledigt wird er erst, wenn das echte Signal eintrifft."
+          "body": "Diese Karte verfolgt deine Einrichtung Meilenstein für Meilenstein: das Konto, die Lizenz, die Installation der Schicht, die erste echte Anfrage und den ersten Bericht. Wähle einen Meilenstein, um seine Anleitung zu öffnen.",
+          "bodyEntryKeys": "Unter „{install}“ findest du die Installationsanleitung Schritt für Schritt: deine Lizenz und deinen Schlüssel, die Installation der Schicht mit dem SDK oder dem Gateway und die erste echte Anfrage.",
+          "bodyEntryView": "Unter „{install}“ findest du die Installationsanleitung Schritt für Schritt. Schlüssel erstellt jemand mit der Rolle „{owner}“ oder „{admin}“; du kannst dort verfolgen, wie die Einrichtung vorankommt.",
+          "bodyEntry": "Unter „{install}“ findest du die Installationsanleitung Schritt für Schritt.",
+          "signal": "Jeder Meilenstein wechselt erst auf „{done}“, wenn das Produkt das echte Signal empfängt; niemand hakt ihn von Hand ab."
         },
         "proof": {
           "title": "Nachweis und Belege",
-          "body": "Drei Tabs: der öffentliche Benchmark, dein eigener A/B-Test und der Prüfer. Referenzdaten werden nie als deine ausgegeben."
+          "intro": "„{proof}“ bündelt in drei Tabs die Belege dafür, dass die Ersparnis echt ist.",
+          "bench": "„{proof}“ zeigt, was der öffentliche Benchmark gemessen hat, mit seinem Intervall: Das ist ein Referenzwert und wird nie als deine Ersparnis dargestellt.",
+          "yourBench": "„{yourBench}“ vergleicht an einer Stichprobe deines eigenen Traffics jede optimierte Anfrage mit derselben Anfrage ohne Optimierung, beide gemessen von deinem Anbieter. Das funktioniert, sobald du das Verifikations-Sampling aktivierst.",
+          "verify": "„{verify}“ berechnet in deinem Browser, wie viel du mit deinen eigenen Nutzungsdaten sparen würdest; nichts verlässt die Seite."
+        },
+        "extracto": {
+          "title": "Deine Abrechnung",
+          "body": "„{extracto}“ trennt drei Dinge: was du im Zeitraum ausgegeben und gespart hast, gemessen; wie dein Vertrag abgerechnet wird; und die Provisionshistorie, ein älteres Modell, das für Neukunden geschlossen ist.",
+          "fixed": "Mit {plan} zahlst du eine feste Gebühr, ob du sparst oder nicht, und auf deine Ersparnis fällt keine Provision an.",
+          "other": "Dort siehst du mit deinen Zahlen, nach welchem Modell deine Organisation abgerechnet wird."
         },
         "team": {
-          "title": "Dein Team · Konto und Tarif",
-          "body": "Lade Personen ein und vergib Rollen. Ein Mitglied ist kein Platz: Plätze sind Maschinen oder Dienstidentitäten. Sieh dir Tarif, Plätze und Abrechnung an und verwalte von hier aus dein Abo."
+          "title": "Dein Team und seine Rollen",
+          "body": "Unter „{team}“ lädst du Personen per E-Mail ein und wählst ihre Rolle: „{member}“ sieht das Dashboard; „{billing}“ kann zusätzlich buchen und die Abrechnung verwalten; „{admin}“ darf alles außer die Inhaberschaft zu übertragen; das kann nur „{owner}“.",
+          "seats": "Eine Person ist kein Seat: Seats sind die Maschinen oder Dienstidentitäten, die die Schicht nutzen."
+        },
+        "machines": {
+          "title": "Maschinen und Seats",
+          "body": "Unter „{maquinas}“ siehst du jede Maschine oder Dienstidentität, die die Schicht nutzt: Das sind deine Seats, gezählt pro Kalendermonat.",
+          "count": "Die Zahl neben „{maquinas}“ zeigt, wie viele deiner bezahlten Seats in diesem Monat genutzt werden.",
+          "overage": "Nutzt du in einem Monat mehr Seats als gebucht, wird der Überschuss zum Monatsabschluss berechnet; unter „{account}“ siehst du, wie – je nachdem, ob du monatlich oder jährlich zahlst.",
+          "measure": "Measure misst bis zu {seats, number} Seats pro Monat. Nutzt du mehr, spart die Schicht weiter auf allen deinen Maschinen, aber das Dashboard misst die über dieser Grenze nicht mehr."
+        },
+        "billing": {
+          "title": "Deinen Plan verwalten",
+          "body": "Unter „{account}“ siehst du deinen Plan und deine Seats. Die Schaltfläche „{manage}“ öffnet das Zahlungsportal von Stripe.",
+          "portal": "Dort änderst du deine Karte, lädst deine Rechnungen herunter, korrigierst deine Rechnungsdaten und passt die Anzahl der Seats an.",
+          "cancel": "Du kannst auch kündigen: Der Plan bleibt bis zum Ende des bereits bezahlten Zeitraums aktiv.",
+          "bodyOther": "Unter „{account}“ siehst du deinen Plan und deine Seats; dort wird auch das Abo deiner Organisation verwaltet."
+        },
+        "upgrade": {
+          "titleMeasure": "Was ein bezahlter Plan hinzufügt",
+          "limits": "Measure ist für eine Organisation kostenlos und misst bis zu {seats, number} Seats und {requests, number} Anfragen pro Tag. Darüber spart die Schicht weiter, aber das Dashboard misst den Überschuss nicht mehr.",
+          "paid": "Ein bezahlter Plan hebt diese Grenzen auf und misst alle deine Seats und deinen gesamten Traffic. Es gibt zwei: Pro, pro Seat bezahlt, und Team, eine feste Gebühr mit enthaltenen Seats. Keiner von beiden erhebt eine Provision auf deine Ersparnis.",
+          "buyYes": "Wenn du einen brauchst, buchst du ihn unter „{account}“.",
+          "buyNo": "Buchen kann jemand mit der Rolle „{owner}“, „{admin}“ oder „{billing}“.",
+          "titleSinPlan": "So fängst du an zu messen",
+          "none": "Ohne aktive Lizenz misst dieses Dashboard noch nichts.",
+          "measureYes": "Die Measure-Lizenz ist kostenlos und braucht keine Karte: Du aktivierst sie unter „{install}“. Sie misst bis zu {seats, number} Seats und {requests, number} Anfragen pro Tag.",
+          "measureNo": "Die Measure-Lizenz ist kostenlos und braucht keine Karte; aktiviert wird sie von jemandem mit der Rolle „{owner}“ oder „{admin}“. Sie misst bis zu {seats, number} Seats und {requests, number} Anfragen pro Tag."
         },
         "account": {
           "title": "Konto und Tarif",
@@ -110,7 +174,8 @@
         },
         "finish": {
           "title": "Jederzeit wiederholen",
-          "body": "Diese Tour startet erneut über „Tour ansehen“ in der oberen Leiste jeder Dashboard-Seite."
+          "body": "Diese Tour startet erneut über „Tour ansehen“ in der oberen Leiste jeder Dashboard-Seite.",
+          "planChange": "Wenn du den Plan wechselst, erscheint die Tour für den neuen Plan einmal, um dir zu zeigen, was sich ändert."
         }
       }
     }
@@ -146,15 +211,14 @@
   "auth": {
     "signinTitle": "Anmelden · UnTwice",
     "signupTitle": "Konto erstellen · UnTwice",
-    "welcomeBack": "Willkommen zurück",
-    "loginSubtitle": "Melde dich mit deinem BiVelio-Konto an — demselben, das du in der gesamten Suite verwendest.",
-    "loginSubtitleSinSuite": "Melde dich mit deinem BiVelio-Konto an.",
-    "newToBivelio": "Neu bei BiVelio?",
-    "createAnAccount": "Konto erstellen",
-    "backToVerifier": "← Zurück zur Startseite",
-    "createYourAccount": "Erstelle dein Cloud-Konto",
-    "signupSubtitle": "Ein BiVelio-Konto für die Cloud: Team-Dashboard, gemeinsame Messung, Seats und Lizenzen.",
-    "alreadyHaveAccount": "Du hast bereits ein BiVelio-Konto?",
+    "welcomeBack": "Anmelden",
+    "loginSubtitle": "Ein Konto für UnTwice, BiVelio Shield und Privacy.",
+    "loginSubtitleSinSuite": "Melde dich mit deiner geschäftlichen E-Mail an.",
+    "newToBivelio": "Noch kein Konto?",
+    "createAnAccount": "Erstelle eins",
+    "createYourAccount": "Erstelle dein Konto",
+    "signupSubtitle": "Starte gratis mit Measure: ohne Karte, bis zu {seats} Seats und {requests} Anfragen pro Tag.",
+    "alreadyHaveAccount": "Du hast schon ein Konto bei UnTwice, BiVelio Shield oder Privacy?",
     "signIn": "Anmelden",
     "workEmail": "Geschäftliche E-Mail",
     "emailPlaceholder": "du@firma.com",
@@ -166,18 +230,15 @@
     "notWired": "Die Anmeldung ist noch nicht eingerichtet — setze NEXT_PUBLIC_SUPABASE_ANON_KEY im Deployment.",
     "checkEmail": "Prüfe deine E-Mail, um dein Konto zu bestätigen, und melde dich dann an.",
     "existingAccountLoginLink": "Für diese E-Mail gibt es bereits ein Konto. Wir haben dir einen Link zum direkten Anmelden geschickt: prüfe deinen Posteingang (und den Spam) und melde dich ohne Passwort an.",
-    "signupSsoNote": "Nutzt du bereits BiVelio Shield, Privacy oder die BiVelio-App? Dasselbe Konto funktioniert auch hier: melde dich an, statt ein neues zu erstellen.",
     "successTitle": "Konto bestätigt",
     "successBody": "Deine E-Mail ist bestätigt und dein UnTwice-Cloud-Konto ist bereit. Willkommen — der Meter wartet.",
     "successCta": "Zum Dashboard",
     "somethingWrong": "Etwas ist schiefgelaufen.",
-    "forgotPassword": "Passwort vergessen?",
-    "resetSubtitle": "Gib deine E-Mail ein und wir senden dir einen Link zum Zurücksetzen des Passworts.",
+    "resetSubtitle": "Gib deine E-Mail ein und wir senden dir einen Link, um ein neues Passwort zu wählen.",
     "sendResetLink": "Link senden →",
     "resetEmailSent": "Falls diese E-Mail registriert ist, haben wir einen Link gesendet. Prüfe dein Postfach.",
     "backToLogin": "← Zurück zur Anmeldung",
     "resetTitle": "Passwort zurücksetzen",
-    "newPasswordSubtitle": "Wähle ein neues Passwort für dein Konto.",
     "newPassword": "Neues Passwort",
     "confirmPassword": "Passwort bestätigen",
     "updatePassword": "Passwort aktualisieren →",
@@ -193,14 +254,13 @@
       "weakPassword": "Das Passwort ist zu schwach: mindestens 8 Zeichen, mit Buchstaben und Zahlen.",
       "rateLimit": "Zu viele Versuche hintereinander. Warte eine Minute und versuch es noch mal.",
       "invalidCredentials": "E-Mail oder Passwort falsch.",
-      "emailNotConfirmed": "Du hast deine E-Mail noch nicht bestätigt. Such die Nachricht von BiVelio in deinem Posteingang (und im Spam).",
+      "emailNotConfirmed": "Du hast deine E-Mail noch nicht bestätigt. Such die Nachricht von UnTwice in deinem Posteingang (und im Spam).",
       "samePassword": "Das neue Passwort muss sich vom aktuellen unterscheiden.",
       "emailInvalid": "Diese E-Mail sieht nicht gültig aus. Prüf sie noch mal.",
       "signupDisabled": "Die Registrierung ist gerade geschlossen. Schreib an support@bivelio.com.",
       "network": "Keine Verbindung. Prüf dein Netzwerk und versuch es noch mal.",
       "missingFields": "Gib deine E-Mail und dein Passwort ein."
     },
-    "signupMedir": "Oder starte gratis mit Measure: der kostenlose Cloud-Plan für kleine Teams, ohne Karte, bis zu {seats} Seats und {requests} Anfragen pro Tag, mit genau denselben Hebeln wie ohne Schlüssel und deiner echten Ersparnis im Dashboard. Er spart ab @bivelio/savings-layer {saves}; ältere Versionen beobachten nur.",
     "signupPlan": {
       "chosen": "Du hast {plan} gewählt",
       "proMonthly": "{price} / Seat / Monat",
@@ -213,8 +273,6 @@
       "exclVat": "keine MwSt.",
       "offerTerms": "Bedingungen"
     },
-    "openSourceQuestion": "Du willst nur die Open-Source-Engine?",
-    "openSourceLink": "Installiere sie ohne Konto",
     "showPassword": "Passwort anzeigen",
     "hidePassword": "Passwort verbergen",
     "working": "Einen Moment…",
@@ -228,17 +286,24 @@
     "successPlan": "Du hast einen Plan gewählt: Du bestätigst ihn im Dashboard unter Konto. Gekauft wurde noch nichts.",
     "successInvite": "Wir bringen dich zurück zu deiner Einladung, damit du sie annehmen kannst.",
     "successContinue": "Weiter",
-    "panel": {
-      "title": "Jede Zahl, mit ihrer <em>Herkunft</em>.",
-      "body": "Das UnTwice-Cloud-Dashboard zeigt, was bei jedem Aufruf gezählt wurde und woher die Zahl stammt.",
-      "receiptTitle": "Beleg für einen Aufruf",
-      "receiptMeta": "Was du in deinem Dashboard siehst",
-      "rowBaseline": "Eingabe-Tokens, unoptimiert",
-      "rowActual": "Eingabe-Tokens, optimiert",
-      "rowOutput": "Ausgabe-Tokens",
-      "total": "Weniger Eingabe",
-      "provenance": "Die Zahlen auf diesem Beleg sind erfunden. Deine stammen aus dem Zähler deines Anbieters."
-    }
+    "alreadyHaveAccountPlain": "Du hast schon ein Konto?",
+    "crossSignIn": "Anmelden",
+    "forgotShort": "Vergessen?",
+    "forgotShortSr": "Passwort zurücksetzen",
+    "openSourceCta": "Hol dir die Open-Source-Engine ohne Konto",
+    "newPasswordHeading": "Wähle ein neues Passwort",
+    "newPasswordTitle": "Neues Passwort · UnTwice",
+    "resetTabTitle": "Passwort zurücksetzen · UnTwice",
+    "escena": {
+      "linea1": "Warum",
+      "linea2": "zweimal zahlen?",
+      "lema": "Verwende die Antworten wieder, die du schon bezahlt hast – mit einem Beleg für jeden Aufruf."
+    },
+    "cabecera": {
+      "idioma": "Sprache",
+      "portada": "UnTwice by BiVelio: zur Startseite"
+    },
+    "footerOwner": "UnTwice ist Software im Eigentum der BiVelio Inc, EIN 35-2973094."
   },
   "dashboard": {
     "overview": {
@@ -473,7 +538,7 @@
     "account": {
       "metaTitle": "Konto · UnTwice",
       "eyebrow": "Konto",
-      "title": "Dein BiVelio-Konto",
+      "title": "Dein UnTwice-Konto",
       "intro": "Ein Konto für die gesamte BiVelio-Suite."
     },
     "verdictHero": {
@@ -663,7 +728,7 @@
       "errNetwork": "Netzwerkfehler — bitte versuche es erneut.",
       "errNotRecognized": "Nicht erkannt — prüfe auf Tippfehler oder erstelle oben einen neuen Schlüssel.",
       "errUnexpected": "Unerwartete Antwort ({status}). Versuche es gleich noch einmal.",
-      "keyNoPlan": "Schlüssel erkannt, aber diese Organisation hat keine aktive BiVelio-Lizenz und kein aktives Abonnement, daher wird ihre Nutzung abgelehnt. Abonniere oder verlängere unter Konto und teste dann erneut.",
+      "keyNoPlan": "Schlüssel erkannt, aber diese Organisation hat keine aktive UnTwice-Lizenz und kein aktives Abonnement, daher wird ihre Nutzung abgelehnt. Abonniere oder verlängere unter Konto und teste dann erneut.",
       "keyLabel": "dein Service-Account-Schlüssel{suffix} — wird einmal angezeigt, kopiere ihn jetzt",
       "passHint": "Übergib ihn als <code>serviceAccountKey</code>. Er ist unten vorausgefüllt — klicke auf <b>Schlüssel testen</b>, um zu bestätigen, dass er aktiv ist.",
       "creating": "Wird erstellt…",
@@ -1777,7 +1842,7 @@
     }
   },
   "invitacion": {
-    "metaTitle": "Einladung · BiVelio",
+    "metaTitle": "Einladung · UnTwice",
     "title": "Sie wurden zu einer Organisation eingeladen",
     "comprobando": "Einladung wird geprüft…",
     "aceptar": "Einladung annehmen",
@@ -1808,12 +1873,8 @@
     "sesionActual": "Sie sind derzeit als <b>{email}</b> angemeldet.",
     "cerrarYContinuar": "Abmelden und anderes Konto verwenden",
     "cerrando": "Wird abgemeldet…",
-    "kicker": "Einladung",
     "labelOrg": "Organisation",
-    "labelFor": "Für",
-    "panelTitle": "Ein Team, <em>ein Dashboard</em>.",
-    "panelBody": "Wenn Sie annehmen, erhalten Sie mit Ihrem eigenen Konto Zugang zum Dashboard der Organisation. Die Seats des Abos zählen Maschinen oder Dienstidentitäten, keine Personen.",
-    "arteAlt": "Illustration: eine Organisation und ihr UnTwice-Cloud-Dashboard, bereits verbunden, und ein dritter Kreis, der in den freien Platz rückt."
+    "labelFor": "Für"
   },
   "benchmarksPage": {
     "metaTitle": "LLM-Einsparungs-Benchmarks: öffentliche A/B-Ergebnisse · UnTwice",

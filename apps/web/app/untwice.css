@@ -142,17 +142,15 @@
   background: var(--bg);
   color: var(--ink);
 }
-/* THE ACCESS SCREENS (level 2a): the wrapper is the page's column. Without a
-   wrapper that column is <body> (globals.css, `body:has(> main.auth-wrap.acc)`:
-   notice + header + access frame in exactly the screen's height, the frame
-   taking what is left). With the wrapper in between, the wrapper does the
-   same job with the same three rules; `min-height` is the one of `.ut`. */
-/* The header keeps the 56 px it had on these screens (64 on public pages):
-   the access card stays exactly where it was, and so does the «fits in the
-   screen» ladder at the end of acceso.css, written against that height. */
-.ut--columna { display: flex; flex-direction: column; --nav-h: 56px; }
+/* THE ACCESS SCREENS (level 2a; «castillo» since 10-12-2026): the wrapper is
+   the page's column, as tall as the window (`min-height` is the one of
+   `.ut`). The access frame lays itself out inside it (acceso.css): its own
+   header and, under it, the card and the castle scene, taking what is left.
+   The public header and its announcement band are not painted on these
+   routes (SiteNavGate). The cookie notice the layout may paint here (app
+   host only) keeps its height. */
+.ut--columna { display: flex; flex-direction: column; }
 .ut--columna > :not(main) { flex: none; }
-@media (max-height: 500px) and (min-width: 560px) { .ut--columna > .announce { display: none; } }
 /* The page behind the wrapper (overscroll, the strip under a short page): sky
    too, where the browser can tell. Without `:has` it stays ivory; nothing breaks. */
 html:has(.ut) { background: #E6F2FB; }

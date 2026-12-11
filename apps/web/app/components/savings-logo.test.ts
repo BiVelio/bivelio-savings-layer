@@ -171,20 +171,23 @@ describe("ocultoEn es la misma consulta con la que el CSS oculta cada variante",
     expect(piel).toContain("@media (max-width: 520px) { .app-brand .ut-logo-palabras { display: none; }");
   });
 
-  it("acceso: la marca de la tarjeta ya no es un mapa de bits (nivel 2a de la familia UnTwice, 09-12-2026)", () => {
-    // Era el isotipo «S» de Savings, que el CSS quita en el móvil y por eso
-    // llevaba `ocultoEn`. Ahora es el dibujo de la ruta de UnTwice, SVG en
-    // línea: no pide nada por la red, se vea o no, y el CSS lo sigue quitando
-    // en el móvil.
-    const acceso = leer("app", "components", "acceso", "AccesoShell.tsx");
-    expect(consultaQueOculta(".acc-card .auth-brand", CSS_ACCESO)).toBe("(max-width: 640px)");
-    expect(acceso).toContain('<UnTwiceLogo id="acceso" />');
-    expect(acceso).not.toMatch(/<SavingsLogo\b|<img\b|<picture\b/);
+  it("acceso: la marca va en su cabecera, una sola vez, y no es un mapa de bits (propuesta «castillo», 10-12-2026)", () => {
+    // Era el isotipo «S» de Savings dentro de la tarjeta (nivel 2a: el dibujo
+    // de la ruta, que el CSS quitaba en el móvil). Desde «castillo» la marca
+    // está UNA vez, en la cabecera de acceso, entera («UnTwice.» y «by
+    // BiVelio.»), texto y SVG en línea: no pide nada por la red. La tarjeta ya
+    // no la repite.
+    const cabecera = leer("app", "components", "acceso", "CabeceraDeAcceso.tsx");
+    expect(cabecera).toContain('<UnTwiceLogo id="acceso" />');
+    expect(cabecera).not.toMatch(/<SavingsLogo\b|<img\b|<picture\b/);
+    const marco = leer("app", "components", "acceso", "AccesoShell.tsx");
+    expect(marco).not.toMatch(/UnTwiceLogo|SavingsLogo|auth-brand/);
+    expect(CSS_ACCESO).not.toMatch(/\.auth-brand\b/);
   });
 });
 
 describe("ningún uso vuelve al PNG suelto", () => {
-  it("el pie público no carga ningún mapa de bits de logo; el de cuenta lo carga en diferido; el recibo y la invitación usan las copias", () => {
+  it("el pie público no carga ningún mapa de bits de logo; el de cuenta lo carga en diferido; el recibo no pide ninguno, y la invitación tampoco", () => {
     // 09-12-2026: el pie de las páginas públicas es el paraguas de la familia
     // UnTwice y su logotipo es texto y SVG en línea (UnTwiceLogo): no pide
     // ningún PNG ni WebP. El pie de las pantallas de cuenta (`marca="savings"`,
@@ -199,8 +202,10 @@ describe("ningún uso vuelve al PNG suelto", () => {
     const recibo = leer("app", "components", "ui", "Recibo.tsx");
     expect(recibo).toContain('<UnTwiceRuta id={`recibo-${sello}`} className="recibo-sello" />');
     expect(recibo).not.toMatch(/<img\b|<picture\b|srcSetDelLogo/);
+    // La invitación ya no pinta el isotipo de Savings: su escena es la del
+    // castillo, como el resto del acceso (propuesta «castillo», 10-12-2026).
     const invitacion = leer("app", "[locale]", "invitacion", "[token]", "AceptarInvitacion.tsx");
-    expect(invitacion).toContain('src="/brand/savings-mark-96.webp" srcSet={srcSetDelLogo("mark", 32)} sizes="32px"');
+    expect(invitacion).not.toMatch(/savings-mark|srcSetDelLogo|<img\b/);
   });
 
   it("solo SavingsLogo.tsx nombra los PNG del logo", () => {
