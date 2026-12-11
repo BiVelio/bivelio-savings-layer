@@ -284,10 +284,35 @@ export async function revokeAllLicenses(
      * todo, que es lo que quiere una revocación por fraude.
      */
     conservarMedir?: boolean;
+    /**
+     * Solo estas (jti), si siguen vivas. La cancelación del webhook las elige
+     * ANTES de comprobar que no queda otra suscripción viva: una licencia emitida
+     * después de esa lista (la de otra suscripción que se activa en ese momento)
+     * no se revoca. Sin esto se revocan todas las vivas de la org.
+     */
+    soloEstas?: readonly string[];
+    /**
+     * Con `soloEstas`: además, TODAS las vivas de esta suscripción
+     * (`subscription_id`, la fila de `subscriptions`), estén o no en la lista. La
+     * cancelación pasa la suya: una re-emisión de la MISMA suscripción que cae
+     * después de elegir la lista no queda viva.
+     */
+    tambienLasDe?: string | null;
   } = {},
 ): Promise<string[]> {
-  const { data } = await admin.from("licenses").select("id, plan").eq("org_id", orgId).eq("revoked", false);
-  const ids = ((data as { id?: string; plan?: string | null }[] | null) ?? [])
+  const { data } = await admin
+    .from("licenses")
+    .select("id, plan, subscription_id")
+    .eq("org_id", orgId)
+    .eq("revoked", false);
+  const { soloEstas, tambienLasDe } = opts;
+  const ids = ((data as { id?: string; plan?: string | null; subscription_id?: string | null }[] | null) ?? [])
+    .filter(
+      (r) =>
+        !soloEstas ||
+        (typeof r.id === "string" && soloEstas.includes(r.id)) ||
+        (tambienLasDe != null && r.subscription_id === tambienLasDe),
+    )
     .filter((r) => !(opts.conservarMedir === true && r.plan === PLAN_GRATUITO_MEDIR))
     .map((r) => r.id)
     .filter((x): x is string => Boolean(x));

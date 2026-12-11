@@ -982,7 +982,10 @@ describe("POST /api/stripe/webhook — los seis manejadores que no tenían prueb
     const res = await enviar(evento("customer.subscription.deleted", suscripcion({ status: "canceled", canceled_at: 1_800_000_050 })));
     expect(res.status).toBe(200);
     expect(orden).toEqual(["revocar", "medir"]);
-    expect((revocar.mock.calls.at(-1) as unknown[])[3]).toEqual({ conservarMedir: true });
+    // Las opciones EXACTAS. Este doble no tiene filas en `licenses` (candidatas: ninguna)
+    // ni id de la fila de la suscripción; las candidatas con licencias de verdad y
+    // `tambienLasDe` las prueban webhook-varias-suscripciones y revoke-fila.
+    expect((revocar.mock.calls.at(-1) as unknown[])[3]).toEqual({ conservarMedir: true, soloEstas: [], tambienLasDe: null });
     expect((volverAMedir.mock.calls.at(-1) as unknown[])[1]).toBe(orgId);
     // Jamás una licencia de PAGO nueva.
     expect(emitirLicencia).not.toHaveBeenCalled();
