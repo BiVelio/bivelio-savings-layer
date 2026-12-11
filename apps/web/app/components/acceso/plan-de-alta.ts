@@ -26,9 +26,15 @@ const DESTINO_DEL_PANEL = /^(?:\/[a-z]{2})?\/dashboard(?:\/|$)/;
  *
  * EL PERIODO. Si el destino dice `period=yearly`, el aviso enseña el precio
  * anual; cualquier otra cosa, o nada, el mensual, que es el que las tarjetas
- * enseñan primero. Hoy las tarjetas no lo mandan (su selector de periodo es CSS
- * sin guion): queda leído para que el aviso diga lo correcto el día que lo
- * manden, y así lo fijan las pruebas.
+ * enseñan primero. Desde UnTwice #20, untwice.com/<idioma>/pricing con «Anual»
+ * elegido lo manda (`…/dashboard?plan=pro&period=yearly`). El mismo `next`
+ * sigue intacto por el correo, el botón «Continuar» de /signup/success y el
+ * panel, donde el botón de ese periodo es el principal (BillingButtons): lo fija
+ * app/[locale]/periodo-elegido.test.ts. La limpieza de la barra para gtag
+ * (lib/medicion/google-ads.ts) quita el periodo, como dice la política de
+ * privacidad publicada; «Continuar» no la usa: se pinta en el servidor con el
+ * `next` original. Solo una recarga de /signup/success tras aceptar las
+ * cookies lo pierde (el plan se queda).
  */
 export function eleccionDelDestino(query: string): EleccionDeAlta | null {
   const pedido = new URLSearchParams(query).get("next");

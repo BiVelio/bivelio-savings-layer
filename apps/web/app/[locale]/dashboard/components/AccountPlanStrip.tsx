@@ -7,6 +7,7 @@ import { preciosSinComision } from "@/lib/stripe/env";
 import { tarifasDeLosPlanes } from "@/lib/stripe/pricing";
 import { terminosDeLaOferta, terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
 import { avisoDeAsientos, DIAS_ACTIVOS_PARA_CONTAR_ASIENTO } from "@/lib/billing/asientos";
+import type { PeriodoDePago } from "@/lib/billing/planes";
 import type { AjusteDeAsientosVisible } from "@/lib/billing/asientos-usados";
 import { formatearPrecio } from "@/lib/format/precio";
 import { puede } from "@/lib/org/permisos";
@@ -34,6 +35,7 @@ export async function AccountPlanStrip({
   // guardia del servidor no lo frena mientras la suscripción está `incomplete`.
   ocultarCompra = false,
   codigo = null,
+  periodo = null,
 }: {
   email: string;
   ctx: OrgContext;
@@ -41,6 +43,8 @@ export async function AccountPlanStrip({
   ocultarCompra?: boolean;
   /** Código de promoción que se pre-aplica al pagar (enlace de los probadores). */
   codigo?: string | null;
+  /** El periodo elegido en /pricing (`?period=`, ya validado): su botón de pago va primero y como principal. */
+  periodo?: PeriodoDePago | null;
 }) {
   const t = await getTranslations("dashboard");
   // El precio se formatea en SERVIDOR y baja como cadena a los botones, que son de
@@ -227,6 +231,7 @@ export async function AccountPlanStrip({
           <BillingButtons
             codigo={codigo}
             isActive={isActive}
+            periodo={periodo}
             oferta={
               oferta
                 ? {
