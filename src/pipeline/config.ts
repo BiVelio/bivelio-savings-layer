@@ -181,7 +181,7 @@ export interface SavingsLayerConfig {
    * Signed BiVelio license token (from your paid subscription). This is the
    * primary way to license the SDK: `createSavingsLayer` verifies it offline
    * against the embedded public key. Without a valid, active license the
-   * pipeline refuses to run — get a key at https://savings.bivelio.com.
+   * pipeline refuses to run — get a key at https://app.untwice.com/dashboard/install.
    *
    * Surrounding whitespace (the trailing newline of a file or mounted secret),
    * wrapping quotes and a `Bearer ` prefix are stripped before verification, so

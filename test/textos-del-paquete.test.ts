@@ -408,6 +408,10 @@ describe.skipIf(process.platform === "win32")("`bvsala --help` (grupo 3), ejecut
     // La cifra que sí cita tiene fuente: el replay de la página de benchmarks (apps/web/lib/portada/palanca-ttl.ts).
     expect(ayuda).toContain("a counterfactual replay, not an A/B) it left a net 2.49% of the list-price bill");
     expect(leer("apps/web/lib/portada/palanca-ttl.ts")).toContain("neto: { point: 0.0249,");
+    // Y la fuente que enlaza la muestra: el informe del repositorio, no una página web
+    // que puede cambiar de contenido (untwice.com/en/benchmarks/ no la publica).
+    expect(ayuda).toContain("https://github.com/BiVelio/bivelio-savings-layer/blob/main/docs/benchmarks/2026-10-03/ttl.md");
+    expect(leer("docs/benchmarks/2026-10-03/ttl.md")).toContain("**+$113,45 (+2,49 %)**");
   });
 
   it("dice que con suscripción solo mide, que los diales van apagados y qué imprime al salir", () => {

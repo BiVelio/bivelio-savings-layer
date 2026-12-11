@@ -1,7 +1,8 @@
 # Security policy
 
 This policy covers `@bivelio/savings-layer` on npm (the SDK and the `bvsala`
-gateway it ships) and the control plane at savings.bivelio.com.
+gateway it ships) and the control plane: the license and metering API at
+savings.bivelio.com, and accounts and the dashboard at app.untwice.com.
 
 <!--
   Interno: cada plazo y cada cifra de «Availability» sale del código y lo

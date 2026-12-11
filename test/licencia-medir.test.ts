@@ -267,7 +267,7 @@ describe("sombra opcional (observeOnly) · informa lo que habría ahorrado", () 
     // El hipotético no se cuela en el coste medido.
     expect(r2.report.cost.netSavingsRatio).toBe(0);
     expect(r2.report.measure?.notSimulated).toContain("semantic_cache");
-    expect(r2.report.measure?.upgradeUrl).toBe("https://savings.bivelio.com/dashboard/account");
+    expect(r2.report.measure?.upgradeUrl).toBe("https://app.untwice.com/dashboard/account");
     capa.close();
   });
 

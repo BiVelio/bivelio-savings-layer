@@ -877,7 +877,7 @@ describe("CanalDeEntitlements — fail-closed de verdad", () => {
     await canal.refrescar();
     await canal.refrescar();
     expect(lineas.filter((l) => l.includes("no longer recognised"))).toHaveLength(1);
-    expect(lineas[0]).toContain("https://savings.bivelio.com/dashboard/install");
+    expect(lineas[0]).toContain("https://app.untwice.com/dashboard/install");
     expect(canal.tiene("context_elision")).toBe(false);
     expect(canal.blockReason()).toBeNull();
   });

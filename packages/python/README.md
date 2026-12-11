@@ -8,7 +8,7 @@
 BiVelio), same package (`bivelio-savings-layer` on PyPI, `import bvsala` in your
 code), same Apache-2.0 license. Website: [untwice.com](https://untwice.com) ·
 Accounts, dashboard, billing and licenses:
-[savings.bivelio.com](https://savings.bivelio.com). UnTwice is software owned by
+[app.untwice.com](https://app.untwice.com). UnTwice is software owned by
 BiVelio Inc, EIN 35-2973094.
 
 **What saves and what measures.** Today only the TypeScript SDK serves repeated
@@ -207,4 +207,4 @@ header as a dict, for `extra_headers=` or `default_headers=`.
 Apache-2.0, © 2026 BiVelio Inc. This client is open source; the gateway it talks
 to is open core (Apache-2.0, no keys required, COMMUNITY mode runs with zero
 telemetry). The optional BiVelio cloud is a separate commercial service: see
-[LICENSE](https://github.com/BiVelio/bivelio-savings-layer/blob/main/packages/python/LICENSE) and [savings.bivelio.com](https://savings.bivelio.com).
+[LICENSE](https://github.com/BiVelio/bivelio-savings-layer/blob/main/packages/python/LICENSE) and [untwice.com](https://untwice.com).

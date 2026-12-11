@@ -723,7 +723,7 @@ export function textoDelPlan(plan: Plan, cabecera: string, invocacion: string, o
     "  OPEN CORE: no keys are required, and without them nothing is sent to BiVelio.",
     ...enLineas(esAdaptador ? frasePalancasAdaptador(plan.capa === "mastra") : FRASE_PALANCAS_SDK, 112, "  "),
     ...enLineas(
-      `The BiVelio keys (https://savings.bivelio.com/dashboard/install) add ${LO_QUE_ANADE_LA_NUBE}. ` +
+      `The BiVelio keys (https://app.untwice.com/dashboard/install) add ${LO_QUE_ANADE_LA_NUBE}. ` +
         `${esAdaptador ? FRASE_LA_CLAVE_SOLO_ANADE_ADAPTADOR : FRASE_LA_CLAVE_SOLO_ANADE} ${FRASE_DEPENDENCIA_SDK} ` +
         (esAdaptador
           ? FRASE_ADAPTADOR_SIN_SOLO_OBSERVAR

@@ -37,6 +37,6 @@ From this repository the layer runs from source with `BVSALA_DEV_OPEN=1`, which 
 `pnpm example:*` scripts set. The published package runs these same files with no key
 (COMMUNITY mode: free, nothing sent to BiVelio); a BiVelio key only adds the cloud, and a
 key that is set but does not verify makes the check say so and point to
-https://savings.bivelio.com/dashboard/install.
+https://app.untwice.com/dashboard/install.
 
 The examples use `gpt-4o-mini` and `claude-haiku-4-5`; put the model you use.

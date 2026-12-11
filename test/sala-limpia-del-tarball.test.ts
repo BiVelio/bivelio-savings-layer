@@ -268,11 +268,13 @@ describe("sala limpia: el paquete de npm, instalado y ejecutado SIN clave", () =
     expect(`${m.resultado}/${m.nombre}`).toBe("lanzo/LicenseError");
     expect(m.estado).toBe("invalid");
     expect(m.mensaje).toMatch(/license status: invalid/);
-    expect(m.mensaje).toMatch(/https:\/\/savings\.bivelio\.com\/dashboard\/install/);
+    // Desde la migración a UnTwice (11-12-2026) la cuenta vive en app.untwice.com, sin
+    // prefijo de idioma: la web elige el del usuario (cookie o Accept-Language).
+    expect(m.mensaje).toMatch(/https:\/\/app\.untwice\.com\/dashboard\/install/);
     expect(m.mensaje).not.toMatch(/devUnlicensed|BVSALA_DEV_OPEN/);
-    const enlaces = m.mensaje?.match(/https:\/\/savings\.bivelio\.com[^\s)]*/g) ?? [];
+    const enlaces = m.mensaje?.match(/https:\/\/[a-z.]*(?:bivelio|untwice)\.com[^\s)]*/g) ?? [];
     expect(enlaces.length).toBeGreaterThan(0);
-    expect(enlaces.filter((u) => !/savings\.bivelio\.com\/\w/.test(u))).toEqual([]);
+    expect(enlaces.filter((u) => !/(?:bivelio|untwice)\.com\/\w/.test(u))).toEqual([]);
   });
 
   it("sin clave corre (Community), con devUnlicensed o BVSALA_DEV_OPEN también: la puerta de desarrollo está plegada", () => {
