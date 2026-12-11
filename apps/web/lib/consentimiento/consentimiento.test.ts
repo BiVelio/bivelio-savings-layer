@@ -196,8 +196,11 @@ describe("revisión del PR #622", () => {
       return documento.adoptedStyleSheets as { texto: string }[];
     }
     const hoy = new Date().toISOString().slice(0, 10);
+    // Con elección: esconde el aviso y quita la marca del host (`--en-app`):
+    // sin aviso, el acceso no compacta la tarjeta.
+    const conEleccion = ".aviso-cookies:not([data-reabierto]){display:none}html:root{--en-app:initial}";
     expect(correr(`a=1; ${COOKIE_CONSENTIMIENTO}=denied.${hoy}`, null)).toHaveLength(1);
-    expect(correr(`a=1; ${COOKIE_CONSENTIMIENTO}=denied.${hoy}`, null)[0]!.texto).toBe(".aviso-cookies:not([data-reabierto]){display:none}");
+    expect(correr(`a=1; ${COOKIE_CONSENTIMIENTO}=denied.${hoy}`, null)[0]!.texto).toBe(conEleccion);
     expect(correr("", `granted.${hoy}`)).toHaveLength(1);
     expect(correr(`${COOKIE_CONSENTIMIENTO}=granted.2020-01-01`, null)).toHaveLength(0);
     expect(correr("a=1", null)).toHaveLength(0);
@@ -206,16 +209,15 @@ describe("revisión del PR #622", () => {
     // En app.untwice.com, y solo allí, además muestra lo que el HTML trae
     // escondido hasta saber el host (SoloEnApp, el aviso bajo el formulario),
     // con o sin elección: con elección, la regla que esconde el aviso es más
-    // específica y el aviso sigue escondido.
+    // específica y el aviso sigue escondido. Y marca el host para las hojas
+    // (`--en-app`, vacía: el acceso compacta su tarjeta con ella, acceso.css).
     const textos = (h: { texto: string }[]) => h.map((x) => x.texto);
-    expect(textos(correr("a=1", null, "app.untwice.com"))).toEqual(["html [data-host-por-saber]{display:block}"]);
-    expect(textos(correr(`${COOKIE_CONSENTIMIENTO}=denied.${hoy}`, null, "app.untwice.com"))).toEqual([
-      ".aviso-cookies:not([data-reabierto]){display:none}",
-      "html [data-host-por-saber]{display:block}",
-    ]);
+    const enApp = "html [data-host-por-saber]{display:block}html{--en-app: }";
+    expect(textos(correr("a=1", null, "app.untwice.com"))).toEqual([enApp]);
+    expect(textos(correr(`${COOKIE_CONSENTIMIENTO}=denied.${hoy}`, null, "app.untwice.com"))).toEqual([conEleccion, enApp]);
     for (const host of ["savings.bivelio.com", "bivelio-savings-web.vercel.app", "localhost", "app.untwice.com.evil.example", "untwice.com"]) {
       expect(correr("a=1", null, host), host).toHaveLength(0);
-      expect(textos(correr("", `granted.${hoy}`, host)), host).toEqual([".aviso-cookies:not([data-reabierto]){display:none}"]);
+      expect(textos(correr("", `granted.${hoy}`, host)), host).toEqual([conEleccion]);
     }
   });
 

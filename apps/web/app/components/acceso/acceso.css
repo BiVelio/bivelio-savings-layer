@@ -50,6 +50,7 @@
   --acc-cab-h: clamp(64px, 4.4vw, 84px);
   --acc-pad-arriba: clamp(8px, 2.4vh, 28px);
   --acc-pad-abajo: clamp(12px, 3vh, 36px);
+  --acc-relleno-tarjeta: clamp(16px, 3vh, 30px);
   /* Dos valores cambiados para AA: el filo de los campos (3,7:1 sobre blanco,
      WCAG 1.4.11) y el texto de muestra (80 % de la tinta suave, 5,3:1). */
   --acc-filo: #76879F;
@@ -98,7 +99,7 @@ a.acc-idioma:hover { border-color: var(--acc-filo); color: var(--ink); text-deco
 .acc-col { flex: none; display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
 .acc-card {
   width: 100%; max-width: 460px; min-width: 0;
-  padding: clamp(16px, 3vh, 30px) clamp(18px, 4.6vw, 32px);
+  padding: var(--acc-relleno-tarjeta) clamp(18px, 4.6vw, 32px);
   border: 1px solid var(--line); border-radius: 22px;
   /* El filete de la ruta, del azul al menta, en el borde alto. */
   background: linear-gradient(90deg, #2F6BFF, #22D3EE 55%, #5EF2A5) top / 100% 3px no-repeat, var(--surface);
@@ -337,11 +338,32 @@ a.acc-idioma:hover { border-color: var(--acc-filo); color: var(--ink); text-deco
 @container acc-escena (max-width: 239px) { .acc-escena-marco, .acc-tira-grupo { display: none; } }
 
 /* ── El pie: la línea de propiedad y, en app.untwice.com, las cookies ──────
-   La línea de propiedad solo en ventanas de 900 px o más: nunca a costa de
-   la primera pantalla. */
-.acc-pie { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 16px; min-width: 0; }
-.acc-dueno { display: none; margin: 0; padding-top: 12px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); text-align: center; text-wrap: balance; }
-@media (min-height: 900px) { .acc-dueno { display: block; } }
+   LA LÍNEA DE PROPIEDAD SE VE SIEMPRE, en todos los hosts y en todos los
+   tamaños (CEO, 08-12-2026: todo texto legal dice que UnTwice es software
+   propiedad de BiVelio Inc, EIN 35-2973094). Puede quedar bajo el borde si
+   la página se desplaza, pero ninguna regla de esta hoja la esconde ni la
+   vuelve invisible (la vigilan la regla 14 de `scripts/acceso-encaje.mjs` y
+   aviso-en-el-acceso.test.ts). Hasta el 11-12-2026 solo salía con 900 px de
+   alto o más.
+   Con «Ajustes de cookies» (solo en app.untwice.com) comparte fila cuando le
+   quedan 150 px o más (con menos, en tres o cuatro líneas, cuesta más que
+   dos filas): el pie cuesta una fila y no dos. Sola, ocupa la fila entera,
+   centrada, como siempre.
+   Para que no le cueste la primera pantalla al formulario, en una columna de
+   700 px de alto o menos: 8 px de aire sobre la tarjeta, 6 sobre el pie, el
+   pie dentro del relleno de abajo (le deja 6 px) y la línea un poco más
+   prieta. Sin esto, el alta táctil se desplazaba 4 px a 430-820 × 641 y
+   25 px en alemán a 430 × 641 (regla 7). */
+.acc-pie { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 16px; min-width: 0; padding-top: 12px; }
+.acc-dueno { flex: 1 1 150px; min-width: 0; margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); text-align: center; text-wrap: balance; }
+.acc-pie > .acc-cookies { flex: none; }
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 6/5) {
+  @media (max-height: 700px) {
+    .acc-pagina { --acc-pad-arriba: 8px; --acc-pie-abajo: calc(6px - var(--acc-pad-abajo)); }
+    .acc-pie { padding-top: 6px; margin-bottom: var(--acc-pie-abajo); }
+    .acc-dueno { line-height: 1.4; }
+  }
+}
 
 /* ── Desde 1024 px y en apaisado (ancho ≥ 1,2 × alto): dos columnas ─────────
    La tarjeta a la izquierda, alineada con la marca, y el pie bajo ella; la
@@ -371,21 +393,24 @@ a.acc-idioma:hover { border-color: var(--acc-filo); color: var(--ink); text-deco
 }
 
 /* ── Las cookies en el acceso (solo app.untwice.com, 10-12-2026) ────────────
-   Ninguna de estas reglas pone `display` al elemento que se esconde mientras
-   no se sabe el host: esa regla vive en globals.css y el guion previo la
-   levanta.
+   Ninguna de estas reglas MUESTRA el elemento que se esconde mientras no se
+   sabe el host: la que lo esconde vive en globals.css y solo la levanta el
+   guion previo. La única que le pone `display` es un `none` (3, con un error
+   del navegador).
    1. EL AVISO de /login y /signup (`data-lugar="acceso"`), nunca encima del
-      formulario, así que no lo empuja. En una columna, bajo la tarjeta. En
-      dos columnas, en el hueco del titular de la escena (más abajo): bajo la
-      tarjeta haría desplazarse la página en una ventana de 641 px de alto, y
-      encima de la plancha la taparía. Al elegir, su sitio se queda vacío
+      formulario, así que no lo empuja. En una columna, bajo la tarjeta, que
+      en app.untwice.com le hace sitio (3). En dos columnas, en
+      el hueco del titular de la escena (más abajo): bajo la tarjeta haría
+      desplazarse la página en una ventana de 641 px de alto, y encima de la
+      plancha la taparía. Al elegir, su sitio se queda vacío
       hasta cambiar de página (`data-hueco`): nada salta. `visibility`, no
       `display`: el bloque sigue midiendo lo mismo. Letra de 14 px como mínimo,
       también en un móvil (globals.css la baja a 12,5 px en el resto del
       sitio).
    2. «AJUSTES DE COOKIES» AL PIE, para cambiar o retirar la elección: un
       botón con cara de enlace, que no se recoge nunca (ni en una ventana
-      baja): tiene que poder alcanzarse en todas las pantallas de acceso. */
+      baja): tiene que poder alcanzarse en todas las pantallas de acceso.
+   3. EN UNA COLUMNA, EL ACCESO LE HACE SITIO (11-12-2026): ver abajo. */
 /* La primera capa corta (la de los móviles en el resto del sitio) a cualquier
    ancho: lo largo está en «Detalles de privacidad». El texto a la izquierda y
    los dos botones a la derecha, uno sobre otro; en una tarjeta estrecha,
@@ -397,7 +422,10 @@ a.acc-idioma:hover { border-color: var(--acc-filo); color: var(--ink); text-deco
 .acc-col > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-acciones { grid-template-columns: 1fr 1fr; gap: 8px; }
 .acc-col > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-acciones .btn { min-width: 0; min-height: 40px; padding: 6px 14px; font-size: 14px; }
 @media (pointer: coarse) { .acc-col > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-acciones .btn { min-height: 44px; } }
-@container acc-aviso (min-width: 380px) {
+/* Desde 340 px (y no 380, 11-12-2026): en un móvil de 375 a 401 px de ancho, el
+   texto a la izquierda y los botones uno sobre otro miden 13 px menos de alto
+   que los botones debajo (3), y en una columna cada píxel cuenta. */
+@container acc-aviso (min-width: 340px) {
   .acc-col > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-in { grid-template-columns: minmax(0, 1fr) auto; }
   .acc-col > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-acciones { grid-template-columns: 1fr; gap: 6px; }
 }
@@ -414,6 +442,701 @@ a.acc-idioma:hover { border-color: var(--acc-filo); color: var(--ink); text-deco
   @container acc-aviso (min-width: 540px) {
     .acc-col > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-acciones { grid-template-columns: 1fr 1fr; gap: 8px; }
   }
+}
+/* 3. EN UNA COLUMNA, EL ACCESO LE HACE SITIO AL AVISO (11-12-2026). Bajo la
+   tarjeta, el aviso y «Ajustes de cookies» hacían desplazarse /login y
+   /signup en app.untwice.com, también donde la misma página en otro host no
+   se desplaza. Ahora no añaden desplazamiento (lo mide la regla 13 de
+   `scripts/acceso-encaje.mjs`, contra la misma página sin ellos) salvo donde
+   no caben sin quitar lo esencial (el plan, su precio y su letra pequeña,
+   el aviso del servidor, los campos, el botón, la línea legal): en una
+   columna baja, el alta con un plan (Pro o Team) y el login con un aviso
+   del servidor (un error, o la vuelta de Stripe). Ahí el script tiene un
+   tope por pantalla y tamaño (TOPES_13, con las cifras) y falla si se pasa;
+   y al cargar siempre asoma un trozo del aviso (regla 12).
+   Todo lo de aquí vale SOLO en app.untwice.com, en /login y /signup, y solo
+   mientras el aviso de esta página está en el HTML:
+    · `data-con-aviso` (AccesoShell) marca esas dos pantallas en el HTML, que
+      es el mismo en todos los hosts;
+    · `--en-app` marca el host: la pone en <html> el guion previo, antes del
+      primer pintado y solo en app.untwice.com (REGLA_SOLO_EN_APP, en
+      lib/consentimiento/consentimiento.ts), y la quita si ya hay una
+      elección (REGLA_CON_ELECCION): sin aviso, la tarjeta de siempre;
+    · `:has(… .aviso-cookies)`: el aviso está en el HTML. Si se elige en
+      /login y se pasa a /signup por un enlace (sin recargar, la marca
+      sigue), allí ya no se pinta y la tarjeta tampoco se compacta.
+   Es un interruptor: con las tres, `--acc-app-n` vale 1 y `--acc-app-fuera`,
+   `none`; si falta una, no existen y cada regla toma la alternativa de su
+   `var()`, que es el valor de siempre. Así nada cambia al hidratar ni al
+   elegir (la tarjeta sigue compacta mientras el aviso guarda su sitio), y
+   en savings.bivelio.com estas reglas no cambian nada. Las que retiran algo
+   tienen poca especificidad (`:where()`): donde otra ya lo retira (un plan
+   elegido, un error), sigue mandando ella.
+   EN UNA COLUMNA, POR ORDEN DE SACRIFICIO, y cada cosa solo donde la medida
+   demuestra que hace falta: por grupo de pantallas (login y «¿La
+   olvidaste?»; login con un error del servidor; login a la vuelta de
+   Stripe; alta sin plan; alta con un plan, Pro o Team, mensual o anual, sin
+   la oferta y con ella), por alto, por ancho y por puntero (con el dedo los
+   botones y enlaces miden más). Los umbrales salen de medir cada 4 px de
+   alto en 29 anchos de 320 a 1023 (más 3 px); cada uno vale de su ancho al
+   siguiente, con el mayor de los dos extremos:
+    1. lo decorativo, con el peor caso de es, en y de, y sus umbrales
+       redondeados hacia arriba a 16 px y sin crecer con el ancho (menos
+       reglas, a cambio de compactar a veces un poco antes de lo justo):
+       a. el aire A: 8 px de aire sobre la tarjeta, 10 px de relleno arriba y
+          abajo de ella, menos aire entre el titular, el aviso del servidor o
+          del plan, los campos, el botón, la línea legal, el cruce y el
+          enlace al motor, 6 px entre la tarjeta y el aviso y el pie dentro
+          del relleno de abajo («Ajustes de cookies» ya trae su aire). En una
+          ventana alta, donde no hace falta, la tarjeta de siempre;
+       b. el aire B: 2 o 4 px menos en cada uno de esos huecos;
+       c. el personaje de la tarjeta (en el móvil);
+       d. el aire C: 2 o 4 px menos aún;
+       e. el aire D: 2 px menos aún en cada hueco, las líneas del aviso del
+          plan sin separación, el interlineado de la línea legal y del cruce
+          a 1,35 y, con el dedo, el enlace del cruce a 24 px de alto (lo que
+          pide WCAG 2.5.8).
+       La escena cede su sitio sola (es la fila `1fr`). Y el aviso va siempre
+       más prieto (relleno, separación, interlineado y, con ratón, botones de
+       36 px; con el dedo siguen en 44): eso solo cambia el aviso;
+    2. la entradilla, por idioma: es, en, y los demás con el peor de los
+       tres (el script mide es, en y de);
+    3. el enlace al motor open source, el último («la salida tiene que verse
+       desde aquí», signup/page.tsx), también por idioma. Con el aire D, en
+       lo medido no hace falta retirarlo en ningún sitio: no hay regla. Con
+       un plan lo retira, como antes y en cualquier host, la regla de siempre
+       hasta 700 px de alto.
+   NUNCA SE RETIRAN la línea de propiedad del pie («El pie», más arriba) ni
+   la letra pequeña de la oferta Black Friday (el plazo, «no se añade IVA» y
+   el enlace a las condiciones): esa solo la retira, como desde #663, un
+   error que leer en una ventana de 768 px de alto o menos.
+   CON UN ERROR QUE LEER, depende de quién lo pinta:
+    · el del navegador (una contraseña mal escrita: dentro del formulario)
+      llega cuando ya se ha visto el aviso. En una columna, con cualquier
+      alto, el aviso le cede su sitio y vuelve al quitarse el error. La
+      elección sigue en «Ajustes de cookies», al pie; Google Ads sigue sin
+      cargarse. Si se reabre desde ahí, sale (`data-reabierto`); si ya se
+      eligió, su hueco se queda (`data-hueco`): no sube nada. Lo retirado
+      arriba sigue retirado: el formulario no salta al equivocarse;
+    · el del servidor (/login?error=…, a menudo la primera visita, desde un
+      enlace del correo y en otro aparato) va antes del formulario y el
+      aviso NO se lo cede nunca.
+   En dos columnas el aviso va en el hueco del titular y no suma alto; lo que
+   suma es el pie: con 640 px de alto o menos (700 con el dedo) la tarjeta se
+   compacta igual; en el alta con un plan elegido, hasta 800 px por debajo de
+   1238 de ancho, y hasta 900 con un error. */
+.acc-cuerpo[data-con-aviso]:has(> .acc-col > .aviso-cookies[data-lugar="acceso"]) { --acc-app-n: var(--en-app) 1; --acc-app-fuera: var(--en-app) none; }
+/* Cada escalón de aire vale 1 solo en app.untwice.com y donde su umbral lo
+   pide (`--acc-a`, `--acc-b`, `--acc-c`, `--acc-d`, más abajo); si no, 0. */
+.acc-cuerpo[data-con-aviso] { --acc-ka: calc(var(--acc-app-n, 0) * var(--acc-a, 0)); --acc-kb: calc(var(--acc-app-n, 0) * var(--acc-b, 0)); --acc-kc: calc(var(--acc-app-n, 0) * var(--acc-c, 0)); --acc-kd: calc(var(--acc-app-n, 0) * var(--acc-d, 0)); }
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 6/5) {
+  /* El aviso, más prieto (solo cambia el aviso). */
+  .acc-col > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-in { gap: 6px 12px; padding: 6px 12px; }
+  .acc-col > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-c { line-height: 1.35; }
+  @media (pointer: fine) {
+    .acc-col > .aviso-cookies[data-lugar="acceso"] .aviso-cookies-acciones .btn { min-height: 36px; }
+  }
+  /* El aire A (`--acc-ka`), B (`--acc-kb`), C (`--acc-kc`) y D (`--acc-kd`). */
+  .acc-cuerpo[data-con-aviso] > .acc-col { gap: calc(12px - var(--acc-ka, 0) * 6px - var(--acc-kc, 0) * 4px - var(--acc-kd, 0) * 2px); }
+  .acc-cuerpo[data-con-aviso] { padding-top: calc(var(--acc-pad-arriba) - var(--acc-ka, 0) * (var(--acc-pad-arriba) - 8px) - var(--acc-kb, 0) * 4px - var(--acc-kc, 0) * 4px); }
+  .acc-cuerpo[data-con-aviso] > .acc-pie { margin-bottom: calc((1 - var(--acc-ka, 0)) * var(--acc-pie-abajo, 0px) - var(--acc-ka, 0) * var(--acc-pad-abajo)); }
+  .acc-cuerpo[data-con-aviso] .acc-card { padding-block: calc(var(--acc-relleno-tarjeta) - var(--acc-ka, 0) * (var(--acc-relleno-tarjeta) - 10px) - var(--acc-kb, 0) * 4px - var(--acc-kc, 0) * 2px - var(--acc-kd, 0) * 2px); }
+  .acc-cuerpo[data-con-aviso] .acc-intro { margin-bottom: calc(clamp(12px, 2.2vh, 22px) - var(--acc-ka, 0) * (clamp(12px, 2.2vh, 22px) - 8px) - var(--acc-kb, 0) * 2px - var(--acc-kc, 0) * 2px - var(--acc-kd, 0) * 2px); }
+  .acc-cuerpo[data-con-aviso] .acc-card > .auth-msg { margin-bottom: calc(clamp(10px, 1.8vh, 16px) - var(--acc-ka, 0) * (clamp(10px, 1.8vh, 16px) - 8px) - var(--acc-kb, 0) * 2px - var(--acc-kc, 0) * 2px - var(--acc-kd, 0) * 2px); padding-block: calc(10px - var(--acc-ka, 0) * (10px - 6px) - var(--acc-kb, 0) * 2px - var(--acc-kd, 0) * 2px); }
+  .acc-cuerpo[data-con-aviso] .acc-plan { gap: calc(2px - var(--acc-kd, 0) * 2px); }
+  .acc-cuerpo[data-con-aviso] :is(.acc-legal, .acc-cruce) { line-height: calc(1.5 - var(--acc-kd, 0) * .15); }
+  @media (pointer: coarse) {
+    /* Con el aire D, el enlace del cruce mide 24 px de alto, lo que pide WCAG 2.5.8. */
+    .acc-cuerpo[data-con-aviso] .acc-cruce a { padding-block: calc(8px - var(--acc-kd, 0) * 6px); }
+  }
+  .acc-cuerpo[data-con-aviso] .acc-campo { margin-bottom: calc(clamp(10px, 1.8vh, 16px) - var(--acc-ka, 0) * (clamp(10px, 1.8vh, 16px) - 8px) - var(--acc-kb, 0) * 2px - var(--acc-kc, 0) * 2px - var(--acc-kd, 0) * 2px); }
+  .acc-cuerpo[data-con-aviso] .acc-card .acc-enviar[data-variant="primary"] { margin-top: calc(clamp(2px, .8vh, 6px) - var(--acc-ka, 0) * (clamp(2px, .8vh, 6px) - 2px)); }
+  .acc-cuerpo[data-con-aviso] .acc-legal { margin-top: calc(clamp(8px, 1.4vh, 12px) - var(--acc-ka, 0) * (clamp(8px, 1.4vh, 12px) - 6px) - var(--acc-kb, 0) * 2px - var(--acc-kc, 0) * 2px - var(--acc-kd, 0) * 2px); }
+  .acc-cuerpo[data-con-aviso] .acc-oss { margin-top: calc(clamp(10px, 1.8vh, 16px) - var(--acc-ka, 0) * (clamp(10px, 1.8vh, 16px) - 8px)); padding-top: calc(clamp(10px, 1.8vh, 16px) - var(--acc-ka, 0) * (clamp(10px, 1.8vh, 16px) - 8px)); }
+  /* (Con 700 px de alto o menos, estos cuatro ya los compacta la hoja en
+     cualquier host: «El pie» y «Lo que se retira primero».) */
+  @media (min-height: 701px) {
+    .acc-cuerpo[data-con-aviso] > .acc-pie { padding-top: calc(12px - var(--acc-ka, 0) * (12px - 6px)); }
+    .acc-cuerpo[data-con-aviso] .acc-intro .sub { margin-top: calc(6px - var(--acc-ka, 0) * (6px - 4px)); }
+    .acc-cuerpo[data-con-aviso] .acc-card .ui-tfc { gap: calc(6px - var(--acc-ka, 0) * (6px - 4px) - var(--acc-kb, 0) * 2px); }
+    .acc-cuerpo[data-con-aviso] .acc-cruce { margin-top: calc(clamp(10px, 2vh, 18px) - var(--acc-ka, 0) * (clamp(10px, 2vh, 18px) - 6px) - var(--acc-kb, 0) * 2px - var(--acc-kc, 0) * 2px - var(--acc-kd, 0) * 2px); }
+  }
+  @media (max-height: 700px) {
+    .acc-cuerpo[data-con-aviso] .acc-card .ui-tfc { gap: calc(4px - var(--acc-kb, 0) * 2px); }
+    .acc-cuerpo[data-con-aviso] .acc-cruce { margin-top: calc(8px - var(--acc-ka, 0) * (8px - 6px) - var(--acc-kb, 0) * 2px - var(--acc-kc, 0) * 2px - var(--acc-kd, 0) * 2px); }
+  }
+  /* 1a. El aire A. */
+  /* login y «¿La olvidaste?» */
+  @media (max-width: 359px) and (max-height: 719px),
+         (max-width: 367px) and (max-height: 655px),
+         (max-width: 383px) and (max-height: 639px),
+         (max-width: 427px) and (max-height: 623px),
+         (max-width: 599px) and (max-height: 607px),
+         (max-height: 575px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 767px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 751px),
+         (pointer: coarse) and (max-width: 383px) and (max-height: 735px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 719px),
+         (pointer: coarse) and (max-width: 599px) and (max-height: 655px),
+         (pointer: coarse) and (max-height: 623px) {
+    .acc-cuerpo[data-con-aviso]:not(:has(.acc-legal, .acc-card > .auth-msg)) { --acc-a: 1; }
+  }
+  /* login con un error del servidor */
+  @media (max-width: 351px) and (max-height: 975px),
+         (max-width: 359px) and (max-height: 943px),
+         (max-width: 374px) and (max-height: 927px),
+         (max-width: 383px) and (max-height: 895px),
+         (max-width: 419px) and (max-height: 879px),
+         (max-width: 427px) and (max-height: 847px),
+         (max-width: 479px) and (max-height: 831px),
+         (max-height: 799px),
+         (pointer: coarse) and (max-width: 351px) and (max-height: 1023px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 991px),
+         (pointer: coarse) and (max-width: 374px) and (max-height: 959px),
+         (pointer: coarse) and (max-width: 419px) and (max-height: 927px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 911px),
+         (pointer: coarse) and (max-width: 479px) and (max-height: 879px),
+         (pointer: coarse) and (max-height: 863px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-card > .auth-msg.error):not(:has(.acc-legal)) { --acc-a: 1; }
+  }
+  /* login a la vuelta de Stripe */
+  @media (max-width: 343px) and (max-height: 879px),
+         (max-width: 359px) and (max-height: 847px),
+         (max-width: 383px) and (max-height: 831px),
+         (max-width: 427px) and (max-height: 799px),
+         (max-width: 439px) and (max-height: 767px),
+         (max-width: 599px) and (max-height: 751px),
+         (max-height: 719px),
+         (pointer: coarse) and (max-width: 343px) and (max-height: 927px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 895px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 863px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 847px),
+         (pointer: coarse) and (max-width: 439px) and (max-height: 831px),
+         (pointer: coarse) and (max-width: 599px) and (max-height: 799px),
+         (pointer: coarse) and (max-height: 783px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-card > .auth-msg.info):not(:has(.acc-legal)) { --acc-a: 1; }
+  }
+  /* alta sin plan */
+  @media (max-width: 327px) and (max-height: 1023px),
+         (max-width: 359px) and (max-height: 991px),
+         (max-width: 367px) and (max-height: 975px),
+         (max-width: 374px) and (max-height: 943px),
+         (max-width: 383px) and (max-height: 911px),
+         (max-width: 401px) and (max-height: 895px),
+         (max-width: 427px) and (max-height: 863px),
+         (max-width: 679px) and (max-height: 815px),
+         (max-height: 799px),
+         (pointer: coarse) and (max-width: 327px) and (max-height: 1071px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 1039px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 1023px),
+         (pointer: coarse) and (max-width: 374px) and (max-height: 975px),
+         (pointer: coarse) and (max-width: 401px) and (max-height: 943px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 911px),
+         (pointer: coarse) and (max-height: 879px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-legal):not(:has(.acc-plan-elegido)) { --acc-a: 1; }
+  }
+  /* alta con un plan (Pro o Team), sin la oferta */
+  @media (max-width: 327px) and (max-height: 1055px),
+         (max-width: 359px) and (max-height: 1023px),
+         (max-width: 367px) and (max-height: 991px),
+         (max-width: 383px) and (max-height: 943px),
+         (max-width: 389px) and (max-height: 927px),
+         (max-width: 427px) and (max-height: 895px),
+         (max-height: 847px),
+         (pointer: coarse) and (max-width: 327px) and (max-height: 1103px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 1071px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 1023px),
+         (pointer: coarse) and (max-width: 383px) and (max-height: 991px),
+         (pointer: coarse) and (max-width: 389px) and (max-height: 975px),
+         (pointer: coarse) and (max-width: 395px) and (max-height: 959px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 943px),
+         (pointer: coarse) and (max-height: 911px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-plan-elegido):not(:has(.acc-plan-letra)) { --acc-a: 1; }
+  }
+  /* alta con un plan (Pro o Team) y la oferta Black Friday */
+  @media (max-width: 327px) and (max-height: 1119px),
+         (max-width: 359px) and (max-height: 1103px),
+         (max-width: 367px) and (max-height: 1055px),
+         (max-width: 383px) and (max-height: 1023px),
+         (max-width: 427px) and (max-height: 1007px),
+         (max-height: 927px),
+         (pointer: coarse) and (max-width: 327px) and (max-height: 1167px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 1151px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 1103px),
+         (pointer: coarse) and (max-width: 383px) and (max-height: 1071px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 1055px),
+         (pointer: coarse) and (max-height: 991px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-plan-letra) { --acc-a: 1; }
+  }
+  /* 1b. El aire B. */
+  /* login y «¿La olvidaste?» */
+  @media (max-width: 359px) and (max-height: 623px),
+         (max-width: 383px) and (max-height: 607px),
+         (max-width: 427px) and (max-height: 591px),
+         (max-width: 599px) and (max-height: 559px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 655px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 639px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 623px),
+         (pointer: coarse) and (max-width: 599px) and (max-height: 607px),
+         (pointer: coarse) and (max-height: 591px) {
+    .acc-cuerpo[data-con-aviso]:not(:has(.acc-legal, .acc-card > .auth-msg)) { --acc-b: 1; }
+  }
+  /* login con un error del servidor */
+  @media (max-width: 351px) and (max-height: 815px),
+         (max-width: 359px) and (max-height: 799px),
+         (max-width: 367px) and (max-height: 767px),
+         (max-width: 374px) and (max-height: 751px),
+         (max-width: 383px) and (max-height: 735px),
+         (max-width: 419px) and (max-height: 719px),
+         (max-width: 427px) and (max-height: 687px),
+         (max-width: 599px) and (max-height: 671px),
+         (max-height: 639px),
+         (pointer: coarse) and (max-width: 351px) and (max-height: 863px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 831px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 815px),
+         (pointer: coarse) and (max-width: 374px) and (max-height: 799px),
+         (pointer: coarse) and (max-width: 383px) and (max-height: 767px),
+         (pointer: coarse) and (max-width: 419px) and (max-height: 751px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 735px),
+         (pointer: coarse) and (max-width: 599px) and (max-height: 719px),
+         (pointer: coarse) and (max-height: 687px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-card > .auth-msg.error):not(:has(.acc-legal)) { --acc-b: 1; }
+  }
+  /* login a la vuelta de Stripe */
+  @media (max-width: 343px) and (max-height: 735px),
+         (max-width: 359px) and (max-height: 703px),
+         (max-width: 383px) and (max-height: 687px),
+         (max-width: 427px) and (max-height: 671px),
+         (max-width: 439px) and (max-height: 655px),
+         (max-width: 599px) and (max-height: 623px),
+         (max-height: 607px),
+         (pointer: coarse) and (max-width: 343px) and (max-height: 767px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 751px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 719px),
+         (pointer: coarse) and (max-width: 439px) and (max-height: 687px),
+         (pointer: coarse) and (max-width: 599px) and (max-height: 671px),
+         (pointer: coarse) and (max-height: 655px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-card > .auth-msg.info):not(:has(.acc-legal)) { --acc-b: 1; }
+  }
+  /* alta sin plan */
+  @media (max-width: 327px) and (max-height: 847px),
+         (max-width: 359px) and (max-height: 831px),
+         (max-width: 367px) and (max-height: 815px),
+         (max-width: 383px) and (max-height: 751px),
+         (max-width: 401px) and (max-height: 735px),
+         (max-width: 427px) and (max-height: 703px),
+         (max-height: 655px),
+         (pointer: coarse) and (max-width: 327px) and (max-height: 895px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 863px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 847px),
+         (pointer: coarse) and (max-width: 401px) and (max-height: 783px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 751px),
+         (pointer: coarse) and (max-height: 719px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-legal):not(:has(.acc-plan-elegido)) { --acc-b: 1; }
+  }
+  /* alta con un plan (Pro o Team), sin la oferta */
+  @media (max-width: 327px) and (max-height: 863px),
+         (max-width: 359px) and (max-height: 847px),
+         (max-width: 367px) and (max-height: 799px),
+         (max-width: 383px) and (max-height: 767px),
+         (max-width: 427px) and (max-height: 735px),
+         (max-height: 639px),
+         (pointer: coarse) and (max-width: 327px) and (max-height: 911px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 895px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 831px),
+         (pointer: coarse) and (max-width: 383px) and (max-height: 799px),
+         (pointer: coarse) and (max-width: 389px) and (max-height: 783px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 767px),
+         (pointer: coarse) and (max-height: 735px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-plan-elegido):not(:has(.acc-plan-letra)) { --acc-b: 1; }
+  }
+  /* alta con un plan (Pro o Team) y la oferta Black Friday */
+  @media (max-width: 359px) and (max-height: 863px),
+         (max-width: 367px) and (max-height: 815px),
+         (max-width: 383px) and (max-height: 783px),
+         (max-width: 679px) and (max-height: 735px),
+         (max-height: 703px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 959px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 847px),
+         (pointer: coarse) and (max-height: 799px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-plan-letra) { --acc-b: 1; }
+  }
+  /* 1c. El personaje de la tarjeta, solo en el móvil: en todas sus
+     condiciones va un ancho máximo de 599 px o menos (más ancho no se pinta
+     y `block` lo sacaría). */
+  /* login y «¿La olvidaste?» */
+  @media (max-width: 359px) and (max-height: 607px),
+         (max-width: 367px) and (max-height: 591px),
+         (max-width: 383px) and (max-height: 575px),
+         (max-width: 427px) and (max-height: 559px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 639px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 623px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 607px),
+         (pointer: coarse) and (max-width: 599px) and (max-height: 591px) {
+    :where(.acc-card:not(:has(.acc-legal, > .auth-msg))) .acc-intro .acc-personaje { display: var(--acc-app-fuera, block); }
+  }
+  /* login con un error del servidor */
+  @media (max-width: 351px) and (max-height: 783px),
+         (max-width: 359px) and (max-height: 751px),
+         (max-width: 374px) and (max-height: 735px),
+         (max-width: 383px) and (max-height: 703px),
+         (max-width: 419px) and (max-height: 687px),
+         (max-width: 427px) and (max-height: 671px),
+         (max-width: 599px) and (max-height: 639px),
+         (pointer: coarse) and (max-width: 351px) and (max-height: 831px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 799px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 783px),
+         (pointer: coarse) and (max-width: 374px) and (max-height: 751px),
+         (pointer: coarse) and (max-width: 419px) and (max-height: 735px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 703px),
+         (pointer: coarse) and (max-width: 599px) and (max-height: 687px) {
+    :where(.acc-card:not(:has(.acc-legal)):has(> .auth-msg.error)) .acc-intro .acc-personaje { display: var(--acc-app-fuera, block); }
+  }
+  /* login a la vuelta de Stripe */
+  @media (max-width: 343px) and (max-height: 703px),
+         (max-width: 359px) and (max-height: 671px),
+         (max-width: 383px) and (max-height: 655px),
+         (max-width: 427px) and (max-height: 639px),
+         (max-width: 439px) and (max-height: 623px),
+         (max-width: 599px) and (max-height: 607px),
+         (pointer: coarse) and (max-width: 343px) and (max-height: 735px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 719px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 687px),
+         (pointer: coarse) and (max-width: 439px) and (max-height: 671px),
+         (pointer: coarse) and (max-width: 599px) and (max-height: 639px) {
+    :where(.acc-card:not(:has(.acc-legal)):has(> .auth-msg.info)) .acc-intro .acc-personaje { display: var(--acc-app-fuera, block); }
+  }
+  /* alta sin plan */
+  @media (max-width: 327px) and (max-height: 815px),
+         (max-width: 359px) and (max-height: 799px),
+         (max-width: 367px) and (max-height: 751px),
+         (max-width: 383px) and (max-height: 719px),
+         (max-width: 401px) and (max-height: 703px),
+         (max-width: 427px) and (max-height: 671px),
+         (max-width: 599px) and (max-height: 639px),
+         (pointer: coarse) and (max-width: 327px) and (max-height: 863px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 847px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 783px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 735px),
+         (pointer: coarse) and (max-width: 599px) and (max-height: 687px) {
+    :where(.acc-card:has(.acc-legal):not(:has(.acc-plan-elegido))) .acc-intro .acc-personaje { display: var(--acc-app-fuera, block); }
+  }
+  /* alta con un plan (Pro o Team), sin la oferta */
+  @media (max-width: 359px) and (max-height: 751px),
+         (max-width: 367px) and (max-height: 703px),
+         (max-width: 383px) and (max-height: 687px),
+         (max-width: 389px) and (max-height: 671px),
+         (max-width: 427px) and (max-height: 655px),
+         (max-width: 599px) and (max-height: 607px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 799px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 719px),
+         (pointer: coarse) and (max-width: 389px) and (max-height: 703px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 687px),
+         (pointer: coarse) and (max-width: 599px) and (max-height: 655px) {
+    :where(.acc-card:has(.acc-plan-elegido):not(:has(.acc-plan-letra))) .acc-intro .acc-personaje { display: var(--acc-app-fuera, block); }
+  }
+  /* alta con un plan (Pro o Team) y la oferta Black Friday */
+  @media (max-width: 327px) and (max-height: 751px),
+         (max-width: 359px) and (max-height: 735px),
+         (max-width: 427px) and (max-height: 703px),
+         (max-width: 599px) and (max-height: 671px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 799px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 719px),
+         (pointer: coarse) and (max-width: 599px) and (max-height: 703px) {
+    :where(.acc-card:has(.acc-plan-letra)) .acc-intro .acc-personaje { display: var(--acc-app-fuera, block); }
+  }
+  /* 1d. El aire C. */
+  /* login y «¿La olvidaste?» */
+  @media (max-width: 359px) and (max-height: 607px),
+         (max-width: 367px) and (max-height: 591px),
+         (max-width: 383px) and (max-height: 575px),
+         (max-width: 392px) and (max-height: 559px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 639px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 623px),
+         (pointer: coarse) and (max-width: 392px) and (max-height: 607px),
+         (pointer: coarse) and (max-width: 429px) and (max-height: 591px),
+         (pointer: coarse) and (max-height: 559px) {
+    .acc-cuerpo[data-con-aviso]:not(:has(.acc-legal, .acc-card > .auth-msg)) { --acc-c: 1; }
+  }
+  /* login con un error del servidor */
+  @media (max-width: 351px) and (max-height: 783px),
+         (max-width: 359px) and (max-height: 703px),
+         (max-width: 374px) and (max-height: 687px),
+         (max-width: 383px) and (max-height: 671px),
+         (max-width: 419px) and (max-height: 655px),
+         (max-width: 427px) and (max-height: 623px),
+         (max-height: 607px),
+         (pointer: coarse) and (max-width: 351px) and (max-height: 831px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 799px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 783px),
+         (pointer: coarse) and (max-width: 374px) and (max-height: 703px),
+         (pointer: coarse) and (max-width: 419px) and (max-height: 687px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 671px),
+         (pointer: coarse) and (max-height: 655px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-card > .auth-msg.error):not(:has(.acc-legal)) { --acc-c: 1; }
+  }
+  /* login a la vuelta de Stripe */
+  @media (max-width: 343px) and (max-height: 703px),
+         (max-width: 359px) and (max-height: 671px),
+         (max-width: 383px) and (max-height: 655px),
+         (max-width: 392px) and (max-height: 639px),
+         (max-width: 427px) and (max-height: 623px),
+         (max-width: 429px) and (max-height: 607px),
+         (max-width: 439px) and (max-height: 591px),
+         (max-height: 575px),
+         (pointer: coarse) and (max-width: 343px) and (max-height: 735px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 719px),
+         (pointer: coarse) and (max-width: 392px) and (max-height: 687px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 655px),
+         (pointer: coarse) and (max-width: 439px) and (max-height: 639px),
+         (pointer: coarse) and (max-height: 623px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-card > .auth-msg.info):not(:has(.acc-legal)) { --acc-c: 1; }
+  }
+  /* alta sin plan */
+  @media (max-width: 335px) and (max-height: 767px),
+         (max-width: 343px) and (max-height: 751px),
+         (max-width: 359px) and (max-height: 719px),
+         (max-width: 367px) and (max-height: 703px),
+         (max-width: 383px) and (max-height: 687px),
+         (max-width: 427px) and (max-height: 671px),
+         (max-height: 639px),
+         (pointer: coarse) and (max-width: 335px) and (max-height: 815px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 783px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 735px),
+         (pointer: coarse) and (max-height: 687px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-legal):not(:has(.acc-plan-elegido)) { --acc-c: 1; }
+  }
+  /* alta con un plan (Pro o Team), sin la oferta */
+  @media (max-width: 359px) and (max-height: 735px),
+         (max-width: 383px) and (max-height: 687px),
+         (max-width: 389px) and (max-height: 671px),
+         (max-width: 427px) and (max-height: 655px),
+         (max-height: 607px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 799px),
+         (pointer: coarse) and (max-width: 389px) and (max-height: 703px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 687px),
+         (pointer: coarse) and (max-height: 639px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-plan-elegido):not(:has(.acc-plan-letra)) { --acc-c: 1; }
+  }
+  /* alta con un plan (Pro o Team) y la oferta Black Friday */
+  @media (max-width: 327px) and (max-height: 751px),
+         (max-width: 359px) and (max-height: 735px),
+         (max-width: 427px) and (max-height: 703px),
+         (max-height: 671px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 799px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 719px),
+         (pointer: coarse) and (max-height: 703px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-plan-letra) { --acc-c: 1; }
+  }
+  /* 1e. El aire D (sin él, en el alta con Team y la oferta a 320 × 568
+     con el dedo, el aviso empezaba 20 px bajo el borde). */
+  /* login y «¿La olvidaste?» */
+  @media (max-width: 359px) and (max-height: 575px),
+         (max-width: 383px) and (max-height: 559px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 623px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 591px),
+         (pointer: coarse) and (max-width: 429px) and (max-height: 575px) {
+    .acc-cuerpo[data-con-aviso]:not(:has(.acc-legal, .acc-card > .auth-msg)) { --acc-d: 1; }
+  }
+  /* login con un error del servidor */
+  @media (max-width: 351px) and (max-height: 703px),
+         (max-width: 359px) and (max-height: 687px),
+         (max-width: 367px) and (max-height: 655px),
+         (max-width: 383px) and (max-height: 623px),
+         (max-height: 591px),
+         (pointer: coarse) and (max-width: 351px) and (max-height: 799px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 783px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 703px),
+         (pointer: coarse) and (max-height: 639px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-card > .auth-msg.error):not(:has(.acc-legal)) { --acc-d: 1; }
+  }
+  /* login a la vuelta de Stripe */
+  @media (max-width: 343px) and (max-height: 671px),
+         (max-width: 359px) and (max-height: 655px),
+         (max-width: 383px) and (max-height: 639px),
+         (max-width: 392px) and (max-height: 623px),
+         (max-width: 427px) and (max-height: 591px),
+         (max-width: 429px) and (max-height: 575px),
+         (pointer: coarse) and (max-width: 343px) and (max-height: 719px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 703px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 671px),
+         (pointer: coarse) and (max-width: 392px) and (max-height: 655px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 639px),
+         (pointer: coarse) and (max-width: 429px) and (max-height: 623px),
+         (pointer: coarse) and (max-height: 607px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-card > .auth-msg.info):not(:has(.acc-legal)) { --acc-d: 1; }
+  }
+  /* alta sin plan */
+  @media (max-width: 343px) and (max-height: 719px),
+         (max-width: 367px) and (max-height: 703px),
+         (max-width: 383px) and (max-height: 671px),
+         (max-width: 427px) and (max-height: 655px),
+         (max-height: 607px),
+         (pointer: coarse) and (max-width: 335px) and (max-height: 783px),
+         (pointer: coarse) and (max-width: 343px) and (max-height: 735px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 703px),
+         (pointer: coarse) and (max-height: 671px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-legal):not(:has(.acc-plan-elegido)) { --acc-d: 1; }
+  }
+  /* alta con un plan (Pro o Team), sin la oferta */
+  @media (max-width: 327px) and (max-height: 703px),
+         (max-width: 359px) and (max-height: 687px),
+         (max-width: 383px) and (max-height: 671px),
+         (max-width: 389px) and (max-height: 655px),
+         (max-width: 427px) and (max-height: 623px),
+         (max-height: 591px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 703px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 687px),
+         (pointer: coarse) and (max-width: 389px) and (max-height: 671px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 655px),
+         (pointer: coarse) and (max-height: 623px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-plan-elegido):not(:has(.acc-plan-letra)) { --acc-d: 1; }
+  }
+  /* alta con un plan (Pro o Team) y la oferta Black Friday */
+  @media (max-width: 383px) and (max-height: 703px),
+         (max-width: 427px) and (max-height: 671px),
+         (max-height: 655px),
+         (pointer: coarse) and (max-width: 427px) and (max-height: 703px),
+         (pointer: coarse) and (max-height: 687px) {
+    .acc-cuerpo[data-con-aviso]:has(.acc-plan-letra) { --acc-d: 1; }
+  }
+  /* 2. La entradilla, por idioma. */
+  /* login y «¿La olvidaste?»: es */
+  @media (max-width: 335px) and (max-height: 559px),
+         (pointer: coarse) and (max-width: 335px) and (max-height: 587px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 559px) {
+    :where(.acc-card:lang(es):not(:has(.acc-legal, > .auth-msg))) .acc-intro .sub { display: var(--acc-app-fuera, block); }
+  }
+  /* login y «¿La olvidaste?»: en */
+  @media (pointer: coarse) and (max-width: 359px) and (max-height: 559px) {
+    :where(.acc-card:lang(en):not(:has(.acc-legal, > .auth-msg))) .acc-intro .sub { display: var(--acc-app-fuera, block); }
+  }
+  /* login y «¿La olvidaste?»: los demás idiomas (el peor de es, en y de) */
+  @media (max-width: 359px) and (max-height: 559px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 587px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 559px) {
+    :where(.acc-card:not(:lang(es), :lang(en)):not(:has(.acc-legal, > .auth-msg))) .acc-intro .sub { display: var(--acc-app-fuera, block); }
+  }
+  /* login con un error del servidor: es */
+  @media (max-width: 335px) and (max-height: 607px),
+         (pointer: coarse) and (max-width: 335px) and (max-height: 635px),
+         (pointer: coarse) and (min-width: 540px) and (max-height: 575px) {
+    :where(.acc-card:lang(es):not(:has(.acc-legal)):has(> .auth-msg.error)) .acc-intro .sub { display: var(--acc-app-fuera, block); }
+  }
+  /* login con un error del servidor: en */
+  @media (pointer: coarse) and (min-width: 540px) and (max-height: 575px) {
+    :where(.acc-card:lang(en):not(:has(.acc-legal)):has(> .auth-msg.error)) .acc-intro .sub { display: var(--acc-app-fuera, block); }
+  }
+  /* login con un error del servidor: los demás idiomas (el peor de es, en y de) */
+  @media (max-width: 335px) and (max-height: 607px),
+         (max-width: 359px) and (max-height: 603px),
+         (min-width: 540px) and (max-width: 679px) and (max-height: 563px),
+         (min-width: 540px) and (max-height: 559px),
+         (pointer: coarse) and (max-width: 335px) and (max-height: 635px),
+         (pointer: coarse) and (min-width: 344px) and (max-width: 359px) and (max-height: 635px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 631px),
+         (pointer: coarse) and (min-width: 540px) and (max-height: 595px) {
+    :where(.acc-card:not(:lang(es), :lang(en)):not(:has(.acc-legal)):has(> .auth-msg.error)) .acc-intro .sub { display: var(--acc-app-fuera, block); }
+  }
+  /* login a la vuelta de Stripe: es */
+  @media (max-width: 335px) and (max-height: 627px),
+         (max-width: 351px) and (max-height: 611px),
+         (max-width: 367px) and (max-height: 591px),
+         (max-width: 389px) and (max-height: 567px),
+         (min-width: 420px) and (max-width: 429px) and (max-height: 551px),
+         (pointer: coarse) and (max-width: 335px) and (max-height: 655px),
+         (pointer: coarse) and (max-width: 351px) and (max-height: 631px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 611px),
+         (pointer: coarse) and (max-width: 389px) and (max-height: 595px),
+         (pointer: coarse) and (min-width: 420px) and (max-width: 429px) and (max-height: 583px),
+         (pointer: coarse) and (min-width: 540px) and (max-height: 559px) {
+    :where(.acc-card:lang(es):not(:has(.acc-legal)):has(> .auth-msg.info)) .acc-intro .sub { display: var(--acc-app-fuera, block); }
+  }
+  /* login a la vuelta de Stripe: en */
+  @media (max-width: 351px) and (max-height: 611px),
+         (max-width: 359px) and (max-height: 591px),
+         (max-width: 367px) and (max-height: 571px),
+         (min-width: 396px) and (max-width: 413px) and (max-height: 551px),
+         (pointer: coarse) and (max-width: 351px) and (max-height: 631px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 611px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 595px),
+         (pointer: coarse) and (min-width: 396px) and (max-width: 413px) and (max-height: 583px),
+         (pointer: coarse) and (min-width: 440px) and (max-height: 559px) {
+    :where(.acc-card:lang(en):not(:has(.acc-legal)):has(> .auth-msg.info)) .acc-intro .sub { display: var(--acc-app-fuera, block); }
+  }
+  /* login a la vuelta de Stripe: los demás idiomas (el peor de es, en y de) */
+  @media (max-width: 343px) and (max-height: 647px),
+         (max-width: 359px) and (max-height: 627px),
+         (max-width: 367px) and (max-height: 611px),
+         (max-width: 383px) and (max-height: 607px),
+         (max-width: 392px) and (max-height: 591px),
+         (min-width: 396px) and (max-width: 413px) and (max-height: 551px),
+         (min-width: 420px) and (max-width: 429px) and (max-height: 551px),
+         (pointer: coarse) and (max-width: 343px) and (max-height: 675px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 655px),
+         (pointer: coarse) and (max-width: 367px) and (max-height: 631px),
+         (pointer: coarse) and (max-width: 392px) and (max-height: 619px),
+         (pointer: coarse) and (min-width: 396px) and (max-width: 413px) and (max-height: 583px),
+         (pointer: coarse) and (min-width: 420px) and (max-width: 429px) and (max-height: 583px),
+         (pointer: coarse) and (min-width: 440px) and (max-height: 559px) {
+    :where(.acc-card:not(:lang(es), :lang(en)):not(:has(.acc-legal)):has(> .auth-msg.info)) .acc-intro .sub { display: var(--acc-app-fuera, block); }
+  }
+  /* alta sin plan: es */
+  @media (max-width: 335px) and (max-height: 703px),
+         (max-width: 343px) and (max-height: 687px),
+         (max-width: 351px) and (max-height: 667px),
+         (max-width: 359px) and (max-height: 647px),
+         (max-width: 367px) and (max-height: 595px),
+         (min-width: 420px) and (max-width: 679px) and (max-height: 583px),
+         (min-width: 420px) and (max-height: 579px),
+         (pointer: coarse) and (max-width: 351px) and (max-height: 691px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 671px),
+         (pointer: coarse) and (min-width: 420px) and (max-height: 619px) {
+    :where(.acc-card:lang(es):has(.acc-legal):not(:has(.acc-plan-elegido))) .acc-intro .sub { display: var(--acc-app-fuera, block); }
+  }
+  /* alta sin plan: en */
+  @media (min-width: 336px) and (max-width: 359px) and (max-height: 583px),
+         (min-width: 396px) and (max-width: 599px) and (max-height: 583px),
+         (min-width: 396px) and (max-height: 579px),
+         (pointer: coarse) and (min-width: 396px) and (max-height: 619px) {
+    :where(.acc-card:lang(en):has(.acc-legal):not(:has(.acc-plan-elegido))) .acc-intro .sub { display: var(--acc-app-fuera, block); }
+  }
+  /* alta sin plan: los demás idiomas (el peor de es, en y de) */
+  @media (max-width: 343px) and (max-height: 703px),
+         (max-width: 359px) and (max-height: 679px),
+         (max-width: 367px) and (max-height: 595px),
+         (min-width: 396px) and (max-width: 427px) and (max-height: 591px),
+         (min-width: 396px) and (max-width: 679px) and (max-height: 583px),
+         (min-width: 396px) and (max-height: 579px),
+         (pointer: coarse) and (max-width: 359px) and (max-height: 703px),
+         (pointer: coarse) and (min-width: 396px) and (max-height: 619px) {
+    :where(.acc-card:not(:lang(es), :lang(en)):has(.acc-legal):not(:has(.acc-plan-elegido))) .acc-intro .sub { display: var(--acc-app-fuera, block); }
+  }
+  /* Con un error del navegador, el aviso cede su sitio (ver arriba). */
+  .acc-col:has(> .acc-card form [role="alert"]) > .aviso-cookies[data-lugar="acceso"]:not([data-reabierto]):not([data-hueco]) { display: none; }
+}
+@media (min-width: 1024px) and (min-aspect-ratio: 6/5) and (max-height: 640px), (min-width: 1024px) and (min-aspect-ratio: 6/5) and (max-height: 700px) and (pointer: coarse) {
+  .acc-cuerpo[data-con-aviso] { padding-top: calc(var(--acc-pad-arriba) + var(--acc-app-n, 0) * (8px - var(--acc-pad-arriba))); }
+  .acc-cuerpo[data-con-aviso] .acc-card { padding-block: calc(var(--acc-relleno-tarjeta) - var(--acc-app-n, 0) * 10px); }
+}
+@media (min-width: 1024px) and (min-aspect-ratio: 6/5) and (max-height: 900px) {
+  .acc-cuerpo[data-con-aviso]:has(.acc-card .acc-plan-elegido):has(.acc-card [role="alert"]) { padding-top: calc(var(--acc-pad-arriba) + var(--acc-app-n, 0) * (8px - var(--acc-pad-arriba))); }
+  .acc-cuerpo[data-con-aviso] .acc-card:has(.acc-plan-elegido):has([role="alert"]) { padding-block: calc(var(--acc-relleno-tarjeta) - var(--acc-app-n, 0) * 12px); }
+}
+@media (min-width: 1024px) and (min-aspect-ratio: 6/5) and (max-height: 800px) and (max-width: 1237px) {
+  .acc-cuerpo[data-con-aviso]:has(.acc-card .acc-plan-elegido) { padding-top: calc(var(--acc-pad-arriba) + var(--acc-app-n, 0) * (8px - var(--acc-pad-arriba))); }
+  .acc-cuerpo[data-con-aviso] .acc-card:has(.acc-plan-elegido) { padding-block: calc(var(--acc-relleno-tarjeta) - var(--acc-app-n, 0) * 12px); }
+}
+/* Con la oferta (el aviso del plan, en cuatro líneas), también más ancho:
+   con la línea de propiedad y «Ajustes de cookies» al pie, sin esto el alta
+   con Pro se desplazaba 5 px a 1288 × 641 y hasta 11 a 2560 × 740. La
+   tarjeta sube a 8 px de la cabecera EN CUALQUIER HOST: con la línea de
+   propiedad, que ya sale siempre, el alta con Team y la oferta se desplazaba
+   6 px fuera de app.untwice.com a 1288 × 641 y la tarjeta acababa a 614 px
+   (la ventana del CEO, regla 8 del script). */
+@media (min-width: 1238px) and (min-aspect-ratio: 6/5) and (max-height: 800px) {
+  .acc-cuerpo[data-con-aviso]:has(.acc-card .acc-plan-letra) { padding-top: 8px; }
+  .acc-cuerpo[data-con-aviso] .acc-card:has(.acc-plan-letra) { padding-block: calc(var(--acc-relleno-tarjeta) - var(--acc-app-n, 0) * 12px); }
 }
 .acc-cookies { margin: 0; font-size: 14px; }
 .acc-ajustes-cookies { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: none; font-family: var(--font-editorial); font-size: 14px; font-weight: 600; color: var(--ink-soft); cursor: pointer; transition: color var(--dur-1) var(--ease-out); }

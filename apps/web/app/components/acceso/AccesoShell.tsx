@@ -20,9 +20,10 @@ import { EscenaDeAcceso } from "./EscenaDeAcceso";
  *  - `aviso`: el aviso, que el marco pinta en uno de dos sitios:
  *     · con `bajoLaTarjeta` (solo /login y /signup, para elegir en
  *       app.untwice.com): nunca encima del formulario (AvisoCookies, lugar
- *       `acceso`). Bajo la tarjeta en una columna; en dos, la hoja lo lleva
- *       al hueco del titular de la escena, que le cede el sitio mientras se ve
- *       (acceso.css), para que la página no se desplace en una ventana baja;
+ *       `acceso`). Bajo la tarjeta en una columna, donde en app.untwice.com el
+ *       acceso le hace sitio según el alto para que quepa sin desplazar la
+ *       página (`data-con-aviso`); en dos, la hoja lo lleva al hueco del
+ *       titular de la escena, que le cede el sitio mientras se ve (acceso.css);
  *     · sin él (confirmación, contraseña nueva, invitación): el del lugar
  *       `cabecera`, justo tras la cabecera de acceso. Lo pintaba el layout,
  *       DELANTE de ella en el DOM (el tabulador lo alcanzaba antes que la
@@ -47,8 +48,9 @@ export type CookiesDelAcceso = {
  *   escena     lo que cuenta la portada (EscenaDeAcceso): a la derecha en un
  *              escritorio apaisado, debajo en una tableta o un móvil, y solo
  *              lo que quepa ENTERO;
- *   pie        la línea de propiedad (solo en ventanas altas, donde no quita
- *              sitio) y, en app.untwice.com, «Ajustes de cookies», que tiene
+ *   pie        la línea de propiedad, SIEMPRE, en todos los hosts y tamaños
+ *              (CEO, 08-12-2026: todo texto legal la lleva; acceso.css, «El
+ *              pie»), y, en app.untwice.com, «Ajustes de cookies», que tiene
  *              que poder alcanzarse siempre.
  *
  * La página mide la ventana y en un portátil o un escritorio no se desplaza:
@@ -82,7 +84,11 @@ export function AccesoShell({
           dentro (AvisoCookies): «contenido» es ID_DEL_CONTENIDO de
           SkipLink.tsx, que no se importa aquí porque es de servidor y este
           marco lo pinta también la invitación, que es de cliente. */}
-      <main className="acc-cuerpo" id="contenido" tabIndex={-1}>
+      {/* `data-con-aviso`: la pantalla lleva el aviso bajo la tarjeta. Fijo en
+          el HTML, el mismo en todos los hosts (no cambia al hidratar); la hoja
+          solo compacta con él en app.untwice.com y mientras el aviso está en
+          el HTML (acceso.css). */}
+      <main className="acc-cuerpo" id="contenido" tabIndex={-1} data-con-aviso={cookies?.bajoLaTarjeta ? "" : undefined}>
         <div className="acc-col">
           <div className="acc-card">{children}</div>
           {cookies?.bajoLaTarjeta ? <AvisoCookies lugar="acceso" textos={cookies.aviso.textos} idContenido={cookies.aviso.idContenido} /> : null}

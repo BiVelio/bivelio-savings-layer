@@ -5,17 +5,28 @@
  * Comprobación A MANO, no en CI (regla del CEO: «sin aumentar costes»; ni un
  * trabajo nuevo, ni un cron, ni un servicio de pago). Abre Chrome sin ventana
  * por el protocolo de depuración (CDP, con el WebSocket que trae Node 22+; sin
- * instalar nada) contra un `next start` local y mide las cinco pantallas de
- * acceso en 198 tamaños:
+ * instalar nada) contra un `next start` local y mide las pantallas de acceso
+ * en 198 tamaños:
  *
  *   /{l}/login, su vista «¿La olvidaste?» (un clic en su botón), /{l}/signup,
- *   /{l}/signup?next=/{l}/dashboard?plan=pro (con el aviso del plan) y
- *   /{l}/reset-password; l = es, en y de (el idioma más largo).
- *   Estados: normal y con un aviso de 60 px dentro del formulario.
+ *   el alta con un plan elegido (con el aviso del plan):
+ *   /{l}/signup?next=/{l}/dashboard?plan=pro («Elegir Pro»), …plan=equipo
+ *   («Elegir Team») y los dos al año (…&period=yearly, que hoy las tarjetas
+ *   no mandan), y /{l}/reset-password; l = es, en y de (el idioma más
+ *   largo). Con
+ *   --host=app, también /login con los cuatro avisos que pinta el servidor
+ *   antes del formulario: ?error=enlace_usado (quien vuelve de un enlace del
+ *   correo, a menudo su primera visita) y ?error=x (el error corto), solo en
+ *   el estado normal; y la vuelta de Stripe, ?next=…/dashboard/account?
+ *   checkout=success y …=cancelled.
+ *   Estados: normal y con un aviso de 60 px dentro del formulario (un error
+ *   del navegador, como el de una contraseña mal escrita).
  *   Anchos 320 … 2560 × altos 568 … 1440 (los 198, sin saltar ninguno), con
  *   ratón; y con pantalla táctil (pointer: coarse) en los anchos ≤ 1024.
  *
- * QUÉ SE EXIGE en cada tamaño (las diez reglas de la especificación):
+ * QUÉ SE EXIGE en cada tamaño (las once reglas de la especificación, la de
+ * la línea de propiedad en todos los hosts y, con --host=app, las dos de las
+ * cookies):
  *   1. Nada de desplazamiento lateral (scrollWidth ≤ ancho).
  *   2. Ninguna caja ni línea de texto se sale por los lados.
  *   3. Nada visible se sale de un antepasado con overflow hidden/clip.
@@ -37,6 +48,63 @@
  *      (≥ 92 × 240 px), algo de ella se ve; en una columna, con hueco para la
  *      plancha (≥ 260 × 560 px), la plancha. (Una consulta de contenedor mal
  *      evaluada la dejaba vacía sin romper ninguna de las otras diez.)
+ *  12. Con --host=app, en entrar, olvido, las altas y entrar con un aviso
+ *      del servidor, en los dos estados: el aviso de cookies se ve; entero en
+ *      la ventana donde la página no se desplaza (ancho ≥ 430 y alto ≥ 640) y
+ *      en dos columnas; al cargar, en todos los tamaños, también donde la
+ *      página se desplaza, nunca entero bajo el borde: asoman como poco
+ *      ASOMA_12 px de él (lo medido el 11-12-2026: 29 px en el alta con
+ *      Team anual y la oferta, es, a 320 × 568; sin la oferta, 45, en el
+ *      alta sin plan, en, a 320 × 568 con el dedo; menos 1 por redondeo; por
+ *      debajo de 568 px de alto, un píxel menos por cada uno de ventana);
+ *      nunca fijo ni pegajoso (ni él ni lo que lo contiene); con letra
+ *      ≥ 14 px aunque quede bajo el borde; «Aceptar» y «Rechazar», los dos y
+ *      con la misma cara (tamaño ±1 px, letra, color y fondo); y el enlace a
+ *      privacidad. Una sola excepción, a propósito (acceso.css): con el aviso
+ *      de 60 px (un error del navegador, que llega cuando ya se ha visto el
+ *      de cookies), en una columna, el de cookies le cede su sitio. Con el
+ *      error del servidor no lo cede nunca. Y nada tapa el formulario: en el
+ *      centro del botón y del primer campo está el botón y el campo (ni velo
+ *      ni bloqueo).
+ *  13. Con --host=app, en todas las pantallas con el aviso de cookies
+ *      (entrar, olvido, las altas y entrar con un aviso del servidor), en
+ *      los dos estados y en todos los tamaños: el aviso y «Ajustes de
+ *      cookies» no añaden desplazamiento. La página se desplaza como mucho
+ *      1 px más que ella misma sin ellos (sin el aviso, sin «Ajustes de
+ *      cookies» y sin la marca del host, como en cualquier otro host: se mide
+ *      en el mismo instante, sin pintar). EXCEPCIONES, donde no se puede
+ *      evitar: en una columna baja, las altas con un plan (Pro o Team) y
+ *      entrar con un aviso del servidor no caben con el aviso ni retirando
+ *      todo lo que se puede retirar (acceso.css; nunca el plan, su precio, su
+ *      letra pequeña con la oferta, el aviso del servidor, los campos, el
+ *      botón ni la línea legal). Ahí cada medida tiene su TOPE (TOPES_13 y
+ *      TOPES_13_OFERTA, más abajo) y el script FALLA si se pasa. Los topes
+ *      son lo medido el 11-12-2026 con la hoja de esta rama, medida a medida
+ *      (px de más sobre la misma página sin el aviso; peor caso de es, en y
+ *      de). Medidas que se desplazan por el aviso en el estado normal (con
+ *      el aviso de 60 px, ninguna), de las 924 de cada pantalla (198
+ *      tamaños con ratón y 110 con el dedo, por 3 idiomas), y cuánto como
+ *      mucho; todas en una columna y en 320 o 360 de ancho (el error del
+ *      servidor, también a 600, 768 y 820 × 568 con el dedo):
+ *        sin la oferta (TOPES_13)
+ *          alta con Pro, con Team y los dos anuales: 10 de 924 cada una;
+ *            hasta 17 px con ratón y 21 con el dedo (320 × 568)
+ *          ?error=enlace_usado: 13 de 924; hasta 6 px con ratón (320 × 568)
+ *            y 13 con el dedo (de, 600, 768 y 820 × 568)
+ *          ?error=x: 3 de 924; hasta 6 px con ratón y 10 con el dedo
+ *            (320 × 568)
+ *          checkout=success y checkout=cancelled: 0 de 924
+ *        con la oferta (TOPES_13_OFERTA)
+ *          alta con Pro, con Team y los dos anuales: 10 de 924 cada una;
+ *            hasta 16 px con ratón y 20 con el dedo (320 × 568)
+ *      Entrar, olvido y el alta sin plan: tope 0 en todos los tamaños de la
+ *      rejilla.
+ *  14. En TODOS los hosts y pantallas, en todos los tamaños y estados, la
+ *      línea de propiedad del pie («UnTwice es software propiedad de BiVelio
+ *      Inc, EIN 35-2973094»; texto legal, CEO 08-12-2026): está, se ve (ni
+ *      `display: none`, ni `visibility: hidden`, ni transparente, ni sin
+ *      tamaño), con el dueño y el EIN, letra ≥ 14 px y dentro de la página.
+ *      Donde la página se desplaza puede quedar bajo el borde, nunca oculta.
  * Y, aparte, a 1288 × 641 y 390 × 844: contraste de texto ≥ 4,5:1 (3:1 si es
  * grande), borde de los campos y anillo de foco ≥ 3:1, y cada parada del
  * tabulador con indicador visible y dentro de la ventana.
@@ -44,27 +112,35 @@
  * CONTROLES NEGATIVOS: antes de dar nada por bueno, el mismo script estropea
  * la página a propósito (texto de 12 px, tarjeta de 1400 px, la plancha
  * recortada a 4:3, un velo encima de la plancha, el botón 300 px más abajo,
- * la banda del anuncio otra vez y la escena vacía) y cada estropicio TIENE que
- * saltar. Si alguno
- * no salta, el resultado no vale y sale con error.
+ * la banda del anuncio otra vez y la escena vacía; y con --host=app, el aviso
+ * de cookies escondido, fijo sobre el formulario o con «Aceptar» más grande
+ * que «Rechazar», un velo transparente sobre el formulario, el alta en una
+ * columna sin la marca del host, que deja la tarjeta sin compactar, el aviso
+ * de cookies 200 px más alto en una columna, el aviso de cookies escondido
+ * con el error del servidor, el aviso entero bajo el borde al cargar o
+ * asomando 2 px menos que ASOMA_12, y en las altas con plan, el aviso 3 px
+ * por encima del tope de su medida, con ratón y con el dedo; y en todos
+ * los hosts, la línea de propiedad escondida o invisible) y cada estropicio
+ * TIENE que saltar. Si alguno no salta, el resultado no vale y sale con
+ * error.
  *
  * SOLO GET. Un filtro de peticiones rechaza cualquier método que no sea GET o
  * HEAD (no se envía ningún formulario, no se crea ninguna cuenta). El arte se
  * pide a https://untwice.com (GET) desde Node y se le sirve a Chrome; nunca se
  * copia al repositorio. Un vigilante mata Chrome si algo se cuelga.
  *
- * USO (desde apps/web). Dos pasadas, porque el alta con Pro no mide lo mismo
- * con la oferta Black Friday que sin ella, y la oferta la escribe el servidor
- * al generar la página (ISR), con la variable del build:
+ * USO (desde apps/web). Dos pasadas, porque las altas con plan no miden lo
+ * mismo con la oferta Black Friday que sin ella, y la oferta la escribe el
+ * servidor al generar la página (ISR), con la variable del build:
  *
- *   1) Sin oferta (sin variables: CI construye igual), las cinco pantallas:
+ *   1) Sin oferta (sin variables: CI construye igual), todas las pantallas:
  *        npx next build
  *        npx next start -p 3917 &        # sin claves: el acceso se pinta sin Supabase
  *        node scripts/acceso-encaje.mjs --base=http://localhost:3917
  *        node scripts/acceso-encaje.mjs --base=http://localhost:3917 --host=app
  *
  *   2) Con la oferta, mientras esté en plazo (hasta el 31-12-2026, 23:59 de
- *      Madrid), solo el alta con Pro. La variable lleva el valor ficticio de
+ *      Madrid), solo las cuatro altas con plan. La variable lleva el valor ficticio de
  *      las pruebas (planes-con-oferta.test.ts), no un secreto: basta con que
  *      exista para que la página pinte el distintivo, el precio rebajado y su
  *      letra pequeña, como hoy en producción.
@@ -81,9 +157,15 @@
  *   --host=app        sirve la app como app.untwice.com (Chrome resuelve ese
  *                     nombre al servidor local): el aviso de cookies y
  *                     «Ajustes de cookies» al pie, como en producción
- *   --oferta          solo el alta con Pro, y exige la oferta (ver arriba)
- *   --pantallas=A,B   solo esas (login, olvido, alta, alta-pro, nueva)
+ *   --oferta          solo las altas con plan, y exige la oferta (ver arriba)
+ *   --pantallas=A,B   solo esas (login, olvido, alta, alta-pro, alta-equipo,
+ *                     alta-pro-anual, alta-equipo-anual, nueva y, con
+ *                     --host=app, error, error-corto, pago-hecho y
+ *                     pago-cancelado)
  *   --rapido          solo 1288×641, 390×844, 320×568 y 1440×900 (para iterar)
+ *   --anchos=A,B --altos=C,D
+ *                     otros anchos o altos en vez de los de siempre (para mirar
+ *                     entre dos medidos, junto a un umbral de la hoja)
  *   --sin-a11y        sin la pasada de contraste y foco
  *   --sin-controles   sin los controles negativos (el resultado no es válido)
  *   --paralelo=N      pestañas a la vez (por defecto 4)
@@ -121,13 +203,21 @@ const ORIGEN = COMO_APP ? `http://app.untwice.com` : BASE.origin;
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const VIGIA_MS = Number(process.env.VIGIA_MS) || 60 * 60 * 1000;
 
-const ANCHOS = [320, 360, 375, 390, 414, 430, 600, 768, 820, 1024, 1280, 1288, 1366, 1440, 1536, 1728, 1920, 2560];
-const ALTOS = [568, 641, 667, 700, 740, 768, 800, 900, 1024, 1117, 1440];
+const lista = (v, def) => (typeof v === "string" ? v.split(",").map(Number).filter((n) => n > 0) : def);
+const ANCHOS = lista(args.anchos, [320, 360, 375, 390, 414, 430, 600, 768, 820, 1024, 1280, 1288, 1366, 1440, 1536, 1728, 1920, 2560]);
+const ALTOS = lista(args.altos, [568, 641, 667, 700, 740, 768, 800, 900, 1024, 1117, 1440]);
 const RAPIDOS = [[1288, 641], [390, 844], [320, 568], [1440, 900]];
 const TAMANOS = RAPIDO ? RAPIDOS : ANCHOS.flatMap((w) => ALTOS.map((h) => [w, h]));
 const IDIOMAS = ["es", "en", "de"];
-const TODAS = ["login", "olvido", "alta", "alta-pro", "nueva"];
-const PANTALLAS = typeof args.pantallas === "string" ? args.pantallas.split(",").filter((p) => TODAS.includes(p)) : OFERTA ? ["alta-pro"] : TODAS;
+const TODAS = ["login", "olvido", "alta", "alta-pro", "alta-equipo", "alta-pro-anual", "alta-equipo-anual", "nueva", "error", "error-corto", "pago-hecho", "pago-cancelado"];
+/** Las altas con un plan elegido (el aviso del plan): Pro y Team («Elegir Team»), al mes y al año (`period=yearly`, que hoy las tarjetas no mandan). */
+const CON_PLAN = new Set(["alta-pro", "alta-equipo", "alta-pro-anual", "alta-equipo-anual"]);
+/** Las variantes de /login con un aviso del servidor: solo con --host=app (sin el aviso de cookies no aportan nada). */
+const CON_AVISO_DEL_SERVIDOR = new Set(["error", "error-corto", "pago-hecho", "pago-cancelado"]);
+/** Las que ya traen su error: solo en el estado normal. */
+const CON_SU_ERROR = new Set(["error", "error-corto"]);
+/** Sin --pantallas: las de siempre (con las cuatro altas con plan) y, con --host=app, las cuatro con un aviso del servidor; con --oferta, solo las altas con plan. */
+const PANTALLAS = typeof args.pantallas === "string" ? args.pantallas.split(",").filter((p) => TODAS.includes(p)) : OFERTA ? [...CON_PLAN] : TODAS.filter((p) => COMO_APP || !CON_AVISO_DEL_SERVIDOR.has(p));
 if (!PANTALLAS.length) {
   console.error(`--pantallas: ninguna de ${TODAS.join(", ")}`);
   process.exit(2);
@@ -143,16 +233,107 @@ if (typeof args.capturas === "string") {
     process.exit(2);
   }
 }
-/** Las que no deben desplazarse en vertical con ancho ≥ 430 y alto ≥ 640 (regla 7). */
+/**
+ * Las que no deben desplazarse en vertical con ancho ≥ 430 y alto ≥ 640
+ * (regla 7). Las de un aviso del servidor no: el aviso de cookies no le cede
+ * su sitio (regla 12) y, con el aviso del servidor, en una columna baja no
+ * siempre cabe (regla 13, con su tope).
+ */
 const SIN_SCROLL = new Set(["login", "olvido", "nueva", "alta"]);
 const ruta = (l, p) =>
   ({
     login: `/${l}/login`,
     olvido: `/${l}/login`,
+    error: `/${l}/login?error=enlace_usado`,
+    "error-corto": `/${l}/login?error=x`,
+    "pago-hecho": `/${l}/login?next=${encodeURIComponent(`/${l}/dashboard/account?checkout=success`)}`,
+    "pago-cancelado": `/${l}/login?next=${encodeURIComponent(`/${l}/dashboard/account?checkout=cancelled`)}`,
     alta: `/${l}/signup`,
     "alta-pro": `/${l}/signup?next=${encodeURIComponent(`/${l}/dashboard?plan=pro`)}`,
+    "alta-equipo": `/${l}/signup?next=${encodeURIComponent(`/${l}/dashboard?plan=equipo`)}`,
+    "alta-pro-anual": `/${l}/signup?next=${encodeURIComponent(`/${l}/dashboard?plan=pro&period=yearly`)}`,
+    "alta-equipo-anual": `/${l}/signup?next=${encodeURIComponent(`/${l}/dashboard?plan=equipo&period=yearly`)}`,
     nueva: `/${l}/reset-password`,
   })[p];
+
+/**
+ * REGLA 13: DÓNDE EL AVISO DE COOKIES NO CABE, Y CUÁNTO PUEDE DESPLAZAR COMO
+ * MUCHO (px sobre la misma página sin él; aparte, el +1 de siempre por
+ * redondeo). Solo en una columna; en dos, 0. Por pantalla y puntero (con el
+ * dedo, hasta 1024 de ancho): una fila por ancho de la rejilla con el tope en
+ * cada alto de ALTOS_13, en ese orden (lo que no sale, 0). Son los máximos
+ * medidos el 11-12-2026 con la hoja de esta rama (el peor de es, en y de),
+ * medida a medida y sin holgura: si algo crece, el script falla. Fuera de la
+ * rejilla (--anchos, --altos), el mayor de las cuatro esquinas de su celda;
+ * por debajo de 568 px de alto, el de 568 más lo que falte (cada píxel de
+ * ventana de menos es, como mucho, uno más de desplazamiento). Las cifras y
+ * el porqué, en la cabecera (regla 13).
+ */
+const ANCHOS_13 = [320, 360, 375, 390, 414, 430, 600, 768, 820, 1024, 1280, 1288, 1366, 1440, 1536, 1728, 1920, 2560];
+const ALTOS_13 = [568, 641, 667, 700, 740, 768, 800, 900, 1024, 1117, 1440];
+/* TOPES-INICIO (generado con las medidas de las pasadas --host=app, sin y con --oferta, del 11-12-2026) */
+const TOPES_13 = {
+  "alta-pro": {
+    raton: { 320: [17, 5], 360: [3] },
+    dedo: { 320: [21, 10, 4] },
+  },
+  "alta-equipo": {
+    raton: { 320: [17, 5], 360: [3] },
+    dedo: { 320: [21, 10, 4] },
+  },
+  "alta-pro-anual": {
+    raton: { 320: [17, 5], 360: [3] },
+    dedo: { 320: [21, 10, 4] },
+  },
+  "alta-equipo-anual": {
+    raton: { 320: [17, 5], 360: [3] },
+    dedo: { 320: [21, 10, 4] },
+  },
+  error: {
+    raton: { 320: [6] },
+    dedo: { 320: [10], 600: [13], 768: [13], 820: [13] },
+  },
+  "error-corto": {
+    raton: { 320: [6] },
+    dedo: { 320: [10] },
+  },
+};
+/** Los de las altas con plan con la oferta Black Friday (--oferta), mientras dure. */
+const TOPES_13_OFERTA = {
+  "alta-pro": {
+    raton: { 320: [16, 5] },
+    dedo: { 320: [20, 9, 5] },
+  },
+  "alta-equipo": {
+    raton: { 320: [16, 5] },
+    dedo: { 320: [20, 9, 5] },
+  },
+  "alta-pro-anual": {
+    raton: { 320: [16, 5] },
+    dedo: { 320: [20, 9, 5] },
+  },
+  "alta-equipo-anual": {
+    raton: { 320: [16, 5] },
+    dedo: { 320: [20, 9, 5] },
+  },
+};
+/** REGLA 12: lo que asoma como mínimo del aviso de cookies al cargar (px, de 568 px de alto para arriba): lo medido (45 sin la oferta y 29 con ella) menos 1 por redondeo. */
+const ASOMA_12 = 28;
+/* TOPES-FIN */
+function topeDe13(p, w, h, tactil) {
+  if (w >= 1024 && w >= 1.2 * h) return 0;
+  const tabla = ((OFERTA ? TOPES_13_OFERTA : TOPES_13)[p] || {})[tactil ? "dedo" : "raton"] || {};
+  const en = (a, b) => (tabla[a] || [])[ALTOS_13.indexOf(b)] || 0;
+  // Los dos valores de la rejilla que lo rodean (el mismo dos veces si está en ella).
+  const rodean = (v, lista) => {
+    if (v <= lista[0]) return [lista[0], lista[0]];
+    for (let i = 0; i < lista.length; i++) if (lista[i] >= v) return lista[i] === v ? [v, v] : [lista[i - 1], lista[i]];
+    return [lista.at(-1), lista.at(-1)];
+  };
+  const [wa, wb] = rodean(w, ANCHOS_13), [ha, hb] = rodean(h, ALTOS_13);
+  const tope = Math.max(en(wa, ha), en(wa, hb), en(wb, ha), en(wb, hb));
+  return h < ALTOS_13[0] ? Math.max(en(wa, ALTOS_13[0]), en(wb, ALTOS_13[0])) + (ALTOS_13[0] - h) : tope;
+}
 
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -411,7 +592,7 @@ async function preparar(t, pantalla) {
       return 1;
     })()`);
   }
-  if (pantalla === "alta-pro") {
+  if (CON_PLAN.has(pantalla)) {
     // El aviso del plan sale al montar; con la oferta, con su distintivo.
     const conOferta = await t.evaluar(`(async () => {
       const t = performance.now();
@@ -422,10 +603,15 @@ async function preparar(t, pantalla) {
     if (OFERTA && !conOferta) throw new Error("el aviso del plan sale sin la oferta: ¿un build sin STRIPE_PROMO_BLACK_FRIDAY, o la oferta ya pasó?");
     conOfertaVista.add(conOferta);
   }
+  // Las variantes de /login con un aviso del servidor: si no sale, se mediría el login a secas.
+  if (CON_AVISO_DEL_SERVIDOR.has(pantalla)) {
+    const clase = pantalla.startsWith("pago") ? "info" : "error";
+    if (!(await t.evaluar(`!!document.querySelector(".acc-card > .auth-msg.${clase}")`))) throw new Error(`no sale el aviso del servidor (${clase})`);
+  }
   await t.asentar();
 }
 
-/** Si el alta con Pro se midió con la oferta, sin ella o (mal asunto) con las dos. */
+/** Si las altas con plan se midieron con la oferta, sin ella o (mal asunto) con las dos. */
 const conOfertaVista = new Set();
 
 /** Un aviso de 60 px dentro del formulario, con las clases de verdad. */
@@ -583,13 +769,92 @@ const SONDA = String.raw`(cfg) => {
     if (eh >= 92 && ew >= 240 && !algo) F("11 escena vacía", "hueco de " + ew + "x" + eh + " sin plancha ni personajes");
     if (!ancha && eh >= 260 && ew >= 560 && !plancha) F("11 escena sin plancha", "hueco de " + ew + "x" + eh);
   }
+  // 12: el aviso de cookies (solo --host=app) y nada encima del formulario. Con
+  // el aviso de 60 px (un error del navegador), en una columna, el de cookies le
+  // cede su sitio (acceso.css): ahí no se le pide.
+  const cede = cfg.error && !ancha;
+  if (cfg.cookies) {
+    const av = document.querySelector('.aviso-cookies[data-lugar="acceso"]');
+    if (cede) { /* cede su sitio al error */ }
+    else if (!av || !visible(av)) F("12 aviso de cookies", "no se ve");
+    else {
+      const ra = av.getBoundingClientRect();
+      for (let p = av; p && p !== document.documentElement; p = p.parentElement) {
+        const pos = getComputedStyle(p).position;
+        if (pos === "fixed" || pos === "sticky") { F("12 aviso de cookies", pos + " en " + nom(p)); break; }
+      }
+      if (cfg.w >= 430 && cfg.h >= 640 && (cfg.sinScroll || ancha) && (ra.top < -T || ra.bottom > H + T)) F("12 aviso de cookies", "fuera de la ventana: " + ra.top.toFixed(0) + ".." + ra.bottom.toFixed(0));
+      // Al cargar (arriba del todo), en todas las pantallas y tamaños: nunca
+      // entero bajo el borde; como mínimo asoman cfg.asoma px de él (ASOMA_12).
+      if (ra.top > H - cfg.asoma) F("12 aviso de cookies", (ra.top >= H ? "entero bajo el borde" : "solo asoman " + (H - ra.top).toFixed(0) + " px") + " al cargar: empieza en " + ra.top.toFixed(0) + " con " + H + " de alto (mínimo, " + cfg.asoma + ")");
+      const w = document.createTreeWalker(av, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        const p = n.parentElement;
+        if (!n.nodeValue.trim() || !p || !visible(p)) continue;
+        const fs = parseFloat(getComputedStyle(p).fontSize);
+        if (fs < 13.99) F("12 aviso de cookies", "letra de " + fs + " px «" + n.nodeValue.trim().slice(0, 24) + "»");
+      }
+      const bs = [...av.querySelectorAll("button")].filter(visible);
+      if (bs.length !== 2) F("12 aviso de cookies", bs.length + " botones visibles en vez de 2");
+      else {
+        const [a, b] = bs.map((x) => x.getBoundingClientRect());
+        const cara = (x) => { const c = getComputedStyle(x); return [c.fontSize, c.fontWeight, c.color, c.backgroundColor, c.backgroundImage, c.borderTopColor, c.borderTopWidth].join(" "); };
+        if (Math.abs(a.width - b.width) > 1 || Math.abs(a.height - b.height) > 1 || cara(bs[0]) !== cara(bs[1]))
+          F("12 aviso de cookies", "«Aceptar» y «Rechazar» distintos: " + a.width.toFixed(0) + "x" + a.height.toFixed(0) + " y " + b.width.toFixed(0) + "x" + b.height.toFixed(0));
+      }
+      if (![...av.querySelectorAll('a[href*="/privacy"]')].some(visible)) F("12 aviso de cookies", "sin el enlace a privacidad");
+    }
+    for (const [k, e] of [["el botón", boton], ["el primer campo", campos[0]]]) {
+      if (!e) continue;
+      const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (x < 0 || x >= W || y < 0 || y >= H) continue;
+      const en = document.elementFromPoint(x, y);
+      if (en && en !== e && !e.contains(en)) F("12 formulario tapado", k + " por " + nom(en));
+    }
+  }
+  // 13: el aviso de cookies y «Ajustes de cookies» no añaden desplazamiento
+  // (solo --host=app). La misma página sin ellos, como en cualquier otro
+  // host: sin el aviso, sin «Ajustes de cookies» y sin la marca del host
+  // (--en-app, que compacta la tarjeta); se mide y se deshace en el mismo
+  // instante, sin pintar. En todas las pantallas y tamaños; donde no cabe
+  // (TOPES_13, ver la cabecera), como mucho lo que dice su tope.
+  let scrollSin = null;
+  if (cfg.cookies) {
+    const sin = document.createElement("style");
+    sin.textContent = 'html{--en-app:initial!important}.aviso-cookies[data-lugar="acceso"],.acc-cookies{display:none!important}';
+    document.head.append(sin);
+    scrollSin = Math.max(0, de.scrollHeight - H);
+    sin.remove();
+    if (Math.max(0, de.scrollHeight - H) !== scroll) F("13 medida", "la página no vuelve a medir lo mismo al quitar la prueba");
+    if (scroll > scrollSin + 1 + cfg.tope13)
+      F("13 el aviso de cookies desplaza", scroll + " px; sin él y sin «Ajustes de cookies», " + scrollSin + (cfg.tope13 ? "; tope de esta medida, " + cfg.tope13 : ""));
+  }
+  // 14: la línea de propiedad («UnTwice es software propiedad de BiVelio Inc,
+  // EIN 35-2973094», CEO, 08-12-2026: todo texto legal lo dice) se ve en
+  // todas las pantallas, hosts y tamaños: ni «display: none» ni
+  // «visibility: hidden» ni transparente, con su texto y letra ≥ 14 px, y
+  // dentro de la página (puede quedar bajo el borde si la página se desplaza).
+  const dueno = document.querySelector(".acc-dueno");
+  if (!dueno) F("14 línea de propiedad", "no está");
+  else {
+    const cd = getComputedStyle(dueno), rd = dueno.getBoundingClientRect();
+    if (!visible(dueno)) F("14 línea de propiedad", "no se ve (display " + cd.display + ", visibility " + cd.visibility + ", " + Math.round(rd.width) + "x" + Math.round(rd.height) + ")");
+    else {
+      if (!/BiVelio Inc/.test(dueno.textContent) || !/35-2973094/.test(dueno.textContent)) F("14 línea de propiedad", "sin el dueño o el EIN: «" + dueno.textContent.trim().slice(0, 40) + "»");
+      if (parseFloat(cd.fontSize) < 13.99) F("14 línea de propiedad", "letra de " + cd.fontSize);
+      if (rd.top + scrollY < -T || rd.bottom + scrollY > de.scrollHeight + T) F("14 línea de propiedad", "fuera de la página: " + (rd.top + scrollY).toFixed(0) + ".." + (rd.bottom + scrollY).toFixed(0) + " de " + de.scrollHeight);
+    }
+  }
   // 10
   const cab = document.querySelector("header.acc-cab");
   if (!cab) F("10 cabecera", "no está");
   else if (cab.getBoundingClientRect().bottom > 84 + T) F("10 cabecera", "acaba en " + cab.getBoundingClientRect().bottom.toFixed(1) + " > 84");
   for (const e of document.querySelectorAll(".site-nav, .announce, .announce-pila")) F("10 cabecera", "está " + nom(e));
+  const avisoArriba = cfg.cookies ? document.querySelector('.aviso-cookies[data-lugar="acceso"]') : null;
   return {
-    fallos, scroll,
+    fallos, scroll, scrollSin, tope13: cfg.tope13,
+    avisoArriba: avisoArriba && visible(avisoArriba) ? Math.round(avisoArriba.getBoundingClientRect().top) : null,
+    dosColumnas: ancha,
     plancha: rp ? Math.round(rp.width) : 0,
     tarjeta: tarjeta ? Math.round(tarjeta.getBoundingClientRect().bottom) : null,
     boton: boton ? Math.round(boton.getBoundingClientRect().bottom) : null,
@@ -600,7 +865,10 @@ async function medir(t, w, h, tactil, cfg) {
   await t.tamano(w, h, tactil);
   await t.evaluar("scrollTo(0, 0), 1");
   await t.asentar();
-  return t.evaluar(`(${SONDA})(${JSON.stringify({ ...cfg, w, h, tactil })})`);
+  const tope13 = cfg.cookies ? topeDe13(cfg.pantalla, w, h, tactil) : 0;
+  // Regla 12: lo que tiene que asomar del aviso al cargar; por debajo de 568 px de alto, un píxel menos por cada uno de ventana.
+  const asoma = Math.max(1, ASOMA_12 - Math.max(0, ALTOS_13[0] - h));
+  return t.evaluar(`(${SONDA})(${JSON.stringify({ ...cfg, w, h, tactil, tope13, asoma })})`);
 }
 
 // ── Contraste y foco ────────────────────────────────────────────────────────
@@ -700,6 +968,11 @@ async function recorrerFoco(t) {
 }
 
 // ── Controles negativos: cada uno TIENE que saltar ──────────────────────────
+/** Lo justo para que el aviso desplace 3 px más que el tope de esa medida, que no puede ser 0 (prueba los topes ≠ 0, medida a medida). */
+function tresPorEncima(r) {
+  if (!r.tope13) throw new Error("hace falta una medida con tope, y aquí es 0");
+  return r.tope13 - (r.scroll - r.scrollSin) + 3;
+}
 const CONTROLES = [
   { nombre: "texto de 12 px", pantalla: "login", regla: /^4 /, js: `document.querySelector(".acc-card .sub").style.setProperty("font-size", "12px", "important")` },
   { nombre: "tarjeta de 1400 px", pantalla: "login", regla: /^(1|2) /, js: `(() => { const c = document.querySelector(".acc-card"); c.style.setProperty("max-width", "none", "important"); c.style.setProperty("width", "1400px", "important"); c.style.setProperty("min-width", "1400px", "important"); })()` },
@@ -728,7 +1001,133 @@ const CONTROLES = [
     regla: /^11 /,
     js: `(() => { for (const e of document.querySelectorAll(".acc-escena-marco, .acc-tira-grupo")) e.style.setProperty("display", "none", "important"); })()`,
   },
+  // Solo con --host=app: el aviso de cookies (regla 12) y la compactación de la tarjeta.
+  {
+    nombre: "aviso de cookies escondido",
+    soloApp: true,
+    pantalla: "login",
+    regla: /^12 aviso de cookies/,
+    js: `document.querySelector('.aviso-cookies[data-lugar="acceso"]').style.setProperty("display", "none", "important")`,
+  },
+  {
+    nombre: "aviso de cookies fijo sobre el formulario",
+    soloApp: true,
+    pantalla: "login",
+    regla: /^12 aviso de cookies/,
+    js: `document.querySelector('.aviso-cookies[data-lugar="acceso"]').style.cssText = "position: fixed !important; left: 0; right: 0; bottom: 0; z-index: 10"`,
+  },
+  {
+    nombre: "«Aceptar» más grande que «Rechazar»",
+    soloApp: true,
+    pantalla: "login",
+    regla: /^12 aviso de cookies/,
+    js: `document.querySelector('.aviso-cookies[data-lugar="acceso"] .aviso-cookies-acciones .btn:last-child').style.setProperty("font-size", "18px", "important")`,
+  },
+  {
+    nombre: "velo transparente sobre el formulario",
+    soloApp: true,
+    pantalla: "login",
+    regla: /^12 formulario tapado/,
+    js: `(() => { const v = document.createElement("div"); v.style.cssText = "position:fixed;inset:0;z-index:50;background:transparent"; document.body.append(v); })()`,
+  },
+  {
+    // En una columna, sin la marca del host (`--en-app`, la pone el guion
+    // previo en app.untwice.com) la tarjeta no se compacta y el alta se
+    // desplaza con el aviso debajo. Si este control no saltara, la tarjeta
+    // se estaría compactando también fuera de app.untwice.com.
+    nombre: "alta en una columna sin la marca del host",
+    soloApp: true,
+    pantalla: "alta",
+    tam: [600, 700],
+    regla: /^7 /,
+    js: `document.documentElement.style.setProperty("--en-app", "initial")`,
+  },
+  {
+    // La regla 13 tiene que ver lo que el aviso añade, también donde la regla 7
+    // no mira (un móvil): 200 px más de aviso bajo la tarjeta.
+    nombre: "aviso de cookies 200 px más alto en una columna",
+    soloApp: true,
+    pantalla: "login",
+    tam: [390, 667],
+    regla: /^13 el aviso de cookies desplaza/,
+    js: `document.querySelector('.aviso-cookies[data-lugar="acceso"] .aviso-cookies-in').style.setProperty("padding-bottom", "200px", "important")`,
+  },
+  {
+    // Con el error del servidor (la primera visita desde un enlace del correo)
+    // el aviso no cede su sitio: la regla 12 lo exige en una columna baja.
+    nombre: "aviso de cookies escondido con el error del servidor",
+    soloApp: true,
+    pantalla: "error",
+    tam: [390, 667],
+    regla: /^12 aviso de cookies/,
+    js: `document.querySelector('.aviso-cookies[data-lugar="acceso"]').style.setProperty("display", "none", "important")`,
+  },
+  {
+    // Al cargar, como mínimo el borde de arriba del aviso dentro de la ventana
+    // (regla 12), también en el alta de pago, donde la página se desplaza.
+    nombre: "aviso de cookies entero bajo el borde al cargar",
+    soloApp: true,
+    pantalla: "alta-pro",
+    tam: [390, 667],
+    regla: /^12 aviso de cookies/,
+    js: `document.querySelector('.aviso-cookies[data-lugar="acceso"]').style.setProperty("margin-top", "700px", "important")`,
+  },
+  {
+    // Donde el aviso no cabe (TOPES_13), el script no lo deja crecer ni 3 px:
+    // en una medida CON tope (≠ 0), el aviso justo lo bastante más alto para
+    // pasarse 3 px de él TIENE que saltar (`cuanto`: el script mide primero
+    // y le añade tope − exceso + 3 px). Prueba que los topes se aplican
+    // medida a medida, sin holgura, con ratón y con el dedo.
+    nombre: "alta con Team a 320 × 568: el aviso 3 px por encima de su tope",
+    soloApp: true,
+    pantalla: "alta-equipo",
+    tam: [320, 568],
+    cuanto: tresPorEncima,
+    regla: /^13 el aviso de cookies desplaza/,
+    js: `(px) => document.querySelector('.aviso-cookies[data-lugar="acceso"]').style.setProperty("margin-bottom", px + "px", "important")`,
+  },
+  {
+    nombre: "alta con Pro a 320 × 641 con el dedo: el aviso 3 px por encima de su tope",
+    soloApp: true,
+    pantalla: "alta-pro",
+    tam: [320, 641],
+    tactil: true,
+    cuanto: tresPorEncima,
+    regla: /^13 el aviso de cookies desplaza/,
+    js: `(px) => document.querySelector('.aviso-cookies[data-lugar="acceso"]').style.setProperty("margin-bottom", px + "px", "important")`,
+  },
+  {
+    // Y al cargar asoman como poco ASOMA_12 px del aviso: 2 px menos TIENE que saltar.
+    nombre: "alta con Pro a 320 × 568 con el dedo: el aviso asoma 2 px menos que el mínimo",
+    soloApp: true,
+    pantalla: "alta-pro",
+    tam: [320, 568],
+    tactil: true,
+    cuanto: (r, h) => h - ASOMA_12 + 2 - r.avisoArriba,
+    regla: /^12 aviso de cookies/,
+    js: `(px) => document.querySelector('.aviso-cookies[data-lugar="acceso"]').style.setProperty("margin-top", px + "px", "important")`,
+  },
+  // La línea de propiedad (regla 14), en todos los hosts: escondida o invisible, TIENE que saltar.
+  {
+    nombre: "línea de propiedad escondida (display: none)",
+    pantalla: "login",
+    regla: /^14 línea de propiedad/,
+    js: `document.querySelector(".acc-dueno").style.setProperty("display", "none", "important")`,
+  },
+  {
+    nombre: "línea de propiedad invisible (visibility: hidden), en una columna",
+    pantalla: "alta",
+    tam: [390, 667],
+    regla: /^14 línea de propiedad/,
+    js: `document.querySelector(".acc-dueno").style.setProperty("visibility", "hidden", "important")`,
+  },
 ];
+/** Los de esta pasada: los del aviso de cookies, solo con --host=app (fuera de allí no hay aviso). */
+const CONTROLES_DE_LA_PASADA = CONTROLES.filter((c) => !c.soloApp || COMO_APP);
+/** Las pantallas con el aviso de cookies bajo la tarjeta (reglas 12 y 13): /login y /signup, con --host=app. */
+const CON_COOKIES = (p) => COMO_APP && p !== "nueva";
+/** Lo que la sonda necesita saber de las cookies en cada medida (reglas 12 y 13). */
+const cookiesDe = (p, aviso) => ({ pantalla: p, cookies: CON_COOKIES(p), error: aviso });
 
 // ── Las fotos ───────────────────────────────────────────────────────────────
 const FOTOS = [
@@ -749,8 +1148,9 @@ const errores = [];
 let salida = 0;
 try {
   // Las 198 (o las rápidas) × es, en, de × 5 pantallas × 2 estados, con ratón; y táctil hasta 1024.
+  // Entrar con el error del servidor (los dos textos), solo en el estado normal: ya traen su error.
   const tareas = [];
-  for (const l of IDIOMAS) for (const p of PANTALLAS) for (const aviso of [false, true]) for (const tactil of [false, true]) tareas.push({ l, p, aviso, tactil });
+  for (const l of IDIOMAS) for (const p of PANTALLAS) for (const aviso of CON_SU_ERROR.has(p) ? [false] : [false, true]) for (const tactil of [false, true]) tareas.push({ l, p, aviso, tactil });
   let hechas = 0;
   await enParalelo(tareas, PARALELO, async ({ l, p, aviso, tactil }) => {
     const tam = TAMANOS.filter(([w]) => !tactil || w <= 1024);
@@ -761,7 +1161,7 @@ try {
       await preparar(t, p);
       if (aviso) await t.evaluar(AVISO);
       for (const [w, h] of tam) {
-        const r = await medir(t, w, h, tactil, { sinScroll: SIN_SCROLL.has(p), ceo: !aviso && (l === "es" || l === "en"), alta: p === "alta" || p === "alta-pro" });
+        const r = await medir(t, w, h, tactil, { sinScroll: SIN_SCROLL.has(p), ceo: !aviso && (l === "es" || l === "en"), alta: p === "alta" || CON_PLAN.has(p), ...cookiesDe(p, aviso) });
         medidas.push({ l, p, aviso, tactil, w, h, ...r });
       }
     } catch (e) {
@@ -796,13 +1196,17 @@ try {
   // Controles negativos.
   const controles = [];
   if (!args["sin-controles"])
-    for (const c of CONTROLES) {
+    for (const c of CONTROLES_DE_LA_PASADA) {
       const t = await new Pestana(cdp).abrir();
       try {
-        await t.ir(ORIGEN + ruta("es", c.pantalla), 1288, 641);
+        const [cw, ch] = c.tam || [1288, 641];
+        await t.ir(ORIGEN + ruta("es", c.pantalla), cw, ch, !!c.tactil);
         await preparar(t, c.pantalla);
-        await t.evaluar(`(${c.js}), 1`);
-        const r = await medir(t, 1288, 641, false, { sinScroll: true, ceo: true, alta: false });
+        const cfg = { sinScroll: true, ceo: true, alta: c.pantalla === "alta", ...cookiesDe(c.pantalla, false) };
+        // `cuanto`: el estropicio se calcula sobre lo medido antes (px).
+        if (c.cuanto) await t.evaluar(`(${c.js})(${c.cuanto(await medir(t, cw, ch, !!c.tactil, cfg), ch)}), 1`);
+        else await t.evaluar(`(${c.js}), 1`);
+        const r = await medir(t, cw, ch, !!c.tactil, cfg);
         controles.push({ nombre: c.nombre, salta: r.fallos.some((f) => c.regla.test(f)), fallos: r.fallos.slice(0, 3) });
       } catch (e) {
         errores.push(`control «${c.nombre}»: ${e.message}`);
@@ -838,13 +1242,36 @@ try {
       porRegla.get(regla).push(`${m.l} ${m.p}${m.aviso ? " +aviso" : ""}${m.tactil ? " táctil" : ""} ${m.w}x${m.h}: ${f.split(" · ").slice(1).join(" · ")}`);
     }
   const ceo = medidas.filter((m) => m.w === 1288 && m.h === 641 && !m.aviso && !m.tactil && (m.l === "es" || m.l === "en"));
-  console.log(`acceso-encaje · ${ORIGEN}${COMO_APP ? ` (servido como app.untwice.com por ${BASE.origin})` : ""} · ${RAPIDO ? "tamaños rápidos" : "198 tamaños"}`);
-  if (PANTALLAS.includes("alta-pro"))
-    console.log(`  alta con Pro medida ${conOfertaVista.size === 1 ? (conOfertaVista.has(true) ? "CON la oferta Black Friday" : "sin la oferta (para medirla: --oferta, ver USO)") : "con y sin la oferta a la vez (¿el build cambió a media pasada?)"}`);
-  console.log(`  ${medidas.length} medidas (${new Set(medidas.map((m) => m.w + "x" + m.h)).size} tamaños × ${IDIOMAS.join(", ")} × ${PANTALLAS.length} pantallas × normal y con aviso; táctil hasta 1024), ${conFallos.length} con fallos`);
+  console.log(`acceso-encaje · ${ORIGEN}${COMO_APP ? ` (servido como app.untwice.com por ${BASE.origin})` : ""} · ${RAPIDO ? "tamaños rápidos" : TAMANOS.length + " tamaños"}`);
+  if (PANTALLAS.some((p) => CON_PLAN.has(p)))
+    console.log(`  altas con plan medidas ${conOfertaVista.size === 1 ? (conOfertaVista.has(true) ? "CON la oferta Black Friday" : "sin la oferta (para medirla: --oferta, ver USO)") : "con y sin la oferta a la vez (¿el build cambió a media pasada?)"}`);
+  console.log(`  ${medidas.length} medidas (${new Set(medidas.map((m) => m.w + "x" + m.h)).size} tamaños × ${IDIOMAS.join(", ")} × ${PANTALLAS.length} pantallas × normal y con aviso${PANTALLAS.some((p) => CON_SU_ERROR.has(p)) ? " (las del error del servidor, solo normal)" : ""}; táctil hasta 1024), ${conFallos.length} con fallos`);
   for (const [regla, casos] of [...porRegla].sort()) {
     console.log(`  ✗ ${regla}: ${casos.length}`);
     for (const c of casos.slice(0, 6)) console.log(`      ${c}`);
+  }
+  // La regla 13 y su tope: cuántas medidas se desplazan por el aviso, cuánto y
+  // con qué tope (TOPES_13); y dónde queda el aviso al cargar (regla 12).
+  if (medidas.some((m) => m.scrollSin != null)) {
+    const conCookies = medidas.filter((m) => m.scrollSin != null);
+    const desplaza = conCookies.filter((m) => m.scroll > m.scrollSin + 1);
+    console.log(`  13: el aviso de cookies desplaza ${desplaza.length} de ${conCookies.length} medidas (todas dentro de su tope si no hay ✗ 13 arriba)`);
+    const grupos = new Map();
+    for (const m of conCookies) {
+      const g = `${m.p}${m.aviso ? " +aviso" : ""}`;
+      if (!grupos.has(g)) grupos.set(g, []);
+      grupos.get(g).push(m);
+    }
+    for (const [g, v] of [...grupos].sort()) {
+      const d = v.filter((m) => m.scroll > m.scrollSin + 1);
+      const peor = d.reduce((a, b) => (!a || b.scroll - b.scrollSin > a.scroll - a.scrollSin ? b : a), null);
+      const tope = Math.max(...v.map((m) => m.tope13));
+      const bajo = v.filter((m) => m.avisoArriba != null).reduce((a, b) => (!a || b.avisoArriba - b.h > a.avisoArriba - a.h ? b : a), null);
+      console.log(
+        `      ${g}: ${d.length} de ${v.length}${peor ? `, hasta ${peor.scroll - peor.scrollSin} px (${peor.l} ${peor.w}x${peor.h}${peor.tactil ? " táctil" : ""})` : ""}; tope ${tope} px` +
+          (bajo ? `; al cargar, el aviso empieza como muy abajo a ${bajo.avisoArriba} px de ${bajo.h} (${bajo.l} ${bajo.w}x${bajo.h}${bajo.tactil ? " táctil" : ""})` : ""),
+      );
+    }
   }
   console.log(`  ventana del CEO (1288×641): ${ceo.map((m) => `${m.l}/${m.p} scroll ${m.scroll} plancha ${m.plancha}${m.p.startsWith("alta") ? ` tarjeta↓${m.tarjeta}` : ""}`).join(" · ")}`);
   if (a11y.length) {
@@ -853,7 +1280,7 @@ try {
     for (const a of malA) console.log(`      ${a.p} ${a.w}x${a.h}: ${a.fallos.slice(0, 4).join(" · ")}`);
   }
   if (controles.length) {
-    console.log(`  controles negativos: ${controles.filter((c) => c.salta).length}/${CONTROLES.length} saltan`);
+    console.log(`  controles negativos: ${controles.filter((c) => c.salta).length}/${CONTROLES_DE_LA_PASADA.length} saltan`);
     for (const c of controles) console.log(`      ${c.salta ? "✓" : "✗ NO SALTA"} ${c.nombre}${c.salta ? "" : ` (${c.fallos.join(" | ") || "sin fallos"})`}`);
   } else console.log("  controles negativos: sin ejecutar (el resultado no es válido)");
   console.log(`  peticiones rechazadas por no ser GET: ${rechazadas.length}${rechazadas.length ? " · " + rechazadas.slice(0, 3).join(" · ") : ""}`);
@@ -866,7 +1293,7 @@ try {
     !errores.length &&
     conOfertaVista.size <= 1 &&
     !a11y.some((a) => a.fallos.length) &&
-    (args["sin-controles"] ? false : controles.length === CONTROLES.length && controles.every((c) => c.salta));
+    (args["sin-controles"] ? false : controles.length === CONTROLES_DE_LA_PASADA.length && controles.every((c) => c.salta));
   salida = bien ? 0 : 1;
   console.log(bien ? "CUMPLE" : "NO CUMPLE");
 } finally {

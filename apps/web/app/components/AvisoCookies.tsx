@@ -41,7 +41,13 @@ export type TextosDelAviso = { titulo: string; cuerpo: string; cuerpoCorto: stri
  * así que ocupa su sitio desde el principio y nada se mueve al hidratar; en
  * cualquier otro host desaparece al hidratar sin haberse visto. Al elegir
  * tampoco se mueve nada: su sitio se queda, vacío, hasta cambiar de página
- * (`data-hueco`, ADS-R3).
+ * (`data-hueco`, ADS-R3). En una columna el acceso le hace sitio: en
+ * app.untwice.com la tarjeta se compacta según el alto para que la página no
+ * se desplace. Con un error del navegador (dentro del formulario, cuando el
+ * aviso ya se ha visto), en una columna y con cualquier alto, el aviso le
+ * cede su sitio («Ajustes de cookies» sigue al pie); con el del servidor
+ * (/login?error=…, la primera visita desde un enlace del correo), nunca
+ * (acceso.css, «Las cookies en el acceso», 3).
  *
  * BAJO EL HÉROE, NO BAJO LA CABECERA (pedido del CEO, 30-11: «coloca los
  * cookies debajo de la zona hero y no en el nav bar»). Del 23-11 al 30-11 iba
