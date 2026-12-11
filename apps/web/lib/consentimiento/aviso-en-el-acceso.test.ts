@@ -82,7 +82,7 @@ describe("el aviso en el acceso y el alta", () => {
     }
     // La regla que lo esconde (globals.css) y la que lo muestra (el guion previo, solo en app.untwice.com).
     expect(leer("app/globals.css")).toContain("\n[data-host-por-saber] { display: none; }\n");
-    expect(REGLA_SOLO_EN_APP).toBe("html [data-host-por-saber]{display:block}");
+    expect(REGLA_SOLO_EN_APP).toBe("html [data-host-por-saber]{display:block}html{--en-app: }");
   });
 
   it("en app.untwice.com no se pinta en el panel, la contraseña, la invitación ni un 404", () => {
@@ -137,6 +137,123 @@ describe("el aviso en el acceso y el alta", () => {
     expect(pintar(HOST_APP, "/es/signup")).not.toContain("data-hueco");
   });
 
+  it("en una columna el acceso le hace sitio, solo en app.untwice.com, mientras el aviso está y sin saltos (11-12)", () => {
+    // La marca del host: la pone el guion previo antes del primer pintado, solo en app.untwice.com.
+    expect(REGLA_SOLO_EN_APP.endsWith("html{--en-app: }")).toBe(true);
+    // La de la pantalla: fija en el HTML (la misma en todos los hosts), solo con el aviso bajo la tarjeta.
+    const marco = leer("app/components/acceso/AccesoShell.tsx");
+    expect(marco).toContain('data-con-aviso={cookies?.bajoLaTarjeta ? "" : undefined}');
+    expect(marco).not.toContain("useHost");
+    const css = leer("app/components/acceso/acceso.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    // Los dos interruptores nacen de `--en-app`, y solo en esas pantallas.
+    expect([...css.matchAll(/--en-app/g)]).toHaveLength(2);
+    // Y solo mientras el aviso de esta página está en el HTML: si se elige en
+    // /login y se pasa a /signup sin recargar, la marca sigue, pero allí ya no
+    // se pinta el aviso y la tarjeta no se compacta.
+    expect(css).toContain('.acc-cuerpo[data-con-aviso]:has(> .acc-col > .aviso-cookies[data-lugar="acceso"]) { --acc-app-n: var(--en-app) 1; --acc-app-fuera: var(--en-app) none; }');
+    // Fuera de app.untwice.com no existen y cada regla toma su alternativa, que
+    // es lo de siempre: 0 para las medidas, `block` para lo que se retira...
+    const usos = (v: string) => [...css.matchAll(new RegExp(`var\\(${v}[^)]*\\)`, "g"))].map((m) => m[0]);
+    expect(new Set(usos("--acc-app-n"))).toEqual(new Set(["var(--acc-app-n, 0)"]));
+    expect(new Set(usos("--acc-app-fuera"))).toEqual(new Set(["var(--acc-app-fuera, block)"]));
+    // Los cuatro escalones de aire (A, B, C y D: menos aire donde no cabe)
+    // van SIEMPRE multiplicados por `--acc-app-n`: fuera de app.untwice.com no
+    // restan nada. Cada uno se lee solo por su interruptor (`--acc-ka`…).
+    for (const x of ["a", "b", "c", "d"]) {
+      const v = `--acc-${x}`;
+      expect([...css.matchAll(new RegExp(`var\\(${v}[,)]`, "g"))], v).toHaveLength(1);
+      expect(css, v).toContain(`--acc-k${x}: calc(var(--acc-app-n, 0) * var(${v}, 0));`);
+      expect(new Set(usos(`--acc-k${x}`)), v).toEqual(new Set([`var(--acc-k${x}, 0)`]));
+    }
+    // ...lo que se retira, con poca especificidad (`:where()`, 0-1-0 o 0-2-0),
+    // para que donde otra regla ya lo retira (un plan elegido, un error) siga
+    // mandando ella. Por orden: el personaje, la entradilla y, el último, el
+    // enlace al motor; cada uno por grupo de pantallas (login; login con un
+    // error del servidor; login a la vuelta de Stripe; alta sin plan; alta con
+    // plan, sin y con la oferta) y los dos textos, además, por idioma (es, en
+    // y los demás): cada idioma, en una sola de sus reglas.
+    const retiran = [...css.matchAll(/([^{}]+)\{\s*display: var\(--acc-app-fuera, block\);\s*\}/g)].map((m) => m[1]!.trim());
+    const G = {
+      login: ":not(:has(.acc-legal, > .auth-msg))",
+      error: ":not(:has(.acc-legal)):has(> .auth-msg.error)",
+      pago: ":not(:has(.acc-legal)):has(> .auth-msg.info)",
+      alta: ":has(.acc-legal):not(:has(.acc-plan-elegido))",
+      plan: ":has(.acc-plan-elegido):not(:has(.acc-plan-letra))",
+      oferta: ":has(.acc-plan-letra)",
+    } as const;
+    const IDIOMA: Record<string, (l: string) => boolean> = {
+      "": () => true,
+      ":lang(es)": (l) => l === "es",
+      ":lang(en)": (l) => l === "en",
+      ":is(:lang(es), :lang(en))": (l) => l === "es" || l === "en",
+      ":not(:lang(es), :lang(en))": (l) => l !== "es" && l !== "en",
+      ":not(:lang(es))": (l) => l !== "es",
+      ":not(:lang(en))": (l) => l !== "en",
+    };
+    const QUE = [".acc-intro .acc-personaje", ".acc-intro .sub", ".acc-oss"];
+    const leidas = retiran.map((sel) => {
+      const m = sel.match(/^:where\(\.acc-card(.*)\) (\.acc-intro \.acc-personaje|\.acc-intro \.sub|\.acc-oss)$/);
+      expect(m, sel).not.toBeNull();
+      const resto = m![1]!;
+      const g = (Object.keys(G) as (keyof typeof G)[]).find((k) => resto.endsWith(G[k]) && resto.slice(0, -G[k].length) in IDIOMA);
+      expect(g, sel).toBeDefined();
+      return { que: QUE.indexOf(m![2]!), g: g!, idioma: resto.slice(0, -G[g!].length) };
+    });
+    // El orden de sacrificio.
+    expect(leidas.map((x) => x.que)).toEqual([...leidas.map((x) => x.que)].sort((a, b) => a - b));
+    // El personaje, en los seis grupos y sin idioma; la entradilla, solo donde
+    // la hay (sin plan); el motor, si algún día hace falta, solo en las altas
+    // (hoy, con el aire D, no hace falta en nada de lo medido: no hay regla).
+    expect(leidas.filter((x) => x.que === 0).map((x) => x.g + x.idioma)).toEqual(Object.keys(G));
+    expect([...new Set(leidas.filter((x) => x.que === 1).map((x) => x.g))]).toEqual(["login", "error", "pago", "alta"]);
+    for (const x of leidas.filter((x) => x.que === 2)) expect(["alta", "plan", "oferta"], x.g).toContain(x.g);
+    for (const que of [1, 2])
+      for (const g of new Set(leidas.filter((x) => x.que === que).map((x) => x.g)))
+        for (const l of ["es", "en", "de", "fr", "ca", "pl"])
+          expect(leidas.filter((x) => x.que === que && x.g === g && IDIOMA[x.idioma]!(l)), `${QUE[que]} ${g} ${l}`).toHaveLength(1);
+    // El personaje, solo en el móvil (≤ 599 px de ancho), donde es `block`.
+    const conPersonaje = [...css.matchAll(/@media ([^{]+)\{[^{}]*\.acc-personaje \{\s*display: var\(--acc-app-fuera/g)].map((m) => m[1]!.trim());
+    expect(conPersonaje).toHaveLength(6);
+    for (const media of conPersonaje)
+      for (const rama of media.split(",")) {
+        const ancho = rama.match(/\(max-width: (\d+)px\)/);
+        expect(ancho && Number(ancho[1]) <= 599, rama).toBe(true);
+      }
+    // La letra pequeña de la oferta (el plazo, «no se añade IVA» y el enlace
+    // a las condiciones) no se retira nunca en app.untwice.com: solo la
+    // retira, como desde #663, un error que leer en una ventana de 768 px de
+    // alto o menos, en cualquier host.
+    expect(css).not.toMatch(/\.acc-plan-letra \{\s*display: var\(/);
+    const conLetra = [...css.matchAll(/@media ([^{]+)\{([^{}]*\.acc-plan-letra[^{}]*)\{\s*display: none;\s*\}/g)];
+    expect(conLetra.map((m) => [m[1]!.trim(), m[2]!.trim()])).toEqual([["(max-height: 768px)", '.acc-card:has([role="alert"]) :is(.acc-intro .sub, .acc-oss, .acc-plan-letra)']]);
+    // Al aviso mismo solo se le pone `display: none`, nunca un valor que lo
+    // muestre: con un error DEL NAVEGADOR (dentro del formulario, cuando el
+    // aviso ya se ha visto) en una columna, con cualquier alto. Si se
+    // reabre, sale; si ya se eligió, su hueco se queda (no sube nada).
+    const alAviso = [...css.matchAll(/([^{}]*\.aviso-cookies\[data-lugar="acceso"\](?:\[[^\]]+\]|:not\(\[[^\]]+\]\))*)\s*\{([^}]*)\}/g)].filter((m) => /display/.test(m[2]!));
+    expect(alAviso.map((m) => [m[1]!.trim(), m[2]!.trim()])).toEqual([
+      ['.acc-col:has(> .acc-card form [role="alert"]) > .aviso-cookies[data-lugar="acceso"]:not([data-reabierto]):not([data-hueco])', "display: none;"],
+    ]);
+  });
+
+  it("con el error del servidor (/login?error=…, la primera visita desde el correo) el aviso no cede su sitio (11-12)", () => {
+    // El error del servidor va ANTES del formulario (`avisos` de AuthForm); el
+    // del navegador, DENTRO. La regla que hace ceder al aviso solo mira dentro
+    // del formulario (arriba), así que con el del servidor el aviso se ve.
+    const formulario = leer("app/components/AuthForm.tsx");
+    const orden = ["{enReset ? null : avisos}", "<form ", '<MensajeDeAcceso tipo={msg.type} id="auth-aviso">'].map((t) => formulario.indexOf(t));
+    expect(orden.every((i) => i > -1), String(orden)).toBe(true);
+    expect([...orden].sort((a, b) => a - b)).toEqual(orden);
+    const login = leer("app/[locale]/login/page.tsx");
+    const avisos = login.indexOf("avisos={");
+    const errorDelServidor = login.indexOf('<MensajeDeAcceso tipo="error">{error === "enlace_usado"');
+    expect(avisos > -1 && errorDelServidor > avisos && login.indexOf("pie={") > errorDelServidor).toBe(true);
+    // Y ninguna otra regla de la hoja esconde el aviso de cookies (ni lo deja invisible) por un error.
+    const css = leer("app/components/acceso/acceso.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const conAlerta = [...css.matchAll(/([^{}]*\[role="alert"\][^{}]*)\{([^}]*)\}/g)].filter((m) => /aviso-cookies/.test(m[1]!));
+    expect(conAlerta.map((m) => m[1]!.trim())).toEqual(['.acc-col:has(> .acc-card form [role="alert"]) > .aviso-cookies[data-lugar="acceso"]:not([data-reabierto]):not([data-hueco])']);
+  });
+
   it("es solo la elección: gtag sigue sin poder correr en el acceso ni en el alta, en ningún host", () => {
     for (const r of RUTAS_CON_AVISO_EN_EL_ACCESO) expect(RUTAS_CON_GOOGLE_ADS as readonly string[]).not.toContain(r);
     for (const host of [HOST_APP, "savings.bivelio.com"]) {
@@ -157,8 +274,7 @@ describe("el aviso en el acceso y el alta", () => {
     }
     // AccesoShell: la tarjeta, el aviso, el pie y «Ajustes de cookies», en ese
     // orden. «Ajustes de cookies» va en el pie de TODAS las pantallas y el pie
-    // no se esconde nunca (acceso.css): solo su línea de propiedad, en una
-    // ventana baja.
+    // no se esconde nunca (acceso.css), ni su línea de propiedad (abajo).
     const marco = leer("app/components/acceso/AccesoShell.tsx");
     const orden = ["{children}", '<AvisoCookies lugar="acceso"', '<footer className="acc-pie">', '<SoloEnApp className="acc-cookies">'].map((t) => marco.indexOf(t));
     expect(orden.every((i) => i > -1), String(orden)).toBe(true);
@@ -172,6 +288,30 @@ describe("el aviso en el acceso y el alta", () => {
     for (const p of ["signup/success", "reset-password"]) expect(leer(`app/[locale]/${p}/page.tsx`), p).toContain("cookies={await cookiesDelAcceso(locale)}");
     expect(leer("app/[locale]/invitacion/[token]/page.tsx")).toContain("cookies={await cookiesDelAcceso(locale)}");
     expect(leer("app/[locale]/invitacion/[token]/AceptarInvitacion.tsx")).toContain("cookies={cookies}");
+  });
+
+  it("la línea de propiedad se ve SIEMPRE, en todos los hosts y tamaños: ninguna regla la esconde (CEO, 08-12-2026)", () => {
+    // Texto legal: «UnTwice es software propiedad de BiVelio Inc, EIN 35-2973094», en el pie de las cinco pantallas.
+    const marco = leer("app/components/acceso/AccesoShell.tsx");
+    expect(marco).toContain('<p className="acc-dueno">{t("footerOwner")}</p>');
+    expect(marco.indexOf('<p className="acc-dueno">')).toBeGreaterThan(marco.indexOf('<footer className="acc-pie">'));
+    for (const l of ["es", "en", "de", "fr", "it", "pt", "ca", "nl", "pl", "tr", "vi", "id"]) {
+      expect(leer(`messages/${l}.json`), l).toMatch(/"footerOwner": "[^"]*BiVelio Inc[^"]*35-2973094/);
+    }
+    // Ninguna regla de la hoja la esconde, ni a ella ni al pie que la contiene:
+    // ni `display: none` ni un `display` que dependa de una variable (como lo
+    // que se retira en app.untwice.com), ni invisible, transparente, recortada,
+    // sin alto o sin letra, ni sacada de su sitio.
+    const css = leer("app/components/acceso/acceso.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const suyas = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => /\.acc-(dueno|pie)\b/.test(m[1]!));
+    expect(suyas.length).toBeGreaterThanOrEqual(3);
+    for (const [, sel, decl] of suyas) {
+      expect(decl, sel!.trim()).not.toMatch(
+        /(^|[;\s])(display:\s*(none|var\()|visibility|opacity|clip|clip-path|overflow|content-visibility|transform|position:\s*(absolute|fixed)|(max-)?height:\s*0|font-size:\s*0|text-indent|color:\s*transparent)/,
+      );
+    }
+    // Ni hay reglas que la nombren con otra clase (por ejemplo, la del pie entero).
+    expect(css).not.toMatch(/\bfooter\b[^{]*\{[^}]*(display|visibility)/);
   });
 
   it("en las pantallas de acceso, el aviso bajo la cabecera va DETRÁS de ella en el DOM: el tabulador sigue el orden que se ve (WCAG 2.4.3)", () => {

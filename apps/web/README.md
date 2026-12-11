@@ -1,6 +1,20 @@
-# apps/web — BV-SALA product web (savings.bivelio.com)
+# apps/web — BV-SALA product web (app.untwice.com and savings.bivelio.com)
 
 > PROPRIETARY AND CONFIDENTIAL — © 2026 BiVelio Inc. All Rights Reserved.
+
+> **Hosts today (December 2026).** The same app answers on three hosts, and
+> [`lib/hosts/reglas.ts`](lib/hosts/reglas.ts) decides what each one serves:
+>
+> - `app.untwice.com`: accounts (sign-in, sign-up, dashboard, keys and billing).
+> - `savings.bivelio.com`: the license and metering API that installed clients
+>   call, plus the webhooks and crons. Those paths are never redirected. From
+>   phase 4 of the migration, its public pages lead to their twin on
+>   [untwice.com](https://untwice.com).
+> - `bivelio-savings-web.vercel.app`: the Vercel copy, with the rules of
+>   `savings.bivelio.com`.
+>
+> The public website, untwice.com, is built and deployed separately: it is not
+> in this repository. The sections below are the original plan, kept as history.
 
 ## ⚠️ Boundary — read this first
 

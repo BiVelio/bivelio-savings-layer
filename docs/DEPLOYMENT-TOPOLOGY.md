@@ -15,6 +15,13 @@
 >   `services/*` es un esqueleto en memoria y `deploy/` solo tiene ejemplos.
 > - Savings no usa el servidor ni el servicio de licencias de Privacy, y su par
 >   de claves de firma es suyo.
+> - **Desde diciembre de 2026 (migración a UnTwice):** las cuentas (acceso,
+>   alta, panel, claves y pago) están en `app.untwice.com`, que es esta misma
+>   app. `savings.bivelio.com` sigue sirviendo, sin redirección, la API de
+>   licencias y medición que llaman los clientes instalados; desde la fase 4,
+>   sus páginas públicas llevan a su gemela en `untwice.com`, un sitio que se
+>   construye y despliega aparte. Qué host sirve qué lo decide
+>   `apps/web/lib/hosts/reglas.ts`.
 >
 > Qué comparte todavía con Privacy, y cómo separarlo paso a paso:
 > [RUNBOOK-INDEPENDENCIA-DE-PRIVACY.md](./RUNBOOK-INDEPENDENCIA-DE-PRIVACY.md).

@@ -42,8 +42,8 @@ import { vigenciaEfectiva } from "../src/license/vigencia.js";
  */
 
 export const LICENSE_SERVER_URL = "https://savings.bivelio.com";
-export const ACCOUNT_URL = "https://savings.bivelio.com/dashboard/account";
-export const INSTALL_URL = "https://savings.bivelio.com/dashboard/install";
+export const ACCOUNT_URL = "https://app.untwice.com/dashboard/account";
+export const INSTALL_URL = "https://app.untwice.com/dashboard/install";
 export const STARTUP_TIMEOUT_MS = 10_000;
 export const STARTUP_TIMEOUT_WITH_FALLBACK_MS = 3_000;
 export const FORCED_RENEWAL_MIN_INTERVAL_MS = 60_000;

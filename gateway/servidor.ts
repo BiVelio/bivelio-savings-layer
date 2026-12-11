@@ -562,7 +562,7 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
           "gateway-ingest-auth",
           `[bvsala gateway] the usage ingest is rejecting the credential (${status}). ` +
             "Traffic keeps flowing (warn, never break), but this usage is not reaching your dashboard. " +
-            "Check BIVELIO_SERVICE_KEY and your subscription status at savings.bivelio.com.",
+            "Check BIVELIO_SERVICE_KEY and your subscription status at app.untwice.com.",
         ),
     });
     const ci = detectCi();

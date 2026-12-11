@@ -84,7 +84,7 @@ try {
   // Never echo a license error as it is: say which variable to look at, by name.
   console.log(
     err instanceof LicenseError
-      ? "not ok: BIVELIO_LICENSE_KEY is set but does not verify. Fix it or unset it (without a key the layer runs in COMMUNITY mode). Copy a valid key from https://savings.bivelio.com/dashboard/install."
+      ? "not ok: BIVELIO_LICENSE_KEY is set but does not verify. Fix it or unset it (without a key the layer runs in COMMUNITY mode). Copy a valid key from https://app.untwice.com/dashboard/install."
       : `not ok: ${err instanceof Error ? err.message : String(err)}`,
   );
 } finally {

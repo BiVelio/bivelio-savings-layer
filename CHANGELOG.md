@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Links go to UnTwice.** What the SDK, the `bvsala` gateway and `init` print, the README
+  and the npm and PyPI metadata now send people to untwice.com (website, pricing,
+  privacy, benchmarks, paper) and to app.untwice.com (account, keys and billing).
+  `report.measure.upgradeUrl` is now `https://app.untwice.com/dashboard/account`.
+  The license and metering API keeps its address, savings.bivelio.com: installed
+  versions, and the `licenseServerUrl` already in your code, keep working unchanged.
+
 ## 1.2.6 — 2026-11-23 — documentation only
 
 No code changes: same surface as 1.2.5. This release refreshes the README that npm

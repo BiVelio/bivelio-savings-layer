@@ -66,7 +66,7 @@ On AI SDK 5, LangChain 0.3, Mastra < 1.68 or `@anthropic-ai/sdk` < 0.103, npm st
   have two exceptions: trimming of superseded tool results in the SDK, and the
   gateway, which works as in 1.2.3), and a key ties the layer
   to savings.bivelio.com (see [Community vs Cloud](#community-vs-cloud)). Prices below.
-- **The evidence is public.** [The paper](https://savings.bivelio.com/paper) (v2.3-r1,
+- **The evidence is public.** [The paper](https://untwice.com/en/paper/) (v2.3-r1,
   revised after an external pre-publication review) gives the method, the results and
   every limitation; the artifacts are in
   [`benchmarks/evidencia`](https://github.com/BiVelio/bivelio-savings-layer/tree/main/benchmarks/evidencia).
@@ -128,7 +128,7 @@ cloud key sends are in [LICENSE-CLOUD.md](https://github.com/BiVelio/bivelio-sav
 pre-publication review: pooled reductions of **31.50 %** and **75.08 %** on a workload
 with 30 % exact repeats, with percentile cluster-bootstrap intervals, four ledgers, and
 every limitation stated.
-Also at **[savings.bivelio.com/paper](https://savings.bivelio.com/paper)**, with the
+Also at **[untwice.com/en/paper](https://untwice.com/en/paper/)**, with the
 arXiv-ready LaTeX in [`docs/paper/main.tex`](https://github.com/BiVelio/bivelio-savings-layer/blob/main/docs/paper/main.tex).
 
 ### Install anywhere, in 60 seconds
@@ -185,8 +185,9 @@ console.log(report.cost.basis);               // "estimated": nothing ran, so th
 `npx @bivelio/savings-layer init` prints the exact three steps for your stack
 (Next.js, Express, Vercel AI SDK, Mastra, LangChain.js, Anthropic/OpenAI SDK) and
 `npx @bivelio/savings-layer doctor` prints the exact configuration for every
-installed coding agent. The published benchmark, run by run, with the raw JSON
-reports, is at **[savings.bivelio.com/en/benchmarks](https://savings.bivelio.com/en/benchmarks)**.
+installed coding agent. The published benchmark, run by run, is at
+**[untwice.com/en/benchmarks](https://untwice.com/en/benchmarks/)**, with the raw JSON
+reports in `docs/benchmarks` on GitHub.
 
 ### Community vs Cloud
 
@@ -242,9 +243,8 @@ BV‑SALA is open core: the npm package is **Apache-2.0** and free — install i
 optional **cloud** is commercial. Its plans are **Measure** (free), **Pro** (per seat),
 **Team** (a number of seats included, plus each extra seat) and **Enterprise** (by
 contract); Pro and Team are paid whether or not you save and carry **no commission** on
-your savings. The prices are above, in [LICENSE-CLOUD.md](https://github.com/BiVelio/bivelio-savings-layer/blob/main/LICENSE-CLOUD.md) §6 and in
-the Published Pricing it refers to,
-**[savings.bivelio.com/pricing](https://savings.bivelio.com/pricing)**. No trial. There is one free license,
+your savings. The prices are above, in [LICENSE-CLOUD.md](https://github.com/BiVelio/bivelio-savings-layer/blob/main/LICENSE-CLOUD.md) §6 and at
+**[untwice.com/en/pricing](https://untwice.com/en/pricing/)**. No trial. There is one free license,
 **Measure** — no card, one organization per verified account, up to 5 seats and 20,000
 requests a day: the layer applies exactly the same levers as with no key, and your
 dashboard shows the real savings — never billed, never part of any commission. What a paid
@@ -278,7 +278,7 @@ gateway verify **offline**; the managed control plane and the revocation kill‑
 are served from BiVelio. Your LLM traffic goes **straight to your provider** —
 BiVelio receives per‑request usage (counts, cost, the model id and opaque ids), never
 prompts, completions or provider keys; [LICENSE-CLOUD.md](https://github.com/BiVelio/bivelio-savings-layer/blob/main/LICENSE-CLOUD.md) §5 lists every field, and
-**[savings.bivelio.com/privacy](https://savings.bivelio.com/privacy)** says how long
+**[untwice.com/en/privacy](https://untwice.com/en/privacy/)** says how long
 each one is kept.
 
 Get a key at **[app.untwice.com](https://app.untwice.com)**.
@@ -311,7 +311,7 @@ key** — and pays a per‑token bill for it — yes: this is exactly where the 
 installs. **Only use ChatGPT or Claude?** Then there is nothing to install: those
 products charge a flat subscription, so there is no per‑token bill to cut. The whole
 story, in plain words:
-**[Where does the saving install?](https://savings.bivelio.com/en/how-it-works)**
+**[Where does the saving install?](https://untwice.com/en/how-it-works/)**
 
 **A coding agent with an API key?** The package also ships a local gateway:
 `bvsala claude` (or `bvsala codex`, `goose`, `qwen`, `opencode`, `kilo`, `gemini`,
@@ -420,13 +420,14 @@ provider, and a request without it is not changed at all:
 ## Check it before you install
 
 What you can check before installing is what we have measured: the published
-benchmark, run by run, with the raw JSON reports linked, at
-**[savings.bivelio.com/en/benchmarks](https://savings.bivelio.com/en/benchmarks)**.
+benchmark, run by run, at
+**[untwice.com/en/benchmarks](https://untwice.com/en/benchmarks/)**, with the raw JSON
+reports in `docs/benchmarks` on GitHub.
 With no keys at all, the layer runs the full savings stack locally on your own
 traffic and reports per request — nothing leaves your machine.
 
 **Upgrading from 0.4?** Every breaking change of 0.5, with a before and after for
-each, is in [Migrating from 0.4 to 0.5](https://savings.bivelio.com/en/migrate-to-0.5).
+each, is in [Migrating from 0.4 to 0.5](https://untwice.com/en/migrate-to-0.5).
 
 <details>
 <summary><b>Full install manual: init + the three steps</b></summary>

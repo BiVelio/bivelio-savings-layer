@@ -133,7 +133,7 @@ export interface SavingsLayer {
  *
  * Open core: no `licenseKey` is needed. Without one the layer runs on the
  * COMMUNITY gate — free, zero telemetry, zero network.
- * A `licenseKey` (from savings.bivelio.com) turns on the paid surfaces: cloud
+ * A `licenseKey` (from app.untwice.com) turns on the paid surfaces: cloud
  * metering, license renewal/revocation and org entitlements. An INVALID or
  * EXPIRED key still fails closed with {@link LicenseError}; only its absence is
  * a working product.
@@ -208,7 +208,7 @@ export function createSavingsLayer(
       "licenseGate-ignorado",
       "[bvsala] Ignoring the injected `licenseGate`: in the published package a license is " +
         "only accepted as a `licenseKey` verified against BiVelio's embedded public key, and the " +
-        "`licenseGate` option was removed in 0.5. Get yours at https://savings.bivelio.com/dashboard/install",
+        "`licenseGate` option was removed in 0.5. Get yours at https://app.untwice.com/dashboard/install",
     );
     config = { ...config, licenseGate: undefined };
   }

@@ -134,7 +134,11 @@ export function eleccionVigente(fuentes: { cookies: string; sesion: string | nul
  * app/components/SoloEnApp.tsx), para que ocupe su sitio desde el primer
  * pintado. Su regla es más específica que la que lo esconde en globals.css,
  * y menos que la de arriba: con una elección hecha, el aviso sigue escondido.
- * Va en su propio `try`: si falla, lo de arriba no cambia.
+ * La misma hoja marca el host para las hojas de estilo (`--en-app`, ver
+ * REGLA_SOLO_EN_APP), y la de la elección hecha la desmarca: sin aviso, el
+ * acceso no tiene por qué compactarse. Va en su propio `try`: si falla, lo de
+ * arriba no cambia. Nada de esto toca la elección ni Google Ads: solo lo que
+ * se ve.
  */
 export function guionPrevioDelAviso(): string {
   const n = JSON.stringify(COOKIE_CONSENTIMIENTO);
@@ -144,7 +148,7 @@ export function guionPrevioDelAviso(): string {
     `c=document.cookie.split(";"),e=!1,i,k,s=null;for(i=0;i<c.length;i++){k=c[i].indexOf("=");` +
     `if(k>0&&c[i].slice(0,k).trim()===n){e=v(c[i].slice(k+1).trim());break}}` +
     `if(!e){try{s=sessionStorage.getItem(n)}catch(x){}e=v(s)}` +
-    `if(e){var h=new CSSStyleSheet();h.replaceSync(".aviso-cookies:not([data-reabierto]){display:none}");` +
+    `if(e){var h=new CSSStyleSheet();h.replaceSync(${JSON.stringify(REGLA_CON_ELECCION)});` +
     `document.adoptedStyleSheets=document.adoptedStyleSheets.concat(h)}}catch(x){}` +
     `try{if(location.hostname===${JSON.stringify(HOST_APP)}){var g=new CSSStyleSheet();g.replaceSync(${JSON.stringify(REGLA_SOLO_EN_APP)});` +
     `document.adoptedStyleSheets=document.adoptedStyleSheets.concat(g)}}catch(x){}`
@@ -152,9 +156,28 @@ export function guionPrevioDelAviso(): string {
 }
 
 /**
- * La regla que el guion previo adopta en app.untwice.com: muestra lo que va
- * escondido hasta saber el host (globals.css: `[data-host-por-saber]`, 0-1-0).
- * Especificidad 0-1-1: gana a esa y pierde con la que esconde el aviso ya
- * elegido (`.aviso-cookies:not([data-reabierto])`, 0-2-0).
+ * La hoja que el guion previo adopta en app.untwice.com, con dos reglas:
+ *  1. Muestra lo que va escondido hasta saber el host (globals.css:
+ *     `[data-host-por-saber]`, 0-1-0). Especificidad 0-1-1: gana a esa y
+ *     pierde con la que esconde el aviso ya elegido
+ *     (`.aviso-cookies:not([data-reabierto])`, 0-2-0).
+ *  2. Marca el host ANTES DEL PRIMER PINTADO para las hojas de estilo:
+ *     `--en-app`, vacía, en <html>. Es un interruptor de CSS: `var(--en-app) X`
+ *     vale X solo en app.untwice.com; en cualquier otro host la variable no
+ *     existe, la declaración no vale y manda la alternativa del `var()`. Lo
+ *     usa el acceso (acceso.css, «Las cookies en el acceso», 3), que allí
+ *     compacta la tarjeta para que el aviso de cookies quepa sin desplazar la
+ *     página. Con un selector no se podría: el HTML es el mismo en todos los
+ *     hosts y una regla que cambiara al hidratar haría saltar la página.
  */
-export const REGLA_SOLO_EN_APP = "html [data-host-por-saber]{display:block}";
+export const REGLA_SOLO_EN_APP = "html [data-host-por-saber]{display:block}html{--en-app: }";
+
+/**
+ * La hoja que el guion previo adopta con una elección ya hecha, en cualquier
+ * host: esconde el aviso (salvo si se reabre desde «Ajustes de cookies») y
+ * quita la marca de app.untwice.com (`--en-app`, ver REGLA_SOLO_EN_APP), para
+ * que el acceso solo compacte su tarjeta mientras el aviso ocupa su sitio. La
+ * de la marca es más específica (`html:root`, 0-1-1, contra `html`, 0-0-1):
+ * gana aunque se adopte antes. En otro host no hay marca que quitar.
+ */
+export const REGLA_CON_ELECCION = ".aviso-cookies:not([data-reabierto]){display:none}html:root{--en-app:initial}";

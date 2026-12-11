@@ -271,7 +271,7 @@ describe("resolveStartupLicense — el arranque, en orden estricto", () => {
     expect(r404).toMatchObject({ ok: false, code: "no-license" });
     expect(!r404.ok && r404.message).toContain("free Measure license");
     expect(!r404.ok && r404.message).toContain("/dashboard/install");
-    expect(!r404.ok && r404.message).toContain("https://savings.bivelio.com/dashboard/account");
+    expect(!r404.ok && r404.message).toContain("https://app.untwice.com/dashboard/account");
   });
 
   it("403, 501, 503, fallo de red y timeout → unreachable, cada uno con SU causa", async () => {

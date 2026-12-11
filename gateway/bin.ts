@@ -251,7 +251,7 @@ Environment:
                              promptCacheTtl to 1h, and then the gateway only measures. On our
                              own Claude Code traffic (one organization, a counterfactual
                              replay, not an A/B) it left a net 2.49% of the list-price bill:
-                             savings.bivelio.com/en/benchmarks.
+                             https://github.com/BiVelio/bivelio-savings-layer/blob/main/docs/benchmarks/2026-10-03/ttl.md
                          When in doubt, the request travels untouched. (Up to 0.4.13 the flag
                          was inverted: "=1 arms". In an A/B always pass it explicitly, =1 or
                          =0, so you do not depend on the installed version.)
@@ -296,7 +296,7 @@ and warns. On a Claude or ChatGPT subscription there is no per-token invoice: th
 metered at list-price equivalent and no saving is credited on it.
 Your prompts, completions and provider keys never reach BiVelio: what it receives is per-request
 usage (token counts, cost, the model id and opaque ids); LICENSE-CLOUD.md §5 lists every field.
-More: savings.bivelio.com`);
+More: untwice.com`);
 }
 
 if (decision.tipo === "ayuda") {
