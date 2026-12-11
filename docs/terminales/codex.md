@@ -105,7 +105,7 @@ does not pay per token**: the figure they see is the list-price equivalent for
 an API key, not an invoice; that is why this traffic is **credited no saving** —
 the same as the subscription OAuth in Claude Code (`docs/PASARELA-F0.md`). (The
 commission on measured savings was an earlier plan and is closed: today the
-gateway is free and the only thing paid for is Savings Cloud, which is
+gateway is free and the only thing paid for is UnTwice Cloud, which is
 optional.) OpenAI neither blesses nor forbids proxying a subscription (silence
 from its staff, unlike Anthropic, which documents it). The stance is identical
 to Claude Code's: zero persistence of `Authorization` / `ChatGPT-Account-ID`, an

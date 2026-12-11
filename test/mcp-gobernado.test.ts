@@ -119,6 +119,8 @@ describe("el marco: JSON-RPC 2.0 por líneas", () => {
     const a = await json(rpc(1, "initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "t", version: "0" } }));
     expect(a).toMatchObject({ jsonrpc: "2.0", id: 1, result: { protocolVersion: "2025-03-26", capabilities: { tools: { listChanged: false } } } });
     expect(a.result.serverInfo.name).toBe("bvsala");
+    // 1.2.7: el producto se llama UnTwice; el nombre del servidor sigue siendo `bvsala`.
+    expect(a.result.serverInfo.title).toBe("UnTwice by BiVelio (local, read-only)");
     const b = await json(rpc(2, "initialize", { protocolVersion: "1999-01-01" }));
     expect(b.result.protocolVersion).toBe("2025-06-18");
   });

@@ -4,6 +4,9 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, it, expect, vi } from "vitest";
 
 import {
+  ACCOUNT_URL,
+  INSTALL_URL,
+  LICENSE_SERVER_URL,
   LicenseRenewer,
   SALIDA_GRATUITA,
   esMarcadorDeClave,
@@ -837,5 +840,20 @@ describe("la copia que viaja en npm (README y guías de terminales)", () => {
     // suscripción se mide a precio de lista equivalente y no se le acredita ahorro.
     expect(codex).toMatch(/no\s+saving\s+credited/);
     expect(codex).not.toMatch(/licencia por asiento|el caso que se monetiza|per-seat licen[cs]e|the case that is monetized/i);
+  });
+});
+
+/**
+ * LA API DE LICENCIAS NO SE MUDA. Las páginas pasaron a untwice.com y la cuenta a
+ * app.untwice.com, pero el gateway recoge y renueva su licencia en LICENSE_SERVER_URL,
+ * y los gateways ya instalados llaman a savings.bivelio.com para siempre: esa
+ * dirección sirve la API sin redirección. Si
+ * alguien la «actualiza» con el resto de enlaces, la suite tiene que caer aquí.
+ */
+describe("la dirección de la API de licencias", () => {
+  it("sigue siendo https://savings.bivelio.com; las páginas de la cuenta van a app.untwice.com", () => {
+    expect(LICENSE_SERVER_URL).toBe("https://savings.bivelio.com");
+    expect(ACCOUNT_URL).toBe("https://app.untwice.com/dashboard/account");
+    expect(INSTALL_URL).toBe("https://app.untwice.com/dashboard/install");
   });
 });

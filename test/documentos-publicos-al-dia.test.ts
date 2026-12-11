@@ -74,7 +74,10 @@ describe("A2-25 · SECURITY.md, PUBLISHING.md y la cabecera de publish.yml dicen
       expect(texto).toMatch(/open core/i);
       expect(texto).toMatch(/configured but invalid[^.]*fails? closed/i);
     }
-    expect(publicar).toContain("Savings Cloud");
+    // 1.2.7: la nube opcional se llama «UnTwice Cloud», también en publish.yml.
+    expect(publicar).toContain("UnTwice Cloud");
+    expect(publicar).not.toContain("Savings Cloud");
+    expect(cabecera).toContain("governs UnTwice Cloud");
   });
 
   it("el código sigue siendo open core (si esto cambia, hay que reescribir los tres textos)", () => {
