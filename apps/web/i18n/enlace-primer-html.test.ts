@@ -43,13 +43,14 @@ describe("el servidor pinta el enlace con el host que le pasa el layout del pane
     );
   });
 
-  it("en savings, sin host (las páginas estáticas) o fuera del proveedor: el Link de siempre, como hoy", () => {
+  it("en savings, sin host (las páginas estáticas) o fuera del proveedor: un <a> normal a la misma ruta, en la misma pestaña (desde el 11-12-2026 /pricing se ha mudado a untwice.com y el 308 la lleva allí; el Link de Next la pediría con un fetch que la CSP bloquea)", () => {
+    const html = '<a aria-label="Condiciones de la oferta" href="/es/pricing#oferta">condiciones</a>';
     for (const encendido of ["", "1"]) {
       vi.stubEnv("BVSALA_CUENTAS_EN_APP_UNTWICE", encendido);
       for (const host of ["savings.bivelio.com", "bivelio-savings-web.vercel.app", null, ""]) {
-        expect(conHost(host), `${host} [3A ${encendido || "off"}]`).toBe('<a href="/es/pricing#oferta" data-next-intl="">condiciones</a>');
+        expect(conHost(host), `${host} [3A ${encendido || "off"}]`).toBe(html);
       }
-      expect(renderToStaticMarkup(condiciones)).toBe('<a href="/es/pricing#oferta" data-next-intl="">condiciones</a>');
+      expect(renderToStaticMarkup(condiciones)).toBe(html);
     }
   });
 

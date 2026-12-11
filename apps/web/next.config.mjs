@@ -201,11 +201,17 @@ const nextConfig = {
    * variante del mismo problema que esto viene a cerrar.
    */
   /*
-   * `/migrate-to-0.5` SIN IDIOMA. El punto de «0.5» hace que el `matcher` del
-   * middleware la tome por un fichero (excluye toda ruta con un punto), así que
-   * no se le negociaba idioma: `[locale]` recibía «migrate-to-0.5» y la respuesta
-   * era un 500. Es la URL corta que se comparte en notas de versión y correos, y
-   * la guía solo existe en inglés con su `canonical` en /en: va ahí directamente.
+   * `/migrate-to-0.5` SIN IDIOMA ya no se redirige aquí (fase 4, 11-12-2026).
+   * Aquí iba con un 301 a `/en/migrate-to-0.5` en el mismo host: el `matcher`
+   * del middleware excluía entonces toda ruta con un punto, y ya no. Ahora la
+   * ve el middleware, como a cualquier otra página: en savings.bivelio.com
+   * y su copia es un solo 308 a la gemela inglesa de untwice.com
+   * (https://untwice.com/en/migrate-to-0.5), y no dos saltos (este 301 y
+   * luego el 308); en app.untwice.com, un 307 allí mismo. En los demás hosts
+   * (desarrollo, previews), y si volviera a esperar a su gemela
+   * (`ESPERAN_A_SU_GEMELA`, lib/hosts/reglas.ts, vacía desde el 11-12-2026),
+   * next-intl le pone el idioma (307, en el mismo host; la página existe en
+   * los doce, con la canónica en /en).
    */
   /*
    * `/.well-known/llms.txt` y `/.well-known/llms-full.txt` (auditoría SEO,
@@ -218,7 +224,6 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/landing.html", destination: "/", statusCode: 301 },
-      { source: "/migrate-to-0.5", destination: "/en/migrate-to-0.5", statusCode: 301 },
       { source: "/.well-known/llms.txt", destination: "/llms.txt", statusCode: 308 },
       { source: "/.well-known/llms-full.txt", destination: "/llms-full.txt", statusCode: 308 },
     ];

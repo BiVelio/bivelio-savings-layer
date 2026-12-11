@@ -201,7 +201,8 @@ describe("llms.txt (formato de llmstxt.org)", () => {
 describe("llms.txt se anuncia", () => {
   it("la portada lo enlaza desde el <head> (`<link rel=\"alternate\" type=\"text/plain\">`)", () => {
     const portada = readFileSync(`${RAIZ}apps/web/app/[locale]/page.tsx`, "utf8");
-    expect(portada).toMatch(/alternates:\s*\{[^\n]*types:\s*\{\s*"text\/plain":\s*absolute\("\/llms\.txt"\)\s*\}/);
+    // Donde vive (`dondeVive`): desde el 11-12-2026 (UnTwice #17), el de untwice.com (el de savings solo si volviera a esperar a su gemela).
+    expect(portada).toMatch(/alternates:\s*\{[^\n]*types:\s*\{\s*"text\/plain":\s*dondeVive\(absolute\("\/llms\.txt"\)\)\s*\}/);
   });
 });
 

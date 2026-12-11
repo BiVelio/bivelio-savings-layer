@@ -26,11 +26,29 @@ jobs:
   vigilar:
     runs-on: ubuntu-latest
     steps:
-      - name: La landing responde
-        run: |
-          codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://savings.bivelio.com/es)
-          echo "landing: $codigo"
-          [ "$codigo" = "200" ] || { echo "::error::La landing devolvió $codigo"; exit 1; }
+      # EL ORDEN DE LOS PASOS, Y POR QUÉ CADA UNO CORRE AUNQUE FALLE OTRO
+      # (11-12-2026).
+      #
+      # Primero, LO CRÍTICO: lo que, si se rompe, deja sin producto a los
+      # clientes que ya lo tienen instalado. La pareja de claves de firma, la
+      # lista de revocaciones, (c) la API de licencias que no redirige y los
+      # candados. Después, LA MUDANZA A untwice.com: app.untwice.com y las
+      # imágenes de los correos, (d) el acceso, (a) la portada y (b) la muestra
+      # de la fase 4.
+      #
+      # Y cada paso, salvo el primero, lleva `if: ${{ !cancelled() }}`. Sin eso,
+      # GitHub se salta todos los pasos que siguen a uno que falla: un fallo de
+      # untwice.com (o de cualquier otro paso) dejaría sin mirar lo que venga
+      # detrás, y un primer fallo escondería el segundo. El orden pone lo
+      # crítico delante; el `if` asegura que, pase lo que pase antes, la sonda
+      # de la firma y las revocaciones se ejecutan SIEMPRE. Las dos cosas
+      # juntas son lo más fácil de leer: no hay que adivinar qué paso puede
+      # tapar a cuál.
+      #
+      # EL AVISO NO CAMBIA. Ningún paso lleva `continue-on-error`: si falla
+      # CUALQUIERA, el trabajo acaba en rojo, y ese rojo es el que hace que
+      # GitHub mande el correo (arriba). No hay un paso de aviso aparte que
+      # mantener.
 
       # LA SONDA MÁS IMPORTANTE. Si la privada del despliegue deja de ser pareja
       # de la pública que el SDK embebe, la emisión de licencias sigue
@@ -53,11 +71,59 @@ jobs:
             exit 1
           }
 
+      - name: La lista de revocaciones se sirve firmada
+        if: ${{ !cancelled() }}
+        run: |
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://savings.bivelio.com/licenses/revocations)
+          echo "revocaciones: $codigo"
+          [ "$codigo" = "200" ] || { echo "::error::/licenses/revocations devolvió $codigo"; exit 1; }
+
+      # (c) Lo que llaman los programas ya instalados NO redirige NUNCA (plan v2
+      # de la migración, §2 A y B): una redirección pierde la clave por el
+      # camino y, a las 72 h, el producto del cliente deja de funcionar. Se
+      # exige el código de siempre Y que no haya ningún destino.
+      - name: La API de licencias, las revocaciones y la sonda de firma no redirigen
+        if: ${{ !cancelled() }}
+        run: |
+          fallos=0
+          sin_redireccion() {
+            lectura=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 --retry 2 "https://savings.bivelio.com$1") || lectura="000"
+            echo "$1: «$lectura» (se espera «$2 », sin destino)"
+            [ "$lectura" = "$2 " ] || { echo "::error::https://savings.bivelio.com$1 devolvió «$lectura»; se esperaba $2 sin redirección"; fallos=1; }
+          }
+          sin_redireccion /api/license/current   401
+          sin_redireccion /licenses/revocations  200
+          sin_redireccion /api/health/signing    200
+          exit $fallos
+
+      # Que los candados sigan cerrados. Un 200 aquí significaría que el ingest
+      # acepta uso sin credencial, o que el cron de degradación es disparable por
+      # cualquiera.
+      - name: Los candados siguen cerrados
+        if: ${{ !cancelled() }}
+        run: |
+          fallos=0
+          comprobar() {
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$2" ${3:+-X "$3"})
+            echo "$1: $codigo (se espera $4)"
+            [ "$codigo" = "$4" ] || { echo "::error::$1 devolvió $codigo, se esperaba $4"; fallos=1; }
+          }
+          comprobar "metering sin clave" https://savings.bivelio.com/api/metering/usage POST 401
+          comprobar "cron de impago"     https://savings.bivelio.com/api/cron/dunning     GET  401
+          comprobar "cron de invariante" https://savings.bivelio.com/api/cron/invariantes GET  401
+          comprobar "cron de cierre"     https://savings.bivelio.com/api/cron/cierre-extractos   GET  401
+          comprobar "cron de facturación" https://savings.bivelio.com/api/cron/facturar-extractos GET  401
+          comprobar "cron de retención"  https://savings.bivelio.com/api/cron/retencion          GET  401
+          exit $fallos
+
+      # ─── La mudanza a untwice.com ─────────────────────────────────────────
+      #
       # Las cuentas viven en app.untwice.com desde el 10-12-2026, y los correos
       # ya enviados enlazan su logo y las escenas de untwice.com: si cualquiera
       # de los cuatro deja de responder, nadie entra o los correos salen rotos.
       # Mismo job, cuatro curl más: no añade ejecuciones (repo público).
       - name: app.untwice.com y las imágenes de los correos responden
+        if: ${{ !cancelled() }}
         run: |
           fallos=0
           comprobar() {
@@ -73,27 +139,90 @@ jobs:
           comprobar "escena de los correos"      https://untwice.com/correo/verificar.jpg
           exit $fallos
 
-      - name: La lista de revocaciones se sirve firmada
+      # FASE 4 (11-12-2026): las páginas públicas de savings.bivelio.com se
+      # mudan a untwice.com con 308 de un día, cada una cuando su gemela está
+      # (lib/hosts/reglas.ts; decisión del CEO: «no dejes nada, lo quiero todo
+      # migrado y totalmente controlado»), y la cuenta vive en app.untwice.com
+      # (fase 3A). Los pasos (a), (b), (c) y (d) lo vigilan desde fuera, dentro
+      # de este mismo trabajo: no añaden ejecuciones ni crons (repo público,
+      # minutos gratis). (c) va con lo crítico, arriba; (d), (a) y (b), aquí.
+      # hosts-y-redirecciones.test.ts comprueba que lo que esperan aquí es lo
+      # que dice la tabla, y este orden.
+      #
+      # (d) La cuenta: el acceso de savings lleva con 307 («ahora está allí»,
+      # nunca 308: así la vuelta atrás funciona) a la misma página de
+      # app.untwice.com, y esa responde 200.
+      - name: El acceso de savings va a app.untwice.com (307 de /es/login a app.untwice.com/es/login)
+        if: ${{ !cancelled() }}
         run: |
-          codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://savings.bivelio.com/licenses/revocations)
-          echo "revocaciones: $codigo"
-          [ "$codigo" = "200" ] || { echo "::error::/licenses/revocations devolvió $codigo"; exit 1; }
+          lectura=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 --retry 2 https://savings.bivelio.com/es/login) || lectura="000"
+          echo "acceso de savings: $lectura"
+          [ "$lectura" = "307 https://app.untwice.com/es/login" ] || { echo "::error::https://savings.bivelio.com/es/login devolvió «$lectura»; se esperaba 307 hacia https://app.untwice.com/es/login"; exit 1; }
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 https://app.untwice.com/es/login) || codigo=000
+          echo "acceso de app.untwice.com: $codigo"
+          [ "$codigo" = "200" ] || { echo "::error::https://app.untwice.com/es/login devolvió $codigo"; exit 1; }
 
-      # Que los candados sigan cerrados. Un 200 aquí significaría que el ingest
-      # acepta uso sin credencial, o que el cron de degradación es disparable por
-      # cualquiera.
-      - name: Los candados siguen cerrados
+      # (a) La portada en español: EXACTAMENTE 308 hacia https://untwice.com/es/,
+      # y esa responde 200. Un 200 en savings (un Instant Rollback, o un
+      # despliegue sin la fase 4) también avisa: llega el correo y se decide.
+      - name: La portada de savings se ha mudado (308 a untwice.com/es/) y untwice.com/es/ responde
+        if: ${{ !cancelled() }}
+        run: |
+          lectura=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 --retry 2 https://savings.bivelio.com/es) || lectura="000"
+          echo "portada de savings: $lectura"
+          [ "$lectura" = "308 https://untwice.com/es/" ] || { echo "::error::https://savings.bivelio.com/es devolvió «$lectura»; se esperaba 308 hacia https://untwice.com/es/"; exit 1; }
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 https://untwice.com/es/) || codigo=000
+          echo "portada de untwice.com: $codigo"
+          [ "$codigo" = "200" ] || { echo "::error::https://untwice.com/es/ devolvió $codigo"; exit 1; }
+
+      # (b) Una muestra de la tabla de la fase 4, una fila por clase de página
+      # (cada idioma de untwice.com, dos de los ocho que van al inglés, una
+      # guía, las legales y llms.txt). Cada fila dice lo que la tabla dice HOY
+      # (si no, falla hosts-y-redirecciones.test.ts):
+      #  - `mudada RUTA GEMELA`: 308 hacia su gemela EXACTA, y la gemela
+      #    responde 200. La caducidad de un día (`max-age=86400`) es la que deja
+      #    deshacer la mudanza en 24 h: sin ella, cada navegador guardaría el
+      #    308 para siempre, así que si falta es un fallo, con su correo.
+      #  - `espera RUTA GEMELA`: para lo que espera a su gemela
+      #    (`ESPERAN_A_SU_GEMELA`). Savings la sirve (200, sin destino); de la
+      #    gemela que tendrá solo se apunta el código, sin fallar. HOY NO LA USA
+      #    NINGUNA FILA: la lista está vacía desde el 11-12-2026, cuando UnTwice
+      #    #17 publicó en untwice.com las guías, el paper, la migración y
+      #    llms*.txt con canónicas propias, y las cuatro filas que esperaban (el
+      #    índice de guías, una guía, el paper y llms.txt) pasaron a
+      #    `mudada`. Se queda para el día que haga falta devolver algo a
+      #    savings: entonces, `mudada` → `espera` en su fila, y la fila en la
+      #    tabla.
+      - name: Una muestra de la fase 4 va a su gemela EXACTA de untwice.com (y la gemela responde), o se sirve en savings mientras la espera
+        if: ${{ !cancelled() }}
         run: |
           fallos=0
-          comprobar() {
-            codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$2" ${3:+-X "$3"})
-            echo "$1: $codigo (se espera $4)"
-            [ "$codigo" = "$4" ] || { echo "::error::$1 devolvió $codigo, se esperaba $4"; fallos=1; }
+          mudada() {
+            cabeceras=$(mktemp)
+            lectura=$(curl -s -o /dev/null -D "$cabeceras" -w '%{http_code} %{redirect_url}' --max-time 20 --retry 2 "https://savings.bivelio.com$1") || lectura="000"
+            echo "$1: $lectura"
+            [ "$lectura" = "308 $2" ] || { echo "::error::https://savings.bivelio.com$1 devolvió «$lectura»; se esperaba 308 hacia $2"; fallos=1; }
+            grep -qi '^cache-control:.*max-age=86400' "$cabeceras" || { echo "::error::https://savings.bivelio.com$1 no trae Cache-Control con max-age=86400 (el 308 se guardaría para siempre)"; fallos=1; }
+            rm -f "$cabeceras"
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 "$2") || codigo=000
+            echo "  $2: $codigo"
+            [ "$codigo" = "200" ] || { echo "::error::$2 devolvió $codigo"; fallos=1; }
           }
-          comprobar "metering sin clave" https://savings.bivelio.com/api/metering/usage POST 401
-          comprobar "cron de impago"     https://savings.bivelio.com/api/cron/dunning     GET  401
-          comprobar "cron de invariante" https://savings.bivelio.com/api/cron/invariantes GET  401
-          comprobar "cron de cierre"     https://savings.bivelio.com/api/cron/cierre-extractos   GET  401
-          comprobar "cron de facturación" https://savings.bivelio.com/api/cron/facturar-extractos GET  401
-          comprobar "cron de retención"  https://savings.bivelio.com/api/cron/retencion          GET  401
+          # Hoy no la usa ninguna fila (ver arriba): se queda para poder devolver algo a savings.
+          # shellcheck disable=SC2329
+          espera() {
+            lectura=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 --retry 2 "https://savings.bivelio.com$1") || lectura="000"
+            echo "$1: «$lectura» (espera a su gemela: se espera «200 », sin destino)"
+            [ "$lectura" = "200 " ] || { echo "::error::https://savings.bivelio.com$1 devolvió «$lectura»; espera a su gemela y se esperaba 200 sin redirección"; fallos=1; }
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 "$2") || codigo=000
+            echo "  su gemela, $2: $codigo (aún no se exige)"
+          }
+          mudada /en/how-it-works                     https://untwice.com/en/how-it-works/
+          mudada /es/benchmarks                       https://untwice.com/es/benchmarks/
+          mudada /ca/guides                           https://untwice.com/ca/guides/
+          mudada /fr/guides/reduce-openai-api-costs   https://untwice.com/fr/guides/reduce-openai-api-costs/
+          mudada /de/paper                            https://untwice.com/en/paper/
+          mudada /es/pricing                          https://untwice.com/es/pricing/
+          mudada /it/privacy                          https://untwice.com/en/privacy/
+          mudada /llms.txt                            https://untwice.com/llms.txt
           exit $fallos

@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { CABECERA } from "@/app/[locale]/paper/contenido";
+import { absolute, dondeVive } from "@/i18n/site";
 import { serializarJsonLd } from "@/lib/seo/datos-estructurados";
 
 import { articuloAcademico, metaDeCitacion, URL_DEL_ARTICULO } from "./citacion";
@@ -36,7 +37,9 @@ describe("las etiquetas citation_* del artículo", () => {
   it("el DOI y la página del resumen son los de la edición indexable", () => {
     expect(meta.citation_doi).toBe(EDICION_PAPER.doi);
     expect(meta.citation_abstract_html_url).toBe(URL_DEL_ARTICULO);
-    expect(new URL(URL_DEL_ARTICULO).pathname).toBe("/en/paper");
+    // La de /en/paper, donde vive (fase 4): desde el 11-12-2026 (UnTwice #17), su gemela de untwice.com.
+    expect(URL_DEL_ARTICULO).toBe(dondeVive(absolute("/en/paper")));
+    expect(URL_DEL_ARTICULO).toBe("https://untwice.com/en/paper/");
   });
 });
 

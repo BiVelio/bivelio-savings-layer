@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { locales } from "@/i18n/config";
 import { idDeTitulo, leerMarkdown, type Bloque } from "@/lib/guia-migracion/markdown";
+import { gemelaEnElSitioPublico } from "@/lib/hosts/reglas";
 
 import sitemap from "../../sitemap";
 import { palabras, rutaSinIdioma } from "./articulo";
@@ -25,7 +26,8 @@ import { GUIAS, idiomasDe, urlDeGuia } from "./registry";
  * - Cada cifra del texto (fuera de los bloques de código) está en la lista de
  *   abajo con su fuente. Una cifra nueva sin fuente rompe el test: no se
  *   publica un número inventado.
- * - El sitemap anuncia el índice y cada guía en cada idioma traducido.
+ * - El sitemap anuncia el índice y cada guía en cada idioma traducido, mientras
+ *   sigan en savings (fase 4: lo que se muda a untwice.com sale del sitemap).
  */
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), "content");
@@ -317,10 +319,13 @@ describe("lo que corrigió la segunda revisión del PR #620", () => {
 });
 
 describe("el sitemap", () => {
-  it("anuncia el índice y cada guía en cada idioma en que existen, una sola vez cada URL", () => {
+  it("anuncia el índice y cada guía en cada idioma en que existen, una sola vez cada URL (ninguna, si se ha mudado a untwice.com)", () => {
     const urls = sitemap().map((e) => e.url);
     for (const slug of [undefined, ...GUIAS.map((g) => g.slug)]) {
-      for (const l of idiomasDe(slug)) expect(urls.filter((x) => x === urlDeGuia(slug, l)), `${l} ${slug ?? "índice"}`).toHaveLength(1);
+      for (const l of idiomasDe(slug)) {
+        const seQueda = gemelaEnElSitioPublico(new URL(urlDeGuia(slug, l)).pathname, "") === null;
+        expect(urls.filter((x) => x === urlDeGuia(slug, l)), `${l} ${slug ?? "índice"}`).toHaveLength(seQueda ? 1 : 0);
+      }
     }
     // Ninguna URL de guía en un idioma sin traducción (su canonical es /en).
     for (const u of urls) {

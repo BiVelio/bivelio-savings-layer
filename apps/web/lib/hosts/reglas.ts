@@ -1,3 +1,4 @@
+import { GUIAS } from "@/app/[locale]/guides/lista";
 import { locales } from "@/i18n/config";
 
 /**
@@ -12,8 +13,8 @@ import { locales } from "@/i18n/config";
  *  - `bivelio-savings-web.vercel.app`: la copia de Vercel. Mismas reglas que
  *    savings, aplicadas aquí y por RUTAS (nunca con la redirección de dominio
  *    entero del panel de Vercel, que se llevaría también la API y los crons).
- *  - `app.untwice.com`: donde vivirán las cuentas (acceso, alta, panel, cuenta
- *    y pago). En la fase 0 todavía no resuelve.
+ *  - `app.untwice.com`: donde viven las cuentas (acceso, alta, panel, cuenta
+ *    y pago) desde el 10-12-2026. En la fase 0 todavía no resolvía.
  *
  * LA REGLA VA AL REVÉS: solo se redirige lo que esta función nombra; todo lo
  * demás se sirve tal cual. Es una función pura (sin `next/*`, sin red) para que
@@ -21,14 +22,15 @@ import { locales } from "@/i18n/config";
  * comprobar, host por host, que la API, los ficheros y las imágenes
  * `opengraph-image` no se mueven.
  *
- * Dos reglas:
+ * Tres reglas:
  *
  *  1. EN app.untwice.com (siempre, pero solo en ese host): la portada lleva al
  *     acceso —o al panel, si el navegador trae una cookie de sesión—, y las
- *     páginas públicas llevan a la misma ruta de savings.bivelio.com. Las
- *     páginas de cuenta, la API y los ficheros se sirven. Ahí no hay portada:
- *     los enlaces «al inicio» de sus páginas salen al sitio público
- *     (`enlaceEnElHostDeCuentas`).
+ *     páginas públicas (y /llms.txt y /llms-full.txt) llevan, con 307, a su
+ *     gemela de untwice.com (la de la regla 3); si alguna volviera a esperar a
+ *     su gemela, a la misma ruta de savings.bivelio.com. Las páginas de cuenta, la API y
+ *     los ficheros se sirven. Ahí no hay portada: los enlaces «al inicio» de
+ *     sus páginas salen al sitio público (`enlaceEnElHostDeCuentas`).
  *  2. LA FASE 3A, detrás de un interruptor APAGADO por defecto
  *     (`BVSALA_CUENTAS_EN_APP_UNTWICE=1`): en savings.bivelio.com y en la copia
  *     de Vercel, las páginas de cuenta y `/auth/callback` llevan a la misma ruta
@@ -36,8 +38,21 @@ import { locales } from "@/i18n/config";
  *     (las que imprimen los programas instalados) se lleva el de la cookie
  *     `NEXT_LOCALE`, si la hay, en el mismo salto.
  *
- * Todo es 307 («ahora está allí»): el navegador no guarda el 307 y nunca
- * convierte un envío en una visita.
+ *  3. LA FASE 4 (sin interruptor: es el despliegue el que la trae o no): en
+ *     savings.bivelio.com y en la copia de Vercel, cada página pública de la
+ *     tabla `GEMELAS` —todas, /pricing y /privacy incluidas— y los dos
+ *     ficheros de la raíz (`FICHEROS_CON_GEMELA`) llevan a su gemela de
+ *     untwice.com con 308 y caducidad de un día (`gemelaEnElSitioPublico`,
+ *     `CADUCIDAD_DE_LA_MUDANZA`), salvo las que esperan a su gemela
+ *     (`ESPERAN_A_SU_GEMELA`). Esa lista está VACÍA desde el 11-12-2026: ese
+ *     día UnTwice #17 publicó las guías, el paper, la guía de migración y
+ *     /llms*.txt con canónicas propias (comprobado con GET), y desde entonces
+ *     se muda TODO lo de la tabla.
+ *
+ * Las de cuenta son 307 («ahora está allí»): el navegador no guarda el 307 y
+ * nunca convierte un envío en una visita. Las de la fase 4 son 308 («se ha
+ * mudado»: Google pasa la posición a la nueva), pero con `max-age` de un día
+ * para que, si hay que deshacerla, cada navegador la olvide en 24 h.
  *
  * CÓMO SE ENCIENDE Y CÓMO SE APAGA (H7). El valor del interruptor se fija AL
  * CONSTRUIR el despliegue (ver `cuentasEnAppUntwice`) y, además, Vercel ata las
@@ -60,11 +75,19 @@ import { locales } from "@/i18n/config";
 export const HOST_APP = "app.untwice.com";
 export const HOST_SAVINGS = "savings.bivelio.com";
 export const HOST_COPIA_VERCEL = "bivelio-savings-web.vercel.app";
-/** El sitio público. Hoy solo tiene `/en/` y `/es/` (ca y fr llegan en la fase 4). */
+/** El sitio público. */
 export const HOST_SITIO_PUBLICO = "untwice.com";
+/**
+ * Los idiomas de la portada de untwice.com que enlazan LOS CORREOS
+ * (lib/correo/carcasa-untwice.ts). Se quedan en en y es A PROPÓSITO aunque
+ * untwice.com ya sirva ca y fr: los correos son comunes con Privacy, Shield y
+ * GPOS y cualquier cambio en ellos necesita el OK expreso del CEO. Las
+ * redirecciones de la fase 4 y los enlaces «al inicio» de app.untwice.com usan
+ * `IDIOMAS_DE_LAS_GEMELAS`.
+ */
 export const IDIOMAS_DEL_SITIO_PUBLICO: readonly string[] = ["en", "es"];
 
-/** La portada del sitio público en un idioma; los que aún no tiene, en inglés. */
+/** La portada del sitio público en un idioma (la de los correos: ver arriba); los demás, en inglés. */
 export function portadaDelSitioPublico(idioma: string | null | undefined): string {
   const elegido = IDIOMAS_DEL_SITIO_PUBLICO.includes(idioma ?? "") ? idioma : "en";
   return `https://${HOST_SITIO_PUBLICO}/${elegido}/`;
@@ -157,6 +180,27 @@ export type ClaseDeRuta = "portada" | "cuenta" | "publica" | "otra";
  * o `..` tras un `%2F` no es ninguna página de la tabla: «otra», se sirve.
  */
 export function clasificar(pathname: string): { idioma: string | null; clase: ClaseDeRuta } {
+  const { idioma, resto } = leerRuta(pathname);
+  if (resto === null) return { idioma, clase: "otra" };
+  const ruta = resto.join("/");
+
+  if (resto.length === 0) return { idioma, clase: "portada" };
+  // Una imagen no es una página, cuelgue de donde cuelgue (plan §2 F).
+  if (IMAGENES_DE_METADATOS.has(resto[resto.length - 1]!)) return { idioma, clase: "otra" };
+  if (resto[0] === "dashboard") return { idioma, clase: "cuenta" };
+  if (CUENTA_EXACTAS.has(ruta)) return { idioma, clase: "cuenta" };
+  if (resto[0] === "invitacion" && resto.length === 2) return { idioma, clase: "cuenta" };
+  if (PUBLICAS_EXACTAS.has(ruta)) return { idioma, clase: "publica" };
+  if (resto[0] === "guides" && resto.length === 2) return { idioma, clase: "publica" };
+  return { idioma, clase: "otra" };
+}
+
+/**
+ * La ruta como la compara `clasificar` (ver arriba): descodificada entera,
+ * partida en segmentos en minúsculas y con el idioma, si lo lleva, aparte.
+ * `resto: null` si no se puede descodificar o esconde `.` o `..`.
+ */
+function leerRuta(pathname: string): { idioma: string | null; resto: string[] | null } {
   let texto: string | null;
   try {
     texto = decodeURIComponent(pathname);
@@ -169,18 +213,190 @@ export function clasificar(pathname: string): { idioma: string | null; clase: Cl
     .map((s) => s.toLowerCase());
   const idioma = idiomaValido(segmentos[0]);
   const resto = idioma ? segmentos.slice(1) : segmentos;
-  const ruta = resto.join("/");
+  if (texto === null || resto.some((s) => s === "." || s === "..")) return { idioma, resto: null };
+  return { idioma, resto };
+}
 
-  if (texto === null || resto.some((s) => s === "." || s === "..")) return { idioma, clase: "otra" };
-  if (resto.length === 0) return { idioma, clase: "portada" };
-  // Una imagen no es una página, cuelgue de donde cuelgue (plan §2 F).
-  if (IMAGENES_DE_METADATOS.has(resto[resto.length - 1]!)) return { idioma, clase: "otra" };
-  if (resto[0] === "dashboard") return { idioma, clase: "cuenta" };
-  if (CUENTA_EXACTAS.has(ruta)) return { idioma, clase: "cuenta" };
-  if (resto[0] === "invitacion" && resto.length === 2) return { idioma, clase: "cuenta" };
-  if (PUBLICAS_EXACTAS.has(ruta)) return { idioma, clase: "publica" };
-  if (resto[0] === "guides" && resto.length === 2) return { idioma, clase: "publica" };
-  return { idioma, clase: "otra" };
+// ─── Fase 4 · las páginas públicas se mudan a untwice.com (plan v2, §3.4) ────
+
+/**
+ * Los idiomas en que untwice.com tiene las gemelas de las páginas públicas.
+ * Comprobado con GET el 11-12-2026: /{en,es,ca,fr}/ y sus how-it-works/,
+ * benchmarks/, guides/, las 7 guías, paper/, kit/, pricing/, privacy/ y
+ * migrate-to-0.5 dan 200 (las guías, desde UnTwice #17); /de/ da 404.
+ * Los otros ocho idiomas de la app (de, id, it, nl, pl, pt, tr, vi) van a la
+ * inglesa (plan §3.3).
+ */
+export const IDIOMAS_DE_LAS_GEMELAS: readonly string[] = ["en", "es", "ca", "fr"];
+
+/**
+ * LA TABLA DE LA FASE 4 (plan §3.4), la única: cada página pública de la app
+ * (su ruta sin idioma, en minúsculas, como la deja `clasificar`; "" es la
+ * portada y "guides/*", cada guía) → su gemela en untwice.com, detrás de
+ * `/{idioma}/`. Con barra final, que es como sirve untwice.com (sin ella
+ * responde un 308 más), salvo la guía de migración: untwice.com la sirve SIN
+ * barra y con ella responde 308 hacia la de sin barra (GET, 11-12-2026). Sin
+ * idioma, mira `NEGOCIAN_EL_IDIOMA`. Además de estas, los dos FICHEROS DE LA
+ * RAÍZ de abajo.
+ *
+ * /pricing y /privacy ESTÁN, como todas. Decisión del CEO del 11-12-2026: «no
+ * dejes nada, lo quiero todo migrado y totalmente controlado». Sus gemelas de
+ * untwice.com (/{en,es,ca,fr}/pricing/ y /privacy/, UnTwice #15) dicen lo
+ * mismo en lo sustancial (precios, condiciones y la línea de titularidad con
+ * el EIN; privacidad añade las cookies de untwice.com y app.untwice.com), y
+ * /pricing/ y /privacy/ sin idioma eligen el idioma allí (GET, 11-12-2026).
+ *
+ * Que una página esté aquí y no en `ESPERAN_A_SU_GEMELA` la muda.
+ */
+const GEMELAS: ReadonlyMap<string, string> = new Map([
+  ["", ""],
+  ["how-it-works", "how-it-works/"],
+  ["pricing", "pricing/"],
+  ["privacy", "privacy/"],
+  ["benchmarks", "benchmarks/"],
+  ["guides", "guides/"],
+  ["guides/*", "guides/*/"],
+  ["paper", "paper/"],
+  ["migrate-to-0.5", "migrate-to-0.5"],
+  ["kit", "kit/"],
+]);
+
+/**
+ * LAS PÁGINAS QUE untwice.com SIRVE TAMBIÉN SIN IDIOMA, eligiéndolo él: la
+ * portada (`/`), `/pricing/` y `/privacy/`. Comprobado con GET el 11-12-2026:
+ * con `Accept-Language: es` responden 307 a /es/…; sin esa cabecera, a /en/….
+ * Su ruta sin idioma de savings (`/`, `/pricing`, `/privacy`) va ahí, y no a
+ * la inglesa: así cada cual acaba en su idioma, y el 308 sigue dependiendo
+ * solo de la URL. Las demás páginas sin idioma van a la inglesa: en
+ * untwice.com, /how-it-works/ y /guides/ dan 404, y /benchmarks/, /paper/ y
+ * /kit/ llevan siempre a /en/ (GET, 11-12-2026).
+ */
+const NEGOCIAN_EL_IDIOMA: ReadonlySet<string> = new Set(["", "pricing", "privacy"]);
+
+/**
+ * LO DE LA TABLA QUE ESPERA A SU GEMELA Y NO SE MUDA, Y POR QUÉ (página, o
+ * fichero de la raíz con su `/` delante, → motivo). El plan (§3.4) muda las públicas «página a
+ * página, y cada una solo cuando su gemela existe y conserva sus funciones», y
+ * el CEO lo quiere todo así: «no dejes nada, lo quiero todo migrado y
+ * totalmente controlado» (11-12-2026). Lo que espera aquí no se queda fuera
+ * de la mudanza: se muda en cuanto su gemela está, quitando su fila.
+ *
+ * VACÍA DESDE EL 11-12-2026, CUANDO UnTwice #17 PUBLICÓ GUÍAS, PAPER,
+ * MIGRACIÓN Y llms CON CANÓNICAS PROPIAS. Hasta ese día esperaban aquí el
+ * índice de guías, las guías, el paper, la guía de migración y /llms*.txt.
+ * Lo que se vio con GET ese día, ya con UnTwice #17 en producción: las 28
+ * guías (/{en,es,ca,fr}/guides/{las 7}/) dan 200; guides/ y cada guía
+ * declaran su canónica en untwice.com, en su idioma; paper/ y
+ * migrate-to-0.5, en la edición inglesa de untwice.com
+ * (untwice.com/en/paper/ y untwice.com/en/migrate-to-0.5); su sitemap lista
+ * 66 URL, las guías y el paper entre ellas, y su llms.txt y su llms-full.txt
+ * enlazan las 7 guías en untwice.com. Desde entonces se muda TODO lo de la
+ * tabla, y app.untwice.com manda cada página pública a su gemela.
+ *
+ * EL MECANISMO SE QUEDA (y su prueba, en hosts-y-redirecciones.test.ts, con
+ * una lista de ejemplo), para el día que haga falta devolver algo a savings.
+ * Mientras algo esté aquí, para ello no cambia nada: savings lo sirve,
+ * app.untwice.com lo manda allí (307, como desde la fase 1), el sitemap de
+ * savings lo anuncia, sus canónicas vuelven a savings y sus enlaces son el
+ * `Link` de siempre.
+ *
+ * PARA DEVOLVER ALGO A SAVINGS: su fila aquí, con el motivo comprobado con GET
+ * y su fecha; la misma página en `ESPERAN` (o el fichero en
+ * `FICHEROS_QUE_ESPERAN`) de hosts-y-redirecciones.test.ts, y su fila de la
+ * muestra del vigilante (.github/workflows/vigilante.yml, paso (b)) de
+ * `mudada` a `espera` (la función `espera` sigue allí, aunque hoy no la use
+ * ninguna fila). La prueba de la muestra exige que diga lo mismo que esta
+ * tabla: si se olvida un sitio, falla. Para mudarlo otra vez, lo
+ * mismo al revés. El middleware, app.untwice.com, el sitemap, las canónicas
+ * y los enlaces leen esta tabla.
+ */
+// Vacía desde el 11-12-2026, cuando UnTwice #17 publicó guías, paper, migración y llms con canónicas propias.
+export const ESPERAN_A_SU_GEMELA: ReadonlyMap<string, string> = new Map<string, string>([]);
+
+/**
+ * Los ficheros de la raíz (sin idioma) que untwice.com sirve con el mismo
+ * nombre, como las rutas EXACTAS de sus route handlers (app/llms.txt,
+ * app/llms-full.txt). Los dos responden 200 allí y enlazan las 7 guías en
+ * untwice.com (GET, 11-12-2026, con UnTwice #17 ya en producción): se mudan
+ * como las páginas.
+ */
+export const FICHEROS_CON_GEMELA: ReadonlySet<string> = new Set(["/llms.txt", "/llms-full.txt"]);
+
+/**
+ * Las guías publicadas (app/[locale]/guides/lista.ts, la única lista). Solo
+ * ellas se mudan: `/{L}/guides/{otra-cosa}` es el 404 de savings y se queda
+ * ahí, en vez de mandarlo con un 308 de un día a un 404 de untwice.com.
+ */
+const GUIAS_PUBLICADAS: ReadonlySet<string> = new Set(GUIAS.map((g) => g.slug));
+
+/**
+ * La caducidad del 308 de la fase 4: un día. Un 308 sin ella lo guarda el
+ * navegador para siempre (es «permanente»), y entonces quitar la redirección
+ * no devolvería a nadie a savings. Con `max-age=86400`, cada navegador la
+ * olvida en 24 h (plan §3).
+ */
+export const CADUCIDAD_DE_LA_MUDANZA = "max-age=86400";
+
+/**
+ * ¿Es uno de esos ficheros, escrito como se escriba (`/LLMS.TXT`,
+ * `/%6Clms.txt`: Next no los sirve, pero en savings van igual a su gemela)?
+ * Su nombre de la lista (`/llms.txt`), o `null`. Para DECIDIR la mudanza.
+ * Para dejarlo pasar hasta su handler, el middleware mira la ruta exacta
+ * (`FICHEROS_CON_GEMELA.has`).
+ */
+function ficheroConGemela(pathname: string): string | null {
+  const { idioma, resto } = leerRuta(pathname);
+  const nombre = resto !== null && resto.length === 1 ? `/${resto[0]}` : null;
+  return idioma === null && nombre !== null && FICHEROS_CON_GEMELA.has(nombre) ? nombre : null;
+}
+
+/**
+ * La fila de `GEMELAS` que le toca a una ruta (`pagina`) y su gemela en
+ * untwice.com, sin la consulta; `null` si no está en la tabla. El destino se
+ * ESCRIBE de nuevo (idioma, minúsculas y barra final de untwice.com), no se
+ * copia: el idioma es el mismo si untwice.com lo tiene y, si no, el inglés.
+ * Sin idioma, la gemela sin idioma si untwice.com la sirve
+ * (`NEGOCIAN_EL_IDIOMA`); si no, la inglesa. Una guía, solo si es una de las
+ * publicadas (`GUIAS_PUBLICADAS`).
+ */
+function filaDeLaMudanza(pathname: string): { pagina: string; gemela: string } | null {
+  const { idioma, clase } = clasificar(pathname);
+  if (clase !== "portada" && clase !== "publica") return null;
+  const resto = leerRuta(pathname).resto!;
+  const guia = resto[0] === "guides" && resto.length === 2 ? resto[1]! : null;
+  if (guia !== null && !GUIAS_PUBLICADAS.has(guia)) return null;
+  const pagina = guia === null ? resto.join("/") : "guides/*";
+  const cola = GEMELAS.get(pagina);
+  if (cola === undefined) return null;
+  const destino = guia === null ? cola : cola.replace("*", () => guia);
+  const delante = idioma === null && NEGOCIAN_EL_IDIOMA.has(pagina) ? "" : `${idiomaDeLaGemela(idioma)}/`;
+  return { pagina, gemela: `https://${HOST_SITIO_PUBLICO}/${delante}${destino}` };
+}
+
+/**
+ * LA GEMELA DE UNA PÁGINA PÚBLICA O DE UN FICHERO DE LA RAÍZ EN untwice.com
+ * (fase 4), con la consulta entera; `null` si la ruta no se muda: no está en
+ * la tabla o espera a su gemela (`esperan`, por defecto `ESPERAN_A_SU_GEMELA`;
+ * las pruebas pasan un conjunto vacío para fijar el destino de todas). Decide
+ * como `clasificar` (mayúsculas, `%`, `%2F`…), así que una imagen
+ * `opengraph-image` o `twitter-image` nunca se muda (las incrustan los README
+ * de npm y PyPI), ni nada de la API.
+ */
+export function gemelaEnElSitioPublico(pathname: string, search: string, esperan: { has(pagina: string): boolean } = ESPERAN_A_SU_GEMELA): string | null {
+  const fichero = ficheroConGemela(pathname);
+  if (fichero !== null) return esperan.has(fichero) ? null : `https://${HOST_SITIO_PUBLICO}${fichero}${search}`;
+  const fila = filaDeLaMudanza(pathname);
+  return fila === null || esperan.has(fila.pagina) ? null : fila.gemela + search;
+}
+
+/** El idioma de la gemela: el mismo si untwice.com lo tiene; si no, o sin idioma, el inglés. */
+function idiomaDeLaGemela(idioma: string | null | undefined): string {
+  return idioma && IDIOMAS_DE_LAS_GEMELAS.includes(idioma) ? idioma : "en";
+}
+
+/** La portada de untwice.com en un idioma: la suya si la tiene (en, es, ca, fr); si no, la inglesa. */
+function portadaDeLaGemela(idioma: string | null | undefined): string {
+  return `https://${HOST_SITIO_PUBLICO}/${idiomaDeLaGemela(idioma)}/`;
 }
 
 /** Adónde lleva la portada de app.untwice.com: al panel con sesión, al acceso sin ella. */
@@ -188,7 +404,10 @@ export type PaginaDeEntrada = "dashboard" | "login";
 
 export type Decision =
   | { tipo: "servir" }
+  /** 307, sin caché: «ahora está allí». */
   | { tipo: "redirigir"; destino: string }
+  /** Fase 4: 308 con `Cache-Control: CADUCIDAD_DE_LA_MUDANZA` (un día): «se ha mudado». */
+  | { tipo: "mudada"; destino: string }
   /** `/` en app.untwice.com: next-intl elige el idioma y se va a SU `pagina`. */
   | { tipo: "portada-de-app-sin-idioma"; pagina: PaginaDeEntrada };
 
@@ -230,6 +449,12 @@ export type Peticion = {
    * cuenta con la 3A, en una ruta de cuenta sin idioma (`idiomaValido`).
    */
   idiomaElegido?: string | null;
+  /**
+   * Las páginas de la tabla que esperan a su gemela; por defecto,
+   * `ESPERAN_A_SU_GEMELA`. El middleware usa siempre esa: el parámetro existe
+   * para que la prueba del mecanismo lo ejerza aunque hoy la lista esté vacía.
+   */
+  esperan?: { has(pagina: string): boolean };
 };
 
 export function decidir({
@@ -239,6 +464,7 @@ export function decidir({
   cuentasEnApp = cuentasEnAppUntwice(),
   conSesion = false,
   idiomaElegido = null,
+  esperan = ESPERAN_A_SU_GEMELA,
 }: Peticion): Decision {
   const h = hostDe(host);
 
@@ -253,8 +479,29 @@ export function decidir({
         ? { tipo: "redirigir", destino: `https://${HOST_APP}/${idioma}/${pagina}${search}` }
         : { tipo: "portada-de-app-sin-idioma", pagina };
     }
-    if (clase === "publica") return { tipo: "redirigir", destino: `https://${HOST_SAVINGS}${pathname}${search}` };
+    // Las públicas, a donde vivan: las que se han mudado (fase 4: desde el
+    // 11-12-2026, todas, /pricing y /privacy incluidas), directas a su gemela
+    // de untwice.com (sin pasar por savings: un salto). Lo que no tiene gemela
+    // (una guía que no está publicada) y lo que volviera a esperarla
+    // (`ESPERAN_A_SU_GEMELA`, hoy vacía), a la misma ruta de savings, como
+    // desde la fase 1. Con 307 en los dos casos (plan §3.2): este host no se
+    // indexa y nada se guarda.
+    if (clase === "publica") {
+      return { tipo: "redirigir", destino: gemelaEnElSitioPublico(pathname, search, esperan) ?? `https://${HOST_SAVINGS}${pathname}${search}` };
+    }
+    // /llms.txt y /llms-full.txt, igual y también con 307: a los de
+    // untwice.com (si volvieran a esperar a su gemela, a los de savings).
+    const fichero = ficheroConGemela(pathname);
+    if (fichero !== null) {
+      return { tipo: "redirigir", destino: gemelaEnElSitioPublico(pathname, search, esperan) ?? `https://${HOST_SAVINGS}${fichero}${search}` };
+    }
     return { tipo: "servir" };
+  }
+
+  if (h === HOST_SAVINGS || h === HOST_COPIA_VERCEL) {
+    // Fase 4: las públicas cuya gemela de untwice.com ya está lista, con 308 de un día.
+    const gemela = gemelaEnElSitioPublico(pathname, search, esperan);
+    if (gemela) return { tipo: "mudada", destino: gemela };
   }
 
   if (cuentasEnApp && (h === HOST_SAVINGS || h === HOST_COPIA_VERCEL)) {
@@ -303,7 +550,8 @@ function rutaDelEnlace(ruta: string): string | null {
  *
  *  - A la portada (logo, «Volver al inicio», «Producto»…): ese host no tiene
  *    portada, así que sale al sitio público, `https://untwice.com/{L}/`, con su
- *    `#ancla` si la lleva.
+ *    `#ancla` si la lleva: en, es, ca y fr a la suya; los demás idiomas, a la
+ *    inglesa (`IDIOMAS_DE_LAS_GEMELAS`).
  *  - A una página pública: se sirve en otro host. El enlace apunta a la misma
  *    ruta (el 307 de `decidir` lo lleva: dónde vive cada página se decide en
  *    un solo sitio), pero como `<a>` normal. El `Link` de Next la pediría con
@@ -321,7 +569,7 @@ export function enlaceEnElHostDeCuentas(ruta: string, idioma: string): TratoDelE
   const almohadilla = ruta.indexOf("#");
   const { clase } = clasificar(pathname);
   if (clase === "portada") {
-    return { tipo: "fuera", href: portadaDelSitioPublico(idioma) + (almohadilla === -1 ? "" : ruta.slice(almohadilla)) };
+    return { tipo: "fuera", href: portadaDeLaGemela(idioma) + (almohadilla === -1 ? "" : ruta.slice(almohadilla)) };
   }
   return clase === "publica" ? { tipo: "sin-next", origen: "", pestanaNueva: true } : { tipo: "igual" };
 }
@@ -340,7 +588,8 @@ export function directoAlHostDeCuentas(ruta: string, host: string | null | undef
 /**
  * QUÉ HACER CON UN ENLACE INTERNO EN CUALQUIER OTRO HOST (H6, AUTH-M2).
  *
- * Con la 3A APAGADA, nada: el `Link` de siempre, sin ninguna diferencia.
+ * Con la 3A APAGADA, nada para las de cuenta: el `Link` de siempre (las de la
+ * fase 4, abajo, sí cambian).
  *
  * Con la 3A ENCENDIDA, un enlace a una página de CUENTA (acceso, alta, panel,
  * invitación…) deja de ser un `Link` de Next. Ese `Link` la pediría con `fetch`
@@ -352,10 +601,21 @@ export function directoAlHostDeCuentas(ruta: string, host: string | null | undef
  *    la ruta de este host: sin JavaScript, el 307 la lleva igual.
  * El interruptor es una constante del despliegue (`cuentasEnAppUntwice`): el
  * enlace y el middleware dicen siempre lo mismo.
+ *
+ * FASE 4, SIN INTERRUPTOR: un enlace a una página que ya se ha mudado a
+ * untwice.com (`gemelaEnElSitioPublico`: desde el 11-12-2026, todas las
+ * públicas; lo que volviera a esperar a su gemela seguiría con el `Link`) es SIEMPRE un
+ * `<a>` normal a la misma ruta de este host, en la misma pestaña. Es el mismo
+ * problema de arriba: en savings, el `Link` de Next la precargaría con
+ * `fetch`, recibiría el 308 a untwice.com y la CSP lo bloquearía (un error en
+ * la consola por enlace). Con el `<a>`, el navegador sigue el 308 (y lo guarda
+ * un día); en desarrollo y en los previews, la página se sirve ahí mismo, solo
+ * que sin navegación de cliente.
  */
 export function enlaceFueraDelHostDeCuentas(ruta: string, host: string | null | undefined, cuentasEnApp: boolean = cuentasEnAppUntwice()): TratoDelEnlace {
-  if (!cuentasEnApp) return { tipo: "igual" };
   const pathname = rutaDelEnlace(ruta);
+  if (pathname !== null && gemelaEnElSitioPublico(pathname, "") !== null) return { tipo: "sin-next", origen: "", pestanaNueva: false };
+  if (!cuentasEnApp) return { tipo: "igual" };
   if (pathname === null || clasificar(pathname).clase !== "cuenta") return { tipo: "igual" };
   return { tipo: "sin-next", origen: directoAlHostDeCuentas("", host, cuentasEnApp) ?? "", pestanaNueva: false };
 }

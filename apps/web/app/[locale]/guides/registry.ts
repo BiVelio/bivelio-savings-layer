@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { locales } from "@/i18n/config";
-import { absolute } from "@/i18n/site";
+import { absolute, alternativasDondeViven, dondeVive } from "@/i18n/site";
 
 import { hayIndiceTraducido, hayTraduccion, metaDelIdioma, ORIGINAL, type IndiceTraducido } from "./cargar";
 
@@ -94,7 +94,7 @@ export function alternativasDe(slug?: string): Record<string, string> {
   const mapa: Record<string, string> = {};
   for (const l of idiomasDe(slug)) mapa[l] = urlDeGuia(slug, l);
   mapa["x-default"] = urlDeGuia(slug, ORIGINAL);
-  return mapa;
+  return alternativasDondeViven(mapa);
 }
 
 /**
@@ -103,7 +103,7 @@ export function alternativasDe(slug?: string): Record<string, string> {
  */
 export function canonicalDe(slug: string | undefined, locale: string): string {
   const traducida = slug ? hayTraduccion(slug, locale) : hayIndiceTraducido(locale);
-  return urlDeGuia(slug, traducida ? locale : ORIGINAL);
+  return dondeVive(urlDeGuia(slug, traducida ? locale : ORIGINAL));
 }
 
 /**

@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { describe, it, expect } from "vitest";
 
+import { alternativasDe, GUIAS } from "./app/[locale]/guides/registry";
 import sitemap from "./app/sitemap";
 import { locales } from "./i18n/config";
 import { languageAlternates } from "./i18n/site";
@@ -82,20 +83,28 @@ describe("GET / — a qué idioma se manda al visitante", () => {
 });
 
 describe("hreflang x-default → /en", () => {
+  /** El primer segmento de la ruta de una URL: su idioma (en savings o, si la página se ha mudado, en untwice.com). */
+  const idiomaDe = (url: string) => new URL(url).pathname.split("/")[1];
+
   it("⛔ en el mapa de alternativas de la portada y de las páginas públicas", () => {
-    expect(languageAlternates()["x-default"]).toMatch(/\/en$/);
-    expect(languageAlternates("pricing")["x-default"]).toMatch(/\/en\/pricing$/);
-    // …y cada idioma sigue apuntando a sí mismo.
-    for (const loc of locales) expect(languageAlternates()[loc]).toMatch(new RegExp(`/${loc}$`));
+    expect(idiomaDe(languageAlternates()["x-default"]!)).toBe("en");
+    expect(new URL(languageAlternates("pricing")["x-default"]!).pathname).toMatch(/^\/en\/pricing\/?$/);
+    // …y cada idioma sigue apuntando a sí mismo (si la página se ha mudado a
+    // untwice.com, solo los idiomas que allí existen: i18n/site.ts).
+    for (const ruta of ["", "how-it-works", "pricing", "privacy", "benchmarks"]) {
+      const mapa = languageAlternates(ruta);
+      expect(Object.keys(mapa).length, ruta).toBeGreaterThan(4);
+      for (const [loc, url] of Object.entries(mapa)) if (loc !== "x-default") expect(idiomaDe(url), `${ruta} ${loc}`).toBe(loc);
+    }
+    for (const loc of locales.filter((l) => l !== "en")) expect(languageAlternates()[loc] ?? "", loc).not.toMatch(/\/en\/?$/);
   });
 
-  it("⛔ en todas las entradas del sitemap que declaran alternativas", () => {
-    const conAlternativas = sitemap().filter((e) => e.alternates?.languages);
-    expect(conAlternativas.length).toBeGreaterThan(locales.length);
-    for (const entrada of conAlternativas) {
+  it("⛔ en todas las entradas del sitemap que declaran alternativas (desde el 11-12-2026 no queda ninguna: todo se ha mudado a untwice.com) y en las de las guías", () => {
+    for (const entrada of sitemap().filter((e) => e.alternates?.languages)) {
       const xDefault = (entrada.alternates!.languages as Record<string, string>)["x-default"]!;
-      expect(new URL(xDefault).pathname.split("/")[1], entrada.url).toBe("en");
+      expect(idiomaDe(xDefault), entrada.url).toBe("en");
     }
+    for (const slug of [undefined, ...GUIAS.map((g) => g.slug)]) expect(idiomaDe(alternativasDe(slug)["x-default"]!), slug ?? "índice").toBe("en");
   });
 
   it("⛔ el middleware NO pone cabecera Link de hreflang: el único juego es el del <head> y el sitemap", async () => {

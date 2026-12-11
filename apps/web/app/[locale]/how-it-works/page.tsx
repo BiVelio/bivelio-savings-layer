@@ -14,7 +14,7 @@ import { SnippetPorSistema } from "@/app/components/SnippetPorSistema";
 import { CodeFrame, PageHeader, SectionHead } from "@/app/components/ui";
 import { VideoExplicativo } from "@/app/components/VideoExplicativo";
 import { Link } from "@/i18n/navigation";
-import { absolute, languageAlternates } from "@/i18n/site";
+import { absolute, dondeVive, languageAlternates } from "@/i18n/site";
 import { BANCO_EN_VIVO } from "@/lib/portada/banco-en-vivo";
 import { GridBackground } from "@/vendor/affectui/grid-background";
 import { LogoMarquee } from "@/vendor/affectui/logo-marquee";
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "howItWorks" });
   const title = t("metaTitle");
   const description = t("metaDescription");
-  const url = absolute(`/${locale}/how-it-works`);
+  const url = dondeVive(absolute(`/${locale}/how-it-works`));
 
   return {
     title,

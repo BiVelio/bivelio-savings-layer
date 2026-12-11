@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { routing } from "./i18n/routing";
 import { conDestino } from "./lib/auth/destino";
-import { HOST_APP, clasificar, decidir, hayCookieDeSesion } from "./lib/hosts/reglas";
+import { CADUCIDAD_DE_LA_MUDANZA, FICHEROS_CON_GEMELA, HOST_APP, clasificar, decidir, hayCookieDeSesion } from "./lib/hosts/reglas";
 import { COOKIE_DE_SESION } from "./lib/supabase/env";
 
 // next-intl locale negotiation + bare→/<idioma> redirects (respaldo: /en). This middleware imports NO
@@ -21,9 +21,18 @@ const intl = createMiddleware(routing);
 // interruptor de la fase 3A apagado (lo está por defecto), `decidir` responde
 // siempre «servir» y esto es lo de antes. En app.untwice.com la portada lleva
 // al acceso (o al panel, si hay cookie de sesión: solo se mira su NOMBRE, sin
-// Supabase) y las páginas públicas a savings.bivelio.com. Con la 3A, una ruta
-// de cuenta sin idioma se lleva a app.untwice.com el de la cookie NEXT_LOCALE
-// (esa cookie es de cada host: allí no existe).
+// Supabase), y las páginas públicas y /llms*.txt a su gemela de untwice.com,
+// con 307 (lo que volviera a esperar a su gemela, a savings.bivelio.com).
+// Con la 3A, una ruta de cuenta sin idioma se lleva a app.untwice.com el de la
+// cookie NEXT_LOCALE (esa cookie es de cada host: allí no existe).
+//
+// FASE 4 (sin interruptor): en savings.bivelio.com y en su copia de Vercel, las
+// páginas públicas (/pricing y /privacy incluidas) y /llms*.txt responden 308
+// hacia su gemela de untwice.com con `Cache-Control: max-age=86400`, para que
+// el navegador la olvide en un día si hay que deshacerla. Todo, desde el
+// 11-12-2026: ese día UnTwice #17 publicó las guías, el paper, la migración y
+// /llms*.txt en untwice.com, y la lista de lo que espera a su gemela
+// (`ESPERAN_A_SU_GEMELA`), que se seguiría sirviendo aquí, quedó vacía.
 export default function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const conSesion = hayCookieDeSesion(
@@ -37,7 +46,19 @@ export default function middleware(request: NextRequest) {
     conSesion,
     idiomaElegido: request.cookies.get("NEXT_LOCALE")?.value ?? null,
   });
+  if (decision.tipo === "mudada") {
+    const mudanza = NextResponse.redirect(decision.destino, 308);
+    mudanza.headers.set("Cache-Control", CADUCIDAD_DE_LA_MUDANZA);
+    return mudanza;
+  }
   if (decision.tipo === "redirigir") return NextResponse.redirect(decision.destino, 307);
+  // /llms.txt y /llms-full.txt pasan por aquí solo para poder mudarse; donde
+  // se sirven (en desarrollo y en los previews; en savings, solo si volvieran
+  // a esperar a su gemela), se sirven tal cual (next-intl los llevaría a
+  // /en/… y a la 404).
+  // Solo la ruta EXACTA, que es la única que llega a su handler: `/LLMS.TXT` o
+  // `/%6Clms.txt` acabarían en [locale] con un 500; con next-intl, en la 404.
+  if (FICHEROS_CON_GEMELA.has(pathname)) return NextResponse.next();
 
   const respuesta = intl(conDestino(request));
   if (decision.tipo === "portada-de-app-sin-idioma") {
@@ -71,13 +92,21 @@ export const config = {
   // middleware-matcher.test.ts lo comprueba leyendo la carpeta.
   //
   // `llms.txt` y `llms-full.txt` son route handlers de la raíz (app/llms.txt,
-  // app/llms-full.txt) y se excluyen por su ruta EXACTA, no como prefijo: así
-  // `/llms.txt/loquesea` sigue pasando por next-intl y acaba en la 404 propia.
+  // app/llms-full.txt) generados al construir. Desde la fase 4 SÍ pasan por el
+  // middleware: en savings.bivelio.com y su copia se mudan a los de untwice.com
+  // (un 308 que el propio handler no puede dar, porque es estático y el mismo
+  // en todos los hosts), y en app.untwice.com van allí con 307. En los demás
+  // hosts (desarrollo, previews) y si volvieran a esperar a su gemela
+  // (`ESPERAN_A_SU_GEMELA`, vacía desde el 11-12-2026), el middleware los
+  // deja pasar sin tocarlos (`FICHEROS_CON_GEMELA`, solo la ruta exacta); en
+  // ese caso, en app.untwice.com irían, con 307, a los de savings. Ahí,
+  // `/llms.txt/loquesea` y `/LLMS.TXT` siguen yendo a next-intl y a la 404
+  // propia.
   //
   // `favicon.ico` (public/) existe desde la auditoría SEO del 2026-11-30: Bing,
   // las vistas previas de enlaces y muchos asistentes lo piden en la raíz sin
   // leer el <head>, y antes recibían un 307 a /en/favicon.ico, que es un 404.
   matcher: [
-    "/((?!(?:api|auth|licenses|benchmarks/data|_next|_vercel|brand|correo|data|fonts|measure|papers|vendor|videos)/|(?:robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt|favicon\\.ico|logo-bivelio\\.png|nvidia-inception-program\\.svg)$).*)",
+    "/((?!(?:api|auth|licenses|benchmarks/data|_next|_vercel|brand|correo|data|fonts|measure|papers|vendor|videos)/|(?:robots\\.txt|sitemap\\.xml|favicon\\.ico|logo-bivelio\\.png|nvidia-inception-program\\.svg)$).*)",
   ],
 };

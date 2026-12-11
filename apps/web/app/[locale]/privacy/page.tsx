@@ -12,7 +12,7 @@ import "@/app/untwice-documento.css";
 import Footer from "@/app/components/Footer";
 import { etiquetasQueRigen } from "@/app/components/LegalGoverns";
 import { Link } from "@/i18n/navigation";
-import { absolute, languageAlternates, tarjetaSocial } from "@/i18n/site";
+import { absolute, dondeVive, languageAlternates, tarjetaSocial } from "@/i18n/site";
 import { corporateUrl } from "@/lib/corporate";
 import {
   GRUPOS_DE_LA_VERIFICACION,
@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "privacyPage" });
   const title = t("metaTitle");
   const description = t("metaDescription");
-  const url = absolute(`/${locale}/privacy`);
+  const url = dondeVive(absolute(`/${locale}/privacy`));
   const social = tarjetaSocial(locale, title);
 
   return {

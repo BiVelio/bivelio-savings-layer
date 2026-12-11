@@ -31,7 +31,7 @@ import { NvidiaEcosystemBand } from "@/app/components/NvidiaInception";
 import { DIAS_ACTIVOS_PARA_CONTAR_ASIENTO } from "@/lib/billing/asientos";
 import Footer from "@/app/components/Footer";
 import { Link } from "@/i18n/navigation";
-import { IMAGEN_AL_COMPARTIR, absolute, languageAlternates } from "@/i18n/site";
+import { IMAGEN_AL_COMPARTIR, absolute, dondeVive, languageAlternates } from "@/i18n/site";
 import { tarifasDeLosPlanes } from "@/lib/stripe/pricing";
 import { terminosDeLaOferta, terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
 import { LIMITES_MEDIR, VERSION_MINIMA_MEDIR } from "@/lib/license/medir-publico";
@@ -102,7 +102,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "landing" });
   const title = t("metaTitle");
   const description = t("metaDescription");
-  const url = absolute(`/${locale}`);
+  // Donde vive (fase 4): desde el 11-12-2026, su gemela de untwice.com. El
+  // índice para asistentes, también donde viva: desde ese mismo día (UnTwice
+  // #17), el de untwice.com.
+  const url = dondeVive(absolute(`/${locale}`));
 
   return {
     title,
@@ -111,7 +114,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     // doce traducciones de esta misma página compiten entre sí como duplicados.
     // `types`: el índice para asistentes (/llms.txt), anunciado desde el <head>
     // como `<link rel="alternate" type="text/plain">` (auditoría SEO, 2026-11-30).
-    alternates: { canonical: url, languages: languageAlternates(), types: { "text/plain": absolute("/llms.txt") } },
+    alternates: { canonical: url, languages: languageAlternates(), types: { "text/plain": dondeVive(absolute("/llms.txt")) } },
     // Sin Open Graph, compartir el enlace en LinkedIn, X, Slack o WhatsApp
     // producía una URL pelada, sin título ni imagen. Para un producto cuyo gancho
     // es "entra y verifica tu ahorro", esa tarjeta es la primera impresión.
