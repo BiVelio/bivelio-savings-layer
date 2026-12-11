@@ -9,6 +9,8 @@ import { getSidebarState } from "@/lib/dashboard/sidebar-state";
 import { LIMITES_MEDIR } from "@/lib/license/medir-publico";
 import { puede } from "@/lib/org/permisos";
 
+import type { PlanDeLaBarra } from "@/app/[locale]/dashboard/plan-de-pago";
+
 import { CuentaMenu } from "./CuentaMenu";
 import { destinoDelHito } from "./setup-destinos";
 import { TourGuide } from "./TourGuide";
@@ -50,11 +52,15 @@ export async function AppTopbar({
   ambito = null,
 }: {
   email: string;
-  /** El plan de la organización, o `null` cuando NO SE LEYÓ o el cobro sigue
-   *  en curso (`planDeLaBarra`) — que no es lo mismo que «el gratuito». La píldora se omite entonces, igual que el
-   *  nombre: pintar un plan a través de una lectura fallida es cómo se le dice
-   *  a un cliente que paga, en todas las pantallas, que no paga. */
-  plan: string | null;
+  /** El plan que nombra la píldora, ya decidido por `planDeLaBarra`
+   *  (`dashboard/plan-de-pago.ts`): `free`, `pro`, `team`, `paid` (de pago sin
+   *  poder afirmar cuál) o `enterprise`. Tipado así a propósito: el valor crudo
+   *  de `organizations.plan` (`pro` también para Team) no cabe aquí. `null`
+   *  cuando NO SE LEYÓ o el cobro sigue en curso — que no es lo mismo que «el
+   *  gratuito». La píldora se omite entonces, igual que el nombre: pintar un
+   *  plan a través de una lectura fallida es cómo se le dice a un cliente que
+   *  paga, en todas las pantallas, que no paga. */
+  plan: PlanDeLaBarra | null;
   /** La organización de quien mira. Vacío cuando no se pudo leer. */
   orgName: string;
   /** El rol de quien mira, o nada cuando no se leyó. Decide si se ofrece Equipo. */
@@ -75,9 +81,20 @@ export async function AppTopbar({
   const ps = await getTranslations("dashboard.accountPlanStrip");
   const mp = await getTranslations("dashboard.measurePlan");
   const state = email ? await getSidebarState() : null;
-  // El nombre del plan sale del catálogo, no del enum crudo; `has()` cubre un
-  // plan añadido al esquema antes de que el texto lo alcance.
-  const planLabel = plan && a.has(`plan.${plan}` as never) ? a(`plan.${plan}` as never) : plan;
+  // El nombre del plan sale del catálogo, no del enum crudo. Los de pago
+  // («Pro», «Team», «Plan de pago»), de UN solo sitio: el de la tarjeta de
+  // Cuenta (`dashboard.accountPlanStrip`), que también usan los botones de
+  // compra y el aviso del plan elegido; «Gratis» y «Enterprise», de la barra.
+  const planLabel =
+    plan === null
+      ? null
+      : plan === "pro"
+        ? ps("planPro")
+        : plan === "team"
+          ? ps("planTeam")
+          : plan === "paid"
+            ? ps("paidPlan")
+            : a(`plan.${plan}`);
   const rolKey = role ? `rol${role.charAt(0).toUpperCase()}${role.slice(1)}` : "";
   const rolLabel = rolKey && eq.has(rolKey as never) ? eq(rolKey as never) : null;
   const progress = state?.progress && state.progress.readable ? state.progress : null;
@@ -85,16 +102,12 @@ export async function AppTopbar({
   // Los nombres que la guía cita, del MISMO catálogo que el raíl, la píldora y
   // Cuenta: la guía no puede llamar a una entrada, a un plan o a un botón de
   // otra manera que la pantalla (el oficio de la guía de Shield). La flecha de
-  // los botones de Cuenta («Gestionar plan →») no se cita.
+  // los botones de Cuenta («Gestionar plan →») no se cita. El plan es el de la
+  // píldora («Pro», «Team», «Plan de pago», «Enterprise»: la misma lectura del
+  // Price que eligió la guía, `dashboard/plan-de-pago.ts`), salvo en Measure,
+  // cuya píldora dice «Gratis» y la guía nombra la licencia.
   const sinFlecha = (texto: string) => texto.replace(/\s*[→›»]\s*$/u, "");
-  const nombreDelPlan =
-    guia === "team"
-      ? ps("planTeam")
-      : guia === "pro" && modalidad === "pro"
-        ? ps("planPro")
-        : guia === "measure"
-          ? mp("planLabel")
-          : (planLabel ?? "");
+  const nombreDelPlan = guia === "measure" ? mp("planLabel") : (planLabel ?? "");
   const nombres = {
     overview: sb("overview"),
     install: sb("install"),
@@ -137,7 +150,15 @@ export async function AppTopbar({
               {orgName}
             </span>
           ) : null}
-          {planLabel ? <span className="app-plan">{planLabel}</span> : null}
+          {planLabel ? (
+            // La barra «/» es muda: sin esto un lector de pantalla diría «Acme
+            // Team» de corrido, como si fuera el nombre de la organización. Lee
+            // «Plan: Team»; la vista sigue diciendo solo «Team».
+            <span className="app-plan">
+              <span className="sr-only">{a("planAria", { plan: planLabel })}</span>
+              <span aria-hidden>{planLabel}</span>
+            </span>
+          ) : null}
         </div>
       ) : null}
       <div className="app-spacer" />

@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 
 import type { ModalidadDePago, PlanDelTour } from "@/app/components/app/tour-pasos";
-import { planDelPrecio, type PreciosConfigurados } from "@/lib/billing/planes";
+import type { PreciosConfigurados } from "@/lib/billing/planes";
 
 import type { OrgContext } from "./data";
+import { planConNombre } from "./plan-de-pago";
 
 /**
  * QUÉ GUÍA LE TOCA A QUIEN MIRA — decidido en el SERVIDOR, de la misma lectura
@@ -17,10 +18,12 @@ import type { OrgContext } from "./data";
  *     decir «Gratis» a quien acaba de pagar es contradecirse con el aviso de
  *     cobro: la guía no nombra ningún plan.
  *   · `pro` / `team`: `plan` es `pro` o `enterprise`. Team se reconoce por el
- *     PRECIO de su suscripción (el webhook escribe `pro` para los dos); un
- *     precio de Pro da la modalidad `pro`, y Enterprise, la modalidad con
- *     comisión o un precio que este despliegue no conoce, `otro` (la guía no
- *     afirma entonces cómo se factura: remite al Extracto).
+ *     PRECIO de su suscripción (el webhook escribe `pro` para los dos), con la
+ *     MISMA lectura que la etiqueta de la barra y la tarjeta de Cuenta
+ *     (`planConNombre`, `plan-de-pago.ts`); un precio de Pro da la modalidad
+ *     `pro`, y Enterprise, la modalidad con comisión o un precio que este
+ *     despliegue no conoce, `otro` (la guía no afirma entonces cómo se
+ *     factura: remite al Extracto).
  *   · `measure`: solo la licencia gratuita Measure (`ctx.medir`).
  *   · `sinPlan`: con sesión y sin ninguna licencia viva (también quien aún no
  *     tiene organización).
@@ -39,9 +42,9 @@ export function guiaDelTour(
   const plan = ctx.org.plan;
   if (plan === "enterprise") return { guia: "pro", modalidad: "otro" };
   if (plan === "pro") {
-    const dePago = planDelPrecio(ctx.subscription?.priceId ?? null, precios);
-    if (dePago === "equipo") return { guia: "team", modalidad: "team" };
-    return { guia: "pro", modalidad: dePago === "pro" ? "pro" : "otro" };
+    const nombre = planConNombre(ctx, precios);
+    if (nombre === "team") return { guia: "team", modalidad: "team" };
+    return { guia: "pro", modalidad: nombre === "pro" ? "pro" : "otro" };
   }
   if (plan !== "free") return BASE;
   if (ctx.subscription?.status === "incomplete") return BASE;
