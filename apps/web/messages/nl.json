@@ -211,6 +211,8 @@
   "auth": {
     "signinTitle": "Inloggen · UnTwice",
     "signupTitle": "Maak je account aan · UnTwice",
+    "metaDescriptionSignin": "Log in op je UnTwice Cloud-account: je dashboard laat zien wat je op AI bespaart, met een bon voor elke aanroep.",
+    "metaDescriptionSignup": "Maak je UnTwice Cloud-account aan en begin gratis met Measure, zonder kaart. Hergebruik de antwoorden waarvoor je al hebt betaald, met een bon voor elke aanroep.",
     "welcomeBack": "Inloggen",
     "loginSubtitle": "Eén account voor UnTwice, BiVelio Shield en Privacy.",
     "loginSubtitleSinSuite": "Log in met je zakelijke e-mailadres.",
@@ -293,6 +295,7 @@
     "openSourceCta": "Installeer de open-source-engine zonder account",
     "newPasswordHeading": "Kies een nieuw wachtwoord",
     "newPasswordTitle": "Nieuw wachtwoord · UnTwice",
+    "metaDescriptionNewPassword": "Kies een nieuw wachtwoord voor je UnTwice Cloud-account.",
     "resetTabTitle": "Wachtwoord opnieuw instellen · UnTwice",
     "escena": {
       "linea1": "Waarom",

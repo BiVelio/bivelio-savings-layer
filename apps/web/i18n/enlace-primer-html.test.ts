@@ -39,12 +39,12 @@ afterEach(() => {
 describe("el servidor pinta el enlace con el host que le pasa el layout del panel", () => {
   it("en app.untwice.com, «condiciones» sale ya en otra pestaña y con su aviso, sin esperar a hidratar", () => {
     expect(conHost("app.untwice.com")).toBe(
-      '<a aria-label="Condiciones de la oferta (se abre en una pestaña nueva)" target="_blank" rel="noopener" href="/es/pricing#oferta">condiciones</a>',
+      '<a aria-label="Condiciones de la oferta (se abre en una pestaña nueva)" target="_blank" rel="noopener" href="https://untwice.com/es/pricing/#oferta">condiciones</a>',
     );
   });
 
-  it("en savings, sin host (las páginas estáticas) o fuera del proveedor: un <a> normal a la misma ruta, en la misma pestaña (desde el 11-12-2026 /pricing se ha mudado a untwice.com y el 308 la lleva allí; el Link de Next la pediría con un fetch que la CSP bloquea)", () => {
-    const html = '<a aria-label="Condiciones de la oferta" href="/es/pricing#oferta">condiciones</a>';
+  it("en savings, sin host (las páginas estáticas) o fuera del proveedor: un <a> normal DIRECTO a la gemela de untwice.com, en la misma pestaña (desde el 11-12-2026 /pricing se ha mudado allí; el Link de Next la pediría con un fetch que la CSP bloquea)", () => {
+    const html = '<a aria-label="Condiciones de la oferta" href="https://untwice.com/es/pricing/#oferta">condiciones</a>';
     for (const encendido of ["", "1"]) {
       vi.stubEnv("BVSALA_CUENTAS_EN_APP_UNTWICE", encendido);
       for (const host of ["savings.bivelio.com", "bivelio-savings-web.vercel.app", null, ""]) {

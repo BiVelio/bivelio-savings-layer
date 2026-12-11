@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import { formatearPrecio } from "./precio";
+import { formatearPrecio, formatoDeImporte } from "./precio";
 
 /**
  * El precio de suscripción no tenía NINGÚN test — ese vacío es exactamente cómo la web
@@ -47,5 +47,53 @@ describe("formatearPrecio", () => {
     const a = formatearPrecio("de", cuatroEuros);
     const b = formatearPrecio("de", cuatroEuros);
     expect(a).toBe(b);
+  });
+});
+
+/**
+ * LOS MILLARES, COMO EN untwice.com (auditoría final, 11-12-2026). El alta en
+ * español decía «1290 € / año» y untwice.com/es/pricing/ dice «1.290 €». Lo que
+ * pinta el sitio, copiado de su HTML con GET ese día (con sus espacios duros:
+ * U+00A0 antes del «€» y, en francés, U+202F entre los millares):
+ *   en «€1,290» · es «1.290 €» · ca «1.290 €» · fr «1 290 €»
+ * y, de tres cifras, «€129» · «129 €» · «129 €» · «129 €».
+ */
+describe("formatearPrecio · los millares siempre agrupados, en los 12 idiomas", () => {
+  const NBSP = "\u00a0";
+  const NNBSP = "\u202f";
+  const TEAM_ANUAL = { amount: 129_000, currency: "eur" };
+  const TEAM_MENSUAL = { amount: 12_900, currency: "eur" };
+
+  it("en, es, ca y fr: lo mismo que untwice.com/{L}/pricing/, carácter a carácter", () => {
+    expect(formatearPrecio("en", TEAM_ANUAL)).toBe("€1,290");
+    expect(formatearPrecio("es", TEAM_ANUAL)).toBe(`1.290${NBSP}€`);
+    expect(formatearPrecio("ca", TEAM_ANUAL)).toBe(`1.290${NBSP}€`);
+    expect(formatearPrecio("fr", TEAM_ANUAL)).toBe(`1${NNBSP}290${NBSP}€`);
+    expect(formatearPrecio("en", TEAM_MENSUAL)).toBe("€129");
+    expect(formatearPrecio("es", TEAM_MENSUAL)).toBe(`129${NBSP}€`);
+    expect(formatearPrecio("fr", TEAM_MENSUAL)).toBe(`129${NBSP}€`);
+  });
+
+  it("los otros ocho, con el separador de su idioma (es, it y pl ya no dejan «1290» sin agrupar)", () => {
+    const sinEspacios = (l: string) => formatearPrecio(l, TEAM_ANUAL).replace(/[\u00a0\u202f ]/g, " ");
+    expect(sinEspacios("de")).toBe("1.290 €");
+    expect(sinEspacios("it")).toBe("1.290 €");
+    expect(sinEspacios("pt")).toBe("€ 1.290");
+    expect(sinEspacios("nl")).toBe("€ 1.290");
+    expect(sinEspacios("pl")).toBe("1 290 €");
+    expect(sinEspacios("tr")).toBe("€1.290");
+    expect(sinEspacios("id")).toBe("€1.290");
+    expect(sinEspacios("vi")).toBe("1.290 €");
+  });
+
+  it("con decimales también (la oferta: 193,50 €)", () => {
+    expect(formatearPrecio("es", { amount: 19_350, currency: "eur" })).toBe(`193,50${NBSP}€`);
+    expect(formatearPrecio("en", { amount: 19_350, currency: "eur" })).toBe("€193.50");
+  });
+
+  it("formatoDeImporte agrupa siempre, sea cual sea el resto de opciones", () => {
+    expect(formatoDeImporte("es", { currency: "EUR" }).format(1234.5)).toBe(`1.234,50${NBSP}€`);
+    expect(formatoDeImporte("es", { currency: "EUR", maximumFractionDigits: 0 }).format(5000)).toBe(`5.000${NBSP}€`);
+    expect(formatoDeImporte("pl", { currency: "EUR", useGrouping: false }).resolvedOptions().useGrouping).toBe("always");
   });
 });

@@ -211,6 +211,8 @@
   "auth": {
     "signinTitle": "Đăng nhập · UnTwice",
     "signupTitle": "Tạo tài khoản của bạn · UnTwice",
+    "metaDescriptionSignin": "Đăng nhập vào tài khoản UnTwice Cloud của bạn: bảng điều khiển cho bạn thấy khoản tiết kiệm AI, kèm biên lai cho từng lệnh gọi.",
+    "metaDescriptionSignup": "Tạo tài khoản UnTwice Cloud của bạn và bắt đầu miễn phí với Measure, không cần thẻ. Dùng lại những câu trả lời bạn đã trả tiền, kèm biên lai cho từng lệnh gọi.",
     "welcomeBack": "Đăng nhập",
     "loginSubtitle": "Một tài khoản cho UnTwice, BiVelio Shield và Privacy.",
     "loginSubtitleSinSuite": "Đăng nhập bằng email công việc của bạn.",
@@ -293,6 +295,7 @@
     "openSourceCta": "Cài engine mã nguồn mở không cần tài khoản",
     "newPasswordHeading": "Chọn mật khẩu mới",
     "newPasswordTitle": "Mật khẩu mới · UnTwice",
+    "metaDescriptionNewPassword": "Chọn mật khẩu mới cho tài khoản UnTwice Cloud của bạn.",
     "resetTabTitle": "Đặt lại mật khẩu · UnTwice",
     "escena": {
       "linea1": "Sao phải trả",

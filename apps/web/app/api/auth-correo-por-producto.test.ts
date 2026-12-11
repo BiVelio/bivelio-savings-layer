@@ -172,6 +172,9 @@ async function huellasDeSiempre(): Promise<Record<string, string>> {
 
 describe("los correos de siempre, byte a byte", () => {
   it("lo entregado a Resend no cambia para Privacy/Shield ni GPOS; Savings, el de UnTwice", async () => {
+    // 11-12-2026: cambian SOLO «savings · magiclink · ca» y «savings · preview» (en
+    // francés): su portada pasa de untwice.com/en/ a /ca/ y /fr/ (IDIOMAS_DEL_SITIO_PUBLICO,
+    // OK del CEO para el pulido final). Privacy, Shield y GPOS, byte a byte igual.
     expect(await huellasDeSiempre()).toMatchInlineSnapshot(`
       {
         "gpos · dominio desconocido": "941f832fa08927197217d2602e3c0b1acf2737a82a28e90d88d45e6549e4d554",
@@ -189,8 +192,8 @@ describe("los correos de siempre, byte a byte", () => {
         "privacy · signup · en": "9409b283eedf33a4b16ad054d851e2023aaf464694e17cb1863e1604cd466e4f",
         "privacy · signup · es": "e11c5c4c3a09852281b0aac87140378d69212fcb2044f4824da9094249272ab9",
         "privacy · sin ruta": "668b21373c197a0186c5efafc64105317903ace54412560f2011cd82fdb337ad",
-        "savings · magiclink · ca": "e302cc5103e6ff1b65eeedbb0d92b967a56887bc557b557f6d4e436acc3ca20f",
-        "savings · preview": "dbc2d288bb07339b4153cca19e98305e3a586b3624fa76f0141f002e3a2a13b8",
+        "savings · magiclink · ca": "3549132a8d1651a6f992b075c7725c64abc8b8258db2686a20d2965a659f8df2",
+        "savings · preview": "6e3eb76a8bb0dab14e737d8c8a4f29b43a1e3429f603a46cca52bb7cc14c038d",
         "savings · reauthentication (código)": "2d8508669c3a07f37ec677c09ad5fcc941709162345a970993d911949381607d",
         "savings · recovery · de": "d2a881d2c6c11aac14a2e7b27b72d6c5c83a6cc4f32b51d4fdc2b779d6b10e2a",
         "savings · signup · en": "6fa43996807c04319d61df910205f4d26de6d799120b8cf2bc976f97e08b8273",

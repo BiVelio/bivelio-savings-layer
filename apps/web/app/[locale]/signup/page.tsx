@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 
 import AuthForm from "@/app/components/AuthForm";
 import { AccesoShell } from "@/app/components/acceso/AccesoShell";
+import { metadatosDeAcceso } from "@/app/components/acceso/metadatos";
 import { cookiesDelAcceso } from "@/app/components/acceso/cookies-del-acceso";
 import { EnlaceConDestino } from "@/app/components/acceso/EnlaceConDestino";
 import { Icono } from "@/app/components/acceso/iconos";
@@ -26,9 +27,10 @@ export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "auth" });
-  // Pantalla de aplicación, no de marketing: fuera del índice.
-  return { title: t("signupTitle"), robots: { index: false, follow: false } };
+  // Título, descripción en su idioma y vista previa al compartir (imagen de
+  // untwice.com). Ver app/components/acceso/metadatos.ts. Pantalla de
+  // aplicación, no de marketing: fuera del índice, y el candado, aquí a la vista.
+  return { ...(await metadatosDeAcceso(locale, "signup")), robots: { index: false, follow: false } };
 }
 
 export default async function SignupPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -139,7 +141,10 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
               <EnlaceConDestino a="/login">{t("crossSignIn")}</EnlaceConDestino>
             </p>
             {/* El motor es open source y no pide cuenta: la salida tiene que verse
-                desde aquí, no descubrirse después de registrarse. */}
+                desde aquí, no descubrirse después de registrarse. El `Link` de la
+                app lo pinta ya en el HTML como https://untwice.com/{L}/#sdk-install
+                (en, es, ca y fr; los demás, /en/): ni el acceso de app.untwice.com
+                ni un salto (lib/hosts/reglas.ts, `enlaceAlSitioPublico`). */}
             <p className="acc-oss">
               <Link href="/#sdk-install">
                 {t("openSourceCta")}
