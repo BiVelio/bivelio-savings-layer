@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { TextField } from "@/vendor/affectui/text-field-clean";
 
 import { Icono } from "./iconos";
@@ -10,6 +12,11 @@ import { Icono } from "./iconos";
  * verdad, con nombre accesible, `aria-pressed` y su etiqueta flotante. El
  * `<input>` conserva el `id`, el `autoComplete` y el `minLength` que ya tenían
  * los formularios.
+ *
+ * `accesorio` (el «¿La olvidaste?» del login): va en la fila de la etiqueta,
+ * a la derecha, pero DETRÁS del campo en el DOM, así que el tabulador pasa
+ * por la contraseña antes que por él. Lo coloca la hoja con una rejilla
+ * (acceso.css, `.acc-con-accesorio`), sin tocar el Text Field.
  */
 export function CampoClave({
   id,
@@ -23,6 +30,7 @@ export function CampoClave({
   descritoPor,
   mostrar,
   ocultar,
+  accesorio,
 }: {
   id: string;
   etiqueta: string;
@@ -36,10 +44,12 @@ export function CampoClave({
   /** Nombres accesibles del botón, ya traducidos. */
   mostrar: string;
   ocultar: string;
+  /** Lo que va a la derecha de la etiqueta (ver arriba). */
+  accesorio?: ReactNode;
 }) {
-  return (
+  const campo = (
     <TextField
-      className="acc-campo"
+      className={accesorio ? undefined : "acc-campo"}
       id={id}
       label={etiqueta}
       type="password"
@@ -55,5 +65,12 @@ export function CampoClave({
       aria-describedby={descritoPor}
       reveal={{ show: mostrar, hide: ocultar }}
     />
+  );
+  if (!accesorio) return campo;
+  return (
+    <div className="acc-campo acc-con-accesorio">
+      {campo}
+      {accesorio}
+    </div>
   );
 }

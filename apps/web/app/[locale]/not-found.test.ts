@@ -93,8 +93,10 @@ describe("la 404 de la web es propia y traducida", () => {
       }
       // El título de la pestaña sigue la convención del sitio («X · UnTwice», desde el 09-12-2026).
       expect(m.notFound.metaTitle).toMatch(/ · UnTwice$/);
-      // «Volver al inicio» es el MISMO enlace que el del login: una sola voz.
-      expect(m.notFound.home).toBe(m.auth.backToVerifier);
+      // «← Volver al inicio»: una flecha y el destino. (Era el mismo texto que
+      // la vuelta del login, que se fue con la propuesta «castillo», 10-12-2026:
+      // en el acceso la marca de la cabecera ya lleva a la portada.)
+      expect(m.notFound.home.startsWith("← ")).toBe(true);
     });
   }
 });

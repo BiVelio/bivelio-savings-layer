@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { useRouter } from "@/i18n/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { authConfigured } from "@/lib/supabase/env";
 import { textoDeErrorDeAuth } from "@/lib/auth/error-de-auth";
@@ -20,8 +20,12 @@ type Msg = { type: "error" | "info" | "idle"; text: string };
  * Fija una nueva contraseña. Se llega aquí desde el enlace del email de
  * recuperación, que ya ha creado una sesión de recuperación en /auth/callback,
  * así que `updateUser` actúa sobre el usuario correcto sin pedir la anterior.
+ *
+ * Pinta también lo de alrededor en la tarjeta (`intro`, el titular; `pie`, la
+ * vuelta al login), que le llega escrito desde la página: al terminar, la
+ * subvista «contraseña actualizada» lo sustituye y su título es el `<h1>`.
  */
-export default function ResetPasswordForm() {
+export default function ResetPasswordForm({ intro, pie }: { intro: ReactNode; pie?: ReactNode }) {
   const t = useTranslations("auth");
   const router = useRouter();
   const [password, setPassword] = useState("");
@@ -71,7 +75,7 @@ export default function ResetPasswordForm() {
   // Hecho: el formulario ya no sirve (los campos quedaban desactivados a la
   // vista). Se dice que está cambiada y que se está entrando, y nada más.
   if (done) {
-    return <AccesoEnviado icono="hecho" tono="ok" titulo={msg.text} />;
+    return <AccesoEnviado icono="hecho" tono="ok" nivel={1} titulo={msg.text} />;
   }
 
   const conError = msg.type === "error";
@@ -82,46 +86,50 @@ export default function ResetPasswordForm() {
   const distintas = conError && msg.text === t("passwordsDontMatch");
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-busy={loading || undefined}>
-      {msg.type !== "idle" ? (
-        <MensajeDeAcceso tipo={msg.type} id="reset-aviso">
-          {msg.text}
-        </MensajeDeAcceso>
-      ) : null}
-      {caducado ? (
-        <EnlaceConDestino a="/login" className="btn btn-ghost btn-block acc-otro-enlace">
-          {t("requestNewLink")}
-        </EnlaceConDestino>
-      ) : null}
-      <CampoClave
-        id="password"
-        etiqueta={t("newPassword")}
-        valor={password}
-        alCambiar={setPassword}
-        autoComplete="new-password"
-        placeholder="••••••••"
-        desactivado={done}
-        invalido={conError && !distintas && !caducado}
-        descritoPor={conError ? "reset-aviso" : undefined}
-        mostrar={t("showPassword")}
-        ocultar={t("hidePassword")}
-      />
-      <CampoClave
-        id="confirm"
-        etiqueta={t("confirmPassword")}
-        valor={confirm}
-        alCambiar={setConfirm}
-        autoComplete="new-password"
-        placeholder="••••••••"
-        desactivado={done}
-        invalido={distintas}
-        descritoPor={distintas ? "reset-aviso" : undefined}
-        mostrar={t("showPassword")}
-        ocultar={t("hidePassword")}
-      />
-      <Button className="acc-enviar" type="submit" variant="primary" size="xl" block loading={loading} disabled={done}>
-        {loading ? t("working") : t("updatePassword")}
-      </Button>
-    </form>
+    <>
+      {intro}
+      <form onSubmit={onSubmit} noValidate aria-busy={loading || undefined}>
+        {msg.type !== "idle" ? (
+          <MensajeDeAcceso tipo={msg.type} id="reset-aviso">
+            {msg.text}
+          </MensajeDeAcceso>
+        ) : null}
+        {caducado ? (
+          <EnlaceConDestino a="/login" className="btn btn-ghost btn-block acc-otro-enlace">
+            {t("requestNewLink")}
+          </EnlaceConDestino>
+        ) : null}
+        <CampoClave
+          id="password"
+          etiqueta={t("newPassword")}
+          valor={password}
+          alCambiar={setPassword}
+          autoComplete="new-password"
+          placeholder="••••••••"
+          desactivado={done}
+          invalido={conError && !distintas && !caducado}
+          descritoPor={conError ? "reset-aviso" : undefined}
+          mostrar={t("showPassword")}
+          ocultar={t("hidePassword")}
+        />
+        <CampoClave
+          id="confirm"
+          etiqueta={t("confirmPassword")}
+          valor={confirm}
+          alCambiar={setConfirm}
+          autoComplete="new-password"
+          placeholder="••••••••"
+          desactivado={done}
+          invalido={distintas}
+          descritoPor={distintas ? "reset-aviso" : undefined}
+          mostrar={t("showPassword")}
+          ocultar={t("hidePassword")}
+        />
+        <Button className="acc-enviar" type="submit" variant="primary" size="xl" block loading={loading} disabled={done}>
+          {loading ? t("working") : t("updatePassword")}
+        </Button>
+      </form>
+      {pie}
+    </>
   );
 }

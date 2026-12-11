@@ -316,25 +316,17 @@ body {
 /* leading-tight 1.25 — titulares de tarjeta y cifras */
 .lp .ledger h4, .card h3, .spine-task .t, .lp .cascade-h .t, .lang-card-native { line-height: 1.25; }
 /* leading-snug 1.375 — texto de apoyo dentro de superficies compactas */
-.lp .ledger p, .card p, .lp .trust li, .lp .price-card li, .kpi .sub, .spine-node .st, .bench-badge, .tbl td, .auth-card .sub, .lang-card-english, .ck-note, .footnote { line-height: 1.375; }
+.lp .ledger p, .card p, .lp .trust li, .lp .price-card li, .kpi .sub, .spine-node .st, .bench-badge, .tbl td, .lang-card-english, .ck-note, .footnote { line-height: 1.375; }
 /* leading-relaxed 1.625 — prosa de verdad, la única que respira */
 .lp .sec-head p, .app-head p, .lp .lede, .lp .ftr-brand > p { line-height: 1.625; }
 a { color: var(--brand); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 2px; }
 /* Prosa: el subrayado está SIEMPRE y el hover solo lo engorda de 1px a 2px. */
-.lp .sec-head p a, .lp .lede a, .auth-alt a, .card p a, .ck-note a, .footnote a {
+.lp .sec-head p a, .lp .lede a, .card p a, .ck-note a, .footnote a {
   text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px;
 }
-.lp .sec-head p a:hover, .lp .lede a:hover, .auth-alt a:hover, .card p a:hover,
+.lp .sec-head p a:hover, .lp .lede a:hover, .card p a:hover,
 .ck-note a:hover, .footnote a:hover { text-decoration-thickness: 2px; }
-
-/* Enlace de "olvidé la contraseña": un <button> que se ve y actúa como enlace,
-   para no meter navegación cuando solo cambia la vista del formulario. */
-.auth-link {
-  background: none; border: 0; padding: 0; margin: 0; cursor: pointer;
-  color: var(--brand); font: inherit;
-  text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px;
-}
 
 /* Titulares de aplicación: Geist 600. Los EDITORIALES (Plus Jakarta Sans 800)
    se piden aparte: `.lp h1`, `.lp h2`, la clase `.editorial-title` y, en el
@@ -739,8 +731,7 @@ picture > source { display: none; }
 .kt-row .btn { white-space: nowrap; padding: 9px 14px; font-size: 14px; }
 .kt-ok { color: var(--good-ink); }
 
-/* ── Tarjeta de autenticación (login / signup) ─────────────────────────── */
-.auth-card .sub { color: var(--ink-soft); font-size: .9rem; margin: 0 0 22px; }
+/* ── Campos de formulario (`.field`) ─────────────────────────────────────── */
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
 .field label { font-size: 14px; color: var(--ink-soft); font-weight: 500; }
 .field input {
@@ -2805,17 +2796,14 @@ textarea.proj-ta:focus { outline: none; border-color: var(--brand); box-shadow: 
 /* ==== SLOT F2 ACCESO Y DOCUMENTOS ==== */
 /* Todo lo de F2 —acceso (login, alta, confirmación, nueva contraseña,
    invitación), la 404 y las páginas de lectura (privacidad, paper, guía de
-   migración)— vive aquí. Las reglas antiguas de `.auth-*`, `.paper-*` y
-   `.guia-*` siguen arriba; lo que cambia se pisa desde este bloque. */
+   migración)— vive aquí. Las reglas antiguas de `.paper-*` y `.guia-*`
+   siguen arriba; lo que cambia se pisa desde este bloque. Las de `.auth-*`
+   se fueron con la propuesta «castillo» (10-12-2026): el acceso entero vive
+   en `components/acceso/acceso.css`. */
 
-/* ── F2·1 Acceso: el marco ──────────────────────────────────────────────────
-   Tarjeta blanca sobre el marfil. Desde 1024px se parte en dos: a la izquierda
-   se escribe, a la derecha un panel de marca en calma (el recibo ilustrativo
-   sobre el paisaje de la madre). Por debajo, la tarjeta va sola. */
-.acc-panel { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(24px, 4vh, 40px); width: 100%; max-width: 440px; }
-
-/* ── F2·2 Acceso: lo que va dentro de la tarjeta ────────────────────────── */
-.acc-intro .kicker { margin-bottom: 4px; }
+/* ── F2·1 y F2·2 Acceso ─────────────────────────────────────────────────────
+   Desde la propuesta «castillo» (10-12-2026) todo el marco de acceso vive en
+   `components/acceso/acceso.css`. */
 
 
 /* El giro del «un momento…»: único movimiento de la pantalla, y solo mientras
@@ -4170,13 +4158,8 @@ a.card:active, button.card:active, .card-link:active { transform: translateY(0);
    en el `.css` de cada una. Las reglas antiguas siguen arriba; lo que cambia
    se pisa desde este bloque. */
 
-/* ── E4·1 Acceso: Text Field, Button, Tilt Card ─────────────────────────── */
-.acc-enviar { margin-top: 4px; }
-/* El recibo, sobre la mesa: se inclina hacia el puntero. La sombra la pone la
-   Tilt Card; el recibo conserva su festón y su línea de corte. */
-.acc-panel-tilt { width: 100%; max-width: 400px; --ui-tc-radius: 14px; }
-/* Invitación: la escena del equipo, en su tarjeta, sobre el paisaje. */
-.inv-panel { max-width: 460px; }
+/* ── E4·1 Acceso: Text Field y Button ───────────────────────────────────────
+   Desde la propuesta «castillo» (10-12-2026), en `components/acceso/acceso.css`. */
 
 /* ── E4·2 Páginas de lectura: fondo de rejilla, migas, índice, tablas ────── */
 /* La rejilla (Grid Background) deriva despacio detrás de la cabecera y se
@@ -4542,20 +4525,6 @@ a.card:active, button.card:active, .card-link:active { transform: translateY(0);
 :root .ui-codec__code { --ui-codec-com: #676C79; }
 /* ==== FIN SLOT CONTRASTE DE COMENTARIOS ==== */
 
-/* ==== SLOT ACCESO A LA MEDIDA DE LA PANTALLA (PARTE GLOBAL) ==== */
-/* El resto del ajuste, y el porqué, al final de `components/acceso/acceso.css`.
-   Aquí solo lo que el comprobador de hojas no puede dar por «solo del acceso»:
-   todas estas reglas exigen `main.auth-wrap.acc` (o `.acc-panel`, que solo pinta
-   el acceso), así que fuera de él no casan. La página entera es una columna de
-   100dvh: aviso + cabecera + acceso, y el acceso se queda con lo que sobre. */
-body:has(> main.auth-wrap.acc) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
-body:has(> main.auth-wrap.acc) > :not(main) { flex: none; }
-.acc-panel { gap: clamp(14px, 3vh, 40px); }
-/* Móvil en horizontal: la barra de aviso se oculta para dejar sitio al formulario. */
-@media (max-height: 500px) and (min-width: 560px) {
-  body:has(> main.auth-wrap.acc) > .announce { display: none; }
-}
-/* ==== FIN SLOT ACCESO A LA MEDIDA DE LA PANTALLA (PARTE GLOBAL) ==== */
 
 /* ==== SLOT PRODUCT HUNT (insignia y tarjeta, 22-11-2026) ==== */
 /* LA INSIGNIA OFICIAL (ProductHunt.tsx): 250×54 fijos, la imagen tal cual la

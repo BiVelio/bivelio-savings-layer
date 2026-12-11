@@ -11,9 +11,15 @@ import { cuentaCompartidaConLaSuite } from "./cuenta-compartida";
  * apagado por defecto). La revisión de #632 encontró dos que se habían
  * escapado (las entradillas de entrada y alta): por eso aquí se barren TODOS
  * los mensajes en busca de la suite y de Shield, no solo las claves conocidas.
- * La del alta (`auth.signupSubtitle`) ya no habla de la suite desde #634 (una
- * sola frase, «Una cuenta BiVelio para la nube…»): sale de la lista y el
- * barrido comprueba que no vuelva a hablar de ella sin interruptor.
+ * La del alta (`auth.signupSubtitle`) ya no habla de la suite desde #634: hoy
+ * es la frase de Measure, y el barrido comprueba que no vuelva a hablar de
+ * ella sin interruptor.
+ *
+ * Desde la propuesta «castillo» (10-12-2026) la entrada lo dice en su
+ * entradilla («Una sola cuenta para UnTwice, BiVelio Shield y Privacy») y el
+ * alta, en el cruce hacia la entrada («¿Ya tienes cuenta de UnTwice, BiVelio
+ * Shield o Privacy? Inicia sesión»), que sustituye a la nota aparte del alta
+ * (`auth.signupSsoNote`, retirada). Cada una con su variante a secas.
  */
 
 const WEB = new URL("../../", import.meta.url);
@@ -26,7 +32,7 @@ const IDIOMAS = ["ca", "de", "en", "es", "fr", "id", "it", "nl", "pl", "pt", "tr
  */
 const LAS_PROMESAS: Record<string, string | null> = {
   "auth.loginSubtitle": "auth.loginSubtitleSinSuite",
-  "auth.signupSsoNote": null,
+  "auth.alreadyHaveAccount": "auth.alreadyHaveAccountPlain",
   "dashboard.account.intro": null,
   "dashboard.accountPlanStrip.personalNote": "dashboard.accountPlanStrip.personalNoteSinSuite",
 };
@@ -67,7 +73,7 @@ describe("cuentaCompartidaConLaSuite", () => {
       '<p className="sub">{cuentaCompartidaConLaSuite() ? t("loginSubtitle") : t("loginSubtitleSinSuite")}</p>',
     );
     const alta = leer("app/[locale]/signup/page.tsx");
-    expect(alta).toContain('cuentaCompartidaConLaSuite() ? <p className="acc-nota">{t("signupSsoNote")}</p> : null');
+    expect(alta).toContain('{cuentaCompartidaConLaSuite() ? t("alreadyHaveAccount") : t("alreadyHaveAccountPlain")}');
     expect(leer("app/[locale]/dashboard/account/page.tsx")).toContain('entradilla={cuentaCompartidaConLaSuite() ? t("account.intro") : undefined}');
     expect(leer("app/[locale]/dashboard/components/AccountPlanStrip.tsx")).toContain(
       'cuentaCompartidaConLaSuite() ? t("accountPlanStrip.personalNote") : t("accountPlanStrip.personalNoteSinSuite")',
@@ -77,7 +83,7 @@ describe("cuentaCompartidaConLaSuite", () => {
   it("nadie más pide una de las cuatro claves: cada una sale UNA vez, la de dentro del interruptor", () => {
     // Por su nombre literal: una clave pedida desde otro namespace (`t("intro")`
     // con `dashboard.account`) no se ve, y «intro» a secas es de muchas tarjetas.
-    const CLAVES = /["'](loginSubtitle|signupSsoNote|account\.intro|accountPlanStrip\.personalNote|personalNote)["']/g;
+    const CLAVES = /["'](loginSubtitle|alreadyHaveAccount|account\.intro|accountPlanStrip\.personalNote|personalNote)["']/g;
     const RAIZ = fileURLToPath(WEB);
     const vistos: Record<string, string[]> = {};
     const recorrer = (dir: string) => {
@@ -94,7 +100,7 @@ describe("cuentaCompartidaConLaSuite", () => {
     recorrer(RAIZ);
     expect(vistos).toEqual({
       "app/[locale]/login/page.tsx": ["loginSubtitle"],
-      "app/[locale]/signup/page.tsx": ["signupSsoNote"],
+      "app/[locale]/signup/page.tsx": ["alreadyHaveAccount"],
       "app/[locale]/dashboard/account/page.tsx": ["account.intro"],
       "app/[locale]/dashboard/components/AccountPlanStrip.tsx": ["accountPlanStrip.personalNote"],
     });
@@ -131,16 +137,19 @@ describe("los mensajes: ninguna promesa de la suite se escapa del interruptor", 
     }
   });
 
-  it("las variantes salen de la frase de siempre, sin traducir a mano", () => {
+  it("las variantes dicen lo mismo sin la suite", () => {
     for (const l of IDIOMAS) {
       const m = aplanar(mensajes(l));
       // «Personal»: la primera frase de la de siempre.
       expect(m["dashboard.accountPlanStrip.personalNote"]!.startsWith(m["dashboard.accountPlanStrip.personalNoteSinSuite"]!), l).toBe(true);
-      // Entrada: lo que va antes de «, la misma que usas en toda la suite», con punto final.
+      // Entrada: una frase entera, que no nombra ningún producto.
       const entrada = m["auth.loginSubtitleSinSuite"]!;
       expect(entrada.endsWith("."), l).toBe(true);
-      expect(m["auth.loginSubtitle"]!.startsWith(entrada.slice(0, -1)), l).toBe(true);
-      expect(entrada.length, l).toBeLessThan(m["auth.loginSubtitle"]!.length);
+      expect(entrada, l).not.toMatch(/UnTwice|Shield|Privacy|BiVelio/);
+      // El cruce del alta: la misma pregunta, más corta, sin nombrar productos.
+      const cruce = m["auth.alreadyHaveAccountPlain"]!;
+      expect(cruce, l).not.toMatch(/UnTwice|Shield|Privacy|BiVelio/);
+      expect(cruce.length, l).toBeLessThan(m["auth.alreadyHaveAccount"]!.length);
     }
   });
 

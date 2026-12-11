@@ -52,6 +52,11 @@ export const RAMAS_DEL_CLIENTE = {
     "invitacion",
     "auth.showPassword",
     "auth.hidePassword",
+    // El marco de acceso (AccesoShell), que aquí pinta un componente de
+    // cliente: la cabecera, la escena de la portada y la línea de propiedad.
+    "auth.cabecera",
+    "auth.escena",
+    "auth.footerOwner",
     "dashboard.equipo.columnaRol",
     "dashboard.equipo.rolOwner",
     "dashboard.equipo.rolAdmin",

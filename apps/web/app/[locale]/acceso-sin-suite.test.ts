@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
-import { createElement, type ReactNode } from "react";
+import { createElement, Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator, type AbstractIntlMessages } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { AvisosDelAlta, OfertaDelAlta } from "@/app/components/acceso/PlanElegidoEnAlta";
+import { LIMITES_MEDIR } from "@/lib/license/medir-publico";
 import type { TarifasDeLosPlanes } from "@/lib/stripe/pricing";
 
 /**
@@ -12,9 +13,11 @@ import type { TarifasDeLosPlanes } from "@/lib/stripe/pricing";
  *
  * Las dos entradillas de acceso decían «la misma cuenta que usas en toda la
  * suite» y «una cuenta BiVelio para toda la suite» aunque el interruptor
- * estuviera encendido. La del alta ya no habla de la suite desde #634 (una
- * sola frase): se pinta igual con el interruptor y sin él. Aquí se pintan las
- * dos páginas de verdad, con los mensajes reales de los 12 idiomas:
+ * estuviera encendido. Desde la propuesta «castillo» (10-12-2026) la entrada
+ * lo dice en su entradilla y el alta en el cruce hacia la entrada; la
+ * entradilla del alta es la de Measure y se pinta igual con el interruptor y
+ * sin él. Aquí se pintan las dos páginas de verdad, con los mensajes reales
+ * de los 12 idiomas:
  *   · apagado (hoy): exactamente las frases de siempre;
  *   · encendido: ni una palabra de la suite ni de Shield en todo el HTML.
  */
@@ -57,8 +60,12 @@ vi.mock("next-intl/server", () => ({
 vi.mock("@/lib/stripe/pricing", () => ({ tarifasDeLosPlanes: async () => TARIFAS }));
 // Lo que necesita el runtime de Next o un navegador: fuera.
 vi.mock("@/i18n/navigation", () => ({ Link: ({ children }: { children: ReactNode }) => createElement("a", null, children) }));
-vi.mock("@/app/components/AuthForm", () => ({ default: () => createElement("form") }));
-vi.mock("@/app/components/acceso/PanelDeMarca", () => ({ PanelDeMarca: () => null }));
+// El formulario pinta en la tarjeta lo que le da la página (titular, avisos y
+// pie): aquí, eso y un <form> vacío.
+vi.mock("@/app/components/AuthForm", () => ({
+  default: ({ intro, avisos, pie }: { intro: ReactNode; avisos?: ReactNode; pie?: ReactNode }) =>
+    createElement(Fragment, null, intro, avisos, createElement("form"), pie),
+}));
 vi.mock("@/app/components/acceso/EnlaceConDestino", () => ({
   EnlaceConDestino: ({ children }: { children: ReactNode }) => createElement("a", null, children),
 }));
@@ -92,6 +99,13 @@ async function pintar(locale: string) {
 /** El texto tal como lo escapa React en el HTML. */
 const enHtml = (s: string) => renderToStaticMarkup(createElement("span", null, s)).slice("<span>".length, -"</span>".length);
 
+/** La entradilla del alta, con los límites de Measure. */
+const entradillaDelAlta = (loc: string) =>
+  createTranslator({ locale: loc, messages: mensajesDe(loc) as AbstractIntlMessages, namespace: "auth" as never, onError: lanzar })(
+    "signupSubtitle" as never,
+    { seats: LIMITES_MEDIR.asientos, requests: LIMITES_MEDIR.peticionesDiarias.toLocaleString(loc) } as never,
+  ) as string;
+
 afterEach(() => vi.unstubAllEnvs());
 
 describe("entrada y alta — BVSALA_CUENTA_PROPIA apagado (hoy): las frases de siempre", () => {
@@ -101,9 +115,10 @@ describe("entrada y alta — BVSALA_CUENTA_PROPIA apagado (hoy): las frases de s
       const a = mensajesDe(loc).auth;
       const { entrada, alta } = await pintar(loc);
       expect(entrada).toContain(`<p class="sub">${enHtml(a.loginSubtitle!)}</p>`);
-      expect(alta).toContain(`<p class="sub">${enHtml(a.signupSubtitle!)}</p>`);
-      expect(alta).toContain(`<p class="acc-nota">${enHtml(a.signupSsoNote!)}</p>`);
+      expect(alta).toContain(`<p class="sub">${enHtml(entradillaDelAlta(loc))}</p>`);
+      expect(alta).toContain(`<p class="acc-cruce">${enHtml(a.alreadyHaveAccount!)} <a>${enHtml(a.crossSignIn!)}</a></p>`);
       expect(entrada).not.toContain(enHtml(a.loginSubtitleSinSuite!) + "</p>");
+      expect(alta).not.toContain(enHtml(a.alreadyHaveAccountPlain!) + " <a>");
     });
   }
 });
@@ -115,9 +130,10 @@ describe("entrada y alta — BVSALA_CUENTA_PROPIA=1: ni la suite ni Shield", () 
       const a = mensajesDe(loc).auth;
       const { entrada, alta } = await pintar(loc);
       expect(entrada).toContain(`<p class="sub">${enHtml(a.loginSubtitleSinSuite!)}</p>`);
-      // La entradilla del alta, la de siempre: desde #634 no habla de la suite.
-      expect(alta).toContain(`<p class="sub">${enHtml(a.signupSubtitle!)}</p>`);
-      expect(alta).not.toContain(enHtml(a.signupSsoNote!));
+      // La entradilla del alta, la de siempre: es la de Measure, sin la suite.
+      expect(alta).toContain(`<p class="sub">${enHtml(entradillaDelAlta(loc))}</p>`);
+      expect(alta).toContain(`<p class="acc-cruce">${enHtml(a.alreadyHaveAccountPlain!)} <a>${enHtml(a.crossSignIn!)}</a></p>`);
+      expect(alta).not.toContain(enHtml(a.alreadyHaveAccount!));
       expect(entrada, `${loc}: entrada`).not.toMatch(LA_SUITE);
       expect(alta, `${loc}: alta`).not.toMatch(LA_SUITE);
     });

@@ -4,6 +4,7 @@ import ResetPasswordForm from "@/app/components/ResetPasswordForm";
 import { AccesoShell } from "@/app/components/acceso/AccesoShell";
 import { cookiesDelAcceso } from "@/app/components/acceso/cookies-del-acceso";
 import { EnlaceConDestino } from "@/app/components/acceso/EnlaceConDestino";
+import { IntroDeAcceso } from "@/app/components/acceso/PersonajeDeAcceso";
 
 // Las dos hojas de las páginas de acceso (el marco, la tarjeta, los campos y
 // sus piezas de affectUI): la portada no las carga. Ver la cabecera de
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "auth" });
   // Pantalla de aplicación, no de marketing: fuera del índice.
-  return { title: t("resetTitle"), robots: { index: false, follow: false } };
+  return { title: t("newPasswordTitle"), robots: { index: false, follow: false } };
 }
 
 export default async function ResetPasswordPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -23,20 +24,18 @@ export default async function ResetPasswordPage({ params }: { params: Promise<{ 
   setRequestLocale(locale);
   const t = await getTranslations("auth");
   return (
-    <AccesoShell
-      // En app.untwice.com, «Ajustes de cookies» al pie (AccesoShell).
-      cookies={await cookiesDelAcceso(locale)}
-      pie={
-        <EnlaceConDestino a="/login" className="acc-volver">
-          {t("backToLogin")}
-        </EnlaceConDestino>
-      }
-    >
-      <div className="acc-intro">
-        <h1>{t("resetTitle")}</h1>
-        <p className="sub">{t("newPasswordSubtitle")}</p>
-      </div>
-      <ResetPasswordForm />
+    // En app.untwice.com, «Ajustes de cookies» al pie (AccesoShell).
+    <AccesoShell personaje="gato" cookies={await cookiesDelAcceso(locale)}>
+      <ResetPasswordForm
+        intro={<IntroDeAcceso titulo={t("newPasswordHeading")} personaje="gato" />}
+        pie={
+          <p className="acc-cruce">
+            <EnlaceConDestino a="/login" className="acc-volver">
+              {t("backToLogin")}
+            </EnlaceConDestino>
+          </p>
+        }
+      />
     </AccesoShell>
   );
 }

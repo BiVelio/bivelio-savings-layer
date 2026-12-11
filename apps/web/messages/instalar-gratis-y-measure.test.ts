@@ -27,9 +27,13 @@ import { VERSION_MEDIR_AHORRA, VERSION_MINIMA_MEDIR } from "@/lib/license/medir-
  *     ahorro con suscripción.
  *
  * Las claves del panel (dashboard.*) las lleva otro trabajo y no se tocan aquí.
- * `auth.signupMedir` dice, como la tarjeta, desde qué versión ahorra Measure
- * (`{saves}`, por parámetro; revisión de #610) en lugar de «la última versión»:
- * es un umbral fijo y no caduca con cada release (textos-que-no-caducan.test.ts).
+ * Desde qué versión ahorra Measure (`{saves}`, por parámetro; revisión de
+ * #610) lo dicen la tarjeta de /pricing y, al reclamar la clave, el panel
+ * (`dashboard.measurePlan.body`) en lugar de «la última versión»: es un umbral
+ * fijo y no caduca con cada release (textos-que-no-caducan.test.ts). Lo decía
+ * también la nota de Measure del alta (`auth.signupMedir`), que se retiró con
+ * la propuesta «castillo» (10-12-2026): Measure va ahora en la entradilla del
+ * alta, en una frase (`auth.signupSubtitle`).
  */
 
 const LOCALES = ["ca", "de", "en", "es", "fr", "id", "it", "nl", "pl", "pt", "tr", "vi"] as const;
@@ -66,7 +70,6 @@ const CAMBIADAS = [
   "landing.pricing.plans.pro.note",
   "landing.pricing.features.0",
   "auth.signupSubtitle",
-  "auth.signupMedir",
   "landing.explica.pasos.3.body",
   "landing.pricing.body",
   "pricingPage.modes.cloud.body",
@@ -153,7 +156,7 @@ describe("Measure con la 1.2.5: ahorra, y las versiones anteriores solo observan
   it("en/es: la tarjeta y los textos que presentan Measure ya no dicen que solo mide en sombra", () => {
     const en = cargar("en");
     const es = cargar("es");
-    const PRESENTAN = ["auth.signupMedir", "pricingPage.cards.medir.unit", "pricingPage.cards.medir.summary", "pricingPage.modes.cloud.body", "howItWorks.pieces.cloud.account", "howItWorks.mBeforeBody", "landing.faq.items.2.a", "landing.closing.sub"];
+    const PRESENTAN = ["auth.signupSubtitle", "pricingPage.cards.medir.unit", "pricingPage.cards.medir.summary", "pricingPage.modes.cloud.body", "howItWorks.pieces.cloud.account", "howItWorks.mBeforeBody", "landing.faq.items.2.a", "landing.closing.sub"];
     for (const k of PRESENTAN) {
       expect(en[k], k).not.toMatch(/shadow/i);
       expect(es[k], k).not.toMatch(/sombra/i);
@@ -169,7 +172,7 @@ describe("Measure con la 1.2.5: ahorra, y las versiones anteriores solo observan
   });
 });
 
-describe("revisión de #610: el alta y «cómo funciona» dicen lo que hace Measure con la 1.2.5", () => {
+describe("revisión de #610: el panel y «cómo funciona» dicen lo que hace Measure con la 1.2.5", () => {
   /** La frase de #608 que cerraba el alta: «funciona con la última versión», sin decir desde cuál ahorra. */
   const ULTIMA: Record<Loc, string> = {
     ca: "Funciona amb la darrera versió",
@@ -186,31 +189,36 @@ describe("revisión de #610: el alta y «cómo funciona» dicen lo que hace Meas
     vi: "Hoạt động với phiên bản mới nhất",
   };
 
-  it("/signup pasa la versión que ahorra por parámetro, desde la constante", () => {
-    expect(codigo("app/[locale]/signup/page.tsx")).toMatch(/t\("signupMedir", \{[^}]*saves: VERSION_MEDIR_AHORRA,/);
+  it("el panel, al reclamar la clave de Measure, pasa la versión que ahorra por parámetro, desde la constante", () => {
+    expect(codigo("app/[locale]/dashboard/components/MeasureClaimButton.tsx")).toContain('t("body", { seats, saves: VERSION_MEDIR_AHORRA })');
+    // El alta ya no lo dice (propuesta «castillo», 10-12-2026): su entradilla
+    // es la frase de Measure, sin versiones.
+    expect(codigo("app/[locale]/signup/page.tsx")).not.toMatch(/VERSION_MEDIR_AHORRA|signupMedir/);
   });
 
   for (const loc of LOCALES) {
-    it(`${loc}: el alta dice desde qué versión ahorra y que las anteriores solo observan, sin números escritos`, () => {
+    it(`${loc}: el panel dice desde qué versión ahorra y que las anteriores solo observan, sin versiones escritas`, () => {
       const d = cargar(loc);
-      const alta = d["auth.signupMedir"]!;
+      expect(d, loc).not.toHaveProperty(["auth.signupMedir"]);
+      const alta = d["dashboard.measurePlan.body"]!;
       expect(alta).toContain("@bivelio/savings-layer {saves}");
       expect(alta).not.toContain(ULTIMA[loc]);
       expect(alta).not.toContain("{version}");
-      expect(alta).not.toMatch(/[0-9]/);
+      // (Sí lleva «1 organización»: es la condición del plan, no una versión.)
+      expect(alta).not.toMatch(/\d+\.\d+/);
       // La misma frase que la tarjeta de Measure: «ahorra con {saves}…; las anteriores solo observan».
       const tarjeta = d["pricingPage.cards.medir.summary"]!;
       const desdeTarjeta = tarjeta.slice(tarjeta.indexOf("@bivelio/savings-layer {saves}"));
       expect(alta.endsWith(desdeTarjeta), `${loc}: ${alta}`).toBe(true);
       const t = createTranslator({ locale: loc, messages: crudo(loc), onError: (e) => { throw e; } });
-      const pintado = (t as unknown as (k: string, p: object) => string)("auth.signupMedir", { seats: 5, requests: "20.000", saves: VERSION_MEDIR_AHORRA });
+      const pintado = (t as unknown as (k: string, p: object) => string)("dashboard.measurePlan.body", { seats: 5, saves: VERSION_MEDIR_AHORRA });
       expect(pintado).toContain("@bivelio/savings-layer 1.2.5");
     });
   }
 
-  it("en/es: el texto exacto del cierre del alta", () => {
-    expect(cargar("en")["auth.signupMedir"]).toMatch(/ It saves with @bivelio\/savings-layer \{saves\} or later; older versions only observe\.$/);
-    expect(cargar("es")["auth.signupMedir"]).toMatch(/ Ahorra con @bivelio\/savings-layer \{saves\} o posterior; las versiones anteriores solo observan\.$/);
+  it("en/es: el texto exacto del cierre en el panel", () => {
+    expect(cargar("en")["dashboard.measurePlan.body"]).toMatch(/ It saves with @bivelio\/savings-layer \{saves\} or later; older versions only observe\.$/);
+    expect(cargar("es")["dashboard.measurePlan.body"]).toMatch(/ Ahorra con @bivelio\/savings-layer \{saves\} o posterior; las versiones anteriores solo observan\.$/);
   });
 
   it("/how-it-works: la tarjeta «antes de instalar», que nombra Measure, ya no lleva la insignia «modo sombra»", () => {
@@ -293,8 +301,11 @@ describe("las cachés compartidas no existen en la nube (m03)", () => {
   it("en/es: el alta y «cómo funciona» dicen lo que la nube sí da, y compartir caché es gratis con un almacén propio", () => {
     const en = cargar("en");
     const es = cargar("es");
-    expect(en["auth.signupSubtitle"]).toContain("team dashboard, shared measurement, seats and licences");
-    expect(es["auth.signupSubtitle"]).toContain("panel de equipo, medición compartida, asientos y licencias");
+    // El alta empieza por Measure, el plan gratis, sin tarjeta (propuesta
+    // «castillo», 10-12-2026); lo que se paga lo dicen Pro y Team.
+    expect(en["auth.signupSubtitle"]).toBe("Start free with Measure: no card, up to {seats}\u00a0seats and {requests}\u00a0requests a day.");
+    expect(es["auth.signupSubtitle"]).toBe("Empieza gratis con Measure: sin tarjeta, hasta {seats}\u00a0asientos y {requests}\u00a0peticiones al día.");
+    expect(en["pricingPage.cards.pro.summary"]).toContain("team dashboard, shared measurement, seats and licences");
     expect(en["landing.explica.pasos.3.body"]).toContain("Two machines can share a cache for free with a store you run (Redis, for example).");
     expect(es["landing.explica.pasos.3.body"]).toContain("Dos máquinas pueden compartir caché gratis con un almacén tuyo (Redis, por ejemplo).");
   });
@@ -608,7 +619,6 @@ describe("Measure aplica exactamente las mismas palancas que sin clave; el recor
     vi: /chỉ hoạt động bên trong một vòng lặp công cụ trên Anthropic/,
   };
   const OFRECEN = [
-    "auth.signupMedir",
     "landing.pricing.plans.medir.body",
     "landing.faq.items.2.a",
     "landing.closing.sub",
@@ -625,8 +635,8 @@ describe("Measure aplica exactamente las mismas palancas que sin clave; el recor
       }
       // Sigue formateando (ICU) con los apóstrofos.
       const t = createTranslator({ locale: loc, messages: crudo(loc), onError: (e) => { throw e; } });
-      const alta = (t as unknown as (k: string, p: object) => string)("auth.signupMedir", { seats: 5, requests: "20.000", saves: VERSION_MEDIR_AHORRA });
-      expect(alta).toMatch(EXACTA[loc]);
+      const tarjeta = (t as unknown as (k: string, p: object) => string)("pricingPage.cards.medir.summary", { saves: VERSION_MEDIR_AHORRA });
+      expect(tarjeta).toMatch(EXACTA[loc]);
     });
 
     it(`${loc}: la excepción del recorte, en lo público, solo en las condiciones de Pro (licencia de pago)`, () => {
