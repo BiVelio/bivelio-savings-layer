@@ -10,20 +10,28 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://savings.bivelio.com"),
   title: "UnTwice by BiVelio",
   description:
-    "UnTwice by BiVelio (formerly BiVelio Savings Layer) — a provider-neutral LLM cost optimizer. Verify the savings on your own data, then sign in with your BiVelio account.",
+    "UnTwice by BiVelio (formerly BiVelio Savings Layer) — a provider-neutral LLM cost optimizer. Verify the savings on your own data, then sign in to UnTwice Cloud.",
   // NO hay `robots: noindex` global. Lo hubo, y silenciaba el sitio entero: la
   // landing de los 12 idiomas servía `noindex, nofollow`, que no es "no me
   // encuentran" sino "prohíbo indexarme y seguir mis enlaces". El bloqueo se
   // aplica ahora SOLO donde toca — el shell del dashboard y las tres pantallas
   // de auth lo declaran en su propio metadata.
-  // Isotipo «S» oficial de Savings (ver public/brand/). El de Apple lleva fondo
-  // blanco porque iOS pinta la transparencia de negro.
+  // LA MARCA DE RUTA DE UNTWICE, la misma que enseña untwice.com en la pestaña
+  // (11-12-2026; antes, la «S» degradada de Savings, cuyos ficheros siguen en
+  // public/brand/ por si algo de fuera los enlaza). Nombres NUEVOS a propósito:
+  // un navegador que guardó el PNG viejo no reutiliza su caché. El SVG
+  // lleva el trazo de untwice.com; el PNG de 32 y el .ico, uno algo más grueso
+  // para que la ruta no se deshaga a 16-32 px. El de Apple lleva fondo blanco
+  // opaco porque iOS pinta la transparencia de negro. public/favicon.ico (el
+  // que piden Bing y las vistas previas sin leer el <head>) es del mismo juego.
+  // Lo fija app/iconos-untwice.test.ts.
   icons: {
     icon: [
-      { url: "/brand/favicon-32.png", sizes: "32x32", type: "image/png" },
-      { url: "/brand/favicon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/brand/untwice-favicon.svg", type: "image/svg+xml" },
+      { url: "/brand/untwice-favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/brand/untwice-favicon-192.png", sizes: "192x192", type: "image/png" },
     ],
-    apple: { url: "/brand/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    apple: { url: "/brand/untwice-apple-touch-icon.png", sizes: "180x180", type: "image/png" },
   },
 };
 

@@ -2,24 +2,22 @@ import { readFileSync } from "node:fs";
 import { createElement, Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator, type AbstractIntlMessages } from "next-intl";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { AvisosDelAlta, OfertaDelAlta } from "@/app/components/acceso/PlanElegidoEnAlta";
 import { LIMITES_MEDIR } from "@/lib/license/medir-publico";
 import type { TarifasDeLosPlanes } from "@/lib/stripe/pricing";
 
 /**
- * LA ENTRADA Y EL ALTA, CON Y SIN `BVSALA_CUENTA_PROPIA` (revisión de #632).
+ * LA ENTRADA Y EL ALTA NO NOMBRAN OTRAS PLATAFORMAS (CEO, 11-12-2026).
  *
- * Las dos entradillas de acceso decían «la misma cuenta que usas en toda la
- * suite» y «una cuenta BiVelio para toda la suite» aunque el interruptor
- * estuviera encendido. Desde la propuesta «castillo» (10-12-2026) la entrada
- * lo dice en su entradilla y el alta en el cruce hacia la entrada; la
- * entradilla del alta es la de Measure y se pinta igual con el interruptor y
- * sin él. Aquí se pintan las dos páginas de verdad, con los mensajes reales
- * de los 12 idiomas:
- *   · apagado (hoy): exactamente las frases de siempre;
- *   · encendido: ni una palabra de la suite ni de Shield en todo el HTML.
+ * La entrada decía «Una sola cuenta para UnTwice, BiVelio Shield y Privacy.» y
+ * el alta «¿Ya tienes cuenta de UnTwice, BiVelio Shield o Privacy?», detrás de
+ * un interruptor (`BVSALA_CUENTA_PROPIA`) que ya no existe: «no queremos que
+ * nos entren a todas las plataformas de golpe». Aquí se pintan las dos páginas
+ * de verdad, con los mensajes reales de los 12 idiomas: cada una dice su frase
+ * y en todo el HTML no hay ni Shield, ni Privacy como producto, ni «la suite».
+ * El barrido de todos los mensajes está en messages/sin-otras-plataformas.test.ts.
  */
 
 const LOCALES = ["ca", "de", "en", "es", "fr", "id", "it", "nl", "pl", "pt", "tr", "vi"] as const;
@@ -28,8 +26,8 @@ const mensajesDe = (loc: string) =>
     auth: Record<string, string>;
   };
 
-/** La misma búsqueda que `lib/auth/cuenta-compartida.test.ts`. */
-const LA_SUITE = /\bsuite\b|\bsuity\b|süit|całym pakiecie|tüm paket|paketinin tamamı|bộ sản phẩm|Shield/i;
+/** Otros productos y «la suite» (como en messages/sin-otras-plataformas.test.ts). */
+const OTRAS_PLATAFORMAS = /Shield|\bGPOS\b|BiVelio Privacy|\bsuite\b|\bsuity\b|süit|całym pakiecie|tüm paket|paketinin tamamı|bộ sản phẩm/i;
 
 const TARIFAS: TarifasDeLosPlanes = {
   pro: {
@@ -106,36 +104,21 @@ const entradillaDelAlta = (loc: string) =>
     { seats: LIMITES_MEDIR.asientos, requests: LIMITES_MEDIR.peticionesDiarias.toLocaleString(loc) } as never,
   ) as string;
 
-afterEach(() => vi.unstubAllEnvs());
-
-describe("entrada y alta — BVSALA_CUENTA_PROPIA apagado (hoy): las frases de siempre", () => {
+describe("entrada y alta, en los 12 idiomas: lo que hay dentro, sin otras plataformas", () => {
   for (const loc of LOCALES) {
     it(`${loc}`, async () => {
-      expect(process.env.BVSALA_CUENTA_PROPIA ?? "").not.toBe("1");
       const a = mensajesDe(loc).auth;
       const { entrada, alta } = await pintar(loc);
       expect(entrada).toContain(`<p class="sub">${enHtml(a.loginSubtitle!)}</p>`);
       expect(alta).toContain(`<p class="sub">${enHtml(entradillaDelAlta(loc))}</p>`);
       expect(alta).toContain(`<p class="acc-cruce">${enHtml(a.alreadyHaveAccount!)} <a>${enHtml(a.crossSignIn!)}</a></p>`);
-      expect(entrada).not.toContain(enHtml(a.loginSubtitleSinSuite!) + "</p>");
-      expect(alta).not.toContain(enHtml(a.alreadyHaveAccountPlain!) + " <a>");
-    });
-  }
-});
-
-describe("entrada y alta — BVSALA_CUENTA_PROPIA=1: ni la suite ni Shield", () => {
-  for (const loc of LOCALES) {
-    it(`${loc}`, async () => {
-      vi.stubEnv("BVSALA_CUENTA_PROPIA", "1");
-      const a = mensajesDe(loc).auth;
-      const { entrada, alta } = await pintar(loc);
-      expect(entrada).toContain(`<p class="sub">${enHtml(a.loginSubtitleSinSuite!)}</p>`);
-      // La entradilla del alta, la de siempre: es la de Measure, sin la suite.
-      expect(alta).toContain(`<p class="sub">${enHtml(entradillaDelAlta(loc))}</p>`);
-      expect(alta).toContain(`<p class="acc-cruce">${enHtml(a.alreadyHaveAccountPlain!)} <a>${enHtml(a.crossSignIn!)}</a></p>`);
-      expect(alta).not.toContain(enHtml(a.alreadyHaveAccount!));
-      expect(entrada, `${loc}: entrada`).not.toMatch(LA_SUITE);
-      expect(alta, `${loc}: alta`).not.toMatch(LA_SUITE);
+      for (const [pagina, html] of [["entrada", entrada], ["alta", alta]] as const) {
+        expect(html, `${loc}: ${pagina}`).not.toMatch(OTRAS_PLATAFORMAS);
+        // En la tarjeta, «Privacy» con mayúscula sería el producto: la política de
+        // privacidad va en minúscula. (El pie del marco, que aquí no se pinta,
+        // enlaza en inglés la política de BiVelio como «Privacy»: eso sí vale.)
+        expect(html, `${loc}: ${pagina}`).not.toMatch(/\bPrivacy\b/);
+      }
     });
   }
 });

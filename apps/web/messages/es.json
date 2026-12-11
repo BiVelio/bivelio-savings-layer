@@ -214,13 +214,12 @@
     "metaDescriptionSignin": "Inicia sesión en tu cuenta de UnTwice Cloud: tu panel te enseña lo que ahorras en IA, con un recibo de cada llamada.",
     "metaDescriptionSignup": "Crea tu cuenta de UnTwice Cloud y empieza gratis con Measure, sin tarjeta. Reutiliza las respuestas que ya pagaste, con un recibo de cada llamada.",
     "welcomeBack": "Inicia sesión",
-    "loginSubtitle": "Una sola cuenta para UnTwice, BiVelio Shield y Privacy.",
-    "loginSubtitleSinSuite": "Entra con tu correo de trabajo.",
+    "loginSubtitle": "Entra para ver tu ahorro, tus claves y tu plan.",
     "newToBivelio": "¿Aún no tienes cuenta?",
     "createAnAccount": "Crea una",
     "createYourAccount": "Crea tu cuenta",
     "signupSubtitle": "Empieza gratis con Measure: sin tarjeta, hasta {seats} asientos y {requests} peticiones al día.",
-    "alreadyHaveAccount": "¿Ya tienes cuenta de UnTwice, BiVelio Shield o Privacy?",
+    "alreadyHaveAccount": "¿Ya tienes cuenta?",
     "signIn": "Iniciar sesión",
     "workEmail": "Correo de trabajo",
     "emailPlaceholder": "tu@empresa.com",
@@ -288,7 +287,6 @@
     "successPlan": "Has elegido un plan: lo confirmas en Cuenta, dentro del panel. Todavía no se ha comprado nada.",
     "successInvite": "Te devolvemos a tu invitación para que la aceptes.",
     "successContinue": "Continuar",
-    "alreadyHaveAccountPlain": "¿Ya tienes cuenta?",
     "crossSignIn": "Inicia sesión",
     "forgotShort": "¿La olvidaste?",
     "forgotShortSr": "Restablece la contraseña",
@@ -542,8 +540,7 @@
     "account": {
       "metaTitle": "Cuenta · UnTwice",
       "eyebrow": "Cuenta",
-      "title": "Tu cuenta de UnTwice",
-      "intro": "Una sola cuenta para toda la suite de BiVelio."
+      "title": "Tu cuenta de UnTwice"
     },
     "verdictHero": {
       "eyebrow": "Tu ahorro · medido contra tu factura",
@@ -860,8 +857,7 @@
     "accountPlanStrip": {
       "noActivePlan": "Sin plan activo",
       "signedInAs": "sesión iniciada como",
-      "personalNote": "Personal: aún no hay ninguna organización vinculada. Una sola cuenta de BiVelio, compartida en toda la suite.",
-      "personalNoteSinSuite": "Personal: aún no hay ninguna organización vinculada.",
+      "personalNote": "Personal: aún no hay ninguna organización vinculada.",
       "plan": "plan",
       "planBody": "BV-SALA es open core — sin clave corre en modo Community; una clave puesta pero inválida sigue fail-closed. La nube añade el panel de equipo, la medición compartida, los asientos y las licencias. Pro: {monthly} por asiento al mes o {yearly} por asiento al año. Team: {teamMonthly} al mes con {included} asientos incluidos. Sin comisión sobre tu ahorro. Un asiento es una máquina o identidad de servicio activa, no una persona.",
       "planBodyOffer": "<terms>Oferta Black Friday</terms>: −{pct} sobre estos precios {months, plural, one {el primer mes} other {los # primeros meses}} con pago mensual, o en la primera factura anual, si contratas hasta el {until}, hora de Madrid.",

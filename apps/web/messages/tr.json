@@ -214,13 +214,12 @@
     "metaDescriptionSignin": "UnTwice Cloud hesabınıza giriş yapın: paneliniz, her çağrı için bir makbuzla yapay zekâda ne kadar tasarruf ettiğinizi gösterir.",
     "metaDescriptionSignup": "UnTwice Cloud hesabınızı oluşturun ve Measure ile kartsız, ücretsiz başlayın. Parasını zaten ödediğiniz yanıtları yeniden kullanın; her çağrı için bir makbuzla.",
     "welcomeBack": "Giriş yapın",
-    "loginSubtitle": "UnTwice, BiVelio Shield ve Privacy için tek hesap.",
-    "loginSubtitleSinSuite": "İş e-postanızla giriş yapın.",
+    "loginSubtitle": "Tasarrufunuzu, anahtarlarınızı ve planınızı görmek için giriş yapın.",
     "newToBivelio": "Henüz hesabınız yok mu?",
     "createAnAccount": "Hesap oluşturun",
     "createYourAccount": "Hesabınızı oluşturun",
     "signupSubtitle": "Measure ile ücretsiz başlayın: kart gerekmez, {seats} koltuğa ve günde {requests} isteğe kadar.",
-    "alreadyHaveAccount": "Zaten bir UnTwice, BiVelio Shield veya Privacy hesabınız var mı?",
+    "alreadyHaveAccount": "Zaten hesabınız var mı?",
     "signIn": "Giriş yap",
     "workEmail": "İş e-postası",
     "emailPlaceholder": "sen@sirket.com",
@@ -288,7 +287,6 @@
     "successPlan": "Bir plan seçtiniz: paneldeki Hesap bölümünde onaylarsınız. Henüz hiçbir şey satın alınmadı.",
     "successInvite": "Kabul edebilmeniz için sizi davetinize geri götürüyoruz.",
     "successContinue": "Devam et",
-    "alreadyHaveAccountPlain": "Zaten hesabınız var mı?",
     "crossSignIn": "Giriş yapın",
     "forgotShort": "Unuttunuz mu?",
     "forgotShortSr": "Şifrenizi sıfırlayın",
@@ -542,8 +540,7 @@
     "account": {
       "metaTitle": "Hesap · UnTwice",
       "eyebrow": "Hesap",
-      "title": "UnTwice hesabınız",
-      "intro": "BiVelio paketinin tamamı için tek bir hesap."
+      "title": "UnTwice hesabınız"
     },
     "verdictHero": {
       "eyebrow": "Tasarrufunuz · faturanıza karşı ölçüldü",
@@ -860,8 +857,7 @@
     "accountPlanStrip": {
       "noActivePlan": "Etkin plan yok",
       "signedInAs": "giriş yapan",
-      "personalNote": "Kişisel — henüz bağlı bir kuruluş yok. Tek bir BiVelio hesabı, tüm paket boyunca paylaşılır.",
-      "personalNoteSinSuite": "Kişisel — henüz bağlı bir kuruluş yok.",
+      "personalNote": "Kişisel — henüz bağlı bir kuruluş yok.",
       "plan": "plan",
       "planBody": "BV-SALA açık çekirdektir — anahtar olmadan Community modunda çalışır; ayarlanmış ama geçersiz bir anahtar yine de fail-closed kalır. Bulut; ekip panelini, ortak ölçümü, koltukları ve lisansları ekler. Pro: ayda koltuk başına {monthly} veya yılda koltuk başına {yearly}. Team: ayda {teamMonthly}, {included} koltuk dahil. Tasarrufunuz üzerinden komisyon yok. Koltuk; kişi değil, aktif bir makine veya hizmet kimliğidir.",
       "planBodyOffer": "<terms>Black Friday kampanyası</terms>: {until} tarihine kadar (Madrid saati) abone olursanız bu fiyatlara aylık ödemede ilk {months, plural, one {# ay} other {# ay}}, yıllık ödemede ilk yıllık faturada {pct} indirim.",
