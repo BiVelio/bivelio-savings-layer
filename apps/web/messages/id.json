@@ -68,9 +68,9 @@
       "accountLink": "Pengaturan akun untuk {email}",
       "plan": {
         "free": "Gratis",
-        "pro": "Paket berbayar",
         "enterprise": "Enterprise"
       },
+      "planAria": "Paket: {plan}",
       "menuLabel": "Menu akun",
       "setupNext": "Berikutnya:",
       "brandAria": "UnTwice by BiVelio — dasbor"

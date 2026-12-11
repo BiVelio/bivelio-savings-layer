@@ -68,9 +68,9 @@
       "accountLink": "Paramètres du compte de {email}",
       "plan": {
         "free": "Gratuit",
-        "pro": "Forfait payant",
         "enterprise": "Enterprise"
       },
+      "planAria": "Forfait : {plan}",
       "menuLabel": "Menu du compte",
       "setupNext": "Prochaine étape :",
       "brandAria": "UnTwice by BiVelio — tableau de bord"

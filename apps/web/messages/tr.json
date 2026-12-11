@@ -68,9 +68,9 @@
       "accountLink": "{email} için hesap ayarları",
       "plan": {
         "free": "Ücretsiz",
-        "pro": "Ücretli plan",
         "enterprise": "Enterprise"
       },
+      "planAria": "Plan: {plan}",
       "menuLabel": "Hesap menüsü",
       "setupNext": "Sıradaki:",
       "brandAria": "UnTwice by BiVelio — panel"

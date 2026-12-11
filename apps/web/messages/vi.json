@@ -68,9 +68,9 @@
       "accountLink": "Cài đặt tài khoản của {email}",
       "plan": {
         "free": "Miễn phí",
-        "pro": "Gói trả phí",
         "enterprise": "Enterprise"
       },
+      "planAria": "Gói: {plan}",
       "menuLabel": "Menu tài khoản",
       "setupNext": "Tiếp theo:",
       "brandAria": "UnTwice by BiVelio — bảng điều khiển"

@@ -68,9 +68,9 @@
       "accountLink": "Accountinstellingen voor {email}",
       "plan": {
         "free": "Gratis",
-        "pro": "Betaald abonnement",
         "enterprise": "Enterprise"
       },
+      "planAria": "Abonnement: {plan}",
       "menuLabel": "Accountmenu",
       "setupNext": "Volgende:",
       "brandAria": "UnTwice by BiVelio — dashboard"

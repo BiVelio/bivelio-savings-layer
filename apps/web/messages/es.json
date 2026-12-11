@@ -68,9 +68,9 @@
       "accountLink": "Ajustes de la cuenta de {email}",
       "plan": {
         "free": "Gratis",
-        "pro": "Plan de pago",
         "enterprise": "Enterprise"
       },
+      "planAria": "Plan: {plan}",
       "menuLabel": "Menú de la cuenta",
       "setupNext": "Siguiente:",
       "brandAria": "UnTwice by BiVelio — panel"

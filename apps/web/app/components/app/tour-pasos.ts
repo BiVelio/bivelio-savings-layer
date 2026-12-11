@@ -44,7 +44,8 @@ import { puede } from "@/lib/org/permisos";
  * `tour-pasos.test.ts` comprueba que cada uno existe en el componente que lo
  * pinta: un rediseño que quite uno pone el test en rojo en vez de perder el
  * paso en silencio. Se llaman `data-tour` y NO `data-tg-tour` a propósito: la
- * librería recoge por su cuenta todo `[data-tg-tour]` del documento.
+ * librería de antes (TourGuideJS, retirada) recogía por su cuenta todo
+ * `[data-tg-tour]` del documento.
  */
 export type PlanDelTour = "base" | "sinPlan" | "measure" | "pro" | "team";
 export const PLANES_DEL_TOUR: readonly PlanDelTour[] = ["base", "sinPlan", "measure", "pro", "team"];

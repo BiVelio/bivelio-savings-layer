@@ -68,9 +68,9 @@
       "accountLink": "Configuració del compte de {email}",
       "plan": {
         "free": "Gratis",
-        "pro": "Pla de pagament",
         "enterprise": "Enterprise"
       },
+      "planAria": "Pla: {plan}",
       "menuLabel": "Menú del compte",
       "setupNext": "Següent:",
       "brandAria": "UnTwice by BiVelio — tauler"
