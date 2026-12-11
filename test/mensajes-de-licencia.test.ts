@@ -91,9 +91,10 @@ describe("el mensaje de «no hay licencia» es correcto en el contexto FUENTE", 
   });
 
   it("manda a la página que resuelve, no a la portada de venta", () => {
-    const enlaces = mensajeDeLicencia("none").match(/https:\/\/savings\.bivelio\.com[^\s)]*/g) ?? [];
-    expect(enlaces).toContain("https://savings.bivelio.com/dashboard/install");
-    expect(enlaces.filter((u) => !/savings\.bivelio\.com\/\w/.test(u))).toEqual([]);
+    // Desde la migración a UnTwice (11-12-2026) la cuenta vive en app.untwice.com.
+    const enlaces = mensajeDeLicencia("none").match(/https:\/\/[a-z.]*(?:bivelio|untwice)\.com[^\s)]*/g) ?? [];
+    expect(enlaces).toContain("https://app.untwice.com/dashboard/install");
+    expect(enlaces.filter((u) => !/(?:bivelio|untwice)\.com\/\w/.test(u))).toEqual([]);
   });
 
   it("sin clave ya no es un error: corre el modo Community, y una clave inválida sigue trayendo estado", async () => {

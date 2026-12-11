@@ -70,7 +70,7 @@ export class CanalComunitario implements FuenteDeEntitlements {
  * Con una licencia de pago, como en la 1.2.3, las palancas caen con las features
  * (fail-closed); con Medir siguen, porque no cuelgan de la lista.
  */
-const ARREGLO_401 = "create a new key at https://savings.bivelio.com/dashboard/install and relaunch";
+const ARREGLO_401 = "create a new key at https://app.untwice.com/dashboard/install and relaunch";
 const LINEA_401_PAGO =
   "[gateway] entitlements: BIVELIO_SERVICE_KEY is no longer recognised (HTTP 401): savings features disabled " +
   `and usage is not being reported; ${ARREGLO_401}`;

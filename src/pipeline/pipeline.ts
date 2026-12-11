@@ -338,7 +338,7 @@ export function mensajeDeLicencia(
           "like `xxxx.yyyy.zzzz` — three dot-separated base64url segments, several hundred " +
           "characters long — did you paste the `bvk_` service-account key by mistake? That one " +
           "goes in `serviceAccountKey`; the license key is the other value on " +
-          "https://savings.bivelio.com/dashboard/install (license status: invalid)"
+          "https://app.untwice.com/dashboard/install (license status: invalid)"
         );
       }
       // Tiene forma, pero no verifica contra nuestra clave pública. Casi siempre
@@ -346,14 +346,14 @@ export function mensajeDeLicencia(
       return (
         "BiVelio license key is not valid (it does not verify). Check you pasted the WHOLE key, " +
         "and that it is the license key from your dashboard — not the `bvk_` service-account key, " +
-        "which goes in `serviceAccountKey`. Keys: https://savings.bivelio.com/dashboard/install " +
+        "which goes in `serviceAccountKey`. Keys: https://app.untwice.com/dashboard/install " +
         "(license status: invalid)"
       );
     case "revoked":
       // Aquí sí hay algo que gestionar, pero no es "renovar": es entender por qué.
       return (
         "BiVelio license has been revoked. If this is unexpected, check your billing status " +
-        "at https://savings.bivelio.com/dashboard/account or write to support@bivelio.com; or remove " +
+        "at https://app.untwice.com/dashboard/account or write to support@bivelio.com; or remove " +
         "`licenseKey` to keep running free in COMMUNITY mode, with every lever. (license status: revoked)"
       );
     case "stale":
@@ -368,13 +368,13 @@ export function mensajeDeLicencia(
     case "grace":
       return (
         "BiVelio license is not active. Renew your subscription at " +
-        "https://savings.bivelio.com/dashboard/account, or remove `licenseKey` to keep running free in " +
+        "https://app.untwice.com/dashboard/account, or remove `licenseKey` to keep running free in " +
         `COMMUNITY mode, with every lever. (license status: ${st})`
       );
     default:
       return (
         "BiVelio license is not active. See " +
-        `https://savings.bivelio.com/dashboard/account${st ? ` (license status: ${st})` : ""}`
+        `https://app.untwice.com/dashboard/account${st ? ` (license status: ${st})` : ""}`
       );
   }
 }
@@ -418,7 +418,7 @@ function mensajeSinLicencia(): string {
       "The free Measure license (no card) applies exactly the same levers as no key and adds the cloud " +
       "dashboard. " +
       "Copy your key and a ready-to-paste snippet at " +
-      "https://savings.bivelio.com/dashboard/install (license status: none)"
+      "https://app.untwice.com/dashboard/install (license status: none)"
     );
   }
   // TRES builds, no dos. El bundle del navegador (`__BV_SALA_DEMO_ONLY__`) SÍ
@@ -435,14 +435,14 @@ function mensajeSinLicencia(): string {
       "BiVelio license required: none was configured. This in-browser demo build runs ungated " +
       "only with BiVelio's built-in demo provider; against a real provider it needs " +
       "{ licenseKey } — the signed token from your subscription. Get one at " +
-      "https://savings.bivelio.com/dashboard/install (license status: none)"
+      "https://app.untwice.com/dashboard/install (license status: none)"
     );
   }
   return (
     "BiVelio license required: none was configured. Pass { licenseKey } — the signed token " +
     "from your subscription, verified offline — or { devUnlicensed: true }, honored ONLY in " +
     "this from-source build and never in the published npm package. Get a key at " +
-    "https://savings.bivelio.com/dashboard/install (license status: none)"
+    "https://app.untwice.com/dashboard/install (license status: none)"
   );
 }
 
@@ -462,7 +462,7 @@ function mensajeDeGateIncompleto(): string {
       "licenseGate must implement isActive(): a gate that cannot prove the license is live " +
       "is refused. In this published package an injected gate is not a licensing path at " +
       "all — pass { licenseKey } instead, from " +
-      "https://savings.bivelio.com/dashboard/install (license status: invalid)"
+      "https://app.untwice.com/dashboard/install (license status: invalid)"
     );
   }
   return (

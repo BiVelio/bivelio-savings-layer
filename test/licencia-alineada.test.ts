@@ -245,9 +245,9 @@ describe("la LICENSE remite a páginas que existen", () => {
     expect(existe("../apps/web/app/[locale]/privacy/page.tsx")).toBe(true);
   });
 
-  it("el README (npm) enlaza las dos páginas", () => {
-    expect(readme).toContain("https://savings.bivelio.com/pricing");
-    expect(readme).toContain("https://savings.bivelio.com/privacy");
+  it("el README (npm) enlaza las dos páginas, en untwice.com", () => {
+    expect(readme).toContain("https://untwice.com/en/pricing/");
+    expect(readme).toContain("https://untwice.com/en/privacy/");
   });
 });
 

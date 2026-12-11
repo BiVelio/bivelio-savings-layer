@@ -72,7 +72,7 @@ report.measure = {
   applied: false,
   wouldHaveSaved: { usd, basis: "shadow", avoidedCall: "exact-repeat" | "in-flight-duplicate" | null },
   notSimulated: ["semantic_cache", "compression", "model_cascade", …],
-  upgradeUrl: "https://savings.bivelio.com/dashboard/account",
+  upgradeUrl: "https://app.untwice.com/dashboard/account",
 }
 ```
 

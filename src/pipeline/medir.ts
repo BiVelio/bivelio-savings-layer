@@ -34,7 +34,7 @@
  * compatibilidad del tipo publicado; desde la 1.2.4 las palancas no se «activan»
  * pagando, sino apagando `observeOnly`.
  */
-export const URL_DE_PAGO = "https://savings.bivelio.com/dashboard/account";
+export const URL_DE_PAGO = "https://app.untwice.com/dashboard/account";
 
 /** Las palancas que el modo sombra NO simula (por eso la cifra es una cota inferior). */
 export const PALANCAS_NO_SIMULADAS: readonly string[] = [

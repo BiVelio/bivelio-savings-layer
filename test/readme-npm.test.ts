@@ -78,7 +78,8 @@ describe("el README cabe entero en la página de npm", () => {
     // Lo que se perdía con el corte: la licencia, la privacidad y a quién escribir.
     expect(legal).toContain("**Apache-2.0**");
     expect(legal).toContain(`[LICENSE-CLOUD.md](${REPO}LICENSE-CLOUD.md) §5`);
-    expect(legal).toContain("https://savings.bivelio.com/privacy");
+    // La página de privacidad vive en untwice.com desde la migración (11-12-2026).
+    expect(legal).toContain("https://untwice.com/en/privacy/");
     for (const correo of ["support@bivelio.com", "privacy@bivelio.com", "team@bivelio.com"]) {
       expect(legal, correo).toContain(correo);
     }
@@ -275,7 +276,7 @@ describe("el README dice lo que el paper y la web sostienen", () => {
   it("m20 · el banco publicado se enlaza en /en/benchmarks con sus informes JSON, no en /how-it-works con un CSV", () => {
     expect(plano).not.toMatch(/raw CSV/i);
     expect(plano.match(/raw JSON reports/g)).toHaveLength(2);
-    expect(plano.match(/\(https:\/\/savings\.bivelio\.com\/en\/benchmarks\)/g)).toHaveLength(2);
+    expect(plano.match(/\(https:\/\/untwice\.com\/en\/benchmarks\/\)/g)).toHaveLength(2);
   });
 
   it("m20 · la guía de persistencia avisa de que @bivelio/persistence-postgres aún no está en npm", () => {
@@ -369,7 +370,7 @@ describe("el README dice la versión de Node del paquete y no habla de comisión
   it("el banco publicado se enlaza a /benchmarks", () => {
     const plano = readme.replace(/\s+/g, " ");
     expect(plano).not.toMatch(/benchmark, (?:trial by trial|run by run)[^.]*how-it-works/);
-    expect(plano.match(/benchmark, run by run[^.]*?savings\.bivelio\.com\/en\/benchmarks/g)?.length).toBe(2);
+    expect(plano.match(/benchmark, run by run[^.]*?untwice\.com\/en\/benchmarks/g)?.length).toBe(2);
   });
 
   it("⛔ ni «reach your invoice» ni «the commission base» ni «never carries commission»", () => {
