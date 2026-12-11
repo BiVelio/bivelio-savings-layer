@@ -112,7 +112,8 @@ const ANTES_SAVINGS_A_SECAS = [
   "landing.step2.body",
   "landing.step2.videoCaption",
   "landing.faq.items.1.a",
-  "invitacion.arteAlt",
+  // (`invitacion.arteAlt` estaba aquí: la ilustración de la invitación dejó
+  // las pantallas de acceso con la propuesta «castillo», 10-12-2026.)
   "howItWorks.metaDescription",
   "howItWorks.beam.lede",
   "howItWorks.pieces.title",

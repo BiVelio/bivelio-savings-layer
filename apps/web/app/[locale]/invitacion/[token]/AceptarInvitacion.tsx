@@ -7,12 +7,11 @@ import { AccesoEnviado, MensajeDeAcceso } from "@/app/components/acceso/AccesoEs
 import { AccesoShell, type CookiesDelAcceso } from "@/app/components/acceso/AccesoShell";
 import { CampoClave } from "@/app/components/acceso/CampoClave";
 import { Icono } from "@/app/components/acceso/iconos";
-import { srcSetDelLogo } from "@/app/components/SavingsLogo";
+import { IntroDeAcceso } from "@/app/components/acceso/PersonajeDeAcceso";
 import { Skeleton, SkeletonGroup } from "@/app/components/ui/Skeleton";
 import { Badge } from "@/vendor/affectui/badge-clean";
 import { Button } from "@/vendor/affectui/button-clean";
 import { Spinner } from "@/vendor/affectui/spinner-clean";
-import { TeamInvite } from "@/vendor/affectui/team-invite";
 import { TextField } from "@/vendor/affectui/text-field-clean";
 
 type Estado =
@@ -208,41 +207,10 @@ export function AceptarInvitacion({ token, cookies }: { token: string; cookies?:
   const clavesDistintas = errorForm !== "" && errorForm === t("passDistintas");
 
   return (
-    <AccesoShell
-      etiquetaLateral={t("title")}
-      cookies={cookies}
-      lateral={
-        // LA ESCENA: una organización y su panel ya unidos, y quien llega
-        // entrando en el hueco. Glifos, no retratos: aquí no se inventa a nadie.
-        <div className="acc-panel inv-panel">
-          <div className="acc-panel-texto">
-            <p className="kicker">UnTwice Cloud</p>
-            <h2 className="editorial-title acc-panel-titulo">
-              {t.rich("panelTitle", { em: (c) => <span className="serif-accent serif-accent--brand">{c}</span> })}
-            </h2>
-            <p className="lede-text acc-panel-lede">{t("panelBody")}</p>
-          </div>
-          <div className="inv-escena">
-            <TeamInvite
-              label={t("arteAlt")}
-              nodes={[
-                <Icono key="org" nombre="organizacion" />,
-                // El isotipo al tamaño justo (ver SavingsLogo.tsx): el CSS del
-                // nodo lo pinta a ~32 px (`.ui-ti-face > img`, 58 %). Sin
-                // <picture>, que rompería ese selector de hijo directo.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key="savings" src="/brand/savings-mark-96.webp" srcSet={srcSetDelLogo("mark", 32)} sizes="32px" alt="" width={48} height={48} decoding="async" />,
-                <Icono key="tu" nombre="persona" />,
-              ]}
-            />
-          </div>
-        </div>
-      }
-    >
-      <div className="acc-intro">
-        <p className="kicker">{t("kicker")}</p>
-        <h1>{t("title")}</h1>
-      </div>
+    // El mismo marco que el login y el alta: la cabecera, la tarjeta y, junto
+    // a ella, la escena de la portada (AccesoShell).
+    <AccesoShell personaje="conejo" cookies={cookies}>
+      <IntroDeAcceso titulo={t("title")} personaje="conejo" />
 
       {/* A QUÉ te invitan, en cuanto se sabe: organización, destinatario y
           perfil, antes de pedir nada. Mientras se comprueba, su hueco exacto. */}
@@ -330,7 +298,7 @@ export function AceptarInvitacion({ token, cookies }: { token: string; cookies?:
               {estado === "creando" ? t("creando") : t("crearYEntrar")}
             </Button>
           </form>
-          <p className="auth-alt acc-cruce">
+          <p className="acc-cruce">
             {t("yaTengoCuenta")} <a href={login}>{t("iniciarSesion")}</a>
           </p>
         </>

@@ -70,7 +70,6 @@ para poder comparar al actualizar.
 | Tab Overload | `tab-overload.tsx` + `.css` | **affectUI Pro** | registro Pro, `tab-overload` (descarga del 2026-11-16) | `327924948676db859ee3c72e8cafbdb68f304bace3dc9c423cda803c6460bf3f` |
 | Glass Folder | `glass-folder.tsx` + `.css` | **affectUI Pro** | registro Pro, `glass-folder` (descarga del 2026-11-16) | `96edbd88efd40e771822737e0b4f21c0f05cce33e081bc6005be542bbb71d02f` |
 | Grid Background | `grid-background.tsx` + `.css` | **affectUI Pro** | registro Pro, `grid-background` (descarga del 2026-11-16) | `c9c7936cffc22cf08f3c786ad2f09509ada9f2901aed0a89ceaa0037f43ae394` |
-| Tilt Card | `tilt-card.tsx` + `.css` | **affectUI Pro** | registro Pro, `tilt-card` (descarga del 2026-11-16) | `69c24693d70581fbf169e71eedc4318897302539fb0a0f5cbc46c719d913d7ba` |
 | Logo Marquee | `logo-marquee.tsx` + `.css` | **affectUI Pro** | registro Pro, `logo-marquee` (descarga del 2026-11-16) | `65b4862d3fb7bf17134c761aa3b70b0ec39205770bef6e61e5af3fabae369f3a` |
 | Badge (Clean) | `badge-clean.tsx` + `.css` | **affectUI Pro** | registro Pro, `badge-clean` (descarga del 2026-11-16) | `d5e6309addea4d8a9d65e4c58abd1075ed85bef43f6e65812e55a9918d3b234f` |
 | Tooltip (Clean) | `tooltip-clean.tsx` + `.css` | **affectUI Pro** | registro Pro, `tooltip-clean` (descarga del 2026-11-16) | `248d67efb0b588fb949990c6427fc9d7aea734056eadddca564a3da7269a44f1` |
@@ -121,7 +120,6 @@ Auditoría del 2026-11-16: una pieza que nadie importa desde `app/` no se queda.
 | `avatar` | `AccountPlanStrip.tsx`, `EquipoPanel.tsx` |
 | `toggle-group` | `app/components/evidencia/CentroDeEvidencia.tsx` (filtro de lectura de `/benchmarks`) y `dashboard/components/ProjectorVerifier.tsx` (perfil y nivel) |
 | `ab-branches` | `app/components/evidencia/ParAB.tsx`, que pintan `/dashboard/proof`, `/dashboard/your-bench` (apagado y reuniendo) y «cómo leer» de `/benchmarks` |
-| `tilt-card` | `app/components/acceso/PanelDeMarca.tsx` (el recibo ilustrativo de login y alta) |
 | `breadcrumb-clean` | `app/components/docs/Migas.tsx` (`/pricing`, `/privacy`, `/paper`, `/migrate-to-0.5`) |
 | `scroll-area-clean`, `separator-clean` | `app/components/docs/DocIndice.tsx` (el índice de las páginas de lectura); `scroll-area-clean` también dentro de `data-table-clean`; `separator-clean` en la 404 |
 | `grid-background` | cabeceras de `/how-it-works`, `/pricing`, `/privacy`, `/paper`, `/migrate-to-0.5` y la 404 |
@@ -144,7 +142,7 @@ Auditoría del 2026-11-16: una pieza que nadie importa desde `app/` no se queda.
 | `spinner-clean` | `invitacion/[token]/AceptarInvitacion.tsx`; en el panel, `BillingButtons`, `PortalButton`, `TrialKeyButton`, `MeasureClaimButton`, `ServiceAccountKeySection`, `EquipoPanel` |
 | `toaster` | `PanelEditable.tsx` (aviso con «Deshacer» al ocultar, mostrar o restablecer) y `EquipoPanel.tsx` (resultado de invitar, quitar o transferir; un fallo se queda hasta cerrarlo) |
 | `usage-meter` | `AccountPlanStrip.tsx` (`/dashboard/account`, tamaño `md` con leyenda) y `MaquinasCard.tsx` (`/dashboard`, tamaño `sm`): la misma lectura, asientos en uso frente a contratados |
-| `team-invite` | `EquipoPanel.tsx` (lista de miembros vacía, decorativa) y `invitacion/[token]/AceptarInvitacion.tsx` (con las marcas de la organización y de Savings) |
+| `team-invite` | `EquipoPanel.tsx` (lista de miembros vacía, decorativa). La invitación (`invitacion/[token]/AceptarInvitacion.tsx`) dejó de usarla el 10-12-2026 con la propuesta «castillo»: su escena es la de las demás pantallas de acceso |
 | `blur-crossfade` | `app/components/SnippetPorSistema.tsx` (al cambiar de sistema) y `app/components/evidencia/ComparacionAB.tsx` (la lectura del modelo elegido) |
 
 **Retiradas en esa auditoría** (solo las montaba el muestrario `/kit`): Empty
@@ -153,6 +151,14 @@ de la fundación (`<EmptyState>`, `<Skeleton>`, el selector de rango hecho de
 enlaces) ya cubrían el caso y cambiarlos habría movido pantallas aprobadas sin
 ganar nada. Si vuelven a hacer falta, se vendorizan de nuevo desde el commit de
 arriba.
+
+**Retirada el 2026-12-10** (propuesta «castillo» de las pantallas de acceso):
+Tilt Card (Pro, `tilt-card`). Solo la usaba el recibo ilustrativo de login y
+alta (`PanelDeMarca.tsx`), que dejó el acceso; sin importador, el reparto la
+mandaba a la hoja del panel, que no la pinta. Si vuelve a hacer falta, se
+vendoriza de nuevo (sus cambios respecto a upstream estaban en este fichero:
+inclinación máxima 5°, escala 1.01, `display: block`, radio y sombras de
+BiVelio, sin recorte).
 
 ## Cambios respecto a upstream
 
@@ -451,8 +457,6 @@ descarga Pro, así que llevan la cabecera Pro aunque alguna tenga gemela libre.
 - **grid-background** — por defecto celda de 56px y 14 s por celda (antes 48px
   y 3 s): es fondo, no protagonista. Línea en tinta al 7 %. Oculta con
   `forced-colors`. La máscara la recoloca cada pantalla desde `globals.css`.
-- **tilt-card** — inclinación máxima 5° (antes 10), escala 1.01, `display:
-  block`, radio y sombras de BiVelio, sin recorte (el recibo tiene festón).
 - **logo-marquee** — `label` obligatorio; velocidad 28 px/s; `grayscale`
   apagado por defecto (los logotipos van a color por decisión del dueño).
 

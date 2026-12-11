@@ -67,7 +67,7 @@ export default async function SignupSuccessPage({
 
   return (
     // En app.untwice.com, «Ajustes de cookies» al pie: aquí se acepta para contar la conversión.
-    <AccesoShell cookies={await cookiesDelAcceso(locale)}>
+    <AccesoShell personaje="conejo" cookies={await cookiesDelAcceso(locale)}>
       <ConversionRegistro idTransaccion={user.id} />
       <div className="acc-sent" data-tone="ok">
         <span className="acc-sent-icon" aria-hidden>

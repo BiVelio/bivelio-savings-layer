@@ -1,13 +1,11 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { Link } from "@/i18n/navigation";
-
 import AuthForm from "@/app/components/AuthForm";
 import { MensajeDeAcceso } from "@/app/components/acceso/AccesoEstado";
 import { AccesoShell } from "@/app/components/acceso/AccesoShell";
 import { cookiesDelAcceso } from "@/app/components/acceso/cookies-del-acceso";
 import { EnlaceConDestino } from "@/app/components/acceso/EnlaceConDestino";
-import { PanelDeMarca } from "@/app/components/acceso/PanelDeMarca";
+import { IntroDeAcceso } from "@/app/components/acceso/PersonajeDeAcceso";
 import { cuentaCompartidaConLaSuite } from "@/lib/auth/cuenta-compartida";
 import { pagoDelDestino } from "@/lib/auth/destino";
 
@@ -49,38 +47,45 @@ export default async function LoginPage({
   const t = await getTranslations("auth");
   return (
     <AccesoShell
-      lateral={<PanelDeMarca locale={locale} />}
-      etiquetaLateral={t("panel.receiptMeta")}
+      personaje="guardian"
       // En app.untwice.com: el aviso de cookies bajo la tarjeta y «Ajustes de cookies» al pie (AccesoShell).
       cookies={await cookiesDelAcceso(locale, { conAviso: true })}
-      pie={
-        <Link href="/" className="acc-volver">
-          {t("backToVerifier")}
-        </Link>
-      }
     >
-      <div className="acc-intro">
-        <h1>{t("welcomeBack")}</h1>
-        {/* «La misma cuenta que usas en toda la suite» solo mientras lo sea
-            (BVSALA_CUENTA_PROPIA, lib/auth/cuenta-compartida.ts). */}
-        <p className="sub">{cuentaCompartidaConLaSuite() ? t("loginSubtitle") : t("loginSubtitleSinSuite")}</p>
-      </div>
-      {/* La vuelta de Stripe: entra para ver el estado del plan y no vuelvas a
-          pagar, o no se ha cobrado nada. Antes del formulario, como aviso de estado. */}
-      {pago ? <MensajeDeAcceso tipo="info">{pago === "success" ? t("checkoutReturnedSignIn") : t("checkoutCancelledSignIn")}</MensajeDeAcceso> : null}
-      {/* `enlace_usado`: un enlace de registro que ya se canjeó (a menudo lo abre
-          el filtro de seguridad del correo antes que la persona) o caducó. Ahí no
-          hay «enlace nuevo» que pedir: si la cuenta está confirmada, se entra. */}
-      {error ? (
-        <MensajeDeAcceso tipo="error">{error === "enlace_usado" ? t("signupLinkUsed") : t("callbackFailed")}</MensajeDeAcceso>
-      ) : null}
-      <AuthForm mode="login" />
-      {/* El enlace sale estático (`/signup`) y, ya en el navegador, se lleva el
-          `next` si lo hay: quien venía de una invitación o de elegir un plan no
-          lo pierde al cambiar de pantalla. */}
-      <p className="auth-alt acc-cruce">
-        {t("newToBivelio")} <EnlaceConDestino a="/signup">{t("createAnAccount")}</EnlaceConDestino>
-      </p>
+      <AuthForm
+        mode="login"
+        intro={
+          <IntroDeAcceso
+            titulo={t("welcomeBack")}
+            personaje="guardian"
+            sub={
+              // «Una sola cuenta para UnTwice, BiVelio Shield y Privacy» solo
+              // mientras lo sea (BVSALA_CUENTA_PROPIA, lib/auth/cuenta-compartida.ts).
+              <p className="sub">{cuentaCompartidaConLaSuite() ? t("loginSubtitle") : t("loginSubtitleSinSuite")}</p>
+            }
+          />
+        }
+        avisos={
+          <>
+            {/* La vuelta de Stripe: entra para ver el estado del plan y no vuelvas a
+                pagar, o no se ha cobrado nada. Antes del formulario, como aviso de estado. */}
+            {pago ? <MensajeDeAcceso tipo="info">{pago === "success" ? t("checkoutReturnedSignIn") : t("checkoutCancelledSignIn")}</MensajeDeAcceso> : null}
+            {/* `enlace_usado`: un enlace de registro que ya se canjeó (a menudo lo abre
+                el filtro de seguridad del correo antes que la persona) o caducó. Ahí no
+                hay «enlace nuevo» que pedir: si la cuenta está confirmada, se entra. */}
+            {error ? (
+              <MensajeDeAcceso tipo="error">{error === "enlace_usado" ? t("signupLinkUsed") : t("callbackFailed")}</MensajeDeAcceso>
+            ) : null}
+          </>
+        }
+        pie={
+          // El enlace sale estático (`/signup`) y, ya en el navegador, se lleva el
+          // `next` si lo hay: quien venía de una invitación o de elegir un plan no
+          // lo pierde al cambiar de pantalla.
+          <p className="acc-cruce">
+            {t("newToBivelio")} <EnlaceConDestino a="/signup">{t("createAnAccount")}</EnlaceConDestino>
+          </p>
+        }
+      />
     </AccesoShell>
   );
 }

@@ -46,7 +46,8 @@ describe("hojas de affectUI", () => {
   const { publicas, acceso, panel } = reparto();
 
   it("hay piezas, y cada .tsx tiene su hoja", () => {
-    expect(hojas.length).toBeGreaterThanOrEqual(48);
+    // 47 desde el 10-12-2026: la Tilt Card se retiró (ver VENDOR.md, «Retirada el 2026-12-10»).
+    expect(hojas.length).toBeGreaterThanOrEqual(47);
     for (const f of readdirSync(WEB + "vendor/affectui")) {
       if (f.endsWith(".tsx")) expect(hojas, `${f} sin hoja`).toContain(f.replace(/\.tsx$/, ".css"));
     }
@@ -80,8 +81,14 @@ describe("hojas de affectUI", () => {
     for (const p of ["empty-state-clean.css", "grid-background.css", "separator-clean.css", "tab-overload.css", "gradient-text.css", "pricing-plans.css"]) {
       expect(publicas, p).toContain(p);
     }
-    // Los campos, el botón y la tarjeta inclinada del acceso: la portada no los pinta.
-    for (const p of ["text-field-clean.css", "button-clean.css", "tilt-card.css"]) expect(acceso, p).toContain(p);
+    // Los campos y el botón del acceso: la portada no los pinta. (La escena
+    // del equipo dejó el acceso con la propuesta «castillo», 10-12-2026: ahora
+    // solo la pinta el panel. La tarjeta inclinada se retiró: no la usaba nadie
+    // y, sin importador, el reparto la mandaba al panel.)
+    for (const p of ["text-field-clean.css", "button-clean.css"]) expect(acceso, p).toContain(p);
+    expect(acceso).not.toContain("team-invite.css");
+    expect(panel).toContain("team-invite.css");
+    expect(hojas).not.toContain("tilt-card.css");
     for (const p of ["kpi-chart.css", "dialog.css", "profile-menu.css"]) expect(panel, p).toContain(p);
   });
 

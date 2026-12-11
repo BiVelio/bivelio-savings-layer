@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { createElement, type ReactNode } from "react";
+import { createElement, Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator, type AbstractIntlMessages } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
@@ -21,7 +21,7 @@ import { describe, expect, it, vi } from "vitest";
  * lo avisa («Volver de Stripe no confirma el pago»). Decirlo aquí sería falso.
  *
  * Se renderiza la página de verdad con los mensajes reales de los 12 idiomas.
- * El aviso vive en la página, no en AuthForm.
+ * El aviso lo escribe la página y AuthForm lo pinta antes del formulario (`avisos`).
  */
 
 const LOCALES = ["ca", "de", "en", "es", "fr", "id", "it", "nl", "pl", "pt", "tr", "vi"] as const;
@@ -46,8 +46,12 @@ vi.mock("next-intl/server", () => ({
   setRequestLocale: () => {},
 }));
 vi.mock("@/i18n/navigation", () => ({ Link: ({ children }: { children: ReactNode }) => createElement("a", null, children) }));
-vi.mock("@/app/components/AuthForm", () => ({ default: () => createElement("form", { "data-auth-form": "" }) }));
-vi.mock("@/app/components/acceso/PanelDeMarca", () => ({ PanelDeMarca: () => null }));
+// El formulario pinta en la tarjeta lo que le da la página (titular, avisos y
+// pie) alrededor de su <form>: el aviso de Stripe le llega en `avisos`.
+vi.mock("@/app/components/AuthForm", () => ({
+  default: ({ intro, avisos, pie }: { intro: ReactNode; avisos?: ReactNode; pie?: ReactNode }) =>
+    createElement(Fragment, null, intro, avisos, createElement("form", { "data-auth-form": "" }), pie),
+}));
 vi.mock("@/app/components/acceso/EnlaceConDestino", () => ({
   EnlaceConDestino: ({ children }: { children: ReactNode }) => createElement("a", null, children),
 }));

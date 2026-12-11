@@ -7,10 +7,10 @@ import { AccesoShell } from "@/app/components/acceso/AccesoShell";
 import { cookiesDelAcceso } from "@/app/components/acceso/cookies-del-acceso";
 import { EnlaceConDestino } from "@/app/components/acceso/EnlaceConDestino";
 import { Icono } from "@/app/components/acceso/iconos";
-import { PanelDeMarca } from "@/app/components/acceso/PanelDeMarca";
+import { IntroDeAcceso } from "@/app/components/acceso/PersonajeDeAcceso";
 import { PlanElegidoEnAlta, SoloSinPlanElegido } from "@/app/components/acceso/PlanElegidoEnAlta";
 import { terminosDeLaOferta, terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
-import { LIMITES_MEDIR, VERSION_MEDIR_AHORRA } from "@/lib/license/medir-publico";
+import { LIMITES_MEDIR } from "@/lib/license/medir-publico";
 import { cuentaCompartidaConLaSuite } from "@/lib/auth/cuenta-compartida";
 import { tarifasDeLosPlanes } from "@/lib/stripe/pricing";
 
@@ -43,6 +43,8 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
   const seats = planes.equipo.incluidos;
   /** «no se añade IVA»: tras el precio sin la oferta y en la letra pequeña con ella. */
   const sinIva = t("signupPlan.exclVat");
+  /** El separador « · », pegado a lo de antes: una línea nunca empieza por «·». */
+  const punto = "\u00a0· ";
   /** El precio de cada plan y periodo, con los importes que se le pasen (los normales o los de la oferta) y lo que vaya detrás. */
   const precios = (p: { pro: { mensual: string; anual: string }; equipo: { mensual: string; anual: string } }, cola = "") => ({
     pro: {
@@ -61,7 +63,7 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
     },
     // Sin la oferta (sin la variable, o pasado el plazo), el «no se añade IVA» va tras
     // el precio: si no, el alta dejaría de decirlo justo cuando se apaga la oferta.
-    precio: precios(planes, ` · ${sinIva}`),
+    precio: precios(planes, `${punto}${sinIva}`),
   };
   // Con la oferta Black Friday en plazo: el distintivo de las tarjetas, el
   // importe con la oferta, cuánto dura y el precio de después y, en pequeño,
@@ -73,8 +75,8 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
   const conOferta = oferta
     ? (() => {
         const rebajado = precios(oferta);
-        const durante = (precio: string, despues: string) => `${precio} · ${t("signupPlan.offerMonthly", { months: oferta.meses, after: despues })}`;
-        const primerAno = (precio: string, despues: string) => `${precio} · ${t("signupPlan.offerYearly", { after: despues })}`;
+        const durante = (precio: string, despues: string) => `${precio}${punto}${t("signupPlan.offerMonthly", { months: oferta.meses, after: despues })}`;
+        const primerAno = (precio: string, despues: string) => `${precio}${punto}${t("signupPlan.offerYearly", { after: despues })}`;
         return {
           hasta: oferta.hasta,
           distintivo: tp("cards.offer.badge", { pct: oferta.pct }),
@@ -88,7 +90,7 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
               yearly: primerAno(rebajado.equipo.yearly, planes.equipo.anual),
             },
           },
-          letra: `${t("signupPlan.offerFine", { until: oferta.fechaCorta })} · ${sinIva}`,
+          letra: `${t("signupPlan.offerFine", { until: oferta.fechaCorta })}${punto}${sinIva}`,
           condiciones: t("signupPlan.offerTerms"),
           nombreDeCondiciones: `${tp("cards.offer.terms")} ${tn("newTab")}`,
         };
@@ -96,59 +98,57 @@ export default async function SignupPage({ params }: { params: Promise<{ locale:
     : null;
   return (
     <AccesoShell
-      lateral={<PanelDeMarca locale={locale} />}
-      etiquetaLateral={t("panel.receiptMeta")}
+      personaje="erizo"
       // En app.untwice.com: el aviso de cookies bajo la tarjeta y «Ajustes de cookies» al pie (AccesoShell).
       cookies={await cookiesDelAcceso(locale, { conAviso: true })}
-      pie={
-        <Link href="/" className="acc-volver">
-          {t("backToVerifier")}
-        </Link>
-      }
     >
-      <div className="acc-intro">
-        <h1>{t("createYourAccount")}</h1>
-        {/* Desde #634 la entradilla ya no habla de la suite («Una cuenta BiVelio
-            para la nube…»): la cuenta compartida la dice la nota de abajo, que
-            sí va detrás de BVSALA_CUENTA_PROPIA. */}
-        <p className="sub">{t("signupSubtitle")}</p>
-      </div>
-      <PlanElegidoEnAlta avisos={avisos} oferta={conOferta} />
-      <AuthForm mode="signup" />
-      {/* Estático en el HTML; en el navegador conserva el `next` (el plan
-          elegido en la portada o la invitación) al pasar al login. */}
-      <p className="auth-alt acc-cruce">
-        {t("alreadyHaveAccount")} <EnlaceConDestino a="/login">{t("signIn")}</EnlaceConDestino>
-      </p>
-      <div className="acc-notas">
-        {/* También se puede empezar gratis con Medir: límites desde las
-            constantes que aplica la ingesta (lib/license/medir.ts), y desde qué
-            versión del paquete ahorra (las anteriores solo observan). Quien
-            llega con Pro o Team elegido no la ve: ya ha decidido pagar. */}
-        <SoloSinPlanElegido>
-          <p className="acc-nota">
-            {t("signupMedir", {
-              seats: LIMITES_MEDIR.asientos,
-              requests: LIMITES_MEDIR.peticionesDiarias.toLocaleString(locale),
-              saves: VERSION_MEDIR_AHORRA,
-            })}
-          </p>
-        </SoloSinPlanElegido>
-        {/* Mientras la identidad sea COMPARTIDA con el resto de la suite (Shield,
-            Privacy, la app de BiVelio), quien ya tenga cuenta allí no debe crear
-            otra. El día que se separen las cuentas (BVSALA_CUENTA_PROPIA=1,
-            lib/auth/cuenta-compartida.ts) la nota sería falsa y no se pinta. */}
-        {cuentaCompartidaConLaSuite() ? <p className="acc-nota">{t("signupSsoNote")}</p> : null}
-      </div>
-      {/* El motor es open source y no pide cuenta: la salida tiene que verse
-          desde aquí, no descubrirse después de registrarse. */}
-      <p className="acc-oss">
-        <span className="acc-oss-q">{t("openSourceQuestion")}</span>
-        <Link href="/#sdk-install" className="acc-oss-a">
-          {t("openSourceLink")}
-          <Icono nombre="flecha" />
-        </Link>
-      </p>
+      <AuthForm
+        mode="signup"
+        intro={
+          <IntroDeAcceso
+            titulo={t("createYourAccount")}
+            personaje="erizo"
+            sub={
+              // Measure, el plan gratis, en la primera pantalla y en una frase:
+              // los límites salen de las constantes que aplica la ingesta
+              // (lib/license/medir.ts). Quien llega con Pro o Team elegido no la
+              // ve: el aviso del plan ocupa su sitio. Desde qué versión ahorra
+              // Measure lo dicen el panel (Instalar, al reclamar la clave) y /pricing.
+              <SoloSinPlanElegido>
+                <p className="sub">
+                  {t("signupSubtitle", {
+                    seats: LIMITES_MEDIR.asientos,
+                    requests: LIMITES_MEDIR.peticionesDiarias.toLocaleString(locale),
+                  })}
+                </p>
+              </SoloSinPlanElegido>
+            }
+          />
+        }
+        avisos={<PlanElegidoEnAlta avisos={avisos} oferta={conOferta} />}
+        pie={
+          <>
+            {/* Estático en el HTML; en el navegador conserva el `next` (el plan
+                elegido en la portada o la invitación) al pasar al login. Mientras
+                la identidad sea COMPARTIDA con Shield y Privacy, el cruce lo dice:
+                quien ya tenga cuenta allí no debe crear otra. El día que se
+                separen las cuentas (BVSALA_CUENTA_PROPIA=1,
+                lib/auth/cuenta-compartida.ts), la pregunta a secas. */}
+            <p className="acc-cruce">
+              {cuentaCompartidaConLaSuite() ? t("alreadyHaveAccount") : t("alreadyHaveAccountPlain")}{" "}
+              <EnlaceConDestino a="/login">{t("crossSignIn")}</EnlaceConDestino>
+            </p>
+            {/* El motor es open source y no pide cuenta: la salida tiene que verse
+                desde aquí, no descubrirse después de registrarse. */}
+            <p className="acc-oss">
+              <Link href="/#sdk-install">
+                {t("openSourceCta")}
+                <Icono nombre="flecha" />
+              </Link>
+            </p>
+          </>
+        }
+      />
     </AccesoShell>
   );
 }

@@ -120,9 +120,18 @@ describe("el aviso en el acceso y el alta", () => {
     }
     // Lo esconde `visibility` (sigue ocupando su sitio), nunca `display`.
     const css = leer("app/components/acceso/acceso.css");
-    const reglas = [...css.matchAll(/\[data-hueco\][^{]*\{([^}]*)\}/g)].map((m) => m[1]!.trim());
+    const reglas = [...css.matchAll(/(?<!:not\()\[data-hueco\][^{]*\{([^}]*)\}/g)].map((m) => m[1]!.trim());
     expect(reglas).toEqual(["visibility: hidden;"]);
-    expect(css).toContain('.acc-main > .aviso-cookies[data-lugar="acceso"][data-hueco] { visibility: hidden; }');
+    expect(css).toContain('.acc-col > .aviso-cookies[data-lugar="acceso"][data-hueco] { visibility: hidden; }');
+    // En dos columnas el aviso va en el hueco del titular de la escena, que le
+    // cede el sitio mientras se ve (y lo recupera al elegir); la plancha no se
+    // mueve. Hasta saber el host no se enseña allí, para no coincidir con el titular.
+    const dos = css.slice(css.lastIndexOf("@media (min-width: 1024px) and (min-aspect-ratio: 6/5) {"));
+    expect(dos).toContain('.acc-col > .aviso-cookies[data-lugar="acceso"] { grid-column: 2; grid-row: 1;');
+    expect(dos).toContain('.acc-col > .aviso-cookies[data-lugar="acceso"][data-host-por-saber] { visibility: hidden; }');
+    expect(dos).toContain(
+      '.acc-cuerpo:has(> .acc-col > .aviso-cookies[data-lugar="acceso"]:not([data-hueco]):not([data-host-por-saber])) :is(.acc-escena-titulo, .acc-lema) { visibility: hidden; }',
+    );
     // Antes de elegir no hay hueco: el HTML del servidor es el aviso de siempre.
     expect(pintar(null, "/es/signup")).not.toContain("data-hueco");
     expect(pintar(HOST_APP, "/es/signup")).not.toContain("data-hueco");
@@ -146,15 +155,40 @@ describe("el aviso en el acceso y el alta", () => {
     for (const f of ["lib/consentimiento/lugar-del-aviso.ts", "lib/medicion/ids-de-clic.ts", "lib/correo/auth-hook.ts", "lib/consentimiento/consentimiento.ts"]) {
       expect(leer(f), f).not.toMatch(/["'`]app\.untwice\.com["'`]/);
     }
-    // AccesoShell: la tarjeta, el aviso, el pie y «Ajustes de cookies», en ese orden.
+    // AccesoShell: la tarjeta, el aviso, el pie y «Ajustes de cookies», en ese
+    // orden. «Ajustes de cookies» va en el pie de TODAS las pantallas y el pie
+    // no se esconde nunca (acceso.css): solo su línea de propiedad, en una
+    // ventana baja.
     const marco = leer("app/components/acceso/AccesoShell.tsx");
-    const orden = ["{children}", '<AvisoCookies lugar="acceso"', '<div className="acc-pie">', '<SoloEnApp className="acc-cookies">'].map((t) => marco.indexOf(t));
+    const orden = ["{children}", '<AvisoCookies lugar="acceso"', '<footer className="acc-pie">', '<SoloEnApp className="acc-cookies">'].map((t) => marco.indexOf(t));
     expect(orden.every((i) => i > -1), String(orden)).toBe(true);
     expect([...orden].sort((a, b) => a - b)).toEqual(orden);
+    const hoja = leer("app/components/acceso/acceso.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const sel of ["acc-pie", "acc-cookies", "acc-ajustes-cookies"]) {
+      expect(hoja, sel).not.toMatch(new RegExp(`\\.${sel}\\b[^{]*\\{[^}]*(display: none|visibility: hidden)`));
+    }
     // Solo /login y /signup le dan el aviso; las cinco pantallas, «Ajustes de cookies».
     for (const p of ["login", "signup"]) expect(leer(`app/[locale]/${p}/page.tsx`), p).toContain("cookies={await cookiesDelAcceso(locale, { conAviso: true })}");
     for (const p of ["signup/success", "reset-password"]) expect(leer(`app/[locale]/${p}/page.tsx`), p).toContain("cookies={await cookiesDelAcceso(locale)}");
     expect(leer("app/[locale]/invitacion/[token]/page.tsx")).toContain("cookies={await cookiesDelAcceso(locale)}");
     expect(leer("app/[locale]/invitacion/[token]/AceptarInvitacion.tsx")).toContain("cookies={cookies}");
+  });
+
+  it("en las pantallas de acceso, el aviso bajo la cabecera va DETRÁS de ella en el DOM: el tabulador sigue el orden que se ve (WCAG 2.4.3)", () => {
+    // El layout ya no lo pinta en esas pantallas (quedaba delante de la cabecera de acceso)...
+    const layout = leer("app/[locale]/layout.tsx");
+    const puerta = layout.indexOf("<FueraDelAcceso>");
+    const suyo = layout.indexOf('<AvisoCookies lugar="cabecera"');
+    expect(puerta > -1 && suyo > puerta && layout.indexOf("</FueraDelAcceso>") > suyo).toBe(true);
+    const gate = leer("app/components/SiteNavGate.tsx");
+    expect(gate).toContain("export function FueraDelAcceso(");
+    expect(gate).toContain("return esPantallaDeAcceso(pathname) ? null : <>{children}</>;");
+    // ...lo pinta el marco: la cabecera, el aviso y el contenido, en ese orden; y la hoja no los reordena.
+    const marco = leer("app/components/acceso/AccesoShell.tsx");
+    const orden = ["<CabeceraDeAcceso />", '<AvisoCookies lugar="cabecera"', '<main className="acc-cuerpo"'].map((t) => marco.indexOf(t));
+    expect(orden.every((i) => i > -1), String(orden)).toBe(true);
+    expect([...orden].sort((a, b) => a - b)).toEqual(orden);
+    expect(marco).toContain('cookies && !cookies.bajoLaTarjeta ? <AvisoCookies lugar="cabecera"');
+    expect(leer("app/components/acceso/acceso.css").replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/[{;\s]order\s*:/);
   });
 });

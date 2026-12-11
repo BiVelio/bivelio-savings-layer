@@ -211,15 +211,14 @@
   "auth": {
     "signinTitle": "Đăng nhập · UnTwice",
     "signupTitle": "Tạo tài khoản của bạn · UnTwice",
-    "welcomeBack": "Chào mừng trở lại",
-    "loginSubtitle": "Đăng nhập bằng tài khoản BiVelio của bạn — cùng tài khoản bạn dùng trên toàn bộ bộ sản phẩm.",
-    "loginSubtitleSinSuite": "Đăng nhập bằng tài khoản BiVelio của bạn.",
-    "newToBivelio": "Mới đến với BiVelio?",
+    "welcomeBack": "Đăng nhập",
+    "loginSubtitle": "Một tài khoản cho UnTwice, BiVelio Shield và Privacy.",
+    "loginSubtitleSinSuite": "Đăng nhập bằng email công việc của bạn.",
+    "newToBivelio": "Chưa có tài khoản?",
     "createAnAccount": "Tạo tài khoản",
-    "backToVerifier": "← Quay lại trang chủ",
-    "createYourAccount": "Tạo tài khoản Cloud của bạn",
-    "signupSubtitle": "Một tài khoản BiVelio cho cloud: bảng điều khiển nhóm, đo lường dùng chung, ghế và giấy phép.",
-    "alreadyHaveAccount": "Đã có tài khoản BiVelio?",
+    "createYourAccount": "Tạo tài khoản của bạn",
+    "signupSubtitle": "Bắt đầu miễn phí với Measure: không cần thẻ, tối đa {seats} chỗ và {requests} yêu cầu mỗi ngày.",
+    "alreadyHaveAccount": "Đã có tài khoản UnTwice, BiVelio Shield hoặc Privacy?",
     "signIn": "Đăng nhập",
     "workEmail": "Email công việc",
     "emailPlaceholder": "ban@congty.com",
@@ -231,18 +230,15 @@
     "notWired": "Tính năng đăng nhập chưa được kết nối — hãy đặt NEXT_PUBLIC_SUPABASE_ANON_KEY trong bản triển khai.",
     "checkEmail": "Kiểm tra email để xác nhận tài khoản, sau đó đăng nhập.",
     "existingAccountLoginLink": "Email này đã có tài khoản. Chúng tôi đã gửi bạn một liên kết để đăng nhập trực tiếp: hãy kiểm tra hộp thư (và thư rác) rồi vào mà không cần mật khẩu.",
-    "signupSsoNote": "Bạn đã dùng BiVelio Shield, Privacy hoặc ứng dụng BiVelio? Cùng một tài khoản dùng được ở đây: hãy đăng nhập thay vì tạo tài khoản mới.",
     "successTitle": "Tài khoản đã xác minh",
     "successBody": "Email của bạn đã được xác nhận và tài khoản UnTwice Cloud đã sẵn sàng. Chào mừng — bộ đo đang chờ bạn.",
     "successCta": "Vào bảng điều khiển",
     "somethingWrong": "Đã xảy ra lỗi.",
-    "forgotPassword": "Quên mật khẩu?",
-    "resetSubtitle": "Nhập email của bạn và chúng tôi sẽ gửi liên kết để đặt lại mật khẩu.",
+    "resetSubtitle": "Nhập email của bạn và chúng tôi sẽ gửi liên kết để bạn chọn mật khẩu mới.",
     "sendResetLink": "Gửi liên kết →",
     "resetEmailSent": "Nếu email đó đã đăng ký, chúng tôi đã gửi liên kết. Kiểm tra hộp thư của bạn.",
     "backToLogin": "← Quay lại đăng nhập",
     "resetTitle": "Đặt lại mật khẩu",
-    "newPasswordSubtitle": "Chọn mật khẩu mới cho tài khoản của bạn.",
     "newPassword": "Mật khẩu mới",
     "confirmPassword": "Xác nhận mật khẩu",
     "updatePassword": "Cập nhật mật khẩu →",
@@ -258,14 +254,13 @@
       "weakPassword": "Mật khẩu quá yếu: dùng ít nhất 8 ký tự, kết hợp chữ và số.",
       "rateLimit": "Quá nhiều lần thử liên tiếp. Đợi một phút rồi thử lại.",
       "invalidCredentials": "Email hoặc mật khẩu không đúng.",
-      "emailNotConfirmed": "Bạn chưa xác nhận email. Tìm thư của BiVelio trong hộp thư đến (và thư rác).",
+      "emailNotConfirmed": "Bạn chưa xác nhận email. Tìm thư của UnTwice trong hộp thư đến (và thư rác).",
       "samePassword": "Mật khẩu mới phải khác mật khẩu hiện tại.",
       "emailInvalid": "Email này có vẻ không hợp lệ. Hãy kiểm tra lại.",
       "signupDisabled": "Đăng ký tạm thời đóng. Hãy viết cho support@bivelio.com.",
       "network": "Không có kết nối. Kiểm tra mạng và thử lại.",
       "missingFields": "Nhập email và mật khẩu của bạn."
     },
-    "signupMedir": "Hoặc bắt đầu miễn phí với Measure: gói cloud miễn phí cho nhóm nhỏ, không cần thẻ, tối đa {seats} chỗ và {requests} yêu cầu mỗi ngày, với các đòn bẩy y hệt như khi không có khóa và khoản tiết kiệm thực trong bảng điều khiển. Tiết kiệm từ @bivelio/savings-layer {saves} trở lên; các phiên bản cũ hơn chỉ quan sát.",
     "signupPlan": {
       "chosen": "Bạn đã chọn {plan}",
       "proMonthly": "{price} / ghế / tháng",
@@ -278,8 +273,6 @@
       "exclVat": "không cộng VAT",
       "offerTerms": "Điều khoản"
     },
-    "openSourceQuestion": "Chỉ muốn dùng engine mã nguồn mở?",
-    "openSourceLink": "Cài đặt không cần tài khoản",
     "showPassword": "Hiện mật khẩu",
     "hidePassword": "Ẩn mật khẩu",
     "working": "Chờ một chút…",
@@ -293,17 +286,24 @@
     "successPlan": "Bạn đã chọn một gói: bạn xác nhận trong mục Tài khoản của bảng điều khiển. Chưa có gì được mua.",
     "successInvite": "Chúng tôi sẽ đưa bạn trở lại lời mời để bạn chấp nhận.",
     "successContinue": "Tiếp tục",
-    "panel": {
-      "title": "Mỗi con số, kèm <em>nguồn gốc</em>.",
-      "body": "Bảng điều khiển UnTwice Cloud cho thấy mỗi lệnh gọi đã đếm những gì và con số đến từ đâu.",
-      "receiptTitle": "Biên nhận của một lệnh gọi",
-      "receiptMeta": "Những gì bạn sẽ thấy trong bảng điều khiển",
-      "rowBaseline": "Token đầu vào, chưa tối ưu",
-      "rowActual": "Token đầu vào, đã tối ưu",
-      "rowOutput": "Token đầu ra",
-      "total": "Đầu vào giảm được",
-      "provenance": "Các con số trên biên nhận này là giả định. Số liệu của bạn đến từ bộ đếm của chính nhà cung cấp."
-    }
+    "alreadyHaveAccountPlain": "Đã có tài khoản?",
+    "crossSignIn": "Đăng nhập",
+    "forgotShort": "Quên mật khẩu?",
+    "forgotShortSr": "Đặt lại mật khẩu",
+    "openSourceCta": "Cài engine mã nguồn mở không cần tài khoản",
+    "newPasswordHeading": "Chọn mật khẩu mới",
+    "newPasswordTitle": "Mật khẩu mới · UnTwice",
+    "resetTabTitle": "Đặt lại mật khẩu · UnTwice",
+    "escena": {
+      "linea1": "Sao phải trả",
+      "linea2": "hai lần?",
+      "lema": "Dùng lại những câu trả lời bạn đã trả tiền, kèm biên lai cho từng lệnh gọi."
+    },
+    "cabecera": {
+      "idioma": "Ngôn ngữ",
+      "portada": "UnTwice by BiVelio: về trang chủ"
+    },
+    "footerOwner": "UnTwice là phần mềm thuộc sở hữu của BiVelio Inc, EIN 35-2973094."
   },
   "dashboard": {
     "overview": {
@@ -1873,12 +1873,8 @@
     "sesionActual": "Hiện quý vị đang đăng nhập với <b>{email}</b>.",
     "cerrarYContinuar": "Đăng xuất và dùng tài khoản khác",
     "cerrando": "Đang đăng xuất…",
-    "kicker": "Lời mời",
     "labelOrg": "Tổ chức",
-    "labelFor": "Gửi tới",
-    "panelTitle": "Một nhóm, <em>một bảng điều khiển</em>.",
-    "panelBody": "Khi chấp nhận, quý vị vào bảng điều khiển của tổ chức bằng tài khoản của riêng mình. Số ghế của gói đăng ký tính theo máy hoặc danh tính dịch vụ, không tính theo người.",
-    "arteAlt": "Hình minh họa: một tổ chức và bảng điều khiển UnTwice Cloud đã kết nối, cùng một vòng tròn thứ ba đi vào ô trống."
+    "labelFor": "Gửi tới"
   },
   "benchmarksPage": {
     "metaTitle": "Benchmark tiết kiệm LLM: kết quả A/B công khai · UnTwice",
