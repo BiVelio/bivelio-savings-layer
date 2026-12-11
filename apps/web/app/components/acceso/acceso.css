@@ -77,11 +77,49 @@
   .acc-marca .ut-logo-ruta { width: 40px; }
   .acc-marca .ut-logo-nombre { font-size: 20px; }
 }
-.acc-idiomas { display: flex; flex: none; gap: 4px; }
+/* A la derecha, los idiomas y el botón del tema, en ese orden, como en
+   untwice.com (11-12-2026). */
+.acc-ajustes { display: flex; flex: none; align-items: center; gap: clamp(8px, 1.4vw, 20px); }
+/* Los idiomas de untwice.com, EN · ES · CA · FR (IdiomasDeAcceso): píldoras
+   desde 600 px; por debajo, el menú compacto de la portada («EN ▾»): en un
+   móvil no caben cuatro píldoras (cinco en alemán), el tema y la marca en
+   una fila de 58 px. */
+.acc-idiomas { display: flex; flex: none; }
+.acc-idiomas-pildoras { display: flex; gap: 4px; }
+.acc-idiomas-menu { display: none; position: relative; }
+@media (max-width: 599px) {
+  .acc-idiomas-pildoras { display: none; }
+  .acc-idiomas-menu { display: block; }
+}
 .acc-idioma { display: inline-grid; place-items: center; min-width: 44px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--surface) 75%, transparent); font: 600 14px/1 var(--font-sans); color: var(--ink-soft); text-decoration: none; }
-a.acc-idioma:hover { border-color: var(--acc-filo); color: var(--ink); text-decoration: none; }
+a.acc-idioma:hover, .acc-idiomas-menu > summary.acc-idioma:hover { border-color: var(--acc-filo); color: var(--ink); text-decoration: none; }
 .acc-idioma[aria-current] { background: color-mix(in srgb, var(--ink) 10%, var(--surface)); color: var(--ink); }
 @media (pointer: coarse) { .acc-idioma { min-height: 44px; } }
+/* El botón del menú compacto: el idioma actual y la flecha, que gira al abrir. */
+.acc-idiomas-menu > summary.acc-idioma { display: inline-flex; align-items: center; justify-content: center; gap: 5px; list-style: none; cursor: pointer; white-space: nowrap; }
+.acc-idiomas-menu > summary::-webkit-details-marker { display: none; }
+.acc-idiomas-menu[open] > summary.acc-idioma { color: var(--ink); }
+.acc-idioma-flecha { flex: none; width: 9px; height: 6px; transition: transform .16s var(--ease-out); }
+.acc-idiomas-menu[open] .acc-idioma-flecha { transform: rotate(180deg); }
+/* La lista: encima de la página, bajo el botón y alineada a su derecha, con
+   el nombre de cada idioma y una marca en el actual (la de la portada). */
+.acc-idiomas-lista { position: absolute; top: calc(100% + 10px); right: 0; z-index: 50; min-width: 172px; margin: 0; padding: 6px; list-style: none; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 18px 44px -18px rgba(10, 15, 31, .45); }
+.acc-idiomas-lista :is(a, span) { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-radius: 10px; font: 600 15px/1.2 var(--font-sans); color: var(--ink); text-decoration: none; white-space: nowrap; }
+.acc-idiomas-lista a:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); text-decoration: none; }
+.acc-idiomas-lista [aria-current] { background: color-mix(in srgb, var(--ink) 10%, var(--surface)); }
+.acc-idiomas-lista [aria-current]::after { content: ""; flex: none; margin-left: auto; width: 6px; height: 11px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .acc-idioma-flecha { transition: none; } }
+
+/* El botón del modo noche (BotonDeTema): el de untwice.com, un círculo de
+   44 px con el sol, que de noche recoge los rayos y se vuelve luna (entra la
+   sombra). Lo pinta la hoja según `data-tema`: se ve bien desde el primer
+   pintado, antes de hidratar. */
+.acc-tema { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: color-mix(in srgb, var(--surface) 75%, transparent); color: var(--ink); cursor: pointer; transition: transform .3s var(--ease-out); }
+.acc-tema:hover { transform: rotate(-12deg) scale(1.06); }
+.acc-tema svg { width: 22px; height: 22px; }
+.acc-tema-rayos { transform-origin: 12px 12px; transition: transform .36s var(--ease-out), opacity .3s var(--ease-out); }
+.acc-tema-sombra { transform: translate(9px, -9px); transition: transform .36s var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .acc-tema:hover { transform: none; } }
 
 /* ── El acceso: la tarjeta, la escena y el pie ──────────────────────────────
    En una columna (móvil, tableta, ventana cuadrada o de pie): la tarjeta, y
@@ -1143,3 +1181,113 @@ a.acc-idioma:hover { border-color: var(--acc-filo); color: var(--ink); text-deco
 .acc-ajustes-cookies:hover { color: var(--ink); }
 /* Con ratón, 36 px de alto (WCAG 2.5.8 pide 24); con el dedo, los 44. */
 @media (pointer: fine) { .acc-ajustes-cookies { min-height: 36px; } }
+
+/* ── El modo noche (11-12-2026) ──────────────────────────────────────────────
+   CEO, 11-12-2026: «https://app.untwice.com/en/login tiene que tener modo
+   dark también». Es el de untwice.com: `data-tema="noche"` en la raíz, que
+   pone antes del primer pintado el guion previo del <head> (tema.ts: la clave
+   `ut-tema`, `?tema=` y, sin elección, el sistema) y cambia el botón de la
+   cabecera (BotonDeTema). Su paleta es la de la portada de noche: tinta
+   #FFFFFF, tinta suave #CFD8EE, cielo #070B22, foco cian #22D3EE; la tarjeta,
+   los campos y los avisos, en azules de esa misma noche.
+   CÓMO. Los tokens de la familia los pone `.ut` en el envoltorio
+   (untwice.css), y los alias (`--aui-*`, `--muted`, `--accent`…) se
+   resuelven donde se declaran. Aquí se declaran otra vez, de noche, TODOS los
+   que pinta el acceso, en `.acc-pagina`: es `display: contents`, pero sus
+   hijos heredan. Así la cabecera, la tarjeta, los campos, los botones, los
+   enlaces, los avisos (el de error, el de información, el del plan y el de
+   cookies), la ficha de la invitación, la escena y el pie toman la noche con
+   sus propias reglas. Lo que lleva un color fijo de día va debajo, pieza a
+   pieza. El cielo de detrás y el `color-scheme` del documento los pone
+   globals.css («El modo noche del acceso»): esta hoja solo nombra piezas
+   suyas.
+   Lo que NO cambia: el botón menta (su etiqueta tinta sobre menta, 13,4:1),
+   el filete de la ruta de la tarjeta, el subrayado del título de la escena,
+   la marca (su ruta y sus puntos son de color en los dos temas, como en
+   untwice.com) y los personajes, que son los mismos de noche en la portada.
+   CONTRASTE (WCAG 2.x, AA), calculado con estos valores en modo-noche.test.ts:
+   la tinta sobre el cielo 19,4:1 y sobre la tarjeta 18,0:1; la tinta suave
+   sobre la tarjeta 12,6:1; los enlaces 8,8:1; el texto de muestra de los
+   campos 8,7:1; el filo de los campos 5,0:1 y el foco 10,0:1 (WCAG 1.4.11
+   pide 3:1); el texto de un error sobre su fondo 14,1:1 y su icono 7,0:1. */
+[data-tema="noche"] .acc-pagina {
+  color-scheme: dark;
+  --bg: #070B22;
+  --surface: #0D1433;
+  --surface-2: #101839;
+  --surface-3: #131C42;
+  --ink: #FFFFFF;
+  --ink-soft: #CFD8EE;
+  --line: #2B3559;
+  --line-strong: #3A4670;
+  --brand: #93B4FF;
+  --brand-soft: #1C2C5E;
+  --danger: #FF9AA5;
+  --bad-soft: #2F2743;
+  --mint-soft: #1F3849;
+  --good-ink: #7DF3BD;
+  /* El foco de la noche de untwice.com (`--foco`): el azul de relleno se
+     quedaría en 4,3:1 sobre el cielo. */
+  --ut-azul: #22D3EE;
+  --btn-ink: #FFFFFF;
+  --btn-ink-hover: #E3E9F8;
+  --btn-ghost-line: #5A6894;
+  --btn-ghost-line-hover: #7F8DB9;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 18px 40px -28px rgba(0, 0, 0, .8);
+  --shadow-elevated: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 30px 60px -40px rgba(0, 0, 0, .85);
+  /* Los alias, otra vez (como hace untwice.css en `.ut`). */
+  --accent: var(--brand);
+  --accent-soft: var(--brand-soft);
+  --muted: var(--ink-soft);
+  --baseline: color-mix(in srgb, var(--ink-soft) 45%, transparent);
+  --surface-hover: var(--surface-3);
+  --surface-raised: var(--surface-2);
+  --elev-1: var(--shadow-card);
+  --bad: var(--danger);
+  --aui-surface: var(--surface);
+  --aui-ink: var(--ink);
+  --aui-muted: var(--ink-soft);
+  --aui-border: var(--line);
+  --aui-primary: var(--btn-ink);
+  --aui-on-primary: #0A0F1F;
+  --aui-focus: var(--ut-azul);
+  --aui-subtle: var(--surface-2);
+  --aui-placeholder: var(--acc-muestra);
+  --aui-blue: var(--brand);
+  --aui-success: var(--good-ink);
+  --aui-green: var(--good-ink);
+  --aui-danger: var(--danger);
+  --aui-red: var(--danger);
+  --aui-shadow-card: 0 0 0 1px var(--line), var(--shadow-card);
+  /* Los del acceso: la caja de los campos (más honda que la tarjeta), su
+     filo, su texto de muestra, los avisos de información y del plan, el halo
+     del foco y las sombras. */
+  --acc-campo: #080D27;
+  --acc-filo: #7282AE;
+  --acc-muestra: color-mix(in srgb, var(--ink-soft) 80%, var(--acc-campo));
+  --acc-aviso: #14224D;
+  --acc-aviso-borde: #33508F;
+  --acc-halo: rgba(34, 211, 238, .28);
+  --acc-sombra-tarjeta: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 30px 60px -40px rgba(0, 0, 0, .9), 0 2px 6px -2px rgba(0, 0, 0, .4);
+  --acc-sombra-cuadro: 0 28px 60px -36px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .1);
+}
+/* Los campos: la caja, más honda que la tarjeta, y el gris de pasar el ratón
+   por el botón de enseñar la contraseña (affectUI los trae fijos de día). */
+[data-tema="noche"] .acc-card .ui-tfc { --ui-tfc-surface: var(--acc-campo); --ui-tfc-wash: rgba(255, 255, 255, .06); --ui-tfc-readonly: rgba(255, 255, 255, .03); }
+/* El distintivo del perfil en la invitación: su azul de texto es fijo (#0052B8). */
+[data-tema="noche"] .acc-card .ui-bdgc { --ui-bdgc-info-fg: var(--brand); }
+/* La lista del menú de idiomas: su sombra, en negro. */
+[data-tema="noche"] .acc-idiomas-lista { box-shadow: 0 18px 44px -18px rgba(0, 0, 0, .8); }
+/* El botón del tema: de noche, la luna. */
+[data-tema="noche"] .acc-tema-rayos { transform: rotate(90deg) scale(.4); opacity: 0; }
+[data-tema="noche"] .acc-tema-sombra { transform: none; }
+/* La plancha: de día la de día y de noche la de noche (las dos de
+   untwice.com, a la misma medida). La que no se enseña no se pinta y, por ser
+   perezosa, no se descarga (EscenaDeAcceso, BotonDeTema). */
+.acc-cuadro .acc-plancha--noche { display: none; }
+[data-tema="noche"] .acc-cuadro .acc-plancha--dia { display: none; }
+[data-tema="noche"] .acc-cuadro .acc-plancha--noche { display: block; }
+/* Al cambiar de tema, todo cambia a la vez: las transiciones, apagadas dos
+   fotogramas (BotonDeTema), salvo el dibujo del botón, que gira. Como
+   untwice.com (`cambio-tema`). */
+[data-tema-cambiando] .acc-pagina *:not(.acc-tema-rayos):not(.acc-tema-sombra), [data-tema-cambiando] .acc-pagina *::before, [data-tema-cambiando] .acc-pagina *::after { transition: none !important; }

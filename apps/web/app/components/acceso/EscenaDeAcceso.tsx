@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 
-import { PLANCHA_DE_ACCESO, type PersonajeDeUntwice } from "@/app/components/piel";
+import { PLANCHA_DE_ACCESO, PLANCHA_DE_ACCESO_NOCHE, type PersonajeDeUntwice } from "@/app/components/piel";
 
 import { PersonajeDeAcceso } from "./PersonajeDeAcceso";
 
@@ -31,6 +31,13 @@ const TAMANOS = "(min-width: 1024px) and (min-aspect-ratio: 6/5) calc(100vw - 62
  *
  * El arte se pide a untwice.com (piel.ts), con `loading="lazy"`: lo que la
  * hoja no enseña no se descarga.
+ *
+ * DE NOCHE, LA PLANCHA DE NOCHE (11-12-2026): la misma que enseña untwice.com
+ * en su modo noche, a la misma medida. Van las dos en el cuadro y la hoja
+ * enseña la del tema (`data-tema` en <html>; acceso.css, «El modo noche»):
+ * la otra no se pinta, y por ser perezosa tampoco se descarga hasta que el
+ * botón del tema la prepara (BotonDeTema). Los personajes son los mismos de
+ * día y de noche (como en la portada).
  */
 export function EscenaDeAcceso({ personaje }: { personaje: PersonajeDeUntwice }) {
   const t = useTranslations("auth.escena");
@@ -52,12 +59,24 @@ export function EscenaDeAcceso({ personaje }: { personaje: PersonajeDeUntwice })
         <figure className="acc-cuadro">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            className="acc-plancha"
+            className="acc-plancha acc-plancha--dia"
             src={PLANCHA_DE_ACCESO.src}
             srcSet={PLANCHA_DE_ACCESO.srcSet}
             sizes={TAMANOS}
             width={PLANCHA_DE_ACCESO.ancho}
             height={PLANCHA_DE_ACCESO.alto}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="acc-plancha acc-plancha--noche"
+            src={PLANCHA_DE_ACCESO_NOCHE.src}
+            srcSet={PLANCHA_DE_ACCESO_NOCHE.srcSet}
+            sizes={TAMANOS}
+            width={PLANCHA_DE_ACCESO_NOCHE.ancho}
+            height={PLANCHA_DE_ACCESO_NOCHE.alto}
             alt=""
             loading="lazy"
             decoding="async"
