@@ -1,7 +1,9 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import type { OrgContext } from "../data";
+import { planConNombre } from "../plan-de-pago";
 import { BillingButtons } from "./BillingButtons";
+import { preciosSinComision } from "@/lib/stripe/env";
 import { tarifasDeLosPlanes } from "@/lib/stripe/pricing";
 import { terminosDeLaOferta, terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
 import { avisoDeAsientos, DIAS_ACTIVOS_PARA_CONTAR_ASIENTO } from "@/lib/billing/asientos";
@@ -63,15 +65,22 @@ export async function AccountPlanStrip({
     rotacionEsteMes: asientos.rotacionEsteMes,
   });
   // EL NOMBRE DEL PLAN, SIN INVENTARLO. El webhook escribe `plan = "pro"` para
-  // TODA suscripción viva — Pro, Team y la modalidad anterior con comisión —, y
-  // este contexto no trae el precio de la suscripción con el que distinguirlas.
-  // Rotular «Pro» a quien compró Team (o conserva la comisión) era afirmar un
-  // plan que quizá no es el suyo: se dice «Plan de pago» y el detalle queda en
-  // el portal de facturación. «Enterprise» sí es un valor propio, puesto a mano.
+  // TODA suscripción viva — Pro, Team y la modalidad anterior con comisión —:
+  // solo el Price de la suscripción las distingue. «Pro» o «Team» cuando ese
+  // Price es de uno de los dos, con la MISMA lectura que la barra superior y la
+  // guía (`planConNombre`, dashboard/plan-de-pago.ts); si no se puede afirmar
+  // (la comisión, un Price desconocido, sin suscripción leída o con la leída
+  // ya muerta), «Plan de pago», y el detalle queda en el portal de
+  // facturación. «Enterprise» sí es un valor propio, puesto a mano.
+  const nombre = planConNombre(ctx, preciosSinComision());
   const planLabel = isActive
     ? plan === "enterprise"
       ? "Enterprise"
-      : t("accountPlanStrip.paidPlan")
+      : nombre === "team"
+        ? t("accountPlanStrip.planTeam")
+        : nombre === "pro"
+          ? t("accountPlanStrip.planPro")
+          : t("accountPlanStrip.paidPlan")
     : ctx.medir === "solo-medir"
       ? t("measurePlan.planLabel")
       : t("accountPlanStrip.noActivePlan");

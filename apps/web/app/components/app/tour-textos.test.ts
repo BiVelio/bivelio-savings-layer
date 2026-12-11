@@ -29,10 +29,21 @@ const IDIOMAS = ["es", "en", "ca", "de", "fr", "id", "it", "nl", "pl", "pt", "tr
 const WEB = join(__dirname, "..", "..", "..");
 const catalogo = (loc: string) => JSON.parse(readFileSync(join(WEB, "messages", `${loc}.json`), "utf8")) as AbstractIntlMessages;
 
-/** Los nombres, del catálogo de la pantalla, como los lee la barra (`AppTopbar`). */
+/**
+ * Los nombres, del catálogo de la pantalla, como los lee la barra (`AppTopbar`):
+ * la píldora dice «Pro» o «Team» cuando el Price lo afirma y «Plan de pago»
+ * cuando no (`dashboard/plan-de-pago.ts`), con los nombres de la tarjeta de
+ * Cuenta (`dashboard.accountPlanStrip`), y la guía cita ese mismo nombre,
+ * salvo en Measure.
+ */
 function nombres(m: AbstractIntlMessages, guia: PlanDelTour, modalidad: ModalidadDePago | null): NombresDeLaGuia {
   const g = (ruta: string) => ruta.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], m) as string;
-  const pill = guia === "pro" || guia === "team" ? g("app.topbar.plan.pro") : g("app.topbar.plan.free");
+  const pill =
+    guia === "team"
+      ? g("dashboard.accountPlanStrip.planTeam")
+      : guia === "pro"
+        ? g(modalidad === "pro" ? "dashboard.accountPlanStrip.planPro" : "dashboard.accountPlanStrip.paidPlan")
+        : g("app.topbar.plan.free");
   return {
     overview: g("app.sidebar.overview"),
     install: g("app.sidebar.install"),
@@ -44,14 +55,7 @@ function nombres(m: AbstractIntlMessages, guia: PlanDelTour, modalidad: Modalida
     maquinas: g("app.sidebar.maquinas"),
     account: g("app.sidebar.account"),
     pill,
-    plan:
-      guia === "team"
-        ? g("dashboard.accountPlanStrip.planTeam")
-        : guia === "pro" && modalidad === "pro"
-          ? g("dashboard.accountPlanStrip.planPro")
-          : guia === "measure"
-            ? g("dashboard.measurePlan.planLabel")
-            : pill,
+    plan: guia === "measure" ? g("dashboard.measurePlan.planLabel") : pill,
     manage: g("dashboard.accountPlanStrip.managePlan").replace(/\s*[→›»]\s*$/u, ""),
     done: g("app.setup.status.done"),
     shadow: g("dashboard.measurePlan.card.shadowTitle"),

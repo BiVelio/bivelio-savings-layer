@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 
 import { selloDeImpago } from "@/lib/billing/dunning";
 import { esFacturaDeComision, decisionDeComision } from "@/lib/billing/facturacion";
+import { ESTADOS_CON_PLAN } from "@/lib/billing/plan-de-la-org";
 import { ASIENTOS_INCLUIDOS_EQUIPO, planDelPrecio } from "@/lib/billing/planes";
 import { motivoDeReemision } from "@/lib/billing/reemision";
 import { alertar } from "@/lib/observabilidad/alerta";
@@ -17,6 +18,7 @@ import {
   currentPaidLicense,
   currentPaidLicenseJti,
   revokeAllLicenses,
+  revokeLicense,
 } from "@/lib/license/issue";
 import { volverAMedir, type VueltaAMedir } from "@/lib/license/medir";
 
@@ -31,6 +33,12 @@ import { volverAMedir, type VueltaAMedir } from "@/lib/license/medir";
  *   - invoice.payment_failed → past_due, NO revoke (21-day dunning grace, lib/billing/gracia.ts).
  *   - subscription.deleted → plan=free + REVOKE every paid license, then back to
  *     the free «Measure» license (lib/license/medir.ts#volverAMedir).
+ *   - UNA ORG PUEDE TENER VARIAS SUSCRIPCIONES (`subscriptions.org_id` no es
+ *     único: el checkout deja comprar otra si la anterior está `unpaid` o
+ *     cancelada). Ningún evento de una suscripción baja el plan ni revoca lo de
+ *     la org mientras OTRA de la misma org siga viva (ver
+ *     `otrasSuscripcionesVivas`); el `deleted` de una de ellas revoca solo las
+ *     licencias de la cancelada.
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -178,9 +186,163 @@ async function setOrgPlan(admin: Admin, orgId: string, plan: string) {
 }
 
 /** Only genuinely-paid statuses carry the pro label (past_due stays pro through
- *  the dunning grace); incomplete/unpaid/canceled/… are free. */
+ *  the dunning grace); incomplete/unpaid/canceled/… are free. La lista es
+ *  ESTADOS_CON_PLAN (active, trialing, past_due), la misma que leen el cierre, la
+ *  facturación y el panel: una sola fuente para «esta suscripción da plan». */
 function planForStatus(status: Stripe.Subscription.Status): "pro" | "free" {
-  return status === "active" || status === "trialing" || status === "past_due" ? "pro" : "free";
+  return ESTADOS_CON_PLAN.includes(status) ? "pro" : "free";
+}
+
+/**
+ * LAS OTRAS SUSCRIPCIONES VIVAS DE LA ORG: las que no son `stripeSubId` y están
+ * en un estado con plan (ESTADOS_CON_PLAN).
+ *
+ * Existe porque `subscriptions.org_id` NO es único. El checkout deja comprar otra
+ * suscripción cuando la anterior ya no está viva (`unpaid`, cancelada…), así que
+ * una org puede tener varias filas. Antes, cualquier evento de la VIEJA bajaba
+ * el plan de la org entera: un Pro que pasa a `unpaid`, el cliente compra Team y,
+ * semanas después, el `deleted` del Pro viejo dejaba la org en `free`, revocaba
+ * la licencia de Team y la devolvía a Medir mientras Team seguía cobrando. Igual
+ * un `updated` tardío de la vieja (`unpaid`) con `setOrgPlan('free')`.
+ *
+ * EN LOS CAMINOS QUE BAJAN SE LEE DOS VECES (ver `handleSubUpsert` y
+ * `handleSubDeleted`):
+ *   1. ANTES de escribir la fila propia (upsertSub). Si esta lectura falla, LANZA
+ *      con nada escrito: 503, alerta crítica del manejador y el reintento de
+ *      Stripe entra limpio. Leída solo después, un fallo dejaba la fila ya
+ *      `canceled` a ese instante y el reintento del `deleted` llegaba `stale`
+ *      (la guardia de orden lo frena): ninguna revocación, nunca.
+ *   2. Y, SOLO si la primera vio otra viva, OTRA VEZ DESPUÉS de escribir. Si las
+ *      dos suscripciones se cancelan a la vez (borrar el cliente en Stripe las
+ *      cancela todas en el mismo segundo y los avisos llegan en paralelo), cada
+ *      manejador vería antes a la otra todavía viva y ninguno revocaría; leyendo
+ *      tras su propia escritura, al menos el último en leer la ve ya cancelada y
+ *      hace el corte. Si ESTA lectura falla, también lanza (503): la fila propia
+ *      ya quedó `canceled` a este instante, y por eso el reintento del `deleted`,
+ *      que llega `stale`, vuelve a evaluar el corte (`cancelacionYaEscrita`).
+ * Sin poder comprobarlo, nunca se baja el plan ni se revoca: el criterio del
+ * barrido de impago («falla del lado que no corta el servicio»).
+ *
+ * El id se filtra aquí y no en la consulta: una fila sin `stripe_subscription_id`
+ * (puesta a mano) y viva también cuenta como «otra viva», y un `.neq` de SQL la
+ * dejaría fuera (NULL <> x no es verdadero).
+ */
+interface OtraViva {
+  /** `subscriptions.id`: el que llevan sus licencias en `subscription_id`. */
+  id: string | null;
+  stripeSubId: string | null;
+  status: string;
+  seats: number | null;
+  periodEnd: string | null;
+}
+
+async function otrasSuscripcionesVivas(admin: Admin, orgId: string, stripeSubId: string): Promise<OtraViva[]> {
+  const { data, error } = await admin
+    .from("subscriptions")
+    .select("id, stripe_subscription_id, status, seats, current_period_end")
+    .eq("org_id", orgId)
+    .in("status", [...ESTADOS_CON_PLAN]);
+  if (error) {
+    throw new Error(
+      `no se pudo comprobar si la org ${orgId} tiene otra suscripción viva (no se baja el plan ni se revoca): ${
+        (error as { message?: string }).message ?? String(error)
+      }`,
+    );
+  }
+  type FilaViva = {
+    id?: string | null;
+    stripe_subscription_id?: string | null;
+    status?: string | null;
+    seats?: number | null;
+    current_period_end?: string | null;
+  };
+  return ((data ?? []) as FilaViva[])
+    .filter((r) => r.stripe_subscription_id !== stripeSubId && ESTADOS_CON_PLAN.includes(r.status ?? ""))
+    .map((r) => ({
+      id: r.id ?? null,
+      stripeSubId: r.stripe_subscription_id ?? null,
+      status: String(r.status),
+      seats: typeof r.seats === "number" ? r.seats : null,
+      periodEnd: r.current_period_end ?? null,
+    }));
+}
+
+/** Lo que se deja en el libro y en la alerta: quién sigue viva, sin más. */
+const resumenDeVivas = (vivas: OtraViva[]) => vivas.map((v) => ({ stripeSubId: v.stripeSubId, status: v.status }));
+
+/**
+ * LAS LICENCIAS DE PAGO VIVAS DE UNA SUSCRIPCIÓN, revocadas una a una por
+ * `revokeLicense` (libro primero, luego la fila: el mismo camino que
+ * `revokeAllLicenses`). Es el corte del `deleted` cuando la org tiene OTRA
+ * suscripción viva: se corta lo de la cancelada y nada más. Antes no se cortaba
+ * nada, y si la cancelada era la de más asientos (Team de 10 junto a un Pro de 3)
+ * su licencia, la más nueva, seguía siendo la que entrega /api/license/current.
+ *
+ * Por `subscription_id` (la fila de `subscriptions`), que es como las emite este
+ * webhook. Una licencia de pago con `subscription_id` nulo no se toca: no se sabe
+ * de cuál es, y cortarla podría dejar sin producto a la que paga.
+ *
+ * Lanza si no puede leerlas o revocarlas: 503 y Stripe reintenta; el reintento
+ * llega `stale` y vuelve a entrar por `cancelacionYaEscrita`, y lo ya revocado no
+ * se vuelve a seleccionar (filtra `revoked = false`).
+ */
+async function revocarLicenciasDeLaSuscripcion(
+  admin: Admin,
+  orgId: string,
+  subRowId: string,
+  motivo: string,
+): Promise<string[]> {
+  const { data, error } = await admin
+    .from("licenses")
+    .select("id, plan")
+    .eq("org_id", orgId)
+    .eq("subscription_id", subRowId)
+    .eq("revoked", false);
+  if (error) throw error;
+  // La gratuita «Medir» (`PLAN_MEDIR` de lib/license/medir.ts; literal aquí porque
+  // los tests sustituyen ese módulo entero) no es de ninguna suscripción.
+  const ids = ((data ?? []) as { id?: string | null; plan?: string | null }[])
+    .filter((l) => l.plan !== "measure")
+    .map((l) => l.id)
+    .filter((x): x is string => Boolean(x));
+  for (const jti of ids) await revokeLicense(admin, jti, motivo);
+  return ids;
+}
+
+/**
+ * ¿La fila de esta suscripción ya está `canceled` CON ESTE MISMO INSTANTE?
+ *
+ * Es la señal de que este `deleted` ya se escribió una vez y algo falló después
+ * (la segunda lectura de `otrasSuscripcionesVivas`, una revocación, una emisión):
+ * el manejador respondió 503 y esto es el reintento de Stripe. `canceled` es
+ * pegajoso a igual instante, así que `upsertSub` lo devuelve `stale`; si aquí se
+ * descartara, el corte no se haría NUNCA. Cubre también el gemelo concurrente
+ * del mismo aviso y un `updated` con la foto ya `canceled` del mismo segundo.
+ *
+ * Solo el mismo instante: un `canceled` escrito por un evento MÁS NUEVO sigue
+ * siendo `stale` y se ignora, como siempre. Todo lo que se repite al volver a
+ * evaluar es idempotente (plan, revocación, Medir, licencia de la superviviente).
+ */
+async function cancelacionYaEscrita(admin: Admin, stripeSubId: string, eventCreated: number): Promise<boolean> {
+  const { data, error } = await admin
+    .from("subscriptions")
+    .select("status, last_event_at")
+    .eq("stripe_subscription_id", stripeSubId)
+    .maybeSingle();
+  if (error) throw error;
+  const fila = data as { status?: string | null; last_event_at?: string | null } | null;
+  if (fila?.status !== "canceled" || !fila.last_event_at) return false;
+  return new Date(fila.last_event_at).getTime() === eventCreated * 1000;
+}
+
+/**
+ * De las otras suscripciones vivas, la que debe tener licencia si la org se queda
+ * sin ninguna de pago: la de más asientos y, a igualdad, la de fin de periodo más
+ * lejano. Con una sola superviviente (lo normal) es esa.
+ */
+function laSuperviviente(vivas: OtraViva[]): OtraViva | null {
+  const fin = (v: OtraViva) => (v.periodEnd ? Date.parse(v.periodEnd) || 0 : 0);
+  return [...vivas].filter((v) => v.id).sort((a, b) => (b.seats ?? 0) - (a.seats ?? 0) || fin(b) - fin(a))[0] ?? null;
 }
 
 /** Upsert the subscriptions row; returns its id + the seat count BEFORE this
@@ -290,7 +452,8 @@ async function upsertSub(
 async function ensurePrimeraLicencia(
   admin: Admin,
   orgId: string,
-  f: ReturnType<typeof subFacts>,
+  /** Solo hacen falta los asientos y el fin de periodo (el `deleted` los saca de la fila de la superviviente). */
+  f: { quantity: number; periodEnd: number | null },
   subRowId: string | null,
   eventId: string,
   motivo: string,
@@ -469,6 +632,10 @@ async function handleSubUpsert(
     });
     return;
   }
+  // Si este evento BAJARÍA el plan, primera lectura de «¿otra viva?» ANTES de
+  // escribir nada (ver `otrasSuscripcionesVivas`): un fallo aquí es un 503 limpio.
+  const bajaria = planForStatus(sub.status) !== "pro";
+  if (bajaria) await otrasSuscripcionesVivas(admin, f.orgId, sub.id);
   const { id: subRowId, stale } = await upsertSub(admin, sub, f.orgId, eventCreated);
   // Evento fuera de orden: la fila ya refleja uno más nuevo. NO se toca el plan ni
   // se reemite — aplicarlo des-cancelaría la org o revertiría un cambio de asientos.
@@ -477,7 +644,33 @@ async function handleSubUpsert(
     return;
   }
   const active = sub.status === "active" || sub.status === "trialing";
-  await setOrgPlan(admin, f.orgId, planForStatus(sub.status));
+  if (!bajaria) {
+    // La subida, igual que siempre: esta suscripción está viva.
+    await setOrgPlan(admin, f.orgId, "pro");
+  } else {
+    // La BAJADA solo si no queda otra suscripción viva en la org. Un `updated`
+    // del Pro viejo (`unpaid`, o un aviso tardío) no puede dejar en `free` a la
+    // org que ya paga Team. Esta rama no revoca ni re-emite nada: con un estado
+    // sin plan, ni la red de la primera licencia ni la re-emisión de abajo entran.
+    // Se confirma SIEMPRE después de escribir la fila propia: dos bajadas
+    // simultáneas no pueden protegerse la una a la otra, y una suscripción que se
+    // activa mientras tanto (la primera lectura aún no la veía) sí cuenta.
+    const otrasVivas = await otrasSuscripcionesVivas(admin, f.orgId, sub.id);
+    if (otrasVivas.length === 0) {
+      await setOrgPlan(admin, f.orgId, "free");
+    } else {
+      const resumen = resumenDeVivas(otrasVivas);
+      await audit(admin, f.orgId, eventId, "sub_upsert_otra_viva", { subId: sub.id, status: sub.status, otrasVivas: resumen });
+      // Se avisa, no solo se audita: una fila que se quedó viva por error (un
+      // `deleted` perdido o descartado) bloquearía la bajada para siempre, y en
+      // `billing_audit` no lo vería nadie.
+      await alertar({
+        nivel: "aviso",
+        asunto: "Suscripción sin plan que NO baja la org porque tiene otra viva",
+        detalle: { orgId: f.orgId, subId: sub.id, status: sub.status, eventId, otrasVivas: resumen },
+      });
+    }
+  }
 
   // Red de seguridad de la primera licencia. Este es el handler que ve la
   // transición `incomplete -> active` de un pago asíncrono (SEPA), que es justo
@@ -541,11 +734,84 @@ async function handleSubDeleted(admin: Admin, sub: Stripe.Subscription, eventId:
     });
     return;
   }
-  const { stale } = await upsertSub(admin, sub, f.orgId, eventCreated);
+  // Primera lectura de «¿otra viva?» ANTES de escribir la fila: si falla, 503 con
+  // nada escrito y el reintento de Stripe entra limpio. Leída solo después, el
+  // reintento encontraría la fila ya `canceled` a este instante y llegaría
+  // `stale`: nadie revocaría nunca (ver `otrasSuscripcionesVivas`).
+  await otrasSuscripcionesVivas(admin, f.orgId, sub.id);
+  const { id: subRowId, stale } = await upsertSub(admin, sub, f.orgId, eventCreated);
   // Un `deleted` viejo que reentra tras un evento más nuevo no debe revocar: la
   // suscripción podría haberse recreado. La guardia de orden lo frena.
+  //
+  // SALVO que la fila ya esté `canceled` con ESTE MISMO instante: es este mismo
+  // `deleted`, que ya escribió y falló después (503), y si se descartara el corte
+  // no se haría nunca. Se vuelve a evaluar entero (ver `cancelacionYaEscrita`).
   if (stale) {
-    await audit(admin, f.orgId, eventId, "sub_deleted_stale_ignored", { subId: sub.id, created: eventCreated });
+    if (!(await cancelacionYaEscrita(admin, sub.id, eventCreated))) {
+      await audit(admin, f.orgId, eventId, "sub_deleted_stale_ignored", { subId: sub.id, created: eventCreated });
+      return;
+    }
+    await audit(admin, f.orgId, eventId, "sub_deleted_reevaluado", { subId: sub.id, created: eventCreated });
+  }
+  // OTRA SUSCRIPCIÓN VIVA EN LA ORG: se cancela ESTA (su fila ya quedó `canceled`
+  // arriba), pero la org sigue pagando por la otra. Ni plan `free`, ni
+  // revokeAllLicenses (es por ORG: se llevaría la licencia de la que paga), ni
+  // vuelta a Medir (una Medir nueva sería la licencia MÁS NUEVA y
+  // /api/license/current la entregaría en lugar de la de pago).
+  //
+  // Lo que SÍ se corta: las licencias de ESTA suscripción. Si se quedaran vivas,
+  // la de la cancelada —si es la más nueva— seguiría siendo la que entrega
+  // /api/license/current (un Team de 10 cancelado sirviendo 10 asientos a quien
+  // ya solo paga un Pro de 3), y el barrido de impago, que mira la licencia de
+  // toda la org, no degradaría a la superviviente. Y si con eso la org se queda
+  // sin licencia de pago, se emite la de la superviviente.
+  //
+  // Se confirma SIEMPRE después de escribir esta fila: si las dos se cancelan a
+  // la vez, cada una vería antes a la otra viva y ninguna cortaría; y si otra se
+  // activa mientras tanto (la primera lectura aún no la veía), el corte no debe
+  // llevarse a la org que acaba de pagar. Cuesta una lectura más por `deleted`.
+  const otrasVivas = await otrasSuscripcionesVivas(admin, f.orgId, sub.id);
+  if (otrasVivas.length > 0) {
+    const revocadas = subRowId
+      ? await revocarLicenciasDeLaSuscripcion(admin, f.orgId, subRowId, "subscription canceled")
+      : [];
+    const superviviente = laSuperviviente(otrasVivas);
+    const finSuperviviente = superviviente?.periodEnd ? Math.floor(Date.parse(superviviente.periodEnd) / 1000) : NaN;
+    const emitida = superviviente
+      ? await ensurePrimeraLicencia(
+          admin,
+          f.orgId,
+          {
+            quantity: superviviente.seats ?? 1,
+            periodEnd: Number.isFinite(finSuperviviente) ? finSuperviviente : null,
+          },
+          superviviente.id,
+          eventId,
+          "superviviente_de_cancelacion",
+        )
+      : false;
+    const resumen = resumenDeVivas(otrasVivas);
+    await audit(admin, f.orgId, eventId, "sub_deleted_otra_viva", {
+      subId: sub.id,
+      otrasVivas: resumen,
+      revokedJtis: revocadas,
+      licenciaSuperviviente: emitida,
+    });
+    // Se avisa, no solo se audita: una fila que se quedó viva por error (un
+    // `deleted` perdido o descartado) evitaría para siempre el corte de la org.
+    await alertar({
+      nivel: "aviso",
+      asunto: "Cancelada una suscripción de una org con otra viva: solo se corta lo de la cancelada",
+      detalle: {
+        orgId: f.orgId,
+        subId: sub.id,
+        eventId,
+        otrasVivas: resumen,
+        revokedJtis: revocadas,
+        licenciaSuperviviente: emitida,
+        ...(subRowId ? {} : { sinFilaPropia: true }),
+      },
+    });
     return;
   }
   await setOrgPlan(admin, f.orgId, "free");
@@ -657,6 +923,8 @@ async function handleInvoicePaid(admin: Admin, stripe: Stripe, invoice: Stripe.I
   const { id: subRowId } = await upsertSub(admin, sub, f.orgId, eventCreated);
   // `invoice.paid` retrieve() la suscripción FRESCA de Stripe, así que no reabre
   // una cancelada por un snapshot viejo: solo pasa a pro si de verdad está activa.
+  // Y si no lo está, sale SIN tocar el plan ni las licencias: con varias
+  // suscripciones en la org, la factura de la vieja no puede bajar a nadie.
   if (planForStatus(sub.status) !== "pro") {
     await audit(admin, f.orgId, eventId, "invoice_paid_not_active", { subId, status: sub.status });
     return;
