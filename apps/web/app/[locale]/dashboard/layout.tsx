@@ -37,7 +37,8 @@ import { hostDe } from "@/lib/hosts/reglas";
 import { preciosSinComision } from "@/lib/stripe/env";
 import { authConfigured } from "@/lib/supabase/env";
 import { ambitoDelTour, guiaDelTour } from "./guia-del-tour";
-import { loadDashboard, planDeLaBarra } from "./load";
+import { loadDashboard } from "./load";
+import { planDeLaBarra } from "./plan-de-pago";
 
 export const dynamic = "force-dynamic";
 
@@ -86,8 +87,11 @@ export default async function DashboardLayout({
   // sin esperar a que hidrate. El panel ya es dinámico: no cuesta nada.
   const host = hostDe((await headers()).get("host"));
   // La guía del panel, por plan (`guia-del-tour.ts`): de la misma lectura que
-  // la píldora, y con su marca de «vista» por persona (un resumen del id).
-  const { guia, modalidad } = guiaDelTour({ conSesion: Boolean(user), ctx, orgFallo }, preciosSinComision());
+  // la píldora, y con su marca de «vista» por persona (un resumen del id). Los
+  // mismos Prices para las dos: Pro y Team se distinguen por el de la
+  // suscripción (`plan-de-pago.ts`).
+  const precios = preciosSinComision();
+  const { guia, modalidad } = guiaDelTour({ conSesion: Boolean(user), ctx, orgFallo }, precios);
 
   return (
     // Los componentes cliente del panel piden su parte del catálogo (`panel`):
@@ -99,10 +103,12 @@ export default async function DashboardLayout({
           <SkipLink />
           {/* `null` cuando no hay organización LEÍDA o el cobro sigue en curso: la
               píldora se omite en vez de nombrar el plan más barato a través de una
-              lectura que falló o de una compra que aún no ha terminado. */}
+              lectura que falló o de una compra que aún no ha terminado. De pago,
+              «Pro» o «Team» por el Price de la suscripción, o «Plan de pago» si
+              no se puede afirmar cuál. */}
           <AppTopbar
             email={user?.email ?? ""}
-            plan={planDeLaBarra(ctx)}
+            plan={planDeLaBarra(ctx, precios)}
             orgName={ctx.org?.name ?? ""}
             role={ctx.role}
             guia={guia}

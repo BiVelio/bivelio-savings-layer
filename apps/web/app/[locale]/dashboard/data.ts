@@ -6,6 +6,7 @@ import { estadoMedir, type EstadoMedir } from "./medir";
 import { agregarAsientos, type FilaAsiento } from "@/lib/version/asientos";
 import { DIA_MS, type AsientoVisto } from "@/lib/version/aviso-version";
 import { esColumnaInexistente, esTablaInexistente } from "@/lib/supabase/esquema-pendiente";
+import { ESTADOS_CON_PLAN } from "@/lib/billing/plan-de-la-org";
 
 /**
  * Server data layer for the dashboard. Every query is best-effort: the bound
@@ -110,8 +111,10 @@ export interface OrgContext {
    *
    * `priceId` (10-12-2026): el Price de Stripe de la suscripción, la única
    * lectura que distingue Team de Pro en el panel —el webhook escribe
-   * `plan = "pro"` para los dos—. Lo usa la guía del panel para contar cómo se
-   * paga cada plan (`guia-del-tour.ts`); nada lo usa para filtrar ni cobrar.
+   * `plan = "pro"` para los dos—. Lo leen, con una sola función
+   * (`planConNombre`, `plan-de-pago.ts`), la etiqueta de la barra superior, la
+   * tarjeta de Cuenta y la guía del panel (`guia-del-tour.ts`), para nombrar
+   * el plan y contar cómo se paga; nada lo usa para filtrar ni cobrar.
    * Opcional: los contextos construidos a mano (tests) no lo llevan.
    */
   subscription: {
@@ -134,6 +137,37 @@ export interface OrgContext {
    */
   medir?: EstadoMedir;
 }
+
+/**
+ * QUÉ FILA DE `subscriptions` MANDA EN EL PANEL (11-12-2026). Una organización
+ * puede tener varias: el checkout solo bloquea una compra nueva mientras otra
+ * está en active/trialing/past_due/incomplete, así que quien dejó caer Pro
+ * (cancelada, impagada) puede comprar Team, y la Pro vieja sigue en la tabla.
+ * La consulta era `.limit(1)` sin `order`: Postgres devolvía una fila
+ * CUALQUIERA, y el panel podía leer la Pro cancelada de quien paga Team — el
+ * nombre del plan, el aviso de cobro, el estado de Measure.
+ *
+ * Manda la que da derecho al plan (`ESTADOS_CON_PLAN`, los del webhook) y, si
+ * hay varias o ninguna viva, la más reciente (`created_at`): la compra en
+ * curso (`incomplete`) antes que una cancelada vieja. No depende del orden en
+ * que lleguen las filas.
+ */
+export function suscripcionQueManda<T extends { status?: string | null; created_at?: string | null }>(
+  filas: readonly T[],
+): T | null {
+  // Sin fecha legible, la más vieja (la columna es `not null`: no debería pasar).
+  const cuando = (f: T) => Date.parse(f.created_at ?? "") || 0;
+  const vivas = filas.filter((f) => ESTADOS_CON_PLAN.includes(f.status ?? ""));
+  return [...(vivas.length > 0 ? vivas : filas)].sort((a, b) => cuando(b) - cuando(a))[0] ?? null;
+}
+
+/**
+ * Cuántas filas de `subscriptions` se leen, de la más reciente a la más vieja.
+ * Una compra nueva no se puede hacer mientras otra está viva, así que la viva
+ * es, salvo casos de laboratorio, la más reciente: veinte sobran, y el tope
+ * evita leer sin límite una tabla que solo crece.
+ */
+const FILAS_DE_SUSCRIPCION = 20;
 
 /**
  * El contexto de la organización: membresía y organización, suscripción,
@@ -175,6 +209,7 @@ export async function getOrgContext(
     current_period_end?: string | null;
     past_due_since?: string | null;
     price_id?: string | null;
+    created_at?: string | null;
   } | null;
   type Licencia = { expires_at?: string; grace_days?: number; revoked?: boolean; plan?: string | null };
   type ClaveDeServicio = { key_prefix?: string; last_used_at?: string | null } | null;
@@ -204,17 +239,19 @@ export async function getOrgContext(
     // Asientos y estado de cobro. Los tres campos de estado se LEÍAN y se tiraban:
     // un impago era invisible porque `past_due` mapea a plan "pro". Y el Price
     // (`price_id`, columna desde 0004, la misma que ya lee el Extracto): Team y
-    // Pro solo se distinguen por él.
+    // Pro solo se distinguen por él. VARIAS FILAS, NO `limit(1)` a secas: una
+    // organización puede tener más de una (ver `suscripcionQueManda`), y sin
+    // `order` Postgres devolvía una cualquiera.
     (async (): Promise<Suscripcion> => {
       try {
         const { data } = await supabase
           .schema("bvsala")
           .from("subscriptions")
-          .select("seats, status, current_period_end, past_due_since, price_id")
+          .select("seats, status, current_period_end, past_due_since, price_id, created_at")
           .eq("org_id", orgId)
-          .limit(1)
-          .maybeSingle();
-        return data as Suscripcion;
+          .order("created_at", { ascending: false })
+          .limit(FILAS_DE_SUSCRIPCION);
+        return suscripcionQueManda((data ?? []) as NonNullable<Suscripcion>[]);
       } catch {
         return null; /* no subscription table */
       }
