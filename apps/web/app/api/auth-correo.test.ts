@@ -92,7 +92,8 @@ describe("POST /api/auth/correo", () => {
     expect(resendLlamadas).toHaveLength(1);
     expect(resendLlamadas[0]!.to).toEqual(["alguien@empresa.com"]);
     // Alemán (el next=/de/…) y con el enlace bien construido: & tras la query.
-    expect(resendLlamadas[0]!.subject).toContain("Bestätigen");
+    // CARGA es de Savings: desde el 10-12-2026, la copy de UnTwice (de «du»).
+    expect(resendLlamadas[0]!.subject).toBe("Bestätige deine E-Mail-Adresse für UnTwice");
     expect(resendLlamadas[0]!.html).toContain("token_hash=th_ruta");
     expect(resendLlamadas[0]!.html).toContain("type=signup");
   });
@@ -240,7 +241,8 @@ describe("POST /api/auth/correo — independencia de Privacy", () => {
     process.env.BVSALA_CORREO_REMITENTE = "no-reply@bivelio.com\r\nBcc: x@y.z";
     process.env.BVSALA_CORREO_RESPONDER_A = "esto no es un correo";
     await POST(peticion(CARGA));
-    expect(cuerpoCompleto(1).from).toBe("BiVelio <no-reply@bivelio.com>");
+    // CARGA es de Savings, que desde el 10-12-2026 sale por defecto como UnTwice.
+    expect(cuerpoCompleto(1).from).toBe("UnTwice <no-reply@bivelio.com>");
     expect(cuerpoCompleto(1).reply_to).toBe("support@bivelio.com");
     expect(aviso).toHaveBeenCalled();
     aviso.mockRestore();

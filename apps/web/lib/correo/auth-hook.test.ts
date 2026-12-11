@@ -161,6 +161,102 @@ describe("elegirProducto — app.untwice.com es Savings (la mudanza de las cuent
   });
 });
 
+describe("elegirProducto — decide el HOST del redirect, no lo que venga en su query (revisión del 10-12)", () => {
+  /** Las reglas tal como eran antes de esta revisión, para comparar. */
+  function deAntes(redirect: string): string {
+    const s = redirect.toLowerCase();
+    if (s.includes("savings.bivelio.com") || s.includes("bivelio-savings")) return "savings";
+    if (s.includes("privacy.bivelio.com") || s.includes("bivelio-privacy")) return "privacy";
+    if (s.includes("shield.bivelio.com") || s.includes("bivelio-shield")) return "privacy";
+    try {
+      const u = new URL(s);
+      if (u.protocol === "https:" && !u.port && !u.username && !u.password && u.hostname === "app.untwice.com") return "savings";
+    } catch {
+      /* no es una URL */
+    }
+    return "gpos";
+  }
+
+  it("⛔ un identificador de anuncio fabricado no cambia el producto de un alta en app.untwice.com", () => {
+    expect(elegirProducto("https://app.untwice.com/auth/callback?next=%2Fes%2Fdashboard&gclid=bivelio-shield")).toBe("savings");
+    expect(elegirProducto("https://app.untwice.com/auth/callback?next=%2Fes%2Fdashboard&gclid=bivelio-privacy")).toBe("savings");
+    expect(elegirProducto("https://app.untwice.com/auth/callback?next=%2Fes%2Fdashboard&wbraid=bivelio-savings")).toBe("savings");
+    expect(elegirProducto("https://app.untwice.com/auth/callback?next=/shield.bivelio.com")).toBe("savings");
+    expect(elegirProducto("https://app.untwice.com/shield.bivelio.com/auth/callback")).toBe("savings");
+    expect(elegirProducto("https://app.untwice.com/auth/callback#privacy.bivelio.com")).toBe("savings");
+  });
+
+  it("⛔ ni el de un redirect de otro producto: manda su host", () => {
+    for (const marca of ["bivelio-savings", "bivelio-shield", "bivelio-privacy"]) {
+      const q = `?next=%2Fes%2Fdashboard&gclid=${marca}`;
+      expect(elegirProducto(`https://savings.bivelio.com/auth/callback${q}`), marca).toBe("savings");
+      expect(elegirProducto(`https://bivelio-savings-web-git-rama-x.vercel.app/auth/callback${q}`), marca).toBe("savings");
+      expect(elegirProducto(`https://shield.bivelio.com/auth/callback${q}`), marca).toBe("privacy");
+      expect(elegirProducto(`https://privacy.bivelio.com/auth/callback${q}`), marca).toBe("privacy");
+      expect(elegirProducto(`https://bivelio-shield-git-rama-x.vercel.app/auth/callback${q}`), marca).toBe("privacy");
+      expect(elegirProducto(`https://app.bivelio.com/auth/callback${q}`), marca).toBe("gpos");
+      expect(elegirProducto(`https://desconocido.example/auth/callback${q}`), marca).toBe("gpos");
+    }
+  });
+
+  it("lo que hoy se clasifica por su host da lo mismo que antes, con cualquier ruta y query", () => {
+    const hosts = [
+      "savings.bivelio.com",
+      "SAVINGS.bivelio.com",
+      "bivelio-savings-web-git-rama-x.vercel.app",
+      "bivelio-savings.vercel.app",
+      "privacy.bivelio.com",
+      "bivelio-privacy-gateway-git-rama-x.vercel.app",
+      "shield.bivelio.com",
+      "SHIELD.bivelio.com",
+      "bivelio-shield-git-rama-x.vercel.app",
+      "app.untwice.com",
+      "app.bivelio.com",
+      "otra.bivelio.com",
+      "untwice.com",
+      "desconocido.example",
+      "localhost",
+    ];
+    const colas = [
+      "",
+      "/",
+      "/auth/callback",
+      "/auth/callback?next=/en/dashboard",
+      "/auth/callback?next=%2Fes%2Fdashboard",
+      "/auth/callback?next=%2Fes%2Fdashboard&gclid=abc_DEF-123",
+      "/auth/callback?next=%2Fca%2Fdashboard&gbraid=g1&wbraid=w1",
+      "/auth/callback?next=https%3A%2F%2Fapp.untwice.com%2Fen%2Fdashboard",
+      "/auth/callback?next=https://app.untwice.com/en/dashboard",
+      "/auth/callback#x",
+    ];
+    let comparados = 0;
+    for (const esquema of ["https://", "http://"]) {
+      for (const host of hosts) {
+        for (const puerto of ["", ":3000"]) {
+          for (const cola of colas) {
+            const redirect = `${esquema}${host}${puerto}${cola}`;
+            expect(elegirProducto(redirect), redirect).toBe(deAntes(redirect));
+            comparados += 1;
+          }
+        }
+      }
+    }
+    expect(comparados).toBe(2 * hosts.length * 2 * colas.length);
+    // Y lo que no es una URL http(s): vacío, sin esquema, el site_url pelado.
+    for (const redirect of ["", "savings.bivelio.com/auth/callback?next=/en/x", "privacy.bivelio.com", "shield.bivelio.com:443/auth/callback", "app.untwice.com", "/auth/callback", "no es una url"]) {
+      expect(elegirProducto(redirect), redirect).toBe(deAntes(redirect));
+    }
+  });
+
+  it("lo único que cambia: un nombre de producto en la ruta o en la query de OTRO host ya no decide", () => {
+    // Antes, por contener la subcadena, estos tres eran savings, privacy y privacy.
+    expect(elegirProducto("https://shield.bivelio.com/auth/callback?next=/savings.bivelio.com")).toBe("privacy");
+    expect(elegirProducto("https://app.bivelio.com/auth/callback?gclid=bivelio-shield")).toBe("gpos");
+    expect(elegirProducto("https://otro.example/privacy.bivelio.com/auth/callback")).toBe("gpos");
+    expect(elegirProducto("https://savings.bivelio.com@otro.example/auth/callback")).toBe("gpos");
+  });
+});
+
 describe("el callback por defecto de privacy — el interruptor del día del cambio", () => {
   const SHIELD = "https://shield.bivelio.com/auth/callback";
   afterEach(() => vi.restoreAllMocks());
@@ -311,7 +407,9 @@ describe("las plantillas", () => {
     const savings = componerCorreoAuth({ ...base, producto: "savings" });
     const gpos = componerCorreoAuth({ ...base, producto: "gpos" });
     const privacy = componerCorreoAuth({ ...base, producto: "privacy" });
-    expect(savings.html).toContain("savings.bivelio.com");
+    // Savings es UnTwice desde el 10-12-2026: su carcasa, su logo y su sitio.
+    expect(savings.html).toContain("https://app.untwice.com/correo/untwice-logo.png");
+    expect(savings.html).toContain('href="https://untwice.com/en/"');
     expect(savings.html).not.toContain("#070B14");
     expect(gpos.html).toContain("#070B14"); // la carcasa oscura de GPOS
     expect(gpos.html).toContain("Governed Process");

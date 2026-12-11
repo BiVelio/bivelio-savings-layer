@@ -19,6 +19,7 @@ import "@/vendor/affectui/affectui.css";
 import "../untwice.css";
 import { AvisoCookies } from "@/app/components/AvisoCookies";
 import { textosDelAviso } from "@/app/components/AvisoCookiesBajoElHeroe";
+import { EnlacesConIdsDeClic } from "@/app/components/EnlacesConIdsDeClic";
 import { EtiquetaGoogleAds } from "@/app/components/EtiquetaGoogleAds";
 import { MedicionWeb } from "@/app/components/MedicionWeb";
 import { NavBar } from "@/app/components/NavBar";
@@ -83,6 +84,11 @@ export default async function LocaleLayout({
               limpia: ver EtiquetaGoogleAds. Va ANTES que la página: su efecto
               define `window.gtag` antes de que ConversionRegistro lo use. */}
           <EtiquetaGoogleAds />
+          {/* El clic del anuncio (`gclid`, `gbraid`, `wbraid`) sigue hasta el
+              alta: se recuerda mientras dura la visita y se añade a los
+              enlaces hacia /signup, /login y /dashboard de las páginas
+              públicas. Sin él no hace nada. Ver EnlacesConIdsDeClic. */}
+          <EnlacesConIdsDeClic />
           {/* La piel: un envoltorio `.ut` en las páginas públicas y en las
               cinco pantallas de acceso (familia UnTwice), y NINGUNO en el
               panel, cuyo DOM sigue siendo el de antes (su maquetación depende

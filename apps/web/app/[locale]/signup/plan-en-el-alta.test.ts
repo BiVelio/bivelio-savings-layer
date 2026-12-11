@@ -222,14 +222,14 @@ describe("el aviso, tal como lo lee quien llega desde las tarjetas (tarifas de s
     expect(legible(pro.nombre!)).toBe("Has elegido Pro Black Friday · −85 %");
     expect(pro.nombre).toContain('class="ui-bdgc bf-distintivo"');
     expect(legible(pro.precio!)).toBe("2,25 € / asiento / mes · 6 meses, después 15 €");
-    expect(legible(pro.letra!)).toBe("Hasta el 31 dic, 23:59 (Madrid) · sin IVA · Condiciones");
+    expect(legible(pro.letra!)).toBe("Hasta el 31 dic, 23:59 (Madrid) · no se añade IVA · Condiciones");
     // En otra pestaña (como los dos legales de debajo) y con el nombre de las
     // tarjetas: «Condiciones» a secas no dice cuáles, y debajo están las de Savings Cloud.
     expect(pro.letra).toContain(
       '<a href="/pricing#oferta" target="_blank" rel="noopener noreferrer" aria-label="Condiciones de la oferta (se abre en una pestaña nueva)">Condiciones</a>',
     );
-    // Ni «sin / IVA» ni «· / Condiciones» se separan al partir la línea.
-    expect(pro.letra).toContain("sin\u00a0IVA ·\u00a0<a ");
+    // Ni «no se añade IVA» ni «· / Condiciones» se separan al partir la línea.
+    expect(pro.letra).toContain("no\u00a0se\u00a0añade\u00a0IVA ·\u00a0<a ");
     expect(pro.precio).toContain("6\u00a0meses");
 
     const team = lineas(await pintar("es", { plan: "equipo", periodo: "monthly" }, { oferta: true, tarifas: RESPALDO }));
@@ -245,28 +245,28 @@ describe("el aviso, tal como lo lee quien llega desde las tarjetas (tarifas de s
   it("en · con la oferta: Pro y Team", async () => {
     const pro = lineas(await pintar("en", { plan: "pro", periodo: "monthly" }, { oferta: true, tarifas: RESPALDO }));
     expect(legible(pro.precio!)).toBe("€2.25 / seat / month · 6 months, then €15");
-    expect(legible(pro.letra!)).toBe("Until Dec 31, 11:59 PM (Madrid) · excl. VAT · Terms");
+    expect(legible(pro.letra!)).toBe("Until Dec 31, 11:59 PM (Madrid) · no VAT added · Terms");
     expect(pro.letra).toContain('aria-label="Offer terms (opens in a new tab)">Terms</a>');
     const team = lineas(await pintar("en", { plan: "equipo", periodo: "monthly" }, { oferta: true, tarifas: RESPALDO }));
     expect(legible(team.nombre!)).toBe("You chose Team Black Friday · −85%");
     expect(legible(team.precio!)).toBe("€19.35 / month with 10 seats · 6 months, then €129");
   });
 
-  it("sin la oferta: el plan y su precio sin IVA, en dos líneas, sin distintivo ni letra pequeña", async () => {
+  it("sin la oferta: el plan y su precio, que dice que no se añade IVA, en dos líneas, sin distintivo ni letra pequeña", async () => {
     const pro = lineas(await pintar("es", { plan: "pro", periodo: "monthly" }, { tarifas: RESPALDO }));
     expect(legible(pro.nombre!)).toBe("Has elegido Pro");
-    expect(legible(pro.precio!)).toBe("15 € / asiento / mes · sin IVA");
+    expect(legible(pro.precio!)).toBe("15 € / asiento / mes · no se añade IVA");
     expect(pro.letra).toBeNull();
     const team = lineas(await pintar("en", { plan: "equipo", periodo: "yearly" }, { tarifas: RESPALDO }));
     expect(legible(team.nombre!)).toBe("You chose Team");
-    expect(legible(team.precio!)).toBe("€1,290 / year with 10 seats · excl. VAT");
+    expect(legible(team.precio!)).toBe("€1,290 / year with 10 seats · no VAT added");
     expect(team.letra).toBeNull();
   });
 
   it("una página generada con la oferta y abierta pasado el fin vuelve sola al precio normal", async () => {
     const html = await pintar("es", { plan: "pro", periodo: "monthly" }, { oferta: true, tarifas: RESPALDO, ahoraEnElNavegador: FIN_DE_LA_OFERTA });
     const l = lineas(html);
-    expect(legible(l.precio!)).toBe("15 € / asiento / mes · sin IVA");
+    expect(legible(l.precio!)).toBe("15 € / asiento / mes · no se añade IVA");
     expect(l.letra).toBeNull();
     expect(html).not.toContain("Black Friday");
     // Un milisegundo antes del fin, todavía con la oferta: el reloj que decide es el del navegador.
@@ -342,7 +342,7 @@ describe("m26 · /signup con y sin plan elegido, en los 12 idiomas", () => {
           expect(l.precio).toBe(enHtml(precioCon(plan, periodo)));
           expect(l.precio).toContain(enHtml(importe(oferta, plan, periodo)));
           expect(l.precio).toContain(enHtml(importe(planes, plan, periodo)));
-          // Línea 3: hasta cuándo, con la fecha corta del idioma, sin IVA y el
+          // Línea 3: hasta cuándo, con la fecha corta del idioma, que no se añade IVA y el
           // enlace a las condiciones, en otra pestaña y con el nombre de las tarjetas.
           expect(l.letra).toContain(enHtml(`${t("signupPlan.offerFine", { until: oferta.fechaCorta })} · ${sinIva} ·\u00a0`));
           expect(l.letra).toContain(
@@ -367,7 +367,7 @@ describe("m26 · /signup con y sin plan elegido, en los 12 idiomas", () => {
       expect(a.offerYearly).toContain("{after}");
       expect(a.offerFine).toContain("{until}");
       for (const [k, v] of Object.entries(a)) expect(v, `${loc} signupPlan.${k}`).not.toMatch(/[0-9€$]/);
-      // Lo que no se parte al final de una línea: «excl. VAT», «zzgl. MwSt.»… y «6 months».
+      // Lo que no se parte al final de una línea: «no VAT added», «keine MwSt.»… y «6 months».
       expect(a.exclVat).toMatch(/IVA|VAT|MwSt|TVA|PPN|btw|KDV/);
       expect(a.exclVat).not.toContain(" ");
       expect(a.offerMonthly).not.toMatch(/# /);

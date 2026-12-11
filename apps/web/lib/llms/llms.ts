@@ -148,7 +148,7 @@ The local gateway measures by default. It has no exact cache, coalescing of iden
 
 - [How it works](${absolute("/en/how-it-works")}): where the layer runs (inside your app or as a local gateway), what it saves, its limits and how it is measured
 - [Benchmarks](${absolute("/en/benchmarks")}): the public A/B bench, metered with the provider's own usage counter, every run with its raw JSON report
-- [Pricing](${absolute("/en/pricing")}): the open-source engine is free; the optional UnTwice Cloud has ${preciosEnElIndice()}. List prices, VAT not included; the paid plans are a fixed fee, with no commission on your savings. ${MEASURE_EN_EL_INDICE}
+- [Pricing](${absolute("/en/pricing")}): the open-source engine is free; the optional UnTwice Cloud has ${preciosEnElIndice()}. Final prices for businesses: no VAT is added at checkout; the paid plans are a fixed fee, with no commission on your savings. ${MEASURE_EN_EL_INDICE}
 - [Paper](${absolute("/en/paper")}): Verifiable Measurement of Cost Savings in LLM Applications — the method, the results and every limitation
 - [README as plain text](${absolute("/llms-full.txt")}): install, both modes, providers, and what is free and what the Cloud adds
 

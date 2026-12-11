@@ -275,7 +275,7 @@
       "offerMonthly": "{months, plural, other {# tháng đầu}}, sau đó {after}",
       "offerYearly": "năm đầu tiên, sau đó {after}",
       "offerFine": "Đến {until} (giờ Madrid)",
-      "exclVat": "chưa gồm VAT",
+      "exclVat": "không cộng VAT",
       "offerTerms": "Điều khoản"
     },
     "openSourceQuestion": "Chỉ muốn dùng engine mã nguồn mở?",
@@ -538,7 +538,7 @@
     "account": {
       "metaTitle": "Tài khoản · UnTwice",
       "eyebrow": "Tài khoản",
-      "title": "Tài khoản BiVelio của bạn",
+      "title": "Tài khoản UnTwice của bạn",
       "intro": "Một tài khoản dùng chung cho cả bộ sản phẩm BiVelio."
     },
     "verdictHero": {
@@ -728,7 +728,7 @@
       "errNetwork": "Lỗi mạng — vui lòng thử lại.",
       "errNotRecognized": "Không nhận diện được — kiểm tra lỗi chính tả, hoặc tạo khóa mới ở trên.",
       "errUnexpected": "Phản hồi ngoài dự kiến ({status}). Hãy thử lại sau giây lát.",
-      "keyNoPlan": "Khóa đã được nhận diện, nhưng tổ chức này chưa có giấy phép hay gói đăng ký BiVelio đang hoạt động, nên mức sử dụng của tổ chức bị từ chối. Hãy đăng ký hoặc gia hạn ở mục Tài khoản, rồi kiểm tra lại.",
+      "keyNoPlan": "Khóa đã được nhận diện, nhưng tổ chức này chưa có giấy phép hay gói đăng ký UnTwice đang hoạt động, nên mức sử dụng của tổ chức bị từ chối. Hãy đăng ký hoặc gia hạn ở mục Tài khoản, rồi kiểm tra lại.",
       "keyLabel": "khóa tài khoản dịch vụ của bạn{suffix} — chỉ hiển thị một lần, hãy sao chép ngay",
       "passHint": "Truyền nó dưới dạng <code>serviceAccountKey</code>. Nó đã được điền sẵn bên dưới — nhấn <b>Kiểm tra khóa của tôi</b> để xác nhận nó đang hoạt động.",
       "creating": "Đang tạo…",
@@ -872,7 +872,7 @@
       "seatsOverManage": "Bạn cũng có thể điều chỉnh số lượng ở «Quản lý gói».",
       "seatsLastMonth": "{period}: đã dùng {used, plural, other {# ghế}}, đã trả {paid, plural, other {# ghế}}. Vượt: {extra, plural, other {# ghế}} ({amount}). Với thanh toán theo tháng, khoản này vào hoá đơn kế tiếp và số ghế đăng ký tăng lên bằng số ghế đã dùng. Với thanh toán theo năm, khoản này được lập hoá đơn khi khép tháng theo mức giá năm chia cho mười hai, không thay đổi số ghế đăng ký.",
       "seatsRotated": "Tháng này đếm được {used, plural, other {# ghế}}. Bạn đã thu hồi một khoá tài khoản dịch vụ, và khi khoá được thay thì các máy nhận danh tính ghế mới — nên tháng này chúng bị đếm hai lần. Tháng sau sẽ trở lại bình thường; bạn không cần đổi gói.",
-      "taxNote": "Chưa bao gồm VAT. Nếu công ty của quý vị có mã số VAT của EU, cơ chế reverse charge sẽ được áp dụng.",
+      "taxNote": "Giá cuối cùng cho doanh nghiệp: không cộng thêm VAT khi thanh toán.",
       "errYaSuscrito": "Tài khoản này đã có gói đăng ký đang hoạt động. Dùng «Quản lý gói» để đổi số ghế hoặc thanh toán.",
       "errPagoEnCurso": "Thanh toán của bạn vẫn đang được xử lý: ghi nợ ngân hàng có thể mất vài ngày. Bạn sẽ có quyền truy cập ngay khi hoàn tất. Đừng bắt đầu gói đăng ký thứ hai.",
       "errSuscripcionEnStripe": "Stripe đã có gói đăng ký cho tài khoản này nhưng chưa được kích hoạt ở đây. Đừng mua lại: hãy viết cho support@bivelio.com và chúng tôi sẽ kích hoạt thủ công.",
@@ -911,7 +911,7 @@
       "planProPrice": "{monthly} mỗi ghế mỗi tháng · {yearly} mỗi ghế mỗi năm",
       "planTeamPrice": "{monthly} mỗi tháng · {yearly} mỗi năm · gồm {included} ghế",
       "summaryLabel": "Bạn sắp mua",
-      "summaryNote": "Số tiền chính xác, gồm thuế, do Stripe xác nhận trước khi bạn thanh toán.",
+      "summaryNote": "Số tiền chính xác do Stripe xác nhận trước khi bạn thanh toán.",
       "summary": "{plan} · {seats, plural, other {# ghế}}",
       "roleNote": "Vai trò của bạn không thể mua hoặc quản lý việc thanh toán. Hãy nhờ người có vai trò chủ sở hữu, quản trị viên hoặc thanh toán thực hiện.",
       "paidPlan": "Gói trả phí",
@@ -1512,7 +1512,7 @@
           "rest": "Việc tính phí đọc cùng một SavingsReport mà bạn xác minh ở trên — không có hộp đen."
         }
       ],
-      "taxNote": "Chưa bao gồm VAT. Nếu công ty của quý vị có mã số VAT của EU, cơ chế reverse charge sẽ được áp dụng.",
+      "taxNote": "Giá cuối cùng cho doanh nghiệp: không cộng thêm VAT khi thanh toán.",
       "community": "<b>Community không phải là một gói.</b> Engine mã nguồn mở miễn phí và chạy không cần tài khoản: <install>cài đặt</install> bất cứ lúc nào. Bốn gói bên dưới thuộc UnTwice Cloud.",
       "fullTerms": "Xem bảng giá đã công bố",
       "offer": "<b>Black Friday:</b> giảm {pct} cho Pro và Team, trong {months, plural, other {# tháng đầu}} khi thanh toán hằng tháng hoặc năm đầu tiên khi thanh toán hằng năm; sau đó là giá thông thường. Áp dụng đến {until} giờ Madrid. <terms>Điều khoản ưu đãi</terms>",
@@ -1842,7 +1842,7 @@
     }
   },
   "invitacion": {
-    "metaTitle": "Lời mời · BiVelio",
+    "metaTitle": "Lời mời · UnTwice",
     "title": "Quý vị được mời tham gia một tổ chức",
     "comprobando": "Đang kiểm tra lời mời…",
     "aceptar": "Chấp nhận lời mời",
@@ -2440,13 +2440,13 @@
       "duration": "<b>Thời hạn:</b> mức giảm kéo dài {months, plural, other {# tháng}} kể từ khi bạn đăng ký. Với thanh toán hằng tháng, mức giảm áp dụng cho {months, plural, other {# kỳ thanh toán đầu tiên}}; với thanh toán hằng năm, cho khoản thanh toán của năm đầu tiên. Các ghế bạn thêm trong {months, plural, other {# tháng}} đó cũng được giảm; các ghế thêm sau đó được tính theo tỷ lệ với giá thông thường. Sau đó bạn trả giá thông thường: Pro {proMonthly} mỗi ghế mỗi tháng hoặc {proYearly} mỗi ghế mỗi năm; Team {teamMonthly} mỗi tháng hoặc {teamYearly} mỗi năm, cộng {extraMonthly} mỗi tháng hoặc {extraYearly} mỗi năm cho mỗi ghế bổ sung.",
       "until": "<b>Đến khi nào:</b> áp dụng cho các gói đăng ký Pro hoặc Team mới được tạo từ tài khoản của bạn đến {until} giờ Madrid ({utc} UTC). Từ thời điểm đó, trang web và thanh toán tự quay về giá thông thường. Ai đã đăng ký với ưu đãi vẫn giữ phần còn lại của {months, plural, other {# tháng đầu}} hoặc của năm đầu tiên.",
       "rules": "<b>Không hồi tố:</b> không thay đổi giá của các gói đăng ký tạo trước khi có ưu đãi. <b>Không cộng dồn</b> với mã khuyến mãi khác: chỉ áp dụng một mức giảm. Nếu bạn có mã riêng dành cho tài khoản của bạn, hoặc giảm ít nhất bằng ưu đãi trong ít nhất cùng thời gian, mã của bạn sẽ được áp dụng thay cho ưu đãi; nếu không, áp dụng ưu đãi này.",
-      "scope": "Mức giảm áp dụng cho phí đăng ký. Khoản điều chỉnh cho số ghế dùng vượt gói đăng ký trong một tháng đã khóa sổ (xem “Cách đếm và tính phí một chỗ”) được tính theo giá thông thường. <b>Giá chưa bao gồm VAT.</b>"
+      "scope": "Mức giảm áp dụng cho phí đăng ký. Khoản điều chỉnh cho số ghế dùng vượt gói đăng ký trong một tháng đã khóa sổ (xem “Cách đếm và tính phí một chỗ”) được tính theo giá thông thường. <b>Giá cuối cùng cho doanh nghiệp: không cộng thêm VAT khi thanh toán.</b>"
     },
     "seat": {
       "title": "Cách đếm và tính phí một chỗ",
       "cycle": "Phí theo ghế được tính qua Stripe cho mỗi chu kỳ tháng hoặc năm của gói đăng ký, tính từ ngày gói đăng ký của bạn bắt đầu.",
       "paidAlways": "Phí theo ghế được thanh toán <b>dù Phần mềm có tạo ra khoản tiết kiệm nào hay không</b>.",
-      "vat": "Số tiền chưa bao gồm VAT. Khi thanh toán, bạn được yêu cầu nhập địa chỉ thanh toán và, tùy chọn, mã số VAT; cả hai đều được in trên hóa đơn.",
+      "vat": "Giá cuối cùng cho doanh nghiệp: không cộng thêm VAT khi thanh toán. Bạn sẽ được yêu cầu nhập địa chỉ thanh toán và, tùy chọn, mã số VAT; cả hai đều được in trên hóa đơn.",
       "whatTitle": "Ghế là gì",
       "what": "Một ghế là một <b>máy hoặc danh tính dịch vụ</b> chạy Phần mềm, không phải một người. Bạn chọn số ghế mà gói đăng ký của mình bao gồm (tối đa {max} khi thanh toán), và giấy phép của bạn bao gồm đúng số đó.",
       "counted": "Mỗi tháng dương lịch (UTC), BiVelio tính là đang dùng mọi mã ghế riêng biệt đã hoạt động ít nhất {dias} ngày khác nhau trong tháng đó. Các danh tính được đánh dấu là CI hoặc trình chạy tạm thời không được tính. Bảng điều khiển của bạn so sánh con số đó với số ghế mà gói đăng ký bao gồm.",
@@ -2535,7 +2535,7 @@
       "amountMonthly": "{amount} mỗi tháng",
       "amountYearly": "{amount} mỗi năm",
       "terms": "Xem điều khoản",
-      "provider": "Phí không bao gồm chi phí sử dụng tại nhà cung cấp LLM của bạn: bạn vẫn tự trả khoản đó theo điều khoản của họ. Số tiền chưa gồm VAT.",
+      "provider": "Phí không bao gồm chi phí sử dụng tại nhà cung cấp LLM của bạn: bạn vẫn tự trả khoản đó theo điều khoản của họ. Không cộng thêm VAT khi thanh toán.",
       "medir": {
         "unit": "Gói cloud miễn phí cho nhóm nhỏ.",
         "summary": "Bảng điều khiển với khoản bạn thực sự tiết kiệm, và các đòn bẩy y hệt như khi không có khóa. Tiết kiệm từ @bivelio/savings-layer {saves} trở lên; các phiên bản cũ hơn chỉ quan sát.",

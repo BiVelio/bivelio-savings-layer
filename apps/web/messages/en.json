@@ -275,7 +275,7 @@
       "offerMonthly": "{months, plural, one {# month} other {# months}}, then {after}",
       "offerYearly": "first year, then {after}",
       "offerFine": "Until {until} (Madrid)",
-      "exclVat": "excl. VAT",
+      "exclVat": "no VAT added",
       "offerTerms": "Terms"
     },
     "openSourceQuestion": "Only want the open-source engine?",
@@ -538,7 +538,7 @@
     "account": {
       "metaTitle": "Account · UnTwice",
       "eyebrow": "Account",
-      "title": "Your BiVelio account",
+      "title": "Your UnTwice account",
       "intro": "One account across the BiVelio suite."
     },
     "verdictHero": {
@@ -728,7 +728,7 @@
       "errNetwork": "Network error — please try again.",
       "errNotRecognized": "Not recognized — check for typos, or create a new key above.",
       "errUnexpected": "Unexpected response ({status}). Try again in a moment.",
-      "keyNoPlan": "Key recognized, but this organization has no active BiVelio license or subscription, so its usage is refused. Subscribe or renew from Account, then test again.",
+      "keyNoPlan": "Key recognized, but this organization has no active UnTwice license or subscription, so its usage is refused. Subscribe or renew from Account, then test again.",
       "keyLabel": "your service-account key{suffix} — shown once, copy it now",
       "passHint": "Pass it as <code>serviceAccountKey</code>. It's pre-filled below — hit <b>Test my key</b> to confirm it's live.",
       "creating": "Creating…",
@@ -872,7 +872,7 @@
       "seatsOverManage": "You can also adjust the quantity from “Manage plan”.",
       "seatsLastMonth": "{period}: {used, plural, one {# seat used} other {# seats used}}, {paid, plural, one {# paid for} other {# paid for}}. Extra: {extra, plural, one {# seat} other {# seats}} ({amount}). On monthly billing it goes on your next invoice and your subscribed quantity goes up to the seats used. On annual billing it is invoiced at month close, at the annual rate divided by twelve, without changing your subscribed quantity.",
       "seatsRotated": "{used, plural, one {# seat} other {# seats}} counted this month. You revoked a service-account key, and machines get a new seat identity when the key rotates — so this month counts them twice. It settles next month; you don't need to change your plan.",
-      "taxNote": "VAT not included. If your company has an EU VAT number, the reverse charge applies.",
+      "taxNote": "Final prices for businesses: no VAT is added at checkout.",
       "errYaSuscrito": "This account already has an active subscription. Use “Manage plan” to change seats or billing.",
       "errPagoEnCurso": "Your payment is still being processed: a bank debit can take a few days to clear. You'll get access as soon as it settles. Don't start a second subscription.",
       "errSuscripcionEnStripe": "Stripe already has a subscription for this account, but it isn't activated here yet. Don't buy again: write to support@bivelio.com and we'll activate it by hand.",
@@ -911,7 +911,7 @@
       "planProPrice": "{monthly} per seat per month · {yearly} per seat per year",
       "planTeamPrice": "{monthly} per month · {yearly} per year · {included} seats included",
       "summaryLabel": "You are buying",
-      "summaryNote": "Stripe confirms the exact amount, with taxes, before you pay.",
+      "summaryNote": "Stripe confirms the exact amount before you pay.",
       "summary": "{plan} · {seats, plural, one {# seat} other {# seats}}",
       "roleNote": "Your role can't buy or manage billing. Ask someone with the owner, admin or billing role to do it.",
       "paidPlan": "Paid plan",
@@ -1512,7 +1512,7 @@
           "rest": "Billing reads the same SavingsReport you verify above — no black box."
         }
       ],
-      "taxNote": "VAT not included. If your company has an EU VAT number, the reverse charge applies.",
+      "taxNote": "Final prices for businesses: no VAT is added at checkout.",
       "community": "<b>Community is not a plan.</b> The open-source engine is free and runs without an account: <install>install it</install> whenever you like. The four plans below are UnTwice Cloud.",
       "fullTerms": "See the published pricing",
       "offer": "<b>Black Friday:</b> {pct} off Pro and Team, for the {months, plural, one {first month} other {first # months}} on monthly billing or the first year on yearly billing; then the regular price. Available until {until}, Madrid time. <terms>Offer terms</terms>",
@@ -1842,7 +1842,7 @@
     }
   },
   "invitacion": {
-    "metaTitle": "Invitation · BiVelio",
+    "metaTitle": "Invitation · UnTwice",
     "title": "You've been invited to an organization",
     "comprobando": "Checking the invitation…",
     "aceptar": "Accept the invitation",
@@ -2440,13 +2440,13 @@
       "duration": "<b>How long it lasts:</b> the discount lasts {months, plural, one {one month} other {# months}} from the day you subscribe. On monthly billing it covers the {months, plural, one {first payment} other {first # payments}}; on yearly billing, the payment for the first year. Seats you add within {months, plural, one {that month} other {those # months}} are discounted too; seats you add later are billed, prorated, at the regular price. After that you pay the regular price: Pro is {proMonthly} per seat per month or {proYearly} per seat per year; Team is {teamMonthly} per month or {teamYearly} per year, plus {extraMonthly} per month or {extraYearly} per year for each additional seat.",
       "until": "<b>Until when:</b> it applies to new Pro or Team subscriptions started from your account until {until}, Madrid time ({utc} UTC). From then on, the site and checkout go back to regular prices on their own. If you subscribed with the offer, you keep whatever is left of your {months, plural, one {first month} other {first # months}} or your first year.",
       "rules": "<b>Not retroactive:</b> it does not change the price of subscriptions started before the offer. <b>It does not stack</b> with other promotion codes: only one discount applies. If you bring a code of your own that is personal to your account, or that takes off at least as much for at least as long, yours applies instead of the offer; otherwise, this offer does.",
-      "scope": "The discount applies to the subscription fee. The adjustment for seats used above your subscription in a closed month (see “How a seat is counted and billed”) is billed at the regular price. <b>Prices exclude VAT.</b>"
+      "scope": "The discount applies to the subscription fee. The adjustment for seats used above your subscription in a closed month (see “How a seat is counted and billed”) is billed at the regular price. <b>Final prices for businesses: no VAT is added at checkout.</b>"
     },
     "seat": {
       "title": "How a seat is counted and billed",
       "cycle": "The seat fee is billed through Stripe for each monthly or yearly cycle of your subscription, counted from the day it starts.",
       "paidAlways": "The seat fee is paid <b>whether or not the Software produces any saving</b>.",
-      "vat": "Amounts exclude VAT. Checkout asks for your billing address and, optionally, your VAT number; both are printed on your invoice.",
+      "vat": "Final prices for businesses: no VAT is added at checkout, which asks for your billing address and, optionally, your VAT number; both are printed on your invoice.",
       "whatTitle": "What a seat is",
       "what": "A seat is one <b>machine or service identity</b> that runs the Software, not a person. You choose how many seats your subscription covers (up to {max} at checkout), and your license covers that many.",
       "counted": "Each calendar month (UTC), BiVelio counts as in use every distinct seat identifier that was active on at least {dias} different days of that month. Identities flagged as CI or ephemeral runners are not counted. Your dashboard compares that count with the seats your subscription covers.",
@@ -2535,7 +2535,7 @@
       "amountMonthly": "{amount} per month",
       "amountYearly": "{amount} per year",
       "terms": "See terms",
-      "provider": "The fee does not include your LLM provider's usage: you keep paying that yourself, on their terms. Amounts exclude VAT.",
+      "provider": "The fee does not include your LLM provider's usage: you keep paying that yourself, on their terms. No VAT is added at checkout.",
       "medir": {
         "unit": "The free cloud plan, for small teams.",
         "summary": "The dashboard with what you really save, and exactly the same levers as with no key. Saves with @bivelio/savings-layer {saves} or later; older versions only observe.",

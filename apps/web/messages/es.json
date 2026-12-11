@@ -275,7 +275,7 @@
       "offerMonthly": "{months, plural, one {# mes} other {# meses}}, después {after}",
       "offerYearly": "el primer año, después {after}",
       "offerFine": "Hasta el {until} (Madrid)",
-      "exclVat": "sin IVA",
+      "exclVat": "no se añade IVA",
       "offerTerms": "Condiciones"
     },
     "openSourceQuestion": "¿Solo quieres el motor open source?",
@@ -538,7 +538,7 @@
     "account": {
       "metaTitle": "Cuenta · UnTwice",
       "eyebrow": "Cuenta",
-      "title": "Tu cuenta de BiVelio",
+      "title": "Tu cuenta de UnTwice",
       "intro": "Una sola cuenta para toda la suite de BiVelio."
     },
     "verdictHero": {
@@ -728,7 +728,7 @@
       "errNetwork": "Error de red: vuelve a intentarlo.",
       "errNotRecognized": "No reconocida: revisa que no haya errores de escritura, o crea una nueva clave arriba.",
       "errUnexpected": "Respuesta inesperada ({status}). Vuelve a intentarlo en un momento.",
-      "keyNoPlan": "Clave reconocida, pero esta organización no tiene licencia ni suscripción activa de BiVelio, así que su uso se rechaza. Suscríbete o renueva desde Cuenta y vuelve a probar.",
+      "keyNoPlan": "Clave reconocida, pero esta organización no tiene licencia ni suscripción activa de UnTwice, así que su uso se rechaza. Suscríbete o renueva desde Cuenta y vuelve a probar.",
       "keyLabel": "tu clave de cuenta de servicio{suffix}: se muestra una sola vez, cópiala ahora",
       "passHint": "Pásala como <code>serviceAccountKey</code>. Ya está rellenada abajo: pulsa <b>Probar mi clave</b> para confirmar que está activa.",
       "creating": "Creando…",
@@ -872,7 +872,7 @@
       "seatsOverManage": "También puedes ajustar la cantidad desde «Gestionar plan».",
       "seatsLastMonth": "{period}: {used, plural, one {# asiento usado} other {# asientos usados}} y {paid, plural, one {# pagado} other {# pagados}}. Exceso: {extra, plural, one {# asiento} other {# asientos}} ({amount}). Con pago mensual va en tu próxima factura y la cantidad contratada sube a los asientos usados. Con pago anual se factura al cierre del mes, a la tarifa anual dividida entre doce, sin cambiar la cantidad contratada.",
       "seatsRotated": "{used, plural, one {# asiento contado} other {# asientos contados}} este mes. Has revocado una clave de servicio, y al rotarla tus máquinas estrenan identidad de asiento, así que este mes se cuentan dos veces. Se corrige solo el mes que viene: no tienes que cambiar de plan.",
-      "taxNote": "IVA no incluido. Si su empresa tiene NIF-IVA intracomunitario, se aplica la inversión del sujeto pasivo.",
+      "taxNote": "Precios finales para empresas: al pagar no se añade IVA.",
       "errYaSuscrito": "Esta cuenta ya tiene una suscripción activa. Usa «Gestionar plan» para cambiar asientos o facturación.",
       "errPagoEnCurso": "Tu pago todavía se está procesando: un adeudo bancario puede tardar unos días en liquidar. Tendrás acceso en cuanto liquide. No inicies una segunda suscripción.",
       "errSuscripcionEnStripe": "Stripe ya tiene una suscripción para esta cuenta, pero aún no está activada aquí. No vuelvas a comprar: escríbenos a support@bivelio.com y la activamos a mano.",
@@ -911,7 +911,7 @@
       "planProPrice": "{monthly} por asiento al mes · {yearly} por asiento al año",
       "planTeamPrice": "{monthly} al mes · {yearly} al año · {included} asientos incluidos",
       "summaryLabel": "Vas a comprar",
-      "summaryNote": "El importe exacto, con impuestos, lo confirma Stripe antes de pagar.",
+      "summaryNote": "Stripe confirma el importe exacto antes de pagar.",
       "summary": "{plan} · {seats, plural, one {# asiento} other {# asientos}}",
       "roleNote": "Tu perfil no puede comprar ni gestionar la facturación. Pide a una persona con perfil de propietario, administrador o facturación que lo haga.",
       "paidPlan": "Plan de pago",
@@ -1512,7 +1512,7 @@
           "rest": "La facturación lee el mismo SavingsReport que verificas arriba — sin caja negra."
         }
       ],
-      "taxNote": "IVA no incluido. Si su empresa tiene NIF-IVA intracomunitario, se aplica la inversión del sujeto pasivo.",
+      "taxNote": "Precios finales para empresas: al pagar no se añade IVA.",
       "community": "<b>Community no es un plan.</b> El motor open source es gratis y funciona sin cuenta: <install>instálalo</install> cuando quieras. Los cuatro planes de abajo son de UnTwice Cloud.",
       "fullTerms": "Ver los precios publicados",
       "offer": "<b>Black Friday:</b> −{pct} en Pro y Team, {months, plural, one {el primer mes} other {los # primeros meses}} con pago mensual o el primer año con pago anual; después, el precio normal. Puedes contratarla hasta el {until}, hora de Madrid. <terms>Condiciones de la oferta</terms>",
@@ -1842,7 +1842,7 @@
     }
   },
   "invitacion": {
-    "metaTitle": "Invitación · BiVelio",
+    "metaTitle": "Invitación · UnTwice",
     "title": "Le han invitado a una organización",
     "comprobando": "Comprobando la invitación…",
     "aceptar": "Aceptar la invitación",
@@ -2440,13 +2440,13 @@
       "duration": "<b>Cuánto dura:</b> el descuento dura {months, plural, one {un mes} other {# meses}} desde que te suscribes. Con pago mensual cubre {months, plural, one {la primera cuota} other {las # primeras cuotas}}; con pago anual, la cuota del primer año. Los asientos que añadas {months, plural, one {en ese mes} other {en esos # meses}} también llevan el descuento; los que añadas después se facturan, prorrateados, al precio normal. Después pagas el precio normal: en Pro, {proMonthly} por asiento y mes o {proYearly} por asiento y año; en Team, {teamMonthly} al mes o {teamYearly} al año, y {extraMonthly} al mes o {extraYearly} al año por cada asiento adicional.",
       "until": "<b>Hasta cuándo:</b> vale para las suscripciones nuevas a Pro o Team que se contraten desde tu cuenta hasta el {until}, hora de Madrid ({utc} UTC). Desde ese momento la web y el pago vuelven solos a los precios normales. Quien se suscribió con la oferta conserva lo que le quede de {months, plural, one {su primer mes} other {sus # primeros meses}} o de su primer año.",
       "rules": "<b>No es retroactiva:</b> no cambia el precio de las suscripciones contratadas antes de la oferta. <b>No se acumula</b> con otros códigos de promoción: se aplica un solo descuento. Si traes un código propio que sea personal para tu cuenta, o que descuente al menos lo mismo durante al menos el mismo tiempo, se aplica el tuyo en lugar de la oferta; si no, esta oferta.",
-      "scope": "El descuento se aplica a la cuota de la suscripción. El ajuste por los asientos usados de más en un mes ya cerrado (ver «Cómo se cuenta y se cobra un asiento») se factura al precio normal. <b>Los importes no incluyen IVA.</b>"
+      "scope": "El descuento se aplica a la cuota de la suscripción. El ajuste por los asientos usados de más en un mes ya cerrado (ver «Cómo se cuenta y se cobra un asiento») se factura al precio normal. <b>Precios finales para empresas: al pagar no se añade IVA.</b>"
     },
     "seat": {
       "title": "Cómo se cuenta y se cobra un asiento",
       "cycle": "La cuota por asiento se cobra a través de Stripe por cada ciclo mensual o anual de tu suscripción, contado desde el día en que empieza.",
       "paidAlways": "La cuota por asiento se paga <b>haya ahorro o no</b>.",
-      "vat": "Los importes no incluyen IVA. El pago pide tu dirección de facturación y, si quieres, tu NIF-IVA; los dos aparecen en tu factura.",
+      "vat": "Precios finales para empresas: al pagar no se añade IVA. El pago pide tu dirección de facturación y, si quieres, tu NIF-IVA; los dos aparecen en tu factura.",
       "whatTitle": "Qué es un asiento",
       "what": "Un asiento es una <b>máquina o identidad de servicio</b> que ejecuta el Software, no una persona. Tú eliges cuántos asientos cubre tu suscripción (hasta {max} en el pago) y tu licencia cubre esos.",
       "counted": "Cada mes natural (UTC), BiVelio cuenta como en uso cada identificador de asiento distinto que estuvo activo al menos {dias} días distintos de ese mes. Las identidades marcadas como CI o ejecutores efímeros no cuentan. Tu panel compara ese recuento con los asientos que cubre tu suscripción.",
@@ -2535,7 +2535,7 @@
       "amountMonthly": "{amount} al mes",
       "amountYearly": "{amount} al año",
       "terms": "Ver condiciones",
-      "provider": "La cuota no incluye el consumo de tu proveedor de LLM: lo sigues pagando tú, con sus condiciones. Importes sin IVA.",
+      "provider": "La cuota no incluye el consumo de tu proveedor de LLM: lo sigues pagando tú, con sus condiciones. Al pagar no se añade IVA.",
       "medir": {
         "unit": "El plan gratis de la nube, para equipos pequeños.",
         "summary": "El panel con lo que ahorras de verdad, y exactamente las mismas palancas que sin clave. Ahorra con @bivelio/savings-layer {saves} o posterior; las versiones anteriores solo observan.",

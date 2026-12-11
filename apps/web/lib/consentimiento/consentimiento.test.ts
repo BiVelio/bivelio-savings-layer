@@ -135,6 +135,18 @@ describe("el aviso", () => {
     expect(leer("app/[locale]/privacy/page.tsx")).toMatch(/<AjustesCookies [^>]*texto=\{t\("website\.settings"\)\}/);
   });
 
+  it("en app.untwice.com también se puede cambiar o retirar: «Ajustes de cookies» al pie del acceso y del panel (ADS-M1)", () => {
+    // Las páginas públicas y /privacy de ese host llevan a savings.bivelio.com,
+    // donde la elección es otra: sin esto, en app.untwice.com no habría forma.
+    expect(leer("app/components/acceso/AccesoShell.tsx")).toMatch(
+      /<SoloEnApp className="acc-cookies">\s*<AjustesCookies className="acc-ajustes-cookies" texto=\{cookies\.ajustes\} \/>\s*<\/SoloEnApp>/,
+    );
+    expect(leer("app/components/acceso/cookies-del-acceso.ts")).toContain('getTranslations({ locale, namespace: "landing.footer" })');
+    expect(leer("app/[locale]/dashboard/layout.tsx")).toMatch(
+      /<SoloEnApp etiqueta="footer" className="app-pie-cookies">\s*<AjustesCookies className="app-ajustes-cookies" texto=\{tp\("cookieSettings"\)\} \/>\s*<\/SoloEnApp>/,
+    );
+  });
+
   it("sus textos, el del pie y los de /privacy existen en los 12 idiomas y nombran Google Ads", () => {
     for (const l of locales) {
       const m = JSON.parse(leer(`messages/${l}.json`)) as {
@@ -165,7 +177,7 @@ describe("revisión del PR #622", () => {
   });
 
   it("el guion previo esconde el aviso antes de pintar solo si ya hay una elección válida (cookie o sesión)", () => {
-    function correr(cookie: string, sesion: string | null | Error) {
+    function correr(cookie: string, sesion: string | null | Error, hostname = "savings.bivelio.com") {
       const adoptadas: unknown[] = [];
       const documento = { cookie, adoptedStyleSheets: adoptadas };
       class HojaFalsa {
@@ -180,7 +192,7 @@ describe("revisión del PR #622", () => {
           return sesion;
         },
       };
-      new Function("document", "sessionStorage", "CSSStyleSheet", guionPrevioDelAviso())(documento, almacen, HojaFalsa);
+      new Function("document", "sessionStorage", "CSSStyleSheet", "location", guionPrevioDelAviso())(documento, almacen, HojaFalsa, { hostname });
       return documento.adoptedStyleSheets as { texto: string }[];
     }
     const hoy = new Date().toISOString().slice(0, 10);
@@ -190,6 +202,21 @@ describe("revisión del PR #622", () => {
     expect(correr(`${COOKIE_CONSENTIMIENTO}=granted.2020-01-01`, null)).toHaveLength(0);
     expect(correr("a=1", null)).toHaveLength(0);
     expect(correr("a=1", new Error("bloqueado"))).toHaveLength(0);
+
+    // En app.untwice.com, y solo allí, además muestra lo que el HTML trae
+    // escondido hasta saber el host (SoloEnApp, el aviso bajo el formulario),
+    // con o sin elección: con elección, la regla que esconde el aviso es más
+    // específica y el aviso sigue escondido.
+    const textos = (h: { texto: string }[]) => h.map((x) => x.texto);
+    expect(textos(correr("a=1", null, "app.untwice.com"))).toEqual(["html [data-host-por-saber]{display:block}"]);
+    expect(textos(correr(`${COOKIE_CONSENTIMIENTO}=denied.${hoy}`, null, "app.untwice.com"))).toEqual([
+      ".aviso-cookies:not([data-reabierto]){display:none}",
+      "html [data-host-por-saber]{display:block}",
+    ]);
+    for (const host of ["savings.bivelio.com", "bivelio-savings-web.vercel.app", "localhost", "app.untwice.com.evil.example", "untwice.com"]) {
+      expect(correr("a=1", null, host), host).toHaveLength(0);
+      expect(textos(correr("", `granted.${hoy}`, host)), host).toEqual([".aviso-cookies:not([data-reabierto]){display:none}"]);
+    }
   });
 
   it("retirar el consentimiento para gtag en todas partes: la página que lo tiene se recarga", () => {

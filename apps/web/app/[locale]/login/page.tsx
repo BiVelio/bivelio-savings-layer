@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import AuthForm from "@/app/components/AuthForm";
 import { MensajeDeAcceso } from "@/app/components/acceso/AccesoEstado";
 import { AccesoShell } from "@/app/components/acceso/AccesoShell";
+import { cookiesDelAcceso } from "@/app/components/acceso/cookies-del-acceso";
 import { EnlaceConDestino } from "@/app/components/acceso/EnlaceConDestino";
 import { PanelDeMarca } from "@/app/components/acceso/PanelDeMarca";
 import { cuentaCompartidaConLaSuite } from "@/lib/auth/cuenta-compartida";
@@ -50,6 +51,8 @@ export default async function LoginPage({
     <AccesoShell
       lateral={<PanelDeMarca locale={locale} />}
       etiquetaLateral={t("panel.receiptMeta")}
+      // En app.untwice.com: el aviso de cookies bajo la tarjeta y «Ajustes de cookies» al pie (AccesoShell).
+      cookies={await cookiesDelAcceso(locale, { conAviso: true })}
       pie={
         <Link href="/" className="acc-volver">
           {t("backToVerifier")}

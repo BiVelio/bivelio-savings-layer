@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 // Las piezas de affectUI que el panel comparte con las páginas de acceso
 // (campo de texto, invitación, indicador de espera…): la portada no las carga.
@@ -23,9 +24,11 @@ import "@/vendor/affectui/affectui-panel.css";
 // selectors are more specific than the ones they repaint (see its header).
 import "./untwice-panel.css";
 
+import { AjustesCookies } from "@/app/components/AjustesCookies";
 import { AppSidebar } from "@/app/components/app/AppSidebar";
 import { AppTopbar } from "@/app/components/app/AppTopbar";
 import { EscenaDelCastillo } from "@/app/components/EscenaDelCastillo";
+import { SoloEnApp } from "@/app/components/SoloEnApp";
 import { ID_DEL_CONTENIDO, SkipLink } from "@/app/components/SkipLink";
 import { MensajesCliente } from "@/i18n/MensajesCliente";
 import { destinoDeLaPeticion } from "@/lib/auth/destino";
@@ -76,6 +79,7 @@ export default async function DashboardLayout({
     const destino = destinoDeLaPeticion(await headers());
     redirect(`/auth/refresh?next=${encodeURIComponent(destino)}`);
   }
+  const tp = await getTranslations({ locale, namespace: "landing.footer" });
   // El host de esta petición, para que el primer HTML del panel ya pinte los
   // enlaces de su host (lib/hosts/HostDelServidor.tsx): en app.untwice.com,
   // las condiciones junto al botón de pagar salen ya en otra pestaña (AUTH-M1),
@@ -119,6 +123,15 @@ export default async function DashboardLayout({
                 <EscenaDelCastillo lado />
               </div>
               <div className="app-inner">{children}</div>
+              {/* «Ajustes de cookies» al pie, solo en app.untwice.com (auditoría
+                  del 10-12, ADS-M1): allí la elección de cookies es de ese host y
+                  el pie de las páginas públicas, con el suyo, vive en otro. Es lo
+                  que promete /privacy («al pie de la página»). En los demás hosts
+                  ni se ve ni ocupa sitio (SoloEnApp). Abre el aviso bajo la
+                  cabecera, el del layout. */}
+              <SoloEnApp etiqueta="footer" className="app-pie-cookies">
+                <AjustesCookies className="app-ajustes-cookies" texto={tp("cookieSettings")} />
+              </SoloEnApp>
             </main>
           </div>
         </div>

@@ -4,8 +4,8 @@
 
 **BiVelio Savings Layer is now UnTwice.** Same engine (BV‑SALA by BiVelio), same packages
 (`@bivelio/savings-layer` on npm, `bivelio-savings-layer` on PyPI), same Apache-2.0 license.
-Website: [untwice.com](https://untwice.com) · Accounts, dashboard, billing and licenses:
-[savings.bivelio.com](https://savings.bivelio.com). UnTwice is software owned by BiVelio Inc
+Website: [untwice.com](https://untwice.com) · Accounts, dashboard and billing:
+[app.untwice.com](https://app.untwice.com). UnTwice is software owned by BiVelio Inc
 (EIN 35-2973094).
 
 <p align="center">
@@ -16,6 +16,10 @@ Website: [untwice.com](https://untwice.com) · Accounts, dashboard, billing and 
 ---
 
 <h1 align="center">The savings layer for your LLM bill</h1>
+
+<p align="center">
+  <a href="https://peerlist.io/bivelio/project/bivelio-savings-layer"><img src="https://dqy38fnwh4fqs.cloudfront.net/website/project-spotlight/project-week-rank-one-light.svg" alt="#1 Project of the Week on Peerlist" height="64"></a>
+</p>
 
 <p align="center">
   <em>Cut your AI bill — and see exactly why, measured on the same meter your provider bills you with.</em>
@@ -213,14 +217,14 @@ A license key that **is** configured but invalid or expired still fails closed w
 **Pricing.** The cloud subscription is a fixed fee, paid whether or not you save —
 Pro €15 / seat / month or €150 / seat / year; Team
 €129 / month with 10 seats included (€12 per extra seat; €1,290 / year, €120 per
-extra seat), EUR, VAT not included — and there is never a commission on what you
-save (see [LICENSE-CLOUD.md](https://github.com/BiVelio/bivelio-savings-layer/blob/main/LICENSE-CLOUD.md) §6).
+extra seat), EUR, final prices for businesses with no VAT added at checkout — and
+there is never a commission on what you save (see [LICENSE-CLOUD.md](https://github.com/BiVelio/bivelio-savings-layer/blob/main/LICENSE-CLOUD.md) §6).
 
 <details>
 <summary><b>Cloud pricing (the optional, paid part) — full terms</b></summary>
 
 The cloud subscription is a fixed fee, paid whether or not you save: **Pro
-€15 / seat / month** or **€150 / seat / year**; **Team €129 / month with 10 seats included** (**€12 per extra seat**; **€1,290 / year, €120 per extra seat**), EUR, VAT not included. **No commission on your savings — you keep every euro you save.** No trial. The free
+€15 / seat / month** or **€150 / seat / year**; **Team €129 / month with 10 seats included** (**€12 per extra seat**; **€1,290 / year, €120 per extra seat**), EUR. Final prices for businesses: no VAT is added at checkout. **No commission on your savings — you keep every euro you save.** No trial. The free
 **Measure** license (no card) is the free cloud plan: the layer applies exactly the
 same levers as with no key, and your dashboard shows the real savings. It is
 never billed and never part of any commission.
@@ -277,7 +281,7 @@ prompts, completions or provider keys; [LICENSE-CLOUD.md](https://github.com/BiV
 **[savings.bivelio.com/privacy](https://savings.bivelio.com/privacy)** says how long
 each one is kept.
 
-Get a key at **[savings.bivelio.com](https://savings.bivelio.com)**.
+Get a key at **[app.untwice.com](https://app.untwice.com)**.
 Onboarding & general questions: **support@bivelio.com** · licensing & compliance:
 **privacy@bivelio.com** · technical: **team@bivelio.com**.
 
@@ -458,7 +462,7 @@ to a built‑in estimate and the reconstructed savings are less accurate. Either
 saving where the layer removed something is reported as `estimated` and kept apart
 from the measured figures — the SDK warns once when the tokenizer is missing.
 
-**2 · The cloud (optional)** — a [BiVelio key](https://savings.bivelio.com/dashboard/install)
+**2 · The cloud (optional)** — a [key](https://app.untwice.com/dashboard/install)
 adds the team dashboard, shared measurement, seats and license management. Skip this
 step and nothing changes except the dashboard: the layer keeps working, fully, offline.
 Take the free Measure key and no lever is switched off (a paid license has one exception in
@@ -963,5 +967,13 @@ export BVSALA_SEAT_ID=worker-03   # stable per replica; [A-Za-z0-9._:/-], max 12
 </details>
 
 ---
+
+## Thank you
+
+**#1 Project of the Week on Peerlist.** Thank you to everyone who upvoted, commented and tried it.
+
+<p align="center">
+  <a href="https://peerlist.io/bivelio/project/bivelio-savings-layer"><img src="https://raw.githubusercontent.com/BiVelio/bivelio-savings-layer/main/apps/web/public/brand/peerlist-gracias-1200.webp" alt="Our Peerlist supporters" width="600"></a>
+</p>
 
 © 2026 BiVelio Inc. All rights reserved. BV‑SALA is a trademark of BiVelio Inc.
