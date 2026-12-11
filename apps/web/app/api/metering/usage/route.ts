@@ -105,7 +105,7 @@ export async function POST(req: Request): Promise<NextResponse> {
         error: "subscription required",
         reason: decision.reason,
         detail:
-          "This organization has no active BiVelio license or subscription. Subscribe or renew at https://savings.bivelio.com/dashboard/account",
+          `This organization has no active UnTwice license or subscription. Subscribe or renew at ${URL_DE_PAGO_MEDIR}`,
       },
       { status: 402 },
     );

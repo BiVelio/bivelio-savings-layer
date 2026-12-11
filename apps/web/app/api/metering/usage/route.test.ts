@@ -372,7 +372,7 @@ describe("POST /api/metering/usage — el candado de entitlement", () => {
     expect(rpc).toBeNull();
     const cuerpo = (await res.json()) as { error: string; reason: string; detail: string };
     expect(cuerpo.reason).toBe("no-license");
-    expect(cuerpo.detail).toContain("https://savings.bivelio.com/dashboard/account");
+    expect(cuerpo.detail).toContain("https://app.untwice.com/dashboard/account");
     // Lo lee el cliente: en inglés y ASCII, como todo lo que ve.
     expect(cuerpo.detail).toMatch(/^[\x20-\x7E]+$/);
   });

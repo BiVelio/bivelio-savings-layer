@@ -107,8 +107,19 @@ export interface OrgContext {
    * un impago era invisible — `past_due` mapea a plan "pro", así que el panel
    * pintaba "Pro" con normalidad mientras corría la gracia y el cliente se
    * enteraba cuando el SDK se le paraba, semanas después.
+   *
+   * `priceId` (10-12-2026): el Price de Stripe de la suscripción, la única
+   * lectura que distingue Team de Pro en el panel —el webhook escribe
+   * `plan = "pro"` para los dos—. Lo usa la guía del panel para contar cómo se
+   * paga cada plan (`guia-del-tour.ts`); nada lo usa para filtrar ni cobrar.
+   * Opcional: los contextos construidos a mano (tests) no lo llevan.
    */
-  subscription: { status: string; currentPeriodEnd: string | null; pastDueSince: string | null } | null;
+  subscription: {
+    status: string;
+    currentPeriodEnd: string | null;
+    pastDueSince: string | null;
+    priceId?: string | null;
+  } | null;
   license: {
     status: "active" | "grace" | "expired" | "revoked";
     expiresAt: string | null;
@@ -163,6 +174,7 @@ export async function getOrgContext(
     status?: string;
     current_period_end?: string | null;
     past_due_since?: string | null;
+    price_id?: string | null;
   } | null;
   type Licencia = { expires_at?: string; grace_days?: number; revoked?: boolean; plan?: string | null };
   type ClaveDeServicio = { key_prefix?: string; last_used_at?: string | null } | null;
@@ -190,13 +202,15 @@ export async function getOrgContext(
       }
     })(),
     // Asientos y estado de cobro. Los tres campos de estado se LEÍAN y se tiraban:
-    // un impago era invisible porque `past_due` mapea a plan "pro".
+    // un impago era invisible porque `past_due` mapea a plan "pro". Y el Price
+    // (`price_id`, columna desde 0004, la misma que ya lee el Extracto): Team y
+    // Pro solo se distinguen por él.
     (async (): Promise<Suscripcion> => {
       try {
         const { data } = await supabase
           .schema("bvsala")
           .from("subscriptions")
-          .select("seats, status, current_period_end, past_due_since")
+          .select("seats, status, current_period_end, past_due_since, price_id")
           .eq("org_id", orgId)
           .limit(1)
           .maybeSingle();
@@ -258,6 +272,7 @@ export async function getOrgContext(
         status: suscripcion.status,
         currentPeriodEnd: suscripcion.current_period_end ?? null,
         pastDueSince: suscripcion.past_due_since ?? null,
+        priceId: suscripcion.price_id ?? null,
       };
     }
   }

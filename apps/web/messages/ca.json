@@ -86,23 +86,87 @@
       "steps": {
         "welcome": {
           "title": "Benvingut a UnTwice",
-          "body": "Aquest panell mostra el que gastes en LLM i el que estalvia la capa, mesurat amb el teu propi trànsit. El que no s'ha mesurat es diu amb paraules, mai amb un zero."
+          "body": "Aquest panell mostra el que gastes en LLM i el que estalvia la capa, mesurat amb el teu propi trànsit. El que no s'ha mesurat es diu amb paraules, mai amb un zero.",
+          "bodyPaid": "La teva organització té un pla de pagament. Aquesta guia t'ensenya, pas a pas, on és cada cosa que inclou i per a què serveix.",
+          "bodyMeasure": "La teva organització fa servir la llicència gratuïta Measure: la capa aplica les seves palanques i aquest panell mesura el que estalvies, dins dels límits de Measure. Aquesta guia t'ensenya on és cada cosa i, al final, què afegeix un pla de pagament.",
+          "bodySinPlan": "Ara mateix no tens cap llicència activa, així que aquest panell encara no mesura res. Aquesta guia t'ensenya on és cada cosa i com començar.",
+          "controls": "Avança amb «{next}» i torna enrere amb «{prev}». La pots tancar quan vulguis i reprendre-la des del botó «{open}» de la barra de dalt."
         },
-        "nav": {
-          "title": "Tres grups, un recorregut",
-          "body": "Començar et porta al resum i a la instal·lació. Estalviar reuneix la prova i l'extracte. La teva organització, les màquines i el compte."
+        "plan": {
+          "title": "El teu pla: {plan}",
+          "wherePill": "A dalt, al costat del nom de la teva organització, l'etiqueta «{pill}» et recorda en tot moment amb quin pla treballa aquest panell.",
+          "whereAccount": "A «{account}» veus en tot moment amb quin pla treballa la teva organització.",
+          "howPro": "Pro es paga per seient. Un seient és una màquina o una identitat de servei que fa servir la capa, no una persona: pots convidar tot el teu equip sense que canviï el que pagues.",
+          "howTeam": "Team és una quota fixa que ja inclou un nombre de seients. Un seient és una màquina o una identitat de servei que fa servir la capa, no una persona: pots convidar tot el teu equip sense que canviï el que pagues.",
+          "howOther": "La teva organització paga amb una modalitat pròpia. Com es calcula el que pagues t'ho explica «{extracto}», amb els teus propis números.",
+          "paidMeasures": "Amb un pla de pagament, aquest panell mesura tots els teus seients i tot el teu trànsit, sense els límits de la llicència gratuïta Measure.",
+          "manageYes": "Els seients, la targeta i les dades de facturació es canvien des de «{account}»; ho veuràs al final d'aquesta guia.",
+          "manageNo": "Els canvis en el pla, en els seients o en la forma de pagament els fa qui tingui el perfil «{owner}», «{admin}» o «{billing}»."
+        },
+        "verdict": {
+          "title": "El que estalvies, d'un cop d'ull",
+          "body": "Aquest titular resumeix el que has gastat en models de llenguatge i el que la capa t'ha estalviat en el període triat, mesurat amb el teu propi trànsit.",
+          "bodyOverview": "A «{overview}», l'apartat de resultats comença amb un titular que resumeix el que has gastat en models de llenguatge i el que la capa t'ha estalviat en el període triat, mesurat amb el teu propi trànsit.",
+          "range": "Amb el selector de període del titular canvies els dies que es resumeixen. El període viatja a l'adreça de la pàgina, així que el pots compartir o tornar-hi.",
+          "words": "El que encara no es pot mesurar es diu amb paraules, mai amb un zero: un zero seria una xifra inventada."
+        },
+        "medir": {
+          "title": "El teu estalvi amb Measure",
+          "body": "Aquesta targeta separa el que és mesurat del que és estimat. El mesurat surt del comptador del teu propi proveïdor; l'estimat són les crides que la capa ha evitat, valorades a preu de llista.",
+          "bodyOverview": "A «{overview}», al mateix apartat que el titular, hi ha una targeta que separa el que és mesurat del que és estimat. El mesurat surt del comptador del teu propi proveïdor; l'estimat són les crides que la capa ha evitat, valorades a preu de llista.",
+          "shadow": "Si alguna màquina només observa (un client antic o el mode només-observar), també hi apareix «{shadow}»: és hipotètic, porta la seva etiqueta i mai no se suma al teu estalvi real.",
+          "free": "El que estalvies amb Measure no es factura: la llicència és gratis."
         },
         "setup": {
           "title": "Primers passos i el teu progrés",
-          "body": "Les fites de la posada en marxa les mesura el producte. Prem-ne una per obrir-ne la instrucció: passa a fet només quan arriba el senyal real."
+          "body": "Aquesta targeta segueix la teva posada en marxa fita a fita: el compte, la llicència, la instal·lació de la capa, la primera petició real i el primer informe. Prem una fita per obrir-ne les instruccions.",
+          "bodyEntryKeys": "A «{install}» tens la guia d'instal·lació pas a pas: la teva llicència i la teva clau, la instal·lació de la capa amb l'SDK o amb el gateway, i la primera petició real.",
+          "bodyEntryView": "A «{install}» tens la guia d'instal·lació pas a pas. Les claus les crea qui tingui el perfil «{owner}» o «{admin}»; tu pots seguir des d'allà com avança la posada en marxa.",
+          "bodyEntry": "A «{install}» tens la guia d'instal·lació pas a pas.",
+          "signal": "Cada fita passa a «{done}» només quan el producte rep el senyal real; ningú no la marca a mà."
         },
         "proof": {
           "title": "Prova i evidència",
-          "body": "Tres pestanyes: el banc públic, el teu propi A/B i el verificador. Les dades de referència mai es presenten com a teves."
+          "intro": "«{proof}» reuneix, en tres pestanyes, l'evidència que l'estalvi és real.",
+          "bench": "«{proof}» mostra el que va mesurar el banc de proves públic, amb el seu interval: és una referència i mai no es presenta com el teu estalvi.",
+          "yourBench": "«{yourBench}» compara, sobre una mostra del teu propi trànsit, cada petició optimitzada amb la mateixa sense optimitzar, totes dues mesurades pel teu proveïdor. Funciona quan actives el mostreig de verificació.",
+          "verify": "«{verify}» calcula al teu navegador quant estalviaries amb les teves pròpies dades d'ús; no surt res de la pàgina."
+        },
+        "extracto": {
+          "title": "El teu extracte",
+          "body": "«{extracto}» separa tres coses: el que has gastat i estalviat en el període, mesurat; com es factura el teu contracte; i l'històric de la comissió, una modalitat antiga tancada a noves altes.",
+          "fixed": "Amb {plan} pagues una quota, estalviïs o no, i no hi ha comissió sobre el que estalvies.",
+          "other": "Allà veus, amb els teus números, la modalitat amb què es factura la teva organització."
         },
         "team": {
-          "title": "El teu equip · Compte i pla",
-          "body": "Convida persones i assigna rols. Un membre no és un seient: els seients són màquines o identitats de servei. Consulta el teu pla, els seients i la facturació, i gestiona la subscripció des d'aquí."
+          "title": "El teu equip i els seus perfils",
+          "body": "A «{team}» convides persones per correu i tries el seu perfil: «{member}» veu el panell; «{billing}» a més contracta i gestiona la facturació; «{admin}» ho pot fer tot excepte transferir la propietat, que només pot fer «{owner}».",
+          "seats": "Una persona no és un seient: els seients són les màquines o identitats de servei que fan servir la capa."
+        },
+        "machines": {
+          "title": "Màquines i seients",
+          "body": "A «{maquinas}» veus cada màquina o identitat de servei que fa servir la capa: són els teus seients, i es compten per mes natural.",
+          "count": "La xifra al costat de «{maquinas}» diu quants dels seients que pagues estan en ús aquest mes.",
+          "overage": "Si un mes fas servir més seients dels contractats, l'excés es factura en tancar el mes; a «{account}» veus com, segons si pagues mensualment o anualment.",
+          "measure": "Measure mesura fins a {seats, number} seients al mes. Si en fas servir més, la capa continua estalviant a totes les teves màquines, però el panell deixa de mesurar les que passin d'aquest límit."
+        },
+        "billing": {
+          "title": "Gestionar el teu pla",
+          "body": "A «{account}» veus el teu pla i els teus seients. El botó «{manage}» obre el portal de pagament d'Stripe.",
+          "portal": "Allà canvies la targeta, descarregues les teves factures, corregeixes les dades de facturació i ajustes el nombre de seients.",
+          "cancel": "També pots cancel·lar: el pla continua actiu fins al final del període que ja has pagat.",
+          "bodyOther": "A «{account}» veus el teu pla i els teus seients, i des d'allà es gestiona la subscripció de la teva organització."
+        },
+        "upgrade": {
+          "titleMeasure": "El que afegeix un pla de pagament",
+          "limits": "Measure és gratis per a una organització i mesura fins a {seats, number} seients i {requests, number} peticions al dia. Per sobre d'això la capa continua estalviant, però el panell deixa de mesurar el que sobra.",
+          "paid": "Un pla de pagament treu aquests límits i mesura tots els teus seients i tot el teu trànsit. N'hi ha dos: Pro, que es paga per seient, i Team, una quota fixa amb seients inclosos. Cap dels dos cobra comissió sobre el que estalvies.",
+          "buyYes": "Si el necessites, es contracta a «{account}».",
+          "buyNo": "El contracta qui tingui el perfil «{owner}», «{admin}» o «{billing}».",
+          "titleSinPlan": "Com començar a mesurar",
+          "none": "Sense una llicència activa, aquest panell encara no mesura res.",
+          "measureYes": "La llicència Measure és gratis i no demana targeta: l'actives a «{install}». Mesura fins a {seats, number} seients i {requests, number} peticions al dia.",
+          "measureNo": "La llicència Measure és gratis i no demana targeta; l'activa qui tingui el perfil «{owner}» o «{admin}». Mesura fins a {seats, number} seients i {requests, number} peticions al dia."
         },
         "account": {
           "title": "Compte i pla",
@@ -110,7 +174,8 @@
         },
         "finish": {
           "title": "Repeteix-lo quan vulguis",
-          "body": "Aquest recorregut torna a començar des de «Veure el tour», a la barra superior de qualsevol pàgina del panell."
+          "body": "Aquest recorregut torna a començar des de «Veure el tour», a la barra superior de qualsevol pàgina del panell.",
+          "planChange": "Si canvies de pla, la guia del pla nou t'apareixerà un cop, per ensenyar-te el que canvia."
         }
       }
     }
@@ -473,7 +538,7 @@
     "account": {
       "metaTitle": "Compte · UnTwice",
       "eyebrow": "Compte",
-      "title": "El teu compte de BiVelio",
+      "title": "El teu compte d'UnTwice",
       "intro": "Un sol compte per a tota la suite de BiVelio."
     },
     "verdictHero": {
@@ -663,7 +728,7 @@
       "errNetwork": "Error de xarxa: torna-ho a provar.",
       "errNotRecognized": "No reconeguda: comprova que no hi hagi errors d'escriptura, o crea una clau nova a dalt.",
       "errUnexpected": "Resposta inesperada ({status}). Torna-ho a provar d'aquí a un moment.",
-      "keyNoPlan": "Clau reconeguda, però aquesta organització no té cap llicència ni subscripció activa de BiVelio, així que el seu ús es rebutja. Subscriu-te o renova des de Compte i torna a provar.",
+      "keyNoPlan": "Clau reconeguda, però aquesta organització no té cap llicència ni subscripció activa d'UnTwice, així que el seu ús es rebutja. Subscriu-te o renova des de Compte i torna a provar.",
       "keyLabel": "la teva clau de compte de servei{suffix} — es mostra un sol cop, copia-la ara",
       "passHint": "Passa-la com a <code>serviceAccountKey</code>. Ja està emplenada a sota: prem <b>Prova la meva clau</b> per confirmar que està activa.",
       "creating": "Creant…",

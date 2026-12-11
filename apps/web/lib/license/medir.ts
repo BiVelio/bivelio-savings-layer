@@ -44,7 +44,9 @@ export const PLAN_MEDIR = "measure" as const;
 export { LIMITES_MEDIR, VERSION_MINIMA_MEDIR } from "./medir-publico";
 
 /** Dónde se pasa a pago: la cuenta de la organización, con su checkout. */
-export const URL_DE_PAGO_MEDIR = "https://savings.bivelio.com/dashboard/account";
+// En app.untwice.com desde el 10-12-2026: es donde viven las cuentas. El SDK
+// publicado trae su propia URL (src/pipeline/medir.ts) y no lee esta.
+export const URL_DE_PAGO_MEDIR = "https://app.untwice.com/dashboard/account";
 
 const LICENSE_HEADER = { alg: "EdDSA", typ: "BVL", v: 1 } as const;
 const DAY_MS = 86_400_000;

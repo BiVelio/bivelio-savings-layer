@@ -6,11 +6,13 @@ import { AccountIcon, MachinesIcon, SignOutIcon, TeamIcon } from "@/app/componen
 import { LocaleSwitcher } from "@/app/components/LocaleSwitcher";
 import { UnTwiceLogo } from "@/app/components/UnTwiceLogo";
 import { getSidebarState } from "@/lib/dashboard/sidebar-state";
+import { LIMITES_MEDIR } from "@/lib/license/medir-publico";
 import { puede } from "@/lib/org/permisos";
 
 import { CuentaMenu } from "./CuentaMenu";
 import { destinoDelHito } from "./setup-destinos";
 import { TourGuide } from "./TourGuide";
+import type { ModalidadDePago, PlanDelTour } from "./tour-pasos";
 
 /**
  * Barra superior del panel — misma altura, fondo translúcido y hairline que
@@ -43,6 +45,9 @@ export async function AppTopbar({
   plan,
   orgName,
   role,
+  guia = "base",
+  modalidad = null,
+  ambito = null,
 }: {
   email: string;
   /** El plan de la organización, o `null` cuando NO SE LEYÓ o el cobro sigue
@@ -54,12 +59,21 @@ export async function AppTopbar({
   orgName: string;
   /** El rol de quien mira, o nada cuando no se leyó. Decide si se ofrece Equipo. */
   role?: string | null;
+  /** La guía del panel que le toca (`dashboard/guia-del-tour.ts`). Sin ella,
+   *  la `base`, que no nombra ningún plan. */
+  guia?: PlanDelTour;
+  /** En los planes de pago, cómo se paga (Pro, Team u otro). */
+  modalidad?: ModalidadDePago | null;
+  /** El resumen del id de usuario para la marca de «vista» de la guía. */
+  ambito?: string | null;
 }) {
   const t = await getTranslations("nav");
   const a = await getTranslations("app.topbar");
   const sb = await getTranslations("app.sidebar");
   const su = await getTranslations("app.setup");
   const eq = await getTranslations("dashboard.equipo");
+  const ps = await getTranslations("dashboard.accountPlanStrip");
+  const mp = await getTranslations("dashboard.measurePlan");
   const state = email ? await getSidebarState() : null;
   // El nombre del plan sale del catálogo, no del enum crudo; `has()` cubre un
   // plan añadido al esquema antes de que el texto lo alcance.
@@ -68,6 +82,39 @@ export async function AppTopbar({
   const rolLabel = rolKey && eq.has(rolKey as never) ? eq(rolKey as never) : null;
   const progress = state?.progress && state.progress.readable ? state.progress : null;
   const siguiente = progress?.steps.find((s) => s.status === "current");
+  // Los nombres que la guía cita, del MISMO catálogo que el raíl, la píldora y
+  // Cuenta: la guía no puede llamar a una entrada, a un plan o a un botón de
+  // otra manera que la pantalla (el oficio de la guía de Shield). La flecha de
+  // los botones de Cuenta («Gestionar plan →») no se cita.
+  const sinFlecha = (texto: string) => texto.replace(/\s*[→›»]\s*$/u, "");
+  const nombreDelPlan =
+    guia === "team"
+      ? ps("planTeam")
+      : guia === "pro" && modalidad === "pro"
+        ? ps("planPro")
+        : guia === "measure"
+          ? mp("planLabel")
+          : (planLabel ?? "");
+  const nombres = {
+    overview: sb("overview"),
+    install: sb("install"),
+    proof: sb("proof"),
+    yourBench: sb("yourBench"),
+    verify: sb("verify"),
+    extracto: sb("extracto"),
+    team: sb("team"),
+    maquinas: sb("maquinas"),
+    account: sb("account"),
+    pill: planLabel ?? "",
+    plan: nombreDelPlan,
+    manage: sinFlecha(ps("managePlan")),
+    done: su("status.done"),
+    shadow: mp("card.shadowTitle"),
+    owner: eq("rolOwner"),
+    admin: eq("rolAdmin"),
+    billing: eq("rolBilling"),
+    member: eq("rolMember"),
+  };
   return (
     <header className="app-topbar" data-tour="topbar">
       <Link href="/dashboard" className="brand app-brand" aria-label={a("brandAria")}>
@@ -78,7 +125,10 @@ export async function AppTopbar({
         <UnTwiceLogo id="panel" />
       </Link>
       {orgName || planLabel ? (
-        <div className="app-ctx">
+        // `data-tour="plan"`: el paso de la guía que cuenta tu plan (en los de
+        // pago). A ≤520 px la barra esconde nombre y píldora, y la guía usa
+        // «Cuenta» en su lugar (`tour-pasos.ts`).
+        <div className="app-ctx" data-tour="plan">
           <span className="app-ctx-sep" aria-hidden>
             /
           </span>
@@ -92,7 +142,14 @@ export async function AppTopbar({
       ) : null}
       <div className="app-spacer" />
       <div className="app-account">
-        <TourGuide />
+        <TourGuide
+          guia={guia}
+          modalidad={modalidad}
+          rol={role ?? null}
+          ambito={ambito}
+          nombres={nombres}
+          limites={{ seats: LIMITES_MEDIR.asientos, requests: LIMITES_MEDIR.peticionesDiarias }}
+        />
         <LocaleSwitcher />
         {email ? (
           <CuentaMenu

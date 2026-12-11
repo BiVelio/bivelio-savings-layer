@@ -86,23 +86,87 @@
       "steps": {
         "welcome": {
           "title": "Benvenuto in UnTwice",
-          "body": "Questa dashboard mostra quanto spendi in LLM e quanto risparmia il layer, misurato sul tuo traffico. Ciò che non è misurato viene detto a parole, mai mostrato come uno zero."
+          "body": "Questa dashboard mostra quanto spendi in LLM e quanto risparmia il layer, misurato sul tuo traffico. Ciò che non è misurato viene detto a parole, mai mostrato come uno zero.",
+          "bodyPaid": "La tua organizzazione ha un piano a pagamento. Questa guida ti mostra, passo dopo passo, dove si trova ogni cosa che include e a cosa serve.",
+          "bodyMeasure": "La tua organizzazione usa la licenza gratuita Measure: il layer applica le sue leve e questa dashboard misura quanto risparmi, entro i limiti di Measure. Questa guida ti mostra dove si trova ogni cosa e, alla fine, cosa aggiunge un piano a pagamento.",
+          "bodySinPlan": "Al momento non hai nessuna licenza attiva, quindi questa dashboard non misura ancora nulla. Questa guida ti mostra dove si trova ogni cosa e come iniziare.",
+          "controls": "Vai avanti con «{next}» e torna indietro con «{prev}». Puoi chiuderla quando vuoi e riprenderla dal pulsante «{open}» nella barra in alto."
         },
-        "nav": {
-          "title": "Tre gruppi, un percorso",
-          "body": "Inizia porta alla panoramica e all'installazione. Risparmia riunisce la prova e l'estratto. La tua organizzazione contiene macchine e account."
+        "plan": {
+          "title": "Il tuo piano: {plan}",
+          "wherePill": "In alto, accanto al nome della tua organizzazione, l'etichetta «{pill}» ti ricorda sempre con quale piano lavora questa dashboard.",
+          "whereAccount": "In «{account}» vedi sempre con quale piano lavora la tua organizzazione.",
+          "howPro": "Pro si paga per postazione. Una postazione è una macchina o un'identità di servizio che usa il layer, non una persona: puoi invitare tutto il tuo team senza che cambi quanto paghi.",
+          "howTeam": "Team è una quota fissa che include già un certo numero di postazioni. Una postazione è una macchina o un'identità di servizio che usa il layer, non una persona: puoi invitare tutto il tuo team senza che cambi quanto paghi.",
+          "howOther": "La tua organizzazione paga con una formula propria. Come si calcola quanto paghi lo spiega «{extracto}», con i tuoi numeri.",
+          "paidMeasures": "Con un piano a pagamento, questa dashboard misura tutte le tue postazioni e tutto il tuo traffico, senza i limiti della licenza gratuita Measure.",
+          "manageYes": "Le postazioni, la carta e i dati di fatturazione si cambiano da «{account}»; lo vedrai alla fine di questa guida.",
+          "manageNo": "Le modifiche al piano, alle postazioni o al metodo di pagamento le fa chi ha il ruolo «{owner}», «{admin}» o «{billing}»."
+        },
+        "verdict": {
+          "title": "Quanto risparmi, a colpo d'occhio",
+          "body": "Questo dato principale riassume quanto hai speso in modelli linguistici e quanto ti ha fatto risparmiare il layer nel periodo scelto, misurato sul tuo traffico.",
+          "bodyOverview": "In «{overview}» la sezione dei risultati si apre con un dato principale che riassume quanto hai speso in modelli linguistici e quanto ti ha fatto risparmiare il layer nel periodo scelto, misurato sul tuo traffico.",
+          "range": "Con il selettore di periodo del dato principale cambi i giorni riassunti. Il periodo viaggia nell'indirizzo della pagina, così puoi condividerlo o tornarci.",
+          "words": "Ciò che non si può ancora misurare viene detto a parole, mai con uno zero: uno zero sarebbe una cifra inventata."
+        },
+        "medir": {
+          "title": "Il tuo risparmio con Measure",
+          "body": "Questa scheda separa il misurato dallo stimato. Il misurato viene dal contatore del tuo stesso fornitore; lo stimato sono le chiamate che il layer ha evitato, valutate a prezzo di listino.",
+          "bodyOverview": "In «{overview}», nella stessa sezione del dato principale, una scheda separa il misurato dallo stimato. Il misurato viene dal contatore del tuo stesso fornitore; lo stimato sono le chiamate che il layer ha evitato, valutate a prezzo di listino.",
+          "shadow": "Se qualche macchina si limita a osservare (un client meno recente o la modalità sola osservazione), compare anche «{shadow}»: è ipotetico, ha la sua etichetta e non si somma mai al tuo risparmio reale.",
+          "free": "Quello che risparmi con Measure non viene fatturato: la licenza è gratuita."
         },
         "setup": {
           "title": "Primi passi e i tuoi progressi",
-          "body": "Le tappe della messa in funzione le misura il prodotto. Selezionane una per aprire la sua istruzione: diventa completata solo quando arriva il segnale reale."
+          "body": "Questa scheda segue la tua messa in funzione tappa per tappa: l'account, la licenza, l'installazione del layer, la prima richiesta reale e il primo report. Premi una tappa per aprirne le istruzioni.",
+          "bodyEntryKeys": "In «{install}» trovi la guida all'installazione passo dopo passo: la tua licenza e la tua chiave, l'installazione del layer con l'SDK o con il gateway, e la prima richiesta reale.",
+          "bodyEntryView": "In «{install}» trovi la guida all'installazione passo dopo passo. Le chiavi le crea chi ha il ruolo «{owner}» o «{admin}»; da lì puoi seguire come procede la messa in funzione.",
+          "bodyEntry": "In «{install}» trovi la guida all'installazione passo dopo passo.",
+          "signal": "Ogni tappa passa a «{done}» solo quando il prodotto riceve il segnale reale; nessuno la spunta a mano."
         },
         "proof": {
           "title": "Prova ed evidenza",
-          "body": "Tre schede: il banco pubblico, il tuo A/B e il verificatore. I dati di riferimento non vengono mai presentati come tuoi."
+          "intro": "«{proof}» raccoglie, in tre schede, l'evidenza che il risparmio è reale.",
+          "bench": "«{proof}» mostra quanto ha misurato il banco di prova pubblico, con il suo intervallo: è un riferimento e non viene mai presentato come il tuo risparmio.",
+          "yourBench": "«{yourBench}» confronta, su un campione del tuo traffico, ogni richiesta ottimizzata con la stessa non ottimizzata, entrambe misurate dal tuo fornitore. Funziona quando attivi il campionamento di verifica.",
+          "verify": "«{verify}» calcola nel tuo browser quanto risparmieresti con i tuoi dati di utilizzo; nulla esce dalla pagina."
+        },
+        "extracto": {
+          "title": "Il tuo estratto",
+          "body": "«{extracto}» separa tre cose: quanto hai speso e risparmiato nel periodo, misurato; come viene fatturato il tuo contratto; e lo storico della commissione, una vecchia formula chiusa ai nuovi clienti.",
+          "fixed": "Con {plan} paghi una quota, che tu risparmi o no, e non c'è nessuna commissione su quanto risparmi.",
+          "other": "Lì vedi, con i tuoi numeri, la formula con cui viene fatturata la tua organizzazione."
         },
         "team": {
-          "title": "Il tuo team · Account e piano",
-          "body": "Invita persone e assegna i ruoli. Un membro non è una postazione: le postazioni sono macchine o identità di servizio. Consulta il piano, le postazioni e la fatturazione, e gestisci l'abbonamento da qui."
+          "title": "Il tuo team e i suoi ruoli",
+          "body": "In «{team}» inviti persone via email e scegli il loro ruolo: «{member}» vede la dashboard; «{billing}» può anche sottoscrivere e gestire la fatturazione; «{admin}» può fare tutto tranne trasferire la proprietà, che può fare solo «{owner}».",
+          "seats": "Una persona non è una postazione: le postazioni sono le macchine o le identità di servizio che usano il layer."
+        },
+        "machines": {
+          "title": "Macchine e postazioni",
+          "body": "In «{maquinas}» vedi ogni macchina o identità di servizio che usa il layer: sono le tue postazioni, e si contano per mese solare.",
+          "count": "Il numero accanto a «{maquinas}» indica quante delle postazioni che paghi sono in uso questo mese.",
+          "overage": "Se in un mese usi più postazioni di quelle sottoscritte, l'eccedenza si fattura alla chiusura del mese; in «{account}» vedi come, a seconda che tu paghi mensilmente o annualmente.",
+          "measure": "Measure misura fino a {seats, number} postazioni al mese. Se ne usi di più, il layer continua a risparmiare su tutte le tue macchine, ma la dashboard smette di misurare quelle oltre il limite."
+        },
+        "billing": {
+          "title": "Gestire il tuo piano",
+          "body": "In «{account}» vedi il tuo piano e le tue postazioni. Il pulsante «{manage}» apre il portale di pagamento di Stripe.",
+          "portal": "Lì cambi la carta, scarichi le fatture, correggi i dati di fatturazione e regoli il numero di postazioni.",
+          "cancel": "Puoi anche disdire: il piano resta attivo fino alla fine del periodo già pagato.",
+          "bodyOther": "In «{account}» vedi il tuo piano e le tue postazioni, e da lì si gestisce l'abbonamento della tua organizzazione."
+        },
+        "upgrade": {
+          "titleMeasure": "Cosa aggiunge un piano a pagamento",
+          "limits": "Measure è gratuito per un'organizzazione e misura fino a {seats, number} postazioni e {requests, number} richieste al giorno. Oltre quella soglia il layer continua a risparmiare, ma la dashboard smette di misurare l'eccedenza.",
+          "paid": "Un piano a pagamento toglie quei limiti e misura tutte le tue postazioni e tutto il tuo traffico. Ce ne sono due: Pro, che si paga per postazione, e Team, una quota fissa con postazioni incluse. Nessuno dei due applica commissioni su quanto risparmi.",
+          "buyYes": "Se ti serve, si sottoscrive in «{account}».",
+          "buyNo": "A sottoscriverlo è chi ha il ruolo «{owner}», «{admin}» o «{billing}».",
+          "titleSinPlan": "Come iniziare a misurare",
+          "none": "Senza una licenza attiva, questa dashboard non misura ancora nulla.",
+          "measureYes": "La licenza Measure è gratuita e non chiede una carta: la attivi in «{install}». Misura fino a {seats, number} postazioni e {requests, number} richieste al giorno.",
+          "measureNo": "La licenza Measure è gratuita e non chiede una carta; la attiva chi ha il ruolo «{owner}» o «{admin}». Misura fino a {seats, number} postazioni e {requests, number} richieste al giorno."
         },
         "account": {
           "title": "Account e piano",
@@ -110,7 +174,8 @@
         },
         "finish": {
           "title": "Ripetilo quando vuoi",
-          "body": "Questo tour riparte da «Guarda il tour», nella barra superiore di ogni pagina della dashboard."
+          "body": "Questo tour riparte da «Guarda il tour», nella barra superiore di ogni pagina della dashboard.",
+          "planChange": "Se cambi piano, la guida del nuovo piano ti comparirà una volta, per mostrarti cosa cambia."
         }
       }
     }
@@ -473,7 +538,7 @@
     "account": {
       "metaTitle": "Account · UnTwice",
       "eyebrow": "Account",
-      "title": "Il tuo account BiVelio",
+      "title": "Il tuo account UnTwice",
       "intro": "Un unico account per tutta la suite BiVelio."
     },
     "verdictHero": {
@@ -663,7 +728,7 @@
       "errNetwork": "Errore di rete — riprova.",
       "errNotRecognized": "Non riconosciuta — controlla eventuali errori di battitura, o crea una nuova chiave sopra.",
       "errUnexpected": "Risposta imprevista ({status}). Riprova tra un momento.",
-      "keyNoPlan": "Chiave riconosciuta, ma questa organizzazione non ha né una licenza né un abbonamento BiVelio attivo, quindi il suo utilizzo viene rifiutato. Abbonati o rinnova da Account, poi riprova.",
+      "keyNoPlan": "Chiave riconosciuta, ma questa organizzazione non ha né una licenza né un abbonamento UnTwice attivo, quindi il suo utilizzo viene rifiutato. Abbonati o rinnova da Account, poi riprova.",
       "keyLabel": "la tua chiave dell'account di servizio{suffix} — mostrata una sola volta, copiala ora",
       "passHint": "Passala come <code>serviceAccountKey</code>. È già compilata sotto — premi <b>Prova la mia chiave</b> per confermare che è attiva.",
       "creating": "Creazione in corso…",

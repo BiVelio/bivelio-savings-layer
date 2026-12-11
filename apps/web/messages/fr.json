@@ -86,23 +86,87 @@
       "steps": {
         "welcome": {
           "title": "Bienvenue dans UnTwice",
-          "body": "Ce tableau de bord montre ce que vous dépensez en LLM et ce que la couche économise, mesuré sur votre propre trafic. Ce qui n'est pas mesuré est dit en toutes lettres, jamais affiché comme un zéro."
+          "body": "Ce tableau de bord montre ce que vous dépensez en LLM et ce que la couche économise, mesuré sur votre propre trafic. Ce qui n'est pas mesuré est dit en toutes lettres, jamais affiché comme un zéro.",
+          "bodyPaid": "Votre organisation a un forfait payant. Cette visite vous montre, étape par étape, où se trouve chaque élément qu'il inclut et à quoi il sert.",
+          "bodyMeasure": "Votre organisation utilise la licence gratuite Measure : la couche applique ses leviers et ce tableau de bord mesure ce que vous économisez, dans les limites de Measure. Cette visite vous montre où se trouve chaque élément et, à la fin, ce qu'ajoute un forfait payant.",
+          "bodySinPlan": "Pour l'instant, vous n'avez aucune licence active : ce tableau de bord ne mesure donc encore rien. Cette visite vous montre où se trouve chaque élément et comment commencer.",
+          "controls": "Avancez avec « {next} » et revenez avec « {prev} ». Vous pouvez la fermer à tout moment et la reprendre depuis le bouton « {open} » de la barre du haut."
         },
-        "nav": {
-          "title": "Trois groupes, un parcours",
-          "body": "Commencer mène à l'aperçu et à l'installation. Économiser réunit la preuve et le relevé. Votre organisation regroupe les machines et le compte."
+        "plan": {
+          "title": "Votre forfait : {plan}",
+          "wherePill": "En haut, à côté du nom de votre organisation, l'étiquette « {pill} » vous rappelle à tout moment avec quel forfait fonctionne ce tableau de bord.",
+          "whereAccount": "Dans « {account} », vous voyez à tout moment avec quel forfait fonctionne votre organisation.",
+          "howPro": "Pro se paie par siège. Un siège est une machine ou une identité de service qui utilise la couche, pas une personne : vous pouvez inviter toute votre équipe sans que ce que vous payez change.",
+          "howTeam": "Team est un montant fixe qui inclut déjà un certain nombre de sièges. Un siège est une machine ou une identité de service qui utilise la couche, pas une personne : vous pouvez inviter toute votre équipe sans que ce que vous payez change.",
+          "howOther": "Votre organisation paie selon une formule qui lui est propre. « {extracto} » explique comment se calcule ce que vous payez, avec vos propres chiffres.",
+          "paidMeasures": "Avec un forfait payant, ce tableau de bord mesure tous vos sièges et tout votre trafic, sans les limites de la licence gratuite Measure.",
+          "manageYes": "Les sièges, la carte et les données de facturation se modifient depuis « {account} » ; vous verrez comment à la fin de cette visite.",
+          "manageNo": "Les changements de forfait, de sièges ou de moyen de paiement sont faits par une personne ayant le rôle « {owner} », « {admin} » ou « {billing} »."
+        },
+        "verdict": {
+          "title": "Vos économies, en un coup d'œil",
+          "body": "Ce chiffre principal résume ce que vous avez dépensé en modèles de langage et ce que la couche vous a fait économiser sur la période choisie, mesuré sur votre propre trafic.",
+          "bodyOverview": "Dans « {overview} », la partie des résultats commence par un chiffre principal qui résume ce que vous avez dépensé en modèles de langage et ce que la couche vous a fait économiser sur la période choisie, mesuré sur votre propre trafic.",
+          "range": "Le sélecteur de période du chiffre principal change les jours résumés. La période figure dans l'adresse de la page : vous pouvez la partager ou y revenir.",
+          "words": "Ce qui ne peut pas encore être mesuré est dit en toutes lettres, jamais affiché comme un zéro : un zéro serait un chiffre inventé."
+        },
+        "medir": {
+          "title": "Vos économies avec Measure",
+          "body": "Cette carte sépare le mesuré de l'estimé. Le mesuré vient du compteur de votre propre fournisseur ; l'estimé, ce sont les appels que la couche a évités, valorisés au prix catalogue.",
+          "bodyOverview": "Dans « {overview} », dans la même partie que le chiffre principal, une carte sépare le mesuré de l'estimé. Le mesuré vient du compteur de votre propre fournisseur ; l'estimé, ce sont les appels que la couche a évités, valorisés au prix catalogue.",
+          "shadow": "Si une machine ne fait qu'observer (un ancien client ou le mode observation seule), « {shadow} » apparaît aussi : c'est hypothétique, signalé comme tel, et jamais ajouté à vos économies réelles.",
+          "free": "Ce que vous économisez avec Measure n'est pas facturé : la licence est gratuite."
         },
         "setup": {
           "title": "Premiers pas et votre progression",
-          "body": "Les jalons de la mise en route sont mesurés par le produit. Sélectionnez-en un pour ouvrir ses instructions : il ne passe à terminé que lorsque le signal réel arrive."
+          "body": "Cette carte suit votre mise en route jalon par jalon : le compte, la licence, l'installation de la couche, la première vraie requête et le premier rapport. Sélectionnez un jalon pour ouvrir ses instructions.",
+          "bodyEntryKeys": "« {install} » contient le guide d'installation pas à pas : votre licence et votre clé, l'installation de la couche avec le SDK ou la passerelle, et la première vraie requête.",
+          "bodyEntryView": "« {install} » contient le guide d'installation pas à pas. Les clés sont créées par une personne ayant le rôle « {owner} » ou « {admin} » ; vous pouvez y suivre l'avancement de la mise en route.",
+          "bodyEntry": "« {install} » contient le guide d'installation pas à pas.",
+          "signal": "Chaque jalon passe à « {done} » uniquement quand le produit reçoit le vrai signal ; personne ne le coche à la main."
         },
         "proof": {
           "title": "Preuve et éléments vérifiables",
-          "body": "Trois onglets : le banc public, votre propre A/B et le vérificateur. Les données de référence ne sont jamais présentées comme les vôtres."
+          "intro": "« {proof} » rassemble, en trois onglets, les éléments qui prouvent que les économies sont réelles.",
+          "bench": "« {proof} » montre ce qu'a mesuré le banc d'essai public, avec son intervalle : c'est une référence, jamais présentée comme vos économies.",
+          "yourBench": "« {yourBench} » compare, sur un échantillon de votre propre trafic, chaque requête optimisée à la même requête non optimisée, toutes deux mesurées par votre fournisseur. Cela fonctionne dès que vous activez l'échantillonnage de vérification.",
+          "verify": "« {verify} » calcule dans votre navigateur combien vous économiseriez avec vos propres données d'usage ; rien ne quitte la page."
+        },
+        "extracto": {
+          "title": "Votre relevé",
+          "body": "« {extracto} » sépare trois choses : ce que vous avez dépensé et économisé sur la période, mesuré ; la façon dont votre contrat est facturé ; et l'historique de la commission, une ancienne formule fermée aux nouvelles souscriptions.",
+          "fixed": "Avec {plan}, vous payez un montant fixe, que vous économisiez ou non, et il n'y a aucune commission sur vos économies.",
+          "other": "Vous y voyez, avec vos chiffres, la formule selon laquelle votre organisation est facturée."
         },
         "team": {
-          "title": "Votre équipe · Compte et offre",
-          "body": "Invitez des personnes et attribuez des rôles. Un membre n'est pas un siège : les sièges sont des machines ou des identités de service. Consultez votre offre, vos sièges et la facturation, et gérez l'abonnement d'ici."
+          "title": "Votre équipe et ses rôles",
+          "body": "Dans « {team} », vous invitez des personnes par e-mail et choisissez leur rôle : « {member} » voit le tableau de bord ; « {billing} » peut en plus souscrire et gérer la facturation ; « {admin} » peut tout faire sauf transférer la propriété, ce que seul « {owner} » peut faire.",
+          "seats": "Une personne n'est pas un siège : les sièges sont les machines ou identités de service qui utilisent la couche."
+        },
+        "machines": {
+          "title": "Machines et sièges",
+          "body": "Dans « {maquinas} », vous voyez chaque machine ou identité de service qui utilise la couche : ce sont vos sièges, comptés par mois civil.",
+          "count": "Le chiffre à côté de « {maquinas} » indique combien des sièges que vous payez sont utilisés ce mois-ci.",
+          "overage": "Si, un mois, vous utilisez plus de sièges que souscrit, l'excédent est facturé à la clôture du mois ; « {account} » explique comment, selon que vous payez au mois ou à l'année.",
+          "measure": "Measure mesure jusqu'à {seats, number} sièges par mois. Au-delà, la couche continue d'économiser sur toutes vos machines, mais le tableau de bord cesse de mesurer celles qui dépassent cette limite."
+        },
+        "billing": {
+          "title": "Gérer votre forfait",
+          "body": "Dans « {account} », vous voyez votre forfait et vos sièges. Le bouton « {manage} » ouvre le portail de paiement de Stripe.",
+          "portal": "Vous y changez votre carte, téléchargez vos factures, corrigez vos données de facturation et ajustez le nombre de sièges.",
+          "cancel": "Vous pouvez aussi résilier : le forfait reste actif jusqu'à la fin de la période déjà payée.",
+          "bodyOther": "Dans « {account} », vous voyez votre forfait et vos sièges ; c'est là que se gère l'abonnement de votre organisation."
+        },
+        "upgrade": {
+          "titleMeasure": "Ce qu'ajoute un forfait payant",
+          "limits": "Measure est gratuit pour une organisation et mesure jusqu'à {seats, number} sièges et {requests, number} requêtes par jour. Au-delà, la couche continue d'économiser, mais le tableau de bord cesse de mesurer l'excédent.",
+          "paid": "Un forfait payant lève ces limites et mesure tous vos sièges et tout votre trafic. Il y en a deux : Pro, payé par siège, et Team, un montant fixe avec des sièges inclus. Aucun des deux ne prend de commission sur vos économies.",
+          "buyYes": "Si vous en avez besoin, vous pouvez souscrire dans « {account} ».",
+          "buyNo": "La souscription est faite par une personne ayant le rôle « {owner} », « {admin} » ou « {billing} ».",
+          "titleSinPlan": "Comment commencer à mesurer",
+          "none": "Sans licence active, ce tableau de bord ne mesure encore rien.",
+          "measureYes": "La licence Measure est gratuite et ne demande pas de carte : vous l'activez dans « {install} ». Elle mesure jusqu'à {seats, number} sièges et {requests, number} requêtes par jour.",
+          "measureNo": "La licence Measure est gratuite et ne demande pas de carte ; elle est activée par une personne ayant le rôle « {owner} » ou « {admin} ». Elle mesure jusqu'à {seats, number} sièges et {requests, number} requêtes par jour."
         },
         "account": {
           "title": "Compte et offre",
@@ -110,7 +174,8 @@
         },
         "finish": {
           "title": "À refaire quand vous voulez",
-          "body": "Cette visite redémarre depuis « Voir la visite », dans la barre supérieure de chaque page du tableau de bord."
+          "body": "Cette visite redémarre depuis « Voir la visite », dans la barre supérieure de chaque page du tableau de bord.",
+          "planChange": "Si vous changez de forfait, la visite du nouveau forfait s'affichera une fois, pour vous montrer ce qui change."
         }
       }
     }
@@ -473,7 +538,7 @@
     "account": {
       "metaTitle": "Compte · UnTwice",
       "eyebrow": "Compte",
-      "title": "Votre compte BiVelio",
+      "title": "Votre compte UnTwice",
       "intro": "Un seul compte pour toute la suite BiVelio."
     },
     "verdictHero": {
@@ -663,7 +728,7 @@
       "errNetwork": "Erreur réseau — veuillez réessayer.",
       "errNotRecognized": "Non reconnue — vérifiez les fautes de frappe, ou créez une nouvelle clé ci-dessus.",
       "errUnexpected": "Réponse inattendue ({status}). Réessayez dans un instant.",
-      "keyNoPlan": "Clé reconnue, mais cette organisation n'a ni licence ni abonnement BiVelio actif : son utilisation est donc refusée. Abonnez-vous ou renouvelez depuis l'onglet Compte, puis testez à nouveau.",
+      "keyNoPlan": "Clé reconnue, mais cette organisation n'a ni licence ni abonnement UnTwice actif : son utilisation est donc refusée. Abonnez-vous ou renouvelez depuis l'onglet Compte, puis testez à nouveau.",
       "keyLabel": "votre clé de compte de service{suffix} — affichée une seule fois, copiez-la maintenant",
       "passHint": "Transmettez-la comme <code>serviceAccountKey</code>. Elle est pré-remplie ci-dessous — cliquez sur <b>Tester ma clé</b> pour confirmer qu'elle est active.",
       "creating": "Création…",
