@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { FX_SOMBRA, periodoDe } from "@/lib/billing/extracto-sombra";
 import { calcularRitmo, DIAS_MINIMOS_PARA_PROYECTAR, VENTANA_RITMO_DIAS } from "@/lib/billing/ritmo";
+import { formatoDeImporte } from "@/lib/format/precio";
 
 import { Badge } from "@/vendor/affectui/badge-clean";
 
@@ -45,7 +46,9 @@ export async function RitmoCard({ usage }: { usage: UsageRollup[] }) {
   // EUR con el locale (igual que el extracto); USD con `money`, el formateador
   // determinista del cockpit — `toLocaleString` sin locale fijo ya rompió una
   // hidratación aquí (ver format.ts).
-  const eur = (n: number) => n.toLocaleString(locale, { style: "currency", currency: "EUR" });
+  // Con los millares siempre agrupados, como los precios (`formatoDeImporte`).
+  const eurFmt = formatoDeImporte(locale, { currency: "EUR" });
+  const eur = (n: number) => eurFmt.format(n);
   const p = r.proyeccion;
 
   const avance = Math.round((r.diasTranscurridos / r.diasDelPeriodo) * 100);

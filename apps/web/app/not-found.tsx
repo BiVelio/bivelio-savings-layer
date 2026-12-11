@@ -2,6 +2,8 @@ import "./globals.css";
 // La 404 es una página pública: lleva la piel de la familia UnTwice (`.ut`).
 import "./untwice.css";
 
+import { HOST_SITIO_PUBLICO } from "@/lib/hosts/reglas";
+
 import { LaminaDeUntwice } from "./components/LaminaDeUntwice";
 import { GUARDIAN_DE_UNTWICE } from "./components/piel";
 
@@ -18,7 +20,10 @@ import { GUARDIAN_DE_UNTWICE } from "./components/piel";
  * del sitio) con una línea en inglés. Pinta su propio <html>/<body> porque el
  * layout raíz es un paso a través: el <html> vive en el layout del idioma,
  * que aquí no se monta. `<a>` a secas y no el Link de next-intl: no hay
- * idioma que conservar; el middleware lo negocia al llegar a `/`.
+ * idioma que conservar. «Volver al inicio» va a la portada de untwice.com sin
+ * idioma, que lo negocia allí (GET, 11-12-2026: con `Accept-Language: ca`,
+ * 307 a /ca/; sin él, a /en/). Antes era `/`, que en app.untwice.com acababa
+ * en el acceso y en savings.bivelio.com, en un 308 a esa misma portada.
  *
  * Con la cara de UnTwice (nivel 2c): la cifra en el degradado de la ruta y el
  * guardián de untwice.com, como la 404 de cada idioma (`.ut-nf`, untwice.css).
@@ -43,7 +48,7 @@ export default function RootNotFound() {
                 Esta página no existe o se ha movido. <span lang="en">This page doesn&apos;t exist or has moved.</span>
               </p>
               <div className="nf-acciones">
-                <a className="btn btn-primary btn-lg" href="/">
+                <a className="btn btn-primary btn-lg" href={`https://${HOST_SITIO_PUBLICO}/`}>
                   ← Volver al inicio · <span lang="en">Back to home</span>
                 </a>
               </div>

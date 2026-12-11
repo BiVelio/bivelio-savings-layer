@@ -245,7 +245,23 @@ describe("el aviso, tal como lo lee quien llega desde las tarjetas (tarifas de s
     const proAnual = lineas(await pintar("es", { plan: "pro", periodo: "yearly" }, { oferta: true, tarifas: RESPALDO }));
     expect(legible(proAnual.precio!)).toBe("22,50 € / asiento / año · el primer año, después 150 €");
     const teamAnual = lineas(await pintar("es", { plan: "equipo", periodo: "yearly" }, { oferta: true, tarifas: RESPALDO }));
-    expect(legible(teamAnual.precio!)).toBe("193,50 € / año con 10 asientos · el primer año, después 1290 €");
+    // «1.290 €», con el punto de millares, como untwice.com/es/pricing/ (formatoDeImporte, lib/format/precio.ts).
+    expect(legible(teamAnual.precio!)).toBe("193,50 € / año con 10 asientos · el primer año, después 1.290 €");
+  });
+
+  it("los importes, con las convenciones de cada idioma y los millares siempre agrupados: Team al año en es, ca, fr y de, con y sin la oferta", async () => {
+    const CASOS: [string, string, string][] = [
+      ["es", "1.290 € / año con 10 asientos · no se añade IVA", "193,50 € / año con 10 asientos · el primer año, después 1.290 €"],
+      ["ca", "1.290 € / any amb 10 seients · no s'afegeix IVA", "193,50 € / any amb 10 seients · el primer any, després 1.290 €"],
+      ["fr", "1 290 € / an avec 10 sièges · pas de TVA", "193,50 € / an avec 10 sièges · la première année, puis 1 290 €"],
+      ["de", "1.290 € / Jahr mit 10 Seats · keine MwSt.", "193,50 € / Jahr mit 10 Seats · erstes Jahr, danach 1.290 €"],
+    ];
+    for (const [loc, sin, con] of CASOS) {
+      const normal = lineas(await pintar(loc, { plan: "equipo", periodo: "yearly" }, { tarifas: RESPALDO }));
+      expect(legible(normal.precio!), loc).toBe(sin);
+      const rebajado = lineas(await pintar(loc, { plan: "equipo", periodo: "yearly" }, { oferta: true, tarifas: RESPALDO }));
+      expect(legible(rebajado.precio!), loc).toBe(con);
+    }
   });
 
   it("en · con la oferta: Pro y Team", async () => {

@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import ResetPasswordForm from "@/app/components/ResetPasswordForm";
 import { AccesoShell } from "@/app/components/acceso/AccesoShell";
+import { metadatosDeAcceso } from "@/app/components/acceso/metadatos";
 import { cookiesDelAcceso } from "@/app/components/acceso/cookies-del-acceso";
 import { EnlaceConDestino } from "@/app/components/acceso/EnlaceConDestino";
 import { IntroDeAcceso } from "@/app/components/acceso/PersonajeDeAcceso";
@@ -14,9 +15,10 @@ import "@/vendor/affectui/affectui-acceso.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "auth" });
-  // Pantalla de aplicación, no de marketing: fuera del índice.
-  return { title: t("newPasswordTitle"), robots: { index: false, follow: false } };
+  // Título, descripción en su idioma y vista previa al compartir (imagen de
+  // untwice.com). Ver app/components/acceso/metadatos.ts. Pantalla de
+  // aplicación, no de marketing: fuera del índice, y el candado, aquí a la vista.
+  return { ...(await metadatosDeAcceso(locale, "reset-password")), robots: { index: false, follow: false } };
 }
 
 export default async function ResetPasswordPage({ params }: { params: Promise<{ locale: string }> }) {

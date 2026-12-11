@@ -50,9 +50,9 @@ describe("UnTwice family skin · which routes wear it", () => {
     expect(esPaginaPublica("/dashboards")).toBe(true);
   });
 
-  it("untwice.com is linked in English or Spanish only", () => {
-    expect(urlDeUntwice("es")).toBe("https://untwice.com/es/");
-    for (const l of ["en", "ca", "de", "fr", "id", "it", "nl", "pl", "pt", "tr", "vi"]) expect(urlDeUntwice(l)).toBe("https://untwice.com/en/");
+  it("untwice.com is linked in the four languages it publishes (en, es, ca, fr); every other locale lands on English", () => {
+    for (const l of ["en", "es", "ca", "fr"]) expect(urlDeUntwice(l)).toBe(`https://untwice.com/${l}/`);
+    for (const l of ["de", "id", "it", "nl", "pl", "pt", "tr", "vi"]) expect(urlDeUntwice(l)).toBe("https://untwice.com/en/");
   });
 });
 

@@ -211,6 +211,8 @@
   "auth": {
     "signinTitle": "Masuk · UnTwice",
     "signupTitle": "Buat akun Anda · UnTwice",
+    "metaDescriptionSignin": "Masuk ke akun UnTwice Cloud Anda: dasbor menunjukkan berapa yang Anda hemat untuk AI, dengan struk untuk setiap panggilan.",
+    "metaDescriptionSignup": "Buat akun UnTwice Cloud Anda dan mulai gratis dengan Measure, tanpa kartu. Gunakan kembali jawaban yang sudah Anda bayar, dengan struk untuk setiap panggilan.",
     "welcomeBack": "Masuk",
     "loginSubtitle": "Satu akun untuk UnTwice, BiVelio Shield, dan Privacy.",
     "loginSubtitleSinSuite": "Masuk dengan email kerja Anda.",
@@ -293,6 +295,7 @@
     "openSourceCta": "Pasang mesin open source tanpa akun",
     "newPasswordHeading": "Pilih kata sandi baru",
     "newPasswordTitle": "Kata sandi baru · UnTwice",
+    "metaDescriptionNewPassword": "Pilih kata sandi baru untuk akun UnTwice Cloud Anda.",
     "resetTabTitle": "Atur ulang kata sandi · UnTwice",
     "escena": {
       "linea1": "Mengapa membayar",

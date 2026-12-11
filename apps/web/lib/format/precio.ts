@@ -35,8 +35,7 @@ const SIN_DECIMALES = new Set([
 export function formatearPrecio(locale: string, importe: Importe): string {
   const codigo = importe.currency.toUpperCase();
   const divisor = SIN_DECIMALES.has(importe.currency.toLowerCase()) ? 1 : 100;
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
+  return formatoDeImporte(locale, {
     currency: codigo,
     // Oculta los decimales SOLO si son cero: "4 €" se lee mejor que "4,00 €" en una
     // tarjeta de precio, pero el día que el importe sea 4,50 € se muestra entero. Un
@@ -44,4 +43,25 @@ export function formatearPrecio(locale: string, importe: Importe): string {
     // lo que este módulo existe para evitar.
     trailingZeroDisplay: "stripIfInteger",
   }).format(importe.amount / divisor);
+}
+
+/**
+ * EL FORMATO DE UN IMPORTE en el idioma de la página: el `Intl.NumberFormat`
+ * de ese idioma (su separador de millares y de decimales, el lugar y el
+ * espacio del símbolo), con los millares SIEMPRE agrupados.
+ *
+ * POR QUÉ «always» (11-12-2026, auditoría final). Para es, it y pl la regla
+ * por defecto de CLDR (`minimumGroupingDigits: 2`) no agrupa las cifras de
+ * cuatro dígitos: el alta en español decía «1290 € / año» y untwice.com/es/pricing/
+ * dice «1.290 €». Con «always», la app dice lo mismo que el sitio en los cuatro
+ * idiomas que publica (GET, 11-12-2026: «€1,290», «1.290 €», «1.290 €» y
+ * «1 290 €» en en, es, ca y fr) y agrupa igual en los otros ocho
+ * (de «1.290 €», it «1.290 €», pt «€ 1.290», nl «€ 1.290», pl «1 290 €»,
+ * tr «€1.290», id «€1.290», vi «1.290 €»). Las cifras de tres dígitos no cambian.
+ *
+ * Solo en el SERVIDOR, como `formatearPrecio` (ver arriba): «always» es de
+ * Intl.NumberFormat v3 y un navegador viejo lo leería como `true`.
+ */
+export function formatoDeImporte(locale: string, opciones: Intl.NumberFormatOptions & { currency: string }): Intl.NumberFormat {
+  return new Intl.NumberFormat(locale, { ...opciones, style: "currency", useGrouping: "always" });
 }
