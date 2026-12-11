@@ -30,7 +30,13 @@ const leer = (ruta: string) => readFileSync(fileURLToPath(new URL(ruta, RAIZ)), 
 const DIR = new URL(".", import.meta.url).pathname;
 
 const readme = leer("README.md");
-const readmePypi = leer("packages/python/README.md");
+// Desde la 1.2.7 la página de PyPI lleva el README de la raíz entero
+// (scripts/readme-pypi.ts): lo que dice el cliente de Python se busca solo en sus
+// secciones, entre las marcas python-client, o cualquier frase del README de la
+// raíz lo daría por bueno.
+const readmePypi = [...leer("packages/python/README.md").matchAll(/<!-- python-client:start -->([\s\S]*?)<!-- python-client:end -->/g)]
+  .map((m) => m[1]!)
+  .join("\n\n");
 const ayuda = leer("gateway/bin.ts");
 const crear = leer("src/pipeline/create.ts");
 

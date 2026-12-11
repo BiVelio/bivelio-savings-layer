@@ -5,6 +5,7 @@ import { describe, it, expect } from "vitest";
 
 import { APARTADOS_MOVIDOS, GUIAS_DEL_README } from "./helpers/guias-del-readme.js";
 import { precioDeLista, precioDeListaPropio } from "../src/pricing/catalogo.js";
+import { seccionesMarcadas } from "../scripts/readme-pypi.js";
 
 /**
  * EL README ES LA PÁGINA DE NPM, Y NPM LO CORTA A 64 KiB (auditoría P7).
@@ -268,7 +269,8 @@ describe("el README dice lo que el paper y la web sostienen", () => {
     expect(plano).toContain("**Exploratory live A/B (20 requests per arm)**");
     expect(plano).not.toMatch(/\*\*82[.,]76/);
     expect(plano).not.toMatch(/no quality loss/i);
-    const python = leer("packages/python/README.md").replace(/\s+/g, " ");
+    // Solo las secciones del cliente: la página de PyPI lleva además el README de la raíz entero.
+    const python = seccionesMarcadas(leer("packages/python/README.md")).join(" ").replace(/\s+/g, " ");
     expect(python).toContain("exploratory live A/B (20 requests per arm)");
     expect(python).not.toMatch(/> Live A\/B/);
   });
@@ -431,8 +433,10 @@ describe("el CHANGELOG va en inglés y la ficha de PyPI no pide una clave ni se 
   it("⛔ el README de PyPI no pone la clave de servicio como paso obligatorio para arrancar", () => {
     const py = leer("packages/python/README.md");
     expect(py).not.toMatch(/^export BIVELIO_SERVICE_KEY=/m);
-    expect(py).toContain("# export BIVELIO_SERVICE_KEY=…   # optional: adds the cloud dashboard");
-    expect(py).toMatch(/No keys required/);
+    // Lo que tiene que decir, en las secciones del cliente (la página lleva además el README de la raíz).
+    const cliente = seccionesMarcadas(py).join("\n\n");
+    expect(cliente).toContain("# export BIVELIO_SERVICE_KEY=…   # optional: adds the cloud dashboard");
+    expect(cliente).toMatch(/No keys required/);
   });
 });
 

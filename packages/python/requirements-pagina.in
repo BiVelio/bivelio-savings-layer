@@ -1,0 +1,6 @@
+# SOLO para ver packages/python/README.md como lo pinta pypi.org (docs/PUBLICAR-PYPI.md):
+# las versiones que fija pypi/warehouse en requirements/main.txt. No se usa para publicar.
+# Se compila con hashes: uv pip compile --universal --generate-hashes -p 3.10 requirements-pagina.in -o requirements-pagina.txt
+readme-renderer[md]==46.0
+comrak==0.0.16
+nh3==0.3.8
