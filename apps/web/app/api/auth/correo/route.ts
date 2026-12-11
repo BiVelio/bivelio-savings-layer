@@ -6,9 +6,12 @@ import {
   elegirMarca,
   idiomaDe,
   construirEnlace,
+  enviosDe,
   sirveProducto,
   VAR_SIN_PRIVACY,
   type CargaHook,
+  type EnvioAuth,
+  type PapelEnvio,
 } from "@/lib/correo/auth-hook";
 import { componerCorreoAuth } from "@/lib/correo/auth-plantillas";
 import { remitenteDe, responderA } from "@/lib/correo/remitente";
@@ -31,6 +34,12 @@ import { alertar } from "@/lib/observabilidad/alerta";
  * autenticación, y se verifica ANTES de leer nada del cuerpo. Sin firma válida
  * esta ruta no revela ni que existe una cuenta: 401 seco. El token_hash que
  * llega JAMÁS se registra (un log con token_hash es una cuenta ajena abierta).
+ *
+ * UN CORREO, O DOS. Casi siempre sale uno, a `user.email`. El cambio de correo
+ * (email_change) va a la dirección NUEVA, y con «Secure email change» también a
+ * la actual, cada uno con su enlace: quién recibe qué lo decide enviosDe
+ * (lib/correo/auth-hook.ts), que explica por qué los nombres de los campos del
+ * hook engañan.
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -67,10 +76,16 @@ export async function POST(req: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Invalid payload." }, { status: 400 });
   }
 
-  const destinatario = carga.user?.email ?? "";
   const datos = carga.email_data ?? {};
   const accion = datos.email_action_type ?? "";
-  if (!destinatario || !accion) {
+  // A quién va cada correo. Sin destinatario no sale nada: un email_change sin
+  // `user.new_email` NUNCA cae en `user.email` (ver enviosDe).
+  const envios = accion ? enviosDe(carga) : [];
+  if (envios.length === 0) {
+    if (accion === "email_change") {
+      // Sin dirección ni token en el log.
+      console.error("[auth/correo] email_change sin destinatario (user.new_email, o user.email con Secure email change): no se envía nada");
+    }
     return NextResponse.json({ error: "Invalid payload." }, { status: 400 });
   }
 
@@ -91,20 +106,6 @@ export async function POST(req: Request): Promise<NextResponse> {
   // Privacy o BiVelio Shield: el nombre del dominio al que lleva el enlace.
   const marca = elegirMarca(producto, datos.redirect_to);
   const idioma = idiomaDe(datos.redirect_to);
-  // Con token_hash hay enlace; sin él (reauthentication) se muestra el código.
-  const enlace = datos.token_hash
-    ? construirEnlace(producto, datos.redirect_to, datos.token_hash, accion)
-    : "";
-
-  const { asunto, html, texto } = componerCorreoAuth({
-    producto,
-    marca,
-    accion,
-    idioma,
-    enlace,
-    codigo: enlace ? undefined : datos.token,
-    destinatario,
-  });
 
   const clave = process.env.RESEND_API_KEY;
   if (!clave) {
@@ -115,43 +116,124 @@ export async function POST(req: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Email provider not configured." }, { status: 500 });
   }
 
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { authorization: `Bearer ${clave}`, "content-type": "application/json" },
-      body: JSON.stringify({
-        from: remitenteDe(producto),
-        reply_to: responderA(),
-        to: [destinatario],
-        subject: asunto,
-        html,
-        text: texto,
-      }),
-      signal: AbortSignal.timeout(8_000),
+  /**
+   * UN correo por Resend. No lanza ni avisa: devuelve qué pasó, y quien la llama
+   * decide qué se registra (nunca la dirección ni el token).
+   */
+  const mandar = async (envio: EnvioAuth): Promise<Resultado> => {
+    // Con token_hash hay enlace; sin él (reauthentication) se muestra el código.
+    const enlace = envio.tokenHash
+      ? construirEnlace(producto, datos.redirect_to, envio.tokenHash, accion)
+      : "";
+
+    const { asunto, html, texto } = componerCorreoAuth({
+      producto,
+      marca,
+      accion,
+      idioma,
+      enlace,
+      codigo: enlace ? undefined : envio.codigo,
+      destinatario: envio.destinatario,
     });
-    if (!res.ok) {
+
+    const cabecerasResend: Record<string, string> = { authorization: `Bearer ${clave}`, "content-type": "application/json" };
+    // Solo en el cambio de correo. Lo ÚNICO que evita es que una REPETICIÓN de
+    // la misma petición firmada (mismo webhook-id, dentro de los 5 minutos de
+    // tolerancia de la firma) vuelva a mandar los correos. NO deduplica los
+    // reintentos de GoTrue: cada intento lleva un webhook-id NUEVO (`msgID :=
+    // uuid.Must(uuid.NewV4())` dentro del bucle `for i := range o.hookRetries`,
+    // supabase/auth internal/hooks/hookshttp/hookshttp.go), y GoTrue solo
+    // reintenta ante un error de red que no sea de plazo o un 429/503 con
+    // retry-after, nunca ante nuestro 500. Las demás acciones mandan la petición
+    // de siempre, tal cual.
+    if (accion === "email_change" && cabeceras.id) {
+      cabecerasResend["Idempotency-Key"] = `${cabeceras.id}:${envio.papel}`;
+    }
+
+    try {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: cabecerasResend,
+        body: JSON.stringify({
+          from: remitenteDe(producto),
+          reply_to: responderA(),
+          to: [envio.destinatario],
+          subject: asunto,
+          html,
+          text: texto,
+        }),
+        signal: AbortSignal.timeout(8_000),
+      });
+      return res.ok ? { ok: true } : { ok: false, status: res.status };
+    } catch (err) {
+      return { ok: false, error: err };
+    }
+  };
+
+  if (accion !== "email_change") {
+    // Todas las demás acciones: UN correo, y un fallo se cuenta como siempre.
+    const r = await mandar(envios[0]!);
+    if (r.ok) return NextResponse.json({});
+    if ("status" in r) {
       // Sin destinatario ni token en el log: basta el tipo y el estado para operar.
-      console.error(`[auth/correo] Resend devolvió ${res.status} para ${accion} (${producto}/${idioma})`);
+      console.error(`[auth/correo] Resend devolvió ${r.status} para ${accion} (${producto}/${idioma})`);
       // «Habrá que controlarlo» (dueño, 02-09, tras el día en que el límite de
       // 2 correos/hora dejó registros sin correo EN SILENCIO): un fallo de
       // envío es un cliente que no puede entrar — alerta, no solo log. Un 429
       // de Resend además huele a tope de plan: la alerta lo dice.
       await alertar({
-        nivel: res.status === 429 ? "critico" : "aviso",
-        asunto: `auth/correo: Resend devolvió ${res.status} (${accion})${res.status === 429 ? " — ¿tope del plan de Resend?" : ""}`,
-        detalle: { accion, producto, idioma, status: res.status },
+        nivel: r.status === 429 ? "critico" : "aviso",
+        asunto: `auth/correo: Resend devolvió ${r.status} (${accion})${r.status === 429 ? " — ¿tope del plan de Resend?" : ""}`,
+        detalle: { accion, producto, idioma, status: r.status },
       });
-      return NextResponse.json({ error: "Could not send the email." }, { status: 500 });
+    } else {
+      console.error("[auth/correo] envío falló:", r.error instanceof Error ? r.error.name : r.error);
+      await alertar({
+        nivel: "aviso",
+        asunto: "auth/correo: envío a Resend falló (red/timeout)",
+        detalle: { accion, producto, error: nombreDelError(r.error) },
+      });
     }
-  } catch (err) {
-    console.error("[auth/correo] envío falló:", err instanceof Error ? err.name : err);
-    await alertar({
-      nivel: "aviso",
-      asunto: "auth/correo: envío a Resend falló (red/timeout)",
-      detalle: { accion, producto, error: err instanceof Error ? err.name : String(err) },
-    });
     return NextResponse.json({ error: "Could not send the email." }, { status: 500 });
   }
 
-  return NextResponse.json({});
+  // EL CAMBIO DE CORREO: sus correos (uno o dos) salen A LA VEZ. GoTrue le da al
+  // hook entero 5 s (defaultHTTPHookTimeout, hookshttp.go); uno detrás de otro,
+  // dos envíos lentos se los comerían. Se intentan siempre todos —en el array y
+  // en los logs, primero la dirección NUEVA— y si falla cualquiera, 500 como
+  // siempre: GoTrue no guarda el cambio y descarta los dos tokens, así que el
+  // correo que sí hubiera salido lleva un enlace que ya no vale, y la persona
+  // vuelve a pedir el cambio entero.
+  const resultados = await Promise.allSettled(envios.map((e) => mandar(e)));
+  const enviados: PapelEnvio[] = [];
+  const fallidos: ({ papel: PapelEnvio; status: number } | { papel: PapelEnvio; error: string })[] = [];
+  resultados.forEach((r, i) => {
+    const papel = envios[i]!.papel;
+    if (r.status === "rejected") fallidos.push({ papel, error: nombreDelError(r.reason) });
+    else if (r.value.ok) enviados.push(papel);
+    else if ("status" in r.value) fallidos.push({ papel, status: r.value.status });
+    else fallidos.push({ papel, error: nombreDelError(r.value.error) });
+  });
+  if (fallidos.length === 0) return NextResponse.json({});
+
+  // Qué mitad falló y por qué; sin destinatario ni token.
+  const queFallo = fallidos.map(
+    (f) => `${accion}/${f.papel} (${"status" in f ? `Resend ${f.status}` : `red/timeout: ${f.error}`})`,
+  );
+  for (const q of queFallo) console.error(`[auth/correo] no salió ${q} (${producto}/${idioma})`);
+  const conTope = fallidos.some((f) => "status" in f && f.status === 429);
+  await alertar({
+    nivel: conTope ? "critico" : "aviso",
+    asunto: `auth/correo: el cambio de correo no salió entero — falló ${queFallo.join(" y ")}${conTope ? " — ¿tope del plan de Resend?" : ""}`,
+    detalle: { accion, producto, idioma, fallidos, enviados },
+  });
+  return NextResponse.json({ error: "Could not send the email." }, { status: 500 });
+}
+
+/** Lo que devuelve un envío a Resend: bien, un estado HTTP de error, o la red caída. */
+type Resultado = { ok: true } | { ok: false; status: number } | { ok: false; error: unknown };
+
+/** Lo que se registra de un error: su nombre (TypeError, TimeoutError…), nunca su contenido entero. */
+function nombreDelError(err: unknown): string {
+  return err instanceof Error ? err.name : String(err);
 }

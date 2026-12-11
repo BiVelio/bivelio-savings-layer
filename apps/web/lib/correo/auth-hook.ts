@@ -306,12 +306,96 @@ export function construirEnlace(
 
 /** La carga útil del hook, en lo que usamos de ella. */
 export interface CargaHook {
-  user?: { email?: string };
+  user?: {
+    /** La dirección de la cuenta (en email_change, la ACTUAL). */
+    email?: string;
+    /**
+     * La dirección NUEVA de un cambio de correo pendiente (models.User.EmailChange,
+     * json `new_email`). Puede venir en CUALQUIER acción si hay un cambio a medias:
+     * solo email_change la usa (enviosDe).
+     */
+    new_email?: string;
+  };
   email_data?: {
     token?: string;
     token_hash?: string;
+    /** Solo en email_change con «Secure email change» activado. Ver enviosDe. */
+    token_new?: string;
+    /** Solo en email_change con «Secure email change» activado. Ver enviosDe. */
+    token_hash_new?: string;
     redirect_to?: string;
     email_action_type?: string;
     site_url?: string;
   };
+}
+
+/** Para quién es cada correo: el de siempre, o una de las dos mitades de un cambio de correo. */
+export type PapelEnvio = "unico" | "actual" | "nuevo";
+
+/** Un correo que hay que mandar: a quién, con qué enlace o código, y qué papel juega. */
+export interface EnvioAuth {
+  destinatario: string;
+  /** El token_hash del enlace; vacío si el correo solo lleva código (reauthentication). */
+  tokenHash: string;
+  /** El código de un solo uso, que se enseña cuando no hay enlace. */
+  codigo: string | undefined;
+  papel: PapelEnvio;
+}
+
+/**
+ * QUÉ CORREOS SALEN DE UNA CARGA DEL HOOK, y a quién. Función PURA.
+ *
+ * Toda acción que no sea email_change: UN correo a `user.email` con `token_hash`
+ * y `token`, exactamente lo de siempre (papel «unico»).
+ *
+ * email_change es la excepción, y tiene trampa. La documentación del Send Email
+ * Hook (https://supabase.com/docs/guides/auth/auth-hooks/send-email-hook, leída
+ * el 10-12-2026) lo dice así, literal:
+ *
+ *   «Caution: The token hash field names are reversed due to backward compatibility.»
+ *   «- `token_hash_new` → use with the current email address (`user.email`) and `token`»
+ *   «- `token_hash` → use with the new email address (`user.new_email`) and `token_new`»
+ *   «Do not assume the `_new` suffix refers to the new email address.»
+ *
+ * y GoTrue lo confirma (internal/api/mail.go, sendEmail, comentario
+ * «BUG(cstockton)»: TokenHashNew = Hash(CurEmail, Token), TokenHash =
+ * Hash(NewEmail, TokenNew)). Por eso:
+ *
+ *  - «Secure email change» ACTIVADO (llega `token_hash_new`): DOS correos, los
+ *    dos con verificación de tipo email_change, cada uno con su pareja cruzada:
+ *      a la NUEVA  (`user.new_email`) → enlace `token_hash`,     código `token_new`;
+ *      a la ACTUAL (`user.email`)     → enlace `token_hash_new`, código `token`.
+ *    El cambio solo se completa cuando se confirman los dos.
+ *  - DESACTIVADO (sin `token_hash_new`): UN correo, a la NUEVA, con `token_hash`
+ *    y `token` (GoTrue pone ahí el código y el hash de la dirección nueva; la doc
+ *    admite también `token_new`: «Use `token` with `token_hash` or `token_new`
+ *    with `token_hash`, depending on which fields are present in the payload.»).
+ *  - Sin `user.new_email`: NINGUNO (la ruta responde 400). Nunca se cae a
+ *    `user.email`: eso es justo el error que esto corrige — mandar a la
+ *    dirección vieja el enlace que confirma la nueva la da por buena sin haberla
+ *    probado.
+ *
+ * El orden importa: primero la NUEVA. Si esa dirección no admite correo, falla
+ * antes de molestar a la actual con un cambio que no va a poder completarse.
+ */
+export function enviosDe(carga: CargaHook): EnvioAuth[] {
+  const actual = carga.user?.email ?? "";
+  const datos = carga.email_data ?? {};
+  if (datos.email_action_type !== "email_change") {
+    if (!actual) return [];
+    return [{ destinatario: actual, tokenHash: datos.token_hash ?? "", codigo: datos.token, papel: "unico" }];
+  }
+
+  const nueva = carga.user?.new_email ?? "";
+  if (!nueva) return [];
+  if (datos.token_hash_new) {
+    // GoTrue solo manda token_hash_new si la cuenta TIENE dirección actual; sin
+    // ella, un correo solo a la nueva dejaría el cambio sin poder completarse.
+    if (!actual) return [];
+    return [
+      { destinatario: nueva, tokenHash: datos.token_hash ?? "", codigo: datos.token_new, papel: "nuevo" },
+      { destinatario: actual, tokenHash: datos.token_hash_new, codigo: datos.token, papel: "actual" },
+    ];
+  }
+  return [{ destinatario: nueva, tokenHash: datos.token_hash ?? "", codigo: datos.token || datos.token_new, papel: "nuevo" }];
 }

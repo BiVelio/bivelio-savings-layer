@@ -15,7 +15,13 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
  *     tocar nada (81434f5e) y no se han regenerado después — salvo las de
  *     Savings, que cambiaron A PROPÓSITO el 10-12-2026 cuando sus correos pasaron
  *     a ser de UnTwice (carcasa, copy y remitente; pedido del dueño). Las de
- *     Privacy/Shield y GPOS siguen siendo las de 81434f5e.
+ *     Privacy/Shield y GPOS siguen siendo las de 81434f5e — salvo la de
+ *     «shield · email_change · es», que cambió A PROPÓSITO el 10-12-2026 al
+ *     arreglar el cambio de correo (enviosDe en lib/correo/auth-hook.ts): su
+ *     carga lleva ahora `user.new_email` y el correo va a ESA dirección, no a
+ *     `user.email`. Lo único que cambia en lo entregado a Resend es `to`; el
+ *     asunto, el HTML y el texto son los de antes (se fija abajo). Si se mueve
+ *     la huella de cualquier OTRA acción, es un error.
  *  2. Un redirect a app.untwice.com recibe la plantilla de Savings, no la de GPOS.
  *  3. El remitente propio de Savings no cambia nada mientras su variable esté
  *     vacía, y con ella puesta no toca ni a Shield ni a GPOS.
@@ -85,11 +91,17 @@ interface Caso {
   /** Sin token_hash el correo enseña el código (reauthentication). */
   sinEnlace?: boolean;
   siteUrl?: string;
+  /** Un cambio de correo a medias: GoTrue manda `user.new_email` en CUALQUIER acción. */
+  nuevaPendiente?: boolean;
 }
 
+/** La dirección nueva de un cambio de correo (email_change siempre la lleva). */
+const NUEVA = "nueva@ejemplo.com";
+
 function carga(c: Caso): string {
+  const conNueva = c.accion === "email_change" || c.nuevaPendiente;
   return JSON.stringify({
-    user: { email: "persona@ejemplo.com" },
+    user: { email: "persona@ejemplo.com", ...(conNueva ? { new_email: NUEVA } : {}) },
     email_data: {
       token: "123456",
       ...(c.sinEnlace ? {} : { token_hash: "th_congelado" }),
@@ -183,7 +195,7 @@ describe("los correos de siempre, byte a byte", () => {
         "savings · recovery · de": "d2a881d2c6c11aac14a2e7b27b72d6c5c83a6cc4f32b51d4fdc2b779d6b10e2a",
         "savings · signup · en": "6fa43996807c04319d61df910205f4d26de6d799120b8cf2bc976f97e08b8273",
         "savings · signup · es": "bd166ea984dc1439931cb5b688602b9d9c4ed981848abc89271e17a7166e7c4b",
-        "shield · email_change · es": "85828f244760183096af4a418607a044364902fb23bf8bb201b292c7017fb41c",
+        "shield · email_change · es": "f50d21077df16f9c0fe9480ae07b31c83388f284e817bf13aeea1913134f6c51",
         "shield · invite · en": "dd3b482e3658b442b87bee165a03d5ccb284b96eb3415658ed745edac6cc7b13",
         "shield · magiclink · ca": "d49825c4f5be3778e9e792253211d50e62311d85635956f8b6e2eb05182a5327",
         "shield · preview": "633f529b4ad8344786d7bd8e225261d550e2920921a2e051212ea7acb46dac21",
@@ -204,6 +216,27 @@ describe("los correos de siempre, byte a byte", () => {
       );
       expect(cuerpo.reply_to, nombre).toBe("support@bivelio.com");
     }
+  });
+
+  it("el cambio de correo de Shield (10-12-2026): solo cambia `to`; con el destinatario de antes, la huella de 81434f5e", async () => {
+    const { crudo, cuerpo } = await enviar(DE_SIEMPRE["shield · email_change · es"]!);
+    expect(cuerpo.to).toEqual([NUEVA]);
+    const conElDeAntes = crudo.replace(`"to":["${NUEVA}"]`, `"to":["persona@ejemplo.com"]`);
+    expect(conElDeAntes).not.toBe(crudo);
+    expect(huella(conElDeAntes)).toBe("85828f244760183096af4a418607a044364902fb23bf8bb201b292c7017fb41c");
+  });
+
+  it("⛔ con un cambio de correo a medias (`new_email` en la carga), las demás acciones salen byte a byte igual", async () => {
+    const antes = await huellasDeSiempre();
+    let comparados = 0;
+    for (const [nombre, caso] of Object.entries(DE_SIEMPRE)) {
+      if (caso.accion === "email_change") continue;
+      const { crudo, cuerpo } = await enviar({ ...caso, nuevaPendiente: true });
+      expect(huella(crudo), nombre).toBe(antes[nombre]);
+      expect(cuerpo.to, nombre).toEqual(["persona@ejemplo.com"]);
+      comparados += 1;
+    }
+    expect(comparados).toBe(Object.keys(DE_SIEMPRE).length - 1);
   });
 });
 
