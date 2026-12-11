@@ -177,8 +177,11 @@ jobs:
 
       # (b) Una muestra de la tabla de la fase 4, una fila por clase de página
       # (cada idioma de untwice.com, dos de los ocho que van al inglés, una
-      # guía, las legales y llms.txt). Cada fila dice lo que la tabla dice HOY
-      # (si no, falla hosts-y-redirecciones.test.ts):
+      # guía, las legales y llms.txt), la portada en español en la copia de
+      # Vercel, y seis rutas sin idioma (las dos legales que cita la
+      # LICENSE-CLOUD.md, una página, una guía, la migración y el banco).
+      # Cada fila dice lo que la tabla dice HOY (si no, falla
+      # hosts-y-redirecciones.test.ts):
       #  - `mudada RUTA GEMELA`: 308 hacia su gemela EXACTA, y la gemela
       #    responde 200. La caducidad de un día (`max-age=86400`) es la que deja
       #    deshacer la mudanza en 24 h: sin ella, cada navegador guardaría el
@@ -193,21 +196,58 @@ jobs:
       #    `mudada`. Se queda para el día que haga falta devolver algo a
       #    savings: entonces, `mudada` → `espera` en su fila, y la fila en la
       #    tabla.
+      #  - `mudada_en_la_copia RUTA GEMELA`: lo mismo que `mudada` (308 a la
+      #    gemela EXACTA, `max-age=86400` y la gemela en 200), pero en la copia
+      #    de Vercel, https://bivelio-savings-web.vercel.app, que aplica las
+      #    mismas reglas (lib/hosts/reglas.ts) y es pública. Sin la caducidad,
+      #    quien llegara por ahí guardaría el 308 para siempre.
+      #  - `sin_idioma RUTA GEMELA`: una ruta SIN idioma va con el mismo 308 de
+      #    un día a su gemela SIN idioma de untwice.com (GEMELA), y ALLÍ se
+      #    elige el idioma: con `Accept-Language: es`, GEMELA responde 307
+      #    hacia la española (GEMELA con `es/` delante de la cola), y esa
+      #    responde 200. Es la única dependencia de fuera de esas rutas: si
+      #    untwice.com dejara de servir la gemela sin idioma (un 404) o de
+      #    elegir el idioma, savings mandaría allí a todo el mundo, guardado un
+      #    día. Lo pide la rama feat/sin-idioma-negocia de UnTwice; el
+      #    11-12-2026, antes de publicarla, estas filas fallan (404, o 307
+      #    siempre a /en/), y deben fallar. La mitad de untwice.com
+      #    (`elige_idioma`) tiene que pasar ANTES de fusionar el cambio de
+      #    savings que manda ahí; la de savings (`salto_de_un_dia`), después
+      #    de desplegarlo.
       - name: Una muestra de la fase 4 va a su gemela EXACTA de untwice.com (y la gemela responde), o se sirve en savings mientras la espera
         if: ${{ !cancelled() }}
         run: |
           fallos=0
-          mudada() {
+          # salto_de_un_dia URL DESTINO: EXACTAMENTE 308 hacia DESTINO, con la caducidad de un día.
+          salto_de_un_dia() {
             cabeceras=$(mktemp)
-            lectura=$(curl -s -o /dev/null -D "$cabeceras" -w '%{http_code} %{redirect_url}' --max-time 20 --retry 2 "https://savings.bivelio.com$1") || lectura="000"
+            lectura=$(curl -s -o /dev/null -D "$cabeceras" -w '%{http_code} %{redirect_url}' --max-time 20 --retry 2 "$1") || lectura="000"
             echo "$1: $lectura"
-            [ "$lectura" = "308 $2" ] || { echo "::error::https://savings.bivelio.com$1 devolvió «$lectura»; se esperaba 308 hacia $2"; fallos=1; }
-            grep -qi '^cache-control:.*max-age=86400' "$cabeceras" || { echo "::error::https://savings.bivelio.com$1 no trae Cache-Control con max-age=86400 (el 308 se guardaría para siempre)"; fallos=1; }
+            [ "$lectura" = "308 $2" ] || { echo "::error::$1 devolvió «$lectura»; se esperaba 308 hacia $2"; fallos=1; }
+            grep -qi '^cache-control:.*max-age=86400' "$cabeceras" || { echo "::error::$1 no trae Cache-Control con max-age=86400 (el 308 se guardaría para siempre)"; fallos=1; }
             rm -f "$cabeceras"
-            codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 "$2") || codigo=000
-            echo "  $2: $codigo"
-            [ "$codigo" = "200" ] || { echo "::error::$2 devolvió $codigo"; fallos=1; }
           }
+          # responde URL: URL en 200.
+          responde() {
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 "$1") || codigo=000
+            echo "  $1: $codigo"
+            [ "$codigo" = "200" ] || { echo "::error::$1 devolvió $codigo"; fallos=1; }
+          }
+          # mudanza URL GEMELA: 308 de un día hacia GEMELA, y GEMELA en 200.
+          mudanza() { salto_de_un_dia "$1" "$2"; responde "$2"; }
+          mudada() { mudanza "https://savings.bivelio.com$1" "$2"; }
+          mudada_en_la_copia() { mudanza "https://bivelio-savings-web.vercel.app$1" "$2"; }
+          # elige_idioma GEMELA: GEMELA, sin idioma en untwice.com, elige el idioma: con Accept-Language: es,
+          # 307 hacia la española (GEMELA con es/ delante de la cola), que responde 200.
+          elige_idioma() {
+            espanola="https://untwice.com/es/${1#https://untwice.com/}"
+            lectura=$(curl -s -o /dev/null -H 'Accept-Language: es' -w '%{http_code} %{redirect_url}' --max-time 20 --retry 2 "$1") || lectura="000"
+            echo "  $1 (Accept-Language: es): $lectura"
+            [ "$lectura" = "307 $espanola" ] || { echo "::error::$1 con Accept-Language: es devolvió «$lectura»; se esperaba 307 hacia $espanola (untwice.com tiene que elegir el idioma en su página sin idioma)"; fallos=1; }
+            responde "$espanola"
+          }
+          # sin_idioma RUTA GEMELA: 308 de un día hacia GEMELA (sin idioma), y GEMELA elige el idioma.
+          sin_idioma() { salto_de_un_dia "https://savings.bivelio.com$1" "$2"; elige_idioma "$2"; }
           # Hoy no la usa ninguna fila (ver arriba): se queda para poder devolver algo a savings.
           # shellcheck disable=SC2329
           espera() {
@@ -225,4 +265,11 @@ jobs:
           mudada /es/pricing                          https://untwice.com/es/pricing/
           mudada /it/privacy                          https://untwice.com/en/privacy/
           mudada /llms.txt                            https://untwice.com/llms.txt
+          mudada_en_la_copia /es                      https://untwice.com/es/
+          sin_idioma /how-it-works                    https://untwice.com/how-it-works/
+          sin_idioma /benchmarks                      https://untwice.com/benchmarks/
+          sin_idioma /guides/reduce-openai-api-costs  https://untwice.com/guides/reduce-openai-api-costs/
+          sin_idioma /migrate-to-0.5                  https://untwice.com/migrate-to-0.5
+          sin_idioma /pricing                         https://untwice.com/pricing/
+          sin_idioma /privacy                         https://untwice.com/privacy/
           exit $fallos

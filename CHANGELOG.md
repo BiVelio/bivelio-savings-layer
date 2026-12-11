@@ -51,6 +51,12 @@ them inside the report, `report.measure.upgradeUrl`), names and the package page
   Python module docstring says the same.
 - **NOTICE** lists "UnTwice", its route mark and its "UnTwice." wordmark among BiVelio
   Inc's trademarks.
+- **LICENSE-CLOUD.md cites the pricing and privacy pages on untwice.com.** Section 5
+  now points to https://untwice.com/privacy/ and Section 6 (the "Published Pricing")
+  to https://untwice.com/pricing/, where those pages live; the old savings.bivelio.com
+  addresses redirect there. Under the copyright line it now states that UnTwice
+  (formerly BiVelio Savings Layer; engine: BV-SALA) is software owned by BiVelio Inc,
+  EIN 35-2973094. No other wording changes.
 
 The Python client is also 1.2.7. Its code is the same as in 1.2.5; only its version,
 its docstring, its README and its PyPI metadata change.

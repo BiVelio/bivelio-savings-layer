@@ -7,6 +7,7 @@ import { locales } from "./i18n/config";
 import { informesServidos } from "./lib/banco-publico/cargar";
 import {
   CADUCIDAD_DE_LA_MUDANZA,
+  DIRECCIONES_VIEJAS,
   ESPERAN_A_SU_GEMELA,
   HOST_APP,
   HOST_COPIA_VERCEL,
@@ -64,7 +65,8 @@ import config from "./next.config.mjs";
  * guías, el paper, la migración y /llms*.txt con canónicas propias, y la
  * lista de lo que espera (`ESPERAN` y `FICHEROS_QUE_ESPERAN`, aquí abajo)
  * quedó vacía. El mecanismo de la lista tiene su propia prueba, con una lista
- * de ejemplo. Toda respuesta 308 del middleware sale de `pedir` con su
+ * de ejemplo. Una ruta SIN idioma va a la gemela SIN idioma de untwice.com,
+ * que elige allí el idioma (`SIN_IDIOMA`). Toda respuesta 308 del middleware sale de `pedir` con su
  * `Cache-Control` (`cache`), así que cada prueba que espera un 308 fija
  * también la caducidad.
  */
@@ -157,8 +159,16 @@ const FICHEROS_QUE_ESPERAN: string[] = [];
 const FICHEROS_MUDADOS = FICHEROS_FASE_4.filter((f) => !FICHEROS_QUE_ESPERAN.includes(f));
 /** Las públicas que se QUEDAN en savings (la portada va aparte): las que esperan a su gemela (hoy, ninguna). */
 const QUE_SE_QUEDAN = ESPERAN.filter(Boolean);
-/** Las que untwice.com sirve también sin idioma y allí eligen el idioma (GET, 11-12-2026): la portada, /pricing/ y /privacy/. */
-const NEGOCIAN_EL_IDIOMA = ["", ...LEGALES];
+/**
+ * SIN IDIOMA: TODA página de la tabla va a su gemela SIN idioma de
+ * untwice.com (https://untwice.com/how-it-works/, /guides/<guía>/,
+ * /migrate-to-0.5…), que elige allí el idioma. Hasta este cambio solo la
+ * portada, /pricing y /privacy (las que untwice.com servía así el 11-12-2026,
+ * GET); las demás iban a la inglesa. Depende de que untwice.com elija el
+ * idioma en toda página sin idioma (rama feat/sin-idioma-negocia de UnTwice),
+ * y se publica después.
+ */
+const SIN_IDIOMA = "https://untwice.com/";
 /** Una página (clave de las tablas; "" es la portada) con y sin idioma, como rutas. */
 const conYSinIdioma = (pagina: string): string[] => {
   const cola = pagina ? `/${concreta(pagina)}` : "";
@@ -275,7 +285,8 @@ type ReglaDeConfig = { source: string; has?: { type: string; value: string }[]; 
 const cfg = config as unknown as {
   headers: () => Promise<ReglaDeConfig[]>;
   rewrites: () => Promise<{ beforeFiles: ReglaDeConfig[]; afterFiles?: ReglaDeConfig[]; fallback?: ReglaDeConfig[] }>;
-  redirects: () => Promise<ReglaDeConfig[]>;
+  /** Desde el 11-12-2026 no existe (lo fija una prueba de este fichero). */
+  redirects?: unknown;
 };
 
 /**
@@ -283,19 +294,16 @@ const cfg = config as unknown as {
  * Una redirección DENTRO del mismo host (next-intl poniendo el idioma, el
  * callback llevando al panel) se devuelve como ruta relativa.
  *
- * Como en Next, las redirecciones de next.config.mjs van ANTES que el
- * middleware (`/landing.html`, `/.well-known/llms*.txt`). Todas son de fuente
- * exacta y sin condición (lo fija la última prueba de este fichero).
+ * Las `redirects()` de next.config.mjs correrían ANTES que el middleware, y
+ * esto no las vería. Desde el 11-12-2026 no hay ninguna: `/landing.html` y
+ * `/.well-known/llms*.txt` las decide la regla (`DIRECCIONES_VIEJAS`). Si
+ * volviera alguna, la prueba «⛔ next.config no lleva NINGUNA redirección»
+ * falla antes que nada, y habría que enseñárselas aquí.
  */
 async function pedir(host: string, rutaYConsulta: string, encendido: boolean): Promise<Respuesta> {
   vi.stubEnv(INTERRUPTOR_3A, encendido ? "1" : "");
   const url = `https://${host}${rutaYConsulta}`;
   const pathname = new URL(url).pathname;
-
-  const delConfig = (await cfg.redirects()).find((r) => r.source === pathname);
-  if (delConfig) {
-    return { status: delConfig.statusCode ?? (delConfig.permanent ? 308 : 307), location: delConfig.destination! + new URL(url).search };
-  }
 
   let res: Response | null = null;
   if (MATCHER.test(pathname)) {
@@ -323,7 +331,7 @@ async function pedir(host: string, rutaYConsulta: string, encendido: boolean): P
  * `TABLA_FASE_4`) en el idioma `loc` (`null` = la ruta sin idioma).
  */
 function gemela(pagina: string, loc: string | null, consulta = ""): string {
-  if (loc === null && NEGOCIAN_EL_IDIOMA.includes(pagina)) return `https://untwice.com/${TABLA_FASE_4[pagina]!}${consulta}`;
+  if (loc === null) return `${SIN_IDIOMA}${concreta(TABLA_FASE_4[pagina]!)}${consulta}`;
   const L = loc && IDIOMAS_DE_UNTWICE.includes(loc) ? loc : "en";
   return `https://untwice.com/${L}/${concreta(TABLA_FASE_4[pagina]!)}${consulta}`;
 }
@@ -666,6 +674,17 @@ describe("las páginas legales (/pricing y /privacy) se mudan a untwice.com desd
     }
   });
 
+  it("la LICENSE-CLOUD.md (§5 y §6) cita EXACTAMENTE la gemela sin idioma de /privacy y /pricing (decisión del CEO, 11-12-2026: precios y privacidad viven en untwice.com): quien siga la dirección vieja de savings acaba en la misma página", async () => {
+    const licencia = readFileSync(`${WEB}../../LICENSE-CLOUD.md`, "utf8").replace(/\s+/g, " ");
+    expect(licencia).toContain(`is further described at ${gemela("privacy", null)}.`);
+    expect(licencia).toContain(`as published at ${gemela("pricing", null)} (the "Published Pricing")`);
+    expect(licencia).not.toMatch(/savings\.bivelio\.com\/(pricing|privacy)/);
+    for (const legal of LEGALES) {
+      expect(gemelaEnElSitioPublico(`/${legal}`, ""), legal).toBe(`https://untwice.com/${legal}/`);
+      for (const host of HOSTS_DE_SAVINGS) expect(await pedir(host, `/${legal}`, false), `${host}/${legal}`).toEqual(mudada(`https://untwice.com/${legal}/`));
+    }
+  });
+
   it("en desarrollo y en los previews se sirven ahí (con idioma, 200; sin idioma, next-intl pone /en en el mismo host)", async () => {
     for (const host of OTROS_HOSTS) {
       for (const encendido of INTERRUPTOR) {
@@ -727,8 +746,9 @@ describe("FASE 4 (plan §3.4): página a página, las públicas de savings.bivel
     expect(gemela("guides/[slug]", "fr")).toBe("https://untwice.com/fr/guides/reduce-openai-api-costs/");
     expect(gemela("guides/[slug]", "de")).toBe("https://untwice.com/en/guides/reduce-openai-api-costs/");
     expect(gemela("paper", "es")).toBe("https://untwice.com/es/paper/");
-    expect(gemela("paper", null)).toBe("https://untwice.com/en/paper/");
-    expect(gemela("migrate-to-0.5", null)).toBe("https://untwice.com/en/migrate-to-0.5");
+    expect(gemela("paper", null)).toBe("https://untwice.com/paper/");
+    expect(gemela("migrate-to-0.5", null)).toBe("https://untwice.com/migrate-to-0.5");
+    expect(gemela("guides/[slug]", null)).toBe("https://untwice.com/guides/reduce-openai-api-costs/");
   });
 
   it("el MECANISMO de la lista de espera sigue funcionando, para el día que haga falta devolver una página a savings (aquí, con una lista de ejemplo)", () => {
@@ -832,37 +852,45 @@ describe("FASE 4 (plan §3.4): página a página, las públicas de savings.bivel
     ["privacy", "/ca/privacy", "https://untwice.com/ca/privacy/"],
     ["privacy", "/fr/privacy", "https://untwice.com/fr/privacy/"],
     ["privacy", "/it/privacy", "https://untwice.com/en/privacy/"],
-    ["how-it-works", "/how-it-works", "https://untwice.com/en/how-it-works/"],
+    ["how-it-works", "/how-it-works", "https://untwice.com/how-it-works/"],
     ["how-it-works", "/es/how-it-works", "https://untwice.com/es/how-it-works/"],
     ["how-it-works", "/fr/how-it-works?gclid=1&x=%2F", "https://untwice.com/fr/how-it-works/?gclid=1&x=%2F"],
     ["how-it-works", "/it/how-it-works", "https://untwice.com/en/how-it-works/"],
-    ["benchmarks", "/benchmarks", "https://untwice.com/en/benchmarks/"],
+    ["benchmarks", "/benchmarks", "https://untwice.com/benchmarks/"],
     ["benchmarks", "/en/benchmarks", "https://untwice.com/en/benchmarks/"],
     ["benchmarks", "/es/benchmarks?gclid=1&x=%2F", "https://untwice.com/es/benchmarks/?gclid=1&x=%2F"],
     ["benchmarks", "/ca/benchmarks", "https://untwice.com/ca/benchmarks/"],
     ["benchmarks", "/fr/benchmarks", "https://untwice.com/fr/benchmarks/"],
     ["benchmarks", "/pt/benchmarks", "https://untwice.com/en/benchmarks/"],
-    ["kit", "/kit", "https://untwice.com/en/kit/"],
+    ["kit", "/kit", "https://untwice.com/kit/"],
+    ["kit", "/kit?a=b", "https://untwice.com/kit/?a=b"],
     ["kit", "/en/kit", "https://untwice.com/en/kit/"],
     ["kit", "/es/kit", "https://untwice.com/es/kit/"],
     ["kit", "/ca/kit?a=b", "https://untwice.com/ca/kit/?a=b"],
     ["kit", "/fr/kit", "https://untwice.com/fr/kit/"],
     ["kit", "/de/kit", "https://untwice.com/en/kit/"],
-    ["guides", "/guides", "https://untwice.com/en/guides/"],
+    ["guides", "/guides", "https://untwice.com/guides/"],
     ["guides", "/es/guides", "https://untwice.com/es/guides/"],
     ["guides", "/tr/guides", "https://untwice.com/en/guides/"],
-    ["guides/[slug]", "/guides/reduce-openai-api-costs", "https://untwice.com/en/guides/reduce-openai-api-costs/"],
+    ["guides/[slug]", "/guides/reduce-openai-api-costs", "https://untwice.com/guides/reduce-openai-api-costs/"],
     ["guides/[slug]", "/ca/guides/claude-code-cost-per-request", "https://untwice.com/ca/guides/claude-code-cost-per-request/"],
     ["guides/[slug]", "/nl/guides/deduplicate-llm-requests", "https://untwice.com/en/guides/deduplicate-llm-requests/"],
-    ["paper", "/paper", "https://untwice.com/en/paper/"],
+    ["paper", "/paper", "https://untwice.com/paper/"],
+    ["paper", "/paper?utm_source=arxiv", "https://untwice.com/paper/?utm_source=arxiv"],
     ["paper", "/es/paper", "https://untwice.com/es/paper/"],
     ["paper", "/pl/paper", "https://untwice.com/en/paper/"],
-    ["migrate-to-0.5", "/migrate-to-0.5", "https://untwice.com/en/migrate-to-0.5"],
+    ["migrate-to-0.5", "/migrate-to-0.5", "https://untwice.com/migrate-to-0.5"],
     ["migrate-to-0.5", "/fr/migrate-to-0.5", "https://untwice.com/fr/migrate-to-0.5"],
     ["migrate-to-0.5", "/id/migrate-to-0.5", "https://untwice.com/en/migrate-to-0.5"],
   ];
 
-  it("los destinos, escritos a mano: en, es, ca y fr a los suyos; los otros ocho idiomas y las rutas sin idioma, a la inglesa; la portada, /pricing y /privacy sin idioma, a las de untwice.com sin idioma (que eligen el idioma allí)", async () => {
+  it("los destinos, escritos a mano: en, es, ca y fr a los suyos; los otros ocho idiomas, a la inglesa; TODA ruta sin idioma, a su gemela sin idioma de untwice.com (que elige el idioma allí)", async () => {
+    // Cada página de la tabla tiene, escrito a mano, su destino sin idioma, y es la gemela sin `/{idioma}/`.
+    for (const p of Object.keys(TABLA_FASE_4)) {
+      const sinIdioma = DESTINOS.filter(([pagina, ruta]) => pagina === p && clasificar(ruta.split("?")[0]!).idioma === null);
+      expect(sinIdioma.length, `falta un destino sin idioma escrito a mano para «${p}»`).toBeGreaterThan(0);
+      for (const [, , destino] of sinIdioma) expect(destino, p).not.toMatch(/^https:\/\/untwice\.com\/(en|es|ca|fr)\//);
+    }
     for (const p of Object.keys(TABLA_FASE_4)) expect(DESTINOS.some(([pagina]) => pagina === p), `falta un destino escrito a mano para «${p}»`).toBe(true);
     for (const [pagina, ruta, destino] of DESTINOS) {
       const [pathname, search = ""] = ruta.split(/(?=\?)/);
@@ -901,6 +929,10 @@ describe("FASE 4 (plan §3.4): página a página, las públicas de savings.bivel
       ["guides/[slug]", "/en/guides%2Fclaude-code-cost-per-request", "https://untwice.com/en/guides/claude-code-cost-per-request/"],
       ["paper", "/en/%70aper", "https://untwice.com/en/paper/"],
       ["how-it-works", "/en/how-it-works/", "https://untwice.com/en/how-it-works/"],
+      ["how-it-works", "/HOW-IT-WORKS", "https://untwice.com/how-it-works/"],
+      ["guides/[slug]", "/Guides/Reduce-OpenAI-API-Costs?A=B", "https://untwice.com/guides/reduce-openai-api-costs/?A=B"],
+      ["migrate-to-0.5", "/MIGRATE-TO-0.5", "https://untwice.com/migrate-to-0.5"],
+      ["kit", "/%6Bit/", "https://untwice.com/kit/"],
     ];
     for (const [pagina, ruta, destino] of casos) {
       const [pathname, search = ""] = ruta.split(/(?=\?)/);
@@ -953,7 +985,7 @@ describe("FASE 4 (plan §3.4): página a página, las públicas de savings.bivel
       return { status: res.status, location: res.headers.get("location"), cache: res.headers.get("cache-control"), vary: res.headers.get("vary") };
     };
     for (const host of HOSTS_DE_SAVINGS) {
-      for (const ruta of ["/", "/es", "/benchmarks", "/es/benchmarks", "/de/kit?x=1", "/kit", "/pricing", "/es/privacy", "/how-it-works", ...FICHEROS_MUDADOS]) {
+      for (const ruta of ["/", "/es", "/benchmarks", "/es/benchmarks", "/de/kit?x=1", "/kit", "/pricing", "/es/privacy", "/how-it-works", "/guides/reduce-openai-api-costs", "/migrate-to-0.5", ...FICHEROS_MUDADOS, ...DIRECCIONES_VIEJAS.keys()]) {
         const base = await pide(host, ruta, {});
         expect(base.status, ruta).toBe(308);
         expect(base.cache, ruta).toBe(CADUCIDAD);
@@ -1191,7 +1223,7 @@ describe("interruptor ENCENDIDO (fase 3A): las páginas de cuenta van a su gemel
       // Las públicas se mudan a untwice.com sin mirar la cookie (el 308 solo depende de la URL).
       expect(await conCookie(host, "/pricing", "NEXT_LOCALE=ca")).toEqual({ status: 308, location: "https://untwice.com/pricing/" });
       expect(await conCookie(host, "/ca/pricing", "NEXT_LOCALE=es")).toEqual({ status: 308, location: "https://untwice.com/ca/pricing/" });
-      expect(await conCookie(host, "/how-it-works", "NEXT_LOCALE=ca")).toEqual({ status: 308, location: "https://untwice.com/en/how-it-works/" });
+      expect(await conCookie(host, "/how-it-works", "NEXT_LOCALE=ca")).toEqual({ status: 308, location: "https://untwice.com/how-it-works/" });
       // Apagado: lo de hoy, next-intl elige en este host por la cookie.
       expect(await conCookie(host, "/dashboard/install", "NEXT_LOCALE=ca", false)).toEqual({ status: 307, location: `https://${host}/ca/dashboard/install` });
     }
@@ -1697,17 +1729,90 @@ describe("robots y noindex de app.untwice.com (next.config.mjs), sin tocar los d
     }
   });
 
-  it("⛔ next.config no lleva ninguna redirección con condición de host ni hacia otro dominio", async () => {
-    // Las redirecciones del config corren ANTES que todo y no las ve el resto
-    // de esta prueba: las de host se deciden en lib/hosts/reglas.ts y solo ahí.
-    for (const encendido of ["", "1"]) {
-      vi.stubEnv(INTERRUPTOR_3A, encendido);
-      for (const r of await cfg.redirects()) {
-        expect(r.has, r.source).toBeUndefined();
-        // `pedir` las aplica por fuente exacta: ninguna puede llevar patrón.
-        expect(/[:*(]/.test(r.source), r.source).toBe(false);
-        expect(r.destination!.startsWith("/"), r.source).toBe(true);
-        expect(r.source.startsWith("/api") || r.source.startsWith("/auth") || r.source.startsWith("/licenses"), r.source).toBe(false);
+  it("⛔ next.config no lleva NINGUNA redirección desde el 11-12-2026 (/landing.html y /.well-known/llms*.txt las decide la regla)", () => {
+    // Las redirecciones del config corren ANTES que todo y valen igual en todos
+    // los hosts: lo que depende del host se decide en lib/hosts/reglas.ts y
+    // solo ahí. Hasta el 11-12-2026 había tres (`DIRECCIONES_VIEJAS`), y en
+    // savings eran un salto de más antes del 308 a untwice.com. `pedir` no las
+    // ve: si volviera alguna, esto falla, y hay que enseñársela a `pedir` y
+    // decidir por qué no basta la regla.
+    expect(cfg.redirects).toBeUndefined();
+  });
+});
+
+describe("las direcciones viejas de la raíz (/landing.html, /.well-known/llms*.txt): UN salto a la gemela de lo que sustituyen (hasta el 11-12-2026, dos: next.config.mjs y luego el 308)", () => {
+  /** Escritas a mano: `[dirección vieja, su gemela en untwice.com, código de siempre, lo que sustituye en la raíz]`. */
+  const VIEJAS: [string, string, 301 | 308, string][] = [
+    ["/landing.html", "https://untwice.com/", 301, "/"],
+    ["/.well-known/llms.txt", "https://untwice.com/llms.txt", 308, "/llms.txt"],
+    ["/.well-known/llms-full.txt", "https://untwice.com/llms-full.txt", 308, "/llms-full.txt"],
+  ];
+  /** Lo que NO es ninguna dirección vieja, aunque se le parezca: no se toca. */
+  const PARECIDAS = ["/en/landing.html", "/landing.html/x", "/landing.htm", "/.well-known/llms.txt/x", "/.well-known/otra.txt", "/.well-known", "/es/.well-known/llms.txt"];
+
+  it("la tabla del código es la de aquí, y lo que sustituye cada una es la portada o un fichero que se muda", () => {
+    expect([...DIRECCIONES_VIEJAS].map(([vieja, { raiz, codigo }]) => [vieja, raiz, codigo])).toEqual(VIEJAS.map(([vieja, , codigo, raiz]) => [vieja, raiz, codigo]));
+    for (const [, , , raiz] of VIEJAS) expect(raiz === "/" || FICHEROS_FASE_4.includes(raiz), raiz).toBe(true);
+  });
+
+  it("en savings.bivelio.com y su copia, UN 308 de un día a su gemela EXACTA de untwice.com (la portada, sin idioma: allí se elige), con la consulta entera, con la 3A apagada o encendida", async () => {
+    for (const host of HOSTS_DE_SAVINGS) {
+      for (const encendido of INTERRUPTOR) {
+        for (const [vieja, destino] of VIEJAS) {
+          expect(await pedir(host, vieja, encendido), `${host}${vieja}`).toEqual(mudada(destino));
+          expect(await pedir(host, vieja + CONSULTA, encendido), `${host}${vieja}`).toEqual(mudada(destino + CONSULTA));
+        }
+        // Escritas como se escriban (como las demás de la regla).
+        expect(await pedir(host, "/LANDING.HTML", encendido)).toEqual(mudada("https://untwice.com/"));
+        expect(await pedir(host, "/.Well-Known/%6Clms.txt?x=1", encendido)).toEqual(mudada("https://untwice.com/llms.txt?x=1"));
+      }
+    }
+  });
+
+  it("en app.untwice.com, a la misma gemela con 307, como las páginas públicas y /llms*.txt de ese host", async () => {
+    for (const encendido of INTERRUPTOR) {
+      for (const [vieja, destino] of VIEJAS) {
+        expect(await pedir(HOST_APP, vieja + CONSULTA, encendido), vieja).toEqual({ status: 307, location: destino + CONSULTA });
+        expect(await pedir(HOST_APP, vieja, encendido), vieja).toEqual({ status: 307, location: destino });
+      }
+    }
+  });
+
+  it("en desarrollo y en los previews, lo de siempre: a lo que sustituyen en el MISMO host, con su código (301 la landing, 308 los de .well-known), y ahí la cadena acaba bien", async () => {
+    for (const host of OTROS_HOSTS) {
+      for (const encendido of INTERRUPTOR) {
+        for (const [vieja, , codigo, raiz] of VIEJAS) {
+          // (`pedir` da el `Cache-Control` de todo 308: aquí, ninguno; el de un día es solo de la mudanza.)
+          const cache = codigo === 308 ? { cache: null } : {};
+          expect(await pedir(host, vieja + CONSULTA, encendido), `${host}${vieja}`).toEqual({ status: codigo, location: raiz + CONSULTA, ...cache });
+          expect(decidir({ host, pathname: vieja, search: "", cuentasEnApp: encendido }), `${host}${vieja}`).toEqual({ tipo: "direccion-vieja", destino: raiz, codigo });
+        }
+        // El destino no es otra dirección vieja: /llms.txt se sirve, y / lo lleva next-intl a /en.
+        expect(await pedir(host, "/llms.txt", encendido), host).toEqual({ status: 200, location: null });
+        expect(await pedir(host, "/llms-full.txt", encendido), host).toEqual({ status: 200, location: null });
+        expect(await pedir(host, "/", encendido), host).toEqual({ status: 307, location: "/en" });
+      }
+    }
+  });
+
+  it("si su gemela volviera a esperar, savings haría lo de siempre (el salto en el mismo host) y app.untwice.com las mandaría a savings", () => {
+    for (const [vieja, , codigo, raiz] of VIEJAS) {
+      const espera = new Set([raiz === "/" ? "" : raiz]);
+      for (const host of HOSTS_DE_SAVINGS) {
+        expect(decidir({ host, pathname: vieja, search: CONSULTA, esperan: espera }), `${host}${vieja}`).toEqual({ tipo: "direccion-vieja", destino: raiz + CONSULTA, codigo });
+      }
+      expect(decidir({ host: HOST_APP, pathname: vieja, search: CONSULTA, esperan: espera }), vieja).toEqual({ tipo: "redirigir", destino: `https://${HOST_SAVINGS}${raiz}${CONSULTA}` });
+    }
+  });
+
+  it("lo que se les parece y no es ninguna no se toca: ni se muda ni sale del host", async () => {
+    for (const ruta of PARECIDAS) {
+      for (const host of TODOS) {
+        const tipo = decidir({ host, pathname: ruta, search: "", cuentasEnApp: false }).tipo;
+        expect(tipo === "mudada" || tipo === "direccion-vieja", `${host}${ruta}: ${tipo}`).toBe(false);
+        const r = await pedir(host, ruta, false);
+        expect(r.status, `${host}${ruta}`).not.toBe(308);
+        expect(fueraDelHost(r), `${host}${ruta} → ${r.location}`).toBe(false);
       }
     }
   });
@@ -1718,6 +1823,8 @@ describe("el VIGILANTE (.github/workflows/vigilante.yml) vigila desde fuera lo m
   /** Las filas de una función de la muestra (`mudada RUTA GEMELA`), como `[ruta, segundo campo]`. */
   const filas = (funcion: string): [string, string][] =>
     [...YML.matchAll(new RegExp(`^\\s*${funcion}\\s+(\\S+)\\s+(\\S+)\\s*$`, "gm"))].map((m) => [m[1]!, m[2]!]);
+  /** El cuerpo de una función de varias líneas del paso (b) (`nombre() {` … `}`); "" si no está. */
+  const cuerpoDe = (funcion: string): string => new RegExp(`^ {10}${funcion}\\(\\) \\{\\n([\\s\\S]*?)^ {10}\\}$`, "m").exec(YML)?.[1] ?? "";
   /** Las ocho rutas que el CEO pidió vigilar en la muestra del paso (b). */
   const MUESTRA_PEDIDA = ["/en/how-it-works", "/es/benchmarks", "/ca/guides", "/fr/guides/reduce-openai-api-costs", "/de/paper", "/es/pricing", "/it/privacy", "/llms.txt"];
 
@@ -1761,6 +1868,59 @@ describe("el VIGILANTE (.github/workflows/vigilante.yml) vigila desde fuera lo m
       const espera = gemelaEnElSitioPublico(ruta, "") === null;
       expect(esperan.some(([r]) => r === ruta), `${ruta}: la tabla dice ${espera ? "que espera" : "que se muda"}`).toBe(espera);
     }
+  });
+
+  it("paso (b), en la copia de Vercel: una sola fila, /es, con el mismo 308 de un día que en savings (`mudanza`, la misma comprobación de la caducidad); la tabla dice lo mismo en los dos hosts", () => {
+    const enLaCopia = filas("mudada_en_la_copia");
+    expect(enLaCopia).toEqual([["/es", "https://untwice.com/es/"]]);
+    for (const encendido of INTERRUPTOR) {
+      for (const [ruta, destino] of enLaCopia) {
+        expect(decidir({ host: HOST_COPIA_VERCEL, pathname: ruta, search: "", cuentasEnApp: encendido }), ruta).toEqual({ tipo: "mudada", destino });
+        expect(decidir({ host: HOST_SAVINGS, pathname: ruta, search: "", cuentasEnApp: encendido }), ruta).toEqual({ tipo: "mudada", destino });
+      }
+    }
+    // Las dos funciones son la misma comprobación (308 EXACTO, `max-age=86400` y la gemela en 200), cada una en su host.
+    expect(YML).toContain(`mudada() { mudanza "https://savings.bivelio.com$1" "$2"; }`);
+    expect(YML).toContain(`mudada_en_la_copia() { mudanza "https://${HOST_COPIA_VERCEL}$1" "$2"; }`);
+    expect(YML).toContain(`mudanza() { salto_de_un_dia "$1" "$2"; responde "$2"; }`);
+    expect(cuerpoDe("salto_de_un_dia")).toContain(`[ "$lectura" = "308 $2" ]`);
+    expect(cuerpoDe("salto_de_un_dia")).toContain("grep -qi '^cache-control:.*max-age=86400'");
+    expect(cuerpoDe("responde")).toContain(`[ "$codigo" = "200" ]`);
+  });
+
+  it("paso (b), SIN idioma: cada fila `sin_idioma` es una ruta sin idioma que la tabla manda con el 308 de un día a su gemela SIN idioma, y allí untwice.com tiene que elegir el idioma (con `Accept-Language: es`, 307 a la española, que es la que la tabla da a /es/<ruta>, y esa en 200). Antes de que UnTwice publique feat/sin-idioma-negocia, en producción estas filas fallan, y deben fallar", () => {
+    const sinIdioma = filas("sin_idioma");
+    expect(sinIdioma).toEqual([
+      ["/how-it-works", "https://untwice.com/how-it-works/"],
+      ["/benchmarks", "https://untwice.com/benchmarks/"],
+      ["/guides/reduce-openai-api-costs", "https://untwice.com/guides/reduce-openai-api-costs/"],
+      ["/migrate-to-0.5", "https://untwice.com/migrate-to-0.5"],
+      ["/pricing", "https://untwice.com/pricing/"],
+      ["/privacy", "https://untwice.com/privacy/"],
+    ]);
+    // Las dos que cita la LICENSE-CLOUD.md (§5 y §6), escritas como allí.
+    expect(sinIdioma).toContainEqual(["/pricing", gemela("pricing", null)]);
+    expect(sinIdioma).toContainEqual(["/privacy", gemela("privacy", null)]);
+    for (const [ruta, destino] of sinIdioma) {
+      expect(clasificar(ruta).idioma, ruta).toBeNull();
+      expect(destino, ruta).not.toMatch(/^https:\/\/untwice\.com\/(en|es|ca|fr)\//);
+      for (const host of HOSTS_DE_SAVINGS) {
+        for (const encendido of INTERRUPTOR) {
+          expect(decidir({ host, pathname: ruta, search: "", cuentasEnApp: encendido }), `${host}${ruta}`).toEqual({ tipo: "mudada", destino });
+        }
+      }
+      // La española que espera el paso (`es/` delante de la cola, como hace el shell) es la gemela que la tabla da a /es<ruta>.
+      const espanola = `https://untwice.com/es/${destino.slice("https://untwice.com/".length)}`;
+      expect(decidir({ host: HOST_SAVINGS, pathname: `/es${ruta}`, search: "" }), ruta).toEqual({ tipo: "mudada", destino: espanola });
+    }
+    // La función: el mismo salto que `mudada` (308 EXACTO y `max-age=86400`), y luego la elección del idioma
+    // allí (`elige_idioma`, aparte: es la mitad de untwice.com, la que tiene que pasar antes de fusionar).
+    expect(YML).toContain(`sin_idioma() { salto_de_un_dia "https://savings.bivelio.com$1" "$2"; elige_idioma "$2"; }`);
+    const elige = cuerpoDe("elige_idioma");
+    expect(elige).toContain('espanola="https://untwice.com/es/${1#https://untwice.com/}"');
+    expect(elige).toContain("-H 'Accept-Language: es'");
+    expect(elige).toContain(`[ "$lectura" = "307 $espanola" ]`);
+    expect(elige).toContain(`responde "$espanola"`);
   });
 
   /** Los pasos del trabajo, en orden: su nombre y su `if:` (o `null`). */
