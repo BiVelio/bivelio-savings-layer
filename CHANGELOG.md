@@ -8,6 +8,12 @@
   `report.measure.upgradeUrl` is now `https://app.untwice.com/dashboard/account`.
   The license and metering API keeps its address, savings.bivelio.com: installed
   versions, and the `licenseServerUrl` already in your code, keep working unchanged.
+- **LICENSE-CLOUD.md cites the pricing and privacy pages on untwice.com.** Section 5
+  now points to https://untwice.com/privacy/ and Section 6 (the "Published Pricing")
+  to https://untwice.com/pricing/, where those pages live; the old savings.bivelio.com
+  addresses redirect there. Under the copyright line it now states that UnTwice
+  (formerly BiVelio Savings Layer; engine: BV-SALA) is software owned by BiVelio Inc,
+  EIN 35-2973094. No other wording changes.
 
 ## 1.2.6 — 2026-11-23 — documentation only
 

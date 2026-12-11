@@ -32,7 +32,11 @@ const intl = createMiddleware(routing);
 // el navegador la olvide en un día si hay que deshacerla. Todo, desde el
 // 11-12-2026: ese día UnTwice #17 publicó las guías, el paper, la migración y
 // /llms*.txt en untwice.com, y la lista de lo que espera a su gemela
-// (`ESPERAN_A_SU_GEMELA`), que se seguiría sirviendo aquí, quedó vacía.
+// (`ESPERAN_A_SU_GEMELA`), que se seguiría sirviendo aquí, quedó vacía. Una
+// ruta sin idioma va a la gemela sin idioma (allí elige untwice.com), y
+// /landing.html y /.well-known/llms*.txt, que antes daban un salto más en
+// next.config.mjs, van directos a la gemela de lo que sustituyen
+// (`DIRECCIONES_VIEJAS`).
 export default function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const conSesion = hayCookieDeSesion(
@@ -52,6 +56,9 @@ export default function middleware(request: NextRequest) {
     return mudanza;
   }
   if (decision.tipo === "redirigir") return NextResponse.redirect(decision.destino, 307);
+  // /landing.html y /.well-known/llms*.txt donde no se mudan (desarrollo,
+  // previews): lo de siempre, en el mismo host.
+  if (decision.tipo === "direccion-vieja") return NextResponse.redirect(new URL(decision.destino, request.url), decision.codigo);
   // /llms.txt y /llms-full.txt pasan por aquí solo para poder mudarse; donde
   // se sirven (en desarrollo y en los previews; en savings, solo si volvieran
   // a esperar a su gemela), se sirven tal cual (next-intl los llevaría a
@@ -102,6 +109,10 @@ export const config = {
   // ese caso, en app.untwice.com irían, con 307, a los de savings. Ahí,
   // `/llms.txt/loquesea` y `/LLMS.TXT` siguen yendo a next-intl y a la 404
   // propia.
+  //
+  // `/landing.html` y `/.well-known/llms*.txt` (`DIRECCIONES_VIEJAS`) también
+  // pasan por él, y no deben excluirse: desde el 11-12-2026 es él quien los
+  // lleva a su sitio (antes, `redirects()` de next.config.mjs).
   //
   // `favicon.ico` (public/) existe desde la auditoría SEO del 2026-11-30: Bing,
   // las vistas previas de enlaces y muchos asistentes lo piden en la raíz sin
