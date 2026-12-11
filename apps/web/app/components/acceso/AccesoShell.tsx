@@ -43,7 +43,8 @@ export type CookiesDelAcceso = {
  * páginas de login dado que no consiguen transmitir lo que sí transmitimos en
  * la landing y se sobrepasan en todos los dispositivos» (CEO).
  *
- *   cabecera   la marca y el idioma (CabeceraDeAcceso), sin menú ni franja;
+ *   cabecera   la marca, los idiomas de untwice.com y el botón del modo
+ *              noche (CabeceraDeAcceso), sin menú ni franja;
  *   tarjeta    el formulario, con su titular (el único <h1>);
  *   escena     lo que cuenta la portada (EscenaDeAcceso): a la derecha en un
  *              escritorio apaisado, debajo en una tableta o un móvil, y solo

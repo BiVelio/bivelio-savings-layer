@@ -158,6 +158,9 @@
  *                     nombre al servidor local): el aviso de cookies y
  *                     «Ajustes de cookies» al pie, como en producción
  *   --oferta          solo las altas con plan, y exige la oferta (ver arriba)
+ *   --noche           con el sistema en modo oscuro: las pantallas salen en el
+ *                     modo noche (11-12-2026; acceso/tema.ts), y se mide lo
+ *                     mismo, también el contraste y el foco. Sin ella, de día
  *   --pantallas=A,B   solo esas (login, olvido, alta, alta-pro, alta-equipo,
  *                     alta-pro-anual, alta-equipo-anual, nueva y, con
  *                     --host=app, error, error-corto, pago-hecho y
@@ -198,6 +201,7 @@ const BASE = new URL(typeof args.base === "string" ? args.base : "http://localho
 const COMO_APP = args.host === "app";
 const OFERTA = !!args.oferta;
 const RAPIDO = !!args.rapido;
+const NOCHE = !!args.noche;
 const PARALELO = Math.max(1, Number(args.paralelo) || 4);
 const ORIGEN = COMO_APP ? `http://app.untwice.com` : BASE.origin;
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -547,7 +551,7 @@ class Pestana {
     await this.e("Emulation.setEmulatedMedia", {
       features: [
         { name: "prefers-reduced-motion", value: "reduce" },
-        { name: "prefers-color-scheme", value: "light" },
+        { name: "prefers-color-scheme", value: NOCHE ? "dark" : "light" },
       ],
     });
   }
@@ -980,7 +984,9 @@ const CONTROLES = [
     nombre: "plancha recortada a 4:3",
     pantalla: "login",
     regla: /^6 imagen (deformada|recortada)/,
-    js: `(() => { const i = document.querySelector("img.acc-plancha"); i.style.setProperty("object-fit", "cover", "important"); i.style.setProperty("aspect-ratio", "4 / 3", "important"); i.style.setProperty("width", "auto", "important"); i.style.setProperty("height", "100%", "important"); })()`,
+    // La plancha que se ve: desde el modo noche (11-12-2026) el cuadro lleva
+    // las dos, la de día y la de noche, y solo se pinta la del tema.
+    js: `(() => { const i = [...document.querySelectorAll("img.acc-plancha")].find((p) => p.getClientRects().length); i.style.setProperty("object-fit", "cover", "important"); i.style.setProperty("aspect-ratio", "4 / 3", "important"); i.style.setProperty("width", "auto", "important"); i.style.setProperty("height", "100%", "important"); })()`,
   },
   {
     nombre: "velo encima de la plancha",
@@ -1242,7 +1248,7 @@ try {
       porRegla.get(regla).push(`${m.l} ${m.p}${m.aviso ? " +aviso" : ""}${m.tactil ? " táctil" : ""} ${m.w}x${m.h}: ${f.split(" · ").slice(1).join(" · ")}`);
     }
   const ceo = medidas.filter((m) => m.w === 1288 && m.h === 641 && !m.aviso && !m.tactil && (m.l === "es" || m.l === "en"));
-  console.log(`acceso-encaje · ${ORIGEN}${COMO_APP ? ` (servido como app.untwice.com por ${BASE.origin})` : ""} · ${RAPIDO ? "tamaños rápidos" : TAMANOS.length + " tamaños"}`);
+  console.log(`acceso-encaje · ${ORIGEN}${COMO_APP ? ` (servido como app.untwice.com por ${BASE.origin})` : ""} · ${RAPIDO ? "tamaños rápidos" : TAMANOS.length + " tamaños"}${NOCHE ? " · de noche" : ""}`);
   if (PANTALLAS.some((p) => CON_PLAN.has(p)))
     console.log(`  altas con plan medidas ${conOfertaVista.size === 1 ? (conOfertaVista.has(true) ? "CON la oferta Black Friday" : "sin la oferta (para medirla: --oferta, ver USO)") : "con y sin la oferta a la vez (¿el build cambió a media pasada?)"}`);
   console.log(`  ${medidas.length} medidas (${new Set(medidas.map((m) => m.w + "x" + m.h)).size} tamaños × ${IDIOMAS.join(", ")} × ${PANTALLAS.length} pantallas × normal y con aviso${PANTALLAS.some((p) => CON_SU_ERROR.has(p)) ? " (las del error del servidor, solo normal)" : ""}; táctil hasta 1024), ${conFallos.length} con fallos`);

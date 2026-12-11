@@ -60,8 +60,10 @@ export function urlDeUntwice(locale: string): string {
 /**
  * The five access screens, by EXACT route. Exact on purpose: `/login/anything`
  * is a 404 painted without the access frame, and it keeps the account look.
+ * Exported for the night mode's pre-paint script (acceso/tema.ts), which sets
+ * the browser bar colour on these routes only.
  */
-const PANTALLAS_DE_ACCESO = ["/login", "/signup", "/signup/success", "/reset-password"] as const;
+export const PANTALLAS_DE_ACCESO = ["/login", "/signup", "/signup/success", "/reset-password"] as const;
 
 export function esPantallaDeAcceso(pathname: string): boolean {
   return (PANTALLAS_DE_ACCESO as readonly string[]).includes(pathname) || /^\/invitacion\/[^/]+$/.test(pathname);
@@ -135,6 +137,21 @@ export const PLANCHA_DE_ACCESO = {
   alto: 720,
   src: `${URL_DE_UNTWICE}/media/plancha-dia-1280.webp`,
   srcSet: [1280, 1920, 2560].map((w) => `${URL_DE_UNTWICE}/media/plancha-dia-${w}.webp ${w}w`).join(", "),
+} as const;
+
+/**
+ * THE SAME PLATE AT NIGHT (11-12-2026): the access screens' night mode shows
+ * the night plate untwice.com publishes for its own night mode, with the same
+ * three sizes (1280×720, 1920×1080, 2560×1440, measured on the published
+ * files). Same rules as the day one: referenced, never copied, a lazy `<img>`.
+ * Only the plate of the theme in use is displayed, so only that one is
+ * downloaded (acceso.css, «El modo noche»).
+ */
+export const PLANCHA_DE_ACCESO_NOCHE = {
+  ancho: 1280,
+  alto: 720,
+  src: `${URL_DE_UNTWICE}/media/plancha-noche-1280.webp`,
+  srcSet: [1280, 1920, 2560].map((w) => `${URL_DE_UNTWICE}/media/plancha-noche-${w}.webp ${w}w`).join(", "),
 } as const;
 
 /** The four characters of untwice.com, standing still, with their natural size. */

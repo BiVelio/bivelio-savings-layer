@@ -304,7 +304,8 @@
     },
     "cabecera": {
       "idioma": "Language",
-      "portada": "UnTwice by BiVelio: go to the home page"
+      "portada": "UnTwice by BiVelio: go to the home page",
+      "tema": "Night mode"
     },
     "footerOwner": "UnTwice is software owned by BiVelio Inc, EIN 35-2973094."
   },
