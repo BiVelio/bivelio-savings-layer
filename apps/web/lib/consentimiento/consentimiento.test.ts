@@ -139,7 +139,7 @@ describe("el aviso", () => {
     // Las páginas públicas y /privacy de ese host llevan a savings.bivelio.com,
     // donde la elección es otra: sin esto, en app.untwice.com no habría forma.
     expect(leer("app/components/acceso/AccesoShell.tsx")).toMatch(
-      /<SoloEnApp className="acc-cookies">\s*<AjustesCookies className="acc-ajustes-cookies" texto=\{cookies\.ajustes\} \/>\s*<\/SoloEnApp>/,
+      /<SoloEnApp className="acc-cookies">\s*<AjustesCookies className="acc-ajustes-cookies" icono=\{<Icono nombre="galleta" \/>\} texto=\{cookies\.ajustes\} \/>\s*<\/SoloEnApp>/,
     );
     expect(leer("app/components/acceso/cookies-del-acceso.ts")).toContain('getTranslations({ locale, namespace: "landing.footer" })');
     expect(leer("app/[locale]/dashboard/layout.tsx")).toMatch(

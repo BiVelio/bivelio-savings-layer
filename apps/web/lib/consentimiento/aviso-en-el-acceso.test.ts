@@ -279,9 +279,16 @@ describe("el aviso en el acceso y el alta", () => {
     const orden = ["{children}", '<AvisoCookies lugar="acceso"', '<footer className="acc-pie">', '<SoloEnApp className="acc-cookies">'].map((t) => marco.indexOf(t));
     expect(orden.every((i) => i > -1), String(orden)).toBe(true);
     expect([...orden].sort((a, b) => a - b)).toEqual(orden);
+    // Ninguna regla que los pinte A ELLOS (la clase en el último tramo del
+    // selector) los esconde. Lo de dentro puede tener su regla: la galleta de
+    // la píldora no se pinta por debajo de 768 px (acceso.css).
     const hoja = leer("app/components/acceso/acceso.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const reglasDe = (sel: string) =>
+      [...hoja.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => m[1]!.split(",").some((s) => new RegExp(`\\.${sel}(?![\\w-])[^\\s>+~]*$`).test(s.trim())));
     for (const sel of ["acc-pie", "acc-cookies", "acc-ajustes-cookies"]) {
-      expect(hoja, sel).not.toMatch(new RegExp(`\\.${sel}\\b[^{]*\\{[^}]*(display: none|visibility: hidden)`));
+      const suyas = reglasDe(sel);
+      expect(suyas.length, sel).toBeGreaterThan(0);
+      for (const [, selector, decl] of suyas) expect(decl, `${sel}: ${selector!.trim()}`).not.toMatch(/display:\s*none|visibility:\s*hidden/);
     }
     // Solo /login y /signup le dan el aviso; las cinco pantallas, «Ajustes de cookies».
     for (const p of ["login", "signup"]) expect(leer(`app/[locale]/${p}/page.tsx`), p).toContain("cookies={await cookiesDelAcceso(locale, { conAviso: true })}");
@@ -293,7 +300,10 @@ describe("el aviso en el acceso y el alta", () => {
   it("la línea de propiedad se ve SIEMPRE, en todos los hosts y tamaños: ninguna regla la esconde (CEO, 08-12-2026)", () => {
     // Texto legal: «UnTwice es software propiedad de BiVelio Inc, EIN 35-2973094», en el pie de las cinco pantallas.
     const marco = leer("app/components/acceso/AccesoShell.tsx");
-    expect(marco).toContain('<p className="acc-dueno">{t("footerOwner")}</p>');
+    // En texto corrido, con «EIN 35-2973094» sin cortes (conElEinEntero),
+    // letra a letra la misma: lo fija components/acceso/pie-de-acceso.test.ts
+    // en los 12 idiomas, también lo que llega a un lector de pantalla.
+    expect(marco).toContain('<p className="acc-dueno">{conElEinEntero(t("footerOwner"))}</p>');
     expect(marco.indexOf('<p className="acc-dueno">')).toBeGreaterThan(marco.indexOf('<footer className="acc-pie">'));
     for (const l of ["es", "en", "de", "fr", "it", "pt", "ca", "nl", "pl", "tr", "vi", "id"]) {
       expect(leer(`messages/${l}.json`), l).toMatch(/"footerOwner": "[^"]*BiVelio Inc[^"]*35-2973094/);
