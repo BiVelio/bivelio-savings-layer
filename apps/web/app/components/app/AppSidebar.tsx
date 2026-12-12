@@ -52,11 +52,19 @@ import { SetupProgress } from "./SetupProgress";
 export async function AppSidebar({
   role,
   unknownOrg,
+  startups = false,
 }: {
   role?: string | null;
   /** La organización no se pudo leer para un usuario con sesión. El menú que
    *  se ve entonces no es el de este rol: es el de NINGÚN rol. */
   unknownOrg?: boolean;
+  /**
+   * UNTWICE FOR STARTUPS: la consola del emisor. Lo decide el LAYOUT en el
+   * servidor (`puedeUsarLaConsola`: BVSALA_STARTUPS_CONSOLA=1, emisor y correo
+   * verificado). Para cualquier otro la entrada no se pinta: no está en el
+   * HTML ni en la carga RSC, y sus páginas responden 404.
+   */
+  startups?: boolean;
 }) {
   const t = await getTranslations("app.sidebar");
   const s = await getTranslations("app.setup");
@@ -141,6 +149,8 @@ export async function AppSidebar({
             : null,
         },
         { href: "/dashboard/account", label: "account", icon: "account", tour: "nav-account" },
+        // Solo para el emisor (ver la prop `startups`): la consola del programa.
+        ...(startups ? [{ href: "/dashboard/startups/consola/invitaciones", label: "startups", icon: "startups" }] : []),
       ],
     },
   ];

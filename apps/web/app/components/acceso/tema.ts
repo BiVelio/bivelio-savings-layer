@@ -69,7 +69,7 @@ export function esTema(valor: unknown): valor is Tema {
  * (piel.ts), que las mira sin el idioma. Las rutas son letras, guiones y
  * barras: no hay nada que escapar (lo vigila modo-noche.test.ts).
  */
-export const RUTA_DE_ACCESO = new RegExp(`^/[^/]+(?:${PANTALLAS_DE_ACCESO.join("|")}|/invitacion/[^/]+)$`);
+export const RUTA_DE_ACCESO = new RegExp(`^/[^/]+(?:${PANTALLAS_DE_ACCESO.join("|")}|/invitacion/[^/]+|/startups/solicitar/[^/]+)$`);
 
 /**
  * El tema con el que se abre la página, con las reglas de untwice.com (ver

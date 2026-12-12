@@ -50,7 +50,11 @@ function fuentes(dir: string, acc: string[] = []): string[] {
   return acc;
 }
 
-const PAGINAS = ["login", "signup", "signup/success", "reset-password", "invitacion/[token]"].map((p) => `app/[locale]/${p}/page.tsx`);
+// Y, desde el 12-12-2026, el formulario público de UnTwice for Startups (el
+// enlace privado de cada comunidad), en el mismo marco que la invitación.
+const PAGINAS = ["login", "signup", "signup/success", "reset-password", "invitacion/[token]", "startups/solicitar/[token]"].map(
+  (p) => `app/[locale]/${p}/page.tsx`,
+);
 
 describe("la hoja de acceso", () => {
   const hoja = lee(HOJA_ACCESO);
@@ -85,7 +89,7 @@ describe("la hoja de acceso", () => {
 });
 
 describe("quién recibe la hoja de acceso", () => {
-  it("la importan las cinco páginas de acceso, y nadie más", () => {
+  it("la importan las páginas de acceso, y nadie más", () => {
     const importaLaDeAcceso = /^\s*import\s+["'][^"']*\/acceso\/acceso\.css["']/m;
     const quien = [...fuentes("app"), ...fuentes("lib"), ...fuentes("i18n"), ...fuentes("vendor")].filter((f) => importaLaDeAcceso.test(lee(f)));
     expect(quien.sort()).toEqual([...PAGINAS].sort());

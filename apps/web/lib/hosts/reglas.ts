@@ -200,6 +200,9 @@ export function clasificar(pathname: string): { idioma: string | null; clase: Cl
   if (resto[0] === "dashboard") return { idioma, clase: "cuenta" };
   if (CUENTA_EXACTAS.has(ruta)) return { idioma, clase: "cuenta" };
   if (resto[0] === "invitacion" && resto.length === 2) return { idioma, clase: "cuenta" };
+  // UnTwice for Startups: el formulario del enlace privado de una comunidad
+  // (con la consola encendida). Es de la app, como la invitación.
+  if (resto[0] === "startups" && resto[1] === "solicitar" && resto.length === 3) return { idioma, clase: "cuenta" };
   if (PUBLICAS_EXACTAS.has(ruta)) return { idioma, clase: "publica" };
   if (resto[0] === "guides" && resto.length === 2) return { idioma, clase: "publica" };
   return { idioma, clase: "otra" };

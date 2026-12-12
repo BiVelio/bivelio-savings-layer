@@ -180,6 +180,8 @@ describe("quién importa CSS", () => {
       "app/[locale]/signup/success/page.tsx": acceso,
       "app/[locale]/reset-password/page.tsx": acceso,
       "app/[locale]/invitacion/[token]/page.tsx": acceso,
+      // El formulario público de UnTwice for Startups, en el mismo marco (12-12-2026).
+      "app/[locale]/startups/solicitar/[token]/page.tsx": acceso,
       // Las fórmulas del paper (KaTeX compuesto al construir): su hoja y sus
       // fuentes solo hacen falta en /paper, así que solo /paper las pide.
       "app/[locale]/paper/page.tsx": [documento, "katex/dist/katex.min.css"],

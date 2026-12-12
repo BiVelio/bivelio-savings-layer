@@ -32,6 +32,8 @@ const RUTAS_DE_CUENTA = [
   "/signup",
   "/reset-password",
   "/invitacion",
+  // UnTwice for Startups: the public application form of a partner's private link.
+  "/startups/solicitar",
   // Dev-only galleries that paint pieces of the dashboard.
   "/captura-panel",
   "/captura-cuenta",
@@ -66,7 +68,11 @@ export function urlDeUntwice(locale: string): string {
 export const PANTALLAS_DE_ACCESO = ["/login", "/signup", "/signup/success", "/reset-password"] as const;
 
 export function esPantallaDeAcceso(pathname: string): boolean {
-  return (PANTALLAS_DE_ACCESO as readonly string[]).includes(pathname) || /^\/invitacion\/[^/]+$/.test(pathname);
+  return (
+    (PANTALLAS_DE_ACCESO as readonly string[]).includes(pathname) ||
+    /^\/invitacion\/[^/]+$/.test(pathname) ||
+    /^\/startups\/solicitar\/[^/]+$/.test(pathname)
+  );
 }
 
 /**

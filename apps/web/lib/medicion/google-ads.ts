@@ -51,7 +51,14 @@ export const RUTAS_CON_GOOGLE_ADS = [
 ] as const;
 
 /** Las rutas que llevan un token o un código, y la de un 404: vetan gtag el resto de la visita. */
-export const RUTAS_QUE_VETAN_LA_VISITA = ["/[locale]/invitacion/[token]", "/[locale]/reset-password", "/[locale]/[...rest]", "/[...rest]"] as const;
+export const RUTAS_QUE_VETAN_LA_VISITA = [
+  "/[locale]/invitacion/[token]",
+  // El enlace privado de solicitud de UnTwice for Startups: el token es la llave de una comunidad.
+  "/[locale]/startups/solicitar/[token]",
+  "/[locale]/reset-password",
+  "/[locale]/[...rest]",
+  "/[...rest]",
+] as const;
 
 /**
  * Parámetros (de query o de fragmento) que llevan una credencial de un solo uso o de sesión.

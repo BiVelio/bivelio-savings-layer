@@ -10,6 +10,7 @@ import {
   programaAprovisionado,
   startupsEncendido,
 } from "@/lib/billing/startups";
+import { idDelVale, valeAnuladoEnLaConsola } from "@/lib/startups/anulacion";
 import { loadDashboard } from "../load";
 import { AccountPlanStrip } from "../components/AccountPlanStrip";
 import { BillingStateBanner } from "../components/BillingStateBanner";
@@ -59,7 +60,7 @@ export default async function AccountPage({
   if (startupsEncendido()) {
     const valeCrudo = Array.isArray(vale) ? vale[0] : vale;
     if (typeof valeCrudo === "string") {
-      const estado = estadoDelValeEnCuenta({
+      let estado = estadoDelValeEnCuenta({
         vale: valeCrudo,
         email: user?.email ?? null,
         ahora: Date.now(),
@@ -69,6 +70,17 @@ export default async function AccountPage({
         // organización todavía, la crea la activación con él de propietario.
         esPropietario: ctx.role == null || ctx.role === "owner",
       });
+      // Un vale de la consola de startups que ya no es el vigente de su
+      // invitación (reenviado o revocado): no se ofrece un botón que el
+      // checkout rechazaría. Los vales de los enlaces a mano ni lo miran.
+      if (estado === "listo") {
+        const valeId = idDelVale(valeCrudo);
+        try {
+          if (valeId && (await valeAnuladoEnLaConsola(valeId))) estado = "anulado";
+        } catch {
+          estado = "no_disponible";
+        }
+      }
       startups = { estado, vale: estado === "listo" ? valeCrudo : null };
     } else if (resultado === "cancelled" && programa === STARTUPS.programa && !activo) {
       startups = { estado: "cancelado", vale: null };

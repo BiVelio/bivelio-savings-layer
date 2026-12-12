@@ -84,6 +84,9 @@ describe("dónde corre gtag", () => {
       "/es/login?next=%2Fes%2Freset-password",
       // El enlace personal de UnTwice for Startups, directo o dentro de `next`.
       "/es/pricing?vale=v1.abc.def",
+      // El enlace privado de solicitud de una comunidad (UnTwice for Startups), directo o dentro de `next`.
+      "/es/startups/solicitar/AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcde",
+      "/es/signup?next=%2Fes%2Fstartups%2Fsolicitar%2FAbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcde",
       "/es/signup/success?next=%2Fes%2Fdashboard%2Faccount%3Fvale%3Dv1.abc.def",
     ]) {
       expect(urlVetaLaVisita(O + ruta), ruta).toBe(true);

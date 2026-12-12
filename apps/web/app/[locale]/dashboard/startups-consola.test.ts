@@ -1,0 +1,460 @@
+import { readFileSync } from "node:fs";
+import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { NextIntlClientProvider, createTranslator, type AbstractIntlMessages } from "next-intl";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { RAMAS_DEL_CLIENTE, elegirRamas } from "@/i18n/mensajes-cliente";
+import type { Repo } from "@/lib/startups/datos";
+import { repoEnMemoria } from "@/lib/startups/repo-en-memoria";
+
+/**
+ * LA CONSOLA DE STARTUPS EN EL PANEL: QUIÉN LA VE Y QUÉ PINTA.
+ *
+ *  · La entrada «Startups» del raíl solo existe para el emisor: la decide el
+ *    layout en el servidor; para los demás no está ni en el HTML.
+ *  · El layout de la consola cierra la puerta ANTES de entregar sus textos: un
+ *    curioso recibe la 404 sin un solo texto de la consola.
+ *  · Cada página: 404 con la consola apagada o para quien no es el emisor.
+ *  · Lo que pintan, con la base en memoria, y los componentes de cliente en los
+ *    12 idiomas con SOLO las ramas de su tramo (`consola`): si falta un texto,
+ *    revienta aquí.
+ *  · El formulario público: 404 sin consola o con un token que no es de nadie,
+ *    y no nombra a la comunidad.
+ */
+
+const LOCALES = ["ca", "de", "en", "es", "fr", "id", "it", "nl", "pl", "pt", "tr", "vi"] as const;
+const mensajesDe = (loc: string) => JSON.parse(readFileSync(new URL(`../../../messages/${loc}.json`, import.meta.url), "utf8")) as AbstractIntlMessages;
+const SECRETO = "secreto-de-pega-para-las-pruebas-0123456789";
+const CEO = { id: "33333333-3333-4333-8333-333333333333", email: "ceo@example.com", emailConfirmado: true };
+const NO_EXISTE = /NEXT_HTTP_ERROR_FALLBACK;404|NEXT_NOT_FOUND/;
+const lanzar = (e: Error) => {
+  throw e;
+};
+
+const estado = vi.hoisted(() => ({
+  locale: "en",
+  usuario: null as null | { id: string; email: string; emailConfirmado: boolean },
+  repo: null as unknown,
+  busquedas: 0,
+}));
+
+vi.mock("next-intl/server", () => ({
+  getTranslations: async (ns: string | { namespace: string; locale?: string }) =>
+    createTranslator({
+      locale: estado.locale,
+      messages: JSON.parse(readFileSync(new URL(`../../../messages/${estado.locale}.json`, import.meta.url), "utf8")),
+      namespace: (typeof ns === "string" ? ns : ns.namespace) as never,
+      onError: (e: Error) => {
+        throw e;
+      },
+    }),
+  getLocale: async () => estado.locale,
+  getMessages: async () => JSON.parse(readFileSync(new URL(`../../../messages/${estado.locale}.json`, import.meta.url), "utf8")),
+  setRequestLocale: () => {},
+}));
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ children, href, className }: { children: ReactNode; href: unknown; className?: string }) =>
+    createElement("a", { href: typeof href === "string" ? href : "#", className }, children),
+  usePathname: () => "/dashboard/startups/consola/invitaciones",
+}));
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({ refresh: () => {} }),
+}));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ host: "app.untwice.com", "x-forwarded-proto": "https" }),
+}));
+vi.mock("@/app/[locale]/dashboard/load", () => ({
+  loadDashboard: async () => ({ user: estado.usuario, ctx: { org: null, role: null }, asientos: { usados: null, rotacionEsteMes: false } }),
+}));
+vi.mock("@/lib/dashboard/sidebar-state", () => ({ getSidebarState: async () => ({ progress: null, members: null, seats: null }) }));
+vi.mock("@/lib/startups/datos", async (original) => ({
+  ...(await original<typeof import("@/lib/startups/datos")>()),
+  repoDeSupabase: () => estado.repo,
+}));
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ auth: { admin: { getUserById: async () => ({ data: { user: null } }) } } }) }));
+vi.mock("@/lib/stripe/client", () => ({
+  getStripe: () => ({
+    subscriptions: {
+      search: async () => {
+        estado.busquedas++;
+        return { data: [], has_more: false, next_page: null };
+      },
+    },
+  }),
+}));
+
+function encender() {
+  vi.stubEnv("BVSALA_STARTUPS", "1");
+  vi.stubEnv("BVSALA_STARTUPS_CONSOLA", "1");
+  vi.stubEnv("BVSALA_STARTUPS_SECRETO", SECRETO);
+  vi.stubEnv("BVSALA_STARTUPS_EMISORES", CEO.email);
+  vi.stubEnv("BVSALA_STARTUPS_DOMINIOS_PRUEBA", "example.org");
+}
+
+function elementos(arbol: unknown, tipo: unknown): Record<string, unknown>[] {
+  const hallados: Record<string, unknown>[] = [];
+  const visitar = (n: unknown) => {
+    if (Array.isArray(n)) return n.forEach(visitar);
+    if (!isValidElement(n)) return;
+    const el = n as ReactElement<Record<string, unknown>>;
+    if (el.type === tipo) hallados.push(el.props);
+    visitar(el.props.children);
+  };
+  visitar(arbol);
+  return hallados;
+}
+
+/** Pinta un componente de cliente con SOLO las ramas de un tramo, y revienta si falta un texto. */
+function pintar(locale: string, tramo: keyof typeof RAMAS_DEL_CLIENTE, el: ReactElement) {
+  return renderToStaticMarkup(
+    createElement(
+      NextIntlClientProvider,
+      { locale, messages: elegirRamas(mensajesDe(locale), RAMAS_DEL_CLIENTE[tramo]), timeZone: "Europe/Madrid", onError: lanzar } as never,
+      el,
+    ),
+  );
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(Date.parse("2026-12-12T10:00:00Z"));
+  estado.locale = "en";
+  estado.usuario = { ...CEO };
+  estado.repo = repoEnMemoria(() => Date.now()).repo;
+  estado.busquedas = 0;
+  vi.stubEnv("BVSALA_STARTUPS_CONSOLA", "");
+  vi.stubEnv("LICENSE_ISSUER_EMAILS", "");
+  vi.spyOn(console, "error").mockImplementation(() => {});
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
+describe("la entrada «Startups» del raíl", () => {
+  async function hrefs(startups?: boolean) {
+    const { AppSidebar } = await import("@/app/components/app/AppSidebar");
+    const { NavLink } = await import("@/app/components/app/NavLink");
+    const arbol = await AppSidebar({ role: "owner", startups });
+    return elementos(arbol, NavLink).map((p) => p.href);
+  }
+
+  it("solo con `startups` (el emisor): para cualquier otro no se pinta", async () => {
+    expect(await hrefs()).not.toContain("/dashboard/startups/consola/invitaciones");
+    expect(await hrefs(false)).not.toContain("/dashboard/startups/consola/invitaciones");
+    expect(await hrefs(true)).toContain("/dashboard/startups/consola/invitaciones");
+  });
+
+  it("el layout del panel lo decide en el servidor, con la misma puerta que las páginas", () => {
+    const fuente = readFileSync(new URL("./layout.tsx", import.meta.url), "utf8");
+    expect(fuente).toMatch(/<AppSidebar role=\{ctx\.role\} unknownOrg=\{orgFallo\} startups=\{puedeUsarLaConsola\(user\)\} \/>/);
+    expect(fuente).toContain('import { puedeUsarLaConsola } from "@/lib/startups/consola";');
+  });
+
+  it("encendida en todas las pestañas de la consola y en la página de los enlaces a mano", async () => {
+    const { isNavLinkActive } = await import("@/app/components/app/NavLink");
+    for (const pathname of ["/dashboard/startups", "/dashboard/startups/consola/invitaciones", "/dashboard/startups/consola/comunidades"]) {
+      expect(isNavLinkActive({ pathname, hash: "", href: "/dashboard/startups/consola/invitaciones" }), pathname).toBe(true);
+    }
+    expect(isNavLinkActive({ pathname: "/dashboard/account", hash: "", href: "/dashboard/startups/consola/invitaciones" })).toBe(false);
+  });
+
+  it.each(LOCALES)("%s: la etiqueta existe", (loc) => {
+    expect((mensajesDe(loc) as { app: { sidebar: Record<string, string> } }).app.sidebar.startups).toBe("Startups");
+  });
+});
+
+describe("el layout de la consola cierra la puerta ANTES de entregar sus textos", () => {
+  async function layout() {
+    const { default: Layout } = await import("./startups/consola/layout");
+    return Layout({ children: createElement("p", null, "hijo"), params: Promise.resolve({ locale: "en" }) });
+  }
+
+  it("⛔ apagada, para quien no es emisor o sin verificar: 404", async () => {
+    vi.stubEnv("BVSALA_STARTUPS", "1");
+    vi.stubEnv("BVSALA_STARTUPS_EMISORES", CEO.email);
+    await expect(layout()).rejects.toThrow(NO_EXISTE);
+    encender();
+    estado.usuario = { ...CEO, email: "cliente@acme.io" };
+    await expect(layout()).rejects.toThrow(NO_EXISTE);
+    estado.usuario = { ...CEO, emailConfirmado: false };
+    await expect(layout()).rejects.toThrow(NO_EXISTE);
+    estado.usuario = null;
+    await expect(layout()).rejects.toThrow(NO_EXISTE);
+  });
+
+  it("el emisor: su propio tramo de textos (`consola`), que el panel de los demás no lleva", async () => {
+    encender();
+    const { MensajesCliente } = await import("@/i18n/MensajesCliente");
+    const el = (await layout()) as ReactElement<{ tramo: string }>;
+    expect(el.type).toBe(MensajesCliente);
+    expect(el.props.tramo).toBe("consola");
+    expect(RAMAS_DEL_CLIENTE.panel).not.toContain("startupsConsola");
+    expect(RAMAS_DEL_CLIENTE.consola).toContain("startupsConsola");
+  });
+});
+
+describe("las cuatro páginas", () => {
+  const PAGINAS = {
+    invitaciones: () => import("./startups/consola/invitaciones/page"),
+    solicitudes: () => import("./startups/consola/solicitudes/page"),
+    comunidades: () => import("./startups/consola/comunidades/page"),
+    actividad: () => import("./startups/consola/actividad/page"),
+  };
+  const abrir = async (p: keyof typeof PAGINAS) => (await PAGINAS[p]()).default({ params: Promise.resolve({ locale: estado.locale }) });
+
+  it("⛔ 404 con la consola apagada (también el emisor) y para quien no es emisor", async () => {
+    vi.stubEnv("BVSALA_STARTUPS", "1");
+    vi.stubEnv("BVSALA_STARTUPS_EMISORES", CEO.email);
+    for (const p of Object.keys(PAGINAS) as (keyof typeof PAGINAS)[]) await expect(abrir(p), p).rejects.toThrow(NO_EXISTE);
+    encender();
+    estado.usuario = { ...CEO, email: "otro@example.com" };
+    for (const p of Object.keys(PAGINAS) as (keyof typeof PAGINAS)[]) await expect(abrir(p), p).rejects.toThrow(NO_EXISTE);
+  });
+
+  it("invitaciones: el formulario con las comunidades activas, la lista y el aviso de D8 (en diciembre)", async () => {
+    encender();
+    const { crearComunidad, pausarComunidad } = await import("@/lib/startups/comunidades");
+    const { invitar } = await import("@/lib/startups/acciones");
+    const cx = { repo: estado.repo as Repo, enviar: async () => ({ ok: true as const }), ahora: () => Date.now(), entorno: process.env, origen: "https://app.untwice.com", esperar: async () => {}, emisorVigente: async () => true };
+    const a = await crearComunidad(cx, CEO.id, { nombre: "Activa", modo: "manual", codigo: "p01" });
+    const b = await crearComunidad(cx, CEO.id, { nombre: "En pausa", modo: "manual", codigo: "p02" });
+    if (!a.ok || !b.ok) throw new Error("no");
+    await pausarComunidad(cx, CEO.id, b.comunidad.id, false);
+    await invitar(cx, CEO.id, { comunidadId: a.comunidad.id, email: "team+startup01@example.org", dominio: "example.org", empresa: "Example", idioma: "es" });
+    await invitar(cx, CEO.id, { comunidadId: a.comunidad.id, email: "ana@acme.io", dominio: "acme.io", empresa: "Acme", idioma: "en" });
+
+    const arbol = await abrir("invitaciones");
+    const { InvitarStartup } = await import("./startups/consola/_consola/InvitarStartup");
+    const { ListaDeInvitaciones } = await import("./startups/consola/_consola/ListaDeInvitaciones");
+    const { AvisoD8 } = await import("./startups/consola/_consola/AvisoD8");
+    expect(elementos(arbol, InvitarStartup)[0]).toMatchObject({ comunidades: [{ id: a.comunidad.id, etiqueta: "p01 · Activa" }], maxLote: 50 });
+    const filas = elementos(arbol, ListaDeInvitaciones)[0]!.filas as { email: string; estado: string; comunidad: string }[];
+    expect(filas.map((f) => [f.email, f.estado]).sort()).toEqual([
+      ["ana@acme.io", "programada"],
+      ["team+startup01@example.org", "enviada"],
+    ]);
+    expect(elementos(arbol, AvisoD8)[0]).toEqual({ antes: true, dominiosDePrueba: ["example.org"], programadas: 1, porPulsacion: 50 });
+    // Hay una enviada: se miró en Stripe (solo lectura).
+    expect(estado.busquedas).toBe(1);
+  });
+
+  it("comunidades: el enlace privado se enseña (derivado, en app.untwice.com) y no lleva el nombre; el código se corrige solo sin invitaciones", async () => {
+    encender();
+    const { crearComunidad } = await import("@/lib/startups/comunidades");
+    const { invitar } = await import("@/lib/startups/acciones");
+    const cx = { repo: estado.repo as Repo, enviar: async () => ({ ok: true as const }), ahora: () => Date.now(), entorno: process.env, origen: "https://app.untwice.com", esperar: async () => {}, emisorVigente: async () => true };
+    const a = await crearComunidad(cx, CEO.id, { nombre: "Socio privado", modo: "auto", dominios: "acme.io", codigo: "p14" });
+    await crearComunidad(cx, CEO.id, { nombre: "Solo invitaciones", modo: "solo_invitacion", codigo: "p15" });
+    if (!a.ok) throw new Error("no");
+    await invitar(cx, CEO.id, { comunidadId: a.comunidad.id, email: "ana@acme.io", dominio: "acme.io", empresa: "Acme", idioma: "en" });
+    const arbol = await abrir("comunidades");
+    const { GestorDeComunidades } = await import("./startups/consola/_consola/GestorDeComunidades");
+    const props = elementos(arbol, GestorDeComunidades)[0] as {
+      comunidades: { enlace: string | null; nombre: string; modo: string; codigo: string; codigoEditable: boolean }[];
+      sinSecreto: boolean;
+    };
+    expect(props.sinSecreto).toBe(false);
+    const [auto, solo] = props.comunidades;
+    expect(auto!.enlace).toMatch(/^https:\/\/app\.untwice\.com\/en\/startups\/solicitar\/[A-Za-z0-9_-]{43}$/);
+    expect(auto!.enlace).not.toMatch(/socio|privado|p14/i);
+    expect(solo!.enlace).toBeNull();
+    expect(props.comunidades.map((c) => [c.codigo, c.codigoEditable])).toEqual([
+      ["p14", false],
+      ["p15", true],
+    ]);
+  });
+
+  it("solicitudes: los avisos de la cola (otra de la misma empresa, ya invitada, campo trampa)", async () => {
+    encender();
+    const { crearComunidad } = await import("@/lib/startups/comunidades");
+    const { invitar, solicitar } = await import("@/lib/startups/acciones");
+    const { tokenVigente } = await import("@/lib/startups/consola");
+    const cx = { repo: estado.repo as Repo, enviar: async () => ({ ok: true as const }), ahora: () => Date.now(), entorno: process.env, origen: "https://app.untwice.com", esperar: async () => {}, emisorVigente: async () => true };
+    const c = await crearComunidad(cx, CEO.id, { nombre: "Socio", modo: "manual", codigo: "p16" });
+    if (!c.ok) throw new Error("no");
+    const token = tokenVigente(SECRETO, c.comunidad) as string;
+    const pedir = (web: string, email: string, trampa = false) => solicitar(cx, { token, empresa: web, web, email, nota: null, idioma: "en", trampa });
+    await pedir("victima.io", "nadie@victima.io");
+    await pedir("victima.io", "ceo@victima.io");
+    await pedir("beta.io", "ana@beta.io", true);
+    await invitar(cx, CEO.id, { comunidadId: c.comunidad.id, email: "ana@gamma.io", dominio: "gamma.io", empresa: "Gamma", idioma: "en" });
+    await pedir("eu.gamma.io", "bo@eu.gamma.io");
+    const arbol = await abrir("solicitudes");
+    const { ColaDeSolicitudes } = await import("./startups/consola/_consola/ColaDeSolicitudes");
+    const filas = elementos(arbol, ColaDeSolicitudes)[0]!.filas as { email: string; trampa: boolean; otrasDeLaEmpresa: number; yaInvitada: boolean }[];
+    const por = (email: string) => filas.find((f) => f.email === email)!;
+    expect(por("nadie@victima.io")).toMatchObject({ otrasDeLaEmpresa: 1, yaInvitada: false, trampa: false });
+    expect(por("ceo@victima.io")).toMatchObject({ otrasDeLaEmpresa: 1, yaInvitada: false });
+    expect(por("ana@beta.io")).toMatchObject({ trampa: true, otrasDeLaEmpresa: 0 });
+    expect(por("bo@eu.gamma.io")).toMatchObject({ yaInvitada: true });
+  });
+
+  it("solicitudes y actividad se pintan con la base vacía; con la base caída, el aviso de 0038", async () => {
+    encender();
+    await expect(abrir("solicitudes")).resolves.toBeTruthy();
+    await expect(abrir("actividad")).resolves.toBeTruthy();
+    const { FalloDeBase } = await import("@/lib/startups/datos");
+    estado.repo = new Proxy({}, { get: () => async () => Promise.reject(new FalloDeBase("x", "42P01")) });
+    const { Notice } = await import("@/app/components/ui/Notice");
+    for (const p of Object.keys(PAGINAS) as (keyof typeof PAGINAS)[]) {
+      const arbol = await abrir(p);
+      expect(elementos(arbol, Notice)[0], p).toMatchObject({ tono: "danger", children: expect.stringContaining("0038") });
+    }
+  });
+});
+
+describe("los componentes de la consola, en los 12 idiomas y solo con su tramo", () => {
+  const FILAS = (["pendiente", "programada", "enviando", "enviada", "activada", "caducada", "revocada"] as const).map((estadoDeLaFila, i) => ({
+    id: `00000000-0000-4000-8000-00000000000${i}`,
+    empresa: `Empresa ${i}`,
+    dominio: `d${i}.io`,
+    email: `a@d${i}.io`,
+    comunidad: "p01 · Socio",
+    estado: estadoDeLaFila,
+    enviada: "12 Dec 2026",
+    caduca: "26 Dec 2026",
+    activada: "13 Dec 2026",
+    ultimoError: i === 0 ? "resend_429" : null,
+    puedeReenviar: true,
+    puedeRevocar: true,
+  }));
+
+  it.each(LOCALES)("%s", async (loc) => {
+    const { InvitarStartup } = await import("./startups/consola/_consola/InvitarStartup");
+    const { ListaDeInvitaciones } = await import("./startups/consola/_consola/ListaDeInvitaciones");
+    const { ColaDeSolicitudes } = await import("./startups/consola/_consola/ColaDeSolicitudes");
+    const { GestorDeComunidades } = await import("./startups/consola/_consola/GestorDeComunidades");
+    const { AvisoD8 } = await import("./startups/consola/_consola/AvisoD8");
+    const m = (mensajesDe(loc) as { startupsConsola: Record<string, Record<string, string>> }).startupsConsola;
+
+    const invitar = pintar(loc, "consola", createElement(InvitarStartup, { comunidades: [{ id: "c1", etiqueta: "p01 · Socio" }], idiomaPorDefecto: loc, maxLote: 50 }));
+    expect(invitar).toContain(m.invite!.title!.replace(/'/g, "&#x27;"));
+    expect(invitar).toContain("p01 · Socio");
+    expect(pintar(loc, "consola", createElement(InvitarStartup, { comunidades: [], idiomaPorDefecto: loc, maxLote: 50 }))).toContain(
+      m.invite!.noCommunities!.replace(/'/g, "&#x27;"),
+    );
+
+    const lista = pintar(loc, "consola", createElement(ListaDeInvitaciones, { filas: FILAS, stripeSinLeer: true }));
+    for (const e of Object.values(m.status as unknown as Record<string, string>)) expect(lista).toContain(e.replace(/'/g, "&#x27;"));
+    expect(pintar(loc, "consola", createElement(ListaDeInvitaciones, { filas: [], stripeSinLeer: false }))).toContain(m.list!.empty!.replace(/'/g, "&#x27;"));
+
+    const cola = pintar(
+      loc,
+      "consola",
+      createElement(ColaDeSolicitudes, {
+        filas: [
+          { id: "s1", empresa: "Acme", web: "acme.io", dominio: "acme.io", email: "a@acme.io", nota: "W27", comunidad: "p01 · Socio", recibida: "x", estado: "pendiente", motivo: null, trampa: true, otrasDeLaEmpresa: 2, yaInvitada: true },
+          { id: "s2", empresa: "Beta", web: "beta.io", dominio: "beta.io", email: "b@beta.io", nota: null, comunidad: "p01 · Socio", recibida: "x", estado: "rechazada", motivo: "No", trampa: false, otrasDeLaEmpresa: 0, yaInvitada: false },
+        ],
+      }),
+    );
+    for (const aviso of [m.applications!.alreadyInvited!, m.applications!.trap!]) expect(cola).toContain(aviso.replace(/'/g, "&#x27;"));
+    pintar(loc, "consola", createElement(ColaDeSolicitudes, { filas: [] }));
+    pintar(
+      loc,
+      "consola",
+      createElement(GestorDeComunidades, {
+        comunidades: [
+          { id: "c1", codigo: "p01", nombre: "Socio", contacto: "deals@socio.example", modo: "auto", dominios: ["acme.io"], notas: "n", activa: true, enlace: "https://app.untwice.com/en/startups/solicitar/x", desincronizado: false, codigoEditable: false },
+          { id: "c2", codigo: "p02", nombre: "Otro", contacto: "", modo: "manual", dominios: [], notas: "", activa: false, enlace: null, desincronizado: true, codigoEditable: true },
+          { id: "c3", codigo: "p03", nombre: "Solo", contacto: "", modo: "solo_invitacion", dominios: [], notas: "", activa: true, enlace: null, desincronizado: false, codigoEditable: true },
+        ],
+        sinSecreto: true,
+      }),
+    );
+    // El código es obligatorio y se dice cuáles están en uso; el enlace se puede mandar al contacto desde el correo del emisor.
+    const gestor = pintar(
+      loc,
+      "consola",
+      createElement(GestorDeComunidades, {
+        comunidades: [
+          { id: "c1", codigo: "p01", nombre: "Socio", contacto: "deals@socio.example", modo: "auto", dominios: ["acme.io"], notas: "", activa: true, enlace: "https://app.untwice.com/en/startups/solicitar/x", desincronizado: false, codigoEditable: false },
+        ],
+        sinSecreto: false,
+      }),
+    );
+    expect(gestor).toMatch(/required=""/);
+    expect(gestor).toContain("p01");
+    expect(gestor).toContain('href="mailto:deals%40socio.example?subject=UnTwice%20for%20Startups&amp;body=https%3A%2F%2Fapp.untwice.com%2Fen%2Fstartups%2Fsolicitar%2Fx"');
+    const d8 = pintar(loc, "consola", createElement(AvisoD8, { antes: true, dominiosDePrueba: ["example.org"], programadas: 3, porPulsacion: 50 }));
+    expect(d8).toContain("example.org");
+    // Lo dice claro: nada sale solo, se pulsa desde el 1-1-2027, 50 cada vez.
+    expect(d8).toContain("50");
+    expect(pintar(loc, "consola", createElement(AvisoD8, { antes: true, dominiosDePrueba: [], programadas: 0, porPulsacion: 50 }))).toContain(m.d8!.noTestDomains!.replace(/'/g, "&#x27;"));
+    const despues = pintar(loc, "consola", createElement(AvisoD8, { antes: false, dominiosDePrueba: [], programadas: 2, porPulsacion: 50 }));
+    expect(despues).toContain(m.d8!.sendNow!.replace(/'/g, "&#x27;"));
+    expect(despues).toContain("50");
+  });
+});
+
+describe("la página de los enlaces a mano (/dashboard/startups) dice que no manda ningún correo", () => {
+  async function pagina() {
+    const { default: Pagina } = await import("./startups/page");
+    return Pagina({ params: Promise.resolve({ locale: "en" }) });
+  }
+
+  it("con la consola apagada lo dice sin nombrarla; encendida, además lleva a la consola", async () => {
+    const m = (mensajesDe("en") as { startupsConsola: Record<string, string> }).startupsConsola;
+    const { CabeceraDePagina } = await import("@/app/components/app/CabeceraDePagina");
+    vi.stubEnv("BVSALA_STARTUPS", "1");
+    vi.stubEnv("BVSALA_STARTUPS_EMISORES", CEO.email);
+    const apagada = await pagina();
+    expect(elementos(apagada, "p").map((p) => p.children)).toContain(m.manualNote);
+    expect(elementos(apagada, CabeceraDePagina)[0]!.aside).toBeUndefined();
+    encender();
+    const encendida = await pagina();
+    expect(elementos(encendida, "p").map((p) => p.children)).toContain(m.manualNoteConsole);
+    const aside = elementos(encendida, CabeceraDePagina)[0]!.aside as ReactElement<{ href: string; children: string }>;
+    expect(aside.props.href).toBe("/dashboard/startups/consola/invitaciones");
+    expect(aside.props.children).toBe(m.openConsole);
+  });
+});
+
+describe("el formulario público (/<l>/startups/solicitar/<token>)", () => {
+  async function abrir(token: string) {
+    const { default: Pagina } = await import("@/app/[locale]/startups/solicitar/[token]/page");
+    return Pagina({ params: Promise.resolve({ locale: "en", token }) });
+  }
+
+  it("⛔ 404 sin consola, con un token sin forma, de nadie, o de una comunidad en pausa", async () => {
+    const { tokenVigente } = await import("@/lib/startups/consola");
+    const { crearComunidad, pausarComunidad } = await import("@/lib/startups/comunidades");
+    encender();
+    const cx = { repo: estado.repo as Repo, enviar: async () => ({ ok: true as const }), ahora: () => Date.now(), entorno: process.env, origen: "https://app.untwice.com", esperar: async () => {}, emisorVigente: async () => true };
+    const r = await crearComunidad(cx, CEO.id, { nombre: "Socio privado", modo: "manual", codigo: "p17" });
+    if (!r.ok) throw new Error("no");
+    const token = tokenVigente(SECRETO, r.comunidad) as string;
+    const { FormularioDeSolicitud } = await import("@/app/[locale]/startups/solicitar/[token]/FormularioDeSolicitud");
+    expect(elementos(await abrir(token), FormularioDeSolicitud)[0]).toMatchObject({ token });
+    await expect(abrir("x".repeat(43))).rejects.toThrow(NO_EXISTE);
+    await expect(abrir("no-es-un-token")).rejects.toThrow(NO_EXISTE);
+    await pausarComunidad(cx, CEO.id, r.comunidad.id, false);
+    await expect(abrir(token)).rejects.toThrow(NO_EXISTE);
+    await pausarComunidad(cx, CEO.id, r.comunidad.id, true);
+    vi.stubEnv("BVSALA_STARTUPS_CONSOLA", "");
+    await expect(abrir(token)).rejects.toThrow(NO_EXISTE);
+  });
+
+  it.each(LOCALES)("%s: se pinta con su tramo, dice «UnTwice for Startups» y no nombra a nadie", async (loc) => {
+    const { FormularioDeSolicitud } = await import("@/app/[locale]/startups/solicitar/[token]/FormularioDeSolicitud");
+    const html = pintar(loc, "solicitud", createElement(FormularioDeSolicitud, { token: "t".repeat(43) }));
+    const m = (mensajesDe(loc) as { startupsSolicitud: Record<string, string> }).startupsSolicitud;
+    expect(html).toContain(m.title!.replace(/'/g, "&#x27;"));
+    expect(html).toContain(m.submit!.replace(/'/g, "&#x27;"));
+    expect(html).toContain(`href="/${loc}/privacy"`);
+    // El token no se pinta, y el campo trampa está fuera de la vista y del tabulador.
+    expect(html).not.toContain("t".repeat(43));
+    expect(html).toMatch(/class="sol-tarro" aria-hidden="true"/);
+    expect(html).toMatch(/id="sol-extra"[^>]*tabindex="-1"|tabindex="-1"[^>]*id="sol-extra"/i);
+    // Con un nombre que ningún autorrelleno toma por teléfono, dirección o nombre.
+    const trampa = html.match(/<input[^>]*id="sol-extra"[^>]*>/)![0];
+    expect(trampa).not.toMatch(/tel|phone|telefono|address|direcc|name="(name|email|organization)"/i);
+    expect(trampa).toMatch(/autocomplete="off"/i);
+    // Ni se promete compartir los datos con el programa (eso necesitaría texto legal aprobado).
+    expect(m.terms).not.toMatch(/programa|program|programme|Programm|programma/i);
+  });
+});

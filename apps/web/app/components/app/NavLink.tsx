@@ -28,6 +28,9 @@ const ALSO_MATCHES: Record<string, string[]> = {
   "/dashboard/proof": ["/dashboard/verify", "/dashboard/your-bench"],
   // Cuenta sólo se representa a sí misma: Equipo y Extracto tienen entrada propia.
   "/dashboard/account": [],
+  // La consola de startups (solo el emisor) representa todas sus pestañas y la
+  // página de los enlaces a mano (/dashboard/startups).
+  "/dashboard/startups/consola/invitaciones": ["/dashboard/startups"],
 };
 
 /**

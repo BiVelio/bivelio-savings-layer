@@ -1,0 +1,51 @@
+import { notFound } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+
+import { cookiesDelAcceso } from "@/app/components/acceso/cookies-del-acceso";
+import { admiteSolicitudes, consolaEncendida, esFormaDeToken, huellaDeToken } from "@/lib/startups/consola";
+import { repoDeSupabase } from "@/lib/startups/datos";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+import { FormularioDeSolicitud } from "./FormularioDeSolicitud";
+
+// Las dos hojas de las páginas de acceso (el marco, la tarjeta, los campos y
+// sus piezas de affectUI), como la invitación. Ver la cabecera de
+// `app/components/acceso/acceso.css`.
+import "@/app/components/acceso/acceso.css";
+import "@/vendor/affectui/affectui-acceso.css";
+
+/**
+ * EL FORMULARIO PÚBLICO DE UNTWICE FOR STARTUPS: el enlace privado que el
+ * emisor da a cada comunidad. Sin sesión. La página NO nombra a la comunidad
+ * ni a ningún socio: dice «UnTwice for Startups» y nada más.
+ *
+ * Solo existe con BVSALA_STARTUPS_CONSOLA=1 y con un token de una comunidad
+ * activa que admite solicitudes; si no, 404 (lo mismo para un token
+ * inventado, retirado o de una comunidad en pausa: nadie sabe qué hubo).
+ * Mirarlo es una LECTURA: un escáner de enlaces que lo abra no cambia nada.
+ * La solicitud se manda por POST desde el cliente (/api/startups/solicitar).
+ */
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "startupsSolicitud" });
+  // Lleva una credencial en la URL: fuera del índice.
+  return { title: t("metaTitle"), robots: { index: false, follow: false }, referrer: "no-referrer" as const };
+}
+
+export default async function PaginaDeSolicitud({ params }: { params: Promise<{ locale: string; token: string }> }) {
+  const { locale, token } = await params;
+  setRequestLocale(locale);
+  const crudo = decodeURIComponent(token);
+  if (!consolaEncendida() || !esFormaDeToken(crudo)) notFound();
+  let admite = false;
+  try {
+    const comunidad = await repoDeSupabase(createAdminClient()).comunidadPorHuella(huellaDeToken(crudo));
+    admite = comunidad !== null && admiteSolicitudes(comunidad);
+  } catch (err) {
+    console.error("[startups/solicitar] no se pudo leer la comunidad", { error: err instanceof Error ? err.name : "desconocido" });
+  }
+  if (!admite) notFound();
+  return <FormularioDeSolicitud token={crudo} cookies={await cookiesDelAcceso(locale)} />;
+}
