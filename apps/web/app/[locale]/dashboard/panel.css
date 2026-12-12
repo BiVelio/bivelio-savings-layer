@@ -2910,3 +2910,45 @@ hr.pfc-filete, .pfc-filete { height: 1px; margin: 0; border: 0; background: var(
   .sth .pfc-hechos.sth-hechos .pfc-hecho-v { font-size: 26px; }
 }
 /* ==== FIN SLOT STARTUPS · HISTÓRICO ==== */
+
+/* ==== CONSOLA DE UNTWICE FOR STARTUPS (/dashboard/startups/*, solo el emisor) ====
+   Las piezas de la consola que no tiene Equipo: el lote, las fichas de
+   solicitudes y comunidades, el enlace de solicitud con su botón de copiar y
+   las acciones de cada fila. Todo lo demás reutiliza `equipo-*` y `pfc-*`. */
+.stc .equipo-card { display: flex; flex-direction: column; gap: 12px; }
+.stc .equipo-card > .equipo-head { margin-bottom: 0; }
+.stc-lote, .stc-comunidad-form, .stc-rechazo { display: flex; flex-direction: column; gap: 12px; }
+.stc-area { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.stc-etiqueta { font-size: 13.5px; font-weight: 500; color: var(--ink); }
+.stc-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13.5px; color: var(--ink-soft); cursor: pointer; }
+.stc-check input { width: 16px; height: 16px; accent-color: var(--brand); }
+.stc-acciones { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stc-acciones .btn { gap: 6px; }
+.stc-resultado { display: grid; gap: 8px; }
+.stc-errores { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.55; color: var(--danger); }
+.stc-quien { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; text-align: start; }
+.stc-quien b { font-size: 14px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.stc-quien span { font-size: 13px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.stc-correo { font-family: var(--mono); font-size: 12px; }
+.stc-codigo { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2, var(--ink)); }
+.stc-fallo { font-size: 12.5px; color: var(--danger); }
+.stc-lista { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.stc-fila { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 12px; background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--line); }
+.stc-fila-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+.stc-ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 20px; margin: 0; }
+.stc-ficha > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stc-ficha dt { margin: 0; font-size: 12px; color: var(--ink-soft); }
+.stc-ficha dd { margin: 0; font-size: 13.5px; color: var(--ink); overflow-wrap: anywhere; }
+.stc-enlace { display: flex; flex-direction: column; gap: 6px; }
+.stc-enlace .stc-mailto { align-self: flex-start; }
+.stc-enlace-fila { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 10px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.stc-enlace-fila .disc-src { flex: 1 1 auto; min-width: 0; }
+.stc-notas { white-space: pre-line; }
+.stc-avisos { display: flex; flex-wrap: wrap; gap: 6px; }
+.stc-cuenta { margin: 0; font-size: 12.5px; color: var(--ink-soft); }
+@media (max-width: 640px) {
+  .stc-fila { padding: 12px; }
+  .stc-acciones { width: 100%; }
+  .stc-acciones .btn { flex: 1 1 auto; justify-content: center; }
+}
+/* ==== FIN CONSOLA DE STARTUPS ==== */

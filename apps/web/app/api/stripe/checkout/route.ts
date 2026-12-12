@@ -39,6 +39,7 @@ import { esCorreoDesechable } from "@/lib/license/medir";
 import { resolverOrgDelUsuario } from "@/lib/org/resolver";
 import { puede, NO_AUTORIZADO } from "@/lib/org/permisos";
 import { alertar } from "@/lib/observabilidad/alerta";
+import { valeAnuladoEnLaConsola } from "@/lib/startups/anulacion";
 
 /**
  * Start a Stripe Checkout for a plan on sale — Pro (per seat) or Team — monthly
@@ -652,7 +653,21 @@ async function comprobarElVale(
     return NextResponse.json({ code, error }, { status: 400 });
   }
   // Anulado a mano (BVSALA_STARTUPS_VALES_ANULADOS): por su `vale_id` o por quien lo emitió.
-  if (valeAnulado(r.vale)) {
+  // O desde la consola: un vale de la consola (`consola_…`) solo vale si es el
+  // VIGENTE de una invitación no revocada (bvsala.startups_invitaciones). Un
+  // vale de los enlaces a mano no toca la base. Si la base no contesta, no se
+  // activa (fallo cerrado; el panel lo enseña como «no disponible»).
+  let anuladoEnLaConsola: boolean;
+  try {
+    anuladoEnLaConsola = await valeAnuladoEnLaConsola(r.vale.i);
+  } catch {
+    console.error("[stripe/checkout] no se pudo leer la anulación del vale en la consola", { vale_id: r.vale.i });
+    return NextResponse.json(
+      { code: "startups_no_configurado", error: `Activation isn't available right now. ${MENSAJE_SOPORTE_STARTUPS}` },
+      { status: 503 },
+    );
+  }
+  if (valeAnulado(r.vale) || anuladoEnLaConsola) {
     return NextResponse.json(
       { code: "vale_anulado", error: `This activation link has been withdrawn. ${MENSAJE_SOPORTE_STARTUPS}` },
       { status: 400 },

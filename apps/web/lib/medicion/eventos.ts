@@ -81,6 +81,10 @@ export const RUTAS = [
   "dashboard/install",
   "dashboard/proof",
   "dashboard/startups",
+  "dashboard/startups/consola/actividad",
+  "dashboard/startups/consola/comunidades",
+  "dashboard/startups/consola/invitaciones",
+  "dashboard/startups/consola/solicitudes",
   "dashboard/team",
   "dashboard/verify",
   "dashboard/your-bench",
@@ -97,6 +101,8 @@ export const RUTAS = [
   "reset-password",
   "signup",
   "signup/success",
+  // El formulario público de UnTwice for Startups: el token se tapa siempre (no es un valor público).
+  "startups/solicitar/[token]",
 ] as const;
 
 const IDIOMAS: readonly string[] = locales;

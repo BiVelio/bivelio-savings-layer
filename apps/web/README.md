@@ -135,6 +135,128 @@ Variables (names only; values live in Vercel): `BVSALA_STARTUPS` (`1` = on),
 run by the owner), `BVSALA_STARTUPS_VALES_ANULADOS` (optional, not secret). With the switch off nothing changes; free years already
 active keep running and keep their portal while the portal variable is set.
 
+### The startup console (second switch, OFF by default)
+
+An issuer-only console that runs the program by itself: partner communities
+with a private application link, an applications queue, invitations (one or a
+pasted batch) that **email the personal activation link automatically**, the D8
+guard and an activity log. Rules in `lib/startups/*`; the vale is still the one
+from `lib/billing/startups.ts` (community code = `socio`, issuer = `emisor`).
+
+- **Who**: only with `BVSALA_STARTUPS_CONSOLA=1` **and** `BVSALA_STARTUPS=1`, for
+  the addresses in `BVSALA_STARTUPS_EMISORES` with a verified email. Anyone else
+  gets no menu entry (it is not in the HTML or the RSC payload, and the console
+  texts travel in their own message branch, `consola`) and a 404 on every page
+  and route (all methods, `OPTIONS` and `HEAD` included). Off: nothing changes in
+  production.
+- **Pages**: `/<l>/dashboard/startups/consola/{invitaciones,solicitudes,comunidades,actividad}`
+  (rail entry «Startups»). The manual link page `/<l>/dashboard/startups` stays;
+  it now says that it sends no email and links to the console, and below its
+  form it keeps the program history read from Stripe (#689).
+- **Routes** (POST with `{ accion, … }`, every other method 404):
+  `/api/startups/consola/comunidades` (crear, editar, pausar, reanudar,
+  enlace_nuevo, enlace_retirar), `/api/startups/consola/invitaciones` (invitar,
+  lote, reenviar, revocar, enviar_programadas), `/api/startups/consola/solicitudes`
+  (aprobar, rechazar) and `GET /api/startups/consola/exportar` (CSV, every row,
+  paged). The POST routes also require `Content-Type: application/json` and
+  `Sec-Fetch-Site: same-origin` (or a same-origin `Origin`); anything else is a
+  404 (the session cookie is SameSite=Lax, which other subdomains could ride).
+- **Community codes** are typed by the issuer, always (the code from the
+  private partner registry; the console never hands one out in order). A code can
+  be corrected while the community has no invitations; after that it is fixed,
+  because it already travelled in a vale and in Stripe.
+- **Public form**: `/<l>/startups/solicitar/<token>` → `POST /api/startups/solicitar`.
+  No login; it names no community or partner. Before anyone applies it says
+  what activating means, the same facts as the email and the Account page
+  (#688): a debit or credit card, €0 today (formatted from Team yearly's
+  currency, no Stripe call), automatic renewal at the published price after 12
+  months unless cancelled, and the reminders `STARTUPS.diasDeAviso` (30 and 7)
+  days before. A hidden trap field with a name no
+  browser autofills (filled = stored but flagged, never auto-approved, shown in
+  the queue), rate limits (5 per IP per 10 min before anything; 3 per email and
+  per domain per day, counted only once the link and the data are valid; per
+  instance), disposable and free-mail rejection, email on the website's domain
+  (D9). The applicant's address is **not** verified at this point, so an
+  application never locks a company out: the same address can't apply twice for
+  the same domain, but another address of the same company can, and the queue
+  shows them together («N more applications from this company», «already has an
+  invitation»). The link is derived from `BVSALA_STARTUPS_SECRETO` (own derived
+  key) and only its SHA-256 is stored; rotating gives a new version, an old one
+  never comes back.
+- **One per company** looks at the whole family of the domain (the domain, its
+  parents and its subdomains): `eu.acme.com` is `acme.com`. Automatic approval
+  needs the **exact** domain in the community's list, no trap, and no other live
+  invitation or open application of the same company.
+- **D8**: before 2027-01-01 00:00 UTC only `BVSALA_STARTUPS_DOMINIOS_PRUEBA`
+  domains are emailed — both the company domain **and** the recipient's. The rest
+  are stored as `programada`; **nothing goes out on its own** (no cron): from
+  1-1-2027 the issuer presses «Send scheduled now» (50 per press).
+- **Vales and races**: a console vale has a `vale_id` of the form `consola_…`
+  (manual links keep the old 22-character ids). It only activates while it is
+  the **current** `vale_id` of an invitation in `enviando`, `enviada` or
+  `activada`; resend makes a new one current, revoke flips the state. Every write
+  to an invitation is a compare-and-set on its `version`, and a send first
+  **reserves** the row (`enviando`, new vale current) and only then emails: two
+  tabs, a retry or «Send scheduled now» pressed twice cannot send two emails or
+  leave two live links. Checkout and the Account page look a console vale up in
+  `bvsala.startups_invitaciones` **whether the console switch is on or off**
+  (turning the console off revives nothing); a manual vale never touches the
+  database. Fail closed: if the database does not answer, no activation.
+- **Activated** is read lazily from Stripe on the invitations page
+  (`metadata['programa']:'startups'`, read-only, by current vale or by domain);
+  the webhook is unchanged.
+- **Email**: one template only, «Your free year of UnTwice Cloud Team», through
+  the app's Resend account (`RESEND_API_KEY`, sender `remitenteDe("savings")`,
+  replies to support), in the UnTwice shell and 12 locales, with numbered steps
+  (sign in with this address and confirm it, activate as the owner, card on
+  Stripe, €0 today) and what happens at month 12 (automatic renewal at the
+  published price unless cancelled; reminders 30 and 7 days before, from
+  `STARTUPS.diasDeAviso`; cancelling before costs nothing), the same facts as
+  the Account page since #688. An `Idempotency-Key` per vale. The reminders
+  themselves are not built yet (see the ⛔ above): the console email promises
+  them exactly as the Account page does.
+  Rejecting an application sends nothing; the reason is only for the issuer.
+- **Never in logs**: email addresses. The audit table refuses any `@` (a CHECK).
+
+Variables (names only): `BVSALA_STARTUPS_CONSOLA` (`1` = on),
+`BVSALA_STARTUPS_DOMINIOS_PRUEBA` (comma-separated, not secret), plus the program's
+`BVSALA_STARTUPS`, `BVSALA_STARTUPS_SECRETO`, `BVSALA_STARTUPS_EMISORES`,
+`BVSALA_STARTUPS_VALES_ANULADOS`, `STRIPE_PORTAL_CONFIGURATION_ID_STARTUPS`, and
+the app's existing `RESEND_API_KEY`, `STRIPE_SECRET_KEY` and Supabase keys.
+
+**Database — `db/migrations/0038_startups_consola.sql` (written, NOT applied).**
+Exactly the four tables of the CEO's OK of 12-12-2026, in `bvsala`
+(`startups_comunidades`, `startups_solicitudes`, `startups_invitaciones`,
+`startups_eventos`); no voucher table. RLS on with no policies, nothing for
+`anon`/`authenticated`, the audit log append-only. It touches no existing table
+and no RPC and only requires the base schema, so it can go in before 0036/0037
+(an explicit exception to rule 2 that the owner decides). The owner applies it,
+after noting the time (PITR), with the Management API loop of
+`docs/RUNBOOK-MIGRACIONES-PROD.md` (`PENDIENTES="0038"`); diagnosis:
+`select to_regclass('bvsala.startups_comunidades') is not null and to_regclass('bvsala.startups_solicitudes') is not null and to_regclass('bvsala.startups_invitaciones') is not null and to_regclass('bvsala.startups_eventos') is not null;`.
+Order: apply 0038 → deploy → set `BVSALA_STARTUPS_CONSOLA=1` → redeploy.
+
+**Rollback**: set `BVSALA_STARTUPS_CONSOLA` empty and redeploy (every console
+page and route goes back to 404; checkout keeps reading the tables for console
+vales, so a revoked link stays revoked). Dropping the tables is optional and is
+written, in reverse order, in the header of 0038; after a drop, a console link
+that has not expired yet (14 days at most) fails closed until it does. Free
+years already activated live in Stripe and do not depend on these tables.
+
+**Personal data, retention and erasure (proposal, pending the CEO).** The
+tables hold the applicant's company name, website, work email and note, and the
+invitee's email, because the console needs them to send and resend; the audit
+log holds no email. The public form promises nothing beyond the general privacy
+policy, which does not yet describe the program. Proposed rule, for the CEO to
+approve together with any privacy-policy text: delete rejected applications and
+never-activated invitations 12 months after their last change. Erasure on
+request (owner only, SQL editor; the service role has no DELETE): find the rows
+by address, then
+`delete from bvsala.startups_invitaciones where email = '<address>' and estado <> 'activada';`
+and `delete from bvsala.startups_solicitudes where email = '<address>';`
+(audit rows keep only ids and domains; their links are set to null). An
+activated company's data lives in Stripe and in its UnTwice account.
+
 ## The API surface (api.savings.bivelio.com)
 
 The customer SDK phones home for **license validation** and **usage reporting**.

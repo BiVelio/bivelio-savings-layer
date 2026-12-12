@@ -1395,3 +1395,7 @@ a.acc-idioma:hover, .acc-idiomas-menu > summary.acc-idioma:hover { border-color:
    fotogramas (BotonDeTema), salvo el dibujo del botón, que gira. Como
    untwice.com (`cambio-tema`). */
 [data-tema-cambiando] .acc-pagina *:not(.acc-tema-rayos):not(.acc-tema-sombra), [data-tema-cambiando] .acc-pagina *::before, [data-tema-cambiando] .acc-pagina *::after { transition: none !important; }
+/* UnTwice for Startups: el formulario público de solicitud
+   (/<l>/startups/solicitar/<token>). El tarro de miel: fuera de la vista y del
+   tabulador, sin `display: none` (que algunos robots saltan). */
+.sol-tarro { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }

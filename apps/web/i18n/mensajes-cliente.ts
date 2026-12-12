@@ -65,10 +65,21 @@ export const RAMAS_DEL_CLIENTE = {
     "nav.newTab",
   ],
   /**
+   * /startups/solicitar/[token]: el formulario público de UnTwice for Startups,
+   * en el marco de acceso (cabecera, escena y línea de propiedad).
+   */
+  solicitud: ["startupsSolicitud", "auth.cabecera", "auth.escena", "auth.footerOwner", "nav.newTab"],
+  /**
    * /dashboard/* y las galerías de desarrollo que pintan sus piezas: la
    * cáscara (selector de idioma, tour), el panel y la verificación.
    */
   panel: ["app.tour", "dashboard", "landing.verify", "nav", "ui.state"],
+  /**
+   * /dashboard/startups/consola/*: la consola de UnTwice for Startups. Va en su
+   * propio tramo (y su layout mira antes quién pide) para que sus textos NO
+   * viajen en el panel de todos: solo el emisor los recibe.
+   */
+  consola: ["startupsConsola", "dashboard.copyButton", "nav.newTab"],
 } as const satisfies Record<string, readonly string[]>;
 
 export type TramoDelCliente = keyof typeof RAMAS_DEL_CLIENTE;

@@ -35,6 +35,7 @@ import { destinoDeLaPeticion } from "@/lib/auth/destino";
 import { HostDelServidor } from "@/lib/hosts/HostDelServidor";
 import { hostDe } from "@/lib/hosts/reglas";
 import { preciosSinComision } from "@/lib/stripe/env";
+import { puedeUsarLaConsola } from "@/lib/startups/consola";
 import { authConfigured } from "@/lib/supabase/env";
 import { ambitoDelTour, guiaDelTour } from "./guia-del-tour";
 import { loadDashboard } from "./load";
@@ -116,7 +117,9 @@ export default async function DashboardLayout({
             ambito={ambitoDelTour(user?.id)}
           />
           <div className="app-body">
-            <AppSidebar role={ctx.role} unknownOrg={orgFallo} />
+            {/* La entrada de la consola de startups, solo para el emisor (en el
+                servidor: para los demás no existe ni en el HTML). */}
+            <AppSidebar role={ctx.role} unknownOrg={orgFallo} startups={puedeUsarLaConsola(user)} />
             <main className="app-main" id={ID_DEL_CONTENIDO} tabIndex={-1}>
               {/* El cielo cian de la Firma de campaña: un degradado de un
                   elemento vacío arriba a la derecha del contenido, detrás de

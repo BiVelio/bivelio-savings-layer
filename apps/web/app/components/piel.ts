@@ -70,7 +70,14 @@ export function urlDeUntwice(locale: string): string {
 export const PANTALLAS_DE_ACCESO = ["/login", "/signup", "/signup/success", "/reset-password"] as const;
 
 export function esPantallaDeAcceso(pathname: string): boolean {
-  return (PANTALLAS_DE_ACCESO as readonly string[]).includes(pathname) || /^\/invitacion\/[^/]+$/.test(pathname);
+  return (
+    (PANTALLAS_DE_ACCESO as readonly string[]).includes(pathname) ||
+    /^\/invitacion\/[^/]+$/.test(pathname) ||
+    // UnTwice for Startups: the public application form of a partner's private
+    // link, also by exact route. Anything else under /startups/solicitar is the
+    // public 404 with the family skin, like an unknown URL under /invitacion.
+    /^\/startups\/solicitar\/[^/]+$/.test(pathname)
+  );
 }
 
 /**
