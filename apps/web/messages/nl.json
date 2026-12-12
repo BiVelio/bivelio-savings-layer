@@ -281,6 +281,8 @@
     "sentTitleExisting": "Je hebt al een account",
     "sentTitleReset": "Controleer je inbox",
     "sentEmailLabel": "E-mail",
+    "resetNoAccountHint": "Na een paar minuten nog geen e‑mail? Misschien heb je nog geen account met dit adres.",
+    "resetCreateAccount": "Account aanmaken",
     "useAnotherEmail": "Een ander e-mailadres gebruiken",
     "requestNewLink": "Een nieuwe link aanvragen",
     "successNext": "Volgende stap: installeer het pakket en koppel je eerste aanroep. Tot die tijd heeft het dashboard niets te meten.",

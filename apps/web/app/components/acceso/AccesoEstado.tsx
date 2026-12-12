@@ -30,6 +30,10 @@ export function MensajeDeAcceso({ tipo, id, children }: { tipo: "error" | "info"
  * `nivel`: 1 cuando la subvista SUSTITUYE al titular de la pantalla (el login,
  * el alta y la contraseña nueva ya no lo pintan al terminar), para que la
  * pantalla siga teniendo un `<h1>`; 2 donde el titular sigue en el DOM.
+ *
+ * `nota`: una línea aparte, bajo la dirección y separada por un filete (la
+ * misma pieza que «Siguiente paso» de /signup/success), para lo que se hace
+ * si el correo no llega. Va antes de las acciones, que es a lo que lleva.
  */
 export function AccesoEnviado({
   icono,
@@ -38,6 +42,7 @@ export function AccesoEnviado({
   titulo,
   correo,
   etiquetaCorreo,
+  nota,
   acciones,
   children,
 }: {
@@ -48,6 +53,8 @@ export function AccesoEnviado({
   /** La dirección que se escribió, para que se vea adónde mirar. */
   correo?: string;
   etiquetaCorreo?: string;
+  /** «¿No te llega nada en unos minutos? …»: la salida si el correo no llega. */
+  nota?: ReactNode;
   acciones?: ReactNode;
   children?: ReactNode;
 }) {
@@ -72,6 +79,7 @@ export function AccesoEnviado({
           {correo}
         </p>
       ) : null}
+      {nota ? <p className="acc-sent-next">{nota}</p> : null}
       {acciones ? <div className="acc-sent-actions">{acciones}</div> : null}
     </div>
   );
