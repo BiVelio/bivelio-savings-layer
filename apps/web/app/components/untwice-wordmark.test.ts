@@ -69,10 +69,10 @@ describe("UnTwice lockup", () => {
     expect(ids).toEqual(["nav", "pie", "heroe"]);
   });
 
-  it("the account header keeps the Savings logo and its accessible name", () => {
+  it("the header shows the UnTwice lockup on every route that paints it: the Savings logo of the account routes is gone (12-12-2026)", () => {
     const nav = leer("./NavBar.tsx");
-    expect(nav).toContain('<Link href="/" className="nav-brand" aria-label="Savings by BiVelio">');
-    expect(nav).toContain('<SavingsLogo variant="full" height={30} className="nav-logo-full" ocultoEn="(max-width: 639px)" />');
+    expect(nav).toContain('<Link href="/" className="nav-brand ut-marca" aria-label={NOMBRE_DEL_LOGO}>');
+    expect(nav).not.toMatch(/Savings by BiVelio|SavingsLogo/);
   });
 });
 
@@ -96,7 +96,7 @@ describe("the home hero carries one pill", () => {
 describe("the umbrella footer", () => {
   const pie = leer("./Footer.tsx");
 
-  it("shows the ownership line and keeps what is only Savings'", () => {
+  it("shows the ownership line and keeps what is only the app's", () => {
     // Con las palabras del pie del acceso y la sede de siempre detrás (12-12-2026).
     expect(pie).toContain('lineaDePropiedadDelPie(ta("footerOwner"), t("footer.ownership"))');
     // The CTA band, the campaign badge and the cookie settings button stay.
@@ -105,11 +105,25 @@ describe("the umbrella footer", () => {
     expect(pie).toContain("<AjustesCookies");
   });
 
-  it("links untwice.com and keeps every product link on this site's own routes", () => {
-    expect(pie).toContain('["untwice.com", urlDeUntwice(locale)]');
-    for (const ruta of ["/how-it-works", "/#measured", "/benchmarks", "/paper", "/migrate-to-0.5", "/guides", "/#pricing", "/pricing", "/privacy"]) {
-      expect(pie, ruta).toContain(`"${ruta}"]`);
+  it("mirrors untwice.com's footer: its three columns, in its order, to its pages (12-12-2026)", () => {
+    // Read from fuentes/pie/pie.{en,es,ca,fr}.html in the UnTwice repository.
+    const colas = ["how-it-works/", "pricing/", "benchmarks/", "guides/", "paper/", "migrate-to-0.5", "privacy/", "kit/"];
+    let desde = pie.indexOf("const untwice: Destino[] = [");
+    for (const cola of colas) {
+      const i = pie.indexOf(`href: sitio("${cola}")`, desde);
+      expect(i, cola).toBeGreaterThan(desde);
+      desde = i;
     }
+    expect(pie.indexOf("href: URL_DEL_CODIGO", desde)).toBeGreaterThan(desde);
+    const legal = pie.slice(pie.indexOf("const legal: Destino[] = ["));
+    expect(legal.indexOf('sitio("legal/")')).toBeLessThan(legal.indexOf('sitio("pricing/")'));
+    expect(legal.indexOf('sitio("pricing/")')).toBeLessThan(legal.indexOf('sitio("privacy/")'));
+    expect(legal.indexOf('sitio("privacy/")')).toBeLessThan(legal.indexOf("...LEGAL_DOCS.map"));
+    // No product link stays on this app's own routes, and none to savings.bivelio.com.
+    // (`corporateUrl("/privacy", …)` is bivelio.com's privacy policy, not a route of this app.)
+    expect(pie.replace(/corporateUrl\("\/[a-z-]+"/g, "")).not.toMatch(/"\/(?:how-it-works|benchmarks|paper|migrate-to-0\.5|guides|pricing|privacy|#measured|#pricing)"/);
+    const codigo = pie.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    expect(codigo).not.toMatch(/savings\.bivelio\.com|urlDeUntwice/);
   });
 
   it("the giant glass word is «UnTwice.», signed «by BiVelio.»", () => {

@@ -595,16 +595,12 @@ input[type="range"] { accent-color: var(--brand); }
 .nav-left { display: flex; align-items: center; gap: 28px; min-width: 0; height: 100%; }
 .nav-brand { display: inline-flex; align-items: center; flex: none; border-radius: var(--radius-md); }
 .nav-brand:hover { text-decoration: none; }
-/* Logo oficial de Savings: bitmap con proporción fija (ver SavingsLogo.tsx).
-   En escritorio el logotipo completo (30px de alto); por debajo de 640px solo
-   el isotipo «S», que deja sitio al idioma, el acceso y el hamburguesa. */
-.savings-logo { display: block; max-width: 100%; height: auto; object-fit: contain; }
+/* (El logo «S» de Savings, un mapa de bits con sus reglas aquí, se fue el
+   12-12-2026: la marca de la cabecera es «UnTwice.» en todas las rutas.) */
 /* Los <source> de <picture> no tienen caja propia… salvo que <picture> lleve
-   `display: contents` (SavingsLogo, Recibo): entonces Chrome los hace bloque
-   y, en un padre flex, cada uno cuenta como un hijo más con su `gap`. */
+   `display: contents`: entonces Chrome los hace bloque y, en un padre flex,
+   cada uno cuenta como un hijo más con su `gap`. */
 picture > source { display: none; }
-.nav-logo-mark { display: none; }
-@media (max-width: 639px) { .nav-logo-full { display: none; } .nav-logo-mark { display: block; } }
 /* EL MENÚ COMPLETO sale desde 1024px: son cinco destinos, y por debajo la fila
    no entra en los doce idiomas (alemán, francés y neerlandés son los largos).
    De 1024px para abajo vive entero en el panel del hamburguesa, en TODAS las
@@ -1323,6 +1319,12 @@ textarea.proj-ta:focus { outline: none; border-color: var(--brand); box-shadow: 
 .lp .ftr-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 13px; }
 .lp .ftr-col a { font-size: 14.5px; font-weight: 500; color: var(--ink); text-decoration: none; transition: color var(--dur-1); }
 .lp .ftr-col a:hover { color: var(--brand); text-decoration: none; }
+/* La flecha «sale a otro sitio» del pie de untwice.com (bivelio.com, GitHub,
+   npm), pegada a la última palabra para que nunca baje sola a otra línea
+   (Footer.tsx, `ConFlecha`). Aquí y no en untwice.css: es un dibujo, y sin
+   estilo mediría 300 × 150. */
+.lp .ftr-cola { white-space: nowrap; }
+.lp .ftr-ext { display: inline-block; margin-inline-start: 5px; vertical-align: -.02em; width: .78em; height: .78em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .6; }
 .lp .ftr-fine { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line); text-align: center; }
 .lp .ftr-fine p { margin: 0 0 8px; }
 .lp .ftr-fine p:last-child { margin-bottom: 0; }
