@@ -281,6 +281,8 @@
     "sentTitleExisting": "Já tens uma conta",
     "sentTitleReset": "Verifica a caixa de entrada",
     "sentEmailLabel": "E-mail",
+    "resetNoAccountHint": "Não te chegou nada ao fim de alguns minutos? Talvez ainda não tenhas conta com este endereço.",
+    "resetCreateAccount": "Criar uma conta",
     "useAnotherEmail": "Usar outro e-mail",
     "requestNewLink": "Pedir um link novo",
     "successNext": "Passo seguinte: instala o pacote e liga a tua primeira chamada. Até lá, o painel não tem nada para medir.",

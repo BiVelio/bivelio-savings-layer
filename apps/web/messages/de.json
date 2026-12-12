@@ -281,6 +281,8 @@
     "sentTitleExisting": "Du hast bereits ein Konto",
     "sentTitleReset": "Prüfe dein Postfach",
     "sentEmailLabel": "E-Mail",
+    "resetNoAccountHint": "Nach ein paar Minuten noch keine E‑Mail? Vielleicht hast du mit dieser Adresse noch kein Konto.",
+    "resetCreateAccount": "Konto erstellen",
     "useAnotherEmail": "Andere E-Mail verwenden",
     "requestNewLink": "Neuen Link anfordern",
     "successNext": "Nächster Schritt: Installiere das Paket und verbinde deinen ersten Aufruf. Bis dahin hat das Dashboard nichts zu messen.",
