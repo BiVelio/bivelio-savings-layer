@@ -1,12 +1,16 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { CabeceraDePagina } from "@/app/components/app/CabeceraDePagina";
 import { STARTUPS, esEmisorDeStartups } from "@/lib/billing/startups";
 import { EmisorDeVales } from "../components/EmisorDeVales";
+import { HistorialCargando, HistorialDelPrograma } from "../components/HistorialDeStartups";
 import { loadDashboard } from "../load";
 
+// Dinámica y sin caché: el histórico se lee de Stripe en cada visita.
 export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -22,6 +26,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  * programa apagado, no existe (404). No sale en el raíl ni en las pestañas: se llega escribiendo
  * la dirección. La ruta que firma (`POST /api/startups/vale`) vuelve a
  * comprobarlo todo: esta página solo pinta el formulario.
+ *
+ * Debajo, el HISTÓRICO DEL PROGRAMA (qué empresas se han suscrito), leído de
+ * Stripe en cada visita con la misma guarda (`cargarHistorial` la vuelve a
+ * mirar antes de tocar Stripe), en un `<Suspense>` para que el formulario no
+ * espere a Stripe. Ver lib/billing/startups-historial.ts.
  */
 export default async function StartupsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -37,6 +46,9 @@ export default async function StartupsPage({ params }: { params: Promise<{ local
         entradilla={t("startups.links.intro", { days: STARTUPS.diasDeValidez })}
       />
       <EmisorDeVales idiomaPorDefecto={locale} />
+      <Suspense fallback={<HistorialCargando locale={locale} />}>
+        <HistorialDelPrograma usuario={user} locale={locale} />
+      </Suspense>
     </>
   );
 }
