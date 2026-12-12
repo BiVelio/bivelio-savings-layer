@@ -3,32 +3,26 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 
 import { corporateUrl, LEGAL_DOCS } from "@/lib/corporate";
+import { ficheroDelSitioPublico, paginaDelSitioPublico } from "@/lib/hosts/reglas";
 
 import { AjustesCookies } from "./AjustesCookies";
+import { EnlaceAlSitioPublico } from "./EnlaceAlSitioPublico";
 import { NvidiaFooterCard } from "./NvidiaInception";
 import { elegirVariante } from "./franja-lanzamiento";
 import { InsigniaDeCampana } from "./InsigniaDeCampana";
 import { lineaDePropiedadDelPie } from "./linea-de-propiedad";
 
 import { ArrowRightIcon, GitHubIcon, LinkedInIcon } from "./icons";
-import { urlDeUntwice } from "./piel";
-import { SavingsLogo } from "./SavingsLogo";
 import { URL_DEL_CODIGO } from "./sitio";
 import { NOMBRE_DEL_LOGO, UnTwiceLogo } from "./UnTwiceLogo";
 import { BivelioFirma, UnTwiceWordmark } from "./UnTwiceWordmark";
 
-/** «Código», la etiqueta del enlace al repositorio: la misma clave que usa la
- *  cabecera (`nav.code`), para que el destino se llame igual arriba y abajo. */
-async function etiquetaDelCodigo(): Promise<string> {
-  const t = await getTranslations("nav");
-  return t("code");
-}
-
 // Cuentas propiedad de BiVelio, las mismas que publica el SocialDock de
-// bivelio.com. No hay cuenta de X (x.com/bivelio es un 404), así que X no está
-// en vez de apuntar a otro sitio.
+// bivelio.com y el pie de untwice.com. No hay cuenta de X (x.com/bivelio es un
+// 404), así que X no está en vez de apuntar a otro sitio.
 // El nombre accesible de cada icono sale del catálogo (`landing.footer.*`), no
-// de un literal en inglés: es lo único que un lector de pantalla dice de ellos.
+// de un literal en inglés, y dice que se abre en otra pestaña (`nav.newTab`),
+// como en untwice.com: es lo único que un lector de pantalla dice de ellos.
 const SOCIALS = [
   { href: "https://www.linkedin.com/company/bivelio/", clave: "footer.socialLinkedIn", Icon: LinkedInIcon },
   { href: "https://github.com/BiVelio", clave: "footer.socialGitHub", Icon: GitHubIcon },
@@ -37,11 +31,12 @@ const SOCIALS = [
 /** Dock de cristal con las redes de la compañía — la píldora del footer corporativo. */
 async function SocialDock({ sinGitHub = false }: { sinGitHub?: boolean }) {
   const t = await getTranslations("landing");
+  const tn = await getTranslations("nav");
   const redes = sinGitHub ? SOCIALS.filter((s) => !s.href.startsWith("https://github.com/")) : SOCIALS;
   return (
     <div className="ftr-social">
       {redes.map(({ href, clave, Icon }) => (
-        <a key={href} href={href} target="_blank" rel="noopener noreferrer me" aria-label={t(clave)}>
+        <a key={href} href={href} target="_blank" rel="noopener noreferrer me" aria-label={`${t(clave)} ${tn("newTab")}`}>
           <Icon />
         </a>
       ))}
@@ -49,40 +44,71 @@ async function SocialDock({ sinGitHub = false }: { sinGitHub?: boolean }) {
   );
 }
 
-// THE UMBRELLA FOOTER OF THE UNTWICE FAMILY (09-12-2026), the same one
-// untwice.com shows: the «UnTwice.» lockup, the ownership line with BiVelio
-// Inc's EIN and the giant glass «UnTwice.» signed «by BiVelio.». What is only
-// Savings' stays: the CTA band, the campaign badge and the cookie settings
-// button. Every link keeps pointing to this site's own routes; untwice.com,
-// where the story lives, opens the product column.
-//
-// ACCOUNT SCREENS KEEP THE FOOTER THEY HAD (`marca="savings"`): the Savings
-// logo, «Powered by BiVelio Inc», the giant «BiVelio» and no link to
-// untwice.com. Today that is one screen, the 404 under /dashboard, which is
-// outside the public skin (piel.ts) and must not change until its own level.
-//
-// The corporate BiVelio footer (brand + link columns + trust/legal + the giant
-// glass background wordmark). Its design came from the old static landing, which
-// has since been deleted — this is now the only footer.
-// Product sections link to in-page anchors; BiVelio/legal columns link out to
-// bivelio.com — locale-aware where the corporate site is localized.
-function Column({ head, links }: { head: string; links: string[][] }) {
+/*
+ * EL PIE DE LA FAMILIA UNTWICE, EL MISMO QUE ENSEÑA untwice.com (12-12-2026).
+ *
+ * Hasta hoy había dos pies: el de la familia en las páginas públicas y, en las
+ * pantallas de cuenta (la 404 bajo /dashboard), el de antes, con el logo «S»
+ * de Savings, «Powered by BiVelio Inc» y el «BiVelio» gigante. El CEO lo vio
+ * en el panel: «corrígelo todo y readáptalo a lo nuevo». Ahora hay UNO, en
+ * todas partes, y es el de untwice.com (fuentes/pie/pie.{en,es,ca,fr}.html del
+ * repositorio de UnTwice): el logotipo de la ruta con «UnTwice.» y «by
+ * BiVelio.», las mismas tres columnas con las mismas etiquetas y destinos, la
+ * línea de confianza, la de propiedad con el EIN y el «UnTwice.» gigante de
+ * cristal firmado «by BiVelio.».
+ *
+ * LOS DESTINOS. La columna UnTwice y las dos primeras de Legal son páginas de
+ * untwice.com, en el idioma de la página si untwice.com lo publica (en, es, ca,
+ * fr) y si no en inglés (`paginaDelSitioPublico`): ya no son rutas de esta app
+ * (que en app.untwice.com y en savings.bivelio.com llevan allí de todos
+ * modos). BiVelio y el resto de Legal son bivelio.com, en su idioma
+ * (`corporateUrl`), y «Código», el repositorio. Ningún enlace va a una página
+ * de savings.bivelio.com, que solo sirve la API de licencias.
+ *
+ * LO QUE ES SOLO DE LA APP Y SE QUEDA: la banda de llamada a la acción (con la
+ * voz de untwice.com: «Empieza con un flujo. Crece con una vista compartida.»
+ * y el alta gratis con Measure), la insignia de campaña y el botón de ajustes
+ * de cookies, porque esta app pone sus propias cookies.
+ */
+
+/** Un destino de una columna: una página de untwice.com o un sitio de fuera (bivelio.com, GitHub, npm). */
+type Destino = { etiqueta: string; href: string; fuera?: true };
+
+/**
+ * La flecha «sale a otro sitio» de untwice.com, pegada a la última palabra para
+ * que nunca baje sola a otra línea (`.ftr-cola`, sin corte).
+ */
+function ConFlecha({ texto }: { texto: string }) {
+  const corte = texto.lastIndexOf(" ") + 1;
+  return (
+    <>
+      {texto.slice(0, corte)}
+      <span className="ftr-cola">
+        {texto.slice(corte)}
+        <svg className="ftr-ext" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M7 7h10v10M7 17 17 7" />
+        </svg>
+      </span>
+    </>
+  );
+}
+
+function Column({ head, links, aviso }: { head: string; links: Destino[]; aviso: string }) {
   return (
     <div className="ftr-col">
       <h3>{head}</h3>
       <ul>
-        {links.map(([label, href]) => (
+        {links.map(({ etiqueta, href, fuera }) => (
           <li key={href}>
-            {href.startsWith("http") ? (
+            {fuera ? (
               <a href={href} target="_blank" rel="noopener noreferrer">
-                {label}
+                <ConFlecha texto={etiqueta} />
+                <span className="sr-only"> {aviso}</span>
               </a>
-            ) : href.startsWith("/") ? (
-              // Internal route — the locale-prefixing Link, so it works from any page.
-              <Link href={href}>{label}</Link>
             ) : (
-              // In-page hash anchor — plain <a>, never the locale-prefixing Link.
-              <a href={href}>{label}</a>
+              <EnlaceAlSitioPublico href={href} aviso={aviso}>
+                {etiqueta}
+              </EnlaceAlSitioPublico>
             )}
           </li>
         ))}
@@ -94,7 +120,7 @@ function Column({ head, links }: { head: string; links: string[][] }) {
 /** Decorative giant «UnTwice.» wordmark, with its brand dots and a handcrafted
  *  SVG glass filter, signed «by BiVelio.». Sized in em of the word, so the
  *  signature follows it at every width (app/untwice.css, `.ftr-cristal`). */
-function GlassWordmark({ marca }: { marca: MarcaDelPie }) {
+function GlassWordmark() {
   return (
     <div className="ftr-wordmark-wrap" aria-hidden="true">
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden focusable="false">
@@ -122,105 +148,74 @@ function GlassWordmark({ marca }: { marca: MarcaDelPie }) {
           </filter>
         </defs>
       </svg>
-      {marca === "untwice" ? (
-        <div className="ftr-cristal">
-          <span className="ftr-wordmark" style={{ filter: "url(#ftr-glass)" }}>
-            <UnTwiceWordmark />
-          </span>
-          <span className="ftr-cristal-por">
-            <span className="ftr-cristal-firma">
-              by <BivelioFirma />
-            </span>
-          </span>
-        </div>
-      ) : (
+      <div className="ftr-cristal">
         <span className="ftr-wordmark" style={{ filter: "url(#ftr-glass)" }}>
-          BiVelio
+          <UnTwiceWordmark />
         </span>
-      )}
+        <span className="ftr-cristal-por">
+          <span className="ftr-cristal-firma">
+            by <BivelioFirma />
+          </span>
+        </span>
+      </div>
     </div>
   );
 }
 
-/** Qué marca pinta el pie: la de la familia UnTwice (páginas públicas) o la
- *  de Savings, tal como estaba, en las pantallas de cuenta. */
-type MarcaDelPie = "untwice" | "savings";
-
 /**
- * `marca`: «untwice» por defecto, el pie de las páginas públicas. «savings»
- * devuelve el pie anterior al 09-12-2026, para las pantallas de cuenta.
- *
  * `sinGitHub`: opción que quita del pie los enlaces a GitHub (el icono del
- * muelle social y «Código» en la columna Savings). Nació cuando el repositorio
+ * muelle social y «Código» en la columna UnTwice). Nació cuando el repositorio
  * era privado (2026-09-29) y /benchmarks la pasaba; con el motor ya open
- * source ninguna página la pasa (P1 de la guía del rediseño): el centro de
- * evidencia y la guía de migración enseñan el repositorio como las demás. Se
- * conserva por si una página necesita un pie sin esos enlaces.
+ * source ninguna página la pasa (P1 de la guía del rediseño). Se conserva por
+ * si una página necesita un pie sin esos enlaces.
  */
-export default async function Footer({ sinGitHub = false, marca = "untwice" }: { sinGitHub?: boolean; marca?: MarcaDelPie } = {}) {
-  const untwice = marca === "untwice";
+export default async function Footer({ sinGitHub = false }: { sinGitHub?: boolean } = {}) {
   const t = await getTranslations("landing");
   const tn = await getTranslations("nav");
   const ta = await getTranslations("auth");
   const locale = await getLocale();
+  const aviso = tn("newTab");
+  const sitio = (cola: string): string => paginaDelSitioPublico(locale, cola);
 
-  // Rutas con hash (Link), no anclas peladas: este footer ya no vive solo en la
-  // landing, y un ancla suelta en /how-it-works no llevaría a ninguna parte.
-  // El enlace de esta columna es el de los resultados medidos (#measured); el
-  // verificador de formato (#verify) lo enlaza el menú.
-  const savings: string[][] = [
-    // La web de la marca: la historia, en inglés o en español. El dominio es
-    // su propia etiqueta, igual en los 12 idiomas.
-    ...(untwice ? [["untwice.com", urlDeUntwice(locale)]] : []),
-    [t("footer.howItWorks"), "/how-it-works"],
-    // `footer.verify` («Verifica tu ahorro») apuntaba también a /#measured
-    // cuando #verify no existía: dos enlaces de la misma columna al MISMO
-    // sitio. Se quedó el de lo medido, que es lo que dice su etiqueta.
-    [t("footer.measured"), "/#measured"],
-    // El banco público A/B (/benchmarks): cómo se mide, lo que ahorra y lo que
-    // no, y cómo repetirlo. Aquí y no en el menú, para no tocar /pricing.
-    [t("footer.benchmarks"), "/benchmarks"],
-    // El paper técnico (/paper): la credibilidad medida, enlazada desde el pie.
-    [t("footer.paper"), "/paper"],
-    // La guía 0.4 → 0.5 (/migrate-to-0.5). Sin este enlace, quien actualiza
-    // desde la 0.4 solo llegaba a ella desde npm o GitHub.
-    [t("footer.migrate"), "/migrate-to-0.5"],
-    // Las guías prácticas (/guides), traducidas a los doce idiomas
-    // (app/[locale]/guides/content/<idioma>/).
-    [t("footer.guides"), "/guides"],
-    [t("footer.pricing"), "/#pricing"],
-    // El repositorio del motor open source, visible también en el pie (guía
-    // §6, fila 10). Solo deja de pintarse si el pie recibe `sinGitHub`, que hoy
-    // no pasa ninguna página.
-    ...(sinGitHub ? [] : [[await etiquetaDelCodigo(), URL_DEL_CODIGO]]),
+  // LAS TRES COLUMNAS DE untwice.com, en su orden y con sus etiquetas (las de
+  // la cabecera donde coinciden: «Cómo funciona», «Precios», «Benchmarks»,
+  // «Guías», «Código»).
+  const untwice: Destino[] = [
+    { etiqueta: t("footer.howItWorks"), href: sitio("how-it-works/") },
+    { etiqueta: t("footer.pricing"), href: sitio("pricing/") },
+    { etiqueta: t("footer.benchmarks"), href: sitio("benchmarks/") },
+    { etiqueta: t("footer.guides"), href: sitio("guides/") },
+    { etiqueta: t("footer.paper"), href: sitio("paper/") },
+    // untwice.com la sirve SIN barra final (con ella responde un 308).
+    { etiqueta: t("footer.migrateTo05"), href: sitio("migrate-to-0.5") },
+    { etiqueta: t("footer.whatLeaves"), href: sitio("privacy/") },
+    { etiqueta: t("footer.kit"), href: sitio("kit/") },
+    // El repositorio del motor open source (guía §6, fila 10). Solo deja de
+    // pintarse si el pie recibe `sinGitHub`, que hoy no pasa ninguna página.
+    ...(sinGitHub ? [] : [{ etiqueta: tn("code"), href: URL_DEL_CODIGO, fuera: true as const }]),
   ];
-  // «Documentación» apuntaba a docs.bivelio.com y «Estado» a status.bivelio.com,
-  // y ninguno de los dos dominios resuelve (2026-09-13): dos enlaces muertos en
-  // el pie de cada página, en 12 idiomas. La documentación que existe es el
-  // README del paquete (la página de npm); la de estado no existe todavía y no
-  // se enlaza hasta que exista.
-  const bivelio: string[][] = [
-    [t("footer.home"), corporateUrl("", locale)],
-    [t("footer.docs"), "https://www.npmjs.com/package/@bivelio/savings-layer"],
-    [t("footer.security"), corporateUrl("/security", locale)],
+  // La documentación que existe es el README del paquete (la página de npm).
+  const bivelio: Destino[] = [
+    { etiqueta: t("footer.home"), href: corporateUrl("", locale), fuera: true },
+    { etiqueta: t("footer.docs"), href: "https://www.npmjs.com/package/@bivelio/savings-layer", fuera: true },
+    { etiqueta: t("footer.security"), href: corporateUrl("/security", locale), fuera: true },
   ];
-  // El corpus legal COMPLETO de bivelio.com, no un extracto: seis documentos
-  // más el centro legal que los agrupa.
-  //
-  // Delante van las dos páginas de ESTE producto que cita la LICENSE: los
-  // términos de precio (§6, «Published Pricing») y lo que sale de la
-  // infraestructura del cliente (§5). Son rutas propias, no de bivelio.com.
-  const legal: string[][] = [
-    [t("footer.pricingTerms"), "/pricing"],
-    [t("footer.dataPrivacy"), "/privacy"],
-    ...LEGAL_DOCS.map((d) => [t(`footer.${d.key}`), corporateUrl(d.path, locale)]),
+  // El aviso legal de untwice.com, las dos páginas que cita la LICENSE (los
+  // términos de precio, §6, y lo que sale de la infraestructura del cliente,
+  // §5) y el corpus legal COMPLETO de bivelio.com con su centro legal.
+  const legal: Destino[] = [
+    { etiqueta: t("footer.legalNotice"), href: sitio("legal/") },
+    { etiqueta: t("footer.pricingTerms"), href: sitio("pricing/") },
+    { etiqueta: t("footer.dataPrivacy"), href: sitio("privacy/") },
+    ...LEGAL_DOCS.map((d) => ({ etiqueta: t(`footer.${d.key}`), href: corporateUrl(d.path, locale), fuera: true as const })),
   ];
 
   return (
     <footer className="ftr" data-medir-zona="footer">
       {/* Banda CTA — la pieza que abre el footer de bivelio.com. Un solo botón,
-          el del alta (decisión del dueño 2026-08-24): el verificador ya tiene su
-          CTA en el héroe y aquí solo repartía el clic del cierre. */}
+          el del alta (decisión del dueño 2026-08-24), con las palabras de
+          untwice.com: el cierre de su portada («Empieza con un flujo. Crece
+          con una vista compartida.») y su botón, el alta gratis con Measure. */}
       <div className="ftr-cta">
         <div className="ftr-cta-inner">
           <div>
@@ -241,21 +236,14 @@ export default async function Footer({ sinGitHub = false, marca = "untwice" }: {
           <div className="ftr-inner">
             <div className="ftr-grid">
               <div className="ftr-brand">
-                {untwice ? (
-                  <Link href="/" className="ftr-logo" aria-label={NOMBRE_DEL_LOGO}>
-                    <UnTwiceLogo id="pie" />
-                  </Link>
-                ) : (
-                  <Link href="/" className="ftr-logo" aria-label="Savings by BiVelio">
-                    <SavingsLogo variant="full" height={52} loading="lazy" />
-                  </Link>
-                )}
+                {/* El logotipo lleva a la portada de untwice.com en cualquier
+                    host (i18n/Enlace.tsx): aquí no hay otra portada. */}
+                <Link href="/" className="ftr-logo" aria-label={NOMBRE_DEL_LOGO}>
+                  <UnTwiceLogo id="pie" />
+                </Link>
                 <p>{t.rich("footer.tagline", { b: (c) => <b>{c}</b> })}</p>
-                {/* El chip del algoritmo que lleva todo pie BV-* (BV‑SALA,
-                    nombre de marca, igual en los 12 idiomas), solo en su fila:
-                    el distintivo de NVIDIA que iba a su lado (revisión del
-                    2026-09-14) se fue al cierre de la columna, como en
-                    bivelio.com (aprobado por el CEO el 2026-09-15). */}
+                {/* El chip del motor, como en untwice.com: «BV‑SALA · by
+                    BiVelio», igual en los 12 idiomas, solo en su fila. */}
                 <div className="ftr-creds">
                   <span className="ftr-badge">
                     <span className="bar" /> {t("footer.badge")}
@@ -263,13 +251,9 @@ export default async function Footer({ sinGitHub = false, marca = "untwice" }: {
                 </div>
                 <SocialDock sinGitHub={sinGitHub} />
                 {/* Membresía del NVIDIA Inception Program, cerrando la columna
-                    de marca como en bivelio.com: es una credencial de la
-                    COMPAÑÍA, así que vive donde vive la identidad — logo,
-                    promesa y redes — y no en la fila del producto. La tarjeta
-                    blanca con el arte y la frase de pertenencia debajo
-                    (NvidiaInception.tsx); la frase es `landing.nvidia.title`,
-                    la misma clave que la banda, en los 12 idiomas. El programa
-                    se dice UNA vez en el pie. */}
+                    de marca como en bivelio.com y untwice.com: es una
+                    credencial de la COMPAÑÍA (NvidiaInception.tsx). La frase es
+                    `landing.nvidia.title`, en los 12 idiomas. */}
                 <NvidiaFooterCard line={t("nvidia.title")} />
                 {/* La insignia de campaña: la de Product Hunt del 22 al
                     30-11-2026; desde el 30-11, la de Peerlist (tema oscuro),
@@ -279,28 +263,23 @@ export default async function Footer({ sinGitHub = false, marca = "untwice" }: {
                 <InsigniaDeCampana lugar="pie" inicial={elegirVariante(Date.now())} nuevaPestana={tn("newTab")} altPeerlist={t("thanks.badgeAlt")} />
               </div>
               <div className="ftr-cols">
-                <Column head={t("footer.colSavings")} links={savings} />
-                <Column head={t("footer.colBivelio")} links={bivelio} />
-                <Column head={t("footer.colLegal")} links={legal} />
+                <Column head={t("footer.colUntwice")} links={untwice} aviso={aviso} />
+                <Column head={t("footer.colBivelio")} links={bivelio} aviso={aviso} />
+                <Column head={t("footer.colLegal")} links={legal} aviso={aviso} />
               </div>
             </div>
             <div className="ftr-fine">
               <p className="ftr-trust">{t("footer.trust")}</p>
               {/* De quién es: la línea de propiedad de la familia UnTwice, con
-                  el EIN de BiVelio Inc (decisión del 08-12-2026). Sustituye a
-                  «Powered by BiVelio Inc», que decía menos. Desde el
-                  12-12-2026, con las MISMAS palabras que el pie del acceso
-                  (`auth.footerOwner`) y la sede detrás (linea-de-propiedad.ts). */}
-              {untwice ? (
-                <p className="ftr-entity">
-                  {/* El EIN no se parte en dos líneas por su guion. */}
-                  {lineaDePropiedadDelPie(ta("footerOwner"), t("footer.ownership"))
-                    .split(/(EIN\s[\d-]+)/)
-                    .map((trozo, i) => (i % 2 ? <span key={i} className="ut-nb">{trozo}</span> : trozo))}
-                </p>
-              ) : (
-                <p className="ftr-entity">{t("footer.entity")}</p>
-              )}
+                  el EIN de BiVelio Inc (decisión del 08-12-2026), con las MISMAS
+                  palabras que el pie del acceso (`auth.footerOwner`) y la sede
+                  detrás (linea-de-propiedad.ts). */}
+              <p className="ftr-entity">
+                {/* El EIN no se parte en dos líneas por su guion. */}
+                {lineaDePropiedadDelPie(ta("footerOwner"), t("footer.ownership"))
+                  .split(/(EIN\s[\d-]+)/)
+                  .map((trozo, i) => (i % 2 ? <span key={i} className="ut-nb">{trozo}</span> : trozo))}
+              </p>
             </div>
           </div>
           <div className="ftr-bottom">
@@ -310,17 +289,26 @@ export default async function Footer({ sinGitHub = false, marca = "untwice" }: {
               <span aria-hidden className="sep" />
               <a href={corporateUrl("/privacy", locale)} target="_blank" rel="noopener noreferrer">
                 {t("footer.bottomPrivacy")}
+                <span className="sr-only"> {aviso}</span>
               </a>
               <a href={corporateUrl("/terms", locale)} target="_blank" rel="noopener noreferrer">
                 {t("footer.bottomTerms")}
+                <span className="sr-only"> {aviso}</span>
               </a>
               {/* Vuelve a abrir el aviso de cookies: cambiar o retirar el consentimiento. */}
               <AjustesCookies className="ftr-ajustes-cookies" texto={t("footer.cookieSettings")} />
+              {/* Los ficheros para máquinas del sitio público, como en su pie. */}
+              <EnlaceAlSitioPublico href={ficheroDelSitioPublico("sitemap.xml")} aviso={aviso}>
+                {t("footer.sitemap")}
+              </EnlaceAlSitioPublico>
+              <EnlaceAlSitioPublico href={ficheroDelSitioPublico("llms.txt")} aviso={aviso}>
+                llms.txt
+              </EnlaceAlSitioPublico>
             </div>
           </div>
         </div>
       </div>
-      <GlassWordmark marca={marca} />
+      <GlassWordmark />
     </footer>
   );
 }

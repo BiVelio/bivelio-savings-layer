@@ -14,7 +14,6 @@ import { MobileMenu, NavCta, NavSections } from "./NavLinks";
 import { NavShell } from "./NavShell";
 import { urlDeUntwice } from "./piel";
 import { SegunPiel } from "./PielPublica";
-import { SavingsLogo } from "./SavingsLogo";
 import { URL_CORPORATIVA } from "./sitio";
 import { NOMBRE_DEL_LOGO, UnTwiceLogo } from "./UnTwiceLogo";
 
@@ -44,15 +43,15 @@ function FlechaFuera() {
  * `NavShell` solo añade el estado de desplazamiento, que tampoco lee sesión.
  *
  * DOS PIELES DESDE EL 09-12-2026 (nivel 1 de la familia UnTwice). En las
- * páginas PÚBLICAS la marca es «UnTwice.» «by BiVelio.» y, donde iba el botón
- * «BiVelio.», un enlace a untwice.com; en las pantallas de cuenta la cabecera sigue como estaba, con el
- * logo de Savings y el puente corporativo. Los dos bloques llegan
+ * páginas PÚBLICAS, donde iba el botón «BiVelio.», un enlace a untwice.com;
+ * en las de cuenta, el puente corporativo. Los dos bloques llegan
  * renderizados del servidor y `SegunPiel` elige por la ruta en el navegador
  * (piel.ts): tampoco lee cookies ni cabeceras. El menú hace lo mismo dentro
- * de NavLinks.
+ * de NavLinks. La MARCA es la misma en las dos desde el 12-12-2026: «UnTwice.»
+ * «by BiVelio.»; el logo de Savings ya no sale en ninguna ruta.
  *
  * NIVEL 2A (09-12-2026): en las cinco pantallas de acceso la MARCA de la
- * cabecera pasa a ser también «UnTwice.» (`enAcceso="publica"`), y los colores
+ * cabecera pasa a ser también «UnTwice.», y los colores
  * y la letra los pone la hoja (el envoltorio `.ut`). El menú, el puente
  * corporativo y el botón de acceso de esas pantallas siguen siendo los que
  * eran, con los mismos destinos.
@@ -85,22 +84,12 @@ export function NavBar() {
       <NavShell>
         <div className="site-nav-inner">
           <div className="nav-left">
-            <SegunPiel
-              enAcceso="publica"
-              publica={
-                <Link href="/" className="nav-brand ut-marca" aria-label={NOMBRE_DEL_LOGO}>
-                  <UnTwiceLogo id="nav" />
-                </Link>
-              }
-              cuenta={
-                <Link href="/" className="nav-brand" aria-label="Savings by BiVelio">
-                  {/* Cada variante se descarga solo donde se ve: las consultas son
-                      las de .nav-logo-full/.nav-logo-mark en globals.css. */}
-                  <SavingsLogo variant="full" height={30} className="nav-logo-full" ocultoEn="(max-width: 639px)" />
-                  <SavingsLogo variant="mark" height={28} className="nav-logo-mark" ocultoEn="(min-width: 640px)" />
-                </Link>
-              }
-            />
+            {/* La marca es «UnTwice.» «by BiVelio.» en TODAS las rutas que
+                pintan esta cabecera (12-12-2026): el logo «S» de Savings que
+                quedaba en las de cuenta ya no está en ninguna. */}
+            <Link href="/" className="nav-brand ut-marca" aria-label={NOMBRE_DEL_LOGO}>
+              <UnTwiceLogo id="nav" />
+            </Link>
             <NavSections />
           </div>
           <div className="nav-actions">

@@ -63,7 +63,8 @@ describe("nombres accesibles en el idioma de quien lee", () => {
   it("el pie y la barra del panel no llevan aria-label escritos en inglés", () => {
     const pie = leer("./Footer.tsx");
     expect(pie).not.toMatch(/BiVelio on (LinkedIn|GitHub)/);
-    expect(pie).toContain("aria-label={t(clave)}");
+    // Su nombre y que se abre en otra pestaña, como en untwice.com (12-12-2026).
+    expect(pie).toContain("aria-label={`${t(clave)} ${tn(\"newTab\")}`}");
     const barra = leer("./app/AppTopbar.tsx");
     expect(barra).not.toContain("— dashboard");
     expect(barra).toContain('aria-label={a("brandAria")}');

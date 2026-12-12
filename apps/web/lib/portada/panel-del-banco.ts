@@ -88,7 +88,7 @@ export const PANEL_DEL_BANCO = {
       /** El nombre de la organización de demostración, tal como sale en la barra de la captura. */
       organizacion: "Banco público · demo",
       antetituloPagina: "Banco público · demo",
-      tituloPagina: "Lo que ahorró Savings en el banco público",
+      tituloPagina: "Lo que ahorró UnTwice en el banco público",
       antetitulo: "Medido en vivo contra el proveedor · GSM8K · 2026-09-28",
       pastilla: "Banco público · demo",
       pie: "menos coste a precios de lista · en un flujo con un {repeticiones} de peticiones repetidas · {peticiones} peticiones, {evitadas} respondidas sin llamar al proveedor",
@@ -98,7 +98,7 @@ export const PANEL_DEL_BANCO = {
     en: {
       organizacion: "Public bench · demo",
       antetituloPagina: "Public bench · demo",
-      tituloPagina: "What Savings saved on the public bench",
+      tituloPagina: "What UnTwice saved on the public bench",
       antetitulo: "Measured against the provider · GSM8K · 2026-09-28",
       pastilla: "Public bench · demo",
       pie: "lower cost at list prices · in a stream with {repeticiones} repeated requests · {peticiones} requests, {evitadas} answered without calling the provider",

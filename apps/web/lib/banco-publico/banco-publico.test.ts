@@ -529,7 +529,8 @@ describe("banco público: 12 idiomas y las reglas de la copia", () => {
 
   it("la página se enlaza desde el pie y está en la lista del sitemap (que la anuncia mientras no se mude a untwice.com: lib/seo/sitemap.test.ts), sin tocar /pricing", () => {
     const pie = readFileSync(join(WEB, "app/components/Footer.tsx"), "utf8");
-    expect(pie).toContain('[t("footer.benchmarks"), "/benchmarks"]');
+    // Desde el 12-12-2026 el pie es el de untwice.com: lleva a SU página de benchmarks.
+    expect(pie).toContain('{ etiqueta: t("footer.benchmarks"), href: sitio("benchmarks/") }');
     expect(readFileSync(join(WEB, "app/sitemap.ts"), "utf8")).toContain("/benchmarks");
     for (const loc of locales) {
       const f = (mensajes(loc) as { landing: { footer: Record<string, string> } }).landing.footer;

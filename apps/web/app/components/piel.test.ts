@@ -202,19 +202,32 @@ describe("UnTwice family skin · the castle plate can never be the largest conte
   });
 });
 
-describe("UnTwice family skin · the account footer", () => {
-  it("the 404 under /dashboard keeps the Savings footer: the shared footer has both brands and the route picks", () => {
-    // That 404 is painted by the shared not-found page, outside the wrapper.
+describe("UnTwice family skin · every 404 wears it (12-12-2026)", () => {
+  it("one footer, the family's, in both variants of the 404: the Savings footer is gone", () => {
     const noEncontrada = leer("../[locale]/not-found.tsx");
-    expect(noEncontrada).toContain('<SegunRuta panel={<Footer marca="savings" />} publico={<Footer />} />');
+    expect(noEncontrada.match(/<Footer \/>/g)).toHaveLength(1);
+    expect(noEncontrada).not.toMatch(/marca="savings"|<Footer marca/);
     const pie = leer("./Footer.tsx");
-    // The account footer, as it was before level 1.
-    expect(pie).toContain('aria-label="Savings by BiVelio"');
-    expect(pie).toContain('<SavingsLogo variant="full" height={52} loading="lazy" />');
-    expect(pie).toContain('<p className="ftr-entity">{t("footer.entity")}</p>');
-    expect(pie).toMatch(/<span className="ftr-wordmark" style=\{\{ filter: "url\(#ftr-glass\)" \}\}>\s*BiVelio\s*<\/span>/);
-    // …and it does not send account screens to untwice.com.
-    expect(pie).toContain('...(untwice ? [["untwice.com", urlDeUntwice(locale)]] : [])');
+    expect(pie).not.toMatch(/Savings by BiVelio|SavingsLogo|footer\.entity|MarcaDelPie|marca="savings"|marca ===/);
+    // Only the giant «UnTwice.»: the giant «BiVelio» of the account footer is gone.
+    expect(pie).not.toMatch(/<span className="ftr-wordmark"[^>]*>\s*BiVelio\s*</);
+  });
+
+  it("the 404 under /dashboard puts the wrapper the layout does not put there, and never a second one", () => {
+    const noEncontrada = leer("../[locale]/not-found.tsx");
+    expect(noEncontrada).toMatch(/<PielDeLa404>\s*<div className="lp nf-page">/);
+    const piel404 = leer("./PielDeLa404.tsx");
+    expect(piel404).toMatch(/^"use client";/);
+    expect(piel404).toContain("if (esPaginaPublica(pathname) || esPantallaDeAcceso(pathname)) return <>{children}</>;");
+    expect(piel404).toContain('return <div className="ut">{children}</div>;');
+  });
+
+  it("an unknown URL under /login, /signup, /reset-password or /invitacion is a public page (the 404): it no longer keeps the account look", () => {
+    for (const ruta of ["/login/anything", "/signup/other", "/signup/success/more", "/reset-password/x", "/invitacion", "/invitacion/abc/def"]) {
+      expect(esPaginaPublica(ruta), ruta).toBe(true);
+    }
+    // The dashboard and the dev galleries stay on the account side, whole.
+    for (const ruta of ["/dashboard/no-such-page", "/captura-panel/x"]) expect(esPaginaPublica(ruta), ruta).toBe(false);
   });
 });
 
