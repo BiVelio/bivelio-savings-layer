@@ -42,7 +42,7 @@ const pasaPorElMiddleware = (ruta: string) => matcher().test(ruta);
 
 describe("el matcher del middleware", () => {
   it("las URL con punto que NO son ficheros pasan por next-intl (antes, 500)", () => {
-    for (const ruta of ["/foo.png", "/foo.bar", "/favicon.png", "/apple-touch-icon.png", "/migrate-to-0.5", "/x.y/z"]) {
+    for (const ruta of ["/foo.png", "/foo.bar", "/favicon.png", "/apple-touch-icon-120x120.png", "/migrate-to-0.5", "/x.y/z"]) {
       expect(pasaPorElMiddleware(ruta), ruta).toBe(true);
     }
   });
@@ -87,6 +87,18 @@ describe("el matcher del middleware", () => {
   it("/favicon.ico es un fichero de public/ y queda fuera, por su ruta exacta (antes: 307 a /en/favicon.ico, un 404)", () => {
     expect(pasaPorElMiddleware("/favicon.ico")).toBe(false);
     for (const ruta of ["/favicon.icox", "/favicon.ico/x", "/en/favicon.ico"]) {
+      expect(pasaPorElMiddleware(ruta), ruta).toBe(true);
+    }
+  });
+
+  it("/apple-touch-icon.png y /apple-touch-icon-precomposed.png son ficheros de public/ y quedan fuera, por su ruta exacta (antes: 307 a /en/… y un 404)", () => {
+    // iOS, Safari y los lectores de enlaces los piden en la raíz sin leer el
+    // <head> (auditoría final del 12-12-2026). Son el icono de Apple de
+    // UnTwice (app/iconos-untwice.test.ts fija que son los mismos bytes).
+    for (const ruta of ["/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"]) {
+      expect(pasaPorElMiddleware(ruta), ruta).toBe(false);
+    }
+    for (const ruta of ["/apple-touch-icon.pngx", "/apple-touch-icon.png/x", "/en/apple-touch-icon.png", "/apple-touch-icon-152x152.png"]) {
       expect(pasaPorElMiddleware(ruta), ruta).toBe(true);
     }
   });

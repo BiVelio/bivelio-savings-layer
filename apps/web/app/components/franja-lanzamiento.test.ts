@@ -225,6 +225,25 @@ describe("el render del servidor no depende del reloj del cliente", () => {
     expect(enlaces(html)).toHaveLength(1);
   });
 
+  it("la franja de BiVelio lleva a la portada de bivelio.com en un idioma que existe allí (los otros ocho, directos a /en, sin el 301)", () => {
+    // bivelio.com publica es, en, ca y fr (lib/corporate.ts); /de, /it, /pt…
+    // respondían con un 301 a /en (auditoría final, 12-12-2026).
+    const enIdioma = (locale: string) =>
+      renderToString(
+        createElement(NextIntlClientProvider, {
+          locale,
+          messages: JSON.parse(readFileSync(new URL(`../../messages/${locale}.json`, import.meta.url), "utf8")) as AbstractIntlMessages,
+          timeZone: "UTC",
+          children: createElement(AnnouncementBar, { construido: finDeTodas() }),
+        }),
+      );
+    for (const l of ["es", "en", "ca", "fr"]) expect(enIdioma(l), l).toContain(`href="https://bivelio.com/${l}"`);
+    for (const l of ["de", "id", "it", "nl", "pl", "pt", "tr", "vi"]) {
+      expect(enIdioma(l), l).toContain('href="https://bivelio.com/en"');
+      expect(enIdioma(l), l).not.toContain(`href="https://bivelio.com/${l}"`);
+    }
+  });
+
   it("sin props (otro montaje) se comporta como antes", () => {
     expect(pinta({})).toBe(pinta({ construido: finDeTodas() + 365 * DIA }));
   });

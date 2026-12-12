@@ -109,7 +109,7 @@ describe("el registro", () => {
       oscuro: `${base}-dark.svg`,
       width: 271,
       height: 64,
-      alt: "BiVelio Savings Layer - #1 Project of the Week on Peerlist",
+      alt: "UnTwice (formerly BiVelio Savings Layer) — #1 Project of the Week on Peerlist",
     });
   });
 

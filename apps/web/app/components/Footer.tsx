@@ -8,6 +8,7 @@ import { AjustesCookies } from "./AjustesCookies";
 import { NvidiaFooterCard } from "./NvidiaInception";
 import { elegirVariante } from "./franja-lanzamiento";
 import { InsigniaDeCampana } from "./InsigniaDeCampana";
+import { lineaDePropiedadDelPie } from "./linea-de-propiedad";
 
 import { ArrowRightIcon, GitHubIcon, LinkedInIcon } from "./icons";
 import { urlDeUntwice } from "./piel";
@@ -160,6 +161,7 @@ export default async function Footer({ sinGitHub = false, marca = "untwice" }: {
   const untwice = marca === "untwice";
   const t = await getTranslations("landing");
   const tn = await getTranslations("nav");
+  const ta = await getTranslations("auth");
   const locale = await getLocale();
 
   // Rutas con hash (Link), no anclas peladas: este footer ya no vive solo en la
@@ -286,11 +288,13 @@ export default async function Footer({ sinGitHub = false, marca = "untwice" }: {
               <p className="ftr-trust">{t("footer.trust")}</p>
               {/* De quién es: la línea de propiedad de la familia UnTwice, con
                   el EIN de BiVelio Inc (decisión del 08-12-2026). Sustituye a
-                  «Powered by BiVelio Inc», que decía menos. */}
+                  «Powered by BiVelio Inc», que decía menos. Desde el
+                  12-12-2026, con las MISMAS palabras que el pie del acceso
+                  (`auth.footerOwner`) y la sede detrás (linea-de-propiedad.ts). */}
               {untwice ? (
                 <p className="ftr-entity">
                   {/* El EIN no se parte en dos líneas por su guion. */}
-                  {t("footer.ownership")
+                  {lineaDePropiedadDelPie(ta("footerOwner"), t("footer.ownership"))
                     .split(/(EIN\s[\d-]+)/)
                     .map((trozo, i) => (i % 2 ? <span key={i} className="ut-nb">{trozo}</span> : trozo))}
                 </p>

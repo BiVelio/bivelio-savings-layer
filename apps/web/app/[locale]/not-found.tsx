@@ -1,9 +1,11 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import Footer from "@/app/components/Footer";
 import { LaminaDeUntwice } from "@/app/components/LaminaDeUntwice";
+import { VISTA_DEL_CASCARON_DE_LA_404, metadatosDeLa404 } from "@/app/components/metadatos-de-la-404";
 import { GUARDIAN_DE_UNTWICE } from "@/app/components/piel";
 import { SegunRuta } from "@/app/components/SegunRuta";
+import { TemaDeLa404 } from "@/app/components/TemaDeLa404";
 import { Link } from "@/i18n/navigation";
 import { EmptyState } from "@/vendor/affectui/empty-state-clean";
 import { GridBackground } from "@/vendor/affectui/grid-background";
@@ -47,11 +49,31 @@ import { TabOverload } from "@/vendor/affectui/tab-overload";
  * llega tarde, se funde y, si untwice.com no responde, no se echa en falta),
  * el titular, una frase del guardián y las salidas en píldoras. La del panel
  * queda EXACTAMENTE como estaba: bajo /dashboard no hay piel pública.
+ *
+ * DE NOCHE Y EN SU IDIOMA (auditoría final, 12-12-2026). En una carga directa
+ * Next sirve esta 404 con su «cascarón de error» (`<html id="__next_error__">`,
+ * el <body> vacío y el 404) y la pinta en el navegador: el `notFound()` de
+ * `[...rest]` sale del primer render del servidor, que no tiene límites de
+ * error (el de «no encontrado» es un componente de cliente). Por eso:
+ *  - el título, la descripción y la vista previa salen de
+ *    metadatos-de-la-404.ts aquí (el <head> del cascarón) y en `[...rest]`
+ *    (el que manda al pintarse en el navegador); antes la pestaña pasaba a
+ *    «UnTwice by BiVelio» y la descripción era la del layout raíz, en inglés;
+ *  - el modo noche lo pone la propia 404 (TemaDeLa404, la regla del guion del
+ *    <head>, que aquí no corre), con la paleta de untwice.com (untwice.css,
+ *    «The 404 at night»); la del panel sigue de día.
+ *  - El `lang` de <html> lo pone el layout al pintarse; el cascarón del
+ *    servidor no lo lleva (es de Next).
  */
 export async function generateMetadata() {
-  const t = await getTranslations("notFound");
-  return { title: t("metaTitle") };
+  // Título, descripción y vista previa en el idioma de la URL, los mismos que
+  // da `[...rest]/page.tsx` (metadatos-de-la-404.ts). Estos son los que lleva el
+  // <head> del cascarón de error con el que Next sirve la 404.
+  return metadatosDeLa404(await getLocale());
 }
+
+// El primer fotograma del cascarón, del color del sistema (metadatos-de-la-404.ts).
+export const viewport = VISTA_DEL_CASCARON_DE_LA_404;
 
 export default async function NotFound() {
   const t = await getTranslations("notFound");
@@ -90,6 +112,9 @@ export default async function NotFound() {
           }
           publico={
             <div className="ut-nf">
+              {/* El modo noche de untwice.com, también en una carga directa,
+                  donde el guion del <head> no corre (TemaDeLa404.tsx). */}
+              <TemaDeLa404 />
               <div className="ut-nf-escena" aria-hidden="true">
                 <span className="ut-nf-cifra">404</span>
                 <LaminaDeUntwice className="ut-nf-guardian" src={GUARDIAN_DE_UNTWICE} ancho={172} alto={240} />

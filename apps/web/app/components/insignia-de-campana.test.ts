@@ -98,7 +98,7 @@ describe("el HTML del servidor de la de Peerlist", () => {
       expect(html).toContain('target="_blank" rel="noopener noreferrer"');
       expect(html).toContain(`src="${amp(src)}"`);
       expect(html).toContain('width="271" height="64"');
-      expect(html).toContain('alt="BiVelio Savings Layer - #1 Project of the Week on Peerlist"');
+      expect(html).toContain('alt="UnTwice (formerly BiVelio Savings Layer) — #1 Project of the Week on Peerlist"');
       expect(html).toContain('lang="en"');
       // ~100 KB por SVG: SIEMPRE en diferido, también en el héroe, y sin <link rel="preload">.
       expect(html).toContain('loading="lazy"');

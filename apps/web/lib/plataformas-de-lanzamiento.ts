@@ -157,7 +157,10 @@ export const PLATAFORMAS: readonly Plataforma[] = [
       oscuro: "https://dqy38fnwh4fqs.cloudfront.net/website/project-spotlight/project-week-rank-one-dark.svg",
       width: 271,
       height: 64,
-      alt: "BiVelio Savings Layer - #1 Project of the Week on Peerlist",
+      // El nombre de hoy y el puente al de la ficha de Peerlist, que sigue
+      // llamándose «BiVelio Savings Layer» (auditoría final, 12-12-2026: el
+      // alt decía solo el nombre viejo). En inglés, como la insignia (`lang="en"`).
+      alt: "UnTwice (formerly BiVelio Savings Layer) — #1 Project of the Week on Peerlist",
     },
   },
 ];

@@ -78,7 +78,8 @@ describe("formatearPrecio · los millares siempre agrupados, en los 12 idiomas",
     const sinEspacios = (l: string) => formatearPrecio(l, TEAM_ANUAL).replace(/[\u00a0\u202f ]/g, " ");
     expect(sinEspacios("de")).toBe("1.290 €");
     expect(sinEspacios("it")).toBe("1.290 €");
-    expect(sinEspacios("pt")).toBe("€ 1.290");
+    // El de Portugal (pt-PT), como el resto del portugués de la web (12-12-2026).
+    expect(sinEspacios("pt")).toBe("1 290 €");
     expect(sinEspacios("nl")).toBe("€ 1.290");
     expect(sinEspacios("pl")).toBe("1 290 €");
     expect(sinEspacios("tr")).toBe("€1.290");
@@ -89,6 +90,21 @@ describe("formatearPrecio · los millares siempre agrupados, en los 12 idiomas",
   it("con decimales también (la oferta: 193,50 €)", () => {
     expect(formatearPrecio("es", { amount: 19_350, currency: "eur" })).toBe(`193,50${NBSP}€`);
     expect(formatearPrecio("en", { amount: 19_350, currency: "eur" })).toBe("€193.50");
+  });
+
+  it("el portugués, con el formato de Portugal: «22,50 €», «19,35 €», «129 €», «1 290 €» (antes, «€ 22,50»)", () => {
+    // Auditoría final, 12-12-2026: el texto es de Portugal y los importes
+    // salían con el formato de Brasil (el de `pt` a secas en Intl).
+    const pt = (c: number) => formatearPrecio("pt", { amount: c, currency: "eur" }).replace(/[\u00a0\u202f]/g, " ");
+    expect(pt(2_250)).toBe("22,50 €");
+    expect(pt(1_935)).toBe("19,35 €");
+    expect(pt(12_900)).toBe("129 €");
+    expect(pt(129_000)).toBe("1 290 €");
+    expect(formatoDeImporte("pt", { currency: "EUR" }).resolvedOptions().locale).toBe("pt-PT");
+    // Los demás idiomas, el suyo tal cual.
+    for (const l of ["es", "en", "ca", "fr", "de", "it", "nl", "pl", "tr", "id", "vi"]) {
+      expect(formatoDeImporte(l, { currency: "EUR" }).resolvedOptions().locale, l).toBe(l);
+    }
   });
 
   it("formatoDeImporte agrupa siempre, sea cual sea el resto de opciones", () => {

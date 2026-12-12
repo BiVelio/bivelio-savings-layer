@@ -31,10 +31,11 @@
    untwice.com by EscenaDelCastillo.tsx (piel.ts says how and why); this file
    has no image reference of any kind.
 
-   Day theme only, like the rest of this site. The one exception, since
-   11-12-2026, is the access screens' night mode (untwice.com's own): it lives
-   in components/acceso/acceso.css («El modo noche»), plus the page behind
-   the frame in globals.css; nothing here changes at night.
+   Day theme only, like the rest of this site. The exceptions are
+   untwice.com's own night mode on the access screens (since 11-12-2026; it
+   lives in components/acceso/acceso.css, «El modo noche», plus the page
+   behind the frame in globals.css) and on the 404 (since 12-12-2026; at the
+   end of this sheet, plus the page behind it in globals.css).
    ============================================================================ */
 
 /* ── The «UnTwice.» and «BiVelio.» wordmarks ───────────────────────────────
@@ -69,7 +70,7 @@
 }
 
 /* ── The lockup: route mark + «UnTwice.» + «by BiVelio.» ───────────────── */
-.ut-logo { display: inline-flex; align-items: center; gap: 10px; color: #0A0F1F; }
+.ut-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ut-logo-tinta, #0A0F1F); }
 .ut-logo-ruta { display: block; flex: none; width: 50px; height: auto; overflow: visible; }
 .ut-logo-palabras { display: flex; flex-direction: column; line-height: 1; font-family: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", "Geist", "Geist Fallback", sans-serif; }
 .ut-logo-nombre { font-weight: 800; font-size: 22px; line-height: 1; letter-spacing: -.02em; }
@@ -327,6 +328,18 @@ html:has(.ut) { background: #E6F2FB; }
 .ut .lp .ftr-logo .ut-logo-por { margin-top: 4px; font-size: 12.5px; }
 .ut .lp .ftr-col h3 { font-family: var(--font-editorial); }
 .ut .lp .ftr-col a { font-family: var(--font-editorial); }
+/* WORDS WHOLE, AT EVERY WIDTH (final audit, 12-12-2026). globals.css lets the
+   column links break anywhere and hyphenate: at 320 px «untwice.-com» and the
+   German compounds came out cut by a hyphen. Here no word breaks, and it is the
+   columns that make room: a row of columns where each one fits its longest
+   word (`min-width: min-content`), and a column that does not fit goes to the
+   next row. Measured in the 12 languages from 320 to 1440 px: nothing sticks
+   out; three columns where they always were in English or Spanish, one at
+   320 px, and in German or Dutch two and the third below where
+   «Nutzungsbedingungen» (167 px) does not fit three abreast. */
+.ut .lp .ftr-cols { display: flex; flex-wrap: wrap; gap: 32px; }
+.ut .lp .ftr-col { flex: 1 1 0; min-width: min-content; }
+.ut .lp .ftr-col a, .ut .lp .ftr-col h3 { overflow-wrap: normal; hyphens: none; -webkit-hyphens: none; }
 .ut .lp .ftr-col a:hover { color: var(--brand); }
 .ut .lp .ftr-badge .bar::after { background: var(--ut-azul); }
 .ut .lp .ftr-entity { font-size: 12px; }
@@ -345,12 +358,12 @@ html:has(.ut) { background: #E6F2FB; }
   font-family: var(--font-editorial); font-weight: 800; line-height: 1; letter-spacing: -.045em; white-space: nowrap;
   font-size: min(calc((100vw - 40px) / 5.12), 280px); font-size: min(calc((100cqw - 40px) / 5.12), 280px);
 }
-.ut .lp .ftr-cristal .ftr-wordmark { flex: none; transform: none; padding: 0; font: inherit; letter-spacing: inherit; color: #FFFFFF; }
+.ut .lp .ftr-cristal .ftr-wordmark { flex: none; transform: none; padding: 0; font: inherit; letter-spacing: inherit; color: var(--ut-cristal-tinta, #FFFFFF); }
 /* «by BiVelio.» follows the period, its baseline .16 em above the word's, so
    the bottom edge never cuts it. The outer box measures in em of the word;
    the signature inside sets its own size. */
 .ut .lp .ftr-cristal-por { flex: none; margin: 0 0 .24em .14em; line-height: 1; letter-spacing: 0; }
-.ut .lp .ftr-cristal-firma { display: block; font-size: max(.125em, 13px); font-weight: 650; letter-spacing: -.01em; color: #0A0F1F; opacity: .82; }
+.ut .lp .ftr-cristal-firma { display: block; font-size: max(.125em, 13px); font-weight: 650; letter-spacing: -.01em; color: var(--ut-firma-tinta, #0A0F1F); opacity: .82; }
 @container (max-width: 600px) {
   /* Phones: the signature goes above the end of the word, which gets the whole width. */
   .ut .lp .ftr-cristal { flex-direction: column-reverse; align-items: flex-end; font-size: min(calc((100cqw - 40px) / 4.42), 280px); }
@@ -476,3 +489,68 @@ html:has(.ut) { background: #E6F2FB; }
   font-family: var(--font-editorial); font-size: 14px; font-weight: 650; letter-spacing: -.01em; text-decoration: none;
 }
 .ut-nf .ut-nf-destinos a:hover { background: var(--surface); border-color: var(--btn-ghost-line-hover); }
+
+/* ── The 404 at night (12-12-2026) ─────────────────────────────────────────
+   Final audit of app.untwice.com: the 404 is the one public page the app
+   still shows, and it opened in day while the access screens around it follow
+   untwice.com's night (`data-tema="noche"` on the root: `ut-tema`, `?tema=`,
+   the system; acceso/tema.ts). Now it follows it too, with the palette of
+   untwice.com's night footer (GET, 12-12-2026): sky #070B22, tray #0A1030,
+   sheet #0E1640, ink #FFFFFF, soft ink #CFD8EE, the giant word #111A48. The
+   rest of the public pages stay day-only: everything here hangs from the
+   wrapper of a page that holds the 404 (`.nf-page`), and the 404 under
+   /dashboard has no wrapper, so it keeps its day look.
+   WHO SETS THE ATTRIBUTE. The layout's pre-paint script, when the 404 is
+   reached by navigating inside the app; on a direct load Next paints the 404
+   in the browser (its error shell, with an empty <body>: the script of the
+   layout's <head> is never run), so the 404 sets it itself before its first
+   painted frame, with the same rules (TemaDeLa404.tsx). The page behind the
+   wrapper and the document's `color-scheme`: globals.css («El modo noche de
+   la 404»). */
+[data-tema="noche"] .ut:has(.nf-page) {
+  color-scheme: dark;
+  --bg: #070B22;
+  --surface: #0E1640;
+  --surface-2: #0A1030;
+  --surface-3: #131C42;
+  --ink: #FFFFFF;
+  --ink-soft: #CFD8EE;
+  --line: #2B3559;
+  --line-strong: #3A4670;
+  --brand: #93B4FF;
+  --brand-soft: #1C2C5E;
+  --navy: #FFFFFF;
+  /* The focus of untwice.com's night (`--foco`). */
+  --ut-azul: #22D3EE;
+  --btn-ghost-line: #5A6894;
+  --btn-ghost-line-hover: #7F8DB9;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 18px 40px -28px rgba(0, 0, 0, .8);
+  --shadow-elevated: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 30px 60px -40px rgba(0, 0, 0, .85);
+  --shadow-pop: 0 18px 44px -18px rgba(0, 0, 0, .8);
+  --accent: var(--brand);
+  --accent-soft: var(--brand-soft);
+  --muted: var(--ink-soft);
+  --baseline: color-mix(in srgb, var(--ink-soft) 45%, transparent);
+  --surface-hover: var(--surface-3);
+  --surface-raised: var(--surface-2);
+  --elev-1: var(--shadow-card);
+  --aui-surface: var(--surface);
+  --aui-ink: var(--ink);
+  --aui-muted: var(--ink-soft);
+  --aui-border: var(--line);
+  --aui-focus: var(--ut-azul);
+  --aui-subtle: var(--surface-2);
+  --aui-blue: var(--brand);
+  --aui-shadow-card: 0 0 0 1px var(--line), var(--shadow-card);
+  /* What the day paints with a fixed ink: the lockup, and the giant glass
+     word with its signature (untwice.com's night word is #111A48). */
+  --ut-logo-tinta: #FFFFFF;
+  --ut-cristal-tinta: #111A48;
+  --ut-firma-tinta: #FFFFFF;
+}
+/* The NVIDIA line under its (white) card: its own grey is fixed for the day. */
+[data-tema="noche"] .ut:has(.nf-page) .nvi-foot { --muted: #CFD8EE; }
+/* The BiVelio band over the header is painted in ink, which is white at
+   night: there it takes the night's tray, with a hairline under it. The band
+   of a launch platform keeps its own colours. */
+[data-tema="noche"] .ut:has(.nf-page) .announce:not(.announce--lz) { background: #0A1030; box-shadow: inset 0 -1px 0 #2B3559; }

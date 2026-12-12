@@ -1029,6 +1029,8 @@ describe("FASE 4 (plan §3.4): página a página, las públicas de savings.bivel
     "/nvidia-inception-program.svg",
     // El favicon de UnTwice (11-12-2026, app/iconos-untwice.test.ts): lo pide el <head> de cada página, en los tres hosts.
     "/brand/untwice-favicon.svg", "/brand/untwice-favicon-32.png", "/brand/untwice-favicon-192.png", "/brand/untwice-apple-touch-icon.png",
+    // Los dos de Apple en la raíz (12-12-2026): iOS y los lectores de enlaces los piden sin leer el <head>.
+    "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png",
     // §2 G · raíz.
     "/robots.txt", "/sitemap.xml",
   ];

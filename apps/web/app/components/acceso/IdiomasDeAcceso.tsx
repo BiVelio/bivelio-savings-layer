@@ -7,6 +7,7 @@ import { metaFor } from "@/i18n/locale-meta";
 import { usePathname } from "@/i18n/navigation";
 import { IDIOMAS_DEL_SITIO_PUBLICO } from "@/lib/hosts/reglas";
 
+import { consultaEnOtroIdioma } from "./consulta-en-otro-idioma";
 import { EVENTO_DEL_TEMA } from "./tema";
 
 /**
@@ -27,7 +28,10 @@ import { EVENTO_DEL_TEMA } from "./tema";
  *
  * Cada enlace es la MISMA pantalla en el otro idioma y conserva la consulta
  * (`?next=…`, el plan elegido, la invitación, el clic del anuncio, el tema):
- * cambiar de idioma no puede hacer perder lo que se traía. El primer pintado
+ * cambiar de idioma no puede hacer perder lo que se traía. El `next`, además,
+ * pasa al idioma nuevo si empezaba por el viejo (`/nl/dashboard?plan=pro` →
+ * `/en/dashboard?plan=pro`, desde el 12-12-2026): tras crear la cuenta, el
+ * panel se abre en el idioma elegido. El primer pintado
  * lleva el enlace sin consulta —el HTML de una página estática no la conoce—,
  * y al montar se le añade la de la barra de direcciones (como
  * EnlaceConDestino), y otra vez si el botón del tema la cambia (le quita
@@ -78,7 +82,9 @@ export function IdiomasDeAcceso({ etiqueta }: { etiqueta: string }) {
   }, []);
 
   const idiomas = idiomasDeAcceso(actual);
-  const destino = (idioma: string) => `/${idioma}${ruta === "/" ? "" : ruta}${consulta}`;
+  // La consulta, con el `next` en el idioma nuevo si lo traía en el viejo
+  // (consulta-en-otro-idioma.ts): el panel se abre luego en el idioma elegido.
+  const destino = (idioma: string) => `/${idioma}${ruta === "/" ? "" : ruta}${consultaEnOtroIdioma(consulta, idioma)}`;
 
   return (
     <nav className="acc-idiomas" aria-label={etiqueta}>
