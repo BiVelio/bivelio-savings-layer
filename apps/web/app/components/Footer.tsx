@@ -276,7 +276,7 @@ export default async function Footer({ sinGitHub = false, marca = "untwice" }: {
                     sin fecha de fin por decisión del dueño (6-12). En las páginas sin ISR el HTML lleva la ventana del
                     despliegue; el guion previo de NavBar corrige antes del
                     primer pintado lo que ya cambió (InsigniaDeCampana.tsx). */}
-                <InsigniaDeCampana lugar="pie" inicial={elegirVariante(Date.now())} nuevaPestana={tn("newTab")} />
+                <InsigniaDeCampana lugar="pie" inicial={elegirVariante(Date.now())} nuevaPestana={tn("newTab")} altPeerlist={t("thanks.badgeAlt")} />
               </div>
               <div className="ftr-cols">
                 <Column head={t("footer.colSavings")} links={savings} />

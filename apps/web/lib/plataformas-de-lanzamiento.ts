@@ -52,11 +52,13 @@ export interface Plataforma {
   insignia?: { claro: string; oscuro?: string; width: number; height: number; alt: string; origen: string };
   /**
    * La insignia OFICIAL que sirve la plataforma en vivo (con el recuento de
-   * votos), si la da: el enlace, la imagen de cada tema, su tamaño intrínseco
-   * (reserva el hueco) y su texto alternativo. No se copia: su host va SOLO en
-   * img-src (next.config.mjs). Dónde y cuándo se pinta: franja-lanzamiento.ts.
+   * votos), si la da: el enlace, la imagen de cada tema y su tamaño intrínseco
+   * (reserva el hueco). Su texto alternativo es del catálogo, en el idioma de
+   * la página (la de Peerlist: `landing.thanks.badgeAlt`). No se copia:
+   * su host va SOLO en img-src (next.config.mjs). Dónde y cuándo se pinta:
+   * franja-lanzamiento.ts.
    */
-  insigniaEnVivo?: { href: string; claro: string; oscuro: string; width: number; height: number; alt: string };
+  insigniaEnVivo?: { href: string; claro: string; oscuro: string; width: number; height: number };
 }
 
 /** Domingo 22-11-2026, 09:00 en Andorra (CET, UTC+1) = 08:00Z = 00:00 PT: el día de Product Hunt. */
@@ -157,10 +159,10 @@ export const PLATAFORMAS: readonly Plataforma[] = [
       oscuro: "https://dqy38fnwh4fqs.cloudfront.net/website/project-spotlight/project-week-rank-one-dark.svg",
       width: 271,
       height: 64,
-      // El nombre de hoy y el puente al de la ficha de Peerlist, que sigue
-      // llamándose «BiVelio Savings Layer» (auditoría final, 12-12-2026: el
-      // alt decía solo el nombre viejo). En inglés, como la insignia (`lang="en"`).
-      alt: "UnTwice (formerly BiVelio Savings Layer) — #1 Project of the Week on Peerlist",
+      // El texto alternativo ya no va aquí: es `landing.thanks.badgeAlt`,
+      // en los doce idiomas (auditoría de remates, 12-12-2026: iba en inglés en
+      // todos). Dice el nombre de hoy y el puente al de la ficha de Peerlist,
+      // que sigue llamándose «BiVelio Savings Layer».
     },
   },
 ];

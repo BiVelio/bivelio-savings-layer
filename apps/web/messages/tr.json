@@ -1519,7 +1519,7 @@
       "offerPill": "Black Friday −{pct} · ilk {months, plural, one {# ay} other {# ay}} {amount} {per}; sonrasında {after}"
     },
     "footer": {
-      "ctaTitle": "Kendi trafiğinde ölç",
+      "ctaTitle": "Kendi trafiğinizde ölçün",
       "ctaSub": "Kurulduktan sonra her çağrı SavingsReport'unu döndürür; ölçülen ve tahmin edilen ayrı tutulur. Açık çekirdek anahtar gerektirmez: kollar yerelde sıfır telemetriyle çalışır. İsteğe bağlı bulut Measure ile ücretsiz başlar; ücretli planları sabit ücretlidir ve tasarrufunuz üzerinden komisyon almaz.",
       "ctaStart": "Başla",
       "tagline": "<b>UnTwice</b> (eski adıyla BiVelio Savings Layer), sağlayıcıdan bağımsız bir LLM maliyet optimizasyon aracıdır — ölçülen her rakam sağlayıcının kendi sayacına göre ölçülür; tahminler ve simülasyonlar ayrı gösterilir, öyle oldukları belirtilir ve asla faturalanmaz.",
@@ -1838,7 +1838,8 @@
       "title": "Bize destek veren herkese teşekkürler",
       "body": "BiVelio Savings Layer, Peerlist'te haftanın 1 numaralı projesi oldu. Bunu her oya, her yoruma ve onu deneyen herkese borçluyuz. Yürekten teşekkürler.",
       "cta": "Projeyi Peerlist'te gör",
-      "alt": "BiVelio Savings Layer, Peerlist Launchpad'de haftanın 1 numaralı projesi: “Thank you for your support!”, bize destek veren kişilerin fotoğraflarıyla."
+      "alt": "BiVelio Savings Layer, Peerlist Launchpad'de haftanın 1 numaralı projesi: “Thank you for your support!”, bize destek veren kişilerin fotoğraflarıyla.",
+      "badgeAlt": "UnTwice (eski adıyla BiVelio Savings Layer), Peerlist'te haftanın 1 numaralı projesi"
     }
   },
   "invitacion": {

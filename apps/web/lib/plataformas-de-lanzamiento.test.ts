@@ -109,8 +109,10 @@ describe("el registro", () => {
       oscuro: `${base}-dark.svg`,
       width: 271,
       height: 64,
-      alt: "UnTwice (formerly BiVelio Savings Layer) — #1 Project of the Week on Peerlist",
     });
+    // El texto alternativo es del catálogo, en el idioma de la página
+    // (`landing.thanks.badgeAlt`; app/components/insignia-de-campana.test.ts).
+    expect(PL.insigniaEnVivo).not.toHaveProperty("alt");
   });
 
   it("los enlaces de Product Hunt llevan los UTM de la web, no los de LinkedIn ni X", () => {
@@ -170,14 +172,13 @@ describe("el registro", () => {
       expect(new URL(p.insignia.origen).protocol).toBe("https:");
     });
 
-    it("si da insignia viva: https, el mismo host para los dos temas, distintas, con tamaño y alt", () => {
+    it("si da insignia viva: https, el mismo host para los dos temas, distintas y con tamaño", () => {
       if (!p.insigniaEnVivo) return;
-      const { href, claro, oscuro, width, height, alt } = p.insigniaEnVivo;
+      const { href, claro, oscuro, width, height } = p.insigniaEnVivo;
       for (const url of [href, claro, oscuro]) expect(new URL(url).protocol).toBe("https:");
       expect(new URL(claro).origin).toBe(new URL(oscuro).origin);
       expect(claro).not.toBe(oscuro);
       expect(Number.isInteger(width) && Number.isInteger(height) && width > 0 && height > 0).toBe(true);
-      expect(alt.trim().length).toBeGreaterThan(3);
     });
   });
 
