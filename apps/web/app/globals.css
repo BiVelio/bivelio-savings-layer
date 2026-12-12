@@ -2823,6 +2823,15 @@ textarea.proj-ta:focus { outline: none; border-color: var(--brand); box-shadow: 
 
 @keyframes acc-giro { to { transform: rotate(360deg); } }
 
+/* La luz que recorre la ruta del pie de acceso (acceso.css, «El pie»): del
+   azul al menta en un 40 % de la vuelta y quieta el resto. La capa de la luz
+   es tan ancha como la ruta y la lleva dibujada en su punta izquierda (44 px
+   de ancho), así que va de -22 px (el centro de la luz en la punta azul) a
+   100 % - 22 px (en la menta). Con `transform` y `opacity`, que no repintan.
+   Solo sin `prefers-reduced-motion`. */
+/* La luz se apaga antes de llegar a la punta menta: su halo no toca el borde de la franja (overflow: hidden). */
+@keyframes acc-viaje { 0% { transform: translateX(-22px); opacity: 0; } 6% { opacity: 1; } 24% { opacity: 1; } 32% { opacity: 0; } 40%, 100% { transform: translateX(calc(100% - 44px)); opacity: 0; } }
+
 /* ── F2·3 Invitación: la ficha (organización, destinatario, perfil) ─────── */
 /* Sus reglas viven ahora en `app/components/acceso/acceso.css`: solo las pintan esas páginas. */
 

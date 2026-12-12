@@ -286,7 +286,7 @@ function bloque(css: string, selector: string): Map<string, string> {
 const NOCHE = bloque(HOJA, '[data-tema="noche"] .acc-pagina');
 
 /** Las variables que no son colores: medidas, tiempos, letras e interruptores. */
-const NO_COLOR = /^--(acc-(ka|kb|kc|kd|a|b|c|d|app-n|app-fuera|pad-arriba|pad-abajo|cab-h|lado|relleno-tarjeta|ft|fl|hueco-t|hueco-i|texto-h|aire|escena-letras|pie-abajo)|en-app|font-[\w-]+|sans|mono|ease-out|dur-\d|nav-max|r-[\w-]+|px|h|fs|lh|gap|icon|radius|aui-radius[\w-]*|aui-font[\w-]*|aui-ease|ui-[\w-]+)$/;
+const NO_COLOR = /^--(acc-(ka|kb|kc|kd|a|b|c|d|app-n|app-fuera|pad-arriba|pad-abajo|cab-h|lado|relleno-tarjeta|ft|fl|hueco-t|hueco-i|texto-h|aire|escena-letras|pie-abajo|pie-aire)|en-app|font-[\w-]+|sans|mono|ease-out|dur-\d|nav-max|r-[\w-]+|px|h|fs|lh|gap|icon|radius|aui-radius[\w-]*|aui-font[\w-]*|aui-ease|ui-[\w-]+)$/;
 const variablesUsadas = (css: string) => new Set([...sinComentarios(css).matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]));
 
 describe("la hoja de noche del acceso", () => {
