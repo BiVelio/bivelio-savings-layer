@@ -1,6 +1,18 @@
 import type Stripe from "stripe";
 
-import { FORMA_DEL_SOCIO, STARTUPS, esEmisorDeStartups, tieneMetodoDePagoGuardado } from "./startups";
+import { FORMA_DEL_SOCIO, STARTUPS, esEmisorDeStartups } from "./startups";
+
+/**
+ * ¿Tiene el cliente un método de pago predeterminado? (`invoice_settings.default_payment_method` o
+ * `default_source`). Vivía en ./startups como guarda del checkout; desde #688 el checkout ya no la
+ * usa (la tarjeta es obligatoria), pero el histórico la sigue necesitando para decir qué pasará al
+ * final del año gratis.
+ */
+function tieneMetodoDePagoGuardado(cliente: Stripe.Customer | Stripe.DeletedCustomer | null | undefined): boolean {
+  if (!cliente || (cliente as Stripe.DeletedCustomer).deleted) return false;
+  const c = cliente as Stripe.Customer;
+  return Boolean(c.invoice_settings?.default_payment_method) || Boolean(c.default_source);
+}
 
 /**
  * UNTWICE FOR STARTUPS · EL HISTÓRICO DEL PROGRAMA.
