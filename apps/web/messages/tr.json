@@ -44,7 +44,12 @@
       "team": "Ekip",
       "maquinas": "Makineler",
       "account": "Hesap",
-      "startups": "Startups"
+      "groupStartups": "UnTwice for Startups",
+      "startupsCommunities": "Topluluklar",
+      "startupsInvitations": "Davetler",
+      "startupsApplications": "Başvurular",
+      "startupsActivity": "Etkinlik",
+      "startupsManual": "Manuel bağlantı ve geçmiş"
     },
     "setup": {
       "title": "Kurulum",

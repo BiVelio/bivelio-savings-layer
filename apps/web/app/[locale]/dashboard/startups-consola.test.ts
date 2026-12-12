@@ -5,14 +5,17 @@ import { NextIntlClientProvider, createTranslator, type AbstractIntlMessages } f
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RAMAS_DEL_CLIENTE, elegirRamas } from "@/i18n/mensajes-cliente";
+import type { StartupsEnElRail } from "@/lib/startups/consola";
 import type { Repo } from "@/lib/startups/datos";
 import { repoEnMemoria } from "@/lib/startups/repo-en-memoria";
 
 /**
  * LA CONSOLA DE STARTUPS EN EL PANEL: QUIÉN LA VE Y QUÉ PINTA.
  *
- *  · La entrada «Startups» del raíl solo existe para el emisor: la decide el
- *    layout en el servidor; para los demás no está ni en el HTML.
+ *  · La sección «UnTwice for Startups» del raíl (Comunidades, Invitaciones,
+ *    Solicitudes, Actividad y los enlaces a mano) solo existe para el emisor:
+ *    la decide el layout en el servidor con las puertas de esas páginas; para
+ *    los demás no está ni en el HTML ni en lo que cruza al cliente.
  *  · El layout de la consola cierra la puerta ANTES de entregar sus textos: un
  *    curioso recibe la 404 sin un solo texto de la consola.
  *  · Cada página: 404 con la consola apagada o para quien no es el emisor.
@@ -34,6 +37,7 @@ const lanzar = (e: Error) => {
 
 const estado = vi.hoisted(() => ({
   locale: "en",
+  pathname: "/dashboard/startups/consola/invitaciones",
   usuario: null as null | { id: string; email: string; emailConfirmado: boolean },
   repo: null as unknown,
   busquedas: 0,
@@ -54,9 +58,9 @@ vi.mock("next-intl/server", () => ({
   setRequestLocale: () => {},
 }));
 vi.mock("@/i18n/navigation", () => ({
-  Link: ({ children, href, className }: { children: ReactNode; href: unknown; className?: string }) =>
-    createElement("a", { href: typeof href === "string" ? href : "#", className }, children),
-  usePathname: () => "/dashboard/startups/consola/invitaciones",
+  Link: ({ children, href, className, "aria-current": actual }: { children: ReactNode; href: unknown; className?: string; "aria-current"?: string }) =>
+    createElement("a", { href: typeof href === "string" ? href : "#", className, "aria-current": actual }, children),
+  usePathname: () => estado.pathname,
 }));
 vi.mock("next/navigation", async (original) => ({
   ...(await original<typeof import("next/navigation")>()),
@@ -121,6 +125,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(Date.parse("2026-12-12T10:00:00Z"));
   estado.locale = "en";
+  estado.pathname = "/dashboard/startups/consola/invitaciones";
   estado.usuario = { ...CEO };
   estado.repo = repoEnMemoria(() => Date.now()).repo;
   estado.busquedas = 0;
@@ -134,36 +139,190 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("la entrada «Startups» del raíl", () => {
-  async function hrefs(startups?: boolean) {
+describe("la sección «UnTwice for Startups» del raíl: solo el emisor", () => {
+  /** Las cuatro de la consola, en el orden que pidió el CEO: ruta, clave y glifo. */
+  const CONSOLA_EN_EL_RAIL = [
+    ["/dashboard/startups/consola/comunidades", "startupsCommunities", "network"],
+    ["/dashboard/startups/consola/invitaciones", "startupsInvitations", "send"],
+    ["/dashboard/startups/consola/solicitudes", "startupsApplications", "inbox"],
+    ["/dashboard/startups/consola/actividad", "startupsActivity", "activity"],
+  ] as const;
+  const MANUAL = "/dashboard/startups";
+  const CINCO = [...CONSOLA_EN_EL_RAIL.map(([href]) => href), MANUAL];
+  const CLAVES = ["groupStartups", ...CONSOLA_EN_EL_RAIL.map(([, clave]) => clave), "startupsManual"] as const;
+  const GLIFOS = ["network", "send", "inbox", "activity", "link"];
+  const TODO = { consola: true, enlacesAMano: true };
+
+  type PropsDeEnlace = { href: string; icon?: string; exact?: boolean; siblingHashes?: readonly string[]; children: string };
+  const sidebarDe = (loc: string) => (mensajesDe(loc) as unknown as { app: { sidebar: Record<string, string> } }).app.sidebar;
+
+  async function rail(startups?: StartupsEnElRail | null, role: string | null = "owner") {
     const { AppSidebar } = await import("@/app/components/app/AppSidebar");
     const { NavLink } = await import("@/app/components/app/NavLink");
-    const arbol = await AppSidebar({ role: "owner", startups });
-    return elementos(arbol, NavLink).map((p) => p.href);
+    const arbol = (await AppSidebar({ role, startups })) as ReactElement;
+    return {
+      arbol,
+      enlaces: elementos(arbol, NavLink) as unknown as PropsDeEnlace[],
+      cabeceras: elementos(arbol, "div")
+        .filter((p) => p.className === "app-nav-sep")
+        .map((p) => p.children),
+    };
   }
 
-  it("solo con `startups` (el emisor): para cualquier otro no se pinta", async () => {
-    expect(await hrefs()).not.toContain("/dashboard/startups/consola/invitaciones");
-    expect(await hrefs(false)).not.toContain("/dashboard/startups/consola/invitaciones");
-    expect(await hrefs(true)).toContain("/dashboard/startups/consola/invitaciones");
-  });
+  /** Las etiquetas y cabeceras que de verdad se pintan, leídas del HTML. */
+  function rotulosDelHtml(html: string): string[] {
+    const de = (re: RegExp) => [...html.matchAll(re)].map((m) => m[1]!.replace(/&amp;/g, "&").replace(/&#x27;/g, "'"));
+    return [...de(/<span class="app-nav-label">([^<]*)<\/span>/g), ...de(/<div class="app-nav-sep"[^>]*>([^<]*)<\/div>/g)];
+  }
 
-  it("el layout del panel lo decide en el servidor, con la misma puerta que las páginas", () => {
-    const fuente = readFileSync(new URL("./layout.tsx", import.meta.url), "utf8");
-    expect(fuente).toMatch(/<AppSidebar role=\{ctx\.role\} unknownOrg=\{orgFallo\} startups=\{puedeUsarLaConsola\(user\)\} \/>/);
-    expect(fuente).toContain('import { puedeUsarLaConsola } from "@/lib/startups/consola";');
-  });
-
-  it("encendida en todas las pestañas de la consola y en la página de los enlaces a mano", async () => {
-    const { isNavLinkActive } = await import("@/app/components/app/NavLink");
-    for (const pathname of ["/dashboard/startups", "/dashboard/startups/consola/invitaciones", "/dashboard/startups/consola/comunidades"]) {
-      expect(isNavLinkActive({ pathname, hash: "", href: "/dashboard/startups/consola/invitaciones" }), pathname).toBe(true);
+  it("el emisor con la consola: la cabecera y las cinco entradas al final, en el orden pedido y con sus glifos", async () => {
+    const { ICONS } = await import("@/app/components/icons");
+    for (const rol of ["owner", "member", null]) {
+      const { enlaces, cabeceras } = await rail(TODO, rol);
+      expect(cabeceras.at(-1), String(rol)).toBe("UnTwice for Startups");
+      const ultimas = enlaces.slice(-5);
+      expect(ultimas.map((p) => p.href), String(rol)).toEqual(CINCO);
+      expect(ultimas.map((p) => p.children)).toEqual(["Communities", "Invitations", "Applications", "Activity", "Manual link & history"]);
+      expect(ultimas.map((p) => p.icon)).toEqual(GLIFOS);
+      for (const p of ultimas) expect(ICONS[p.icon!], p.icon).toBeTypeOf("function");
+      // Solo la de los enlaces a mano casa exacta: la consola cuelga de su ruta.
+      expect(ultimas.map((p) => Boolean(p.exact))).toEqual([false, false, false, false, true]);
     }
-    expect(isNavLinkActive({ pathname: "/dashboard/account", hash: "", href: "/dashboard/startups/consola/invitaciones" })).toBe(false);
   });
 
-  it.each(LOCALES)("%s: la etiqueta existe", (loc) => {
-    expect((mensajesDe(loc) as { app: { sidebar: Record<string, string> } }).app.sidebar.startups).toBe("Startups");
+  it("con la consola apagada, el emisor sigue teniendo la de los enlaces a mano, sola en su sección", async () => {
+    const { enlaces, cabeceras } = await rail({ consola: false, enlacesAMano: true });
+    expect(cabeceras.at(-1)).toBe("UnTwice for Startups");
+    expect(enlaces.map((p) => p.href).filter((h) => h.startsWith(MANUAL))).toEqual([MANUAL]);
+    expect(enlaces.at(-1)).toMatchObject({ href: MANUAL, icon: "link", exact: true });
+  });
+
+  it.each(LOCALES)("⛔ %s: para cualquier otro no hay sección: ni en lo que cruza al cliente ni en el HTML", async (loc) => {
+    estado.locale = loc;
+    const m = sidebarDe(loc);
+    const suyos = CLAVES.map((c) => m[c]!);
+    // El control: al emisor sí se le pintan, así que el test sabe leerlos.
+    const delEmisor = rotulosDelHtml(renderToStaticMarkup((await rail(TODO)).arbol));
+    for (const r of suyos) expect(delEmisor, r).toContain(r);
+    for (const startups of [undefined, null, { consola: false, enlacesAMano: false }]) {
+      const { arbol, enlaces, cabeceras } = await rail(startups);
+      // Las props de cada NavLink son lo que la carga RSC lleva al navegador.
+      expect(enlaces.map((p) => p.href).filter((h) => h.startsWith(MANUAL))).toEqual([]);
+      expect(enlaces.map((p) => p.icon).filter((i) => GLIFOS.includes(i!))).toEqual([]);
+      expect(enlaces.some((p) => p.exact)).toBe(false);
+      expect(cabeceras).not.toContain(m.groupStartups);
+      const html = renderToStaticMarkup(arbol);
+      expect(html).not.toMatch(/\/dashboard\/startups|consola/);
+      const rotulos = rotulosDelHtml(html);
+      expect(rotulos.length).toBeGreaterThan(0);
+      for (const r of suyos) expect(rotulos, r).not.toContain(r);
+    }
+  });
+
+  it("encendida la de la página en la que se está, y solo ella (la de los enlaces a mano, no en la consola)", async () => {
+    for (const pagina of CINCO) {
+      estado.pathname = pagina;
+      const html = renderToStaticMarkup((await rail(TODO)).arbol);
+      const encendidas = [...html.matchAll(/<a href="([^"]+)" class="app-nav-item on" aria-current="page"/g)].map((x) => x[1]);
+      expect(encendidas, pagina).toEqual([pagina]);
+    }
+    // Y la función pura, con las props que el raíl pasa de verdad.
+    const { isNavLinkActive } = await import("@/app/components/app/NavLink");
+    const { enlaces } = await rail(TODO);
+    const seccion = enlaces.slice(-5);
+    for (const pathname of [...CINCO, "/dashboard/startups/consola", "/dashboard/account", "/dashboard"]) {
+      const luces = seccion.filter((p) => isNavLinkActive({ pathname, hash: "", href: p.href, exact: p.exact, siblingHashes: p.siblingHashes })).map((p) => p.href);
+      expect(luces, pathname).toEqual(CINCO.includes(pathname) ? [pathname] : []);
+    }
+  });
+
+  it("lo decide el layout en el SERVIDOR: `startupsEnElRail(user)`, y nada del programa en el código del cliente", () => {
+    const fuente = readFileSync(new URL("./layout.tsx", import.meta.url), "utf8");
+    expect(fuente).toMatch(/<AppSidebar role=\{ctx\.role\} unknownOrg=\{orgFallo\} startups=\{startupsEnElRail\(user\)\} \/>/);
+    expect(fuente).toContain('import { startupsEnElRail } from "@/lib/startups/consola";');
+    // El raíl es de servidor: su catálogo (rutas y claves) no se descarga.
+    const raiz = new URL("../../components/", import.meta.url);
+    expect(readFileSync(new URL("app/AppSidebar.tsx", raiz), "utf8")).not.toMatch(/^\s*["']use client["']/m);
+    // Lo que sí viaja a todos (NavLink, su almacén del ancla y el mapa de glifos) no nombra el programa.
+    for (const cliente of ["app/NavLink.tsx", "app/nav-hash.ts", "icons.tsx"]) {
+      expect(readFileSync(new URL(cliente, raiz), "utf8"), cliente).not.toMatch(/\/dashboard\/startups|consola/i);
+    }
+    // Y ningún tramo del cliente lleva los textos del raíl (`app.sidebar`).
+    for (const [tramo, ramas] of Object.entries(RAMAS_DEL_CLIENTE)) {
+      expect(
+        (ramas as readonly string[]).filter((r) => r === "app" || r === "app.sidebar" || r.startsWith("app.sidebar.")),
+        tramo,
+      ).toEqual([]);
+    }
+  });
+
+  it("con las MISMAS puertas que las páginas a las que lleva (consola y enlaces a mano)", async () => {
+    const { startupsEnElRail } = await import("@/lib/startups/consola");
+    const { default: LayoutDeLaConsola } = await import("./startups/consola/layout");
+    const { default: PaginaManual } = await import("./startups/page");
+    const abre = async (f: () => Promise<unknown>) =>
+      f().then(
+        () => true,
+        (e: Error) => {
+          if (NO_EXISTE.test(String(e?.message ?? e))) return false;
+          throw e;
+        },
+      );
+    const usuarios = [CEO, { ...CEO, emailConfirmado: false }, { ...CEO, email: "otro@example.com" }, null];
+    let vistos = 0;
+    for (const programa of [true, false]) {
+      for (const consola of [true, false]) {
+        for (const usuario of usuarios) {
+          vi.unstubAllEnvs();
+          vi.stubEnv("BVSALA_STARTUPS", programa ? "1" : "");
+          vi.stubEnv("BVSALA_STARTUPS_CONSOLA", consola ? "1" : "");
+          vi.stubEnv("BVSALA_STARTUPS_SECRETO", SECRETO);
+          vi.stubEnv("BVSALA_STARTUPS_EMISORES", CEO.email);
+          estado.usuario = usuario ? { ...usuario } : null;
+          const caso = `programa=${programa} consola=${consola} usuario=${usuario?.email ?? "nadie"}/${usuario?.emailConfirmado}`;
+          const enElRail = startupsEnElRail(estado.usuario);
+          const params = Promise.resolve({ locale: "en" });
+          expect(await abre(() => LayoutDeLaConsola({ children: null, params })), caso).toBe(Boolean(enElRail?.consola));
+          expect(await abre(() => PaginaManual({ params })), caso).toBe(Boolean(enElRail?.enlacesAMano));
+          if (enElRail) vistos++;
+        }
+      }
+    }
+    // Solo el emisor verificado con el programa encendido: con la consola y sin ella.
+    expect(vistos).toBe(2);
+  });
+
+  it.each(LOCALES)("%s: la cabecera es el nombre y las cuatro de la consola dicen lo mismo que sus pestañas", async (loc) => {
+    estado.locale = loc;
+    const m = sidebarDe(loc);
+    const pestanas = (mensajesDe(loc) as unknown as { startupsConsola: { tabs: Record<string, string> } }).startupsConsola.tabs;
+    // Pintado en su idioma (el `getTranslations` de pega revienta si falta un texto).
+    const { enlaces, cabeceras } = await rail(TODO);
+    expect(cabeceras.at(-1)).toBe("UnTwice for Startups");
+    expect(enlaces.slice(-5).map((p) => p.children)).toEqual([pestanas.communities, pestanas.invitations, pestanas.applications, pestanas.activity, m.startupsManual]);
+    expect(m.startupsManual!.length).toBeGreaterThan(0);
+    expect(m.startupsManual!.length).toBeLessThanOrEqual(28);
+    // La entrada única de antes ya no existe.
+    expect(m).not.toHaveProperty("startups");
+  });
+
+  it("las cuatro de la consola son exactamente las páginas de sus pestañas", async () => {
+    const { PAGINAS_DE_LA_CONSOLA } = await import("./startups/consola/_consola/PestanasDeLaConsola");
+    expect(CONSOLA_EN_EL_RAIL.map(([href]) => href as string).sort()).toEqual(PAGINAS_DE_LA_CONSOLA.map((p) => p.href as string).sort());
+  });
+
+  it("el README cuenta la sección nueva, no la entrada única de antes", () => {
+    // Desde el bloque de la consola hasta la siguiente sección `## `.
+    const readme = readFileSync(new URL("../../../README.md", import.meta.url), "utf8");
+    const desde = readme.indexOf("- **Pages**: `/<l>/dashboard/startups/consola/");
+    expect(desde).toBeGreaterThan(-1);
+    const paginas = readme.slice(desde, readme.indexOf("\n- **", desde + 1)).replace(/\s+/g, " ");
+    expect(paginas).toContain("issuer-only rail section «UnTwice for Startups»: the four console pages plus the manual link page");
+    expect(paginas).toContain("`startupsEnElRail(user)`");
+    // Con la consola apagada el emisor conserva la de los enlaces a mano.
+    expect(paginas).toContain("**stays when the console is off**");
+    expect(readme.replace(/\s+/g, " ")).toContain("the issuer's rail section keeps only the manual link item");
+    expect(readme).not.toMatch(/rail entry «Startups»|no menu entry/);
   });
 });
 

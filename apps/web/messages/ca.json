@@ -44,7 +44,12 @@
       "team": "Equip",
       "maquinas": "Màquines",
       "account": "Compte",
-      "startups": "Startups"
+      "groupStartups": "UnTwice for Startups",
+      "startupsCommunities": "Comunitats",
+      "startupsInvitations": "Invitacions",
+      "startupsApplications": "Sol·licituds",
+      "startupsActivity": "Activitat",
+      "startupsManual": "Enllaç manual i historial"
     },
     "setup": {
       "title": "Posada en marxa",

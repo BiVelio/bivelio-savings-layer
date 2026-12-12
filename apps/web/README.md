@@ -101,7 +101,9 @@ its only seam is `lineasDelCargoDePrueba()`.
 > months after the first activation.
 
 - **Issue** a link at `/<locale>/dashboard/startups` (or `POST /api/startups/vale`),
-  only for the addresses in `BVSALA_STARTUPS_EMISORES`. The link is
+  only for the addresses in `BVSALA_STARTUPS_EMISORES` with a verified email (the
+  issuer reaches it from the rail section «UnTwice for Startups», which nobody
+  else gets; see the console below). The link is
   `/<locale>/dashboard/account?vale=…`; it carries an HMAC of the email (never
   the email), an opaque program code (`p01`…), the company domain, a `vale_id`,
   the issuer's user id and a 14-day expiry. The email has to be on the company
@@ -144,14 +146,22 @@ from `lib/billing/startups.ts` (community code = `socio`, issuer = `emisor`).
 
 - **Who**: only with `BVSALA_STARTUPS_CONSOLA=1` **and** `BVSALA_STARTUPS=1`, for
   the addresses in `BVSALA_STARTUPS_EMISORES` with a verified email. Anyone else
-  gets no menu entry (it is not in the HTML or the RSC payload, and the console
-  texts travel in their own message branch, `consola`) and a 404 on every page
-  and route (all methods, `OPTIONS` and `HEAD` included). Off: nothing changes in
-  production.
+  gets no rail section (it is not in the HTML or the RSC payload, its labels live
+  in `app.sidebar`, which no client message branch carries, and the console texts
+  travel in their own branch, `consola`) and a 404 on every page and route (all
+  methods, `OPTIONS` and `HEAD` included). Off: every console page and route is a
+  404 and the issuer's rail section keeps only the manual link item; nothing
+  changes for anyone else.
 - **Pages**: `/<l>/dashboard/startups/consola/{invitaciones,solicitudes,comunidades,actividad}`
-  (rail entry «Startups»). The manual link page `/<l>/dashboard/startups` stays;
-  it now says that it sends no email and links to the console, and below its
-  form it keeps the program history read from Stripe (#689).
+  (issuer-only rail section «UnTwice for Startups»: the four console pages plus
+  the manual link page). The rail is decided on the server by
+  `startupsEnElRail(user)` (`lib/startups/consola.ts`) with the same gates as the
+  pages: the four console items need `puedeUsarLaConsola`, the manual link item
+  needs `puedeUsarLosEnlacesAMano` (issuer, verified email, `BVSALA_STARTUPS=1`)
+  and **stays when the console is off**. The manual link page
+  `/<l>/dashboard/startups` stays; it now says that it sends no email and links
+  to the console, and below its form it keeps the program history read from
+  Stripe (#689).
 - **Routes** (POST with `{ accion, … }`, every other method 404):
   `/api/startups/consola/comunidades` (crear, editar, pausar, reanudar,
   enlace_nuevo, enlace_retirar), `/api/startups/consola/invitaciones` (invitar,
