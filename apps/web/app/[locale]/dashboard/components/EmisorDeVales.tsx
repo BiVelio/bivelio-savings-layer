@@ -99,7 +99,7 @@ export function EmisorDeVales({ idiomaPorDefecto }: { idiomaPorDefecto: string }
             required
             autoComplete="off"
             value={email}
-            onChange={(ev) => setEmail(ev.target.value)}
+            onChange={(ev) => { setEmail(ev.target.value); setDominioDistinto(false); }}
           />
           <TextField
             className="equipo-campo"
@@ -109,7 +109,7 @@ export function EmisorDeVales({ idiomaPorDefecto }: { idiomaPorDefecto: string }
             autoComplete="off"
             spellCheck={false}
             value={socio}
-            onChange={(ev) => setSocio(ev.target.value)}
+            onChange={(ev) => { setSocio(ev.target.value); setDominioDistinto(false); }}
           />
           <TextField
             className="equipo-campo equipo-campo--ancho"
@@ -119,7 +119,7 @@ export function EmisorDeVales({ idiomaPorDefecto }: { idiomaPorDefecto: string }
             autoComplete="off"
             spellCheck={false}
             value={dominio}
-            onChange={(ev) => setDominio(ev.target.value)}
+            onChange={(ev) => { setDominio(ev.target.value); setDominioDistinto(false); }}
           />
           <Select
             className="equipo-campo"
