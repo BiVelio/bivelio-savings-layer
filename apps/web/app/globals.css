@@ -285,6 +285,10 @@ html, body { overflow-x: hidden; overflow-x: clip; max-width: 100%; }
    el resto del sitio y el panel siguen siendo solo de día. */
 html[data-tema="noche"]:has(.ut--columna) { color-scheme: dark; background: #070B22; }
 html[data-tema="noche"] .ut--columna { background: #070B22; }
+/* El modo noche de la 404 (12-12-2026; untwice.css, «The 404 at night»): la
+   página detrás del envoltorio y el `color-scheme` del documento, solo con la
+   404 pública (la del panel no tiene envoltorio y sigue de día). */
+html[data-tema="noche"]:has(.ut .nf-page) { color-scheme: dark; background: #070B22; }
 /* Solo para el lector de pantalla: fuera del flujo, 1×1, recortado. Es el
    `sr-only` estándar (el de Tailwind / privacy). Lo usa BvBrandWord para que
    el nombre se lea entero una vez mientras el dibujo con las astas sin punto

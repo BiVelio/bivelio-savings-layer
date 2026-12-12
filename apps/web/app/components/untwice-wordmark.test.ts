@@ -97,7 +97,8 @@ describe("the umbrella footer", () => {
   const pie = leer("./Footer.tsx");
 
   it("shows the ownership line and keeps what is only Savings'", () => {
-    expect(pie).toContain('t("footer.ownership")');
+    // Con las palabras del pie del acceso y la sede de siempre detrás (12-12-2026).
+    expect(pie).toContain('lineaDePropiedadDelPie(ta("footerOwner"), t("footer.ownership"))');
     // The CTA band, the campaign badge and the cookie settings button stay.
     expect(pie).toContain('className="ftr-cta"');
     expect(pie).toContain("<InsigniaDeCampana");

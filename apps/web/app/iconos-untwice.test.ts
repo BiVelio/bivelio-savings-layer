@@ -94,6 +94,20 @@ describe("public/favicon.ico (el que piden Bing y las vistas previas sin leer el
   });
 });
 
+describe("los iconos de Apple en la raíz (los que se piden sin leer el <head>)", () => {
+  it("/apple-touch-icon.png y /apple-touch-icon-precomposed.png son el de Apple de UnTwice, byte a byte", () => {
+    // Auditoría final del 12-12-2026: iOS, Safari y los lectores de enlaces
+    // los piden en la raíz y recibían un 307 a /en/… y un 404. El middleware
+    // no los toca (middleware-matcher.test.ts) y se sirven en los tres hosts
+    // (hosts-y-redirecciones.test.ts).
+    for (const ruta of ["/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"]) {
+      expect(existsSync(join(PUBLIC, ruta)), ruta).toBe(true);
+      expect(sha256(bytes(ruta)), ruta).toBe(ICONOS.apple.sha);
+      expect(png(bytes(ruta)), ruta).toEqual({ ancho: 180, alto: 180, color: 2 });
+    }
+  });
+});
+
 describe("los ficheros de la «S» de Savings", () => {
   it("siguen en public/brand/ (algo de fuera puede enlazarlos)", () => {
     for (const ruta of VIEJOS) expect(existsSync(join(PUBLIC, ruta)), ruta).toBe(true);

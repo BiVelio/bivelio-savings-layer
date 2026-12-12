@@ -123,11 +123,16 @@ export function AvisoDelPlan({
         <p className="acc-plan-precio">{(oferta ?? avisos).precio[plan][periodo]}</p>
         {/* El enlace abre en otra pestaña, como los dos legales de debajo
             (AuthForm): leer las condiciones no saca del alta ni borra lo
-            tecleado. Espacios duros a los dos lados del «·»: nunca queda
-            solo al final de una línea ni al principio de la siguiente. */}
+            tecleado. Espacio duro delante del «·»: ninguna línea empieza por
+            él. Detrás, uno normal (como en el precio, `punto` de la página):
+            el enlace, que nunca se parte (acceso.css), puede bajar entero a la
+            línea siguiente. Con los dos duros, «nessuna IVA aggiunta ·
+            Condizioni» era un solo bloque más ancho que el aviso a 320 px en
+            italiano, portugués e indonesio, y Chrome partía la palabra
+            («Condizio|ni», auditoría final, 12-12-2026). */}
         {oferta ? (
           <p className="acc-plan-letra">
-            {oferta.letra}{"\u00a0·\u00a0"}
+            {oferta.letra}{"\u00a0· "}
             <Link href="/pricing#oferta" target="_blank" rel="noopener noreferrer" aria-label={oferta.nombreDeCondiciones}>
               {oferta.condiciones}
             </Link>

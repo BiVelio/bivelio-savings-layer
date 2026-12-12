@@ -232,9 +232,13 @@ describe("el aviso, tal como lo lee quien llega desde las tarjetas (tarifas de s
     expect(pro.letra).toContain(
       '<a href="/pricing#oferta" target="_blank" rel="noopener noreferrer" aria-label="Condiciones de la oferta (se abre en una pestaña nueva)">Condiciones</a>',
     );
-    // Ni «no se añade IVA» ni «· / Condiciones» se separan al partir la línea,
-    // y ninguna línea empieza por «·» (espacio duro delante, «castillo»).
-    expect(pro.letra).toContain("no\u00a0se\u00a0añade\u00a0IVA\u00a0·\u00a0<a ");
+    // «no se añade IVA» no se separa al partir la línea, y ninguna línea
+    // empieza por «·» (espacio duro delante, «castillo»). Detrás del «·», un
+    // espacio normal (12-12-2026): «Condiciones», que nunca se parte
+    // (acceso.css), baja entera a la línea siguiente si no cabe; con un espacio
+    // duro, a 320 px el bloque no cabía en italiano, portugués e indonesio y
+    // Chrome partía la palabra («Condizio|ni»).
+    expect(pro.letra).toContain("no\u00a0se\u00a0añade\u00a0IVA\u00a0· <a ");
     expect(pro.precio).toContain("\u00a0· 6\u00a0meses");
     expect(pro.precio).toContain("6\u00a0meses");
 
@@ -368,7 +372,7 @@ describe("m26 · /signup con y sin plan elegido, en los 12 idiomas", () => {
           expect(l.precio).toContain(enHtml(importe(planes, plan, periodo)));
           // Línea 3: hasta cuándo, con la fecha corta del idioma, que no se añade IVA y el
           // enlace a las condiciones, en otra pestaña y con el nombre de las tarjetas.
-          expect(l.letra).toContain(enHtml(`${t("signupPlan.offerFine", { until: oferta.fechaCorta })}\u00a0· ${sinIva}\u00a0·\u00a0`));
+          expect(l.letra).toContain(enHtml(`${t("signupPlan.offerFine", { until: oferta.fechaCorta })}\u00a0· ${sinIva}\u00a0· `));
           expect(l.letra).toContain(
             `<a href="/pricing#oferta" target="_blank" rel="noopener noreferrer" aria-label="${enHtml(`${tc("offer.terms")} ${tn("newTab")}`)}">${enHtml(t("signupPlan.offerTerms"))}</a>`,
           );

@@ -87,7 +87,7 @@ export const config = {
   //
   // POR QUÉ NO «cualquier ruta con un punto», que era la regla anterior (la que
   // recomienda next-intl): una URL con punto que NO es un fichero —`/foo.png`,
-  // `/apple-touch-icon.png`, `/migrate-to-0.5`— se saltaba el middleware, nadie le
+  // `/apple-touch-icon-120x120.png`, `/migrate-to-0.5`— se saltaba el middleware, nadie le
   // negociaba idioma y `[locale]` la recibía como si «foo.png» fuera un idioma.
   // El layout llama a `notFound()`, pero la página se pinta a la vez y
   // `Intl.NumberFormat("foo.png")` revienta: 500 en vez de 404. Lo mismo con
@@ -117,7 +117,14 @@ export const config = {
   // `favicon.ico` (public/) existe desde la auditoría SEO del 2026-11-30: Bing,
   // las vistas previas de enlaces y muchos asistentes lo piden en la raíz sin
   // leer el <head>, y antes recibían un 307 a /en/favicon.ico, que es un 404.
+  //
+  // `apple-touch-icon.png` y `apple-touch-icon-precomposed.png` (public/), desde
+  // la auditoría final del 12-12-2026: iOS, Safari y los lectores de enlaces los
+  // piden en la raíz sin leer el <head>, y recibían un 307 a /en/… y un 404. Son
+  // el icono de Apple de UnTwice (public/brand/untwice-apple-touch-icon.png,
+  // los mismos bytes: app/iconos-untwice.test.ts), servidos tal cual en los
+  // tres hosts.
   matcher: [
-    "/((?!(?:api|auth|licenses|benchmarks/data|_next|_vercel|brand|correo|data|fonts|measure|papers|vendor|videos)/|(?:robots\\.txt|sitemap\\.xml|favicon\\.ico|logo-bivelio\\.png|nvidia-inception-program\\.svg)$).*)",
+    "/((?!(?:api|auth|licenses|benchmarks/data|_next|_vercel|brand|correo|data|fonts|measure|papers|vendor|videos)/|(?:robots\\.txt|sitemap\\.xml|favicon\\.ico|apple-touch-icon\\.png|apple-touch-icon-precomposed\\.png|logo-bivelio\\.png|nvidia-inception-program\\.svg)$).*)",
   ],
 };

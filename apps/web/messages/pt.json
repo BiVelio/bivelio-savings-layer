@@ -225,7 +225,7 @@
     "emailPlaceholder": "tu@empresa.com",
     "password": "Palavra-passe",
     "createAccountCta": "Criar conta →",
-    "signupLegal": "Ao criar a conta, aceita os <terms>BV-SALA Cloud Services Terms</terms> e a <privacy>política de privacidade</privacy>.",
+    "signupLegal": "Ao criares a conta, aceitas os <terms>BV-SALA Cloud Services Terms</terms> e a <privacy>política de privacidade</privacy>.",
     "signInCta": "Iniciar sessão →",
     "loadingEllipsis": "…",
     "notWired": "O início de sessão ainda não está configurado — define NEXT_PUBLIC_SUPABASE_ANON_KEY no deploy.",
@@ -2716,8 +2716,8 @@
   },
   "cookieBanner": {
     "title": "Cookies de publicidade",
-    "body": "Se aceitar, o Google Ads coloca cookies para medir que anúncios trazem registos e para remarketing. O Google Ads não é carregado até escolher. A nossa própria contagem de visitas não usa cookies.",
-    "bodyShort": "Google Ads, só se aceitar: para medir anúncios e para remarketing.",
+    "body": "Se aceitares, o Google Ads coloca cookies para medir que anúncios trazem registos e para remarketing. O Google Ads não é carregado até escolheres. A nossa própria contagem de visitas não usa cookies.",
+    "bodyShort": "Google Ads, só se aceitares: para medir anúncios e para remarketing.",
     "accept": "Aceitar",
     "reject": "Rejeitar",
     "privacy": "Detalhes de privacidade"

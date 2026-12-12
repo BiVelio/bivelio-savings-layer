@@ -135,7 +135,10 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+  // Sin `interest-cohort=()` desde el 12-12-2026: FLoC ya no existe y Chrome
+  // avisaba en la consola de cada carga («Unrecognized feature: 'interest-cohort'»).
+  // Lo fija lib/csp.test.ts.
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   { key: "Content-Security-Policy", value: csp },
 ];
 

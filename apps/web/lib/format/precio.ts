@@ -56,12 +56,26 @@ export function formatearPrecio(locale: string, importe: Importe): string {
  * dice «1.290 €». Con «always», la app dice lo mismo que el sitio en los cuatro
  * idiomas que publica (GET, 11-12-2026: «€1,290», «1.290 €», «1.290 €» y
  * «1 290 €» en en, es, ca y fr) y agrupa igual en los otros ocho
- * (de «1.290 €», it «1.290 €», pt «€ 1.290», nl «€ 1.290», pl «1 290 €»,
- * tr «€1.290», id «€1.290», vi «1.290 €»). Las cifras de tres dígitos no cambian.
+ * (de «1.290 €», it «1.290 €», pt «1 290 €» —el de Portugal, ver
+ * `localeDeLosImportes`—, nl «€ 1.290», pl «1 290 €», tr «€1.290», id «€1.290»,
+ * vi «1.290 €»). Las cifras de tres dígitos no cambian.
  *
  * Solo en el SERVIDOR, como `formatearPrecio` (ver arriba): «always» es de
  * Intl.NumberFormat v3 y un navegador viejo lo leería como `true`.
  */
 export function formatoDeImporte(locale: string, opciones: Intl.NumberFormatOptions & { currency: string }): Intl.NumberFormat {
-  return new Intl.NumberFormat(locale, { ...opciones, style: "currency", useGrouping: "always" });
+  return new Intl.NumberFormat(localeDeLosImportes(locale), { ...opciones, style: "currency", useGrouping: "always" });
+}
+
+/**
+ * EL PORTUGUÉS DE LOS IMPORTES ES EL DE PORTUGAL (auditoría final, 12-12-2026).
+ * Los textos en portugués de la web son de Portugal («palavra-passe», «registos»,
+ * «Cria a tua conta»), pero `pt` a secas es, para Intl, el de Brasil: «€ 22,50»
+ * y «€ 1.290», con el símbolo delante. En Portugal se escribe «22,50 €» y
+ * «1 290 €», con el espacio de millares, que es lo que da `pt-PT`. Solo los
+ * importes: las fechas en `pt` ya salen como en Portugal («31 de dez.»;
+ * `pt-PT` las daría en cifras, «31/12»).
+ */
+export function localeDeLosImportes(locale: string): string {
+  return locale === "pt" ? "pt-PT" : locale;
 }

@@ -175,12 +175,20 @@ a.acc-idioma:hover, .acc-idiomas-menu > summary.acc-idioma:hover { border-color:
 /* El plan elegido en el alta (PlanElegidoEnAlta): tres líneas — el plan con
    el distintivo de la oferta, el importe y, en letra de 14, el plazo, el IVA
    y las condiciones. Ocupa el sitio de la entradilla. */
-.acc-plan { display: grid; gap: 2px; min-width: 0; }
+.acc-plan { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; min-width: 0; }
 .acc-plan > p { margin: 0; overflow-wrap: anywhere; }
 .acc-plan-nombre { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-family: var(--font-editorial); font-size: 15px; font-weight: 700; line-height: 1.4; }
 .acc-plan-nombre .ui-bdgc.bf-distintivo { font-size: 14px; }
 .acc-plan-precio { font-size: 15px; line-height: 1.45; text-wrap: pretty; }
 .acc-plan-letra { font-size: 14px; line-height: 1.45; color: var(--ink-soft); text-wrap: pretty; }
+/* El enlace a las condiciones, entero: Chrome lo partía a media palabra a
+   320 px («Condizio|ni», auditoría final, 12-12-2026). Sin cortes dentro,
+   baja entero a la línea siguiente (el «·» se queda al final de la anterior:
+   PlanElegidoEnAlta.tsx). Y la línea pequeña ya no parte palabras: solo una
+   que no quepa sola en la línea (`break-word`, que no cuenta como corte al
+   medir lo mínimo que ocupa). */
+.acc-plan > .acc-plan-letra { overflow-wrap: break-word; }
+.acc-plan-letra a { white-space: nowrap; }
 .acc-card:has(.acc-plan-elegido) .acc-intro .sub { display: none; }
 
 /* Los campos: el Text Field de affectUI con el filo, el foco y la medida de

@@ -129,3 +129,19 @@ describe("CSP de la web", () => {
     for (const valores of Object.values(d)) for (const v of valores) expect(v).not.toMatch(/\*/);
   });
 });
+
+/**
+ * PERMISSIONS-POLICY SIN `interest-cohort` (12-12-2026, auditoría final de
+ * app.untwice.com). FLoC ya no existe: Chrome no reconoce la directiva y
+ * avisaba en la consola de cada carga («Error with Permissions-Policy header:
+ * Unrecognized feature: 'interest-cohort'»). Las tres que sí apagan algo
+ * siguen.
+ */
+describe("Permissions-Policy de la web", () => {
+  it("apaga cámara, micrófono y geolocalización, y ya no nombra interest-cohort", async () => {
+    const reglas = await (config as { headers: () => Promise<{ headers: Cabecera[] }[]> }).headers();
+    const cab = reglas[0].headers.find((h) => h.key === "Permissions-Policy");
+    expect(cab?.value).toBe("camera=(), microphone=(), geolocation=()");
+    expect(cab?.value).not.toMatch(/interest-cohort/);
+  });
+});

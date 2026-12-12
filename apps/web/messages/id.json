@@ -225,7 +225,7 @@
     "emailPlaceholder": "kamu@perusahaan.com",
     "password": "Kata sandi",
     "createAccountCta": "Buat akun →",
-    "signupLegal": "Dengan membuat akun, kamu menyetujui <terms>BV-SALA Cloud Services Terms</terms> dan <privacy>kebijakan privasi</privacy>.",
+    "signupLegal": "Dengan membuat akun, Anda menyetujui <terms>BV-SALA Cloud Services Terms</terms> dan <privacy>kebijakan privasi</privacy>.",
     "signInCta": "Masuk →",
     "loadingEllipsis": "…",
     "notWired": "Fitur masuk belum tersambung — atur NEXT_PUBLIC_SUPABASE_ANON_KEY di deployment.",
@@ -2716,8 +2716,8 @@
   },
   "cookieBanner": {
     "title": "Cookie iklan",
-    "body": "Jika kamu menerima, Google Ads memasang cookie untuk mengukur iklan mana yang menghasilkan pendaftaran dan untuk pemasaran ulang. Google Ads tidak dimuat sebelum kamu memilih. Penghitungan kunjungan kami sendiri tidak memakai cookie.",
-    "bodyShort": "Google Ads, hanya jika kamu menerima: untuk mengukur iklan dan pemasaran ulang.",
+    "body": "Jika Anda menerima, Google Ads memasang cookie untuk mengukur iklan mana yang menghasilkan pendaftaran dan untuk pemasaran ulang. Google Ads tidak dimuat sebelum Anda memilih. Penghitungan kunjungan kami sendiri tidak memakai cookie.",
+    "bodyShort": "Google Ads, hanya jika Anda menerima: untuk mengukur iklan dan pemasaran ulang.",
     "accept": "Terima",
     "reject": "Tolak",
     "privacy": "Detail privasi"

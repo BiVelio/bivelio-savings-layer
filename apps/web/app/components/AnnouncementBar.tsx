@@ -16,6 +16,8 @@ import {
   type Traductor,
 } from "@/lib/plataformas-de-lanzamiento";
 
+import { corporateUrl } from "@/lib/corporate";
+
 import { ArrowRightIcon, CloseIcon } from "./icons";
 import { atado, fechaAtada, partirCola, retirarHojaPrevia } from "./franja-lanzamiento";
 import { leerRotacion, leerRotacionEnServidor, rotacion, suscribirRotacion } from "./rotacion-lanzamiento";
@@ -147,7 +149,10 @@ export function AnnouncementBar({ construido = Number.NaN, fechas = {} }: { cons
             </a>
           );
         })}
-        <a {...oculta(activa !== null)} href={`https://bivelio.com/${locale}`} target="_blank" rel="noopener noreferrer">
+        {/* A la portada de bivelio.com en un idioma que existe allí (corporateUrl):
+            bivelio.com solo publica es, en, ca y fr, y los otros ocho
+            respondían con un 301 a /en (auditoría final, 12-12-2026). */}
+        <a {...oculta(activa !== null)} href={corporateUrl("", locale)} target="_blank" rel="noopener noreferrer">
           {t("announce")} <ArrowRightIcon />
         </a>
       </div>
