@@ -31,7 +31,9 @@ import {
   puedeReenviar,
   puedeRevocar,
   puedeUsarLaConsola,
+  puedeUsarLosEnlacesAMano,
   siguienteVersion,
+  startupsEnElRail,
   tokenDeSolicitud,
   tokenVigente,
   valorCsv,
@@ -73,6 +75,31 @@ describe("el interruptor y la puerta", () => {
     expect(puedeUsarLaConsola(ceo, { ...ENCENDIDA, BVSALA_STARTUPS_EMISORES: "" })).toBe(false);
     // LICENSE_ISSUER_EMAILS no da permiso.
     expect(puedeUsarLaConsola({ email: "piloto@example.com", emailConfirmado: true }, { ...ENCENDIDA, LICENSE_ISSUER_EMAILS: "piloto@example.com" })).toBe(false);
+  });
+
+  it("los enlaces a mano: el emisor verificado con el programa encendido, con la consola o sin ella", () => {
+    const ceo = { email: "CEO@example.com", emailConfirmado: true };
+    const sinConsola = { ...ENCENDIDA, BVSALA_STARTUPS_CONSOLA: "" };
+    expect(puedeUsarLosEnlacesAMano(ceo, ENCENDIDA)).toBe(true);
+    expect(puedeUsarLosEnlacesAMano(ceo, sinConsola)).toBe(true);
+    expect(puedeUsarLosEnlacesAMano({ ...ceo, emailConfirmado: false }, ENCENDIDA)).toBe(false);
+    expect(puedeUsarLosEnlacesAMano({ email: "otro@example.com", emailConfirmado: true }, ENCENDIDA)).toBe(false);
+    expect(puedeUsarLosEnlacesAMano(null, ENCENDIDA)).toBe(false);
+    expect(puedeUsarLosEnlacesAMano(undefined, ENCENDIDA)).toBe(false);
+    expect(puedeUsarLosEnlacesAMano(ceo, { ...ENCENDIDA, BVSALA_STARTUPS: "" })).toBe(false);
+    expect(puedeUsarLosEnlacesAMano(ceo, { ...ENCENDIDA, BVSALA_STARTUPS_EMISORES: "" })).toBe(false);
+    expect(puedeUsarLosEnlacesAMano({ email: "piloto@example.com", emailConfirmado: true }, { ...ENCENDIDA, LICENSE_ISSUER_EMAILS: "piloto@example.com" })).toBe(false);
+  });
+
+  it("el raíl: las dos puertas a la vez, y `null` para todos los demás", () => {
+    const ceo = { email: "ceo@example.com", emailConfirmado: true };
+    expect(startupsEnElRail(ceo, ENCENDIDA)).toEqual({ consola: true, enlacesAMano: true });
+    expect(startupsEnElRail(ceo, { ...ENCENDIDA, BVSALA_STARTUPS_CONSOLA: "" })).toEqual({ consola: false, enlacesAMano: true });
+    expect(startupsEnElRail({ ...ceo, emailConfirmado: false }, ENCENDIDA)).toBeNull();
+    expect(startupsEnElRail({ email: "otro@example.com", emailConfirmado: true }, ENCENDIDA)).toBeNull();
+    expect(startupsEnElRail(null, ENCENDIDA)).toBeNull();
+    expect(startupsEnElRail(ceo, { ...ENCENDIDA, BVSALA_STARTUPS: "" })).toBeNull();
+    expect(startupsEnElRail(ceo, {})).toBeNull();
   });
 });
 

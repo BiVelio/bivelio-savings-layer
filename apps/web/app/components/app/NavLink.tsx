@@ -28,9 +28,9 @@ const ALSO_MATCHES: Record<string, string[]> = {
   "/dashboard/proof": ["/dashboard/verify", "/dashboard/your-bench"],
   // Cuenta sólo se representa a sí misma: Equipo y Extracto tienen entrada propia.
   "/dashboard/account": [],
-  // La consola de startups (solo el emisor) representa todas sus pestañas y la
-  // página de los enlaces a mano (/dashboard/startups).
-  "/dashboard/startups/consola/invitaciones": ["/dashboard/startups"],
+  // Solo rutas que el raíl ofrece a TODOS: este fichero viaja a todos en el
+  // código del cliente. Una entrada que solo ven algunos se declara entera en
+  // AppSidebar, en el servidor (con `exact` si sus anidadas tienen entrada).
 };
 
 /**
@@ -39,7 +39,9 @@ const ALSO_MATCHES: Record<string, string[]> = {
  *
  * Resumen (`/dashboard`) casa exacto; las demás casan también sus rutas
  * anidadas (`/dashboard/x` → `/dashboard/x/...`) y las páginas hermanas que
- * representan.
+ * representan. Salvo las que piden `exact`: una entrada cuyas rutas anidadas
+ * tienen entrada propia en el raíl casa solo su ruta, o se encenderían dos a
+ * la vez (la de la página y la de la subpágina en la que se está).
  *
  * Y CUANDO DOS ENTRADAS COMPARTEN UNA PÁGINA, EL ANCLA DECIDE CUÁL SE
  * ENCIENDE, en las dos direcciones. Resumen apunta a `/dashboard` a secas y
@@ -61,6 +63,7 @@ export function isNavLinkActive({
   href,
   primary,
   siblingHashes,
+  exact,
 }: {
   pathname: string;
   hash: string;
@@ -68,9 +71,11 @@ export function isNavLinkActive({
   primary?: boolean;
   /** Las anclas de las demás entradas que apuntan a esta misma ruta, sin `#`. */
   siblingHashes?: readonly string[];
+  /** Casar solo la ruta, no las anidadas: tienen entrada propia en el raíl. */
+  exact?: boolean;
 }): boolean {
   const matches = (base: string) =>
-    pathname === base || (base !== "/dashboard" && pathname.startsWith(`${base}/`));
+    pathname === base || (!exact && base !== "/dashboard" && pathname.startsWith(`${base}/`));
 
   const [base, ownHash] = href.split("#") as [string, string | undefined];
   const onPage = matches(base) || (ALSO_MATCHES[base] ?? []).some(matches);
@@ -93,12 +98,15 @@ export function NavLink({
   badge,
   badgeTitle,
   tour,
+  exact,
   children,
 }: {
   href: string;
   icon?: string;
   /** Para una entrada que apunta a un ancla: encenderla cuando no se nombra ninguna. */
   primary?: boolean;
+  /** Encenderla solo en su ruta, no en las anidadas (ver `isNavLinkActive`). */
+  exact?: boolean;
   /** Las anclas de las OTRAS entradas visibles que apuntan a esta misma ruta. */
   siblingHashes?: readonly string[];
   /** LA CIFRA DE LA DERECHA — «2/5», «3 de 5», «1 miembro».
@@ -124,7 +132,7 @@ export function NavLink({
   }, [pathname]);
 
   const [, ownHash] = href.split("#");
-  const active = isNavLinkActive({ pathname, hash, href, primary, siblingHashes });
+  const active = isNavLinkActive({ pathname, hash, href, primary, siblingHashes, exact });
 
   /**
    * LA ENTRADA ENCENDIDA, A LA VISTA. A ≤860px el raíl es una tira horizontal

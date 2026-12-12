@@ -4,8 +4,8 @@ import { getTranslations } from "next-intl/server";
 
 import { CabeceraDePagina } from "@/app/components/app/CabeceraDePagina";
 import { Link } from "@/i18n/navigation";
-import { puedeUsarLaConsola } from "@/lib/startups/consola";
-import { STARTUPS, esEmisorDeStartups } from "@/lib/billing/startups";
+import { puedeUsarLaConsola, puedeUsarLosEnlacesAMano } from "@/lib/startups/consola";
+import { STARTUPS } from "@/lib/billing/startups";
 import { EmisorDeVales } from "../components/EmisorDeVales";
 import { HistorialCargando, HistorialDelPrograma } from "../components/HistorialDeStartups";
 import { loadDashboard } from "../load";
@@ -25,9 +25,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  *
  * Solo para los correos de BVSALA_STARTUPS_EMISORES (no LICENSE_ISSUER_EMAILS),
  * verificados, y con el programa encendido; para cualquier otro, y con el
- * programa apagado, no existe (404). No sale en el raíl ni en las pestañas: se llega escribiendo
- * la dirección. La ruta que firma (`POST /api/startups/vale`) vuelve a
- * comprobarlo todo: esta página solo pinta el formulario.
+ * programa apagado, no existe (404). Al emisor el raíl se la ofrece en su
+ * sección «UnTwice for Startups» (AppSidebar), con esta MISMA puerta
+ * (`puedeUsarLosEnlacesAMano`, vía `startupsEnElRail`): a nadie más le llega la
+ * entrada. La ruta que firma (`POST /api/startups/vale`) vuelve a comprobarlo
+ * todo: esta página solo pinta el formulario.
  *
  * Debajo, el HISTÓRICO DEL PROGRAMA (qué empresas se han suscrito), leído de
  * Stripe en cada visita con la misma guarda (`cargarHistorial` la vuelve a
@@ -38,7 +40,7 @@ export default async function StartupsPage({ params }: { params: Promise<{ local
   const { locale } = await params;
   const { user } = await loadDashboard();
   // Lo mismo que la ruta que firma: en la lista Y con el buzón verificado.
-  if (!user?.emailConfirmado || !esEmisorDeStartups(user.email)) notFound();
+  if (!user || !puedeUsarLosEnlacesAMano(user)) notFound();
   const t = await getTranslations({ locale, namespace: "dashboard" });
   // Esta página solo CREA el enlace: no manda ningún correo. La consola sí (si está encendida).
   const tc = await getTranslations({ locale, namespace: "startupsConsola" });

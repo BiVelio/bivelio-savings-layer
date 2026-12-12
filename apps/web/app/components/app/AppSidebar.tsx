@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { getSidebarState } from "@/lib/dashboard/sidebar-state";
 import { puede, type Accion } from "@/lib/org/permisos";
+import type { StartupsEnElRail } from "@/lib/startups/consola";
 
 import { BordesDeLaTira } from "./BordesDeLaTira";
 import { NavLink } from "./NavLink";
@@ -48,23 +49,35 @@ import { SetupProgress } from "./SetupProgress";
  * VERIFICAR no tiene entrada (decisión del dueño, 02-09: «lía más que otra
  * cosa»): desde hoy es pestaña de Prueba, y `NavLink.ALSO_MATCHES` mantiene
  * Prueba encendida mientras se está en ella.
+ *
+ * UNTWICE FOR STARTUPS: UNA CUARTA SECCIÓN, SOLO PARA EL EMISOR (pedido del
+ * CEO el 12-12-2026: «estas opciones en mi sesión de jmfisa… en el sidebar…
+ * solo en mi sesión»). Comunidades, Invitaciones, Solicitudes y Actividad (la
+ * consola) y la página de los enlaces a mano con el histórico de empresas.
+ * La decide el LAYOUT en el servidor (`startupsEnElRail`, prop `startups`),
+ * con las mismas puertas que esas páginas; aquí solo se arma. Para cualquier
+ * otro no existe: ni la cabecera ni las entradas están en el HTML ni en la
+ * carga RSC, sus textos (`app.sidebar`) no viajan en ningún tramo del cliente
+ * y sus rutas no están en el código de NavLink, que reciben todos.
  */
 export async function AppSidebar({
   role,
   unknownOrg,
-  startups = false,
+  startups = null,
 }: {
   role?: string | null;
   /** La organización no se pudo leer para un usuario con sesión. El menú que
    *  se ve entonces no es el de este rol: es el de NINGÚN rol. */
   unknownOrg?: boolean;
   /**
-   * UNTWICE FOR STARTUPS: la consola del emisor. Lo decide el LAYOUT en el
-   * servidor (`puedeUsarLaConsola`: BVSALA_STARTUPS_CONSOLA=1, emisor y correo
-   * verificado). Para cualquier otro la entrada no se pinta: no está en el
-   * HTML ni en la carga RSC, y sus páginas responden 404.
+   * UNTWICE FOR STARTUPS: la sección del emisor. La decide el LAYOUT en el
+   * servidor (`startupsEnElRail`): las cuatro de la consola con
+   * `puedeUsarLaConsola` (BVSALA_STARTUPS_CONSOLA=1, emisor y correo
+   * verificado) y los enlaces a mano con `puedeUsarLosEnlacesAMano` (emisor y
+   * correo verificado). `null` o sin pasar: no hay sección, y sus páginas
+   * responden 404.
    */
-  startups?: boolean;
+  startups?: StartupsEnElRail | null;
 }) {
   const t = await getTranslations("app.sidebar");
   const s = await getTranslations("app.setup");
@@ -89,6 +102,8 @@ export async function AppSidebar({
       tour?: string;
       needs?: Accion;
       primary?: boolean;
+      /** Encendida solo en su ruta: sus anidadas tienen entrada propia. */
+      exact?: boolean;
       badge?: string | null;
       badgeTitle?: string | null;
     }[];
@@ -149,8 +164,25 @@ export async function AppSidebar({
             : null,
         },
         { href: "/dashboard/account", label: "account", icon: "account", tour: "nav-account" },
-        // Solo para el emisor (ver la prop `startups`): la consola del programa.
-        ...(startups ? [{ href: "/dashboard/startups/consola/invitaciones", label: "startups", icon: "startups" }] : []),
+      ],
+    },
+    // Solo para el emisor (ver la prop `startups`), en el orden que pidió el CEO.
+    // Sin entradas (no es emisor), el grupo entero cae en el filtro de abajo.
+    {
+      label: "groupStartups",
+      items: [
+        ...(startups?.consola
+          ? [
+              { href: "/dashboard/startups/consola/comunidades", label: "startupsCommunities", icon: "network" },
+              { href: "/dashboard/startups/consola/invitaciones", label: "startupsInvitations", icon: "send" },
+              { href: "/dashboard/startups/consola/solicitudes", label: "startupsApplications", icon: "inbox" },
+              { href: "/dashboard/startups/consola/actividad", label: "startupsActivity", icon: "activity" },
+            ]
+          : []),
+        // `exact`: la consola cuelga de esta ruta y tiene sus propias entradas.
+        ...(startups?.enlacesAMano
+          ? [{ href: "/dashboard/startups", label: "startupsManual", icon: "link", exact: true }]
+          : []),
       ],
     },
   ];
@@ -208,6 +240,7 @@ export async function AppSidebar({
                 icon={item.icon}
                 primary={item.primary}
                 siblingHashes={siblingsOf(item.href)}
+                exact={item.exact}
                 tour={item.tour}
                 badge={item.badge}
                 badgeTitle={item.badgeTitle}

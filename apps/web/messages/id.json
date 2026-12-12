@@ -44,7 +44,12 @@
       "team": "Tim",
       "maquinas": "Mesin",
       "account": "Akun",
-      "startups": "Startups"
+      "groupStartups": "UnTwice for Startups",
+      "startupsCommunities": "Komunitas",
+      "startupsInvitations": "Undangan",
+      "startupsApplications": "Permintaan",
+      "startupsActivity": "Aktivitas",
+      "startupsManual": "Tautan manual & riwayat"
     },
     "setup": {
       "title": "Persiapan",

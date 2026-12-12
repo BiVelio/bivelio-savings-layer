@@ -44,7 +44,12 @@
       "team": "Team",
       "maquinas": "Machines",
       "account": "Account",
-      "startups": "Startups"
+      "groupStartups": "UnTwice for Startups",
+      "startupsCommunities": "Community’s",
+      "startupsInvitations": "Uitnodigingen",
+      "startupsApplications": "Aanvragen",
+      "startupsActivity": "Activiteit",
+      "startupsManual": "Handmatige link & historie"
     },
     "setup": {
       "title": "Inrichting",

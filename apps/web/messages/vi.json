@@ -44,7 +44,12 @@
       "team": "Nhóm",
       "maquinas": "Máy",
       "account": "Tài khoản",
-      "startups": "Startups"
+      "groupStartups": "UnTwice for Startups",
+      "startupsCommunities": "Cộng đồng",
+      "startupsInvitations": "Lời mời",
+      "startupsApplications": "Yêu cầu",
+      "startupsActivity": "Hoạt động",
+      "startupsManual": "Liên kết thủ công & lịch sử"
     },
     "setup": {
       "title": "Thiết lập",

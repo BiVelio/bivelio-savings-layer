@@ -81,7 +81,44 @@ export function puedeUsarLaConsola(
   usuario: { email: string | null | undefined; emailConfirmado: boolean } | null | undefined,
   entorno: Entorno = process.env,
 ): boolean {
-  return Boolean(usuario) && consolaEncendida(entorno) && usuario!.emailConfirmado && esEmisorDeStartups(usuario!.email, entorno);
+  return consolaEncendida(entorno) && puedeUsarLosEnlacesAMano(usuario, entorno);
+}
+
+/**
+ * ¿Puede esta persona abrir la página de los enlaces a mano y el histórico del
+ * programa (/dashboard/startups)? Emisor (BVSALA_STARTUPS=1 y en
+ * BVSALA_STARTUPS_EMISORES) y con el correo verificado. No pide la consola:
+ * esa página existía antes que ella y no depende de su interruptor.
+ */
+export function puedeUsarLosEnlacesAMano(
+  usuario: { email: string | null | undefined; emailConfirmado: boolean } | null | undefined,
+  entorno: Entorno = process.env,
+): boolean {
+  return Boolean(usuario) && usuario!.emailConfirmado && esEmisorDeStartups(usuario!.email, entorno);
+}
+
+/** Qué entradas del programa lleva el raíl. */
+export interface StartupsEnElRail {
+  /** Las cuatro páginas de la consola (Comunidades, Invitaciones, Solicitudes, Actividad). */
+  consola: boolean;
+  /** La página de los enlaces a mano y el histórico de empresas (/dashboard/startups). */
+  enlacesAMano: boolean;
+}
+
+/**
+ * LO QUE EL RAÍL ENSEÑA DEL PROGRAMA A ESTA PERSONA, decidido en el SERVIDOR
+ * con las mismas puertas que las páginas a las que lleva: la consola con
+ * `puedeUsarLaConsola` y los enlaces a mano con `puedeUsarLosEnlacesAMano`.
+ * `null` para cualquiera que no sea emisor: entonces el raíl no recibe nada
+ * del programa, ni la cabecera ni una sola entrada.
+ */
+export function startupsEnElRail(
+  usuario: { email: string | null | undefined; emailConfirmado: boolean } | null | undefined,
+  entorno: Entorno = process.env,
+): StartupsEnElRail | null {
+  const consola = puedeUsarLaConsola(usuario, entorno);
+  const enlacesAMano = puedeUsarLosEnlacesAMano(usuario, entorno);
+  return consola || enlacesAMano ? { consola, enlacesAMano } : null;
 }
 
 // ── Las comunidades ──────────────────────────────────────────────────────────

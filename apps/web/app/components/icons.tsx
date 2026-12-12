@@ -252,13 +252,52 @@ export const CheckIcon = () => (
   </Icon>
 );
 
-/** UnTwice for Startups — un cohete (lucide Rocket). Solo lo ve el emisor (AppSidebar). */
-export const RocketIcon = () => (
+/*
+ * Los cinco de la sección «UnTwice for Startups» del raíl (solo la recibe el
+ * emisor: la decide AppSidebar en el servidor). Con nombre de glifo y no de
+ * página: este mapa viaja a todos en el código de NavLink y no debe nombrar
+ * lo que los demás no ven.
+ */
+
+/** Comunidades — una red de nodos (lucide Network). */
+export const NetworkIcon = () => (
   <Icon>
-    <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
-    <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
-    <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
-    <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+    <rect x="16" y="16" width="6" height="6" rx="1" />
+    <rect x="2" y="16" width="6" height="6" rx="1" />
+    <rect x="9" y="2" width="6" height="6" rx="1" />
+    <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" />
+    <path d="M12 12V8" />
+  </Icon>
+);
+
+/** Invitaciones — enviar (lucide Send). */
+export const SendIcon = () => (
+  <Icon>
+    <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
+    <path d="m21.854 2.147-10.94 10.939" />
+  </Icon>
+);
+
+/** Solicitudes — la bandeja de entrada (lucide Inbox). */
+export const InboxIcon = () => (
+  <Icon>
+    <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+    <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+  </Icon>
+);
+
+/** Actividad — el pulso (lucide Activity). */
+export const ActivityIcon = () => (
+  <Icon>
+    <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
+  </Icon>
+);
+
+/** Enlace manual e histórico — un eslabón (lucide Link). */
+export const LinkIcon = () => (
+  <Icon>
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
   </Icon>
 );
 
@@ -272,5 +311,9 @@ export const ICONS: Record<string, () => React.ReactElement> = {
   extracto: ReceiptIcon,
   team: TeamIcon,
   machines: MachinesIcon,
-  startups: RocketIcon,
+  network: NetworkIcon,
+  send: SendIcon,
+  inbox: InboxIcon,
+  activity: ActivityIcon,
+  link: LinkIcon,
 };
