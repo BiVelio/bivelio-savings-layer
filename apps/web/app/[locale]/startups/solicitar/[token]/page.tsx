@@ -40,8 +40,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function PaginaDeSolicitud({ params }: { params: Promise<{ locale: string; token: string }> }) {
   const { locale, token } = await params;
   setRequestLocale(locale);
-  const crudo = decodeURIComponent(token);
-  if (!consolaEncendida() || !esFormaDeToken(crudo)) notFound();
+  // El interruptor primero: con la consola apagada esta ruta no existe (404), pase lo que pase en la URL.
+  if (!consolaEncendida()) notFound();
+  // Next ya decodifica el segmento; un token base64url nunca necesita otra pasada, y una secuencia
+  // rota («%») no debe convertirse en un 500.
+  if (!esFormaDeToken(token)) notFound();
+  const crudo = token;
   let admite = false;
   try {
     const comunidad = await repoDeSupabase(createAdminClient()).comunidadPorHuella(huellaDeToken(crudo));
