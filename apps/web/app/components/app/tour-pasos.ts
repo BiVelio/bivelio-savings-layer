@@ -81,7 +81,9 @@ const DESTINOS: Record<IdDelPaso, readonly string[]> = {
   welcome: [],
   // La organización y la píldora del plan (`.app-ctx`, barra superior). La
   // píldora se ve en todos los anchos (11-12-2026); si el contexto no se
-  // viera, «Cuenta», que dice lo mismo.
+  // viera, «Cuenta», que dice lo mismo. El texto (`wherePill`) nombra solo la
+  // píldora y la barra, nunca el nombre de la organización: en estrecho la
+  // barra lo cede antes que nada y puede no verse.
   plan: [ancla("plan"), ancla("nav-account")],
   // El titular del Resumen (las dos ramas de `VerdictHero`).
   verdict: [ancla("verdict")],

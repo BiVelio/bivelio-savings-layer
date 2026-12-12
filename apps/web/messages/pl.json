@@ -94,7 +94,7 @@
         },
         "plan": {
           "title": "Twój plan: {plan}",
-          "wherePill": "U góry, obok nazwy Twojej organizacji, etykieta „{pill}” zawsze przypomina, na jakim planie działa ten panel.",
+          "wherePill": "Na górnym pasku etykieta „{pill}” zawsze przypomina, na jakim planie działa ten panel.",
           "whereAccount": "W sekcji „{account}” zawsze widzisz, na jakim planie działa Twoja organizacja.",
           "howPro": "Za Pro płacisz za stanowisko. Stanowisko to maszyna albo tożsamość usługi, która korzysta z warstwy, a nie osoba: możesz zaprosić cały zespół, a kwota, którą płacisz, się nie zmieni.",
           "howTeam": "Team to stała opłata, która obejmuje już określoną liczbę stanowisk. Stanowisko to maszyna albo tożsamość usługi, która korzysta z warstwy, a nie osoba: możesz zaprosić cały zespół, a kwota, którą płacisz, się nie zmieni.",

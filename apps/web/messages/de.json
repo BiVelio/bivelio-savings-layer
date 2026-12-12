@@ -94,7 +94,7 @@
         },
         "plan": {
           "title": "Dein Plan: {plan}",
-          "wherePill": "Oben neben dem Namen deiner Organisation zeigt dir das Label „{pill}“ jederzeit, mit welchem Plan dieses Dashboard arbeitet.",
+          "wherePill": "In der oberen Leiste zeigt dir das Label „{pill}“ jederzeit, mit welchem Plan dieses Dashboard arbeitet.",
           "whereAccount": "Unter „{account}“ siehst du jederzeit, mit welchem Plan deine Organisation arbeitet.",
           "howPro": "Pro wird pro Seat bezahlt. Ein Seat ist eine Maschine oder Dienstidentität, die die Schicht nutzt, keine Person: Du kannst dein ganzes Team einladen, ohne dass sich ändert, was du zahlst.",
           "howTeam": "Team ist eine feste Gebühr, die bereits eine Anzahl Seats enthält. Ein Seat ist eine Maschine oder Dienstidentität, die die Schicht nutzt, keine Person: Du kannst dein ganzes Team einladen, ohne dass sich ändert, was du zahlst.",

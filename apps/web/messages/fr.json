@@ -94,7 +94,7 @@
         },
         "plan": {
           "title": "Votre forfait : {plan}",
-          "wherePill": "En haut, à côté du nom de votre organisation, l'étiquette « {pill} » vous rappelle à tout moment avec quel forfait fonctionne ce tableau de bord.",
+          "wherePill": "Dans la barre supérieure, l'étiquette « {pill} » vous rappelle à tout moment avec quel forfait fonctionne ce tableau de bord.",
           "whereAccount": "Dans « {account} », vous voyez à tout moment avec quel forfait fonctionne votre organisation.",
           "howPro": "Pro se paie par siège. Un siège est une machine ou une identité de service qui utilise la couche, pas une personne : vous pouvez inviter toute votre équipe sans que ce que vous payez change.",
           "howTeam": "Team est un montant fixe qui inclut déjà un certain nombre de sièges. Un siège est une machine ou une identité de service qui utilise la couche, pas une personne : vous pouvez inviter toute votre équipe sans que ce que vous payez change.",
