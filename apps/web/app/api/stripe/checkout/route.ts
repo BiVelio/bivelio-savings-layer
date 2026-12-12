@@ -762,6 +762,8 @@ async function checkoutDelVale(a: {
       // Sin el vale (no se guarda en Stripe): la página de Cuenta dice que el año
       // aún no está activo y que se vuelva a abrir el enlace del correo.
       cancelUrl: `${a.origin}/${idioma}/dashboard/account?checkout=cancelled&programa=${STARTUPS.programa}`,
+      // En la metadata de la suscripción: el idioma de los avisos de la renovación (30 y 7 días antes).
+      idioma,
     });
     const session = await stripe.checkout.sessions.create(params, {
       idempotencyKey: claveDeIdempotencia(a.vale.d),
