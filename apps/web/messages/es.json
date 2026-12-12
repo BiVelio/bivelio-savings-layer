@@ -94,7 +94,7 @@
         },
         "plan": {
           "title": "Tu plan: {plan}",
-          "wherePill": "Arriba, junto al nombre de tu organización, la etiqueta «{pill}» te recuerda en todo momento con qué plan trabaja este panel.",
+          "wherePill": "En la barra superior, la etiqueta «{pill}» te recuerda en todo momento con qué plan trabaja este panel.",
           "whereAccount": "En «{account}» ves en todo momento con qué plan trabaja tu organización.",
           "howPro": "Pro se paga por asiento. Un asiento es una máquina o una identidad de servicio que usa la capa, no una persona: puedes invitar a todo tu equipo sin que cambie lo que pagas.",
           "howTeam": "Team es una cuota fija que ya incluye un número de asientos. Un asiento es una máquina o una identidad de servicio que usa la capa, no una persona: puedes invitar a todo tu equipo sin que cambie lo que pagas.",

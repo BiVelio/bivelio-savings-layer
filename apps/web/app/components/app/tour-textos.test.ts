@@ -196,6 +196,24 @@ describe("los textos de la guía", () => {
     expect(otro).toContain("«Extracto»");
   });
 
+  // Entre 320 y 414 px la barra cede primero el nombre de la organización (puntos
+  // suspensivos y, si no le caben ni dos letras, fuera de la vista: «La barra en
+  // estrecho», panel.css), y un «junto al nombre de tu organización» señalaba algo
+  // que no estaba. La píldora se ve en todos los anchos: es lo único que el paso
+  // nombra.
+  it("el paso del plan señala la píldora sin contar con el nombre de la organización, en todos los idiomas", () => {
+    for (const loc of IDIOMAS) {
+      const m = catalogo(loc);
+      const pasos = todos(loc).filter((x) => x.donde.endsWith(" plan:pill"));
+      expect(pasos.length, loc).toBeGreaterThan(0);
+      for (const x of pasos) {
+        const [guia, modalidad] = x.donde.split(" ")[1].split("/") as [PlanDelTour, ModalidadDePago];
+        expect(x.parrafos[0], x.donde).toContain(nombres(m, guia, modalidad).pill);
+        expect(x.parrafos[0], x.donde).not.toMatch(/organi[sz]|organitz|kuruluş|tổ\s*chức/iu);
+      }
+    }
+  });
+
   it("un member no lee que puede cambiar el plan; quien factura, sí", () => {
     const es = todos("es");
     const planDe = (rol: string) => es.find((x) => x.donde === `es pro/pro/${rol} plan:pill`)!.parrafos.join(" ");
