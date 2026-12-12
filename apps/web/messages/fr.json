@@ -1070,7 +1070,7 @@
       "savedWhat": "par rapport à sans la couche",
       "savedBreakdown": "{fraction} · entrée {input} · sortie {output}",
       "unavailable": "compteurs de tokens pas encore disponibles pour ce compte ; si vous avez déjà du trafic et voyez ceci, écrivez à support@bivelio.com",
-      "footnote": "L'<b>économie de sortie est presque toujours nulle</b>, et ce n'est pas un bug : sur un appel réellement exécuté la couche ne réduit pas la réponse, donc son baseline de sortie est la sortie mesurée. L'économie de tokens se trouve dans l'entrée et dans les appels évités. Un total NÉGATIF n'est pas non plus une erreur : il signifie que la couche a coûté plus cher que sans elle, et nous l'affichons."
+      "footnote": "L’<b>économie de sortie est presque toujours nulle</b>, et ce n'est pas un bug : sur un appel réellement exécuté la couche ne réduit pas la réponse, donc son baseline de sortie est la sortie mesurée. L'économie de tokens se trouve dans l'entrée et dans les appels évités. Un total NÉGATIF n'est pas non plus une erreur : il signifie que la couche a coûté plus cher que sans elle, et nous l'affichons."
     },
     "sombraElision": {
       "title": "Élision en ombre (hypothétique)",
@@ -1894,7 +1894,7 @@
     "method": {
       "title": "Ce qui est mesuré, et comment",
       "arms": "<b>Deux bras, la même requête.</b> A va directement au fournisseur, sans la couche ; B passe par la couche avec sa configuration par défaut. Même prompt, même échantillonnage, même plafond de sortie.",
-      "cost": "<b>Usage déclaré par le fournisseur et tarifs catalogue versionnés.</b> Chaque bras est valorisé à partir de l'<code>usage</code> renvoyé par l'API et d'un catalogue de tarifs daté. L'économie est 1 − coût(B) / coût(A) de la même exécution. Les montants sont étiquetés measured, reference-valued ou estimated selon leur preuve ; il ne s'agit pas d'un rapprochement de factures.",
+      "cost": "<b>Usage déclaré par le fournisseur et tarifs catalogue versionnés.</b> Chaque bras est valorisé à partir de l’<code>usage</code> renvoyé par l'API et d'un catalogue de tarifs daté. L'économie est 1 − coût(B) / coût(A) de la même exécution. Les montants sont étiquetés measured, reference-valued ou estimated selon leur preuve ; il ne s'agit pas d'un rapprochement de factures.",
       "intervals": "<b>Intervalles au {nivel}.</b> Chaque harnais les calcule (rééchantillonnage par familles de questions, Wilson pour les taux de refus). Un intervalle qui traverse zéro veut dire « indiscernable de zéro », et nous le disons.",
       "package": "<b>Le paquet que vous installez.</b> Les passes A/B des tableaux ci-dessous ont été faites avec la {version} : le bras B exécute le code source de ce tag, et son <code>dist/index.js</code> est identique octet pour octet à celui du tarball npm (sha256 <code>{sha}</code>). Le banc hebdomadaire en direct est autre chose : à chaque passe, il mesure le code source de main tel qu'il est ce jour-là, avant sa publication.",
       "guard": "<b>Pas de raccourcis.</b> Chaque harnais surveille les hôtes auxquels il parle et porte un plafond de dépense par modèle écrit dans le code. Un modèle qui n'a pas pu être mesuré apparaît comme « non mesuré », avec le motif.",
@@ -2150,7 +2150,7 @@
         "dataset": "<b>Le jeu de données.</b> Téléchargez chaque jeu de données public au commit du tableau ci-dessus et vérifiez le sha256 de chaque fichier avant de l'utiliser. S'il ne correspond pas, ce n'est pas le même jeu de données.",
         "package": "<b>La couche.</b> Installez <code>@bivelio/savings-layer</code> depuis npm dans la version indiquée par le rapport et vérifiez le sha256 de <code>dist/index.js</code> : chaque rapport porte le sien.",
         "arms": "<b>Deux bras par prompt.</b> A va directement au fournisseur ; B envoie le même prompt, au même modèle et avec le même plafond de sortie, à travers la couche dans sa configuration par défaut. Une partie des prompts est répétée ou paraphrasée, comme dans le trafic réel, et l'ordre A/B est tiré au sort.",
-        "cost": "<b>L'usage et les tarifs catalogue documentent la valorisation.</b> Additionnez le coût de chaque bras à partir de l'<code>usage</code> déclaré par le fournisseur, au tarif catalogue versionné. L'économie est <code>1 − coût B / coût A</code>, avec son intervalle ; ce n'est pas un rapprochement de factures.",
+        "cost": "<b>L'usage et les tarifs catalogue documentent la valorisation.</b> Additionnez le coût de chaque bras à partir de l’<code>usage</code> déclaré par le fournisseur, au tarif catalogue versionné. L'économie est <code>1 − coût B / coût A</code>, avec son intervalle ; ce n'est pas un rapprochement de factures.",
         "compare": "<b>La qualité, dans la même exécution.</b> Notez de la même façon les réponses des deux bras (réponse exacte pour GSM8K, appel d'outil pour BFCL, refus ou non pour XSTest, un juge pour MT-Bench) et comparez-les au rapport JSON de la même batterie et de la même version."
       },
       "reportsTitle": "Les rapports",
