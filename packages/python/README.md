@@ -24,7 +24,7 @@ EIN 35-2973094.
 
 ## Python client on PyPI
 
-**This package is the Python client of BV-SALA.** The package is
+**This package is the Python client of UnTwice by BiVelio (engine: BV-SALA).** The package is
 `bivelio-savings-layer` on PyPI and `bvsala` in your code (`import bvsala`).
 
 ```bash
@@ -63,7 +63,7 @@ The Python API, its examples and its requirements are in
 
 ---
 
-<h1 align="center">The savings layer for your LLM bill</h1>
+<h1 align="center">UnTwice: the savings layer for your LLM bill</h1>
 
 <p align="center">
   <a href="https://peerlist.io/bivelio/project/bivelio-savings-layer"><img src="https://dqy38fnwh4fqs.cloudfront.net/website/project-spotlight/project-week-rank-one-light.svg" alt="#1 Project of the Week on Peerlist" height="64"></a>

@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.2.8 — 2026-12-12 — package pages
+
+No code changes: the SDK, the `bvsala` gateway and the Python client behave as in
+1.2.7. Only the text of the package pages changes. Upgrading from 1.2.7, there is
+nothing to change in your code.
+
+### Documentation
+
+- **The npm description is shown whole.** The npm registry keeps the first 255
+  characters of a package description; the 1.2.7 description had 347, so npm showed
+  it cut off after "Apache-2.0, z". It now has 246: "UnTwice by BiVelio (formerly
+  BiVelio Savings Layer; engine: BV-SALA): a TypeScript SDK that serves repeated LLM
+  calls from its cache, and a local gateway that meters coding agents, with a report
+  per request. Apache-2.0, zero telemetry by default." A test fails if it grows past
+  255. What the optional cloud adds is still in the README.
+- **Keywords.** On npm they add `caching`, `prompt-caching`, `gateway`, `openai`,
+  `anthropic` and `typescript`. On PyPI they do not change: `caching`,
+  `prompt-caching` and `typescript` stay out, because the Python client saves
+  nothing by itself (it measures through the gateway).
+- **The README's title names UnTwice.** Its only H1 is now "UnTwice: the savings
+  layer for your LLM bill", where it said "The savings layer for your LLM bill".
+  GitHub, npm and PyPI show this same README.
+- **The Python client names UnTwice on PyPI.** Its section now says "This package is
+  the Python client of UnTwice by BiVelio (engine: BV-SALA)", where it said "the
+  Python client of BV-SALA".
+
+The Python client is also 1.2.8. Its code is the same as in 1.2.7; only its version
+and its README change.
+
 ## 1.2.7 — 2026-12-11 — BiVelio Savings Layer is now UnTwice
 
 UnTwice by BiVelio is the new name of BiVelio Savings Layer. The engine is still

@@ -13,7 +13,7 @@ pasa a la página.
 
 ## Python client on PyPI
 
-**This package is the Python client of BV-SALA.** The package is
+**This package is the Python client of UnTwice by BiVelio (engine: BV-SALA).** The package is
 `bivelio-savings-layer` on PyPI and `bvsala` in your code (`import bvsala`).
 
 ```bash
