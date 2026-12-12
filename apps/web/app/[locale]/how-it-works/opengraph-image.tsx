@@ -80,26 +80,26 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
           fontFamily: "sans-serif",
         }}
       >
+        {/* LA MARCA DE UNTWICE (12-12-2026): el dibujo de la ruta, «UnTwice» y
+            «by BiVelio», como el logotipo del sitio (UnTwiceLogo.tsx). Antes,
+            un cuadrado «B/» con «BiVelio» y «BV-SALA · UNTWICE» debajo. */}
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 52,
-              height: 52,
-              borderRadius: 12,
-              background: INK,
-              color: "#FFFFFF",
-              fontSize: 30,
-              fontWeight: 700,
-            }}
-          >
-            B/
-          </div>
+          <svg width="90" height="48" viewBox="0 0 120 64">
+            <defs>
+              <linearGradient id="og-ruta" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="110" y2="0">
+                <stop offset="0" stopColor="#2563ff" />
+                <stop offset=".55" stopColor="#22c9ee" />
+                <stop offset="1" stopColor="#5ef2a5" />
+              </linearGradient>
+            </defs>
+            <path d="M10 54 V36 Q10 28 18 28 H30 Q38 28 38 20 V14 Q38 6 46 6 H100 Q110 6 110 16 V54" fill="none" stroke="url(#og-ruta)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M10 54 H110" fill="none" stroke="url(#og-ruta)" strokeWidth="8" strokeLinecap="round" />
+            <circle cx="10" cy="54" r="7" fill="#2563ff" />
+            <circle cx="110" cy="54" r="7" fill="#5ef2a5" />
+          </svg>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: 27, fontWeight: 700, color: INK, letterSpacing: -0.5 }}>BiVelio</div>
-            <div style={{ fontSize: 17, color: INK_SOFT, letterSpacing: 2 }}>BV-SALA · UNTWICE</div>
+            <div style={{ fontSize: 30, fontWeight: 800, color: INK, letterSpacing: -0.6 }}>UnTwice</div>
+            <div style={{ fontSize: 17, color: INK_SOFT, letterSpacing: 0.4 }}>by BiVelio</div>
           </div>
         </div>
 
@@ -142,7 +142,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
         </div>
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: `2px solid ${LINE}`, paddingTop: 24 }}>
-          <div style={{ display: "flex", fontSize: 25, color: INK, fontWeight: 700 }}>savings.bivelio.com</div>
+          <div style={{ display: "flex", fontSize: 25, color: INK, fontWeight: 700 }}>untwice.com</div>
           <div style={{ display: "flex", fontSize: 22, color: INK_SOFT }}>{t("mAfterV")}</div>
         </div>
       </div>

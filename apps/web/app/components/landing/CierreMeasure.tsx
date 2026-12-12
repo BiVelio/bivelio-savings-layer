@@ -54,7 +54,7 @@ export function CierreMeasure({
         {nota ? <p className="cierre-nota">{nota}</p> : null}
         {firma ? (
           <div className="firma-campana cierre-firma">
-            <span className="firma-dominio">savings.bivelio.com</span>
+            <span className="firma-dominio">untwice.com</span>
             {firma}
           </div>
         ) : null}

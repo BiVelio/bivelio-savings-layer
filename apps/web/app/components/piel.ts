@@ -16,22 +16,25 @@ import { portadaDelSitioPublico } from "@/lib/hosts/reglas";
  * - LEVEL 3 dresses the DASHBOARD. It does NOT go through this file: the
  *   dashboard still gets no `.ut` wrapper. Its skin hangs from `.utp`, a class
  *   the dashboard layout puts on its own shell
- *   (app/[locale]/dashboard/untwice-panel.css). A 404 under an account prefix
- *   keeps the look it had.
+ *   (app/[locale]/dashboard/untwice-panel.css).
+ * - EVERY 404 WEARS THE FAMILY (12-12-2026). Until then a 404 under an
+ *   account prefix kept the old look: the Savings «S» logo in the header and
+ *   the Savings footer. The CEO saw it under the dashboard: «corrígelo todo y
+ *   readáptala a lo nuevo». Now an unknown URL under /login, /signup,
+ *   /reset-password or /invitacion is simply a public page (the 404), and the
+ *   404 under the dashboard, where the layout puts no wrapper, puts its own
+ *   (PielDeLa404.tsx).
  *
  * The skin is decided from the pathname WITHOUT its locale (what next-intl's
  * `usePathname` returns), in the browser and in the static prerender alike:
  * no cookies, no headers, so no public page becomes dynamic because of it.
  *
  * A deny-list, on purpose: an unknown URL is the public 404, which wears the
- * public skin; an unknown URL under an account prefix keeps the account look.
+ * public skin. The account side is the five access screens, by EXACT route
+ * (`esPantallaDeAcceso`), and everything under these prefixes.
  */
-const RUTAS_DE_CUENTA = [
+const PREFIJOS_DE_CUENTA = [
   "/dashboard",
-  "/login",
-  "/signup",
-  "/reset-password",
-  "/invitacion",
   // Dev-only galleries that paint pieces of the dashboard.
   "/captura-panel",
   "/captura-cuenta",
@@ -42,7 +45,7 @@ const bajo = (pathname: string, ruta: string) => pathname === ruta || pathname.s
 
 /** Does this route (pathname without locale) wear the UnTwice family skin? */
 export function esPaginaPublica(pathname: string): boolean {
-  return !RUTAS_DE_CUENTA.some((ruta) => bajo(pathname, ruta));
+  return !esPantallaDeAcceso(pathname) && !PREFIJOS_DE_CUENTA.some((ruta) => bajo(pathname, ruta));
 }
 
 export const URL_DE_UNTWICE = "https://untwice.com";
@@ -59,7 +62,8 @@ export function urlDeUntwice(locale: string): string {
 
 /**
  * The five access screens, by EXACT route. Exact on purpose: `/login/anything`
- * is a 404 painted without the access frame, and it keeps the account look.
+ * is a 404 painted without the access frame; since 12-12-2026 it is simply a
+ * public page, the public 404 with the family skin (header and footer).
  * Exported for the night mode's pre-paint script (acceso/tema.ts), which sets
  * the browser bar colour on these routes only.
  */

@@ -651,7 +651,7 @@ export const BLOQUES: Bloque[] = [
   },
   {
     "tipo": "p",
-    "texto": "Historical primary artifacts are `docs/benchmarks/2026-09-28/gsm8k-0431.json` and `docs/benchmarks/2026-09-28/gsm8k-0431-claude.json`, with the corresponding CSVs. The estimator is implemented in `benchmarks/stats.ts` and called by `benchmarks/publicados/gsm8k/medir.ts`. November summaries are in `benchmarks/evidencia/`; harnesses are in `benchmarks/experimentos/`. The public benchmark index is https://savings.bivelio.com/benchmarks."
+    "texto": "Historical primary artifacts are `docs/benchmarks/2026-09-28/gsm8k-0431.json` and `docs/benchmarks/2026-09-28/gsm8k-0431-claude.json`, with the corresponding CSVs. The estimator is implemented in `benchmarks/stats.ts` and called by `benchmarks/publicados/gsm8k/medir.ts`. November summaries are in `benchmarks/evidencia/`; harnesses are in `benchmarks/experimentos/`. The public benchmark index is https://untwice.com/en/benchmarks/."
   },
   {
     "tipo": "p",
@@ -784,7 +784,7 @@ export const BLOQUES: Bloque[] = [
   },
   {
     "tipo": "p",
-    "texto": "[28] BiVelio. *Calibrated semantic-cache evaluation and abstention report.* Public benchmark documentation, September 2026. https://savings.bivelio.com/benchmarks"
+    "texto": "[28] BiVelio. *Calibrated semantic-cache evaluation and abstention report.* Public benchmark documentation, September 2026. https://untwice.com/en/benchmarks/"
   },
   {
     "tipo": "hr"
