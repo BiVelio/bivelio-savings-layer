@@ -931,9 +931,11 @@
       "offerCheckoutTeamYearly": "Subskrybuj Team — od {yearly} w pierwszym roku →",
       "offerNote": "<b>Black Friday:</b> −{pct} na {months, plural, one {pierwszą fakturę miesięczną} few {pierwsze # faktury miesięczne} many {pierwsze # faktur miesięcznych} other {pierwsze # faktury miesięcznej}} lub pierwszą fakturę roczną; potem cena standardowa. Do zamówienia do {until} czasu madryckiego. Nie łączy się z innymi kodami. <terms>Warunki oferty</terms>",
       "offerWithCode": "Rabaty się nie łączą: jeśli kod {codigo} jest osobisty dla twojego konta albo daje co najmniej taki sam rabat przez co najmniej tyle samo czasu, przy płatności zostanie zastosowany twój kod; w przeciwnym razie oferta Black Friday.",
-      "statusFreeUntil": "Za darmo do {date}",
-      "freeYearNote": "Twój darmowy rok kończy się {date}. Aby zostać w Team po normalnej cenie, dodaj przed tym dniem metodę płatności w „Zarządzaj planem”. Jeśli tego nie zrobisz, Team zakończy się tego dnia, a Twoja organizacja wróci do Measure. W darmowym roku nie można zmieniać ani liczby stanowisk, ani planu: napisz na support@bivelio.com, zanim przekroczysz {seats} stanowisk.",
-      "errPortalStartups": "W darmowym roku zmiany planu wprowadza nasz zespół. Napisz na support@bivelio.com."
+      "statusFreeUntil": "Za darmo do {date} · potem {price}/rok",
+      "statusFreeUntilCancelled": "Za darmo do {date} · bez odnowienia",
+      "freeYearNote": "Twój darmowy rok kończy się {date}. Tego dnia roczny plan Team odnowi się automatycznie po opublikowanej cenie: {price} rocznie za {seats} stanowisk, pobierane z dodanej przez Ciebie karty. Jeśli tego nie chcesz, anuluj plan w dowolnym momencie przed tą datą w „Zarządzaj planem”: Team działa do {date}, a Ty nic nie płacisz. Przypomnimy Ci o tym {firstReminder} i {lastReminder} dni wcześniej. W darmowym roku nie można zmieniać ani liczby stanowisk, ani planu: napisz na support@bivelio.com, zanim przekroczysz {seats} stanowisk.",
+      "freeYearCancelledNote": "Odnowienie zostało anulowane: Team działa do {date}, a z Twojej karty nic nie zostanie pobrane. Jeśli zmienisz zdanie, napisz na support@bivelio.com.",
+      "errPortalStartups": "W darmowym roku zmiany planu wprowadza nasz zespół. Aby anulować plan lub wprowadzić inną zmianę, napisz na support@bivelio.com, a zrobimy to za Ciebie."
     },
     "referenceLedgerCards": {
       "proven": "udowodnione",
@@ -989,7 +991,7 @@
       "goToInstall": "Uzyskaj klucz licencyjny →",
       "cancelled": "<b>Płatność nie została dokończona</b> — nie pobraliśmy żadnej opłaty. Możesz zacząć od nowa, kiedy tylko zechcesz.",
       "successLate": "<b>Wciąż w toku.</b> Minęły ponad dwie minuty, a licencja jeszcze się nie pojawiła: to nie jest normalne. Nie kupuj ponownie. Napisz na support@bivelio.com z adresu, którym płaciłeś, a aktywujemy ją ręcznie.",
-      "successPendingStartups": "<b>Powrót ze Stripe.</b> Aktywujemy Twój darmowy rok Team — zwykle zajmuje to kilka sekund, a ta strona odświeży się sama. Dziś nic nie jest pobierane.",
+      "successPendingStartups": "<b>Powrót ze Stripe.</b> Aktywujemy Twój darmowy rok Team — zwykle zajmuje to kilka sekund, a ta strona odświeży się sama. Dzisiejsza opłata: {today}. Twoja karta zostanie obciążona, gdy roczny plan Team odnowi się na koniec darmowego roku, chyba że wcześniej go anulujesz.",
       "successLateStartups": "<b>Wciąż w toku.</b> Minęły ponad dwie minuty, a Twój darmowy rok jeszcze się nie pojawił: to nie jest normalne. Nie aktywuj go ponownie. Napisz na support@bivelio.com ze służbowego adresu e-mail, a aktywujemy go ręcznie.",
       "cancelledNote": "Anulowanie płatności nie anuluje żadnej subskrypcji, którą już masz.",
       "pendingNote": "Powrót ze Stripe nie potwierdza płatności: plan aktywuje się, gdy Stripe nam ją potwierdzi. W tym czasie nie kupuj ponownie."
@@ -1335,7 +1337,9 @@
     "startups": {
       "eyebrow": "UnTwice for Startups",
       "title": "Twój darmowy rok Team",
-      "body": "Cloud Team z {seats} stanowiskami, za darmo do {date}. Dziś nic nie zostanie pobrane. Jeśli do tego dnia nie dodasz metody płatności, Team zakończy się tego dnia, a Twoja organizacja wróci do Measure, który jest bezpłatny.",
+      "body": "Cloud Team z {seats} stanowiskami, za darmo do {date}. Dziś płacisz {today}. Aby zweryfikować Twoją firmę, prosimy o kartę debetową lub kredytową.",
+      "renewal": "W dniu {date} roczny plan Team odnowi się automatycznie po opublikowanej cenie: {price} rocznie za {seats} stanowisk plus {extra} rocznie za każde dodatkowe stanowisko. Kwota zostanie pobrana z tej karty, chyba że wcześniej anulujesz plan.",
+      "cancel": "Możesz anulować plan w każdej chwili w „Zarządzaj planem”; jeśli anulujesz przed {date}, nic nie zapłacisz. Przypomnimy Ci o tym {firstReminder} i {lastReminder} dni wcześniej.",
       "activate": "Aktywuj darmowy rok Team",
       "note": "Raz na firmę. Potrzebujesz więcej niż {seats} stanowisk? Napisz na support@bivelio.com, zanim je dodasz.",
       "expired": "Ten link aktywacyjny wygasł. Napisz na support@bivelio.com, a wyślemy Ci nowy.",
@@ -1347,7 +1351,6 @@
       "alreadyPlan": "Twoja organizacja ma już plan, więc ten link nie może rozpocząć darmowego roku. Napisz na support@bivelio.com, a ustalimy z Tobą, kiedy się zacznie.",
       "alreadyActive": "Twój darmowy rok Team jest już aktywny.",
       "ownerOnly": "Darmowy rok może aktywować tylko właściciel Twojej organizacji. Napisz na support@bivelio.com, a wyślemy link na adres e-mail właściciela.",
-      "savedCard": "Twoja organizacja ma już zapisaną metodę płatności, więc darmowy rok aktywujemy z Tobą ręcznie. Napisz na support@bivelio.com.",
       "disposable": "Tej oferty nie można aktywować tymczasowym adresem e-mail.",
       "notVerified": "Najpierw potwierdź swój adres e-mail, a potem otwórz link ponownie.",
       "unavailable": "Aktywacja jest teraz niedostępna. Napisz na support@bivelio.com.",

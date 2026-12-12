@@ -931,9 +931,11 @@
       "offerCheckoutTeamYearly": "S’abonner à Team — à partir de {yearly} la première année →",
       "offerNote": "<b>Black Friday :</b> −{pct} sur {months, plural, one {la première facture mensuelle} other {les # premières factures mensuelles}} ou sur la première facture annuelle ; ensuite, le prix normal. À souscrire jusqu’au {until}, heure de Madrid. Non cumulable avec d’autres codes. <terms>Conditions de l’offre</terms>",
       "offerWithCode": "Les réductions ne se cumulent pas : si le code {codigo} est personnel pour votre compte, ou offre au moins la même réduction pendant au moins la même durée, c’est votre code qui sera appliqué au paiement ; sinon, l’offre Black Friday.",
-      "statusFreeUntil": "Gratuit jusqu’au {date}",
-      "freeYearNote": "Votre année gratuite se termine le {date}. Pour rester sur Team au prix normal, ajoutez un moyen de paiement dans « Gérer le forfait » avant cette date. Sinon, Team prend fin ce jour-là et votre organisation revient à Measure. Pendant l’année gratuite, ni les sièges ni le forfait ne peuvent être modifiés : écrivez à support@bivelio.com avant de dépasser {seats} sièges.",
-      "errPortalStartups": "Pendant votre année gratuite, les changements de forfait passent par notre équipe. Écrivez à support@bivelio.com."
+      "statusFreeUntil": "Gratuit jusqu’au {date} · puis {price}/an",
+      "statusFreeUntilCancelled": "Gratuit jusqu’au {date} · sans renouvellement",
+      "freeYearNote": "Votre année gratuite se termine le {date}. Ce jour-là, le forfait Team annuel se renouvelle automatiquement à son prix publié, {price} par an pour {seats} sièges, débité sur la carte que vous avez ajoutée. Pour l’éviter, annulez-le quand vous voulez avant cette date dans « Gérer le forfait » : Team reste actif jusqu’au {date} et vous ne payez rien. Nous vous le rappellerons {firstReminder} et {lastReminder} jours avant. Pendant l’année gratuite, ni les sièges ni le forfait ne peuvent être modifiés : écrivez à support@bivelio.com avant de dépasser {seats} sièges.",
+      "freeYearCancelledNote": "Vous avez annulé le renouvellement : Team reste actif jusqu’au {date} et rien ne sera débité sur votre carte. Vous avez changé d’avis ? Écrivez à support@bivelio.com.",
+      "errPortalStartups": "Pendant votre année gratuite, les changements de forfait passent par notre équipe. Pour annuler, ou pour tout autre changement, écrivez à support@bivelio.com et nous nous en chargeons."
     },
     "referenceLedgerCards": {
       "proven": "prouvé",
@@ -989,7 +991,7 @@
       "goToInstall": "Obtenez votre clé de licence →",
       "cancelled": "<b>Aucun paiement n'a été effectué</b> — rien ne vous a été débité. Vous pouvez recommencer quand vous voulez.",
       "successLate": "<b>Toujours en attente.</b> Plus de deux minutes se sont écoulées et la licence n'apparaît toujours pas : ce n'est pas normal. Ne rachetez pas. Écrivez à support@bivelio.com avec l'e-mail utilisé pour payer et nous l'activerons à la main.",
-      "successPendingStartups": "<b>De retour de Stripe.</b> Nous activons votre année gratuite de Team — cela prend en général quelques secondes et cette page se rafraîchit toute seule. Rien n'est débité aujourd'hui.",
+      "successPendingStartups": "<b>De retour de Stripe.</b> Nous activons votre année gratuite de Team — cela prend en général quelques secondes et cette page se rafraîchit toute seule. Aujourd’hui, vous avez payé {today}. Votre carte sera débitée lorsque le forfait Team annuel se renouvellera à la fin de l’année gratuite, sauf si vous l’annulez avant.",
       "successLateStartups": "<b>Toujours en attente.</b> Plus de deux minutes se sont écoulées et votre année gratuite n'apparaît toujours pas : ce n'est pas normal. Ne la réactivez pas. Écrivez à support@bivelio.com depuis votre adresse professionnelle et nous l'activerons à la main.",
       "cancelledNote": "Annuler le paiement n'annule aucun abonnement que vous aviez déjà.",
       "pendingNote": "Revenir de Stripe ne confirme pas le paiement : votre forfait s'active lorsque Stripe nous le confirme. N'achetez pas de nouveau entre-temps."
@@ -1335,7 +1337,9 @@
     "startups": {
       "eyebrow": "UnTwice for Startups",
       "title": "Votre année gratuite de Team",
-      "body": "Cloud Team avec {seats} sièges, gratuit jusqu’au {date}. Rien n’est facturé aujourd’hui. Si vous n’ajoutez pas de moyen de paiement d’ici là, Team prend fin à cette date et votre organisation revient à Measure, qui est gratuit.",
+      "body": "Cloud Team avec {seats} sièges, gratuit jusqu’au {date}. Aujourd’hui, vous payez {today}. Pour vérifier votre entreprise, nous vous demandons une carte de débit ou de crédit.",
+      "renewal": "Le {date}, le forfait Team annuel se renouvelle automatiquement à son prix publié, {price} par an pour {seats} sièges plus {extra} par an pour chaque siège supplémentaire, et il est débité sur cette carte, sauf si vous l’annulez avant.",
+      "cancel": "Vous pouvez l’annuler à tout moment depuis « Gérer le forfait » ; si vous l’annulez avant le {date}, vous ne payez rien. Nous vous le rappellerons {firstReminder} et {lastReminder} jours avant.",
       "activate": "Activer votre année gratuite de Team",
       "note": "Une fois par entreprise. Besoin de plus de {seats} sièges ? Écrivez à support@bivelio.com avant de les ajouter.",
       "expired": "Ce lien d’activation a expiré. Écrivez à support@bivelio.com et nous vous en enverrons un nouveau.",
@@ -1347,7 +1351,6 @@
       "alreadyPlan": "Votre organisation a déjà un forfait : ce lien ne peut donc pas démarrer une année gratuite. Écrivez à support@bivelio.com et nous conviendrons avec vous de sa date de début.",
       "alreadyActive": "Votre année gratuite de Team est déjà active.",
       "ownerOnly": "Seule la personne ayant le profil propriétaire de votre organisation peut activer l’année gratuite. Écrivez à support@bivelio.com et nous enverrons le lien à son adresse e-mail.",
-      "savedCard": "Votre organisation a déjà un moyen de paiement enregistré : nous activons donc l’année gratuite avec vous, à la main. Écrivez à support@bivelio.com.",
       "disposable": "Cette offre ne peut pas être activée avec une adresse e-mail temporaire.",
       "notVerified": "Confirmez d’abord votre adresse e-mail, puis rouvrez le lien.",
       "unavailable": "L’activation n’est pas disponible pour le moment. Écrivez à support@bivelio.com.",

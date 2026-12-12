@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { claveDeIdempotencia, firmarVale, finDelAnoGratis } from "@/lib/billing/startups";
@@ -7,10 +9,16 @@ import { claveDeIdempotencia, firmarVale, finDelAnoGratis } from "@/lib/billing/
  *
  * Con un vale en el cuerpo, `POST /api/stripe/checkout` es la activación: las
  * guardias de siempre (organización, rol, suscripción viva en la tabla y en
- * Stripe), las del programa (vale, correo, un solo uso, tarjeta guardada) y una
- * sesión con parámetros EXACTOS: Team anual × 10, prueba hasta la misma fecha
- * del año siguiente que se cancela sin método de pago, sin descuentos (ni el
- * −85 % de la oferta en plazo) y sin Adaptive Pricing.
+ * Stripe), las del programa (vale, correo, un solo uso) y una sesión con
+ * parámetros EXACTOS: Team anual × 10, TARJETA SIEMPRE, prueba hasta la misma
+ * fecha del año siguiente que se renueva sola al precio publicado (con la red
+ * de cancelar si al final ya no hay tarjeta), sin descuentos (ni el −85 % de la
+ * oferta en plazo) y sin Adaptive Pricing.
+ *
+ * Decisión del CEO del 12-12-2026: el año gratis pide tarjeta para verificar la
+ * empresa y se renueva solo. Por eso ya NO se rechaza a una organización cuyo
+ * cliente de Stripe tenga una tarjeta guardada (la guarda servía para que no
+ * hubiera un cobro por sorpresa; ahora el cobro de la renovación es lo pactado).
  *
  * Con el programa APAGADO la rama no existe (404) y el checkout de siempre no
  * cambia. El arnés (Supabase y Stripe falsos) es el de checkout-organizacion.test.ts,
@@ -53,6 +61,8 @@ let creadas: Record<string, unknown>[] = [];
 /** Lo que Stripe recuerda de cada clave de idempotencia: los parámetros y la respuesta. */
 let claves = new Map<string, { params: string; respuesta: Record<string, unknown> }>();
 let listadosDeMetodos: string[] = [];
+/** Los clientes que el checkout ha leído con `customers.retrieve` (la guarda de la tarjeta, ya retirada). */
+let clientesLeidos: string[] = [];
 let busquedas: string[] = [];
 let codigosBuscados: string[] = [];
 let alertas: { nivel: string; asunto: string; detalle?: Record<string, unknown> }[] = [];
@@ -149,6 +159,7 @@ vi.mock("@/lib/stripe/client", () => ({
         return { object: "list", data: e.stripeClientes.filter((c) => c.email === email), has_more: false };
       },
       retrieve: async (id: string) => {
+        clientesLeidos.push(id);
         if (e.fallar === "cliente") throw new Error("stripe caído");
         const c = e.clientes[id];
         if (!c) throw Object.assign(new Error(`No such customer: '${id}'`), { code: "resource_missing", type: "StripeInvalidRequestError" });
@@ -239,6 +250,7 @@ beforeEach(() => {
   creadas = [];
   claves = new Map();
   listadosDeMetodos = [];
+  clientesLeidos = [];
   busquedas = [];
   codigosBuscados = [];
   alertas = [];
@@ -281,13 +293,20 @@ describe("con el programa APAGADO (producción hoy), nada cambia", () => {
 describe("el vale, encendido", () => {
   beforeEach(programaEncendido);
 
-  it("⛔ los parámetros EXACTOS de la sesión: Team anual × 10, prueba hasta la misma fecha del año que viene, cancelar sin tarjeta", async () => {
+  it("⛔ los parámetros EXACTOS de la sesión: Team anual × 10, tarjeta siempre, prueba hasta la misma fecha del año que viene y renovación", async () => {
     const r = await pedir({ vale: vale(), locale: "es" });
     expect(r.status).toBe(200);
     expect(r.cuerpo.url).toBe("https://checkout.stripe.com/c/pay/cs_test_1");
     const trialEnd = finDelAnoGratis(AHORA);
     expect(new Date(trialEnd * 1000).toISOString()).toBe("2028-01-04T23:59:59.000Z");
-    const programa = { programa: "startups", socio: "p01", dominio: "acme.io", vale_id: "vale_id_de_prueba_0001", emisor: EMISOR };
+    const programa = {
+      programa: "startups",
+      socio: "p01",
+      dominio: "acme.io",
+      vale_id: "vale_id_de_prueba_0001",
+      emisor: EMISOR,
+      renovacion: "automatica",
+    };
     expect(sesion).toEqual({
       mode: "subscription",
       line_items: [{ price: "price_team_anual", quantity: 10 }],
@@ -301,7 +320,8 @@ describe("el vale, encendido", () => {
         trial_end: trialEnd,
         trial_settings: { end_behavior: { missing_payment_method: "cancel" } },
       },
-      payment_method_collection: "if_required",
+      payment_method_collection: "always",
+      payment_method_types: ["card"],
       adaptive_pricing: { enabled: false },
       success_url: "https://app.untwice.com/es/dashboard/account?checkout=success&programa=startups",
       cancel_url: "https://app.untwice.com/es/dashboard/account?checkout=cancelled&programa=startups",
@@ -312,6 +332,20 @@ describe("el vale, encendido", () => {
     expect(opciones).toEqual({ idempotencyKey: claveDeIdempotencia("acme.io") });
     // El vale entero no se guarda en Stripe (ni en las URL de vuelta ni en la metadata).
     expect(JSON.stringify(sesion)).not.toContain("v1.");
+    // La tarjeta se pide SIEMPRE: con `if_required` y 0 € hoy, Checkout no la pediría.
+    expect(sesion!.payment_method_collection).toBe("always");
+    expect(sesion!.payment_method_collection).not.toBe("if_required");
+    // Y SOLO TARJETA: sin fijarlo, en euros Checkout ofrece SEPA (un IBAN no
+    // verifica la empresa, y la renovación de la cuota anual saldría por adeudo).
+    expect(sesion!.payment_method_types).toEqual(["card"]);
+    // Una sola línea: ningún cargo de prueba (pendiente del CEO).
+    expect(sesion!.line_items).toHaveLength(1);
+  });
+
+  it("⛔ el checkout normal (sin vale) no cambia: sigue sin fijar `payment_method_types`", async () => {
+    const r = await pedir({ plan: "equipo", period: "yearly", seats: 10 });
+    expect(r.status).toBe(200);
+    expect(sesion).not.toHaveProperty("payment_method_types");
   });
 
   it("⛔ lo que pida el cuerpo no cuenta: ni plan, ni periodo, ni asientos, ni un código de promoción", async () => {
@@ -339,7 +373,7 @@ describe("el vale, encendido", () => {
     expect(sesion!.discounts).toEqual([{ promotion_code: "promo_1BlackFriday85" }]);
   });
 
-  it("con el cliente de Stripe de la organización (sin tarjeta), se reutiliza", async () => {
+  it("con el cliente de Stripe de la organización, se reutiliza", async () => {
     e.pertenencias = [{ org_id: ORG_REAL, role: "owner", created_at: "2026-01-01", user_id: USUARIO }];
     e.orgs = [{ id: ORG_REAL, stripe_customer_id: "cus_org" }];
     e.clientes.cus_org = clienteDeStripe("cus_org");
@@ -622,74 +656,97 @@ describe("el vale, encendido", () => {
     });
   });
 
-  describe("⛔ ninguna tarjeta guardada en el cliente: sin autoservicio, a soporte", () => {
+  describe("⛔ SIN la guarda de «tarjeta guardada» (12-12-2026): una tarjeta en el cliente ya no manda a soporte", () => {
     beforeEach(() => {
       e.pertenencias = [{ org_id: ORG_REAL, role: "owner", created_at: "2026-01-01", user_id: USUARIO }];
       e.orgs = [{ id: ORG_REAL, stripe_customer_id: "cus_antiguo" }];
     });
 
-    it("con `invoice_settings.default_payment_method`: 409 `startups_tarjeta_guardada`, aviso y sin sesión", async () => {
+    const tarjetaAdjunta = {
+      id: "pm_1Old",
+      object: "payment_method",
+      type: "card",
+      customer: "cus_antiguo",
+      card: { brand: "visa", last4: "4242", exp_month: 12, exp_year: 2030 },
+    };
+
+    it("con `invoice_settings.default_payment_method`: se abre la sesión con ese cliente y con la tarjeta obligatoria", async () => {
       e.clientes.cus_antiguo = clienteDeStripe("cus_antiguo", {
         invoice_settings: { custom_fields: null, default_payment_method: "pm_1Card", footer: null, rendering_options: null },
       });
       const r = await pedir({ vale: vale() });
-      expect(r.status).toBe(409);
-      expect(r.cuerpo.code).toBe("startups_tarjeta_guardada");
-      expect(String(r.cuerpo.error)).toContain("support@bivelio.com");
-      expect(sesion).toBeNull();
-      expect(alertas.some((a) => a.nivel === "aviso" && /tarjeta guardada/.test(a.asunto))).toBe(true);
+      expect(r.status).toBe(200);
+      expect(r.cuerpo.code).toBeUndefined();
+      expect(sesion!.customer).toBe("cus_antiguo");
+      expect(sesion!.payment_method_collection).toBe("always");
+      expect(alertas.some((a) => /tarjeta guardada/.test(a.asunto))).toBe(false);
     });
 
     it("con `default_source` (la API antigua de tarjetas): lo mismo", async () => {
       e.clientes.cus_antiguo = clienteDeStripe("cus_antiguo", { default_source: "card_1Old" });
-      const r = await pedir({ vale: vale() });
-      expect(r.status).toBe(409);
-      expect(r.cuerpo.code).toBe("startups_tarjeta_guardada");
-      expect(sesion).toBeNull();
-    });
-
-    it("si Stripe no contesta al leer el cliente, NO se abre la sesión (503)", async () => {
-      e.fallar = "cliente";
-      expect((await pedir({ vale: vale() })).status).toBe(503);
-      expect(sesion).toBeNull();
-    });
-
-    it("⛔ una tarjeta ADJUNTA que no es la predeterminada (la de una suscripción anterior): también a soporte", async () => {
-      // Lo normal en un cliente antiguo: Checkout dejó la tarjeta como la de la
-      // suscripción vieja, no como la del cliente. Checkout, con `customer`,
-      // rellena «la tarjeta guardada más reciente».
-      e.clientes.cus_antiguo = clienteDeStripe("cus_antiguo");
-      e.metodos.cus_antiguo = [
-        { id: "pm_1Old", object: "payment_method", type: "card", customer: "cus_antiguo", card: { brand: "visa", last4: "4242", exp_month: 12, exp_year: 2030 } },
-      ];
-      const r = await pedir({ vale: vale() });
-      expect(r.status).toBe(409);
-      expect(r.cuerpo.code).toBe("startups_tarjeta_guardada");
-      expect(listadosDeMetodos).toEqual(["cus_antiguo"]);
-      expect(sesion).toBeNull();
-    });
-
-    it("sin ninguna tarjeta (ni predeterminada ni adjunta): se reutiliza el cliente", async () => {
-      e.clientes.cus_antiguo = clienteDeStripe("cus_antiguo");
       expect((await pedir({ vale: vale() })).status).toBe(200);
-      expect(listadosDeMetodos).toEqual(["cus_antiguo"]);
       expect(sesion!.customer).toBe("cus_antiguo");
     });
 
-    it("si Stripe no contesta al listar los métodos de pago, NO se abre la sesión (503)", async () => {
+    it("con una tarjeta ADJUNTA que no es la predeterminada: lo mismo", async () => {
       e.clientes.cus_antiguo = clienteDeStripe("cus_antiguo");
+      e.metodos.cus_antiguo = [tarjetaAdjunta];
+      expect((await pedir({ vale: vale() })).status).toBe(200);
+      expect(sesion!.customer).toBe("cus_antiguo");
+    });
+
+    it("⛔ ya no se lee el cliente ni se listan sus métodos de pago: la rama del vale no los mira", async () => {
+      e.clientes.cus_antiguo = clienteDeStripe("cus_antiguo", { default_source: "card_1Old" });
+      e.metodos.cus_antiguo = [tarjetaAdjunta];
+      expect((await pedir({ vale: vale() })).status).toBe(200);
+      expect(clientesLeidos).toEqual([]);
+      expect(listadosDeMetodos).toEqual([]);
+      // Y si Stripe no contestara a esas lecturas, da igual: no se hacen.
+      sesion = null;
+      claves = new Map();
+      e.fallar = "cliente";
+      expect((await pedir({ vale: vale() })).status).toBe(200);
       e.fallar = "metodos";
-      expect((await pedir({ vale: vale() })).status).toBe(503);
+      expect((await pedir({ vale: vale() })).status).toBe(200);
+    });
+
+    it("⛔ la ruta ya no tiene la guarda (ni su `code`, ni su lectura del cliente en la rama del vale)", () => {
+      const ruta = readFileSync(new URL("./stripe/checkout/route.ts", import.meta.url), "utf8");
+      expect(ruta).not.toContain("startups_tarjeta_guardada");
+      expect(ruta).not.toContain("tieneMetodoDePagoGuardado");
+      // Solo el cuerpo de `checkoutDelVale`: la rama normal puede leer el cliente
+      // por sus propias razones sin romper esta prueba. Lo que cuenta de verdad
+      // es el comportamiento (`clientesLeidos` y `listadosDeMetodos`, arriba).
+      const inicio = ruta.indexOf("async function checkoutDelVale(");
+      expect(inicio).toBeGreaterThan(-1);
+      const siguiente = ruta.slice(inicio + 1).search(/\n(?:export )?(?:async )?function /);
+      const cuerpo = siguiente === -1 ? ruta.slice(inicio) : ruta.slice(inicio, inicio + 1 + siguiente);
+      expect(cuerpo).toContain("busquedasDeUnSoloUso");
+      expect(cuerpo).not.toContain("listPaymentMethods");
+      expect(cuerpo).not.toContain("customers.retrieve");
+    });
+
+    it("⛔ pero la suscripción VIVA de ese cliente sigue bloqueando: 409, sin sesión", async () => {
+      e.clientes.cus_antiguo = clienteDeStripe("cus_antiguo", { default_source: "card_1Old" });
+      e.stripeSubs = [{ id: "sub_viva", customer: "cus_antiguo", status: "active" }];
+      const r = await pedir({ vale: vale() });
+      expect(r.status).toBe(409);
+      expect(r.cuerpo.code).toBe("suscripcion_en_stripe");
       expect(sesion).toBeNull();
     });
 
-    it("un cliente borrado no tiene tarjeta: no se listan sus métodos", async () => {
-      e.clientes.cus_antiguo = { id: "cus_antiguo", object: "customer", deleted: true };
-      expect((await pedir({ vale: vale() })).status).toBe(200);
-      expect(listadosDeMetodos).toEqual([]);
+    it("⛔ y la de un solo uso también: el mismo vale ya usado con ese cliente, 409 `vale_usado`", async () => {
+      e.clientes.cus_antiguo = clienteDeStripe("cus_antiguo", { default_source: "card_1Old" });
+      e.encontradas["metadata['vale_id']:'vale_id_de_prueba_0001'"] = [
+        { id: "sub_vieja", status: "canceled", metadata: { programa: "startups", vale_id: "vale_id_de_prueba_0001" } },
+      ];
+      const r = await pedir({ vale: vale() });
+      expect(r.status).toBe(409);
+      expect(r.cuerpo.code).toBe("vale_usado");
+      expect(sesion).toBeNull();
     });
 
-    it("un cliente que Stripe ya no conoce no tiene tarjeta: se sigue", async () => {
+    it("un cliente que Stripe ya no conoce se pasa como en cualquier checkout", async () => {
       expect((await pedir({ vale: vale() })).status).toBe(200);
       expect(sesion!.customer).toBe("cus_antiguo");
     });

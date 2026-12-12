@@ -82,8 +82,13 @@ export async function POST(req: Request): Promise<NextResponse> {
     // empresa no cambia ni asientos ni precio por su cuenta: su suscripción
     // (`trialing` con `programa=startups`) abre la configuración «startups»
     // (tarjeta, facturas, datos y cancelar al final; sin `subscription_update`).
+    // CANCELAR AQUÍ ES COMO SE EVITA LA RENOVACIÓN (12-12-2026): el año gratis
+    // pide tarjeta y se renueva solo al precio publicado, y «al final del
+    // periodo» en una prueba es el último día de la prueba: Team sigue hasta
+    // entonces y no se cobra nada. El panel lo dice (accountPlanStrip.freeYearNote).
     // Si esa configuración NO está puesta, no se abre la de por defecto —que deja
-    // de 1 a 500 asientos y cambiar de precio—: se manda a soporte. Se mira
+    // de 1 a 500 asientos y cambiar de precio—: se manda a soporte, que también
+    // cancela (el texto lo dice: accountPlanStrip.errPortalStartups). Se mira
     // mientras el programa esté aprovisionado, también con el interruptor ya
     // apagado (los años gratis activos siguen). Sin programa, todo como antes.
     const configuracionStartups = configuracionDelPortalStartups();
@@ -114,7 +119,8 @@ export async function POST(req: Request): Promise<NextResponse> {
             return NextResponse.json(
               {
                 code: "portal_startups_soporte",
-                error: "During your free year, plan changes go through our team. Write to support@bivelio.com.",
+                error:
+                  "During your free year, plan changes go through our team. To cancel, or for any other change, write to support@bivelio.com and we'll do it for you.",
               },
               { status: 409 },
             );
