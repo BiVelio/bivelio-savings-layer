@@ -68,8 +68,12 @@ function useVariante(inicial: Variante): { base: Variante; activa: Variante } {
  * Privacidad: la imagen se pide al CloudFront de Peerlist, que recibe la IP de
  * quien visita y, como mucho, el origen como referer. El enlace, con
  * `noreferrer`, no manda ninguno.
+ *
+ * `alt`: su texto alternativo en el idioma de la página
+ * (`landing.thanks.badgeAlt`, auditoría de remates del 12-12-2026: iba en
+ * inglés en los doce idiomas). Llega ya escrito del servidor, como `nuevaPestana`.
  */
-export function InsigniaPeerlist({ lugar, inicial, nuevaPestana }: { lugar: LugarInsignia; inicial: Variante; nuevaPestana: string }) {
+export function InsigniaPeerlist({ lugar, inicial, nuevaPestana, alt }: { lugar: LugarInsignia; inicial: Variante; nuevaPestana: string; alt: string }) {
   const { base, activa } = useVariante(inicial);
   if (!insigniaAlcanzable(lugar, base, "peerlist")) return null;
   if (!tocaInsignia(lugar, base, "peerlist")) return <span className="pl-insignia" data-pl-espera={lugar} aria-hidden="true" />;
@@ -92,8 +96,7 @@ export function InsigniaPeerlist({ lugar, inicial, nuevaPestana }: { lugar: Luga
         src={i[TEMA_PEERLIST[lugar]]}
         width={i.width}
         height={i.height}
-        alt={i.alt}
-        lang="en"
+        alt={alt}
         loading="lazy"
         decoding="async"
         fetchPriority="low"
@@ -112,10 +115,20 @@ export function InsigniaPeerlist({ lugar, inicial, nuevaPestana }: { lugar: Luga
  *   · héroe y pie: Product Hunt del 22 al 30-11; Peerlist desde el 30-11, sin
  *     fecha de fin (decisión del dueño del 6-12-2026).
  */
-export function InsigniaDeCampana({ lugar, inicial, nuevaPestana }: { lugar: LugarInsignia; inicial: Variante; nuevaPestana: string }) {
+export function InsigniaDeCampana({
+  lugar,
+  inicial,
+  nuevaPestana,
+  altPeerlist,
+}: {
+  lugar: LugarInsignia;
+  inicial: Variante;
+  nuevaPestana: string;
+  altPeerlist: string;
+}) {
   return (
     <>
-      <InsigniaPeerlist lugar={lugar} inicial={inicial} nuevaPestana={nuevaPestana} />
+      <InsigniaPeerlist lugar={lugar} inicial={inicial} nuevaPestana={nuevaPestana} alt={altPeerlist} />
       <InsigniaProductHunt lugar={lugar} inicial={inicial} nuevaPestana={nuevaPestana} />
     </>
   );

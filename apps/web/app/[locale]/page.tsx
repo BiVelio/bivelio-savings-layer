@@ -298,7 +298,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 claro) desde el 30-11-2026 y sin fecha de fin (decisión del
                 dueño, 6-12), en el hueco que tuvo la de Product Hunt del 22
                 al 30 (InsigniaDeCampana.tsx). */}
-            <InsigniaDeCampana lugar="heroe" inicial={ventanaPh} nuevaPestana={tn("newTab")} />
+            <InsigniaDeCampana lugar="heroe" inicial={ventanaPh} nuevaPestana={tn("newTab")} altPeerlist={t("thanks.badgeAlt")} />
           </div>
 
           <figure className="hpanel-shot">

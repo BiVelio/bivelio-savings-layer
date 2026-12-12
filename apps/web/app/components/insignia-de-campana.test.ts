@@ -42,9 +42,11 @@ const WEB = fileURLToPath(new URL("../../", import.meta.url));
 const leer = (ruta: string) => readFileSync(`${WEB}${ruta}`, "utf8");
 const amp = (s: string) => s.replace(/&/g, "&amp;");
 const NUEVA = "(opens in a new tab)";
+/** El texto alternativo llega del servidor, ya traducido (`landing.thanks.badgeAlt`). */
+const ALT = "UnTwice (antes BiVelio Savings Layer), proyecto n.º 1 de la semana en Peerlist";
 
-const peerlist = (lugar: LugarInsignia, inicial: Variante) => renderToString(createElement(InsigniaPeerlist, { lugar, inicial, nuevaPestana: NUEVA }));
-const hueco = (lugar: LugarInsignia, inicial: Variante) => renderToString(createElement(InsigniaDeCampana, { lugar, inicial, nuevaPestana: NUEVA }));
+const peerlist = (lugar: LugarInsignia, inicial: Variante) => renderToString(createElement(InsigniaPeerlist, { lugar, inicial, nuevaPestana: NUEVA, alt: ALT }));
+const hueco = (lugar: LugarInsignia, inicial: Variante) => renderToString(createElement(InsigniaDeCampana, { lugar, inicial, nuevaPestana: NUEVA, altPeerlist: ALT }));
 
 describe("cuándo va cada insignia", () => {
   // 6-12-2026 (decisión del dueño): la de Peerlist se queda sin fecha de fin,
@@ -98,8 +100,9 @@ describe("el HTML del servidor de la de Peerlist", () => {
       expect(html).toContain('target="_blank" rel="noopener noreferrer"');
       expect(html).toContain(`src="${amp(src)}"`);
       expect(html).toContain('width="271" height="64"');
-      expect(html).toContain('alt="UnTwice (formerly BiVelio Savings Layer) — #1 Project of the Week on Peerlist"');
-      expect(html).toContain('lang="en"');
+      // El alt, el que da la página en su idioma; ya no se marca como inglés.
+      expect(html).toContain(`alt="${ALT}"`);
+      expect(html).not.toContain('lang="en"');
       // ~100 KB por SVG: SIEMPRE en diferido, también en el héroe, y sin <link rel="preload">.
       expect(html).toContain('loading="lazy"');
       expect(html).toContain('decoding="async"');
@@ -128,6 +131,37 @@ describe("el HTML del servidor de la de Peerlist", () => {
 
   it("después de la campaña: sigue igual, con su imagen y su tema", () => {
     for (const lugar of LUGARES_INSIGNIA) expect(peerlist(lugar, "bivelio")).toBe(peerlist(lugar, "peerlist"));
+  });
+});
+
+describe("el texto alternativo de la insignia de Peerlist, en el idioma de la página", () => {
+  // Auditoría de remates (12-12-2026): el alt iba en inglés en los doce idiomas
+  // (también en la 404 de cada uno, en el pie). Ahora es del catálogo.
+  const IDIOMAS = ["ca", "de", "en", "es", "fr", "id", "it", "nl", "pl", "pt", "tr", "vi"] as const;
+  const altDe = (loc: string) =>
+    (JSON.parse(leer(`messages/${loc}.json`)) as { landing: { thanks: { badgeAlt?: string } } }).landing.thanks.badgeAlt;
+
+  it("está en los 12 idiomas, dice el nombre de hoy, el anterior y Peerlist, y fuera del inglés no es el inglés", () => {
+    const en = altDe("en");
+    expect(en).toBe("UnTwice (formerly BiVelio Savings Layer) — #1 Project of the Week on Peerlist");
+    for (const loc of IDIOMAS) {
+      const alt = altDe(loc);
+      expect(alt?.trim().length, loc).toBeGreaterThan(20);
+      expect(alt, loc).toMatch(/^UnTwice \(.+ BiVelio Savings Layer\)/);
+      expect(alt, loc).toContain("Peerlist");
+      if (loc !== "en") expect(alt, loc).not.toBe(en);
+    }
+  });
+
+  it("la imagen lleva el alt que le pasa la página, sin `lang=\"en\"`", () => {
+    for (const lugar of LUGARES_INSIGNIA) {
+      const html = hueco(lugar, "bivelio");
+      expect(html).toContain(`alt="${ALT}"`);
+      expect(html).not.toMatch(/<img[^>]*\slang=/);
+    }
+    const fuente = leer("app/components/InsigniaDeCampana.tsx").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(fuente).toContain("alt={alt}");
+    expect(fuente).not.toMatch(/\.alt\b/);
   });
 });
 
@@ -225,8 +259,10 @@ describe("cómo arranca y dónde está montado", () => {
   it("la portada y el pie montan el hueco de campaña, no una insignia suelta", () => {
     const portada = leer("app/[locale]/page.tsx").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
     const pie = leer("app/components/Footer.tsx").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
-    expect(portada).toContain('<InsigniaDeCampana lugar="heroe" inicial={ventanaPh} nuevaPestana={tn("newTab")} />');
-    expect(pie).toContain('<InsigniaDeCampana lugar="pie" inicial={elegirVariante(Date.now())} nuevaPestana={tn("newTab")} />');
+    expect(portada).toContain('<InsigniaDeCampana lugar="heroe" inicial={ventanaPh} nuevaPestana={tn("newTab")} altPeerlist={t("thanks.badgeAlt")} />');
+    expect(pie).toContain('<InsigniaDeCampana lugar="pie" inicial={elegirVariante(Date.now())} nuevaPestana={tn("newTab")} altPeerlist={t("thanks.badgeAlt")} />');
+    // `t` es el espacio `landing` en los dos.
+    for (const f of [portada, pie]) expect(f).toContain('const t = await getTranslations("landing");');
     for (const f of [portada, pie]) {
       expect(f).not.toMatch(/<InsigniaProductHunt|<InsigniaPeerlist/);
       expect(f.match(/<InsigniaDeCampana/g)).toHaveLength(1);

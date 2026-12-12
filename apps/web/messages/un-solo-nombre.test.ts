@@ -74,10 +74,12 @@ const BV_SALA_PERMITIDO = new Set([
 
 /**
  * Las únicas cadenas que pueden decir «BiVelio Savings Layer»: la línea del
- * héroe de la portada y la frase del pie (el «antes…», una vez cada una) y el
- * agradecimiento de Peerlist (cita histórica).
+ * héroe de la portada y la frase del pie (el «antes…», una vez cada una), el
+ * agradecimiento de Peerlist (cita histórica) y el texto alternativo de su
+ * insignia (`landing.thanks.badgeAlt`: el puente a la ficha de Peerlist, que
+ * sigue con ese nombre; en inglés en los doce idiomas hasta el 12-12-2026).
  */
-const NOMBRE_ANTERIOR_PERMITIDO = new Set(["landing.hero.antes", "landing.footer.tagline", "landing.thanks.body", "landing.thanks.alt"]);
+const NOMBRE_ANTERIOR_PERMITIDO = new Set(["landing.hero.antes", "landing.footer.tagline", "landing.thanks.body", "landing.thanks.alt", "landing.thanks.badgeAlt"]);
 
 /** Cómo se dice «antes» en cada idioma, tal como va en la frase del pie. */
 const ANTES: Record<(typeof LOCALES)[number], string> = {
@@ -142,7 +144,7 @@ describe("m28 · un solo nombre", () => {
         }
       });
 
-      it("el nombre anterior solo queda en el héroe de la portada, la frase del pie y el agradecimiento de Peerlist", () => {
+      it("el nombre anterior solo queda en el héroe de la portada, la frase del pie y el agradecimiento y la insignia de Peerlist", () => {
         const fuera = Object.entries(d)
           .filter(([k, v]) => /Savings[ -]Layer/.test(v.replace(IDENTIFICADORES, "")) && !NOMBRE_ANTERIOR_PERMITIDO.has(k))
           .map(([k]) => k);

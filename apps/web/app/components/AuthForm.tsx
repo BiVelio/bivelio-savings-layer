@@ -67,6 +67,7 @@ export default function AuthForm({
   pie?: ReactNode;
 }) {
   const t = useTranslations("auth");
+  const tn = useTranslations("nav");
   const locale = useLocale();
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -342,18 +343,23 @@ export default function AuthForm({
             condiciones de la nube (LICENSE-CLOUD.md) y la política de privacidad
             de BiVelio, que es la que cubre el correo y la organización
             (`privacyPage.account`). En otra pestaña: leerlas no borra lo
-            tecleado. */}
+            tecleado. Y se avisa a quien usa lector de pantalla con el mismo
+            texto y la misma forma que el resto de enlaces que abren otra
+            pestaña (`nav.newTab` en un `sr-only` tras el contenido, como el
+            enlace del aviso de cookies: i18n/Enlace.tsx). */}
         {mode === "signup" ? (
           <p className="acc-legal">
             {t.rich("signupLegal", {
               terms: (c) => (
                 <a href={LICENSE_CLOUD_URL} target="_blank" rel="noopener noreferrer">
                   {sinPartirElNombre(c)}
+                  <span className="sr-only"> {tn("newTab")}</span>
                 </a>
               ),
               privacy: (c) => (
                 <a href={corporateUrl("/privacy", locale)} target="_blank" rel="noopener noreferrer">
                   {c}
+                  <span className="sr-only"> {tn("newTab")}</span>
                 </a>
               ),
             })}

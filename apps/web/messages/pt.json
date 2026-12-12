@@ -1519,7 +1519,7 @@
       "offerPill": "Black Friday −{pct} · {amount} {per} {months, plural, one {no primeiro mês} other {nos # primeiros meses}}; depois, {after}"
     },
     "footer": {
-      "ctaTitle": "Meça-o com o seu próprio tráfego",
+      "ctaTitle": "Mede-o com o teu próprio tráfego",
       "ctaSub": "Uma vez instalado, cada chamada devolve o seu SavingsReport, com medido e estimado separados. O open core não precisa de chaves: as alavancas correm em local com zero telemetria. A nuvem opcional começa grátis com Measure; os seus planos pagos têm uma mensalidade fixa, sem comissão sobre a tua poupança.",
       "ctaStart": "Começar",
       "tagline": "O <b>UnTwice</b> (antes BiVelio Savings Layer) é um otimizador de custo de LLM neutro quanto ao fornecedor — cada valor medido é medido contra o contador do fornecedor; o estimado e o simulado mostram-se à parte, ditos como tais, e nunca se faturam.",
@@ -1838,7 +1838,8 @@
       "title": "Obrigado a todas as pessoas que nos apoiaram",
       "body": "O BiVelio Savings Layer foi o projeto nº 1 da semana no Peerlist. Conseguimos isso graças a cada voto, cada comentário e cada pessoa que o experimentou. Muito obrigado, de coração.",
       "cta": "Ver o projeto no Peerlist",
-      "alt": "BiVelio Savings Layer, projeto nº 1 da semana no Peerlist Launchpad: “Thank you for your support!”, com as fotos das pessoas que nos apoiaram."
+      "alt": "BiVelio Savings Layer, projeto nº 1 da semana no Peerlist Launchpad: “Thank you for your support!”, com as fotos das pessoas que nos apoiaram.",
+      "badgeAlt": "UnTwice (antes BiVelio Savings Layer), projeto nº 1 da semana no Peerlist"
     }
   },
   "invitacion": {
