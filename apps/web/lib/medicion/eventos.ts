@@ -80,6 +80,7 @@ export const RUTAS = [
   "dashboard/how-it-works",
   "dashboard/install",
   "dashboard/proof",
+  "dashboard/startups",
   "dashboard/team",
   "dashboard/verify",
   "dashboard/your-bench",

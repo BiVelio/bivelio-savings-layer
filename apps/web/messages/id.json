@@ -928,7 +928,10 @@
       "offerCheckoutTeamMonthly": "Berlangganan Team — mulai {monthly}/bln selama {months, plural, other {# bulan}} →",
       "offerCheckoutTeamYearly": "Berlangganan Team — mulai {yearly} untuk tahun pertama →",
       "offerNote": "<b>Black Friday:</b> diskon {pct} untuk {months, plural, other {# tagihan bulanan pertama}} atau tagihan tahunan pertama; setelah itu harga normal. Berlaku hingga {until} waktu Madrid. Tidak dapat digabungkan dengan kode lain. <terms>Ketentuan penawaran</terms>",
-      "offerWithCode": "Diskon tidak dapat digabungkan: jika kode {codigo} khusus untuk akun Anda, atau memberi potongan setidaknya sama besar selama setidaknya sama lama, saat membayar kode Anda yang diterapkan; jika tidak, penawaran Black Friday."
+      "offerWithCode": "Diskon tidak dapat digabungkan: jika kode {codigo} khusus untuk akun Anda, atau memberi potongan setidaknya sama besar selama setidaknya sama lama, saat membayar kode Anda yang diterapkan; jika tidak, penawaran Black Friday.",
+      "statusFreeUntil": "Gratis hingga {date}",
+      "freeYearNote": "Tahun gratis Anda berakhir pada {date}. Untuk tetap di Team dengan harga normal, tambahkan metode pembayaran di «Kelola paket» sebelum tanggal itu. Jika tidak, Team berakhir pada hari itu dan organisasi Anda kembali ke Measure. Selama tahun gratis, kursi dan paket tidak dapat diubah: tulis ke support@bivelio.com sebelum Anda melebihi {seats} kursi.",
+      "errPortalStartups": "Selama tahun gratis Anda, perubahan paket dilakukan oleh tim kami. Tulis ke support@bivelio.com."
     },
     "referenceLedgerCards": {
       "proven": "terbukti",
@@ -984,6 +987,8 @@
       "goToInstall": "Dapatkan kunci lisensi Anda →",
       "cancelled": "<b>Tidak ada pembayaran yang diselesaikan</b> — Anda tidak dikenai biaya apa pun. Anda bisa mulai lagi kapan saja.",
       "successLate": "<b>Masih tertunda.</b> Sudah lebih dari dua menit dan lisensi belum muncul: itu tidak normal. Jangan membeli lagi. Tulis ke support@bivelio.com dengan email yang Anda pakai membayar dan kami aktifkan secara manual.",
+      "successPendingStartups": "<b>Kembali dari Stripe.</b> Kami sedang mengaktifkan tahun gratis Team Anda — biasanya hanya beberapa detik, dan halaman ini menyegarkan dirinya sendiri. Tidak ada biaya hari ini.",
+      "successLateStartups": "<b>Masih tertunda.</b> Sudah lebih dari dua menit dan tahun gratis Anda belum muncul: itu tidak normal. Jangan mengaktifkannya lagi. Tulis ke support@bivelio.com dari email kerja Anda dan kami aktifkan secara manual.",
       "cancelledNote": "Membatalkan pembayaran tidak membatalkan langganan yang sudah Anda miliki.",
       "pendingNote": "Kembali dari Stripe tidak mengonfirmasi pembayaran: paket Anda aktif saat Stripe mengonfirmasinya kepada kami. Sementara itu, jangan membeli lagi."
     },
@@ -1323,6 +1328,51 @@
         "empty": "Belum ada penghematan: akan muncul segera setelah lapisan Anda menghindari sebuah panggilan atau membuatnya lebih murah. Measure menerapkan tuas yang persis sama seperti tanpa kunci.",
         "limits": "Gratis untuk 1 organisasi, hingga {seats} kursi dan {requests} permintaan per hari.",
         "cta": "Butuh lebih banyak kursi atau volume? Lihat paket"
+      }
+    },
+    "startups": {
+      "eyebrow": "UnTwice for Startups",
+      "title": "Tahun gratis Team Anda",
+      "body": "Cloud Team dengan {seats} kursi, gratis hingga {date}. Hari ini tidak ada biaya yang ditagihkan. Jika Anda tidak menambahkan metode pembayaran sebelum tanggal itu, Team berakhir pada hari tersebut dan organisasi Anda kembali ke Measure, yang gratis.",
+      "activate": "Aktifkan tahun gratis Team Anda",
+      "note": "Satu kali per perusahaan. Butuh lebih dari {seats} kursi? Tulis ke support@bivelio.com sebelum menambahkannya.",
+      "expired": "Tautan aktivasi ini sudah kedaluwarsa. Tulis ke support@bivelio.com dan kami akan mengirimkan tautan baru.",
+      "otherEmail": "Tautan aktivasi ini untuk alamat email lain. Masuk dengan email kerja yang menerima tautan ini.",
+      "revoked": "Tautan aktivasi ini sudah dibatalkan. Tulis ke support@bivelio.com.",
+      "invalid": "Tautan aktivasi ini tidak valid. Pastikan Anda membuka tautan secara utuh, atau tulis ke support@bivelio.com.",
+      "used": "Tautan aktivasi ini sudah digunakan, atau perusahaan Anda sudah mendapatkan tahun gratisnya. Jika menurut Anda ini keliru, tulis ke support@bivelio.com.",
+      "inProgress": "Aktivasi tahun gratis untuk perusahaan Anda sudah dimulai kurang dari 24 jam yang lalu. Selesaikan di halaman Stripe yang Anda buka, atau coba lagi dalam 24 jam. Jika perlu bantuan, tulis ke support@bivelio.com.",
+      "alreadyPlan": "Organisasi Anda sudah memiliki paket, jadi tautan ini tidak dapat memulai tahun gratis. Tulis ke support@bivelio.com dan kami akan menyepakati dengan Anda kapan tahun gratis Anda dimulai.",
+      "alreadyActive": "Tahun gratis Team Anda sudah aktif.",
+      "ownerOnly": "Hanya pemilik organisasi Anda yang dapat mengaktifkan tahun gratis. Tulis ke support@bivelio.com dan kami akan mengirimkan tautannya ke email pemilik.",
+      "savedCard": "Organisasi Anda sudah memiliki metode pembayaran tersimpan, jadi kami mengaktifkan tahun gratis bersama Anda secara manual. Tulis ke support@bivelio.com.",
+      "disposable": "Penawaran ini tidak dapat diaktifkan dengan alamat email sementara.",
+      "notVerified": "Konfirmasi alamat email Anda terlebih dahulu, lalu buka tautan itu lagi.",
+      "unavailable": "Aktivasi sedang tidak tersedia. Tulis ke support@bivelio.com.",
+      "cancelled": "Tahun gratis Team Anda belum aktif. Untuk mengaktifkannya, buka lagi tautan dari email.",
+      "error": "Terjadi kesalahan. Silakan coba lagi.",
+      "links": {
+        "metaTitle": "UnTwice for Startups · UnTwice",
+        "title": "Tautan aktivasi",
+        "intro": "Hanya untuk perusahaan yang sudah Anda verifikasi. Setiap tautan bersifat pribadi untuk satu email kerja, berlaku satu kali, dan kedaluwarsa setelah {days} hari.",
+        "email": "Email kerja",
+        "partner": "Kode program",
+        "partnerHint": "Kode netral seperti {example}. Jangan pernah nama programnya.",
+        "domain": "Domain perusahaan",
+        "domainHint": "Domain situs web perusahaan, seperti {example}. Setiap domain hanya mendapat tahun gratis satu kali.",
+        "locale": "Bahasa tautan",
+        "create": "Buat tautan",
+        "creating": "Membuat…",
+        "created": "Tautan untuk {email}",
+        "expires": "Kedaluwarsa pada {date}.",
+        "reference": "Referensi untuk catatan: {id}",
+        "errEmail": "Masukkan alamat email yang valid.",
+        "errPartner": "Kode program harus berbentuk {example}.",
+        "errDomain": "Masukkan domainnya saja, seperti {example}.",
+        "errDisposable": "Ini alamat email sementara: tidak ada tautan yang dibuat.",
+        "errDomainMismatch": "Email ini memakai {emailDomain}, bukan {domain}. Periksa domainnya: setiap domain hanya mendapat tahun gratis satu kali. Jika perusahaan memang memakai domain email lain, tetap buat tautannya.",
+        "createAnyway": "Tetap buat tautan",
+        "errGeneric": "Tautan tidak dapat dibuat. Silakan coba lagi."
       }
     }
   },

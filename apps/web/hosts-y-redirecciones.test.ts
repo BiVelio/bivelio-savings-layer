@@ -87,6 +87,7 @@ const TABLA_3A = [
   "dashboard/extracto",
   "dashboard/how-it-works",
   "dashboard/proof",
+  "dashboard/startups",
   "dashboard/team",
   "dashboard/verify",
   "dashboard/your-bench",

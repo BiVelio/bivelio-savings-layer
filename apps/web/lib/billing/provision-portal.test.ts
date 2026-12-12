@@ -19,8 +19,8 @@ import { idsDePreciosAnteriores } from "./precios-anteriores";
 const creadas: Record<string, unknown>[] = [];
 const actualizadas: Record<string, unknown>[] = [];
 let hecho: () => void = () => {};
-/** El script aprovisiona DOS configuraciones: la de siempre y la de la oferta. */
-const CONFIGURACIONES = 2;
+/** El script aprovisiona TRES configuraciones: la de siempre, la de la oferta y la del año gratis (startups). */
+const CONFIGURACIONES = 3;
 const archivados = new Set<string>();
 const contar = () => {
   if (creadas.length + actualizadas.length >= CONFIGURACIONES) hecho();
@@ -103,7 +103,7 @@ const productosDe = (c: Record<string, unknown>) =>
 describe("A2-20 · provision-portal.mjs ofrece Pro y Team y deja fuera el plan cerrado", () => {
   it("⛔ el portal lista los cuatro precios en venta y los Pro anteriores, y ninguno del plan cerrado", async () => {
     await ejecutar(ENTORNO);
-    expect(creadas).toHaveLength(2);
+    expect(creadas).toHaveLength(3);
     const productos = productosDe(creadas[0]!);
     const precios = productos.flatMap((p) => p.prices).sort();
     expect(precios).toEqual(
@@ -118,7 +118,8 @@ describe("A2-20 · provision-portal.mjs ofrece Pro y Team y deja fuera el plan c
 
   it("⛔ el cliente Pro anterior de 15 € sigue pudiendo cambiar asientos: su precio está en la lista mientras siga activo", async () => {
     await ejecutar(ENTORNO);
-    for (const conf of creadas) {
+    // Las dos que dejan cambiar la suscripción (la de startups no lleva productos).
+    for (const conf of creadas.slice(0, 2)) {
       const viejo = productosDe(conf).find((p) => p.product === "prod_V2XQ3HkuqepJ2O");
       expect(viejo?.prices).toEqual(["price_1UcOYr5lUVVCfG5dCXDOXGKS"]);
     }
@@ -135,13 +136,48 @@ describe("A2-20 · provision-portal.mjs ofrece Pro y Team y deja fuera el plan c
   it("⛔ la configuración de la OFERTA solo deja cambiar asientos: ni mensual <-> anual ni de plan", async () => {
     await ejecutar(ENTORNO);
     const marcas = creadas.map((c) => (c.metadata as Record<string, string>).bvsala_portal);
-    expect(marcas).toEqual(["v1", "v1-oferta"]);
+    expect(marcas).toEqual(["v1", "v1-oferta", "v1-startups"]);
     const su = (c: Record<string, unknown>) =>
       (c.features as { subscription_update: { default_allowed_updates: string[]; proration_behavior: string; products: Producto[] } }).subscription_update;
     expect(su(creadas[1]!).default_allowed_updates).toEqual(["quantity"]);
     // Los mismos productos y el mismo cobro en el acto que la de siempre.
     expect(su(creadas[1]!).products).toEqual(su(creadas[0]!).products);
     expect(su(creadas[1]!).proration_behavior).toBe("always_invoice");
+  });
+
+  it("⛔ la configuración del AÑO GRATIS (startups) no deja cambiar nada de la suscripción: ni asientos ni precio", async () => {
+    await ejecutar(ENTORNO);
+    const startups = creadas[2]!;
+    expect((startups.metadata as Record<string, string>).bvsala_portal).toBe("v1-startups");
+    const f = startups.features as Record<string, Record<string, unknown>>;
+    // Desactivada EXPLÍCITAMENTE: al actualizar una configuración existente, lo
+    // que no se manda se queda como estaba.
+    expect(f.subscription_update).toEqual({ enabled: false });
+    // Lo que sí hace falta durante el año: añadir la tarjeta para seguir, las
+    // facturas, los datos y cancelar al final del periodo (el de la prueba).
+    expect(f.payment_method_update).toEqual({ enabled: true });
+    expect(f.invoice_history).toEqual({ enabled: true });
+    expect(f.customer_update!.enabled).toBe(true);
+    expect(f.subscription_cancel!.enabled).toBe(true);
+    expect(f.subscription_cancel!.mode).toBe("at_period_end");
+    // Las otras dos no cambian.
+    const su = (c: Record<string, unknown>) => (c.features as { subscription_update: { enabled: boolean; default_allowed_updates: string[] } }).subscription_update;
+    expect(su(creadas[0]!).default_allowed_updates).toEqual(["quantity", "price"]);
+    expect(su(creadas[1]!).default_allowed_updates).toEqual(["quantity"]);
+  });
+
+  it("imprime las TRES variables para Vercel, la de startups incluida (los ids no son secretos)", async () => {
+    const lineas: string[] = [];
+    (console.log as unknown as { mockImplementation: (fn: (...a: unknown[]) => void) => void }).mockImplementation((...a: unknown[]) => {
+      lineas.push(a.map(String).join(" "));
+    });
+    await ejecutar(ENTORNO);
+    // `ejecutar` vuelve al crear la tercera; lo impreso llega justo después.
+    await vi.waitFor(() => expect(lineas.join("\n")).toContain("STRIPE_PORTAL_CONFIGURATION_ID_STARTUPS="));
+    const salida = lineas.join("\n");
+    expect(salida).toContain("STRIPE_PORTAL_CONFIGURATION_ID=bpc_falsa_1");
+    expect(salida).toContain("STRIPE_PORTAL_CONFIGURATION_ID_OFERTA=bpc_falsa_2");
+    expect(salida).toContain("STRIPE_PORTAL_CONFIGURATION_ID_STARTUPS=bpc_falsa_3");
   });
 
   it("los Pro anteriores del script son exactamente los de lib/billing/precios-anteriores.ts", () => {

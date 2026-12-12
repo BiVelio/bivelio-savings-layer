@@ -82,6 +82,9 @@ describe("dónde corre gtag", () => {
       "/es/signup?next=/es/invitacion/bvi_9f2c1e0b7a",
       "/es/signup/success?next=%2Fes%2Finvitacion%2Fbvi_9f2c1e0b7a",
       "/es/login?next=%2Fes%2Freset-password",
+      // El enlace personal de UnTwice for Startups, directo o dentro de `next`.
+      "/es/pricing?vale=v1.abc.def",
+      "/es/signup/success?next=%2Fes%2Fdashboard%2Faccount%3Fvale%3Dv1.abc.def",
     ]) {
       expect(urlVetaLaVisita(O + ruta), ruta).toBe(true);
       expect(urlPermiteGoogleAds(O + ruta), ruta).toBe(false);

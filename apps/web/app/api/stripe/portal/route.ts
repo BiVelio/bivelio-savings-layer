@@ -6,7 +6,9 @@ import { resolverOrgSiExiste } from "@/lib/org/resolver";
 import { getStripe } from "@/lib/stripe/client";
 import { billingFullyConfigured } from "@/lib/stripe/env";
 import { portalSinCambioDePrecio } from "@/lib/billing/oferta";
+import { configuracionDelPortalStartups, enElAnoGratis, programaAprovisionado } from "@/lib/billing/startups";
 import { puede, NO_AUTORIZADO } from "@/lib/org/permisos";
+import type Stripe from "stripe";
 
 /**
  * Open the Stripe Billing Portal so the customer can change seats, update the
@@ -76,16 +78,51 @@ export async function POST(req: Request): Promise<NextResponse> {
     // oferta abre la configuración SIN cambio de precio (solo asientos), que
     // crea el mismo script. Sin la variable, todo como antes.
     const configuracionOferta = process.env.STRIPE_PORTAL_CONFIGURATION_ID_OFERTA;
-    if (configuracionOferta) {
+    // UNTWICE FOR STARTUPS (lib/billing/startups.ts). Durante el año gratis la
+    // empresa no cambia ni asientos ni precio por su cuenta: su suscripción
+    // (`trialing` con `programa=startups`) abre la configuración «startups»
+    // (tarjeta, facturas, datos y cancelar al final; sin `subscription_update`).
+    // Si esa configuración NO está puesta, no se abre la de por defecto —que deja
+    // de 1 a 500 asientos y cambiar de precio—: se manda a soporte. Se mira
+    // mientras el programa esté aprovisionado, también con el interruptor ya
+    // apagado (los años gratis activos siguen). Sin programa, todo como antes.
+    const configuracionStartups = configuracionDelPortalStartups();
+    const mirarStartups = programaAprovisionado();
+    if (configuracionOferta || mirarStartups) {
+      let subs: Stripe.ApiList<Stripe.Subscription> | null = null;
       try {
-        const subs = await getStripe().subscriptions.list({ customer, status: "all", limit: 10 });
-        if (subs.data.some((sub) => portalSinCambioDePrecio(sub, Date.now()))) configuration = configuracionOferta;
+        subs = await getStripe().subscriptions.list({ customer, status: "all", limit: 10 });
       } catch (err) {
-        // Si no se puede mirar, la restringida: deja la tarjeta, las facturas,
-        // cancelar y los asientos —lo que de verdad hace falta aquí— y solo
-        // quita, por esta vez, el cambio de precio.
-        console.error("[stripe/portal] subscription lookup failed, using the offer configuration:", err);
-        configuration = configuracionOferta;
+        // Si no se puede mirar, la más restringida que haya: la de startups (sin
+        // cambios de suscripción) o la de la oferta (sin cambio de precio). Las
+        // dos dejan la tarjeta, las facturas y cancelar, que es lo que de verdad
+        // hace falta aquí; solo quitan, por esta vez, lo demás.
+        console.error("[stripe/portal] subscription lookup failed, using a restricted configuration:", err);
+        // Con el programa aprovisionado y SIN la configuración «startups», la de
+        // la oferta no sirve de respaldo: deja cambiar asientos, y la suscripción
+        // que no se ha podido mirar podría ser un año gratis (un alta manual del
+        // respaldo B). Sin saberlo, no se abre nada.
+        if (configuracionStartups) configuration = configuracionStartups;
+        else if (configuracionOferta && !mirarStartups) configuration = configuracionOferta;
+        else {
+          return NextResponse.json({ error: "Could not open the billing portal. Try again in a moment." }, { status: 503 });
+        }
+      }
+      if (subs) {
+        if (mirarStartups && subs.data.some((sub) => enElAnoGratis(sub))) {
+          if (!configuracionStartups) {
+            return NextResponse.json(
+              {
+                code: "portal_startups_soporte",
+                error: "During your free year, plan changes go through our team. Write to support@bivelio.com.",
+              },
+              { status: 409 },
+            );
+          }
+          configuration = configuracionStartups;
+        } else if (configuracionOferta && subs.data.some((sub) => portalSinCambioDePrecio(sub, Date.now()))) {
+          configuration = configuracionOferta;
+        }
       }
     }
     if (!configuration) {

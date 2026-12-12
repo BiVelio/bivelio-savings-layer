@@ -928,7 +928,10 @@
       "offerCheckoutTeamMonthly": "Abbonati a Team — da {monthly}/mese per {months, plural, one {# mese} other {# mesi}} →",
       "offerCheckoutTeamYearly": "Abbonati a Team — da {yearly} il primo anno →",
       "offerNote": "<b>Black Friday:</b> −{pct} {months, plural, one {sulla prima fattura mensile} other {sulle prime # fatture mensili}} o sulla prima annuale; poi il prezzo normale. Puoi sottoscriverla fino al {until}, ora di Madrid. Non cumulabile con altri codici. <terms>Condizioni dell’offerta</terms>",
-      "offerWithCode": "Gli sconti non si cumulano: se il codice {codigo} è personale per il tuo account, o sconta almeno altrettanto per almeno lo stesso tempo, al pagamento verrà applicato il tuo codice; altrimenti, l’offerta Black Friday."
+      "offerWithCode": "Gli sconti non si cumulano: se il codice {codigo} è personale per il tuo account, o sconta almeno altrettanto per almeno lo stesso tempo, al pagamento verrà applicato il tuo codice; altrimenti, l’offerta Black Friday.",
+      "statusFreeUntil": "Gratis fino al {date}",
+      "freeYearNote": "Il tuo anno gratuito termina il {date}. Per restare su Team al prezzo normale, aggiungi un metodo di pagamento in «Gestisci piano» prima di quella data. Altrimenti Team termina quel giorno e la tua organizzazione torna a Measure. Durante l’anno gratuito non si possono cambiare né le postazioni né il piano: scrivi a support@bivelio.com prima di superare {seats} postazioni.",
+      "errPortalStartups": "Durante il tuo anno gratuito, i cambi di piano passano dal nostro team. Scrivi a support@bivelio.com."
     },
     "referenceLedgerCards": {
       "proven": "comprovato",
@@ -984,6 +987,8 @@
       "goToInstall": "Ottieni la tua chiave di licenza →",
       "cancelled": "<b>Nessun pagamento è stato completato</b> — non ti abbiamo addebitato nulla. Puoi ricominciare quando vuoi.",
       "successLate": "<b>Ancora in attesa.</b> Sono passati più di due minuti e la licenza non compare ancora: non è normale. Non ricomprare. Scrivi a support@bivelio.com con l'email con cui hai pagato e la attiviamo a mano.",
+      "successPendingStartups": "<b>Di ritorno da Stripe.</b> Stiamo attivando il tuo anno gratuito di Team — di solito ci vogliono pochi secondi e questa pagina si aggiorna da sola. Oggi non ti addebitiamo nulla.",
+      "successLateStartups": "<b>Ancora in attesa.</b> Sono passati più di due minuti e il tuo anno gratuito non compare ancora: non è normale. Non riattivarlo. Scrivi a support@bivelio.com dalla tua email di lavoro e lo attiviamo a mano.",
       "cancelledNote": "Annullare il pagamento non annulla alcun abbonamento che avevi già.",
       "pendingNote": "Tornare da Stripe non conferma il pagamento: il tuo piano si attiva quando Stripe ce lo conferma. Nel frattempo non acquistare di nuovo."
     },
@@ -1323,6 +1328,51 @@
         "empty": "Ancora nessun risparmio: compare non appena il tuo livello evita una chiamata o la rende meno cara. Measure applica esattamente le stesse leve di senza chiave.",
         "limits": "Gratis per 1 organizzazione, fino a {seats} postazioni e {requests} richieste al giorno.",
         "cta": "Ti servono più postazioni o volume? Vedi i piani"
+      }
+    },
+    "startups": {
+      "eyebrow": "UnTwice for Startups",
+      "title": "Il tuo anno gratuito di Team",
+      "body": "Cloud Team con {seats} postazioni, gratis fino al {date}. Oggi non paghi nulla. Se prima di quella data non aggiungi un metodo di pagamento, Team termina quel giorno e la tua organizzazione torna a Measure, che è gratuito.",
+      "activate": "Attiva il tuo anno gratuito di Team",
+      "note": "Una volta per azienda. Ti servono più di {seats} postazioni? Scrivi a support@bivelio.com prima di aggiungerle.",
+      "expired": "Questo link di attivazione è scaduto. Scrivi a support@bivelio.com e te ne mandiamo uno nuovo.",
+      "otherEmail": "Questo link di attivazione è per un altro indirizzo email. Accedi con l’email di lavoro a cui è stato inviato.",
+      "revoked": "Questo link di attivazione è stato annullato. Scrivi a support@bivelio.com.",
+      "invalid": "Questo link di attivazione non è valido. Controlla di averlo aperto per intero, oppure scrivi a support@bivelio.com.",
+      "used": "Questo link di attivazione è già stato usato, oppure la tua azienda ha già il suo anno gratuito. Se pensi che sia un errore, scrivi a support@bivelio.com.",
+      "inProgress": "L’attivazione dell’anno gratuito della tua azienda è stata avviata meno di 24 ore fa. Completala nella pagina di Stripe che hai aperto, oppure riprova tra 24 ore. Se ti serve aiuto, scrivi a support@bivelio.com.",
+      "alreadyPlan": "La tua organizzazione ha già un piano, quindi questo link non può avviare un anno gratuito. Scrivi a support@bivelio.com e concordiamo con te quando inizia.",
+      "alreadyActive": "Il tuo anno gratuito di Team è già attivo.",
+      "ownerOnly": "Solo chi ha il profilo di proprietario della tua organizzazione può attivare l’anno gratuito. Scrivi a support@bivelio.com e invieremo il link alla sua email.",
+      "savedCard": "La tua organizzazione ha già un metodo di pagamento salvato, quindi l’anno gratuito lo attiviamo con te a mano. Scrivi a support@bivelio.com.",
+      "disposable": "Questa offerta non si può attivare con un indirizzo email temporaneo.",
+      "notVerified": "Conferma prima il tuo indirizzo email, poi riapri il link.",
+      "unavailable": "Al momento l’attivazione non è disponibile. Scrivi a support@bivelio.com.",
+      "cancelled": "Il tuo anno gratuito di Team non è ancora attivo. Per attivarlo, riapri il link dell’email.",
+      "error": "Qualcosa è andato storto. Riprova.",
+      "links": {
+        "metaTitle": "UnTwice for Startups · UnTwice",
+        "title": "Link di attivazione",
+        "intro": "Solo per aziende che hai già verificato. Ogni link è personale per un’email di lavoro, vale una sola volta e scade dopo {days} giorni.",
+        "email": "Email di lavoro",
+        "partner": "Codice del programma",
+        "partnerHint": "Un codice opaco come {example}. Mai il nome del programma.",
+        "domain": "Dominio dell’azienda",
+        "domainHint": "Il dominio del sito dell’azienda, come {example}. Ogni dominio riceve l’anno gratuito una sola volta.",
+        "locale": "Lingua del link",
+        "create": "Crea link",
+        "creating": "Creazione…",
+        "created": "Link per {email}",
+        "expires": "Scade il {date}.",
+        "reference": "Riferimento per il registro: {id}",
+        "errEmail": "Inserisci un indirizzo email valido.",
+        "errPartner": "Il codice del programma deve avere la forma {example}.",
+        "errDomain": "Inserisci solo il dominio, come {example}.",
+        "errDisposable": "È un indirizzo email temporaneo: non viene creato nessun link.",
+        "errDomainMismatch": "L’email è su {emailDomain}, non su {domain}. Controlla il dominio: ogni dominio riceve l’anno gratuito una sola volta. Se l’azienda usa davvero un altro dominio email, crea comunque il link.",
+        "createAnyway": "Crea comunque il link",
+        "errGeneric": "Non è stato possibile creare il link. Riprova."
       }
     }
   },

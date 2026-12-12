@@ -8,6 +8,7 @@ import { tarifasDeLosPlanes } from "@/lib/stripe/pricing";
 import { terminosDeLaOferta, terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
 import { avisoDeAsientos, DIAS_ACTIVOS_PARA_CONTAR_ASIENTO } from "@/lib/billing/asientos";
 import type { PeriodoDePago } from "@/lib/billing/planes";
+import { STARTUPS, programaAprovisionado } from "@/lib/billing/startups";
 import type { AjusteDeAsientosVisible } from "@/lib/billing/asientos-usados";
 import { formatearPrecio } from "@/lib/format/precio";
 import { puede } from "@/lib/org/permisos";
@@ -35,6 +36,7 @@ export async function AccountPlanStrip({
   ocultarCompra = false,
   codigo = null,
   periodo = null,
+  sinBotonesDeCompra = false,
 }: {
   email: string;
   ctx: OrgContext;
@@ -44,6 +46,12 @@ export async function AccountPlanStrip({
   codigo?: string | null;
   /** El periodo elegido en /pricing (`?period=`, ya validado): su botón de pago va primero y como principal. */
   periodo?: PeriodoDePago | null;
+  /**
+   * UnTwice for Startups: hay un año gratis listo para activarse en la tarjeta
+   * de arriba. Sin plan activo, no se pintan los botones de pago (la acción es
+   * activar, no pagar); con plan activo, el portal sigue como siempre.
+   */
+  sinBotonesDeCompra?: boolean;
 }) {
   const t = await getTranslations("dashboard");
   // El precio se formatea en SERVIDOR y baja como cadena a los botones, que son de
@@ -91,15 +99,26 @@ export async function AccountPlanStrip({
   // tarjeta diría «Pro» a secas mientras corre la gracia. Solo se nombran los
   // estados que la suscripción trae de verdad; cualquier otro no se inventa.
   const estadoSub = ctx.subscription?.status;
+  // EL AÑO GRATIS DE UNTWICE FOR STARTUPS: una suscripción en prueba (`trialing`)
+  // no se cobra hasta el final de la prueba, que es su fin de periodo. Se dice con
+  // su fecha («Team · Gratis hasta el …») en vez de «Suscripción activa». Solo con
+  // el programa aprovisionado (lib/billing/startups.ts#programaAprovisionado):
+  // sin él, nada de esta tarjeta cambia.
+  const finDelAnoGratis =
+    estadoSub === "trialing" && ctx.subscription?.currentPeriodEnd && programaAprovisionado()
+      ? new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(ctx.subscription.currentPeriodEnd))
+      : null;
   const estado: { texto: string; tono: "ok" | "warn" | "danger" | "neutro" } = ocultarCompra
     ? { texto: t("accountPlanStrip.statusPending"), tono: "warn" }
     : estadoSub === "past_due"
       ? { texto: t("accountPlanStrip.statusPastDue"), tono: "danger" }
       : estadoSub === "incomplete"
         ? { texto: t("accountPlanStrip.statusIncomplete"), tono: "warn" }
-        : isActive
-          ? { texto: t("accountPlanStrip.statusActive"), tono: "ok" }
-          : { texto: t("accountPlanStrip.statusNone"), tono: "neutro" };
+        : finDelAnoGratis
+          ? { texto: t("accountPlanStrip.statusFreeUntil", { date: finDelAnoGratis }), tono: "ok" }
+          : isActive
+            ? { texto: t("accountPlanStrip.statusActive"), tono: "ok" }
+            : { texto: t("accountPlanStrip.statusNone"), tono: "neutro" };
   const nombreDelRol =
     ctx.role === "owner"
       ? t("equipo.rolOwner")
@@ -216,6 +235,14 @@ export async function AccountPlanStrip({
           </Notice>
         ) : null}
 
+        {/* El año gratis: cuándo acaba, qué pasa entonces y que durante el año
+            los asientos y el plan no se cambian desde el portal. */}
+        {finDelAnoGratis ? (
+          <p className="ck-note acct-line">
+            {t("accountPlanStrip.freeYearNote", { date: finDelAnoGratis, seats: STARTUPS.asientos })}
+          </p>
+        ) : null}
+
         {/* LA ACCIÓN, SEGÚN EL CONTEXTO. Con la activación pendiente NO hay
             botones de compra: es la regla contra el doble cobro, y se dice. */}
         {ocultarCompra ? (
@@ -226,7 +253,7 @@ export async function AccountPlanStrip({
           <Notice tono="info" role="note">
             {t("accountPlanStrip.roleNote")}
           </Notice>
-        ) : (
+        ) : sinBotonesDeCompra && !isActive ? null : (
           <BillingButtons
             codigo={codigo}
             isActive={isActive}

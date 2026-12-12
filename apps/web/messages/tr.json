@@ -928,7 +928,10 @@
       "offerCheckoutTeamMonthly": "Team’e abone olun — ilk {months, plural, one {# ay} other {# ay}} başlangıç: {monthly}/ay →",
       "offerCheckoutTeamYearly": "Team’e abone olun — ilk yıl başlangıç: {yearly} →",
       "offerNote": "<b>Black Friday:</b> ilk {months, plural, one {# aylık faturada} other {# aylık faturada}} ya da ilk yıllık faturada {pct} indirim; sonrasında normal fiyat. {until} tarihine kadar (Madrid saati) geçerlidir. Başka kodlarla birleştirilemez. <terms>Kampanya koşulları</terms>",
-      "offerWithCode": "İndirimler birleştirilemez: {codigo} kodu hesabınıza özelse ya da en az aynı süre boyunca en az aynı indirimi sağlıyorsa, ödemede sizin kodunuz uygulanır; yoksa Black Friday kampanyası."
+      "offerWithCode": "İndirimler birleştirilemez: {codigo} kodu hesabınıza özelse ya da en az aynı süre boyunca en az aynı indirimi sağlıyorsa, ödemede sizin kodunuz uygulanır; yoksa Black Friday kampanyası.",
+      "statusFreeUntil": "{date} tarihine kadar ücretsiz",
+      "freeYearNote": "Ücretsiz yılınız {date} tarihinde sona eriyor. Normal fiyatla Team'de kalmak için bu tarihten önce «Planı yönet» bölümünden bir ödeme yöntemi ekleyin. Eklemezseniz Team o gün sona erer ve kuruluşunuz Measure'a geri döner. Ücretsiz yıl boyunca ne koltuklar ne de plan değiştirilebilir: {seats} koltuğu aşmadan önce support@bivelio.com adresine yazın.",
+      "errPortalStartups": "Ücretsiz yılınız boyunca plan değişiklikleri ekibimiz üzerinden yapılır. support@bivelio.com adresine yazın."
     },
     "referenceLedgerCards": {
       "proven": "kanıtlandı",
@@ -984,6 +987,8 @@
       "goToInstall": "Lisans anahtarınızı alın →",
       "cancelled": "<b>Ödeme tamamlanmadı</b> — sizden hiçbir ücret alınmadı. İstediğiniz zaman yeniden başlayabilirsiniz.",
       "successLate": "<b>Hâlâ beklemede.</b> İki dakikadan fazla geçti ve lisans hâlâ görünmüyor: bu normal değil. Tekrar satın almayın. Ödeme yaptığınız e-postayla support@bivelio.com adresine yazın, elle etkinleştirelim.",
+      "successPendingStartups": "<b>Stripe’tan döndünüz.</b> Ücretsiz Team yılınızı etkinleştiriyoruz — bu genellikle birkaç saniye sürer ve bu sayfa kendi kendine yenilenir. Bugün hiçbir ücret alınmaz.",
+      "successLateStartups": "<b>Hâlâ beklemede.</b> İki dakikadan fazla geçti ve ücretsiz yılınız hâlâ görünmüyor: bu normal değil. Yeniden etkinleştirmeyin. İş e-postanızdan support@bivelio.com adresine yazın, elle etkinleştirelim.",
       "cancelledNote": "Ödemeyi iptal etmek, zaten sahip olduğunuz hiçbir aboneliği iptal etmez.",
       "pendingNote": "Stripe'tan dönmek ödemeyi onaylamaz: planınız, Stripe bize onay verdiğinde etkinleşir. Bu sırada yeniden satın almayın."
     },
@@ -1323,6 +1328,51 @@
         "empty": "Henüz tasarruf yok: katmanınız bir çağrıyı önlediğinde veya ucuzlattığında görünür. Measure, anahtarsız kullanımdakiyle tamamen aynı kolları uygular.",
         "limits": "1 kuruluş için ücretsiz, en fazla {seats} koltuk ve günde {requests} istek.",
         "cta": "Daha fazla koltuk veya hacim mi gerekiyor? Planlara bakın"
+      }
+    },
+    "startups": {
+      "eyebrow": "UnTwice for Startups",
+      "title": "Ücretsiz Team yılınız",
+      "body": "{seats} koltuklu Cloud Team, {date} tarihine kadar ücretsiz. Bugün hiçbir ücret alınmaz. O tarihe kadar bir ödeme yöntemi eklemezseniz Team o gün sona erer ve kuruluşunuz ücretsiz olan Measure'a geri döner.",
+      "activate": "Ücretsiz Team yılınızı etkinleştirin",
+      "note": "Şirket başına bir kez. {seats} koltuktan fazlasına mı ihtiyacınız var? Eklemeden önce support@bivelio.com adresine yazın.",
+      "expired": "Bu etkinleştirme bağlantısının süresi doldu. support@bivelio.com adresine yazın, size yenisini gönderelim.",
+      "otherEmail": "Bu etkinleştirme bağlantısı başka bir e-posta adresi için. Bağlantının gönderildiği iş e-postasıyla oturum açın.",
+      "revoked": "Bu etkinleştirme bağlantısı iptal edildi. support@bivelio.com adresine yazın.",
+      "invalid": "Bu etkinleştirme bağlantısı geçerli değil. Bağlantıyı eksiksiz açtığınızdan emin olun veya support@bivelio.com adresine yazın.",
+      "used": "Bu etkinleştirme bağlantısı zaten kullanıldı ya da şirketiniz ücretsiz yılını zaten aldı. Bunun bir hata olduğunu düşünüyorsanız support@bivelio.com adresine yazın.",
+      "inProgress": "Şirketinizin ücretsiz yılının etkinleştirilmesi 24 saatten kısa bir süre önce başlatıldı. Açtığınız Stripe sayfasında tamamlayın veya 24 saat sonra yeniden deneyin. Yardıma ihtiyacınız olursa support@bivelio.com adresine yazın.",
+      "alreadyPlan": "Kuruluşunuzun zaten bir planı var, bu yüzden bu bağlantı ücretsiz bir yıl başlatamaz. support@bivelio.com adresine yazın, ücretsiz yılınızın ne zaman başlayacağını sizinle birlikte belirleyelim.",
+      "alreadyActive": "Ücretsiz Team yılınız zaten etkin.",
+      "ownerOnly": "Ücretsiz yılı yalnızca kuruluşunuzun sahibi etkinleştirebilir. support@bivelio.com adresine yazın, bağlantıyı sahibin e-posta adresine gönderelim.",
+      "savedCard": "Kuruluşunuzun kayıtlı bir ödeme yöntemi var, bu yüzden ücretsiz yılı sizinle birlikte elle etkinleştiriyoruz. support@bivelio.com adresine yazın.",
+      "disposable": "Bu teklif geçici bir e-posta adresiyle etkinleştirilemez.",
+      "notVerified": "Önce e-posta adresinizi doğrulayın, ardından bağlantıyı yeniden açın.",
+      "unavailable": "Etkinleştirme şu anda kullanılamıyor. support@bivelio.com adresine yazın.",
+      "cancelled": "Ücretsiz Team yılınız henüz etkin değil. Etkinleştirmek için e-postadaki bağlantıyı yeniden açın.",
+      "error": "Bir şeyler ters gitti. Tekrar deneyin.",
+      "links": {
+        "metaTitle": "UnTwice for Startups · UnTwice",
+        "title": "Etkinleştirme bağlantıları",
+        "intro": "Yalnızca doğruladığınız şirketler için. Her bağlantı tek bir iş e-postasına özeldir, bir kez çalışır ve {days} gün sonra geçerliliğini yitirir.",
+        "email": "İş e-postası",
+        "partner": "Program kodu",
+        "partnerHint": "{example} gibi bir kod. Programın adı asla yazılmaz.",
+        "domain": "Şirketin alan adı",
+        "domainHint": "Şirketin web sitesinin alan adı, örneğin {example}. Her alan adı ücretsiz yılı yalnızca bir kez alır.",
+        "locale": "Bağlantının dili",
+        "create": "Bağlantı oluştur",
+        "creating": "Oluşturuluyor…",
+        "created": "{email} için bağlantı",
+        "expires": "Geçerlilik sonu: {date}.",
+        "reference": "Kayıt için referans: {id}",
+        "errEmail": "Geçerli bir e-posta adresi girin.",
+        "errPartner": "Program kodu {example} biçiminde olmalı.",
+        "errDomain": "Yalnızca alan adını girin, örneğin {example}.",
+        "errDisposable": "Bu geçici bir e-posta adresi: bağlantı oluşturulmaz.",
+        "errDomainMismatch": "E-posta {emailDomain} alan adında, {domain} alan adında değil. Alan adını kontrol edin: her alan adı ücretsiz yılı yalnızca bir kez alır. Şirket gerçekten başka bir e-posta alan adı kullanıyorsa bağlantıyı yine de oluşturun.",
+        "createAnyway": "Bağlantıyı yine de oluştur",
+        "errGeneric": "Bağlantı oluşturulamadı. Tekrar deneyin."
       }
     }
   },

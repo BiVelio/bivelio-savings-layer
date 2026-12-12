@@ -39,6 +39,15 @@
 // las suscripciones que entraron con la oferta mientras dura lo rebajado
 // (`portalSinCambioDePrecio`), si STRIPE_PORTAL_CONFIGURATION_ID_OFERTA está puesta.
 //
+// TRES, CON UNTWICE FOR STARTUPS (lib/billing/startups.ts). El año gratis es
+// una prueba de 12 meses de Team con sus asientos incluidos, y durante ese año
+// la empresa no cambia ni asientos ni precio por su cuenta: la tercera
+// configuración (`bvsala_portal: v1-startups`) deja la tarjeta, las facturas,
+// los datos del cliente y cancelar al final del periodo, y NO lleva
+// `subscription_update`. La ruta del portal la abre para las suscripciones en
+// prueba con `programa=startups` si STRIPE_PORTAL_CONFIGURATION_ID_STARTUPS está
+// puesta; sin ella, no abre la de por defecto: manda a soporte.
+//
 // Uso (desde apps/web). LO EJECUTA EL DUEÑO, a mano — nunca un agente:
 //   STRIPE_SECRET_KEY=sk_live_xxx \
 //   STRIPE_PRICE_ID_PRO_MONTHLY=price_… STRIPE_PRICE_ID_PRO_YEARLY=price_… \
@@ -85,6 +94,8 @@ const PRECIOS_PRO_ANTERIORES = ["price_1UcOYr5lUVVCfG5dCXDOXGKS", "price_1UcOYt5
 const MARCA = { bvsala_portal: "v1" };
 /** La de las suscripciones con la oferta mientras dura lo rebajado: solo asientos. */
 const MARCA_OFERTA = { bvsala_portal: "v1-oferta" };
+/** La del año gratis de UnTwice for Startups: sin cambios de suscripción. */
+const MARCA_STARTUPS = { bvsala_portal: "v1-startups" };
 
 /** Tope de asientos: el MISMO que el panel y el checkout (lib/billing/asientos.ts). */
 const MAX_ASIENTOS = 500;
@@ -152,15 +163,22 @@ async function main() {
     invoice_history: { enabled: true },
     customer_update: { enabled: true, allowed_updates: ["email", "address", "name", "tax_id"] },
 
-    subscription_update: {
-      enabled: true,
-      // `quantity` = crecer y decrecer en asientos. `price` = mensual <-> anual
-      // (y Pro <-> Team). La configuración de la oferta solo lleva `quantity`.
-      default_allowed_updates: actualizaciones,
-      products: productos,
-      // Se factura EN EL MOMENTO de ampliar (decisión del dueño, 2026-08-12).
-      proration_behavior: "always_invoice",
-    },
+    // Sin actualizaciones (la de startups) se DESACTIVA explícitamente: al
+    // actualizar una configuración existente, lo que no se manda se queda como
+    // estaba, y una `subscription_update` encendida a mano volvería a dejar
+    // cambiar asientos y precio durante el año gratis.
+    subscription_update:
+      actualizaciones.length === 0
+        ? { enabled: false }
+        : {
+            enabled: true,
+            // `quantity` = crecer y decrecer en asientos. `price` = mensual <-> anual
+            // (y Pro <-> Team). La configuración de la oferta solo lleva `quantity`.
+            default_allowed_updates: actualizaciones,
+            products: productos,
+            // Se factura EN EL MOMENTO de ampliar (decisión del dueño, 2026-08-12).
+            proration_behavior: "always_invoice",
+          },
 
     // ⚠️ `at_period_end`, y NO es una preferencia: es un requisito que impone
     // nuestro propio código. `handleSubDeleted` revoca TODAS las licencias vivas
@@ -198,15 +216,18 @@ async function main() {
   };
   const normal = await aprovisionar(MARCA, featuresCon(["quantity", "price"]));
   const oferta = await aprovisionar(MARCA_OFERTA, featuresCon(["quantity"]));
+  const startups = await aprovisionar(MARCA_STARTUPS, featuresCon([]));
 
   console.log("\n──────────────  pega esto en Vercel (Production)  ──────────────");
   console.log(`STRIPE_PORTAL_CONFIGURATION_ID=${normal.id}`);
   console.log(`STRIPE_PORTAL_CONFIGURATION_ID_OFERTA=${oferta.id}`);
+  console.log(`STRIPE_PORTAL_CONFIGURATION_ID_STARTUPS=${startups.id}`);
   console.log("────────────────────────────────────────────────────────────────\n");
   console.log("Comprobaciones que conviene hacer a mano en el portal después (con un cliente Pro y otro Team de prueba):");
   console.log("  · que se puede cambiar la CANTIDAD de asientos (también el cliente Pro anterior de 15 €)");
   console.log("  · que solo aparecen Pro y Team, nunca el plan con comisión");
   console.log("  · que con una suscripción de la oferta NO se puede pasar de mensual a anual");
+  console.log("  · que con una suscripción del año gratis (startups) NO se pueden cambiar ni asientos ni precio");
   console.log("  · que cancelar dice «al final del periodo», NO «inmediatamente»");
   console.log("  · que aparecen las facturas y se puede cambiar la tarjeta\n");
 }

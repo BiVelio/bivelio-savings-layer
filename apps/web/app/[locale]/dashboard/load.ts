@@ -22,7 +22,8 @@ import {
 } from "./data";
 
 export interface DashboardData {
-  user: { id: string; email: string | null } | null;
+  /** `emailConfirmado`: el correo de la sesión está verificado (`email_confirmed_at`). */
+  user: { id: string; email: string | null; emailConfirmado: boolean } | null;
   ctx: OrgContext;
   usage: UsageRollup[];
   usageFailed: boolean;
@@ -78,7 +79,7 @@ export const loadDashboard = cache(async (): Promise<DashboardData> => {
     orgFallo = true;
   }
   if (!orgId) {
-    return { user: { id: user.id, email: user.email ?? null }, ctx: EMPTY_CTX, ...VACIO, orgFallo };
+    return { user: { id: user.id, email: user.email ?? null, emailConfirmado: Boolean(user.email_confirmed_at) }, ctx: EMPTY_CTX, ...VACIO, orgFallo };
   }
   const [ctx, usage, porModelo, sombra, asientos] = await Promise.all([
     getOrgContext(supabase, orgId, user.id),
@@ -104,7 +105,7 @@ export const loadDashboard = cache(async (): Promise<DashboardData> => {
   }
 
   return {
-    user: { id: user.id, email: user.email ?? null },
+    user: { id: user.id, email: user.email ?? null, emailConfirmado: Boolean(user.email_confirmed_at) },
     ctx,
     usage: usage.rows,
     usageFailed: usage.failed,
