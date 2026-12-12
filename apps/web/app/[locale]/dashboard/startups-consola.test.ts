@@ -412,6 +412,20 @@ describe("la página de los enlaces a mano (/dashboard/startups) dice que no man
     expect(aside.props.href).toBe("/dashboard/startups/consola/invitaciones");
     expect(aside.props.children).toBe(m.openConsole);
   });
+
+  it("con main fusionado (#689) sigue pintando el histórico del programa debajo del formulario, con la consola encendida o apagada", async () => {
+    const { EmisorDeVales } = await import("./components/EmisorDeVales");
+    const { HistorialDelPrograma } = await import("./components/HistorialDeStartups");
+    vi.stubEnv("BVSALA_STARTUPS", "1");
+    vi.stubEnv("BVSALA_STARTUPS_EMISORES", CEO.email);
+    for (const conConsola of [false, true]) {
+      if (conConsola) encender();
+      const arbol = await pagina();
+      expect(elementos(arbol, EmisorDeVales), String(conConsola)).toHaveLength(1);
+      // El histórico va en su <Suspense> (no se renderiza aquí: leería Stripe).
+      expect(elementos(arbol, HistorialDelPrograma), String(conConsola)).toHaveLength(1);
+    }
+  });
 });
 
 describe("el formulario público (/<l>/startups/solicitar/<token>)", () => {
@@ -429,7 +443,9 @@ describe("el formulario público (/<l>/startups/solicitar/<token>)", () => {
     if (!r.ok) throw new Error("no");
     const token = tokenVigente(SECRETO, r.comunidad) as string;
     const { FormularioDeSolicitud } = await import("@/app/[locale]/startups/solicitar/[token]/FormularioDeSolicitud");
-    expect(elementos(await abrir(token), FormularioDeSolicitud)[0]).toMatchObject({ token });
+    const { STARTUPS } = await import("@/lib/billing/startups");
+    // Los avisos de la renovación (#688), los de STARTUPS: la página se los pasa al formulario.
+    expect(elementos(await abrir(token), FormularioDeSolicitud)[0]).toMatchObject({ token, avisos: STARTUPS.diasDeAviso, hoy: "€0" });
     await expect(abrir("x".repeat(43))).rejects.toThrow(NO_EXISTE);
     await expect(abrir("no-es-un-token")).rejects.toThrow(NO_EXISTE);
     await pausarComunidad(cx, CEO.id, r.comunidad.id, false);
@@ -441,10 +457,17 @@ describe("el formulario público (/<l>/startups/solicitar/<token>)", () => {
 
   it.each(LOCALES)("%s: se pinta con su tramo, dice «UnTwice for Startups» y no nombra a nadie", async (loc) => {
     const { FormularioDeSolicitud } = await import("@/app/[locale]/startups/solicitar/[token]/FormularioDeSolicitud");
-    const html = pintar(loc, "solicitud", createElement(FormularioDeSolicitud, { token: "t".repeat(43) }));
+    const { STARTUPS } = await import("@/lib/billing/startups");
+    const html = pintar(loc, "solicitud", createElement(FormularioDeSolicitud, { token: "t".repeat(43), avisos: STARTUPS.diasDeAviso, hoy: "HOY-0" }));
     const m = (mensajesDe(loc) as { startupsSolicitud: Record<string, string> }).startupsSolicitud;
     expect(html).toContain(m.title!.replace(/'/g, "&#x27;"));
     expect(html).toContain(m.submit!.replace(/'/g, "&#x27;"));
+    // Antes de pedir, lo mismo que el correo y la Cuenta desde #688: tarjeta, 0 € hoy,
+    // renovación automática salvo que se cancele y los avisos de 30 y 7 días.
+    const renovacion = m.renewal!.replace("{today}", "HOY-0").replace("{first}", "30").replace("{last}", "7");
+    expect(html).toContain(renovacion.replace(/'/g, "&#x27;"));
+    expect(m.renewal).toMatch(/12/);
+    expect(m.renewal).not.toMatch(/\b(30|7)\b/);
     expect(html).toContain(`href="/${loc}/privacy"`);
     // El token no se pinta, y el campo trampa está fuera de la vista y del tabulador.
     expect(html).not.toContain("t".repeat(43));

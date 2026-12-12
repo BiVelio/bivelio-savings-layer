@@ -24,8 +24,10 @@ import type { Idioma } from "./invitacion";
  *  - LO MISMO QUE LA ACTIVACIÓN (#688, el cambio de D5 del 12-12-2026): hoy
  *    0 €, se pide una tarjeta de débito o de crédito para verificar la empresa
  *    y, a los 12 meses, el plan Team anual se renueva solo al precio publicado
- *    salvo que se cancele antes (cancelar antes no cuesta nada). Nada de «sin
- *    tarjeta» ni de «vuelve a Measure»: lo vigila startups.test.ts;
+ *    salvo que se cancele antes (cancelar antes no cuesta nada), con los
+ *    avisos de 30 y 7 días antes (`STARTUPS.diasDeAviso`, por parámetro, como
+ *    en la página de Cuenta). Nada de «sin tarjeta» ni de «vuelve a Measure»:
+ *    lo vigila startups.test.ts;
  *  - los pasos, numerados: abrir el enlace, entrar con ESTA dirección (y
  *    confirmarla si se pide), activar (si la organización ya existe, solo su
  *    propietario), Stripe (dirección de facturación y tarjeta, 0 €) y listo;
@@ -50,7 +52,11 @@ export interface PlantillaAnoGratis {
   boton: string;
   /** `{dias}`. */
   caduca: string;
-  /** Una vez por empresa y cómo sigue a los 12 meses (renovación y cómo cancelar). */
+  /**
+   * Una vez por empresa y cómo sigue a los 12 meses (renovación, los avisos y
+   * cómo cancelar). `{primero}` y `{ultimo}`: los días de aviso antes de la
+   * renovación (STARTUPS.diasDeAviso, 30 y 7), los mismos que dice la Cuenta.
+   */
   fin: string;
   /** D7: quien ya tiene un plan de pago no usa el enlace, escribe a soporte. */
   yaPagan: string;
@@ -74,7 +80,7 @@ export const ANO_GRATIS: Record<Idioma, PlantillaAnoGratis> = {
     ],
     boton: "Activar mi año gratis",
     caduca: "El enlace es personal para esta dirección, sirve una sola vez y caduca en {dias} días.",
-    fin: "Un año gratis por empresa. A los 12 meses, el plan Team anual se renueva automáticamente a su precio publicado y se cobra en esa tarjeta, salvo que lo canceles antes. Puedes cancelarlo cuando quieras desde tu página de Cuenta y, si lo cancelas antes de que pasen los 12 meses, no pagas nada.",
+    fin: "Un año gratis por empresa. A los 12 meses, el plan Team anual se renueva automáticamente a su precio publicado y se cobra en esa tarjeta, salvo que lo canceles antes. Te lo recordaremos {primero} y {ultimo} días antes. Puedes cancelarlo cuando quieras desde tu página de Cuenta y, si lo cancelas antes de que pasen los 12 meses, no pagas nada.",
     yaPagan: "¿Tu organización ya tiene un plan de pago? Entonces este enlace no puede empezar el año gratis: escríbenos a support@bivelio.com y acordamos contigo cuándo empieza.",
     soporte: "¿Dudas? Escribe a support@bivelio.com.",
     ignorar: "Si no esperabas este correo, ignóralo: no pasará nada.",
@@ -94,7 +100,7 @@ export const ANO_GRATIS: Record<Idioma, PlantillaAnoGratis> = {
     ],
     boton: "Activate my free year",
     caduca: "The link is personal to this email address, works once and expires in {dias} days.",
-    fin: "One free year per company. After 12 months, the Team yearly plan renews automatically at its published price and is charged to that card, unless you cancel before. You can cancel any time from your Account page, and if you cancel before the 12 months are up, you pay nothing.",
+    fin: "One free year per company. After 12 months, the Team yearly plan renews automatically at its published price and is charged to that card, unless you cancel before. We'll remind you {primero} and {ultimo} days before. You can cancel any time from your Account page, and if you cancel before the 12 months are up, you pay nothing.",
     yaPagan: "Does your organization already have a paid plan? Then this link can't start the free year: write to support@bivelio.com and we'll agree its start with you.",
     soporte: "Questions? Write to support@bivelio.com.",
     ignorar: "If you weren't expecting this email, ignore it: nothing will happen.",
@@ -114,7 +120,7 @@ export const ANO_GRATIS: Record<Idioma, PlantillaAnoGratis> = {
     ],
     boton: "Activar el meu any gratuït",
     caduca: "L’enllaç és personal per a aquesta adreça, serveix una sola vegada i caduca d’aquí a {dias} dies.",
-    fin: "Un any gratuït per empresa. Al cap de 12 mesos, el pla Team anual es renova automàticament al seu preu publicat i es cobra a aquesta targeta, tret que el cancel·lis abans. Pots cancel·lar-lo quan vulguis des de la teva pàgina de Compte i, si el cancel·les abans que passin els 12 mesos, no pagues res.",
+    fin: "Un any gratuït per empresa. Al cap de 12 mesos, el pla Team anual es renova automàticament al seu preu publicat i es cobra a aquesta targeta, tret que el cancel·lis abans. T’ho recordarem {primero} i {ultimo} dies abans. Pots cancel·lar-lo quan vulguis des de la teva pàgina de Compte i, si el cancel·les abans que passin els 12 mesos, no pagues res.",
     yaPagan: "La teva organització ja té un pla de pagament? Llavors aquest enllaç no pot començar l’any gratuït: escriu-nos a support@bivelio.com i acordem amb tu quan comença.",
     soporte: "Dubtes? Escriu a support@bivelio.com.",
     ignorar: "Si no esperaves aquest correu, ignora’l: no passarà res.",
@@ -134,7 +140,7 @@ export const ANO_GRATIS: Record<Idioma, PlantillaAnoGratis> = {
     ],
     boton: "Mein kostenloses Jahr aktivieren",
     caduca: "Der Link gilt nur für diese E-Mail-Adresse, funktioniert einmal und läuft in {dias} Tagen ab.",
-    fin: "Ein kostenloses Jahr pro Unternehmen. Nach 12 Monaten verlängert sich der Team-Jahresplan automatisch zum veröffentlichten Preis und wird von dieser Karte abgebucht, außer du kündigst vorher. Du kannst jederzeit auf deiner Kontoseite kündigen, und wenn du vor Ablauf der 12 Monate kündigst, zahlst du nichts.",
+    fin: "Ein kostenloses Jahr pro Unternehmen. Nach 12 Monaten verlängert sich der Team-Jahresplan automatisch zum veröffentlichten Preis und wird von dieser Karte abgebucht, außer du kündigst vorher. Wir erinnern dich {primero} und {ultimo} Tage vorher daran. Du kannst jederzeit auf deiner Kontoseite kündigen, und wenn du vor Ablauf der 12 Monate kündigst, zahlst du nichts.",
     yaPagan: "Hat deine Organisation schon einen bezahlten Plan? Dann kann dieser Link das kostenlose Jahr nicht starten: Schreib an support@bivelio.com, dann vereinbaren wir mit dir, wann es beginnt.",
     soporte: "Fragen? Schreib an support@bivelio.com.",
     ignorar: "Wenn du diese E-Mail nicht erwartet hast, ignoriere sie – es passiert nichts.",
@@ -154,7 +160,7 @@ export const ANO_GRATIS: Record<Idioma, PlantillaAnoGratis> = {
     ],
     boton: "Activer mon année gratuite",
     caduca: "Ce lien est personnel à cette adresse, ne sert qu’une fois et expire dans {dias} jours.",
-    fin: "Une année gratuite par entreprise. Au bout de 12 mois, le forfait Team annuel se renouvelle automatiquement à son prix publié et il est débité sur cette carte, sauf si vous l’annulez avant. Vous pouvez l’annuler à tout moment depuis votre page Compte et, si vous l’annulez avant la fin des 12 mois, vous ne payez rien.",
+    fin: "Une année gratuite par entreprise. Au bout de 12 mois, le forfait Team annuel se renouvelle automatiquement à son prix publié et il est débité sur cette carte, sauf si vous l’annulez avant. Nous vous le rappellerons {primero} et {ultimo} jours avant. Vous pouvez l’annuler à tout moment depuis votre page Compte et, si vous l’annulez avant la fin des 12 mois, vous ne payez rien.",
     yaPagan: "Votre organisation a déjà un forfait payant ? Ce lien ne peut alors pas démarrer l’année gratuite : écrivez à support@bivelio.com et nous conviendrons avec vous de sa date de début.",
     soporte: "Des questions ? Écrivez à support@bivelio.com.",
     ignorar: "Si vous n’attendiez pas cet e-mail, ignorez-le : il ne se passera rien.",
@@ -174,7 +180,7 @@ export const ANO_GRATIS: Record<Idioma, PlantillaAnoGratis> = {
     ],
     boton: "Aktifkan tahun gratis saya",
     caduca: "Tautan ini khusus untuk alamat email ini, hanya berlaku satu kali, dan kedaluwarsa dalam {dias} hari.",
-    fin: "Satu tahun gratis per perusahaan. Setelah 12 bulan, paket Team tahunan diperpanjang otomatis dengan harga yang dipublikasikan dan ditagihkan ke kartu tersebut, kecuali Anda membatalkannya sebelumnya. Anda dapat membatalkannya kapan saja dari halaman Akun Anda, dan jika Anda membatalkan sebelum 12 bulan berakhir, Anda tidak membayar apa pun.",
+    fin: "Satu tahun gratis per perusahaan. Setelah 12 bulan, paket Team tahunan diperpanjang otomatis dengan harga yang dipublikasikan dan ditagihkan ke kartu tersebut, kecuali Anda membatalkannya sebelumnya. Kami akan mengingatkan Anda {primero} dan {ultimo} hari sebelumnya. Anda dapat membatalkannya kapan saja dari halaman Akun Anda, dan jika Anda membatalkan sebelum 12 bulan berakhir, Anda tidak membayar apa pun.",
     yaPagan: "Organisasi Anda sudah memiliki paket berbayar? Maka tautan ini tidak dapat memulai tahun gratis: tulis ke support@bivelio.com dan kami akan menyepakati dengan Anda kapan tahun gratis Anda dimulai.",
     soporte: "Ada pertanyaan? Tulis ke support@bivelio.com.",
     ignorar: "Jika Anda tidak mengharapkan email ini, abaikan saja: tidak akan terjadi apa-apa.",
@@ -194,7 +200,7 @@ export const ANO_GRATIS: Record<Idioma, PlantillaAnoGratis> = {
     ],
     boton: "Attiva il mio anno gratuito",
     caduca: "Il link è personale per questo indirizzo, vale una sola volta e scade tra {dias} giorni.",
-    fin: "Un anno gratuito per azienda. Dopo 12 mesi, il piano Team annuale si rinnova automaticamente al prezzo pubblicato e viene addebitato su quella carta, a meno che tu non lo annulli prima. Puoi annullarlo quando vuoi dalla tua pagina Account e, se lo annulli prima che passino i 12 mesi, non paghi nulla.",
+    fin: "Un anno gratuito per azienda. Dopo 12 mesi, il piano Team annuale si rinnova automaticamente al prezzo pubblicato e viene addebitato su quella carta, a meno che tu non lo annulli prima. Te lo ricorderemo {primero} e {ultimo} giorni prima. Puoi annullarlo quando vuoi dalla tua pagina Account e, se lo annulli prima che passino i 12 mesi, non paghi nulla.",
     yaPagan: "La tua organizzazione ha già un piano a pagamento? Allora questo link non può avviare l’anno gratuito: scrivi a support@bivelio.com e concordiamo con te quando inizia.",
     soporte: "Domande? Scrivi a support@bivelio.com.",
     ignorar: "Se non aspettavi questa email, ignorala: non succederà niente.",
@@ -214,7 +220,7 @@ export const ANO_GRATIS: Record<Idioma, PlantillaAnoGratis> = {
     ],
     boton: "Mijn gratis jaar activeren",
     caduca: "De link is persoonlijk voor dit e-mailadres, werkt één keer en verloopt over {dias} dagen.",
-    fin: "Eén gratis jaar per bedrijf. Na 12 maanden wordt het jaarabonnement Team automatisch verlengd tegen de gepubliceerde prijs en van die kaart afgeschreven, tenzij je eerder opzegt. Je kunt op elk moment opzeggen via je accountpagina, en zeg je op voordat de 12 maanden voorbij zijn, dan betaal je niets.",
+    fin: "Eén gratis jaar per bedrijf. Na 12 maanden wordt het jaarabonnement Team automatisch verlengd tegen de gepubliceerde prijs en van die kaart afgeschreven, tenzij je eerder opzegt. We herinneren je er {primero} en {ultimo} dagen van tevoren aan. Je kunt op elk moment opzeggen via je accountpagina, en zeg je op voordat de 12 maanden voorbij zijn, dan betaal je niets.",
     yaPagan: "Heeft je organisatie al een betaald abonnement? Dan kan deze link het gratis jaar niet starten: mail naar support@bivelio.com, dan spreken we met je af wanneer het begint.",
     soporte: "Vragen? Schrijf naar support@bivelio.com.",
     ignorar: "Verwachtte je deze e-mail niet? Negeer hem dan: er gebeurt niets.",
@@ -234,7 +240,7 @@ export const ANO_GRATIS: Record<Idioma, PlantillaAnoGratis> = {
     ],
     boton: "Aktywuj mój darmowy rok",
     caduca: "Link jest osobisty dla tego adresu, działa raz i wygasa za {dias} dni.",
-    fin: "Jeden darmowy rok na firmę. Po 12 miesiącach roczny plan Team odnowi się automatycznie po opublikowanej cenie, a kwota zostanie pobrana z tej karty, chyba że wcześniej anulujesz plan. Możesz go anulować w każdej chwili na stronie Konto, a jeśli zrobisz to przed upływem 12 miesięcy, nic nie zapłacisz.",
+    fin: "Jeden darmowy rok na firmę. Po 12 miesiącach roczny plan Team odnowi się automatycznie po opublikowanej cenie, a kwota zostanie pobrana z tej karty, chyba że wcześniej anulujesz plan. Przypomnimy Ci o tym {primero} i {ultimo} dni wcześniej. Możesz go anulować w każdej chwili na stronie Konto, a jeśli zrobisz to przed upływem 12 miesięcy, nic nie zapłacisz.",
     yaPagan: "Twoja organizacja ma już płatny plan? W takim razie ten link nie może rozpocząć darmowego roku: napisz na support@bivelio.com, a ustalimy z Tobą, kiedy się zacznie.",
     soporte: "Pytania? Napisz na support@bivelio.com.",
     ignorar: "Jeśli nie spodziewasz się tej wiadomości, zignoruj ją: nic się nie stanie.",
@@ -254,7 +260,7 @@ export const ANO_GRATIS: Record<Idioma, PlantillaAnoGratis> = {
     ],
     boton: "Ativar o meu ano grátis",
     caduca: "O link é pessoal para este endereço, funciona uma vez e expira dentro de {dias} dias.",
-    fin: "Um ano grátis por empresa. Ao fim de 12 meses, o plano Team anual renova-se automaticamente ao preço publicado e é cobrado nesse cartão, a não ser que o canceles antes. Podes cancelar quando quiseres na tua página Conta e, se cancelares antes de passarem os 12 meses, não pagas nada.",
+    fin: "Um ano grátis por empresa. Ao fim de 12 meses, o plano Team anual renova-se automaticamente ao preço publicado e é cobrado nesse cartão, a não ser que o canceles antes. Vamos lembrar-te {primero} e {ultimo} dias antes. Podes cancelar quando quiseres na tua página Conta e, se cancelares antes de passarem os 12 meses, não pagas nada.",
     yaPagan: "A tua organização já tem um plano pago? Então este link não pode iniciar o ano grátis: escreve para support@bivelio.com e combinamos contigo quando começa.",
     soporte: "Dúvidas? Escreve para support@bivelio.com.",
     ignorar: "Se não estavas à espera deste e-mail, ignora-o: não vai acontecer nada.",
@@ -274,7 +280,7 @@ export const ANO_GRATIS: Record<Idioma, PlantillaAnoGratis> = {
     ],
     boton: "Ücretsiz yılımı etkinleştir",
     caduca: "Bağlantı bu e-posta adresine özeldir, bir kez çalışır ve {dias} gün içinde geçerliliğini yitirir.",
-    fin: "Şirket başına bir ücretsiz yıl. 12 ay sonra yıllık Team planı yayımlanan fiyatıyla otomatik olarak yenilenir ve daha önce iptal etmezsen ücret bu karttan alınır. Hesap sayfandan istediğin zaman iptal edebilirsin; 12 ay dolmadan iptal edersen hiçbir ücret ödemezsin.",
+    fin: "Şirket başına bir ücretsiz yıl. 12 ay sonra yıllık Team planı yayımlanan fiyatıyla otomatik olarak yenilenir ve daha önce iptal etmezsen ücret bu karttan alınır. Sana {primero} ve {ultimo} gün önce hatırlatacağız. Hesap sayfandan istediğin zaman iptal edebilirsin; 12 ay dolmadan iptal edersen hiçbir ücret ödemezsin.",
     yaPagan: "Kuruluşunun zaten ücretli bir planı mı var? O zaman bu bağlantı ücretsiz yılı başlatamaz: support@bivelio.com adresine yaz, ne zaman başlayacağını seninle birlikte belirleyelim.",
     soporte: "Sorun mu var? support@bivelio.com adresine yaz.",
     ignorar: "Bu e-postayı beklemiyorsan yok say: hiçbir şey olmaz.",
@@ -294,7 +300,7 @@ export const ANO_GRATIS: Record<Idioma, PlantillaAnoGratis> = {
     ],
     boton: "Kích hoạt năm miễn phí của tôi",
     caduca: "Liên kết này dành riêng cho địa chỉ email này, chỉ dùng được một lần và hết hạn sau {dias} ngày.",
-    fin: "Mỗi công ty một năm miễn phí. Sau 12 tháng, gói Team theo năm sẽ tự động gia hạn theo giá đã công bố và được trừ vào thẻ đó, trừ khi bạn huỷ trước. Bạn có thể huỷ bất cứ lúc nào trong trang Tài khoản, và nếu huỷ trước khi hết 12 tháng, bạn không phải trả gì.",
+    fin: "Mỗi công ty một năm miễn phí. Sau 12 tháng, gói Team theo năm sẽ tự động gia hạn theo giá đã công bố và được trừ vào thẻ đó, trừ khi bạn huỷ trước. Chúng tôi sẽ nhắc bạn {primero} ngày và {ultimo} ngày trước đó. Bạn có thể huỷ bất cứ lúc nào trong trang Tài khoản, và nếu huỷ trước khi hết 12 tháng, bạn không phải trả gì.",
     yaPagan: "Tổ chức của bạn đã có gói trả phí? Khi đó liên kết này không thể bắt đầu năm miễn phí: hãy viết cho support@bivelio.com và chúng tôi sẽ thống nhất với bạn thời điểm bắt đầu.",
     soporte: "Có câu hỏi? Hãy viết cho support@bivelio.com.",
     ignorar: "Nếu bạn không chờ đợi email này, hãy bỏ qua: sẽ không có gì xảy ra.",

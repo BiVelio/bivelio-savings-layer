@@ -164,6 +164,7 @@ export async function emitirYEnviar(
     enlace: enlaceDeActivacion(cx.origen, idioma, firmado.vale),
     dias: STARTUPS.diasDeValidez,
     asientos: STARTUPS.asientos,
+    avisos: STARTUPS.diasDeAviso,
     idioma,
   });
   const envio = await cx.enviar(correo, inv.email, `bvsala-startups-${firmado.valeId}`);

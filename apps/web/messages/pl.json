@@ -3142,6 +3142,7 @@
     "doneTitle": "Wniosek otrzymany",
     "done": "Dziękujemy. Jeśli Twój wniosek zostanie zatwierdzony, osobisty link aktywacyjny przyjdzie na adres {email}. Jeśli nie dostaniesz odpowiedzi, napisz na support@bivelio.com.",
     "terms": "Jeden darmowy rok na firmę. <privacy>Polityka prywatności</privacy>.",
+    "renewal": "Aby go aktywować, podajesz kartę debetową lub kredytową, która weryfikuje Twoją firmę; dziś płacisz {today}. Po 12 miesiącach roczny plan Team odnowi się automatycznie po opublikowanej cenie, chyba że wcześniej anulujesz plan. Przypomnimy Ci o tym {first} i {last} dni wcześniej.",
     "errors": {
       "empresa": "Wpisz nazwę swojej firmy.",
       "dominio": "Wpisz stronę swojej firmy, np. example.com.",

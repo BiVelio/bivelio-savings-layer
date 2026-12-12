@@ -3142,6 +3142,7 @@
     "doneTitle": "Başvuru alındı",
     "done": "Teşekkürler. Başvurunuz onaylanırsa kişisel etkinleştirme bağlantınız {email} adresine gelir. Bir haber alamazsanız support@bivelio.com adresine yazın.",
     "terms": "Şirket başına bir ücretsiz yıl. <privacy>Gizlilik politikası</privacy>.",
+    "renewal": "Etkinleştirmek için şirketinizi doğrulayan bir banka kartı ya da kredi kartı eklersiniz; bugün {today} ödersiniz. 12 ay sonra yıllık Team planı, yayımlanan fiyatıyla otomatik olarak yenilenir; daha önce iptal etmezseniz ücret bu karttan alınır. Size {first} ve {last} gün önce hatırlatacağız.",
     "errors": {
       "empresa": "Şirketinizin adını girin.",
       "dominio": "Şirketinizin web sitesini girin, örneğin example.com.",

@@ -3142,6 +3142,7 @@
     "doneTitle": "Sol·licitud rebuda",
     "done": "Gràcies. Si la teva sol·licitud s’aprova, el teu enllaç personal d’activació arribarà a {email}. Si no reps res, escriu-nos a support@bivelio.com.",
     "terms": "Un any gratuït per empresa. <privacy>Política de privadesa</privacy>.",
+    "renewal": "Per activar-lo, afegeixes una targeta de dèbit o de crèdit que verifica la teva empresa; avui pagues {today}. Al cap de 12 mesos, el pla Team anual es renova automàticament al seu preu publicat, tret que el cancel·lis abans. T’ho recordarem {first} i {last} dies abans.",
     "errors": {
       "empresa": "Escriu el nom de la teva empresa.",
       "dominio": "Escriu la web de la teva empresa, com example.com.",

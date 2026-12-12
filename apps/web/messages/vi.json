@@ -3142,6 +3142,7 @@
     "doneTitle": "Đã nhận yêu cầu",
     "done": "Cảm ơn bạn. Nếu yêu cầu được duyệt, liên kết kích hoạt cá nhân sẽ được gửi tới {email}. Nếu bạn không nhận được gì, hãy viết cho support@bivelio.com.",
     "terms": "Mỗi công ty một năm miễn phí. <privacy>Chính sách quyền riêng tư</privacy>.",
+    "renewal": "Để kích hoạt, bạn thêm một thẻ ghi nợ hoặc thẻ tín dụng để xác minh công ty; hôm nay bạn trả {today}. Sau 12 tháng, gói Team theo năm sẽ tự động gia hạn theo giá đã công bố, trừ khi bạn huỷ trước. Chúng tôi sẽ nhắc bạn {first} ngày và {last} ngày trước đó.",
     "errors": {
       "empresa": "Hãy nhập tên công ty của bạn.",
       "dominio": "Hãy nhập trang web công ty, ví dụ example.com.",

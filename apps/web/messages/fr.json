@@ -3142,6 +3142,7 @@
     "doneTitle": "Demande reçue",
     "done": "Merci. Si votre demande est approuvée, votre lien personnel d’activation arrivera à {email}. Si vous n’avez pas de nouvelles, écrivez à support@bivelio.com.",
     "terms": "Une année gratuite par entreprise. <privacy>Politique de confidentialité</privacy>.",
+    "renewal": "Pour l’activer, vous ajoutez une carte de débit ou de crédit qui vérifie votre entreprise ; aujourd’hui, vous payez {today}. Au bout de 12 mois, le forfait Team annuel se renouvelle automatiquement à son prix publié, sauf si vous l’annulez avant. Nous vous le rappellerons {first} et {last} jours avant.",
     "errors": {
       "empresa": "Saisissez le nom de votre entreprise.",
       "dominio": "Saisissez le site de votre entreprise, comme example.com.",

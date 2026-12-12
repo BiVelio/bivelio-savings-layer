@@ -3142,6 +3142,7 @@
     "doneTitle": "Aanvraag ontvangen",
     "done": "Bedankt. Als je aanvraag wordt goedgekeurd, komt je persoonlijke activatielink naar {email}. Hoor je niets, mail dan naar support@bivelio.com.",
     "terms": "Eén gratis jaar per bedrijf. <privacy>Privacybeleid</privacy>.",
+    "renewal": "Om het te activeren, voeg je een debit- of creditcard toe waarmee we je bedrijf verifiëren; vandaag betaal je {today}. Na 12 maanden wordt het jaarabonnement Team automatisch verlengd tegen de gepubliceerde prijs, tenzij je eerder opzegt. We herinneren je er {first} en {last} dagen van tevoren aan.",
     "errors": {
       "empresa": "Vul de naam van je bedrijf in.",
       "dominio": "Vul de website van je bedrijf in, zoals example.com.",

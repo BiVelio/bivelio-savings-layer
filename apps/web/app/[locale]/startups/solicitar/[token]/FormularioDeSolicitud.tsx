@@ -23,8 +23,24 @@ const ERRORES = new Set(["empresa", "dominio", "correo", "dominio_distinto", "co
  * dirección o nombre (un autorrelleno no lo toca). Si llega relleno, la
  * solicitud se guarda igual, marcada, y el emisor la ve aparte. El token va en
  * la ruta y no se pinta nunca.
+ *
+ * Antes de pedir, lo mismo que dirán el correo y la Cuenta (#688): activar pide
+ * una tarjeta (`hoy`: 0 en la moneda de Team anual, ya formateado) y a los 12
+ * meses el plan Team anual se renueva solo salvo que se cancele, con los avisos
+ * de `avisos` días antes (STARTUPS.diasDeAviso). Los dos los pasa la página:
+ * este componente es de cliente y no importa lib/billing/startups.ts.
  */
-export function FormularioDeSolicitud({ token, cookies }: { token: string; cookies?: CookiesDelAcceso }) {
+export function FormularioDeSolicitud({
+  token,
+  avisos,
+  hoy,
+  cookies,
+}: {
+  token: string;
+  avisos: readonly [number, number];
+  hoy: string;
+  cookies?: CookiesDelAcceso;
+}) {
   const t = useTranslations("startupsSolicitud");
   const locale = useLocale();
   const [empresa, setEmpresa] = useState("");
@@ -137,6 +153,7 @@ export function FormularioDeSolicitud({ token, cookies }: { token: string; cooki
           <Button className="acc-enviar" type="submit" variant="primary" size="xl" block loading={enviando}>
             {enviando ? t("sending") : t("submit")}
           </Button>
+          <p className="acc-legal">{t("renewal", { today: hoy, first: avisos[0], last: avisos[1] })}</p>
           <p className="acc-legal">
             {t.rich("terms", { privacy: (c) => <a href={`/${locale}/privacy`}>{c}</a> })}
           </p>

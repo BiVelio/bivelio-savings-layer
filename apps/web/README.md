@@ -151,7 +151,8 @@ from `lib/billing/startups.ts` (community code = `socio`, issuer = `emisor`).
   production.
 - **Pages**: `/<l>/dashboard/startups/consola/{invitaciones,solicitudes,comunidades,actividad}`
   (rail entry «Startups»). The manual link page `/<l>/dashboard/startups` stays;
-  it now says that it sends no email and links to the console.
+  it now says that it sends no email and links to the console, and below its
+  form it keeps the program history read from Stripe (#689).
 - **Routes** (POST with `{ accion, … }`, every other method 404):
   `/api/startups/consola/comunidades` (crear, editar, pausar, reanudar,
   enlace_nuevo, enlace_retirar), `/api/startups/consola/invitaciones` (invitar,
@@ -165,7 +166,12 @@ from `lib/billing/startups.ts` (community code = `socio`, issuer = `emisor`).
   be corrected while the community has no invitations; after that it is fixed,
   because it already travelled in a vale and in Stripe.
 - **Public form**: `/<l>/startups/solicitar/<token>` → `POST /api/startups/solicitar`.
-  No login; it names no community or partner. A hidden trap field with a name no
+  No login; it names no community or partner. Before anyone applies it says
+  what activating means, the same facts as the email and the Account page
+  (#688): a debit or credit card, €0 today (formatted from Team yearly's
+  currency, no Stripe call), automatic renewal at the published price after 12
+  months unless cancelled, and the reminders `STARTUPS.diasDeAviso` (30 and 7)
+  days before. A hidden trap field with a name no
   browser autofills (filled = stored but flagged, never auto-approved, shown in
   the queue), rate limits (5 per IP per 10 min before anything; 3 per email and
   per domain per day, counted only once the link and the data are valid; per
@@ -204,8 +210,11 @@ from `lib/billing/startups.ts` (community code = `socio`, issuer = `emisor`).
   replies to support), in the UnTwice shell and 12 locales, with numbered steps
   (sign in with this address and confirm it, activate as the owner, card on
   Stripe, €0 today) and what happens at month 12 (automatic renewal at the
-  published price unless cancelled; cancelling before costs nothing), the same
-  facts as the Account page since #688. An `Idempotency-Key` per vale.
+  published price unless cancelled; reminders 30 and 7 days before, from
+  `STARTUPS.diasDeAviso`; cancelling before costs nothing), the same facts as
+  the Account page since #688. An `Idempotency-Key` per vale. The reminders
+  themselves are not built yet (see the ⛔ above): the console email promises
+  them exactly as the Account page does.
   Rejecting an application sends nothing; the reason is only for the issuer.
 - **Never in logs**: email addresses. The audit table refuses any `@` (a CHECK).
 

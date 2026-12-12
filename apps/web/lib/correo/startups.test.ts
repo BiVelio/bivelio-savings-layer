@@ -12,12 +12,12 @@ import { ANO_GRATIS } from "./textos-startups";
  * (con el enlace personal y los pasos). Doce idiomas, el asunto fijo, lo que
  * escribe un tercero escapado, el enlace entero en el texto plano, los cinco
  * pasos numerados, lo mismo que la activación desde #688 (tarjeta, 0 € hoy,
- * renovación automática salvo que se cancele) y las palabras prohibidas de
+ * renovación automática salvo que se cancele, avisos 30 y 7 días antes) y las palabras prohibidas de
  * siempre fuera.
  */
 
 const ENLACE = "https://app.untwice.com/es/dashboard/account?vale=v1.eyJ2IjoxfQ.firma_de_pega-123";
-const base = { empresa: "Acme S.L.", enlace: ENLACE, dias: 14, asientos: 10 };
+const base = { empresa: "Acme S.L.", enlace: ENLACE, dias: 14, asientos: 10, avisos: STARTUPS.diasDeAviso };
 
 describe("el año gratis, en los doce idiomas", () => {
   it("los asuntos, fijos (nada que escriba un tercero)", () => {
@@ -44,7 +44,7 @@ describe("el año gratis, en los doce idiomas", () => {
       const c = componerAnoGratis({ ...base, idioma });
       const t = ANO_GRATIS[idioma];
       for (const parte of [c.html, c.texto]) {
-        expect(parte).not.toMatch(/undefined|\[object|\{(empresa|asientos|dias)\}/);
+        expect(parte).not.toMatch(/undefined|\[object|\{(empresa|asientos|dias|primero|ultimo)\}/);
         expect(parte).toContain("Acme S.L.");
         expect(parte).toContain(SOPORTE_STARTUPS);
         expect(parte).toContain("14");
@@ -63,6 +63,11 @@ describe("el año gratis, en los doce idiomas", () => {
       expect(t.pasos[3]).toMatch(/Stripe/);
       expect(t.pasos[3]).toMatch(/0\s?€|€\s?0/);
       expect(t.fin).toMatch(/12/);
+      // Los avisos de #688 (30 y 7 días antes), por parámetro: los de STARTUPS, no escritos a mano.
+      expect(t.fin).toContain("{primero}");
+      expect(t.fin).toContain("{ultimo}");
+      expect(t.fin).not.toMatch(/\b(30|7)\b/);
+      for (const parte of [c.html, c.texto]) expect(parte).toMatch(/\b30\b[^.]*\b7\b/);
       expect(c.texto).toContain(t.yaPagan);
       expect(c.html).toContain(`lang="${idioma}"`);
       // El botón lleva el enlace (escapado en el atributo) y el texto plano, entero.
@@ -99,7 +104,7 @@ describe("el año gratis, en los doce idiomas", () => {
         `Activate my free year:\n${ENLACE}`,
         "",
         "The link is personal to this email address, works once and expires in 14 days.",
-        "One free year per company. After 12 months, the Team yearly plan renews automatically at its published price and is charged to that card, unless you cancel before. You can cancel any time from your Account page, and if you cancel before the 12 months are up, you pay nothing.",
+        "One free year per company. After 12 months, the Team yearly plan renews automatically at its published price and is charged to that card, unless you cancel before. We'll remind you 30 and 7 days before. You can cancel any time from your Account page, and if you cancel before the 12 months are up, you pay nothing.",
         "Does your organization already have a paid plan? Then this link can't start the free year: write to support@bivelio.com and we'll agree its start with you.",
         "Questions? Write to support@bivelio.com.",
         "If you weren't expecting this email, ignore it: nothing will happen.",
@@ -123,7 +128,7 @@ describe("el año gratis, en los doce idiomas", () => {
         `Activar mi año gratis:\n${ENLACE}`,
         "",
         "El enlace es personal para esta dirección, sirve una sola vez y caduca en 14 días.",
-        "Un año gratis por empresa. A los 12 meses, el plan Team anual se renueva automáticamente a su precio publicado y se cobra en esa tarjeta, salvo que lo canceles antes. Puedes cancelarlo cuando quieras desde tu página de Cuenta y, si lo cancelas antes de que pasen los 12 meses, no pagas nada.",
+        "Un año gratis por empresa. A los 12 meses, el plan Team anual se renueva automáticamente a su precio publicado y se cobra en esa tarjeta, salvo que lo canceles antes. Te lo recordaremos 30 y 7 días antes. Puedes cancelarlo cuando quieras desde tu página de Cuenta y, si lo cancelas antes de que pasen los 12 meses, no pagas nada.",
         "¿Tu organización ya tiene un plan de pago? Entonces este enlace no puede empezar el año gratis: escríbenos a support@bivelio.com y acordamos contigo cuándo empieza.",
         "¿Dudas? Escribe a support@bivelio.com.",
         "Si no esperabas este correo, ignóralo: no pasará nada.",
@@ -137,17 +142,19 @@ describe("el año gratis, en los doce idiomas", () => {
     expect(en).toMatch(/debit or credit card/);
     expect(en).toMatch(/renews automatically at its published price/);
     expect(en).toMatch(/if you cancel before the 12 months are up, you pay nothing/);
+    expect(en).toMatch(/We'll remind you 30 and 7 days before/);
     expect(en).not.toMatch(/no card|without a card|Nothing is charged|payment method/i);
     const es = componerAnoGratis({ ...base, idioma: "es" }).texto;
     expect(es).toMatch(/tarjeta de débito o de crédito/);
     expect(es).toMatch(/se renueva automáticamente/);
+    expect(es).toMatch(/Te lo recordaremos 30 y 7 días antes/);
     expect(es).not.toMatch(/no hace falta tarjeta|sin tarjeta|No se cobra nada|método de pago/i);
   });
 
   // La activación que este correo explica: desde #688 (15447dff) pide tarjeta
-  // (`payment_method_collection: always`). Antes de rebasar sobre main esta
-  // rama aún tiene el checkout de #685 (sin tarjeta) y la prueba se salta;
-  // rebasada, comprueba que correo y checkout dicen lo mismo.
+  // (`payment_method_collection: always`, solo tarjeta) y se renueva sola. Con
+  // main ya fusionado la prueba no se salta nunca: si el checkout dejara de
+  // pedir tarjeta, correo y checkout dejarían de decir lo mismo y esto falla.
   const vale = firmarVale(
     { email: "ana@acme.io", socio: "p12", dominio: "acme.io", emisor: "33333333-3333-4333-8333-333333333333" },
     { secreto: "secreto-de-pega-para-las-pruebas-0123456789", ahora: Date.parse("2027-01-04T10:00:00Z") },
@@ -162,9 +169,12 @@ describe("el año gratis, en los doce idiomas", () => {
     successUrl: "https://app.untwice.com/ok",
     cancelUrl: "https://app.untwice.com/no",
   });
-  it.skipIf(sesion.payment_method_collection !== "always")("con el checkout de #688 (pide tarjeta), cada idioma del correo habla de la tarjeta en el paso de Stripe", () => {
+  it("con el checkout de #688 (pide tarjeta), cada idioma del correo habla de la tarjeta en el paso de Stripe", () => {
+    expect(sesion.payment_method_collection).toBe("always");
     expect(sesion.payment_method_types).toEqual(["card"]);
+    expect(sesion.subscription_data?.metadata).toMatchObject({ programa: STARTUPS.programa, renovacion: "automatica" });
     expect((STARTUPS as Record<string, unknown>).renovacion).toBe("automatica");
+    expect(STARTUPS.diasDeAviso).toEqual([30, 7]);
     for (const idioma of IDIOMAS) expect(ANO_GRATIS[idioma].pasos[3].length, idioma).toBeGreaterThan(40);
   });
 

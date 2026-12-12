@@ -3142,6 +3142,7 @@
     "doneTitle": "Permintaan diterima",
     "done": "Terima kasih. Jika permintaan Anda disetujui, tautan aktivasi pribadi Anda akan dikirim ke {email}. Jika Anda tidak menerima kabar, tulis ke support@bivelio.com.",
     "terms": "Satu tahun gratis per perusahaan. <privacy>Kebijakan privasi</privacy>.",
+    "renewal": "Untuk mengaktifkannya, Anda menambahkan kartu debit atau kartu kredit untuk memverifikasi perusahaan Anda; hari ini Anda membayar {today}. Setelah 12 bulan, paket Team tahunan diperpanjang otomatis dengan harga yang dipublikasikan, kecuali Anda membatalkannya sebelumnya. Kami akan mengingatkan Anda {first} dan {last} hari sebelumnya.",
     "errors": {
       "empresa": "Masukkan nama perusahaan Anda.",
       "dominio": "Masukkan situs web perusahaan Anda, misalnya example.com.",

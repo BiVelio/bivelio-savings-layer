@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { cookiesDelAcceso } from "@/app/components/acceso/cookies-del-acceso";
+import { PRECIOS_DE_LOS_PLANES } from "@/lib/billing/planes";
+import { STARTUPS } from "@/lib/billing/startups";
+import { formatearPrecio } from "@/lib/format/precio";
 import { admiteSolicitudes, consolaEncendida, esFormaDeToken, huellaDeToken } from "@/lib/startups/consola";
 import { repoDeSupabase } from "@/lib/startups/datos";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -47,5 +50,8 @@ export default async function PaginaDeSolicitud({ params }: { params: Promise<{ 
     console.error("[startups/solicitar] no se pudo leer la comunidad", { error: err instanceof Error ? err.name : "desconocido" });
   }
   if (!admite) notFound();
-  return <FormularioDeSolicitud token={crudo} cookies={await cookiesDelAcceso(locale)} />;
+  // Lo que se paga hoy al activar (#688): cero en la moneda de Team anual, la de
+  // la renovación. Sin leer Stripe: esta página es pública y no lo necesita.
+  const hoy = formatearPrecio(locale, { amount: 0, currency: PRECIOS_DE_LOS_PLANES.equipo.yearly.currency });
+  return <FormularioDeSolicitud token={crudo} avisos={STARTUPS.diasDeAviso} hoy={hoy} cookies={await cookiesDelAcceso(locale)} />;
 }

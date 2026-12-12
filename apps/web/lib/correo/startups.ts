@@ -34,6 +34,11 @@ export interface DatosAnoGratis {
   dias: number;
   /** Los asientos del programa (STARTUPS.asientos). */
   asientos: number;
+  /**
+   * Los días antes de la renovación en que avisamos, del primero al último
+   * (STARTUPS.diasDeAviso: 30 y 7). Los mismos que dice la página de Cuenta.
+   */
+  avisos: readonly [number, number];
   idioma: Idioma;
 }
 
@@ -58,7 +63,8 @@ export function componerAnoGratis(d: DatosAnoGratis, opciones: OpcionesCarcasa =
   const cuerpoHtml = `${rellenar(t.cuerpo, valores, escapar)}<br><br><b>${escapar(t.pasosTitulo)}</b><br>${pasosHtml}`;
   const cuerpoTexto = `${rellenar(sinNegritas(t.cuerpo), valores, (v) => v)}\n\n${t.pasosTitulo}\n${pasosTexto}`;
   const accion: AccionCorreo = { tipo: "boton", enlace: d.enlace, etiqueta: t.boton };
-  const letraPequena = [t.caduca.replace("{dias}", String(d.dias)), t.fin, t.yaPagan, t.soporte, t.ignorar];
+  const fin = rellenar(t.fin, { primero: String(d.avisos[0]), ultimo: String(d.avisos[1]) }, (v) => v);
+  const letraPequena = [t.caduca.replace("{dias}", String(d.dias)), fin, t.yaPagan, t.soporte, t.ignorar];
   const pie = { lema: k.lema, propiedad: PROPIEDAD[d.idioma] };
   const html = correoUntwice(
     {
