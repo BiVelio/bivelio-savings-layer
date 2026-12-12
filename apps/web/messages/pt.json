@@ -211,14 +211,15 @@
   "auth": {
     "signinTitle": "Iniciar sessão · UnTwice",
     "signupTitle": "Cria a tua conta · UnTwice",
+    "metaDescriptionSignin": "Inicia sessão na tua conta UnTwice Cloud: o teu painel mostra-te quanto poupas em IA, com um recibo de cada chamada.",
+    "metaDescriptionSignup": "Cria a tua conta UnTwice Cloud e começa grátis com o Measure, sem cartão. Reutiliza as respostas que já pagaste, com um recibo de cada chamada.",
     "welcomeBack": "Inicia sessão",
-    "loginSubtitle": "Uma só conta para UnTwice, BiVelio Shield e Privacy.",
-    "loginSubtitleSinSuite": "Entra com o teu email profissional.",
+    "loginSubtitle": "Entra para veres a tua poupança, as tuas chaves e o teu plano.",
     "newToBivelio": "Ainda não tens conta?",
     "createAnAccount": "Cria uma",
     "createYourAccount": "Cria a tua conta",
     "signupSubtitle": "Começa grátis com o Measure: sem cartão, até {seats} lugares e {requests} pedidos por dia.",
-    "alreadyHaveAccount": "Já tens conta no UnTwice, BiVelio Shield ou Privacy?",
+    "alreadyHaveAccount": "Já tens conta?",
     "signIn": "Iniciar sessão",
     "workEmail": "Email profissional",
     "emailPlaceholder": "tu@empresa.com",
@@ -286,13 +287,13 @@
     "successPlan": "Escolheste um plano: confirmas em Conta, no painel. Ainda não foi comprado nada.",
     "successInvite": "Levamos-te de volta ao teu convite para o aceitares.",
     "successContinue": "Continuar",
-    "alreadyHaveAccountPlain": "Já tens conta?",
     "crossSignIn": "Inicia sessão",
     "forgotShort": "Esqueceste-a?",
     "forgotShortSr": "Redefine a palavra-passe",
     "openSourceCta": "Instala o motor open source sem conta",
     "newPasswordHeading": "Escolhe uma palavra-passe nova",
     "newPasswordTitle": "Palavra-passe nova · UnTwice",
+    "metaDescriptionNewPassword": "Escolhe uma palavra-passe nova para a tua conta UnTwice Cloud.",
     "resetTabTitle": "Redefine a palavra-passe · UnTwice",
     "escena": {
       "linea1": "Porquê pagar",
@@ -301,7 +302,8 @@
     },
     "cabecera": {
       "idioma": "Idioma",
-      "portada": "UnTwice by BiVelio: ir para a página inicial"
+      "portada": "UnTwice by BiVelio: ir para a página inicial",
+      "tema": "Modo noturno"
     },
     "footerOwner": "O UnTwice é software propriedade da BiVelio Inc, EIN 35-2973094."
   },
@@ -538,8 +540,7 @@
     "account": {
       "metaTitle": "Conta · UnTwice",
       "eyebrow": "Conta",
-      "title": "A tua conta UnTwice",
-      "intro": "Uma só conta para toda a suite BiVelio."
+      "title": "A tua conta UnTwice"
     },
     "verdictHero": {
       "eyebrow": "A tua poupança · medida face à tua fatura",
@@ -856,8 +857,7 @@
     "accountPlanStrip": {
       "noActivePlan": "Sem plano ativo",
       "signedInAs": "sessão iniciada como",
-      "personalNote": "Pessoal — ainda não há nenhuma organização associada. Uma só conta BiVelio, partilhada em toda a suite.",
-      "personalNoteSinSuite": "Pessoal — ainda não há nenhuma organização associada.",
+      "personalNote": "Pessoal — ainda não há nenhuma organização associada.",
       "plan": "plano",
       "planBody": "A BV-SALA é open core — sem chave corre em modo Community; uma chave definida mas inválida continua fail-closed. A nuvem acrescenta o painel de equipa, a medição partilhada, os lugares e as licenças. Pro: {monthly} por lugar por mês ou {yearly} por lugar por ano. Team: {teamMonthly} por mês com {included} lugares incluídos. Sem comissão sobre a tua poupança. Um lugar é uma máquina ou identidade de serviço ativa, não uma pessoa.",
       "planBodyOffer": "<terms>Oferta Black Friday</terms>: −{pct} sobre estes preços {months, plural, one {no primeiro mês} other {nos # primeiros meses}} com pagamento mensal, ou na primeira fatura anual, se subscreveres até {until}, hora de Madrid.",

@@ -55,10 +55,12 @@ export default function robots(): MetadataRoute.Robots {
           "/licenses/", // endpoint público de revocaciones, es JSON firmado
           "/*/dashboard", // la aplicación, en cualquier idioma (sin sesión, 307 a /auth/refresh)
           // OJO: `/landing.html` NO va aquí, y es deliberado. Esa página se borró y
-          // su URL responde con un 301 hacia la landing buena. Un `Disallow` impediría
+          // su URL lleva, con una redirección permanente, a la landing buena (en
+          // savings, desde el 11-12-2026, un 308 de un día a untwice.com:
+          // `DIRECCIONES_VIEJAS`, lib/hosts/reglas.ts). Un `Disallow` impediría
           // rastrearla, así que Googlebot nunca vería la redirección y la URL vieja
-          // podría quedarse en el índice sin contenido. Un 301 ya es la instrucción
-          // más fuerte que existe para retirarla.
+          // podría quedarse en el índice sin contenido. Una redirección permanente
+          // ya es la instrucción más fuerte que existe para retirarla.
         ],
       },
     ],

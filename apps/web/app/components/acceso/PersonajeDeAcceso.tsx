@@ -25,9 +25,8 @@ export function PersonajeDeAcceso({ nombre, className }: { nombre: PersonajeDeUn
 /**
  * LA CABEZA DE LA TARJETA: el titular (el único `<h1>` de la pantalla), su
  * entradilla y, en el móvil, un personaje entero a la derecha que no suma
- * alto (acceso.css, `.acc-personaje`). `sub` llega ya pintado: la entradilla
- * de la entrada depende de un interruptor que solo lee el servidor
- * (cuentaCompartidaConLaSuite) y la del alta se retira con un plan elegido.
+ * alto (acceso.css, `.acc-personaje`). `sub` llega ya pintado: cada página
+ * pone su entradilla, y la del alta se retira con un plan elegido.
  *
  * El titular admite el foco por programa (`tabIndex={-1}`): al cambiar de
  * vista dentro de la misma página (la de «¿La olvidaste?»), el foco va a él.

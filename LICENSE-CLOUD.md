@@ -1,6 +1,8 @@
 BiVelio Inc. — BV-SALA Cloud Services Terms (LICENSE-CLOUD.md)
 
 Copyright (c) 2026 BiVelio Inc. All Rights Reserved.
+UnTwice (formerly BiVelio Savings Layer; engine: BV-SALA) is software owned by
+BiVelio Inc, EIN 35-2973094.
 
 IMPORTANT — READ BEFORE USE. The "@bivelio/savings-layer" package (BV-SALA) is
 published under the Apache License, Version 2.0 (see LICENSE): the SDK, the local
@@ -121,10 +123,10 @@ without one.
    (c) BiVelio uses this data to operate licensing and revocation, show your
    dashboard, count billable seats, and calculate the fees in Section 6. Each
    field, and how long BiVelio keeps it, is further described at
-   https://savings.bivelio.com/privacy.
+   https://untwice.com/privacy/.
 
 6. FEES. Your subscription is subject to BiVelio's pricing as published at
-   https://savings.bivelio.com/pricing (the "Published Pricing") for each billing
+   https://untwice.com/pricing/ (the "Published Pricing") for each billing
    period:
    (a) a subscription fee, per seat or for a plan that includes a number of seats,
    payable whether or not the Software produces any saving; and (b) only if your

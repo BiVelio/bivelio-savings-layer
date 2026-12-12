@@ -1,6 +1,21 @@
 # Changelog
 
-## Unreleased
+## 1.2.7 — 2026-12-11 — BiVelio Savings Layer is now UnTwice
+
+UnTwice by BiVelio is the new name of BiVelio Savings Layer. The engine is still
+BV-SALA, and the packages keep their names: `@bivelio/savings-layer` on npm (`bvsala`
+on the command line) and `bivelio-savings-layer` on PyPI (`import bvsala`). UnTwice is
+software owned by BiVelio Inc, EIN 35-2973094.
+
+No saving lever changed: what is sent to the provider, the caches, the trimming and
+what a key unlocks behave as in 1.2.5. What changes is what people read: links (one of
+them inside the report, `report.measure.upgradeUrl`), names and the package pages.
+
+1.2.6 was never published to npm or PyPI: its README fix (below) reaches users in
+1.2.7. Upgrading from 1.2.5, there is nothing to change in your code. Upgrading from
+1.2.3, also read the 1.2.5 and 1.2.4 entries in CHANGELOG.md.
+
+### Changed
 
 - **Links go to UnTwice.** What the SDK, the `bvsala` gateway and `init` print, the README
   and the npm and PyPI metadata now send people to untwice.com (website, pricing,
@@ -8,14 +23,78 @@
   `report.measure.upgradeUrl` is now `https://app.untwice.com/dashboard/account`.
   The license and metering API keeps its address, savings.bivelio.com: installed
   versions, and the `licenseServerUrl` already in your code, keep working unchanged.
+- **`bvsala --help` cites the source of its 2.49 % figure**: the dated report
+  `docs/benchmarks/2026-10-03/ttl.md` on GitHub (written in Spanish), where 1.2.5
+  linked savings.bivelio.com/en/benchmarks. Its last line is now `More: untwice.com`.
+- **"UnTwice Cloud", not "Savings Cloud".** The comment that `init` prints above the
+  three optional cloud lines, its note on `BIVELIO_LICENSE_KEY` and the closing hint of
+  `bvsala skill` now name the optional cloud "UnTwice Cloud". Only the words change.
+- **The command line names UnTwice.** The first line of `bvsala --help` is now
+  `bvsala 1.2.7 — UnTwice by BiVelio (engine: BV-SALA)` and the header of `bvsala init`
+  is `bvsala init · UnTwice by BiVelio 1.2.7`; both said "BiVelio Savings Layer". The
+  read-only MCP server of `bvsala mcp` gives "UnTwice by BiVelio (local, read-only)" as
+  its title (its name is still `bvsala`), and the files `init` writes open with
+  "UnTwice by BiVelio:" in their first comment line. Only the words change.
+
+### Documentation
+
+- **The README presents UnTwice.** It opens with the UnTwice banner and announcement,
+  links untwice.com and app.untwice.com, and adds the Peerlist "#1 Project of the
+  Week" badge and a thank-you section. It now says plainly that today only the
+  TypeScript SDK serves repeated calls from its cache; the local gateway measures by
+  default (it has no cache, and shares one answer between identical requests in
+  flight only if you switch on coalescing), and the Python package measures through
+  the gateway. Cloud prices are stated as final prices for businesses, with no VAT
+  added at checkout. The setup examples say "UnTwice Cloud" instead of "Savings
+  Cloud", and so does the Codex guide in `docs/terminales/`. "Where it installs" no
+  longer shows a diagram image loaded from savings.bivelio.com; the paragraph under it
+  already says the same in words (your application → BV-SALA → provider API).
+- **From 1.2.6, which was never published.** The README no longer says that saving
+  with a Measure key is "new in 1.2.4": 1.2.4 was never published either, so it says
+  to update to 1.2.5 or later.
+- **Package pages.** The npm description and keywords present UnTwice by BiVelio
+  (formerly BiVelio Savings Layer; engine: BV-SALA), with untwice.com as homepage. On
+  PyPI, the description, keywords and README present UnTwice too, and the project
+  links point to untwice.com (homepage, pricing, privacy) and to CHANGELOG.md. The
+  Python module docstring says the same.
+- **On PyPI, the page shows the same README as GitHub and npm**, whole and in the
+  same order, images included, with a short section for the Python client after the
+  announcement and the Python client reference (API, examples, requirements, errors)
+  at the end. The short section says that pip installs the client only: the gateway
+  and the `bvsala` command that the rest of the page uses come from the npm package.
+  `scripts/readme-pypi.ts` builds the page from README.md and
+  `packages/python/README-python.md`, and a test fails if the two drift apart. The
+  PyPI project links add Documentation (that page on GitHub) and Issues, and the npm
+  package is listed as "TypeScript SDK and gateway (npm)"; the keywords add
+  `observability`, as on npm, and `gateway`; the classifiers add
+  `Environment :: Console`, `Framework :: AsyncIO`, `Natural Language :: English`,
+  `Topic :: Scientific/Engineering :: Artificial Intelligence` and
+  `Topic :: System :: Monitoring`. This changes the PyPI page only: npm 1.2.7 was
+  already published with this README.
+- **NOTICE presents UnTwice.** Its first line is now "UnTwice by BiVelio (formerly
+  BiVelio Savings Layer; engine: BV-SALA)", where it said "BiVelio Savings Layer
+  (BV-SALA)"; under the copyright line it states that UnTwice is software owned by
+  BiVelio Inc, EIN 35-2973094; and it lists "UnTwice", its route mark and its
+  "UnTwice." wordmark among BiVelio Inc's trademarks.
+- **LICENSE-CLOUD.md cites the pricing and privacy pages on untwice.com.** Section 5
+  now points to https://untwice.com/privacy/ and Section 6 (the "Published Pricing")
+  to https://untwice.com/pricing/, where those pages live; the old savings.bivelio.com
+  addresses redirect there. Under the copyright line it now states that UnTwice
+  (formerly BiVelio Savings Layer; engine: BV-SALA) is software owned by BiVelio Inc,
+  EIN 35-2973094. No other wording changes.
+
+The Python client is also 1.2.7. Its code is the same as in 1.2.5; only its version,
+its docstring, its README and its PyPI metadata change.
 
 ## 1.2.6 — 2026-11-23 — documentation only
 
-No code changes: same surface as 1.2.5. This release refreshes the README that npm
-shows. The one published with 1.2.5 said that saving with a Measure key was "new in
-1.2.4", but 1.2.4 was never published: those changes reached users in 1.2.5, and the
-README now says so. The Python client moves to 1.2.6 only to keep the two versions
-the same; its README does not change.
+1.2.6 was never published to npm or PyPI: its changes reach users in 1.2.7.
+
+No code changes: same surface as 1.2.5. This release was meant to refresh the README
+that npm shows. The one published with 1.2.5 said that saving with a Measure key was
+"new in 1.2.4", but 1.2.4 was never published: those changes reached users in 1.2.5,
+and the 1.2.6 README said so. The Python client moved to 1.2.6 only to keep the two
+versions the same; its README did not change.
 
 Upgrading from 1.2.3, read the 1.2.5 and 1.2.4 entries below.
 

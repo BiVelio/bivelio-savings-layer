@@ -9,11 +9,11 @@ import { gemelaEnElSitioPublico } from "@/lib/hosts/reglas";
  * y mientras el servidor pinta, que no sabe el host— es el de next-intl con
  * las mismas props, salvo los enlaces de CUENTA con la fase 3A encendida (un
  * `<a>` normal; en savings, directo a app.untwice.com) y, desde la fase 4,
- * los enlaces a una página que ya se ha mudado a untwice.com (un `<a>` normal
- * a la misma ruta, que el 308 lleva). En app.untwice.com
+ * los enlaces a la portada o a una página que ya se ha mudado a untwice.com
+ * (un `<a>` normal directo a su gemela). En app.untwice.com
  * cambian los enlaces a la portada (salen a untwice.com) y los de páginas
- * públicas (un `<a>` normal, sin Next, en otra pestaña, con el aviso de la
- * pestaña nueva para el lector de pantalla).
+ * públicas (un `<a>` normal a su gemela, sin Next, en otra pestaña, con el
+ * aviso de la pestaña nueva para el lector de pantalla).
  */
 
 let host: string | null = null;
@@ -128,27 +128,30 @@ describe("fuera de app.untwice.com, con la 3A ENCENDIDA (H6, AUTH-M2)", () => {
   });
 });
 
-describe("fase 4: fuera de app.untwice.com, un enlace a una página que YA se ha mudado a untwice.com es un <a> normal a la MISMA ruta, en la misma pestaña, sin el Link de Next; las que esperasen a su gemela (hoy, ninguna) seguirían con el Link", () => {
-  // En savings, el Link de Next la precargaría con `fetch`, recibiría el 308 a
-  // untwice.com y la CSP (`connect-src`) lo bloquearía. Con el `<a>`, el
-  // navegador sigue el 308; en desarrollo y en los previews, se sirve ahí.
-  // Cuál se ha mudado lo dice la tabla de lib/hosts/reglas.ts (y lo fija,
-  // escrito a mano, hosts-y-redirecciones.test.ts): esta prueba vale para los
-  // dos estados de cada página.
+describe("fase 4: fuera de app.untwice.com y mientras el servidor pinta (host desconocido), un enlace a la portada o a una página que YA se ha mudado a untwice.com es un <a> normal DIRECTO a su gemela, en la misma pestaña, sin el Link de Next; las que esperasen a su gemela (hoy, ninguna) seguirían con el Link", () => {
+  // Directo, sin el 308 de savings ni el fetch del Link de Next que la CSP
+  // bloquea. Y es lo que ve app.untwice.com en el primer HTML de sus páginas
+  // estáticas (acceso, alta), antes de hidratar: con la ruta relativa de
+  // antes, «Instala el motor open source sin cuenta» (`/es/#sdk-install`)
+  // acababa en el acceso. Cuál se ha mudado lo dice la tabla de
+  // lib/hosts/reglas.ts (y lo fija, escrito a mano,
+  // hosts-y-redirecciones.test.ts): esta prueba vale para los dos estados.
   const DE_LA_TABLA: [Record<string, unknown>, string, string][] = [
-    [{ href: "/", className: "acc-volver" }, "/", '<a class="acc-volver" href="/es/">Inicio</a>'],
-    [{ href: "/#offers", className: "nav-link", "aria-current": "page" }, "/", '<a class="nav-link" aria-current="page" href="/es/#offers">Inicio</a>'],
-    [{ href: "/how-it-works", prefetch: true }, "/how-it-works", '<a href="/es/how-it-works">Inicio</a>'],
-    [{ href: "/pricing#oferta" }, "/pricing", '<a href="/es/pricing#oferta">Inicio</a>'],
-    [{ href: "/privacy", className: "foot-link" }, "/privacy", '<a class="foot-link" href="/es/privacy">Inicio</a>'],
-    [{ href: "/benchmarks" }, "/benchmarks", '<a href="/es/benchmarks">Inicio</a>'],
-    [{ href: "/kit", className: "x" }, "/kit", '<a class="x" href="/es/kit">Inicio</a>'],
-    [{ href: "/guides" }, "/guides", '<a href="/es/guides">Inicio</a>'],
-    [{ href: "/guides/reduce-openai-api-costs" }, "/guides/reduce-openai-api-costs", '<a href="/es/guides/reduce-openai-api-costs">Inicio</a>'],
-    [{ href: { pathname: "/paper" } }, "/paper", '<a href="/es/paper">Inicio</a>'],
-    [{ href: "/migrate-to-0.5" }, "/migrate-to-0.5", '<a href="/es/migrate-to-0.5">Inicio</a>'],
+    [{ href: "/", className: "acc-volver" }, "/", '<a class="acc-volver" href="https://untwice.com/es/">Inicio</a>'],
+    [{ href: "/#offers", className: "nav-link", "aria-current": "page" }, "/", '<a class="nav-link" aria-current="page" href="https://untwice.com/es/#offers">Inicio</a>'],
+    [{ href: "/#sdk-install" }, "/", '<a href="https://untwice.com/es/#sdk-install">Inicio</a>'],
+    [{ href: "/how-it-works", prefetch: true }, "/how-it-works", '<a href="https://untwice.com/es/how-it-works/">Inicio</a>'],
+    [{ href: "/pricing#oferta" }, "/pricing", '<a href="https://untwice.com/es/pricing/#oferta">Inicio</a>'],
+    [{ href: "/privacy", className: "foot-link" }, "/privacy", '<a class="foot-link" href="https://untwice.com/es/privacy/">Inicio</a>'],
+    [{ href: "/benchmarks" }, "/benchmarks", '<a href="https://untwice.com/es/benchmarks/">Inicio</a>'],
+    [{ href: "/kit", className: "x" }, "/kit", '<a class="x" href="https://untwice.com/es/kit/">Inicio</a>'],
+    [{ href: "/guides" }, "/guides", '<a href="https://untwice.com/es/guides/">Inicio</a>'],
+    [{ href: "/guides/reduce-openai-api-costs" }, "/guides/reduce-openai-api-costs", '<a href="https://untwice.com/es/guides/reduce-openai-api-costs/">Inicio</a>'],
+    [{ href: { pathname: "/paper" } }, "/paper", '<a href="https://untwice.com/es/paper/">Inicio</a>'],
+    [{ href: { pathname: "/pricing", hash: "oferta" } }, "/pricing", '<a href="https://untwice.com/es/pricing/#oferta">Inicio</a>'],
+    [{ href: "/migrate-to-0.5" }, "/migrate-to-0.5", '<a href="https://untwice.com/es/migrate-to-0.5">Inicio</a>'],
   ];
-  const mudada = (ruta: string) => gemelaEnElSitioPublico(ruta, "") !== null;
+  const mudada = (ruta: string) => gemelaEnElSitioPublico(`/es${ruta === "/" ? "" : ruta}`, "") !== null;
 
   it("desde el 11-12-2026 (UnTwice #17) todas las de la tabla se han mudado: ninguna sigue con el Link", () => {
     for (const [, ruta] of DE_LA_TABLA) expect(mudada(ruta), ruta).toBe(true);
@@ -173,7 +176,16 @@ describe("fase 4: fuera de app.untwice.com, un enlace a una página que YA se ha
     });
   }
 
-  it("en app.untwice.com, lo de antes: la portada sale a untwice.com (en, es, ca y fr, a la suya) y las públicas se abren en otra pestaña", () => {
+  it("el idioma es el de la página o el que pida el enlace; los que untwice.com no publica (todos menos en, es, ca y fr) van a la inglesa", () => {
+    idioma = "de";
+    expect(pintar({ href: "/#sdk-install" })).toBe('<a href="https://untwice.com/en/#sdk-install">Inicio</a>');
+    expect(pintar({ href: "/pricing#oferta" })).toBe('<a href="https://untwice.com/en/pricing/#oferta">Inicio</a>');
+    idioma = "ca";
+    expect(pintar({ href: "/#sdk-install" })).toBe('<a href="https://untwice.com/ca/#sdk-install">Inicio</a>');
+    expect(pintar({ href: "/pricing", locale: "fr" })).toBe('<a href="https://untwice.com/fr/pricing/">Inicio</a>');
+  });
+
+  it("en app.untwice.com, el mismo destino: la portada sale a untwice.com (en, es, ca y fr, a la suya) y las públicas se abren en otra pestaña", () => {
     host = "app.untwice.com";
     expect(pintar({ href: "/" })).toBe('<a href="https://untwice.com/es/">Inicio</a>');
     idioma = "ca";
@@ -181,8 +193,12 @@ describe("fase 4: fuera de app.untwice.com, un enlace a una página que YA se ha
     idioma = "de";
     expect(pintar({ href: "/" })).toBe('<a href="https://untwice.com/en/">Inicio</a>');
     idioma = "es";
-    expect(pintar({ href: "/how-it-works" })).toBe('<a target="_blank" rel="noopener" href="/es/how-it-works">Inicio<span class="sr-only"> (se abre en una pestaña nueva)</span></a>');
-    expect(pintar({ href: "/benchmarks" })).toBe('<a target="_blank" rel="noopener" href="/es/benchmarks">Inicio<span class="sr-only"> (se abre en una pestaña nueva)</span></a>');
+    expect(pintar({ href: "/how-it-works" })).toBe(
+      '<a target="_blank" rel="noopener" href="https://untwice.com/es/how-it-works/">Inicio<span class="sr-only"> (se abre en una pestaña nueva)</span></a>',
+    );
+    expect(pintar({ href: "/benchmarks" })).toBe(
+      '<a target="_blank" rel="noopener" href="https://untwice.com/es/benchmarks/">Inicio<span class="sr-only"> (se abre en una pestaña nueva)</span></a>',
+    );
   });
 });
 
@@ -197,6 +213,7 @@ describe("en app.untwice.com", () => {
       '<a class="nav-link" aria-current="page" href="https://untwice.com/es/#offers">Inicio</a>',
     );
     expect(pintar({ href: { pathname: "/" } })).toBe('<a href="https://untwice.com/es/">Inicio</a>');
+    expect(pintar({ href: { pathname: "/", hash: "sdk-install" } })).toBe('<a href="https://untwice.com/es/#sdk-install">Inicio</a>');
     expect(pintados).toHaveLength(0);
   });
 
@@ -215,33 +232,46 @@ describe("en app.untwice.com", () => {
   /** El aviso de la pestaña nueva para el lector de pantalla (`nav.newTab`), tras el contenido. */
   const AVISO = '<span class="sr-only"> (se abre en una pestaña nueva)</span>';
 
-  it("un enlace a una página pública es un <a> normal a la MISMA ruta (la lleva el 307), sin el Link de Next, y EN OTRA PESTAÑA (AUTH-M1), avisándolo", () => {
-    for (const href of ["/pricing", "/pricing#oferta", "/how-it-works", "/benchmarks", "/privacy", "/guides/una-guia"]) {
-      expect(pintar({ href, className: "x", prefetch: true }), href).toBe(`<a class="x" ${NUEVA} href="/es${href}">Inicio${AVISO}</a>`);
+  it("un enlace a una página pública es un <a> normal DIRECTO a su gemela de untwice.com (sin el 307), sin el Link de Next, y EN OTRA PESTAÑA (AUTH-M1), avisándolo", () => {
+    const GEMELAS: [string, string][] = [
+      ["/pricing", "https://untwice.com/es/pricing/"],
+      ["/pricing#oferta", "https://untwice.com/es/pricing/#oferta"],
+      ["/how-it-works", "https://untwice.com/es/how-it-works/"],
+      ["/benchmarks", "https://untwice.com/es/benchmarks/"],
+      ["/privacy", "https://untwice.com/es/privacy/"],
+      ["/migrate-to-0.5", "https://untwice.com/es/migrate-to-0.5"],
+    ];
+    for (const [href, gemela] of GEMELAS) {
+      expect(pintar({ href, className: "x", prefetch: true }), href).toBe(`<a class="x" ${NUEVA} href="${gemela}">Inicio${AVISO}</a>`);
     }
     idioma = "ca";
-    expect(pintar({ href: "/pricing" })).toBe(`<a ${NUEVA} href="/ca/pricing">Inicio${AVISO}</a>`);
-    expect(pintar({ href: "/pricing", locale: "fr" })).toBe(`<a ${NUEVA} href="/fr/pricing">Inicio${AVISO}</a>`);
-    // Un objeto también.
+    expect(pintar({ href: "/pricing" })).toBe(`<a ${NUEVA} href="https://untwice.com/ca/pricing/">Inicio${AVISO}</a>`);
+    expect(pintar({ href: "/pricing", locale: "fr" })).toBe(`<a ${NUEVA} href="https://untwice.com/fr/pricing/">Inicio${AVISO}</a>`);
+    idioma = "it";
+    expect(pintar({ href: "/privacy#website" })).toBe(`<a ${NUEVA} href="https://untwice.com/en/privacy/#website">Inicio${AVISO}</a>`);
+    // Un objeto también, con su ancla.
     idioma = "es";
-    expect(pintar({ href: { pathname: "/pricing", hash: "oferta" } })).toBe(`<a ${NUEVA} href="/es/pricing#oferta">Inicio${AVISO}</a>`);
+    expect(pintar({ href: { pathname: "/pricing", hash: "oferta" } })).toBe(`<a ${NUEVA} href="https://untwice.com/es/pricing/#oferta">Inicio${AVISO}</a>`);
+    // Lo que no tiene gemela (una guía que no existe): a la misma ruta, que el 307 lleva.
+    expect(pintar({ href: "/guides/una-guia" })).toBe(`<a ${NUEVA} href="/es/guides/una-guia">Inicio${AVISO}</a>`);
     expect(pintados).toHaveLength(0);
   });
 
   it("las condiciones junto al botón de pagar, con su aria-label: el aviso va detrás de la etiqueta (el contenido no se lee)", () => {
     // BillingButtons, AccountPlanStrip, PlanElegidoNotice.
     expect(pintar({ href: "/pricing#oferta", "aria-label": "Condiciones de la oferta" })).toBe(
-      `<a aria-label="Condiciones de la oferta (se abre en una pestaña nueva)" ${NUEVA} href="/es/pricing#oferta">Inicio</a>`,
+      `<a aria-label="Condiciones de la oferta (se abre en una pestaña nueva)" ${NUEVA} href="https://untwice.com/es/pricing/#oferta">Inicio</a>`,
     );
     // Sin aria-label, en un texto enriquecido («… las condiciones»): el aviso tras el contenido.
-    expect(pintar({ href: "/pricing#oferta" })).toBe(`<a ${NUEVA} href="/es/pricing#oferta">Inicio${AVISO}</a>`);
+    expect(pintar({ href: "/pricing#oferta" })).toBe(`<a ${NUEVA} href="https://untwice.com/es/pricing/#oferta">Inicio${AVISO}</a>`);
   });
 
   it("si el enlace ya trae su target/rel, se respetan, y el aviso es cosa suya", () => {
+    // PlanElegidoEnAlta (el alta con un plan elegido).
     expect(pintar({ href: "/pricing#oferta", target: "_blank", rel: "noopener noreferrer" })).toBe(
-      '<a target="_blank" rel="noopener noreferrer" href="/es/pricing#oferta">Inicio</a>',
+      '<a target="_blank" rel="noopener noreferrer" href="https://untwice.com/es/pricing/#oferta">Inicio</a>',
     );
-    expect(pintar({ href: "/pricing", target: "_self" })).toBe('<a target="_self" rel="noopener" href="/es/pricing">Inicio</a>');
+    expect(pintar({ href: "/pricing", target: "_self" })).toBe('<a target="_self" rel="noopener" href="https://untwice.com/es/pricing/">Inicio</a>');
   });
 
   it("la portada y los enlaces de cuenta no llevan aviso: no abren otra pestaña", () => {

@@ -211,14 +211,15 @@
   "auth": {
     "signinTitle": "Inicia la sessió · UnTwice",
     "signupTitle": "Crea el teu compte · UnTwice",
+    "metaDescriptionSignin": "Inicia la sessió al teu compte d'UnTwice Cloud: el teu tauler et mostra el que estalvies en IA, amb un rebut de cada crida.",
+    "metaDescriptionSignup": "Crea el teu compte d'UnTwice Cloud i comença gratis amb Measure, sense targeta. Reutilitza les respostes que ja vas pagar, amb un rebut de cada crida.",
     "welcomeBack": "Inicia la sessió",
-    "loginSubtitle": "Un sol compte per a UnTwice, BiVelio Shield i Privacy.",
-    "loginSubtitleSinSuite": "Entra amb el teu correu de la feina.",
+    "loginSubtitle": "Entra per veure el teu estalvi, les teves claus i el teu pla.",
     "newToBivelio": "Encara no tens compte?",
     "createAnAccount": "Crea'n un",
     "createYourAccount": "Crea el teu compte",
     "signupSubtitle": "Comença gratis amb Measure: sense targeta, fins a {seats} seients i {requests} peticions al dia.",
-    "alreadyHaveAccount": "Ja tens compte d'UnTwice, BiVelio Shield o Privacy?",
+    "alreadyHaveAccount": "Ja tens compte?",
     "signIn": "Inicia la sessió",
     "workEmail": "Correu de la feina",
     "emailPlaceholder": "tu@empresa.com",
@@ -286,13 +287,13 @@
     "successPlan": "Has triat un pla: el confirmes a Compte, dins del panell. Encara no s'ha comprat res.",
     "successInvite": "Et tornem a la teva invitació perquè l'acceptis.",
     "successContinue": "Continua",
-    "alreadyHaveAccountPlain": "Ja tens compte?",
     "crossSignIn": "Inicia la sessió",
     "forgotShort": "L'has oblidada?",
     "forgotShortSr": "Restableix la contrasenya",
     "openSourceCta": "Instal·la el motor open source sense compte",
     "newPasswordHeading": "Tria una contrasenya nova",
     "newPasswordTitle": "Contrasenya nova · UnTwice",
+    "metaDescriptionNewPassword": "Tria una contrasenya nova per al teu compte d'UnTwice Cloud.",
     "resetTabTitle": "Restableix la contrasenya · UnTwice",
     "escena": {
       "linea1": "Per què pagar",
@@ -301,7 +302,8 @@
     },
     "cabecera": {
       "idioma": "Idioma",
-      "portada": "UnTwice by BiVelio: ves a la portada"
+      "portada": "UnTwice by BiVelio: ves a la portada",
+      "tema": "Mode nit"
     },
     "footerOwner": "UnTwice és programari propietat de BiVelio Inc, EIN 35-2973094."
   },
@@ -538,8 +540,7 @@
     "account": {
       "metaTitle": "Compte · UnTwice",
       "eyebrow": "Compte",
-      "title": "El teu compte d'UnTwice",
-      "intro": "Un sol compte per a tota la suite de BiVelio."
+      "title": "El teu compte d'UnTwice"
     },
     "verdictHero": {
       "eyebrow": "El teu estalvi · mesurat contra la teva factura",
@@ -856,8 +857,7 @@
     "accountPlanStrip": {
       "noActivePlan": "Sense pla actiu",
       "signedInAs": "sessió iniciada com a",
-      "personalNote": "Personal: encara no hi ha cap organització vinculada. Un sol compte de BiVelio, compartit a tota la suite.",
-      "personalNoteSinSuite": "Personal: encara no hi ha cap organització vinculada.",
+      "personalNote": "Personal: encara no hi ha cap organització vinculada.",
       "plan": "pla",
       "planBody": "BV-SALA és open core — sense clau corre en mode Community; una clau posada però invàlida continua fail-closed. El núvol afegeix el tauler d'equip, el mesurament compartit, els seients i les llicències. Pro: {monthly} per seient al mes o {yearly} per seient a l'any. Team: {teamMonthly} al mes amb {included} seients inclosos. Sense comissió sobre el teu estalvi. Un seient és una màquina o identitat de servei activa, no una persona.",
       "planBodyOffer": "<terms>Oferta Black Friday</terms>: −{pct} sobre aquests preus {months, plural, one {el primer mes} other {els # primers mesos}} amb pagament mensual, o a la primera factura anual, si contractes fins al {until}, hora de Madrid.",

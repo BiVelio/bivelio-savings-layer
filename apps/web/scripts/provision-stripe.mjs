@@ -1,4 +1,8 @@
-// One-shot Stripe provisioning for BV-SALA per-seat PRO billing.
+// One-shot Stripe provisioning for UnTwice (formerly BiVelio Savings Layer; its
+// engine is BV-SALA) per-seat PRO billing: the EARLIER plan, 4 EUR/mo + 39 EUR/yr.
+// HISTORICAL: what is on sale today («UnTwice Pro» and «UnTwice Team») was created
+// on 2026-11-29 outside these scripts. If the webhook endpoint already exists,
+// the guard below stops the run. Prices are the ones of the time.
 //
 // Creates the Product, the two Licensed Prices (4 EUR/mo + 39 EUR/yr) and the
 // production webhook endpoint, then prints the three values you paste into
@@ -65,8 +69,8 @@ async function main() {
   }
 
   const product = await stripe.products.create({
-    name: "BiVelio Savings Layer — Pro",
-    description: "Per-seat PRO — every BV-SALA optimization, per-request SavingsReport, savings dashboards. Commission only on measured savings.",
+    name: "UnTwice Pro (earlier plan)",
+    description: "UnTwice by BiVelio — per-seat PRO: every BV-SALA optimization, per-request SavingsReport, savings dashboards. Commission only on measured savings.",
   });
   console.log("✓ Product:", product.id);
 

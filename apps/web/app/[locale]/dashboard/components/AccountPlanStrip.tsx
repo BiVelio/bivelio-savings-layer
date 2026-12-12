@@ -7,10 +7,10 @@ import { preciosSinComision } from "@/lib/stripe/env";
 import { tarifasDeLosPlanes } from "@/lib/stripe/pricing";
 import { terminosDeLaOferta, terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
 import { avisoDeAsientos, DIAS_ACTIVOS_PARA_CONTAR_ASIENTO } from "@/lib/billing/asientos";
+import type { PeriodoDePago } from "@/lib/billing/planes";
 import type { AjusteDeAsientosVisible } from "@/lib/billing/asientos-usados";
 import { formatearPrecio } from "@/lib/format/precio";
 import { puede } from "@/lib/org/permisos";
-import { cuentaCompartidaConLaSuite } from "@/lib/auth/cuenta-compartida";
 import { Notice } from "@/app/components/ui";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/vendor/affectui/avatar";
@@ -34,6 +34,7 @@ export async function AccountPlanStrip({
   // guardia del servidor no lo frena mientras la suscripción está `incomplete`.
   ocultarCompra = false,
   codigo = null,
+  periodo = null,
 }: {
   email: string;
   ctx: OrgContext;
@@ -41,6 +42,8 @@ export async function AccountPlanStrip({
   ocultarCompra?: boolean;
   /** Código de promoción que se pre-aplica al pagar (enlace de los probadores). */
   codigo?: string | null;
+  /** El periodo elegido en /pricing (`?period=`, ya validado): su botón de pago va primero y como principal. */
+  periodo?: PeriodoDePago | null;
 }) {
   const t = await getTranslations("dashboard");
   // El precio se formatea en SERVIDOR y baja como cadena a los botones, que son de
@@ -227,6 +230,7 @@ export async function AccountPlanStrip({
           <BillingButtons
             codigo={codigo}
             isActive={isActive}
+            periodo={periodo}
             oferta={
               oferta
                 ? {
@@ -310,13 +314,9 @@ export async function AccountPlanStrip({
             </div>
           ) : null}
         </dl>
-        {/* «Una sola cuenta de BiVelio, compartida en toda la suite» solo mientras
-            lo sea (BVSALA_CUENTA_PROPIA, lib/auth/cuenta-compartida.ts). */}
-        {ctx.org ? null : (
-          <p className="acct-side-note">
-            {cuentaCompartidaConLaSuite() ? t("accountPlanStrip.personalNote") : t("accountPlanStrip.personalNoteSinSuite")}
-          </p>
-        )}
+        {/* Solo el estado: sin «una sola cuenta de BiVelio, compartida en toda la
+            suite» desde el 11-12-2026 (messages/sin-otras-plataformas.test.ts). */}
+        {ctx.org ? null : <p className="acct-side-note">{t("accountPlanStrip.personalNote")}</p>}
         {/* MIEMBROS ≠ ASIENTOS: las personas se gestionan en Equipo, aparte de lo
             que se paga. El enlace solo para quien puede abrir esa página. */}
         <p className="acct-side-note">

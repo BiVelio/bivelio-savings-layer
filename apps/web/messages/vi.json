@@ -211,14 +211,15 @@
   "auth": {
     "signinTitle": "Đăng nhập · UnTwice",
     "signupTitle": "Tạo tài khoản của bạn · UnTwice",
+    "metaDescriptionSignin": "Đăng nhập vào tài khoản UnTwice Cloud của bạn: bảng điều khiển cho bạn thấy khoản tiết kiệm AI, kèm biên lai cho từng lệnh gọi.",
+    "metaDescriptionSignup": "Tạo tài khoản UnTwice Cloud của bạn và bắt đầu miễn phí với Measure, không cần thẻ. Dùng lại những câu trả lời bạn đã trả tiền, kèm biên lai cho từng lệnh gọi.",
     "welcomeBack": "Đăng nhập",
-    "loginSubtitle": "Một tài khoản cho UnTwice, BiVelio Shield và Privacy.",
-    "loginSubtitleSinSuite": "Đăng nhập bằng email công việc của bạn.",
+    "loginSubtitle": "Đăng nhập để xem mức tiết kiệm, khóa và gói của bạn.",
     "newToBivelio": "Chưa có tài khoản?",
     "createAnAccount": "Tạo tài khoản",
     "createYourAccount": "Tạo tài khoản của bạn",
     "signupSubtitle": "Bắt đầu miễn phí với Measure: không cần thẻ, tối đa {seats} chỗ và {requests} yêu cầu mỗi ngày.",
-    "alreadyHaveAccount": "Đã có tài khoản UnTwice, BiVelio Shield hoặc Privacy?",
+    "alreadyHaveAccount": "Đã có tài khoản?",
     "signIn": "Đăng nhập",
     "workEmail": "Email công việc",
     "emailPlaceholder": "ban@congty.com",
@@ -286,13 +287,13 @@
     "successPlan": "Bạn đã chọn một gói: bạn xác nhận trong mục Tài khoản của bảng điều khiển. Chưa có gì được mua.",
     "successInvite": "Chúng tôi sẽ đưa bạn trở lại lời mời để bạn chấp nhận.",
     "successContinue": "Tiếp tục",
-    "alreadyHaveAccountPlain": "Đã có tài khoản?",
     "crossSignIn": "Đăng nhập",
     "forgotShort": "Quên mật khẩu?",
     "forgotShortSr": "Đặt lại mật khẩu",
     "openSourceCta": "Cài engine mã nguồn mở không cần tài khoản",
     "newPasswordHeading": "Chọn mật khẩu mới",
     "newPasswordTitle": "Mật khẩu mới · UnTwice",
+    "metaDescriptionNewPassword": "Chọn mật khẩu mới cho tài khoản UnTwice Cloud của bạn.",
     "resetTabTitle": "Đặt lại mật khẩu · UnTwice",
     "escena": {
       "linea1": "Sao phải trả",
@@ -301,7 +302,8 @@
     },
     "cabecera": {
       "idioma": "Ngôn ngữ",
-      "portada": "UnTwice by BiVelio: về trang chủ"
+      "portada": "UnTwice by BiVelio: về trang chủ",
+      "tema": "Chế độ ban đêm"
     },
     "footerOwner": "UnTwice là phần mềm thuộc sở hữu của BiVelio Inc, EIN 35-2973094."
   },
@@ -538,8 +540,7 @@
     "account": {
       "metaTitle": "Tài khoản · UnTwice",
       "eyebrow": "Tài khoản",
-      "title": "Tài khoản UnTwice của bạn",
-      "intro": "Một tài khoản dùng chung cho cả bộ sản phẩm BiVelio."
+      "title": "Tài khoản UnTwice của bạn"
     },
     "verdictHero": {
       "eyebrow": "Khoản tiết kiệm của bạn · đo trên hóa đơn của bạn",
@@ -856,8 +857,7 @@
     "accountPlanStrip": {
       "noActivePlan": "Không có gói đang hoạt động",
       "signedInAs": "đã đăng nhập với tư cách",
-      "personalNote": "Cá nhân — chưa có tổ chức nào được liên kết. Một tài khoản BiVelio, dùng chung cho cả bộ sản phẩm.",
-      "personalNoteSinSuite": "Cá nhân — chưa có tổ chức nào được liên kết.",
+      "personalNote": "Cá nhân — chưa có tổ chức nào được liên kết.",
       "plan": "gói",
       "planBody": "BV-SALA là open core — không khóa nó chạy ở chế độ Community; khóa được đặt nhưng không hợp lệ vẫn fail-closed. Cloud thêm bảng điều khiển nhóm, đo lường dùng chung, chỗ và giấy phép. Pro: {monthly} mỗi chỗ mỗi tháng hoặc {yearly} mỗi chỗ mỗi năm. Team: {teamMonthly} mỗi tháng với {included} chỗ kèm theo. Không hoa hồng trên khoản tiết kiệm của bạn. Một chỗ là một máy hoặc danh tính dịch vụ đang hoạt động, không phải một người.",
       "planBodyOffer": "<terms>Ưu đãi Black Friday</terms>: giảm {pct} trên các mức giá này trong {months, plural, other {# tháng đầu}} khi thanh toán hằng tháng, hoặc trên hóa đơn năm đầu tiên, nếu bạn đăng ký đến {until} giờ Madrid.",

@@ -273,6 +273,18 @@ html {
    descarta esa línea y se queda con `hidden` (recorta, sin sticky); todo lo
    demás se queda con `clip` (recorta Y sticky). */
 html, body { overflow-x: hidden; overflow-x: clip; max-width: 100%; }
+/* EL MODO NOCHE DEL ACCESO (11-12-2026). Las cinco pantallas de acceso tienen
+   el modo noche de untwice.com: el tema lo pone en <html> el guion previo del
+   <head> (components/acceso/tema.ts) y lo pinta la hoja de acceso
+   (components/acceso/acceso.css, «El modo noche»). Lo único que esa hoja no
+   puede nombrar es lo que queda FUERA del marco: la página y el envoltorio de
+   la familia (`.ut--columna`, que solo existe en esas pantallas:
+   PielPublica.tsx), con el cielo de la noche de untwice.com, y el
+   `color-scheme` del documento (barras de desplazamiento, autorrelleno,
+   controles nativos), que `:root` deja en `light`. Fuera del acceso no casan:
+   el resto del sitio y el panel siguen siendo solo de día. */
+html[data-tema="noche"]:has(.ut--columna) { color-scheme: dark; background: #070B22; }
+html[data-tema="noche"] .ut--columna { background: #070B22; }
 /* Solo para el lector de pantalla: fuera del flujo, 1×1, recortado. Es el
    `sr-only` estándar (el de Tailwind / privacy). Lo usa BvBrandWord para que
    el nombre se lea entero una vez mientras el dibujo con las astas sin punto
@@ -4700,7 +4712,8 @@ a.pl-insignia:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px
    (`data-lugar="heroe"`, más abajo); bajo la cabecera, solo donde no hay
    héroe. Los dos botones son el mismo `.btn.ghost`, en una rejilla de dos
    columnas iguales. La web es solo clara (`color-scheme: light`), así que el
-   aviso también. */
+   aviso también; en las pantallas de acceso con el modo noche lo pinta de
+   noche la hoja de acceso, con sus tokens. */
 .aviso-cookies {
   position: relative; z-index: 1;
   background: var(--surface); color: var(--ink);

@@ -15,7 +15,7 @@ import {
   importeConOferta,
   ofertaActiva,
 } from "@/lib/billing/oferta";
-import { formatearPrecio } from "@/lib/format/precio";
+import { formatearPrecio, formatoDeImporte } from "@/lib/format/precio";
 import { ETIQUETAS_DE_BASIS } from "@/lib/metering/usage";
 import type { PreciosDelPlan, TarifasDeLosPlanes } from "@/lib/stripe/pricing";
 
@@ -89,13 +89,12 @@ const entreComillas = (etiqueta: string) => `"${etiqueta}"`;
 export function terminosDePrecio(locale: string, precios: PreciosDelPlan): TerminosDePrecio {
   const pct = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 });
   const entero = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
-  const umbral = new Intl.NumberFormat(locale, {
-    style: "currency",
+  // Importes con los millares siempre agrupados, como los precios (`formatoDeImporte`).
+  const umbral = formatoDeImporte(locale, {
     currency: MONEDA_DE_LA_COMISION,
     maximumFractionDigits: 0,
   });
-  const centimos = new Intl.NumberFormat(locale, {
-    style: "currency",
+  const centimos = formatoDeImporte(locale, {
     currency: MONEDA_DE_LA_COMISION,
     minimumFractionDigits: 2,
   });
