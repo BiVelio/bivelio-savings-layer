@@ -1,12 +1,20 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { AccountTabs } from "@/app/components/app/AccountTabs";
 import { CabeceraDePagina } from "@/app/components/app/CabeceraDePagina";
 import { periodoElegidoDe } from "@/lib/billing/planes";
+import {
+  STARTUPS,
+  estadoDelValeEnCuenta,
+  finDelAnoGratis,
+  programaAprovisionado,
+  startupsEncendido,
+} from "@/lib/billing/startups";
 import { loadDashboard } from "../load";
 import { AccountPlanStrip } from "../components/AccountPlanStrip";
 import { BillingStateBanner } from "../components/BillingStateBanner";
 import { CheckoutBanner } from "../components/CheckoutBanner";
+import { StartupsActivacion, type EstadoDeLaTarjeta } from "../components/StartupsActivacion";
 
 export const dynamic = "force-dynamic";
 
@@ -19,13 +27,18 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function AccountPage({
   searchParams,
 }: {
-  searchParams: Promise<{ checkout?: string; period?: string | string[] }>;
+  searchParams: Promise<{
+    checkout?: string;
+    period?: string | string[];
+    vale?: string | string[];
+    programa?: string | string[];
+  }>;
 }) {
   const t = await getTranslations("dashboard");
   const { user, ctx, asientos } = await loadDashboard();
   // `checkout.session.create` manda a esta página con `?checkout=success` o
   // `?checkout=cancelled` desde el principio, y hasta ahora no lo leía nadie.
-  const { checkout, period } = await searchParams;
+  const { checkout, period, vale, programa } = await searchParams;
   // El periodo elegido en /pricing («Anual» o «Mensual»), que llega desde el
   // alta con el plan (`?plan=…&period=yearly`): su botón de pago va primero y
   // como principal. Cualquier otro valor, o ninguno, deja la tarjeta como siempre.
@@ -36,21 +49,67 @@ export default async function AccountPage({
   // Ha pagado y el webhook aún no ha aterrizado: NO se le vuelven a ofrecer los
   // botones de compra, que es como se acababa pagando dos veces.
   const activacionPendiente = resultado === "success" && !activo;
+  // UNTWICE FOR STARTUPS (lib/billing/startups.ts). Con el programa APAGADO esta
+  // página ni mira `?vale=`: nada cambia. Encendido, el enlace personal enseña
+  // el botón de activar (o por qué no se puede) y el vale sale de la barra de
+  // direcciones al montar la tarjeta. Quien vuelve de Stripe sin activar
+  // (`?checkout=cancelled&programa=startups`, sin el vale) recibe la pista de
+  // volver a abrir el enlace del correo.
+  let startups: { estado: EstadoDeLaTarjeta; vale: string | null } | null = null;
+  if (startupsEncendido()) {
+    const valeCrudo = Array.isArray(vale) ? vale[0] : vale;
+    if (typeof valeCrudo === "string") {
+      const estado = estadoDelValeEnCuenta({
+        vale: valeCrudo,
+        email: user?.email ?? null,
+        ahora: Date.now(),
+        estadoDeLaSuscripcion: ctx.subscription?.status ?? null,
+        planActivo: activo,
+        // Solo el propietario activa (el checkout aplica la misma regla). Sin
+        // organización todavía, la crea la activación con él de propietario.
+        esPropietario: ctx.role == null || ctx.role === "owner",
+      });
+      startups = { estado, vale: estado === "listo" ? valeCrudo : null };
+    } else if (resultado === "cancelled" && programa === STARTUPS.programa && !activo) {
+      startups = { estado: "cancelado", vale: null };
+    }
+  }
+  // La fecha, formateada en el servidor (como el precio): la misma que pedirá
+  // el checkout si se activa hoy.
+  const finDelAno = startups
+    ? new Intl.DateTimeFormat(await getLocale(), { dateStyle: "long", timeZone: "UTC" }).format(
+        new Date(finDelAnoGratis(Date.now()) * 1000),
+      )
+    : "";
   return (
     <>
       <AccountTabs role={ctx.role} />
       {/* Sin entradilla: la que había («Una sola cuenta para toda la suite de
           BiVelio») se retiró el 11-12-2026; esta página no habla de otros productos. */}
       <CabeceraDePagina rotulo={t("account.eyebrow")} titulo={t("account.title")} />
-      {resultado ? <CheckoutBanner resultado={resultado} activo={activo} /> : null}
+      {resultado ? (
+        <CheckoutBanner
+          resultado={resultado}
+          activo={activo}
+          // De vuelta de la activación del año gratis (`&programa=startups` en la
+          // `success_url`): «activando tu año gratis», no «confirmando tu pago».
+          anoGratis={programa === STARTUPS.programa && programaAprovisionado()}
+        />
+      ) : null}
       {/* El estado real del cobro, ANTES de la tarjeta del plan: si la tarjeta
           no pasa, eso es lo primero que hay que leer, no el precio. */}
       <BillingStateBanner ctx={ctx} />
+      {startups ? (
+        <StartupsActivacion estado={startups.estado} vale={startups.vale} fin={finDelAno} asientos={STARTUPS.asientos} />
+      ) : null}
+      {/* Con el año gratis listo para activarse, los botones de pago se apartan:
+          a quien trae el enlace no se le ofrece pagar Team con otra oferta. */}
       <AccountPlanStrip
         email={user?.email ?? "you@bivelio.com"}
         ctx={ctx}
         asientos={asientos}
         ocultarCompra={activacionPendiente}
+        sinBotonesDeCompra={startups?.estado === "listo"}
         periodo={periodo}
       />
       {/* El equipo tiene página propia desde el 22-09 (/dashboard/team, en la

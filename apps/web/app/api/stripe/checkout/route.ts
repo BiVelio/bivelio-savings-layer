@@ -20,6 +20,23 @@ import {
 } from "@/lib/billing/planes";
 import type Stripe from "stripe";
 import { MAX_ASIENTOS, normalizarAsientos } from "@/lib/billing/asientos";
+import {
+  STARTUPS,
+  busquedasDeUnSoloUso,
+  choqueDeIdempotencia,
+  claveDeIdempotencia,
+  configuracionDelPortalStartups,
+  finDelAnoGratis,
+  parametrosDeLaSesion,
+  secretoDeStartups,
+  startupsEncendido,
+  tieneMetodoDePagoGuardado,
+  valeAnulado,
+  verificarVale,
+  type ContenidoDelVale,
+} from "@/lib/billing/startups";
+import { locales } from "@/i18n/config";
+import { esCorreoDesechable } from "@/lib/license/medir";
 import { resolverOrgDelUsuario } from "@/lib/org/resolver";
 import { puede, NO_AUTORIZADO } from "@/lib/org/permisos";
 import { alertar } from "@/lib/observabilidad/alerta";
@@ -74,8 +91,21 @@ export async function POST(req: Request): Promise<NextResponse> {
   // el descuento ya viene en la sesión y el probador solo ve el total a 0 €.
   // `allow_promotion_codes` y `discounts` son excluyentes en Checkout.
   let codigo: string | null = null;
+  // EL VALE DE UNTWICE FOR STARTUPS (lib/billing/startups.ts). Si viene, esta
+  // petición es la activación del año gratis y nada de lo que pida el cuerpo
+  // (plan, periodo, asientos, código) cuenta: Team anual con sus asientos
+  // incluidos, sin descuentos.
+  let valePedido: string | null = null;
   try {
-    const body = (await req.json()) as { period?: string; plan?: string; seats?: number; locale?: string; codigo?: string };
+    const body = (await req.json()) as {
+      period?: string;
+      plan?: string;
+      seats?: number;
+      locale?: string;
+      codigo?: string;
+      vale?: unknown;
+    };
+    if (body.vale !== undefined && body.vale !== null) valePedido = typeof body.vale === "string" ? body.vale : "";
     // Mismo alfabeto que account/page.tsx: un código con guion bajo pasaba la
     // página de cuenta y aquí se descartaba en silencio (sin 400).
     if (typeof body.codigo === "string" && /^[A-Za-z0-9_-]{2,40}$/.test(body.codigo)) codigo = body.codigo.toUpperCase();
@@ -90,6 +120,20 @@ export async function POST(req: Request): Promise<NextResponse> {
     if (typeof body.locale === "string" && body.locale.length <= 5) locale = body.locale;
   } catch {
     /* no body — use defaults */
+  }
+
+  // La rama del vale, comprobada ANTES de tocar nada (ni organización ni Stripe):
+  // un vale falso, caducado o de otro correo no deja rastro.
+  let vale: ContenidoDelVale | null = null;
+  if (valePedido !== null) {
+    const comprobado = await comprobarElVale(user, valePedido);
+    if (comprobado instanceof NextResponse) return comprobado;
+    vale = comprobado;
+    plan = "equipo";
+    period = "yearly";
+    seats = STARTUPS.asientos;
+    planPedido = null;
+    codigo = null;
   }
 
   if (planPedido !== null) {
@@ -141,6 +185,19 @@ export async function POST(req: Request): Promise<NextResponse> {
   let orgId: string;
   try {
     const org = await resolverOrgDelUsuario(admin, user.id, user.email ?? null);
+    // EL AÑO GRATIS, SOLO EL PROPIETARIO. Con `billing` o `admin` (que sí
+    // compran) bastaba con que otra organización te invitara para ponerle a ella
+    // el año gratis de tu empresa. Quien aún no tenía organización la acaba de
+    // crear y es su propietario.
+    if (vale && org.role !== "owner") {
+      return NextResponse.json(
+        {
+          code: "startups_solo_propietario",
+          error: `Only the owner of your organization can activate the free year. ${MENSAJE_SOPORTE_STARTUPS}`,
+        },
+        { status: 403 },
+      );
+    }
     // Abrir un checkout mueve DINERO REAL de la empresa. Un `member` no compra.
     if (!puede(org.role, "comprar")) {
       return NextResponse.json({ error: NO_AUTORIZADO }, { status: 403 });
@@ -356,6 +413,22 @@ export async function POST(req: Request): Promise<NextResponse> {
     );
   }
 
+  // EL AÑO GRATIS SALE AQUÍ, antes de la oferta: con las guardias de siempre ya
+  // pasadas (organización, rol, suscripción viva en la tabla y en Stripe), y
+  // sin llegar nunca a `promocionDeLaOferta` ni a los códigos.
+  if (vale) {
+    return checkoutDelVale({
+      vale,
+      price,
+      orgId,
+      userId: user.id,
+      email: user.email ?? "",
+      customer,
+      origin: new URL(req.url).origin,
+      locale,
+    });
+  }
+
   // LA OFERTA BLACK FRIDAY (lib/billing/oferta.ts). Dentro de plazo y con
   // STRIPE_PROMO_BLACK_FRIDAY configurada, TODO checkout de Pro o Team —
   // mensual o anual, el único que se vende— lleva su código promocional, sin
@@ -505,6 +578,243 @@ export async function POST(req: Request): Promise<NextResponse> {
       // otra cuenta), aquí se ve. El checkout falla CERRADO: no se cobra el
       // precio normal a quien la web le anunciaba el de la oferta.
       detalle: { orgId, seats, period, oferta: conLaOferta, motivo: err instanceof Error ? err.message : String(err) },
+    });
+    return NextResponse.json({ error: "Could not start checkout." }, { status: 502 });
+  }
+}
+
+// ── UnTwice for Startups: la rama del vale ──────────────────────────────────
+
+const MENSAJE_SOPORTE_STARTUPS = "Write to support@bivelio.com and we'll activate your free year with you.";
+
+/**
+ * Las alertas de configuración, UNA VEZ POR INSTANCIA. Las dispara una petición
+ * de quien sea, y van por correo (nivel crítico): sin este tope, cualquier
+ * cuenta con sesión mandaba un correo por petición mientras faltara algo. La
+ * primera basta para saber que hay que arreglarlo.
+ */
+const avisadoPorInstancia = new Set<string>();
+async function alertarUnaVez(motivo: "falta_secreto" | "falta_portal", detalle: Record<string, unknown>): Promise<void> {
+  if (avisadoPorInstancia.has(motivo)) return;
+  avisadoPorInstancia.add(motivo);
+  await alertar({
+    nivel: "critico",
+    asunto: "UnTwice for Startups encendido sin configurar: una empresa no ha podido activar su año gratis",
+    detalle: { motivo, ...detalle },
+  });
+}
+
+const NO_CONFIGURADO = () =>
+  NextResponse.json(
+    { code: "startups_no_configurado", error: `Activation isn't available right now. ${MENSAJE_SOPORTE_STARTUPS}` },
+    { status: 501 },
+  );
+
+/**
+ * Las comprobaciones del vale que no necesitan ni organización ni Stripe, en
+ * este orden: el interruptor (apagado = 404, como si la rama no existiera), el
+ * correo verificado, el secreto (sin él no se puede verificar nada), el vale
+ * (firma, caducidad y correo de la sesión), su anulación, el correo desechable
+ * y, por último, el portal «startups». Devuelve el contenido del vale o la
+ * respuesta de rechazo.
+ *
+ * La alerta por la configuración que falta sale DESPUÉS de lo que puede
+ * comprobar cualquiera: un vale basura o una cuenta sin verificar no mandan
+ * correos. Sin secreto no hay vale que verificar, así que esa alerta sale una
+ * vez por instancia; sin portal, solo con un vale bueno, y también una vez.
+ */
+async function comprobarElVale(
+  user: { id: string; email?: string | null; email_confirmed_at?: string | null },
+  valePedido: string,
+): Promise<ContenidoDelVale | NextResponse> {
+  if (!startupsEncendido()) {
+    return NextResponse.json({ code: "no_encontrado", error: "Not found." }, { status: 404 });
+  }
+  // Un correo sin verificar no prueba que el buzón sea suyo, y el vale va atado
+  // al buzón. La misma regla que el alta de Measure.
+  if (!user.email_confirmed_at) {
+    return NextResponse.json({ code: "correo_sin_verificar", error: "Confirm your email address first." }, { status: 403 });
+  }
+  const secreto = secretoDeStartups();
+  if (!secreto) {
+    await alertarUnaVez("falta_secreto", {});
+    return NO_CONFIGURADO();
+  }
+  const r = verificarVale(valePedido, user.email, { secreto, ahora: Date.now() });
+  if (!r.ok) {
+    const code = r.motivo === "caducado" ? "vale_caducado" : r.motivo === "otro_correo" ? "vale_otro_correo" : "vale_invalido";
+    const error =
+      r.motivo === "caducado"
+        ? "This activation link has expired."
+        : r.motivo === "otro_correo"
+          ? "This activation link is for a different email address."
+          : "This activation link isn't valid.";
+    return NextResponse.json({ code, error }, { status: 400 });
+  }
+  // Anulado a mano (BVSALA_STARTUPS_VALES_ANULADOS): por su `vale_id` o por quien lo emitió.
+  if (valeAnulado(r.vale)) {
+    return NextResponse.json(
+      { code: "vale_anulado", error: `This activation link has been withdrawn. ${MENSAJE_SOPORTE_STARTUPS}` },
+      { status: 400 },
+    );
+  }
+  if (esCorreoDesechable(user.email)) {
+    return NextResponse.json({ code: "correo_desechable", error: "Temporary email addresses can't activate this offer." }, { status: 403 });
+  }
+  // SIN EL PORTAL «STARTUPS» NO SE ACTIVA NADA: es lo único que impide cambiar
+  // asientos o precio durante el año gratis, y la ruta del portal no abre el de
+  // por defecto a una suscripción del programa. Mejor no activar que prometer
+  // un año que el portal no respeta.
+  if (!configuracionDelPortalStartups()) {
+    await alertarUnaVez("falta_portal", { vale_id: r.vale.i, socio: r.vale.p, dominio: r.vale.d });
+    return NO_CONFIGURADO();
+  }
+  return r.vale;
+}
+
+/**
+ * La sesión del año gratis, con las guardas propias del programa:
+ *
+ *  1. UN SOLO USO. Ninguna suscripción de Stripe, en ningún estado, con este
+ *     `vale_id`, con este dominio o con esta organización dentro del programa.
+ *     Hoy una cancelada no bloquea el checkout normal; aquí sí. Stripe Search
+ *     tarda hasta un minuto en ver lo nuevo: la guarda de suscripción viva de
+ *     arriba cubre ese hueco.
+ *  2. NINGUNA TARJETA GUARDADA en el cliente de la organización. Stripe cobra al
+ *     final de la prueba si el cliente tiene `invoice_settings.default_payment_method`
+ *     o `default_source`, y la sesión reutiliza ese cliente: sin esta guarda, a
+ *     un cliente antiguo con tarjeta se le cobraría el año entero el día 365.
+ *     Tampoco con un método de pago adjunto que no sea el predeterminado (la
+ *     tarjeta de una suscripción anterior): Checkout, con `customer`, rellena
+ *     «la tarjeta guardada más reciente», y no está probado que una prueba de
+ *     0 € no la deje como la de la suscripción nueva. No hay autoservicio: se le
+ *     manda a soporte.
+ *  3. UNA SESIÓN ABIERTA POR DOMINIO, con la clave de idempotencia
+ *     (`claveDeIdempotencia`): lo que las dos de arriba no ven, porque una sesión
+ *     abierta todavía no es una suscripción.
+ *
+ * Fallan CERRADAS: si Stripe no contesta, no se abre la sesión.
+ */
+async function checkoutDelVale(a: {
+  vale: ContenidoDelVale;
+  price: string;
+  orgId: string;
+  userId: string;
+  email: string;
+  customer: string | undefined;
+  origin: string;
+  locale: string;
+}): Promise<NextResponse> {
+  const stripe = getStripe();
+  const rastro = { orgId: a.orgId, vale_id: a.vale.i, socio: a.vale.p, dominio: a.vale.d };
+
+  try {
+    for (const query of busquedasDeUnSoloUso(a.vale, a.orgId)) {
+      const encontradas = await stripe.subscriptions.search({ query, limit: 1 });
+      if (encontradas.data.length > 0) {
+        await alertar({
+          nivel: "aviso",
+          asunto: "UnTwice for Startups: vale ya usado, dominio u organización repetidos, no se activa",
+          detalle: { ...rastro, suscripcion: encontradas.data[0]!.id },
+        });
+        return NextResponse.json(
+          {
+            code: "vale_usado",
+            error: "This activation link has already been used, or your company already has its free year.",
+          },
+          { status: 409 },
+        );
+      }
+    }
+  } catch (err) {
+    console.error("[stripe/checkout] startups single-use search failed:", err);
+    return NextResponse.json({ error: "Could not verify your activation link. Try again in a moment." }, { status: 503 });
+  }
+
+  if (a.customer) {
+    const conTarjeta = () =>
+      NextResponse.json(
+        {
+          code: "startups_tarjeta_guardada",
+          error: `Your organization already has a saved payment method, so the free year can't be activated here. ${MENSAJE_SOPORTE_STARTUPS}`,
+        },
+        { status: 409 },
+      );
+    try {
+      const cliente = await stripe.customers.retrieve(a.customer);
+      let guardada = tieneMetodoDePagoGuardado(cliente);
+      if (!guardada && !(cliente as Stripe.DeletedCustomer).deleted) {
+        const metodos = await stripe.customers.listPaymentMethods(a.customer, { limit: 1 });
+        guardada = metodos.data.length > 0;
+      }
+      if (guardada) {
+        await alertar({
+          nivel: "aviso",
+          asunto: "UnTwice for Startups: el cliente tiene una tarjeta guardada, se manda a soporte",
+          detalle: { ...rastro, customer: a.customer },
+        });
+        return conTarjeta();
+      }
+    } catch (err) {
+      // Un cliente que Stripe ya no conoce no tiene tarjeta que cobrar: se
+      // sigue, como la guarda de suscripción viva (y si la sesión no se puede
+      // crear con él, el 502 y la alerta de abajo lo dicen).
+      if ((err as { code?: string }).code !== "resource_missing") {
+        console.error("[stripe/checkout] startups customer lookup failed:", err);
+        return NextResponse.json({ error: "Could not verify your account. Try again in a moment." }, { status: 503 });
+      }
+    }
+  }
+
+  // El idioma, uno de la app: el cuerpo admite cualquier texto de hasta 5
+  // caracteres, y aquí va en las URL de vuelta (y, con ellas, en los parámetros
+  // que la clave de idempotencia compara).
+  const idioma = (locales as readonly string[]).includes(a.locale) ? a.locale : "en";
+  try {
+    const params = parametrosDeLaSesion({
+      vale: a.vale,
+      price: a.price,
+      orgId: a.orgId,
+      userId: a.userId,
+      email: a.email,
+      customer: a.customer,
+      trialEnd: finDelAnoGratis(Date.now()),
+      // `programa=startups`: la vuelta dice «activando tu año gratis», no «confirmando tu pago».
+      successUrl: `${a.origin}/${idioma}/dashboard/account?checkout=success&programa=${STARTUPS.programa}`,
+      // Sin el vale (no se guarda en Stripe): la página de Cuenta dice que el año
+      // aún no está activo y que se vuelva a abrir el enlace del correo.
+      cancelUrl: `${a.origin}/${idioma}/dashboard/account?checkout=cancelled&programa=${STARTUPS.programa}`,
+    });
+    const session = await stripe.checkout.sessions.create(params, {
+      idempotencyKey: claveDeIdempotencia(a.vale.d),
+    });
+    if (!session.url) throw new Error("no session url returned");
+    return NextResponse.json({ url: session.url });
+  } catch (err) {
+    // Ya hay una sesión abierta para este dominio con otros parámetros (otra
+    // organización, otro día, otro idioma u otro vale de la misma empresa), o
+    // una petición igual que aún no ha terminado. No es una avería: un aviso
+    // (registro, sin correo) y un 409 que lo explica.
+    if (choqueDeIdempotencia(err)) {
+      await alertar({
+        nivel: "aviso",
+        asunto: "UnTwice for Startups: ya hay una activación en curso para este dominio, no se abre otra sesión",
+        detalle: rastro,
+      });
+      return NextResponse.json(
+        {
+          code: "activacion_en_curso",
+          error:
+            "An activation for your company was started less than 24 hours ago. Finish it on the Stripe page you opened, or try again in 24 hours. If you need help, write to support@bivelio.com.",
+        },
+        { status: 409 },
+      );
+    }
+    console.error("[stripe/checkout] create startups session failed:", err);
+    await alertar({
+      nivel: "critico",
+      asunto: "No se pudo crear la sesión de Checkout del año gratis: una empresa no ha podido activarlo",
+      detalle: { ...rastro, motivo: err instanceof Error ? err.message : String(err) },
     });
     return NextResponse.json({ error: "Could not start checkout." }, { status: 502 });
   }

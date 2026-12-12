@@ -21,6 +21,9 @@ const ERRORES_DEL_CHECKOUT: Record<string, string> = {
   pago_en_curso: "accountPlanStrip.errPagoEnCurso",
   suscripcion_en_stripe: "accountPlanStrip.errSuscripcionEnStripe",
   plan_cerrado: "accountPlanStrip.errPlanCerrado",
+  // El portal, durante el año gratis de UnTwice for Startups, sin su
+  // configuración propia: los cambios pasan por soporte (api/stripe/portal).
+  portal_startups_soporte: "accountPlanStrip.errPortalStartups",
 };
 
 /** Enteros sin separador de millares: el mismo texto en Node y en el navegador (hidratación). */

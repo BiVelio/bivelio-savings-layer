@@ -928,7 +928,10 @@
       "offerCheckoutTeamMonthly": "Subscriu-te a Team — des de {monthly}/mes {months, plural, one {el primer mes} other {els # primers mesos}} →",
       "offerCheckoutTeamYearly": "Subscriu-te a Team — des de {yearly} el primer any →",
       "offerNote": "<b>Black Friday:</b> −{pct} a {months, plural, one {la primera factura mensual} other {les # primeres factures mensuals}} o a la primera anual; després, el preu normal. La pots contractar fins al {until}, hora de Madrid. No s’acumula amb altres codis. <terms>Condicions de l’oferta</terms>",
-      "offerWithCode": "Els descomptes no s’acumulen: si el codi {codigo} és personal per al teu compte, o descompta almenys el mateix durant almenys el mateix temps, en pagar s’aplicarà el teu codi; si no, l’oferta Black Friday."
+      "offerWithCode": "Els descomptes no s’acumulen: si el codi {codigo} és personal per al teu compte, o descompta almenys el mateix durant almenys el mateix temps, en pagar s’aplicarà el teu codi; si no, l’oferta Black Friday.",
+      "statusFreeUntil": "Gratis fins al {date}",
+      "freeYearNote": "El teu any gratuït s’acaba el {date}. Per continuar a Team al preu normal, afegeix un mètode de pagament a «Gestiona el pla» abans d’aquesta data. Si no ho fas, Team s’acaba aquell dia i la teva organització torna a Measure. Durant l’any gratuït no es poden canviar ni els seients ni el pla: escriu-nos a support@bivelio.com abans de passar de {seats} seients.",
+      "errPortalStartups": "Durant el teu any gratuït, els canvis de pla els fa el nostre equip. Escriu-nos a support@bivelio.com."
     },
     "referenceLedgerCards": {
       "proven": "comprovat",
@@ -984,6 +987,8 @@
       "goToInstall": "Obtén la teva clau de llicència →",
       "cancelled": "<b>No s'ha completat cap pagament</b> — no se t'ha cobrat res. Pots tornar a començar quan vulguis.",
       "successLate": "<b>Encara pendent.</b> Fa més de dos minuts i la llicència encara no apareix: no és normal. No tornis a comprar. Escriu-nos a support@bivelio.com amb el correu amb què vas pagar i l'activem a mà.",
+      "successPendingStartups": "<b>De tornada de Stripe.</b> Estem activant el teu any gratuït de Team — normalment triga uns segons i aquesta pàgina s'actualitza sola. Avui no es cobra res.",
+      "successLateStartups": "<b>Encara pendent.</b> Fa més de dos minuts i el teu any gratuït encara no apareix: no és normal. No el tornis a activar. Escriu-nos a support@bivelio.com des del teu correu de feina i l'activem a mà.",
       "cancelledNote": "Cancel·lar el pagament no cancel·la cap subscripció que ja tinguessis.",
       "pendingNote": "Tornar de Stripe no confirma el pagament: el teu pla s'activa quan Stripe ens ho confirma. No tornis a comprar mentrestant."
     },
@@ -1323,6 +1328,51 @@
         "empty": "Encara no hi ha estalvi: apareix tan bon punt la teva capa evita una crida o l'abarateix. Measure aplica exactament les mateixes palanques que sense clau.",
         "limits": "Gratis per a 1 organització, fins a {seats} seients i {requests} peticions al dia.",
         "cta": "Necessites més seients o volum? Veure plans"
+      }
+    },
+    "startups": {
+      "eyebrow": "UnTwice for Startups",
+      "title": "El teu any gratuït de Team",
+      "body": "Cloud Team amb {seats} seients, gratis fins al {date}. Avui no es cobra res. Si abans d’aquesta data no hi afegeixes un mètode de pagament, Team s’acaba aquell dia i la teva organització torna a Measure, que és gratuït.",
+      "activate": "Activa el teu any gratuït de Team",
+      "note": "Una vegada per empresa. Necessites més de {seats} seients? Escriu-nos a support@bivelio.com abans d’afegir-los.",
+      "expired": "Aquest enllaç d’activació ha caducat. Escriu-nos a support@bivelio.com i te n’enviem un de nou.",
+      "otherEmail": "Aquest enllaç d’activació és per a una altra adreça de correu. Inicia la sessió amb el correu de feina al qual te’l vam enviar.",
+      "revoked": "Aquest enllaç d’activació s’ha anul·lat. Escriu-nos a support@bivelio.com.",
+      "invalid": "Aquest enllaç d’activació no és vàlid. Comprova que l’has obert sencer o escriu-nos a support@bivelio.com.",
+      "used": "Aquest enllaç d’activació ja s’ha fet servir, o la teva empresa ja té el seu any gratuït. Si creus que és un error, escriu-nos a support@bivelio.com.",
+      "inProgress": "L’activació de l’any gratuït de la teva empresa es va començar fa menys de 24 hores. Acaba-la a la pàgina de Stripe que vas obrir o torna-ho a provar d’aquí a 24 hores. Si necessites ajuda, escriu-nos a support@bivelio.com.",
+      "alreadyPlan": "La teva organització ja té un pla, així que aquest enllaç no pot començar un any gratuït. Escriu-nos a support@bivelio.com i acordem amb tu quan comença.",
+      "alreadyActive": "El teu any gratuït de Team ja és actiu.",
+      "ownerOnly": "Només qui té el perfil de propietari de la teva organització pot activar l’any gratuït. Escriu-nos a support@bivelio.com i enviarem l’enllaç al seu correu.",
+      "savedCard": "La teva organització ja té un mètode de pagament desat, així que l’any gratuït l’activem amb tu a mà. Escriu-nos a support@bivelio.com.",
+      "disposable": "Aquesta oferta no es pot activar amb una adreça de correu temporal.",
+      "notVerified": "Primer confirma la teva adreça de correu i després torna a obrir l’enllaç.",
+      "unavailable": "Ara mateix no es pot activar. Escriu-nos a support@bivelio.com.",
+      "cancelled": "El teu any gratuït de Team encara no és actiu. Per activar-lo, torna a obrir l’enllaç del correu.",
+      "error": "Alguna cosa ha anat malament. Torna-ho a provar.",
+      "links": {
+        "metaTitle": "UnTwice for Startups · UnTwice",
+        "title": "Enllaços d’activació",
+        "intro": "Només per a empreses que ja has verificat. Cada enllaç és personal per a un correu de feina, serveix una vegada i caduca al cap de {days} dies.",
+        "email": "Correu de feina",
+        "partner": "Codi del programa",
+        "partnerHint": "Un codi opac com {example}. Mai el nom del programa.",
+        "domain": "Domini de l’empresa",
+        "domainHint": "El domini del web de l’empresa, com {example}. Cada domini rep l’any gratuït una sola vegada.",
+        "locale": "Idioma de l’enllaç",
+        "create": "Crea l’enllaç",
+        "creating": "S’està creant…",
+        "created": "Enllaç per a {email}",
+        "expires": "Caduca el {date}.",
+        "reference": "Referència per al registre: {id}",
+        "errEmail": "Escriu una adreça de correu vàlida.",
+        "errPartner": "El codi del programa ha de tenir la forma {example}.",
+        "errDomain": "Escriu només el domini, com {example}.",
+        "errDisposable": "És una adreça de correu temporal: no es crea cap enllaç.",
+        "errDomainMismatch": "El correu és de {emailDomain}, no de {domain}. Revisa el domini: cada domini rep l’any gratuït una sola vegada. Si l’empresa fa servir de debò un altre domini de correu, crea l’enllaç igualment.",
+        "createAnyway": "Crea l’enllaç igualment",
+        "errGeneric": "No s’ha pogut crear l’enllaç. Torna-ho a provar."
       }
     }
   },

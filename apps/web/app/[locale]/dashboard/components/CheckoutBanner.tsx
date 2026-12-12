@@ -23,9 +23,15 @@ import { Notice } from "@/app/components/ui";
 export function CheckoutBanner({
   resultado,
   activo,
+  anoGratis = false,
 }: {
   resultado: "success" | "cancelled";
   activo: boolean;
+  /**
+   * La vuelta de la activación del año gratis de UnTwice for Startups: no hay
+   * pago que confirmar, así que el texto de la espera habla de activar el año.
+   */
+  anoGratis?: boolean;
 }) {
   const t = useTranslations("dashboard");
   const router = useRouter();
@@ -69,9 +75,18 @@ export function CheckoutBanner({
       <Notice tono={tardio ? "warn" : "info"} role="status" className="acct-banner">
         <p>
           {tardio ? null : <span className="acct-pulse" aria-hidden />}
-          {t.rich(tardio ? "checkoutBanner.successLate" : "checkoutBanner.successPending", { b: (c) => <b>{c}</b> })}
+          {t.rich(
+            anoGratis
+              ? tardio
+                ? "checkoutBanner.successLateStartups"
+                : "checkoutBanner.successPendingStartups"
+              : tardio
+                ? "checkoutBanner.successLate"
+                : "checkoutBanner.successPending",
+            { b: (c) => <b>{c}</b> },
+          )}
         </p>
-        {tardio ? null : <p className="acct-banner-note">{t("checkoutBanner.pendingNote")}</p>}
+        {tardio || anoGratis ? null : <p className="acct-banner-note">{t("checkoutBanner.pendingNote")}</p>}
       </Notice>
     );
   }

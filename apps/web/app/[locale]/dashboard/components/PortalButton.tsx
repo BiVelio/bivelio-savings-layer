@@ -27,9 +27,15 @@ export function PortalButton({ label }: { label: string }) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ locale }),
       });
-      const json = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      const json = (await res.json().catch(() => ({}))) as { url?: string; error?: string; code?: string };
       if (!res.ok || !json.url) {
-        setErr(json.error || t("accountPlanStrip.checkoutError"));
+        // El único `code` del portal: el año gratis de UnTwice for Startups sin
+        // su configuración propia, que se gestiona con soporte.
+        setErr(
+          json.code === "portal_startups_soporte"
+            ? t("accountPlanStrip.errPortalStartups")
+            : json.error || t("accountPlanStrip.checkoutError"),
+        );
         setCargando(false);
         return;
       }

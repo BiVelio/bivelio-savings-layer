@@ -928,7 +928,10 @@
       "offerCheckoutTeamMonthly": "Đăng ký Team — từ {monthly}/tháng trong {months, plural, other {# tháng}} →",
       "offerCheckoutTeamYearly": "Đăng ký Team — từ {yearly} cho năm đầu tiên →",
       "offerNote": "<b>Black Friday:</b> giảm {pct} cho {months, plural, other {# hóa đơn tháng đầu tiên}} hoặc hóa đơn năm đầu tiên; sau đó là giá thông thường. Áp dụng đến {until} giờ Madrid. Không cộng dồn với mã khác. <terms>Điều khoản ưu đãi</terms>",
-      "offerWithCode": "Các mức giảm không cộng dồn: nếu mã {codigo} dành riêng cho tài khoản của bạn, hoặc giảm ít nhất bằng ưu đãi trong ít nhất cùng thời gian, khi thanh toán mã của bạn sẽ được áp dụng; nếu không, áp dụng ưu đãi Black Friday."
+      "offerWithCode": "Các mức giảm không cộng dồn: nếu mã {codigo} dành riêng cho tài khoản của bạn, hoặc giảm ít nhất bằng ưu đãi trong ít nhất cùng thời gian, khi thanh toán mã của bạn sẽ được áp dụng; nếu không, áp dụng ưu đãi Black Friday.",
+      "statusFreeUntil": "Miễn phí đến {date}",
+      "freeYearNote": "Năm miễn phí của bạn kết thúc vào {date}. Để tiếp tục dùng Team với giá thông thường, hãy thêm phương thức thanh toán trong «Quản lý gói» trước ngày đó. Nếu không, Team sẽ kết thúc vào ngày đó và tổ chức của bạn quay lại Measure. Trong năm miễn phí, không thể thay đổi số ghế hay gói: hãy viết cho support@bivelio.com trước khi dùng quá {seats} ghế.",
+      "errPortalStartups": "Trong năm miễn phí, việc thay đổi gói do đội ngũ của chúng tôi thực hiện. Hãy viết cho support@bivelio.com."
     },
     "referenceLedgerCards": {
       "proven": "đã chứng minh",
@@ -984,6 +987,8 @@
       "goToInstall": "Nhận khóa cấp phép của bạn →",
       "cancelled": "<b>Chưa có khoản thanh toán nào được hoàn tất</b> — bạn chưa bị tính phí gì cả. Bạn có thể bắt đầu lại bất cứ lúc nào.",
       "successLate": "<b>Vẫn đang chờ.</b> Đã hơn hai phút mà giấy phép vẫn chưa xuất hiện: điều này không bình thường. Đừng mua lại. Hãy viết cho support@bivelio.com kèm email bạn đã dùng để thanh toán và chúng tôi sẽ kích hoạt thủ công.",
+      "successPendingStartups": "<b>Bạn vừa quay lại từ Stripe.</b> Chúng tôi đang kích hoạt năm Team miễn phí của bạn — việc này thường mất vài giây và trang này sẽ tự làm mới. Hôm nay bạn không bị tính phí.",
+      "successLateStartups": "<b>Vẫn đang chờ.</b> Đã hơn hai phút mà năm miễn phí của bạn vẫn chưa xuất hiện: điều này không bình thường. Đừng kích hoạt lại. Hãy viết cho support@bivelio.com từ email công việc của bạn và chúng tôi sẽ kích hoạt thủ công.",
       "cancelledNote": "Huỷ thanh toán không huỷ bất kỳ gói đăng ký nào bạn đã có.",
       "pendingNote": "Quay lại từ Stripe không xác nhận việc thanh toán: gói của bạn được kích hoạt khi Stripe xác nhận với chúng tôi. Trong lúc đó, đừng mua lại."
     },
@@ -1323,6 +1328,51 @@
         "empty": "Chưa có khoản tiết kiệm nào: chúng xuất hiện ngay khi lớp của bạn tránh được một lệnh gọi hoặc làm cho nó rẻ hơn. Measure áp dụng chính xác cùng các đòn bẩy như khi không có khóa.",
         "limits": "Miễn phí cho 1 tổ chức, tối đa {seats} chỗ và {requests} yêu cầu mỗi ngày.",
         "cta": "Cần thêm chỗ hoặc dung lượng? Xem các gói"
+      }
+    },
+    "startups": {
+      "eyebrow": "UnTwice for Startups",
+      "title": "Năm Team miễn phí của bạn",
+      "body": "Cloud Team với {seats} ghế, miễn phí đến {date}. Hôm nay bạn không bị tính phí. Nếu trước ngày đó bạn không thêm phương thức thanh toán, Team sẽ kết thúc vào ngày đó và tổ chức của bạn quay lại Measure, gói miễn phí.",
+      "activate": "Kích hoạt năm Team miễn phí",
+      "note": "Mỗi công ty một lần. Cần hơn {seats} ghế? Hãy viết cho support@bivelio.com trước khi thêm.",
+      "expired": "Liên kết kích hoạt này đã hết hạn. Hãy viết cho support@bivelio.com và chúng tôi sẽ gửi bạn liên kết mới.",
+      "otherEmail": "Liên kết kích hoạt này dành cho một địa chỉ email khác. Hãy đăng nhập bằng email công việc đã nhận liên kết.",
+      "revoked": "Liên kết kích hoạt này đã bị thu hồi. Hãy viết cho support@bivelio.com.",
+      "invalid": "Liên kết kích hoạt này không hợp lệ. Hãy kiểm tra bạn đã mở đầy đủ liên kết, hoặc viết cho support@bivelio.com.",
+      "used": "Liên kết kích hoạt này đã được dùng, hoặc công ty của bạn đã nhận năm miễn phí. Nếu bạn nghĩ đây là nhầm lẫn, hãy viết cho support@bivelio.com.",
+      "inProgress": "Việc kích hoạt năm miễn phí cho công ty của bạn đã được bắt đầu chưa đầy 24 giờ trước. Hãy hoàn tất trên trang Stripe bạn đã mở, hoặc thử lại sau 24 giờ. Nếu cần trợ giúp, hãy viết cho support@bivelio.com.",
+      "alreadyPlan": "Tổ chức của bạn đã có gói, nên liên kết này không thể bắt đầu năm miễn phí. Hãy viết cho support@bivelio.com và chúng tôi sẽ thống nhất với bạn thời điểm bắt đầu.",
+      "alreadyActive": "Năm Team miễn phí của bạn đã được kích hoạt.",
+      "ownerOnly": "Chỉ chủ sở hữu tổ chức của bạn mới có thể kích hoạt năm miễn phí. Hãy viết cho support@bivelio.com và chúng tôi sẽ gửi liên kết đến email của chủ sở hữu.",
+      "savedCard": "Tổ chức của bạn đã có phương thức thanh toán được lưu, nên chúng tôi sẽ cùng bạn kích hoạt năm miễn phí thủ công. Hãy viết cho support@bivelio.com.",
+      "disposable": "Không thể kích hoạt ưu đãi này bằng địa chỉ email tạm thời.",
+      "notVerified": "Hãy xác nhận địa chỉ email của bạn trước, rồi mở lại liên kết.",
+      "unavailable": "Hiện không thể kích hoạt. Hãy viết cho support@bivelio.com.",
+      "cancelled": "Năm Team miễn phí của bạn chưa được kích hoạt. Để kích hoạt, hãy mở lại liên kết trong email.",
+      "error": "Đã xảy ra lỗi. Vui lòng thử lại.",
+      "links": {
+        "metaTitle": "UnTwice for Startups · UnTwice",
+        "title": "Liên kết kích hoạt",
+        "intro": "Chỉ dành cho các công ty bạn đã xác minh. Mỗi liên kết dành riêng cho một email công việc, chỉ dùng được một lần và hết hạn sau {days} ngày.",
+        "email": "Email công việc",
+        "partner": "Mã chương trình",
+        "partnerHint": "Một mã trung lập như {example}. Không bao giờ dùng tên chương trình.",
+        "domain": "Tên miền của công ty",
+        "domainHint": "Tên miền trang web của công ty, ví dụ {example}. Mỗi tên miền chỉ nhận năm miễn phí một lần.",
+        "locale": "Ngôn ngữ của liên kết",
+        "create": "Tạo liên kết",
+        "creating": "Đang tạo…",
+        "created": "Liên kết cho {email}",
+        "expires": "Hết hạn vào {date}.",
+        "reference": "Mã tham chiếu cho sổ ghi: {id}",
+        "errEmail": "Hãy nhập địa chỉ email hợp lệ.",
+        "errPartner": "Mã chương trình phải có dạng {example}.",
+        "errDomain": "Chỉ nhập tên miền, ví dụ {example}.",
+        "errDisposable": "Đây là địa chỉ email tạm thời: không tạo liên kết.",
+        "errDomainMismatch": "Email thuộc tên miền {emailDomain}, không phải {domain}. Hãy kiểm tra tên miền: mỗi tên miền chỉ nhận năm miễn phí một lần. Nếu công ty thực sự dùng tên miền email khác, hãy vẫn tạo liên kết.",
+        "createAnyway": "Vẫn tạo liên kết",
+        "errGeneric": "Không tạo được liên kết. Vui lòng thử lại."
       }
     }
   },

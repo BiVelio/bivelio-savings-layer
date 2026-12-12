@@ -76,6 +76,41 @@ site). Steps:
 
 That's it — no servers, TLS and scaling are automatic.
 
+## UnTwice for Startups (switch OFF by default)
+
+One free year of Cloud Team (10 seats) for verified startups, activated with a
+personal, signed, single-use link. Rules in `lib/billing/startups.ts`.
+
+- **Issue** a link at `/<locale>/dashboard/startups` (or `POST /api/startups/vale`),
+  only for the addresses in `BVSALA_STARTUPS_EMISORES`. The link is
+  `/<locale>/dashboard/account?vale=…`; it carries an HMAC of the email (never
+  the email), an opaque program code (`p01`…), the company domain, a `vale_id`,
+  the issuer's user id and a 14-day expiry. The email has to be on the company
+  domain (or a subdomain of it) unless the issuer explicitly confirms otherwise.
+  Program names never go in this public repo.
+- **Activate**: the company's org owner signs in with that email and clicks the
+  button. The checkout route checks the signature, expiry, session email,
+  revocation list, disposable email, owner role, live subscription (409),
+  single use (Stripe Search by `vale_id`, by domain and by org within the
+  program, any status) and that the org's Stripe customer has no saved payment
+  method, default or attached (otherwise: support). Then: Team yearly × 10,
+  `trial_end` on the same date next year, `missing_payment_method=cancel`, no
+  discounts, no Adaptive Pricing, metadata `programa=startups`. The Checkout
+  idempotency key is the company domain only, so a domain never has two open
+  sessions (a second, different request within 24 h gets 409
+  `activacion_en_curso`).
+- **Revoke** one link by adding its `vale_id` (or every link of an issuer by
+  adding the issuer's user id) to `BVSALA_STARTUPS_VALES_ANULADOS`; rotating
+  `BVSALA_STARTUPS_SECRETO` revokes every outstanding link.
+- **Portal**: during the free year it opens `STRIPE_PORTAL_CONFIGURATION_ID_STARTUPS`
+  (no seat or price changes); without it, support. The webhook is unchanged.
+
+Variables (names only; values live in Vercel): `BVSALA_STARTUPS` (`1` = on),
+`BVSALA_STARTUPS_SECRETO` (secret, never displayed), `BVSALA_STARTUPS_EMISORES`,
+`STRIPE_PORTAL_CONFIGURATION_ID_STARTUPS` (created by `scripts/provision-portal.mjs`,
+run by the owner), `BVSALA_STARTUPS_VALES_ANULADOS` (optional, not secret). With the switch off nothing changes; free years already
+active keep running and keep their portal while the portal variable is set.
+
 ## The API surface (api.savings.bivelio.com)
 
 The customer SDK phones home for **license validation** and **usage reporting**.

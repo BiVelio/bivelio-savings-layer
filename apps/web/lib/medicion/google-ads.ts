@@ -53,8 +53,12 @@ export const RUTAS_CON_GOOGLE_ADS = [
 /** Las rutas que llevan un token o un código, y la de un 404: vetan gtag el resto de la visita. */
 export const RUTAS_QUE_VETAN_LA_VISITA = ["/[locale]/invitacion/[token]", "/[locale]/reset-password", "/[locale]/[...rest]", "/[...rest]"] as const;
 
-/** Parámetros (de query o de fragmento) que llevan una credencial de un solo uso o de sesión. */
-const PARAMETROS_CON_TOKEN = new Set(["code", "token", "token_hash", "access_token", "refresh_token", "provider_token"]);
+/**
+ * Parámetros (de query o de fragmento) que llevan una credencial de un solo uso o de sesión.
+ * `vale` es el enlace personal de UnTwice for Startups (`/dashboard/account?vale=…`,
+ * lib/billing/startups.ts): de un solo uso y atado a un correo, como un `code`.
+ */
+const PARAMETROS_CON_TOKEN = new Set(["code", "token", "token_hash", "access_token", "refresh_token", "provider_token", "vale"]);
 
 /**
  * Los únicos parámetros que se quedan en la barra cuando gtag va a cargarse.
