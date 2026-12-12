@@ -1070,7 +1070,7 @@
       "savedWhat": "enfront de no fer servir la capa",
       "savedBreakdown": "{fraction} · entrada {input} · sortida {output}",
       "unavailable": "comptadors de tokens encara no disponibles en aquest compte; si ja tens trànsit i veus això, escriu-nos a support@bivelio.com",
-      "footnote": "L'<b>estalvi de sortida és gairebé sempre zero</b>, i no és cap error: en una crida que SÍ s'ha executat la capa no encongeix la resposta, així que el seu baseline de sortida és la sortida mesurada. L'estalvi de tokens viu a l'entrada i a les crides evitades. Un total NEGATIU tampoc és un error: vol dir que la capa va gastar més del que hauria costat sense ella, i es mostra."
+      "footnote": "L’<b>estalvi de sortida és gairebé sempre zero</b>, i no és cap error: en una crida que SÍ s'ha executat la capa no encongeix la resposta, així que el seu baseline de sortida és la sortida mesurada. L'estalvi de tokens viu a l'entrada i a les crides evitades. Un total NEGATIU tampoc és un error: vol dir que la capa va gastar més del que hauria costat sense ella, i es mostra."
     },
     "sombraElision": {
       "title": "Elisió en ombra (hipotètic)",
@@ -1894,7 +1894,7 @@
     "method": {
       "title": "Què es mesura i com",
       "arms": "<b>Dos braços, la mateixa petició.</b> A va directament al proveïdor, sense la capa; B passa per la capa amb la seva configuració per defecte. Mateix prompt, mateix mostreig i mateix límit de sortida.",
-      "cost": "<b>Ús reportat pel proveïdor i preus de llista versionats.</b> Cada braç es valora amb l'<code>usage</code> que retorna l'API i un catàleg de preus de llista datat. L'estalvi és 1 − cost(B) / cost(A) de la mateixa execució. Els imports s'etiqueten measured, reference-valued o estimated segons l'evidència; això no és una conciliació de factures.",
+      "cost": "<b>Ús reportat pel proveïdor i preus de llista versionats.</b> Cada braç es valora amb l’<code>usage</code> que retorna l'API i un catàleg de preus de llista datat. L'estalvi és 1 − cost(B) / cost(A) de la mateixa execució. Els imports s'etiqueten measured, reference-valued o estimated segons l'evidència; això no és una conciliació de factures.",
       "intervals": "<b>Intervals al {nivel}.</b> Els calcula cada arnès (remostreig per famílies de preguntes, Wilson en les taxes de negativa). Un interval que travessa el zero és un «indistingible de zero», i així ho diem.",
       "package": "<b>El paquet que instal·les.</b> Les tirades A/B de les taules de sota es van fer amb la {version}: el braç B executa el codi font d'aquesta etiqueta, i el seu <code>dist/index.js</code> és idèntic byte a byte al del tarball de npm (sha256 <code>{sha}</code>). El banc setmanal en viu és una altra cosa: a cada tirada mesura el codi font de main tal com és aquell dia, abans de publicar-se.",
       "guard": "<b>Sense dreceres.</b> Cada arnès vigila els hosts amb què parla i porta un límit de despesa per model escrit al codi. Un model que no s'ha pogut mesurar surt com a «no mesurat», amb el motiu.",
@@ -2150,7 +2150,7 @@
         "dataset": "<b>El dataset.</b> Descarrega cada dataset públic al commit de la taula de dalt i comprova el sha256 de cada fitxer abans de fer-lo servir. Si no quadra, no és el mateix dataset.",
         "package": "<b>La capa.</b> Instal·la <code>@bivelio/savings-layer</code> des de npm a la versió que diu l'informe i comprova el sha256 de <code>dist/index.js</code>: cada informe porta el seu.",
         "arms": "<b>Dos braços per prompt.</b> A va directe al proveïdor; B envia el mateix prompt, al mateix model i amb el mateix límit de sortida, a través de la capa amb la configuració per defecte. Una part dels prompts es repeteix o es parafraseja, com en el trànsit real, i l'ordre A/B se sorteja.",
-        "cost": "<b>L'ús i els preus de llista documenten la valoració.</b> Suma el cost de cada braç a partir de l'<code>usage</code> reportat pel proveïdor, al preu de llista versionat. L'estalvi és <code>1 − cost B / cost A</code>, amb el seu interval; no és una conciliació de factures.",
+        "cost": "<b>L'ús i els preus de llista documenten la valoració.</b> Suma el cost de cada braç a partir de l’<code>usage</code> reportat pel proveïdor, al preu de llista versionat. L'estalvi és <code>1 − cost B / cost A</code>, amb el seu interval; no és una conciliació de factures.",
         "compare": "<b>La qualitat, a la mateixa tirada.</b> Puntua igual les respostes dels dos braços (resposta exacta a GSM8K, crida a eina a BFCL, negativa o no a XSTest, jutge a MT-Bench) i compara-les amb l'informe JSON de la mateixa bateria i versió."
       },
       "reportsTitle": "Els informes",

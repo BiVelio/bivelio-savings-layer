@@ -225,7 +225,7 @@
     "emailPlaceholder": "tu@azienda.com",
     "password": "Password",
     "createAccountCta": "Crea account →",
-    "signupLegal": "Creando l'account accetti i <terms>BV-SALA Cloud Services Terms</terms> e l'<privacy>informativa sulla privacy</privacy>.",
+    "signupLegal": "Creando l'account accetti i <terms>BV-SALA Cloud Services Terms</terms> e l’<privacy>informativa sulla privacy</privacy>.",
     "signInCta": "Accedi →",
     "loadingEllipsis": "…",
     "notWired": "L'accesso non è ancora configurato: imposta NEXT_PUBLIC_SUPABASE_ANON_KEY nel deploy.",
@@ -1894,7 +1894,7 @@
     "method": {
       "title": "Cosa si misura, e come",
       "arms": "<b>Due bracci, la stessa richiesta.</b> A va direttamente al fornitore, senza il livello; B passa attraverso il livello con la sua configurazione predefinita. Stesso prompt, stesso campionamento, stesso limite di output.",
-      "cost": "<b>Utilizzo riportato dal fornitore e prezzi di listino versionati.</b> Ogni braccio è valorizzato in base all'<code>usage</code> restituito dall'API e a un catalogo datato dei prezzi di listino. Il risparmio è 1 − costo(B) / costo(A) della stessa esecuzione. Gli importi sono etichettati measured, reference-valued o estimated secondo la loro evidenza; non è una riconciliazione di fatture.",
+      "cost": "<b>Utilizzo riportato dal fornitore e prezzi di listino versionati.</b> Ogni braccio è valorizzato in base all’<code>usage</code> restituito dall'API e a un catalogo datato dei prezzi di listino. Il risparmio è 1 − costo(B) / costo(A) della stessa esecuzione. Gli importi sono etichettati measured, reference-valued o estimated secondo la loro evidenza; non è una riconciliazione di fatture.",
       "intervals": "<b>Intervalli al {nivel}.</b> Li calcola ciascun harness (ricampionamento per famiglie di domande, Wilson per i tassi di rifiuto). Un intervallo che attraversa lo zero significa «indistinguibile da zero», e lo diciamo.",
       "package": "<b>Il pacchetto che installi.</b> Le esecuzioni A/B delle tabelle qui sotto sono state fatte con la {version}: il braccio B esegue il sorgente di quel tag, e il suo <code>dist/index.js</code> è identico byte per byte a quello del tarball npm (sha256 <code>{sha}</code>). Il banco settimanale dal vivo è un'altra cosa: a ogni esecuzione misura il sorgente di main così com'è quel giorno, prima che venga pubblicato.",
       "guard": "<b>Nessuna scorciatoia.</b> Ogni harness sorveglia gli host con cui comunica e applica un limite di spesa per modello scritto nel codice. Un modello che non è stato possibile misurare risulta «non misurato», con il motivo.",
