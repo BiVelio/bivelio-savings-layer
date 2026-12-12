@@ -2841,3 +2841,72 @@ hr.pfc-filete, .pfc-filete { height: 1px; margin: 0; border: 0; background: var(
 }
 @media (prefers-reduced-motion: reduce) { .pcu-cta .acct-more summary::after { transition: none; } }
 /* ==== FIN SLOT CUENTA ==== */
+/* ==== SLOT STARTUPS · HISTÓRICO ==== */
+/* El histórico de UnTwice for Startups, debajo del formulario del emisor
+   (/dashboard/startups, HistorialDeStartups.tsx): cabecera de sección, hechos
+   entre filetes, tarjetas con la tabla de affectUI (fichas en un móvil) y
+   listas. Solo tokens: ningún color escrito a mano. */
+.sth { display: flex; flex-direction: column; gap: 20px; margin-top: 56px; }
+.sth .sth-entradilla { margin-top: -8px; }
+.sth-csv { display: inline-flex; align-items: center; gap: 8px; }
+.sth-csv svg { flex: none; }
+.sth .pfc-hechos.sth-hechos { --pfc-cols: 6; margin: 0; }
+.sth-hechos dd { margin: 0; }
+.sth .pfc-hecho-s.sth-hecho-aviso { color: var(--warn); font-weight: 600; }
+.sth-tarjeta { padding: clamp(18px, 3vw, 24px); }
+.sth-cab { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.app-inner .sth-h { margin: 0; font: 600 16px/1.35 var(--font-sans); letter-spacing: -.012em; color: var(--ink); }
+.sth-tarjeta > .pfc-nota { margin-bottom: 12px; }
+.sth-tarjeta > .pfc-nota.sth-cobertura { margin: 12px 0 0; }
+.sth-empresa { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sth-empresa-n { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.sth-empresa-d { font-size: 12.5px; line-height: 1.4; color: var(--ink-soft); overflow-wrap: anywhere; }
+.sth-marcas { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; }
+.sth-marcas .pfc-chip { min-height: 20px; padding: 1px 7px; font-size: 11.5px; }
+.sth-socio { display: inline-flex; flex-direction: column; gap: 1px; }
+.sth-codigo { font: 500 12.5px/1.3 var(--font-mono); color: var(--ink); }
+.sth-socio-n { font-size: 12.5px; line-height: 1.35; color: var(--ink-soft); }
+.sth-estado { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.sth-nota { font-size: 12.5px; line-height: 1.4; color: var(--ink-soft); }
+.sth-estado .sth-pronto, .sth-lista .sth-pronto { color: var(--warn); font-weight: 600; }
+.sth-stripe { white-space: nowrap; font-size: 13.5px; }
+/* «Gratis hasta» de una que canceló antes: la fecha prevista, tachada (el lector de pantalla oye «fecha prevista»). */
+.sth-tachada { color: var(--ink-soft); text-decoration-thickness: 1px; }
+.sth-vacio { margin: 0; }
+.sth .pfc-bandeja.sth-error { background: var(--bad-soft); color: var(--danger-ink); }
+.sth-lista { display: grid; margin: 0; padding: 0; list-style: none; }
+.sth-lista > li { display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--line); }
+.sth-lista > li:first-child { border-top: 0; }
+.sth-lista-q { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; color: var(--ink); }
+.sth-lista-v { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+/* En ficha (la tabla apilada, por debajo de 640 px de su propio ancho): la
+   empresa, que encabeza la ficha, a la izquierda (la celda apilada alinea al
+   final y le gana a la de cabecera por especificidad); el estado, al final como
+   los demás valores. */
+@container (max-width: 640px) {
+  .sth .ui-dtc__table [data-lead] .sth-empresa { align-items: flex-start; text-align: start; }
+  .sth .ui-dtc__table .sth-estado { align-items: flex-end; text-align: end; }
+  .sth .ui-dtc__table .sth-socio { align-items: flex-end; }
+  /* La tabla por código: el código encabeza su ficha, a la izquierda (también «Sin código»). */
+  .sth .ui-dtc__table [data-lead] > .ui-dtc__cell { text-align: start; }
+  .sth .ui-dtc__table [data-lead] .sth-socio { align-items: flex-start; }
+}
+.sth-sk { display: block; border-radius: var(--r-card); }
+.sth-sk--t { width: min(420px, 70%); height: 64px; }
+.sth-sk--cifras { height: 116px; }
+.sth-sk--tabla { height: 320px; }
+/* Seis cifras: en una fila en pantallas anchas; de tres en tres en las medianas. */
+@media (min-width: 861px) and (max-width: 1360px) {
+  .sth .pfc-hechos.sth-hechos { --pfc-cols: 3; }
+  .sth .pfc-hechos.sth-hechos > :nth-child(n + 4) { border-top: 1px solid var(--line); }
+  .sth .pfc-hechos.sth-hechos > :nth-child(3n + 1) { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 860px) {
+  .sth { margin-top: 40px; gap: 16px; }
+  .sth .pfc-hechos.sth-hechos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sth .pfc-hechos.sth-hechos > * { padding: 14px 12px 14px 0; border-left: 0; border-top: 1px solid var(--line); }
+  .sth .pfc-hechos.sth-hechos > :nth-child(-n + 2) { border-top: 0; }
+  .sth .pfc-hechos.sth-hechos > :nth-child(2n) { padding-left: 14px; border-left: 1px solid var(--line); }
+  .sth .pfc-hechos.sth-hechos .pfc-hecho-v { font-size: 26px; }
+}
+/* ==== FIN SLOT STARTUPS · HISTÓRICO ==== */
