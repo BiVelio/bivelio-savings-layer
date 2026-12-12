@@ -45,7 +45,6 @@ export const ERRORES_DEL_VALE: Record<string, string> = {
   vale_usado: "startups.used",
   activacion_en_curso: "startups.inProgress",
   startups_solo_propietario: "startups.ownerOnly",
-  startups_tarjeta_guardada: "startups.savedCard",
   correo_desechable: "startups.disposable",
   correo_sin_verificar: "startups.notVerified",
   startups_no_configurado: "startups.unavailable",
@@ -59,6 +58,12 @@ export const ERRORES_DEL_VALE: Record<string, string> = {
  * UNTWICE FOR STARTUPS EN LA PÁGINA DE CUENTA: el botón «Activa tu año gratis
  * de Team», o por qué no se puede.
  *
+ * Antes del botón, LAS CONDICIONES EN CLARO (decisión del 12-12-2026): se pide
+ * tarjeta para verificar la empresa, hoy se pagan 0 €, el día del final el plan
+ * Team anual se renueva solo al precio publicado salvo que se cancele antes,
+ * cómo se cancela y que avisamos antes. Las cifras llegan formateadas del
+ * servidor (`renovacion`), de los Prices de Team: aquí no se escribe ninguna.
+ *
  * El vale llega del servidor SOLO si está listo para activarse. Al montar, se
  * quita `?vale=` de la barra de direcciones (lib/billing/startups-barra.ts):
  * así no se queda en el historial ni en un enlace copiado. Lo decide todo el
@@ -69,6 +74,8 @@ export function StartupsActivacion({
   vale = null,
   fin,
   asientos,
+  renovacion,
+  avisos,
 }: {
   estado: EstadoDeLaTarjeta;
   /** El vale, solo con `estado === "listo"`. */
@@ -76,6 +83,10 @@ export function StartupsActivacion({
   /** La fecha del final del año gratis, ya formateada en el servidor. */
   fin: string;
   asientos: number;
+  /** Lo que se paga hoy y al renovar, ya formateado en el servidor (lib/legal/precios-publicados.ts). */
+  renovacion: { hoy: string; anual: string; extraAnual: string };
+  /** Los días de antelación de los avisos de la renovación, del primero al último (`STARTUPS.diasDeAviso`). */
+  avisos: readonly [number, number];
 }) {
   const t = useTranslations("dashboard");
   const locale = useLocale();
@@ -131,7 +142,13 @@ export function StartupsActivacion({
             </h2>
           </div>
         </div>
-        <p className="acct-line">{t("startups.body", { seats: asientos, date: fin })}</p>
+        <p className="acct-line">{t("startups.body", { seats: asientos, date: fin, today: renovacion.hoy })}</p>
+        <p className="acct-line">
+          {t("startups.renewal", { date: fin, price: renovacion.anual, seats: asientos, extra: renovacion.extraAnual })}
+        </p>
+        <p className="acct-line">
+          {t("startups.cancel", { date: fin, firstReminder: avisos[0], lastReminder: avisos[1] })}
+        </p>
         <p className="ck-note acct-line">{t("startups.note", { seats: asientos })}</p>
         <div className="billing-cta">
           <div className="acct-buy">

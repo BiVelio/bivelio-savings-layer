@@ -18,6 +18,7 @@ import { TextField } from "@/vendor/affectui/text-field-clean";
 
 import { AccesoEnviado, MensajeDeAcceso } from "./acceso/AccesoEstado";
 import { CampoClave } from "./acceso/CampoClave";
+import { correoDeLaConsulta, direccionSinCorreo, tomarCorreoParaElAlta } from "./acceso/correo-del-alta";
 import { EnlaceConDestino } from "./acceso/EnlaceConDestino";
 import { Icono } from "./acceso/iconos";
 import { IntroDeAcceso } from "./acceso/PersonajeDeAcceso";
@@ -88,6 +89,21 @@ export default function AuthForm({
     vistaAnterior.current = view;
     formulario.current?.closest(".acc-card")?.querySelector<HTMLElement>("h1")?.focus();
   }, [view]);
+  // EL ALTA CON LA DIRECCIÓN YA ESCRITA. «Crear una cuenta», en la tarjeta
+  // «Revisa tu bandeja» de la recuperación, deja aquí la dirección que se
+  // escribió, en la memoria de la página y no en la URL; un enlace directo
+  // puede traerla en la consulta (`?email=`). Se recoge al montar, validada y
+  // normalizada (acceso/correo-del-alta.ts), y solo llega al `value` del
+  // campo, y si el campo sigue vacío. Un `?email=` se quita de la barra, sea
+  // válido o no: el resto de la consulta (el `next` con el plan) se queda.
+  useEffect(() => {
+    if (mode !== "signup") return;
+    const correo = tomarCorreoParaElAlta() ?? correoDeLaConsulta(window.location.search);
+    if (correo) setEmail((escrito) => escrito || correo);
+    const sinCorreo = direccionSinCorreo(window.location.href);
+    // Con `null`, como pide Next (igual que BotonDeTema con `?tema=`).
+    if (sinCorreo !== null) window.history.replaceState(null, "", sinCorreo);
+  }, [mode]);
   useEffect(() => {
     if (view !== "reset") return;
     const antes = document.title;
@@ -241,11 +257,26 @@ export default function AuthForm({
         }
         correo={email}
         etiquetaCorreo={t("sentEmailLabel")}
+        // SIN CUENTA, SIN CALLEJÓN (CEO, 12-12-2026: no estaba registrado y
+        // esperaba un correo que no llegó). Esta tarjeta es la misma para
+        // cualquier dirección: ESTA PANTALLA no dice si tiene cuenta. Otras sí
+        // lo dejan ver (el alta, arriba, con «Ya tienes una cuenta»), así que
+        // no es un secreto que el producto guarde; decir aquí «no existe» pide
+        // consultar el Supabase compartido y es decisión del CEO
+        // (acceso/correo-del-alta.ts). La tarjeta dice qué hacer si no llega
+        // nada y ofrece el alta con la dirección ya escrita. Si la cuenta sí
+        // existía, el alta manda un enlace para entrar («existente»).
+        nota={enviado === "recuperacion" ? t("resetNoAccountHint") : undefined}
         acciones={
           <>
             {enviado === "existente" ? (
               <EnlaceConDestino a="/login" className="btn btn-ghost btn-block">
                 {t("signIn")}
+              </EnlaceConDestino>
+            ) : null}
+            {enviado === "recuperacion" ? (
+              <EnlaceConDestino a="/signup" correo={email} className="btn btn-ghost btn-block">
+                {t("resetCreateAccount")}
               </EnlaceConDestino>
             ) : null}
             <button

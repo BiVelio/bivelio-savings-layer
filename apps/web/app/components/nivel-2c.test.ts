@@ -71,7 +71,10 @@ describe("level 2c · the home's tiles wear the family palette, on the home only
 describe("level 2c · the 404", () => {
   const pagina = leer("../[locale]/not-found.tsx");
   it("the public one has the guardian of untwice.com; the one under /dashboard keeps its frame", () => {
-    const [panel, publico] = pagina.slice(pagina.indexOf("panel={")).split("publico={");
+    // The two variants of the page body, inside <main> (above it, since
+    // 12-12-2026, the dashboard one's header: CabeceraDeLa404DelPanel).
+    const cuerpo = pagina.slice(pagina.indexOf("<main"));
+    const [panel, publico] = cuerpo.slice(cuerpo.indexOf("panel={")).split("publico={");
     expect(panel).toContain("<EmptyState");
     expect(panel).toContain("<GridBackground");
     expect(panel).not.toContain("LaminaDeUntwice");

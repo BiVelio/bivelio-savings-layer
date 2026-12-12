@@ -38,7 +38,7 @@ export function KitInteractivo({ locale }: { locale: string }) {
         metrics={[{ id: "coste", label: "Coste", lowerIsBetter: true }]}
         variants={[
           { id: "a", key: "A", name: "Sin optimizar", control: true, visitors: 500, values: { coste: 100 } },
-          { id: "b", key: "B", name: "Con Savings", visitors: 500, values: { coste: 80 }, confidence: { coste: 95 } },
+          { id: "b", key: "B", name: "Con UnTwice", visitors: 500, values: { coste: 80 }, confidence: { coste: 95 } },
         ]}
         labels={{
           pickWinner: "Elige una variante",

@@ -30,7 +30,6 @@ import {
   parametrosDeLaSesion,
   secretoDeStartups,
   startupsEncendido,
-  tieneMetodoDePagoGuardado,
   valeAnulado,
   verificarVale,
   type ContenidoDelVale,
@@ -213,8 +212,9 @@ export async function POST(req: Request): Promise<NextResponse> {
 
   // `incomplete` VA EN LA LISTA, y es el estado que faltaba. Es donde Stripe deja
   // una suscripción cuyo PRIMER cobro aún no ha liquidado. Con tarjeta dura
-  // segundos, pero el checkout no fija `payment_method_types`, así que en euros
-  // Stripe ofrece SEPA — y un adeudo SEPA tarda DÍAS en confirmarse.
+  // segundos, pero el checkout normal no fija `payment_method_types` (la rama
+  // del vale sí: solo tarjeta), así que en euros Stripe ofrece SEPA — y un
+  // adeudo SEPA tarda DÍAS en confirmarse.
   //
   // Durante esos días la suscripción existe, el dinero está en camino, y hasta
   // ahora esta guardia no la veía: el panel seguía mostrando "Sin plan activo"
@@ -680,20 +680,18 @@ async function comprobarElVale(
  *     Hoy una cancelada no bloquea el checkout normal; aquí sí. Stripe Search
  *     tarda hasta un minuto en ver lo nuevo: la guarda de suscripción viva de
  *     arriba cubre ese hueco.
- *  2. NINGUNA TARJETA GUARDADA en el cliente de la organización. Stripe cobra al
- *     final de la prueba si el cliente tiene `invoice_settings.default_payment_method`
- *     o `default_source`, y la sesión reutiliza ese cliente: sin esta guarda, a
- *     un cliente antiguo con tarjeta se le cobraría el año entero el día 365.
- *     Tampoco con un método de pago adjunto que no sea el predeterminado (la
- *     tarjeta de una suscripción anterior): Checkout, con `customer`, rellena
- *     «la tarjeta guardada más reciente», y no está probado que una prueba de
- *     0 € no la deje como la de la suscripción nueva. No hay autoservicio: se le
- *     manda a soporte.
- *  3. UNA SESIÓN ABIERTA POR DOMINIO, con la clave de idempotencia
- *     (`claveDeIdempotencia`): lo que las dos de arriba no ven, porque una sesión
+ *  2. UNA SESIÓN ABIERTA POR DOMINIO, con la clave de idempotencia
+ *     (`claveDeIdempotencia`): lo que la de arriba no ve, porque una sesión
  *     abierta todavía no es una suscripción.
  *
  * Fallan CERRADAS: si Stripe no contesta, no se abre la sesión.
+ *
+ * SIN LA GUARDA DE «TARJETA GUARDADA» (decisión del 12-12-2026). Existía para
+ * que a un cliente antiguo con tarjeta no se le cobrara por sorpresa el año
+ * entero al final de la prueba. Ahora la tarjeta se pide SIEMPRE en la sesión
+ * (`payment_method_collection: always`, `payment_method_types: ["card"]`) y la renovación al precio publicado es
+ * lo pactado y se dice antes de pagar: que el cliente ya tenga una tarjeta no
+ * cambia nada, y se reutiliza como cualquier otro checkout.
  */
 async function checkoutDelVale(a: {
   vale: ContenidoDelVale;
@@ -729,41 +727,6 @@ async function checkoutDelVale(a: {
   } catch (err) {
     console.error("[stripe/checkout] startups single-use search failed:", err);
     return NextResponse.json({ error: "Could not verify your activation link. Try again in a moment." }, { status: 503 });
-  }
-
-  if (a.customer) {
-    const conTarjeta = () =>
-      NextResponse.json(
-        {
-          code: "startups_tarjeta_guardada",
-          error: `Your organization already has a saved payment method, so the free year can't be activated here. ${MENSAJE_SOPORTE_STARTUPS}`,
-        },
-        { status: 409 },
-      );
-    try {
-      const cliente = await stripe.customers.retrieve(a.customer);
-      let guardada = tieneMetodoDePagoGuardado(cliente);
-      if (!guardada && !(cliente as Stripe.DeletedCustomer).deleted) {
-        const metodos = await stripe.customers.listPaymentMethods(a.customer, { limit: 1 });
-        guardada = metodos.data.length > 0;
-      }
-      if (guardada) {
-        await alertar({
-          nivel: "aviso",
-          asunto: "UnTwice for Startups: el cliente tiene una tarjeta guardada, se manda a soporte",
-          detalle: { ...rastro, customer: a.customer },
-        });
-        return conTarjeta();
-      }
-    } catch (err) {
-      // Un cliente que Stripe ya no conoce no tiene tarjeta que cobrar: se
-      // sigue, como la guarda de suscripción viva (y si la sesión no se puede
-      // crear con él, el 502 y la alerta de abajo lo dicen).
-      if ((err as { code?: string }).code !== "resource_missing") {
-        console.error("[stripe/checkout] startups customer lookup failed:", err);
-        return NextResponse.json({ error: "Could not verify your account. Try again in a moment." }, { status: 503 });
-      }
-    }
   }
 
   // El idioma, uno de la app: el cuerpo admite cualquier texto de hasta 5

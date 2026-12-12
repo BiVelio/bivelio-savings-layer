@@ -24,6 +24,7 @@ export function CheckoutBanner({
   resultado,
   activo,
   anoGratis = false,
+  hoy = "",
 }: {
   resultado: "success" | "cancelled";
   activo: boolean;
@@ -32,6 +33,12 @@ export function CheckoutBanner({
    * pago que confirmar, así que el texto de la espera habla de activar el año.
    */
   anoGratis?: boolean;
+  /**
+   * Con `anoGratis`: lo que se paga hoy (cero, en la moneda de Team anual), ya
+   * formateado en el servidor. El texto dice eso y que la tarjeta se cobra al
+   * renovar, salvo que se cancele antes (decisión del 12-12-2026).
+   */
+  hoy?: string;
 }) {
   const t = useTranslations("dashboard");
   const router = useRouter();
@@ -83,7 +90,7 @@ export function CheckoutBanner({
               : tardio
                 ? "checkoutBanner.successLate"
                 : "checkoutBanner.successPending",
-            { b: (c) => <b>{c}</b> },
+            { b: (c) => <b>{c}</b>, today: hoy },
           )}
         </p>
         {tardio || anoGratis ? null : <p className="acct-banner-note">{t("checkoutBanner.pendingNote")}</p>}

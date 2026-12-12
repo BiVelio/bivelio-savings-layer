@@ -1,6 +1,6 @@
 # BV-SALA Savings Layer: Verifiable Measurement of Cost Savings in Large Language Model Applications (Open-Core Edition)
 
-Joan-Marc Fisa · Founder, BiVelio Inc · jmfisa@bivelio.com · https://savings.bivelio.com
+Joan-Marc Fisa · Founder, BiVelio Inc · jmfisa@bivelio.com · https://untwice.com
 
 **Preprint · 15 November 2026 (v2.3-r1, open-core release 1.2.0) · Technical report · DOI: [10.5281/zenodo.24278852](https://doi.org/10.5281/zenodo.24278852)**
 
@@ -9,7 +9,7 @@ description and qualifies the evidence in v2.3. Offline recomputation is disting
 new provider experiments. The review snapshot is commit `239c84b99fe8320f7efaa9da9e63def08d62aed6`.
 
 This document is the single source of the preprint; the web page at
-[savings.bivelio.com/paper](https://savings.bivelio.com/paper) is generated from it, and the
+[untwice.com/en/paper/](https://untwice.com/en/paper/) is generated from it, and the
 arXiv-ready LaTeX source ships in `docs/paper/main.tex` of the repository.
 
 ---
@@ -609,7 +609,7 @@ Historical primary artifacts are `docs/benchmarks/2026-09-28/gsm8k-0431.json` an
 `docs/benchmarks/2026-09-28/gsm8k-0431-claude.json`, with the corresponding CSVs. The estimator
 is implemented in `benchmarks/stats.ts` and called by `benchmarks/publicados/gsm8k/medir.ts`.
 November summaries are in `benchmarks/evidencia/`; harnesses are in `benchmarks/experimentos/`.
-The public benchmark index is https://savings.bivelio.com/benchmarks.
+The public benchmark index is https://untwice.com/en/benchmarks/.
 
 The repository contains the offline recomputation code. Applied to the trials stored in the two
 historical GSM8K artifacts, `resumir()` in `benchmarks/publicados/gsm8k/medir.ts`, which calls that
@@ -680,7 +680,7 @@ peer-review acceptance.
 
 [27] A. Baral, R. Ralev, I. S. Zhechev, S. Rajamohan, J. Agarwal. *Closing the operational gap in semantic caching.* EMNLP Industry, pp. 988–1011, 2026. https://aclanthology.org/2026.emnlp-industry.60/
 
-[28] BiVelio. *Calibrated semantic-cache evaluation and abstention report.* Public benchmark documentation, September 2026. https://savings.bivelio.com/benchmarks
+[28] BiVelio. *Calibrated semantic-cache evaluation and abstention report.* Public benchmark documentation, September 2026. https://untwice.com/en/benchmarks/
 
 ---
 

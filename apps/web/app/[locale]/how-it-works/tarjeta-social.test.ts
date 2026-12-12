@@ -42,8 +42,14 @@ describe("la tarjeta OG de /how-it-works: el diagrama arriba y la factura debajo
 
   // 09-12-2026: el producto se llama UnTwice. La tarjeta lo DIBUJA (no sale del
   // catálogo), así que el cambio de nombre de los textos no la alcanzaba sola.
-  it("la línea bajo «BiVelio» dice el nombre de hoy, no «SAVINGS LAYER»", () => {
-    expect(SRC).toContain(">BV-SALA · UNTWICE</div>");
-    expect(SRC).not.toMatch(/SAVINGS LAYER/i);
+  // 12-12-2026: la marca es la de UnTwice (la ruta, «UnTwice» y «by BiVelio»)
+  // y el dominio, untwice.com: la imagen se sirve en todos los hosts y la
+  // incrustan los README, así que es una superficie de la marca como otra.
+  it("dibuja la marca de UnTwice y su dominio, no «SAVINGS LAYER» ni savings.bivelio.com", () => {
+    expect(SRC).toContain(">UnTwice</div>");
+    expect(SRC).toContain(">by BiVelio</div>");
+    expect(SRC).toContain('d="M10 54 V36 Q10 28 18 28 H30 Q38 28 38 20 V14 Q38 6 46 6 H100 Q110 6 110 16 V54"');
+    expect(SRC).toContain(">untwice.com</div>");
+    expect(SRC).not.toMatch(/SAVINGS LAYER|savings\.bivelio\.com|>B\/</i);
   });
 });

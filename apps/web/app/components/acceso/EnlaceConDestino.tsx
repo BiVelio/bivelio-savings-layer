@@ -5,6 +5,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { safeNextPath } from "@/app/auth/safe-next";
 import { Link } from "@/i18n/navigation";
 
+import { correoParaElAlta, dejarCorreoParaElAlta } from "./correo-del-alta";
+
 /**
  * EL ENLACE ENTRE LOGIN Y ALTA QUE NO PIERDE EL DESTINO.
  *
@@ -23,14 +25,23 @@ import { Link } from "@/i18n/navigation";
  * destino por defecto: ese guardián devuelve «/dashboard» para lo que rechaza,
  * de modo que un `next` que no sobrevive intacto se descarta en vez de
  * convertirse en un `?next=/dashboard` que nadie pidió.
+ *
+ * `correo` (solo hacia el alta): la dirección que se escribió en la
+ * recuperación, para que el alta la traiga escrita. NO va en el `href` (ni en
+ * la consulta ni en el ancla): se deja en la memoria de la página cuando Next
+ * navega al alta (`onNavigate`, que no salta con Ctrl/Cmd+clic ni con clic
+ * central), y el alta la recoge al montar (correo-del-alta.ts). Pasa por
+ * `correoParaElAlta`: sin forma de correo, no se deja nada.
  */
 export function EnlaceConDestino({
   a,
   className,
+  correo,
   children,
 }: {
   a: "/login" | "/signup";
   className?: string;
+  correo?: string;
   children: ReactNode;
 }) {
   const [next, setNext] = useState<string | null>(null);
@@ -43,8 +54,14 @@ export function EnlaceConDestino({
     setNext(limpio);
   }, []);
 
+  const paraElAlta = a === "/signup" ? correoParaElAlta(correo) : null;
+
   return (
-    <Link className={className} href={next ? { pathname: a, query: { next } } : a}>
+    <Link
+      className={className}
+      href={next ? { pathname: a, query: { next } } : a}
+      onNavigate={paraElAlta ? () => dejarCorreoParaElAlta(paraElAlta) : undefined}
+    >
       {children}
     </Link>
   );

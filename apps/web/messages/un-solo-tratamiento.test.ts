@@ -73,7 +73,7 @@ describe("un solo tratamiento por página", () => {
     expect(conSie).toEqual([]);
     // Las dos frases de la 404 que se cruzaban.
     expect(de["notFound.explore"]).toBe("Du kannst auch hierhin gehen");
-    expect(de["landing.footer.ctaTitle"]).toBe("Miss es an deinem eigenen Traffic");
+    expect(de["landing.footer.ctaTitle"]).toBe("Starte mit einem Workflow. Wachse mit einer gemeinsamen Ansicht.");
   });
 
   it("ca: de tu en las páginas públicas, como el marco de acceso", () => {
@@ -94,9 +94,9 @@ describe("un solo tratamiento por página", () => {
     // Portugués de tu («Também podes ir para»); turco de siz («Şuraya da gidebilirsiniz»).
     const pt = cargar("pt");
     expect(pt["notFound.explore"]).toBe("Também podes ir para");
-    expect(pt["landing.footer.ctaTitle"]).toBe("Mede-o com o teu próprio tráfego");
+    expect(pt["landing.footer.ctaTitle"]).toBe("Começa com um fluxo. Cresce com uma vista partilhada.");
     const tr = cargar("tr");
     expect(tr["notFound.explore"]).toBe("Şuraya da gidebilirsiniz");
-    expect(tr["landing.footer.ctaTitle"]).toBe("Kendi trafiğinizde ölçün");
+    expect(tr["landing.footer.ctaTitle"]).toBe("Tek bir iş akışıyla başlayın. Ortak bir görünümle büyüyün.");
   });
 });

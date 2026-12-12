@@ -3,6 +3,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AccountTabs } from "@/app/components/app/AccountTabs";
 import { CabeceraDePagina } from "@/app/components/app/CabeceraDePagina";
 import { periodoElegidoDe } from "@/lib/billing/planes";
+import { terminosDeLaRenovacion } from "@/lib/legal/precios-publicados";
+import { tarifasDeLosPlanes } from "@/lib/stripe/pricing";
 import {
   STARTUPS,
   estadoDelValeEnCuenta,
@@ -74,13 +76,23 @@ export default async function AccountPage({
       startups = { estado: "cancelado", vale: null };
     }
   }
+  // De vuelta de la activación del año gratis (`&programa=startups` en la
+  // `success_url`): «activando tu año gratis», no «confirmando tu pago».
+  const anoGratis = programa === STARTUPS.programa && programaAprovisionado();
   // La fecha, formateada en el servidor (como el precio): la misma que pedirá
   // el checkout si se activa hoy.
+  const idioma = await getLocale();
   const finDelAno = startups
-    ? new Intl.DateTimeFormat(await getLocale(), { dateStyle: "long", timeZone: "UTC" }).format(
+    ? new Intl.DateTimeFormat(idioma, { dateStyle: "long", timeZone: "UTC" }).format(
         new Date(finDelAnoGratis(Date.now()) * 1000),
       )
     : "";
+  // EL AÑO GRATIS PIDE TARJETA Y SE RENUEVA SOLO (12-12-2026): la tarjeta y la
+  // vuelta de Stripe dicen lo que se paga hoy y a qué precio se renueva, con
+  // las cifras de los Prices de Team (o su respaldo), formateadas aquí. Solo se
+  // leen cuando hay algo del programa que pintar.
+  const renovacion =
+    startups || (resultado === "success" && anoGratis) ? terminosDeLaRenovacion(idioma, await tarifasDeLosPlanes()) : null;
   return (
     <>
       <AccountTabs role={ctx.role} />
@@ -91,16 +103,22 @@ export default async function AccountPage({
         <CheckoutBanner
           resultado={resultado}
           activo={activo}
-          // De vuelta de la activación del año gratis (`&programa=startups` en la
-          // `success_url`): «activando tu año gratis», no «confirmando tu pago».
-          anoGratis={programa === STARTUPS.programa && programaAprovisionado()}
+          anoGratis={anoGratis}
+          hoy={renovacion?.hoy ?? ""}
         />
       ) : null}
       {/* El estado real del cobro, ANTES de la tarjeta del plan: si la tarjeta
           no pasa, eso es lo primero que hay que leer, no el precio. */}
       <BillingStateBanner ctx={ctx} />
-      {startups ? (
-        <StartupsActivacion estado={startups.estado} vale={startups.vale} fin={finDelAno} asientos={STARTUPS.asientos} />
+      {startups && renovacion ? (
+        <StartupsActivacion
+          estado={startups.estado}
+          vale={startups.vale}
+          fin={finDelAno}
+          asientos={STARTUPS.asientos}
+          renovacion={renovacion}
+          avisos={STARTUPS.diasDeAviso}
+        />
       ) : null}
       {/* Con el año gratis listo para activarse, los botones de pago se apartan:
           a quien trae el enlace no se le ofrece pagar Team con otra oferta. */}

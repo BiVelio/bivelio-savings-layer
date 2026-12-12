@@ -350,8 +350,8 @@ html:has(.ut) { background: #E6F2FB; }
    Sans 800, 4.278 em wide), so the signature follows it at every width; the
    word sinks .12 em into the bottom edge. Pure white: the SVG filter (outer
    shadow and inner bevels) is what makes it readable, dots included.
-   Under `.ut` like the rest: the account footer (the 404 under /dashboard)
-   keeps its own giant «BiVelio», and `container-type` alone repaints it. */
+   Under `.ut` like the rest: since 12-12-2026 every footer is inside the
+   wrapper, the 404 under /dashboard included (PielDeLa404.tsx). */
 .ut .lp .ftr-wordmark-wrap { container-type: inline-size; -webkit-user-select: none; user-select: none; }
 .ut .lp .ftr-cristal {
   display: flex; align-items: flex-end; transform: translateY(.12em);
@@ -498,8 +498,9 @@ html:has(.ut) { background: #E6F2FB; }
    untwice.com's night footer (GET, 12-12-2026): sky #070B22, tray #0A1030,
    sheet #0E1640, ink #FFFFFF, soft ink #CFD8EE, the giant word #111A48. The
    rest of the public pages stay day-only: everything here hangs from the
-   wrapper of a page that holds the 404 (`.nf-page`), and the 404 under
-   /dashboard has no wrapper, so it keeps its day look.
+   wrapper of a page that holds the 404 (`.nf-page`). Since 12-12-2026 the
+   404 under /dashboard has that wrapper too (PielDeLa404.tsx), and follows
+   the night like the public one.
    WHO SETS THE ATTRIBUTE. The layout's pre-paint script, when the 404 is
    reached by navigating inside the app; on a direct load Next paints the 404
    in the browser (its error shell, with an empty <body>: the script of the
@@ -550,6 +551,10 @@ html:has(.ut) { background: #E6F2FB; }
 }
 /* The NVIDIA line under its (white) card: its own grey is fixed for the day. */
 [data-tema="noche"] .ut:has(.nf-page) .nvi-foot { --muted: #CFD8EE; }
+/* The ghost button of the 404 under /dashboard («Volver al inicio»): its
+   label is the day's ink (`--btn-ink`), dark on the night sheet. At night it
+   takes the night's ink (12-12-2026, when that 404 joined the family). */
+[data-tema="noche"] .ut:has(.nf-page) .btn-ghost { color: var(--ink); }
 /* The BiVelio band over the header is painted in ink, which is white at
    night: there it takes the night's tray, with a hairline under it. The band
    of a launch platform keeps its own colours. */

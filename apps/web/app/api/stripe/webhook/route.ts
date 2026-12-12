@@ -21,6 +21,7 @@ import {
   revokeLicense,
 } from "@/lib/license/issue";
 import { volverAMedir, type VueltaAMedir } from "@/lib/license/medir";
+import { cancelaAlFinDelPeriodo } from "@/lib/stripe/cancelacion";
 
 /**
  * Stripe webhook — the ONLY path that issues/re-issues/revokes paid licenses.
@@ -630,7 +631,10 @@ async function upsertSub(
     seats: f.quantity,
     current_period_start: iso(f.periodStart),
     current_period_end: iso(f.periodEnd),
-    cancel_at_period_end: sub.cancel_at_period_end ?? false,
+    // En modo de facturación «flexible» (el de las suscripciones nuevas de Checkout con la versión de
+    // API actual), cancelar en el portal deja `cancel_at_period_end` en false y pone `cancel_at` en el
+    // fin del periodo. Las dos formas significan lo mismo para el panel: «no se renovará».
+    cancel_at_period_end: cancelaAlFinDelPeriodo(sub, f.periodEnd),
     canceled_at: iso(sub.canceled_at),
     last_event_at: iso(eventCreated),
     // EL SELLO DE IMPAGO SE GESTIONA AQUÍ, y antes no lo gestionaba nadie: se

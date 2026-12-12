@@ -5,9 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  *
  * Una suscripción en prueba con `programa=startups` abre la configuración
  * «startups» (STRIPE_PORTAL_CONFIGURATION_ID_STARTUPS): tarjeta, facturas y
- * cancelar, sin cambiar asientos ni precio. Sin esa configuración NO se abre la
- * de por defecto (que deja de 1 a 500 asientos y cambiar de precio): se manda a
- * soporte. Cuando la prueba pasa a `active`, vuelve el portal normal. Con el
+ * cancelar al final del periodo (que en la prueba es su último día: así se evita
+ * la renovación automática, sin cobro), sin cambiar asientos ni precio. Sin esa
+ * configuración NO se abre la de por defecto (que deja de 1 a 500 asientos y
+ * cambiar de precio): se manda a soporte, que también cancela. Cuando la prueba pasa a `active`, vuelve el portal normal. Con el
  * interruptor apagado los años gratis activos siguen con su portal mientras la
  * configuración esté puesta. Sin programa (producción hoy), nada cambia.
  *
@@ -102,6 +103,16 @@ describe("el portal durante el año gratis", () => {
     expect(sesiones[0]!.configuration).toBe("bpc_startups");
   });
 
+  it("⛔ cancelada al final del periodo (= el último día de la prueba, sin cobro): sigue en la configuración «startups»", async () => {
+    // Desde el 12-12-2026 el año gratis pide tarjeta y se renueva solo; cancelar
+    // en el portal antes del final es como se evita la renovación. Mientras dura
+    // la prueba, la suscripción sigue `trialing` (con `cancel_at_period_end`) y
+    // su portal sigue sin cambio de asientos ni de precio.
+    subs = [suscripcion({ cancel_at_period_end: true, cancel_at: Date.parse("2028-01-04T23:59:59Z") / 1000 })];
+    expect((await pedir()).status).toBe(200);
+    expect(sesiones[0]!.configuration).toBe("bpc_startups");
+  });
+
   it("⛔ sin STRIPE_PORTAL_CONFIGURATION_ID_STARTUPS NO se abre el de por defecto: 409 a soporte, sin sesión", async () => {
     vi.stubEnv("STRIPE_PORTAL_CONFIGURATION_ID_STARTUPS", "");
     subs = [suscripcion()];
@@ -109,6 +120,8 @@ describe("el portal durante el año gratis", () => {
     expect(r.status).toBe(409);
     expect(r.cuerpo.code).toBe("portal_startups_soporte");
     expect(String(r.cuerpo.error)).toContain("support@bivelio.com");
+    // Sin portal propio, también se dice cómo cancelar: por soporte.
+    expect(String(r.cuerpo.error)).toContain("To cancel");
     expect(sesiones).toHaveLength(0);
   });
 

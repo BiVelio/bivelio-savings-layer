@@ -63,9 +63,12 @@ describe("A2-25 · SECURITY.md, PUBLISHING.md y la cabecera de publish.yml dicen
     expect(seguridad).not.toMatch(/write to privacy@bivelio\.com to get it/);
   });
 
-  it("SECURITY.md: open core — sin clave no se llama a nuestros servidores; la licencia gobierna Savings Cloud", () => {
+  it("SECURITY.md: open core — sin clave no se llama a nuestros servidores; la licencia gobierna UnTwice Cloud", () => {
     expect(seguridad).toContain("With no key (the open-core default)");
-    expect(seguridad).toContain("Savings Cloud");
+    // 12-12-2026: la nube opcional se llama «UnTwice Cloud» también aquí (el
+    // README, npm y PyPI enlazan esta sección dos veces cada uno).
+    expect(seguridad).toContain("UnTwice Cloud");
+    expect(seguridad).not.toContain("Savings Cloud");
     expect(seguridad).toMatch(/configured but invalid[^.]*fails closed/);
   });
 

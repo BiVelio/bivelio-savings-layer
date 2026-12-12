@@ -89,12 +89,13 @@ describe("el modo noche de la 404", () => {
     );
   };
 
-  it("la pone la propia 404, con la regla del guion, solo en la variante pública", () => {
+  it("la pone la propia 404, con la regla del guion, en las dos variantes (la del panel también, desde el 12-12-2026)", () => {
     const nf = leer("../[locale]/not-found.tsx");
-    const publica = nf.slice(nf.indexOf("publico={"));
-    const panel = nf.slice(nf.indexOf("panel={"), nf.indexOf("publico={"));
-    expect(publica).toContain("<TemaDeLa404 />");
-    expect(panel).not.toContain("TemaDeLa404");
+    // Una sola vez, fuera de la elección por ruta: la 404 del panel lleva
+    // desde el 12-12-2026 la piel de la familia (PielDeLa404.tsx) y su noche.
+    expect(nf.match(/<TemaDeLa404 \/>/g)).toHaveLength(1);
+    expect(nf.indexOf("<TemaDeLa404 />")).toBeLessThan(nf.indexOf("<SegunRuta"));
+    expect(nf.indexOf("<PielDeLa404>")).toBeLessThan(nf.indexOf("<TemaDeLa404 />"));
     const tema = leer("./TemaDeLa404.tsx");
     expect(tema).toMatch(/^"use client";/);
     expect(tema).toContain("useLayoutEffect");
