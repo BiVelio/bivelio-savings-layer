@@ -103,6 +103,23 @@ export function portadaDelSitioPublico(idioma: string | null | undefined): strin
   return `https://${HOST_SITIO_PUBLICO}/${elegido}/`;
 }
 
+/**
+ * Una página del sitio público en un idioma, con la cola tal como la sirve
+ * untwice.com (`pricing/`, `legal/`, `migrate-to-0.5`: con barra final salvo
+ * la guía de migración, que va sin ella). Mismo reparto de idiomas que la
+ * portada: en, es, ca y fr a la suya; los demás, a la inglesa. Es lo que
+ * enlaza el pie de la app (Footer.tsx), con las mismas columnas que el pie de
+ * untwice.com.
+ */
+export function paginaDelSitioPublico(idioma: string | null | undefined, cola: string): string {
+  return portadaDelSitioPublico(idioma) + cola.replace(/^\/+/, "");
+}
+
+/** Un fichero de la raíz del sitio público (`/sitemap.xml`, `/llms.txt`), sin idioma. */
+export function ficheroDelSitioPublico(nombre: string): string {
+  return `https://${HOST_SITIO_PUBLICO}/${nombre.replace(/^\/+/, "")}`;
+}
+
 /** El nombre de la variable que enciende la fase 3A. Solo vale el valor `1`. */
 export const INTERRUPTOR_3A = "BVSALA_CUENTAS_EN_APP_UNTWICE";
 

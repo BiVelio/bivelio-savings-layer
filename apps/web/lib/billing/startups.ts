@@ -7,7 +7,20 @@ import { ASIENTOS_INCLUIDOS_EQUIPO } from "./planes";
 /**
  * UNTWICE FOR STARTUPS — el mecanismo E: un año de Cloud Team gratis, con un
  * enlace personal firmado y de un solo uso, que se activa con una prueba de
- * Stripe Checkout sin tarjeta y que se cancela sola al final.
+ * Stripe Checkout.
+ *
+ * CON TARJETA Y RENOVACIÓN AUTOMÁTICA (decisión del CEO del 12-12-2026, que
+ * sustituye a la D5 del plan: «la empresa debería verificar que es certera con
+ * una tarjeta de débito o crédito … para que cuando acabe el año se le pueda
+ * pasar automáticamente los recibos»). Al activar se pide la tarjeta (solo
+ * tarjeta: ni SEPA ni otro método) y hoy se cobran 0 €; al final del año gratis el plan Team anual se renueva solo al
+ * precio publicado (cuota fija por los asientos incluidos y cada asiento extra
+ * aparte, lib/billing/planes.ts) salvo que la empresa cancele antes desde el
+ * portal (cancelar al final del periodo = al final de la prueba: no se cobra
+ * nada). Los avisos de 30 y 7 días los mandamos nosotros
+ * (`STARTUPS.diasDeAviso`, cuyo envío aún falta: es condición para encender el
+ * programa), no el ajuste de la cuenta de Stripe. Lo que antes
+ * era «sin tarjeta, se cancela sola y vuelve a Measure» ya no vale.
  *
  * Reglas puras (sin red, sin base de datos): el interruptor y las variables,
  * el vale (firmar y verificar), la fecha del final y los parámetros exactos de
@@ -54,6 +67,28 @@ export const STARTUPS = {
   asientos: ASIENTOS_INCLUIDOS_EQUIPO,
   /** El parámetro de la URL que lleva el vale. */
   parametro: "vale",
+  /**
+   * El valor de `metadata.renovacion` en la sesión y en la suscripción: el año
+   * gratis se renueva solo al precio publicado (decisión del 12-12-2026). Una
+   * suscripción del programa SIN esta marca es de antes, de cuando no se pedía
+   * tarjeta.
+   */
+  renovacion: "automatica",
+  /**
+   * Los días antes del final del año gratis en que avisamos de la renovación,
+   * del primero al último. Los textos de la app los dicen por parámetro; los
+   * avisos los mandamos nosotros, no el ajuste de la cuenta de Stripe (que es de
+   * toda la cuenta, compartida con otros productos).
+   *
+   * ⛔ EL ENVÍO AÚN NO EXISTE (12-12-2026): ni cron ni correo. Los textos lo
+   * prometen, así que es CONDICIÓN para encender BVSALA_STARTUPS en producción:
+   * o el envío está hecho (un cron diario e idempotente que busque las pruebas
+   * `programa=startups` cuyo final caiga a 30 y a 7 días, y un correo con la
+   * fecha, el importe y cómo cancelar), o los textos dejan de prometerlo. Como
+   * muy tarde, a los 11 meses de la primera activación. Los correos comparten
+   * plantilla y remitente con otros productos: hace falta el OK del CEO.
+   */
+  diasDeAviso: [30, 7],
 } as const;
 
 /** Lo que Stripe acepta para `subscription_data.trial_end` en Checkout. */
@@ -394,21 +429,32 @@ export function busquedasDeUnSoloUso(vale: Pick<ContenidoDelVale, "i" | "d">, or
   ];
 }
 
-/**
- * ¿Tiene el cliente un método de pago guardado que Stripe cobraría al final
- * de la prueba? Stripe mira `invoice_settings.default_payment_method` y
- * `default_source` (además del de la suscripción, que aquí aún no existe).
- * Un cliente borrado no tiene ninguno. El checkout además lista sus métodos de
- * pago (`customers.listPaymentMethods`): una tarjeta adjunta que no es la
- * predeterminada también manda a soporte (ver `checkoutDelVale`).
- */
-export function tieneMetodoDePagoGuardado(cliente: Stripe.Customer | Stripe.DeletedCustomer | null | undefined): boolean {
-  if (!cliente || (cliente as Stripe.DeletedCustomer).deleted) return false;
-  const c = cliente as Stripe.Customer;
-  return Boolean(c.invoice_settings?.default_payment_method) || Boolean(c.default_source);
-}
-
 // ── La sesión de Checkout ────────────────────────────────────────────────────
+
+/**
+ * EL HUECO DEL CARGO DE PRUEBA — PENDIENTE DEL CEO, NO IMPLEMENTADO.
+ *
+ * Si el CEO decide AÑADIR un cargo de prueba (0,50 € que se devuelven) además
+ * de la tarjeta, entra aquí y solo aquí en la sesión: una línea de pago único
+ * (un Price de 0,50 € sin `recurring`) que, según la documentación de Stripe,
+ * Checkout cobra en el acto aunque la suscripción empiece en prueba (NO
+ * comprobado: probarlo en modo test antes de usarlo). Hoy devuelve una lista
+ * VACÍA y la sesión es exactamente la de siempre: 0 € hoy.
+ *
+ * Lo que haría falta además, el día que se decida (nada de esto existe):
+ *   · el Price de 0,50 € (lo crea el dueño en Stripe) y su variable;
+ *   · el reembolso de ese cargo al completarse la sesión (webhook);
+ *   · los textos que dicen «0 € hoy» (`today` en dashboard.startups.body y en
+ *     dashboard.checkoutBanner.successPendingStartups);
+ *   · las pruebas que fijan los parámetros exactos (startups.test.ts y
+ *     checkout-startups.test.ts), que hoy exigen UNA sola línea.
+ * Cambiar las líneas cambia los parámetros: la clave de idempotencia del
+ * dominio (`claveDeIdempotencia`) respondería 409 a una sesión abierta antes
+ * del cambio durante sus 24 h, que es lo correcto.
+ */
+export function lineasDelCargoDePrueba(): Stripe.Checkout.SessionCreateParams.LineItem[] {
+  return [];
+}
 
 export interface EntradaDeLaSesion {
   vale: ContenidoDelVale;
@@ -429,16 +475,29 @@ export interface EntradaDeLaSesion {
  * Los parámetros EXACTOS de la sesión de Checkout del vale. Lo que importa:
  *
  *   · Team anual, cantidad fija (sin `adjustable_quantity`);
- *   · prueba hasta `trialEnd` y, al final, sin método de pago, CANCELAR (sin
- *     esto Stripe emite la factura entera y la suscripción acaba en impago);
- *   · `payment_method_collection: if_required`: hoy no se cobra nada, así que
- *     no se pide tarjeta;
+ *   · `payment_method_collection: always`: el método de pago SE PIDE SIEMPRE,
+ *     aunque hoy se cobren 0 € (decisión del 12-12-2026: verifica la empresa y
+ *     deja cobrar la renovación). Checkout lo guarda como el de la suscripción;
+ *   · `payment_method_types: ["card"]`: y ese método es una TARJETA de débito o
+ *     de crédito, nada más. Sin fijarlo, Checkout ofrece todo lo que tenga
+ *     encendido la cuenta (compartida con otros productos), y en euros eso
+ *     incluye SEPA: el año se activaría con un IBAN, sin tarjeta que verificar,
+ *     y la renovación saldría por adeudo. Apple Pay y Google Pay siguen saliendo
+ *     (son tarjetas). La alternativa, una `payment_method_configuration` propia
+ *     solo con tarjeta, no hace falta mientras esto baste;
+ *   · prueba hasta `trialEnd`; al final, el plan anual SE RENUEVA y se cobra en
+ *     esa tarjeta, salvo que la empresa haya cancelado antes (portal «startups»,
+ *     cancelar al final del periodo);
+ *   · `missing_payment_method: cancel` se queda como red: si al final de la
+ *     prueba ya no hay tarjeta (la quitaron), se cancela en vez de emitir la
+ *     factura entera y dejar la suscripción en impago;
  *   · SIN `discounts` y SIN `allow_promotion_codes`: ni la oferta del −85 % ni
  *     ningún código (el año gratis no se acumula);
  *   · Adaptive Pricing apagado: Checkout enseña euros y una conversión se
  *     cobra en euros;
- *   · la metadata del programa en la sesión y en la suscripción, además de la
- *     de siempre (`org_id`, `user_id`, `plan`), que es la que lee el webhook.
+ *   · la metadata del programa (con `renovacion=automatica`) en la sesión y en
+ *     la suscripción, además de la de siempre (`org_id`, `user_id`, `plan`),
+ *     que es la que lee el webhook.
  */
 export function parametrosDeLaSesion(e: EntradaDeLaSesion): Stripe.Checkout.SessionCreateParams {
   const programa = {
@@ -447,10 +506,11 @@ export function parametrosDeLaSesion(e: EntradaDeLaSesion): Stripe.Checkout.Sess
     dominio: e.vale.d,
     vale_id: e.vale.i,
     emisor: e.vale.r,
+    renovacion: STARTUPS.renovacion,
   };
   return {
     mode: "subscription",
-    line_items: [{ price: e.price, quantity: STARTUPS.asientos }],
+    line_items: [{ price: e.price, quantity: STARTUPS.asientos }, ...lineasDelCargoDePrueba()],
     ...(e.customer ? { customer: e.customer } : { customer_email: e.email }),
     billing_address_collection: "required",
     tax_id_collection: { enabled: true },
@@ -462,7 +522,8 @@ export function parametrosDeLaSesion(e: EntradaDeLaSesion): Stripe.Checkout.Sess
       trial_end: e.trialEnd,
       trial_settings: { end_behavior: { missing_payment_method: "cancel" } },
     },
-    payment_method_collection: "if_required",
+    payment_method_collection: "always",
+    payment_method_types: ["card"],
     adaptive_pricing: { enabled: false },
     success_url: e.successUrl,
     cancel_url: e.cancelUrl,

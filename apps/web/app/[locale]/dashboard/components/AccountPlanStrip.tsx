@@ -5,7 +5,7 @@ import { planConNombre } from "../plan-de-pago";
 import { BillingButtons } from "./BillingButtons";
 import { preciosSinComision } from "@/lib/stripe/env";
 import { tarifasDeLosPlanes } from "@/lib/stripe/pricing";
-import { terminosDeLaOferta, terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
+import { cuotaDeLaRenovacion, terminosDeLaOferta, terminosDeLosPlanes } from "@/lib/legal/precios-publicados";
 import { avisoDeAsientos, DIAS_ACTIVOS_PARA_CONTAR_ASIENTO } from "@/lib/billing/asientos";
 import type { PeriodoDePago } from "@/lib/billing/planes";
 import { STARTUPS, programaAprovisionado } from "@/lib/billing/startups";
@@ -101,13 +101,25 @@ export async function AccountPlanStrip({
   const estadoSub = ctx.subscription?.status;
   // EL AÑO GRATIS DE UNTWICE FOR STARTUPS: una suscripción en prueba (`trialing`)
   // no se cobra hasta el final de la prueba, que es su fin de periodo. Se dice con
-  // su fecha («Team · Gratis hasta el …») en vez de «Suscripción activa». Solo con
-  // el programa aprovisionado (lib/billing/startups.ts#programaAprovisionado):
-  // sin él, nada de esta tarjeta cambia.
+  // su fecha y con lo que viene después («Team · Gratis hasta el … · después,
+  // <cuota>/año») en vez de «Suscripción activa»: desde el 12-12-2026 el año
+  // gratis pide tarjeta y se renueva solo al precio publicado de Team anual. La
+  // cuota, la de los asientos de ESTA suscripción (`ctx.seats`; los 10 del
+  // programa si no se han leído), con las tarifas de Team anual de su Price o
+  // del respaldo (`cuotaDeLaRenovacion`, con su deuda conocida). Solo con el
+  // programa aprovisionado (lib/billing/startups.ts#programaAprovisionado): sin
+  // él, nada de esta tarjeta cambia.
   const finDelAnoGratis =
     estadoSub === "trialing" && ctx.subscription?.currentPeriodEnd && programaAprovisionado()
       ? new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(ctx.subscription.currentPeriodEnd))
       : null;
+  const asientosDelAno = ctx.seats ?? STARTUPS.asientos;
+  const cuotaAlRenovar = finDelAnoGratis ? cuotaDeLaRenovacion(locale, tarifas, asientosDelAno) : "";
+  // CANCELADO EN EL PORTAL: la suscripción sigue `trialing` hasta el final, con
+  // `cancel_at_period_end`. La tarjeta dice que no se renovará y que no se
+  // cobrará nada, en vez de seguir anunciando la cuota: si no, la empresa no
+  // tiene forma de ver que su cancelación ha funcionado.
+  const anoCancelado = finDelAnoGratis !== null && ctx.subscription?.cancelAtPeriodEnd === true;
   const estado: { texto: string; tono: "ok" | "warn" | "danger" | "neutro" } = ocultarCompra
     ? { texto: t("accountPlanStrip.statusPending"), tono: "warn" }
     : estadoSub === "past_due"
@@ -115,7 +127,9 @@ export async function AccountPlanStrip({
       : estadoSub === "incomplete"
         ? { texto: t("accountPlanStrip.statusIncomplete"), tono: "warn" }
         : finDelAnoGratis
-          ? { texto: t("accountPlanStrip.statusFreeUntil", { date: finDelAnoGratis }), tono: "ok" }
+          ? anoCancelado
+            ? { texto: t("accountPlanStrip.statusFreeUntilCancelled", { date: finDelAnoGratis }), tono: "neutro" }
+            : { texto: t("accountPlanStrip.statusFreeUntil", { date: finDelAnoGratis, price: cuotaAlRenovar }), tono: "ok" }
           : isActive
             ? { texto: t("accountPlanStrip.statusActive"), tono: "ok" }
             : { texto: t("accountPlanStrip.statusNone"), tono: "neutro" };
@@ -235,11 +249,22 @@ export async function AccountPlanStrip({
           </Notice>
         ) : null}
 
-        {/* El año gratis: cuándo acaba, qué pasa entonces y que durante el año
-            los asientos y el plan no se cambian desde el portal. */}
+        {/* El año gratis: cuándo acaba, que ese día se renueva solo al precio
+            publicado, CÓMO SE CANCELA («Gestionar plan», al final del periodo =
+            al final de la prueba: no se cobra nada), que avisamos antes y que
+            durante el año los asientos y el plan no se cambian desde el portal.
+            Ya cancelado: que Team sigue hasta ese día y que no se cobra nada. */}
         {finDelAnoGratis ? (
           <p className="ck-note acct-line">
-            {t("accountPlanStrip.freeYearNote", { date: finDelAnoGratis, seats: STARTUPS.asientos })}
+            {anoCancelado
+              ? t("accountPlanStrip.freeYearCancelledNote", { date: finDelAnoGratis })
+              : t("accountPlanStrip.freeYearNote", {
+                  date: finDelAnoGratis,
+                  price: cuotaAlRenovar,
+                  seats: asientosDelAno,
+                  firstReminder: STARTUPS.diasDeAviso[0],
+                  lastReminder: STARTUPS.diasDeAviso[1],
+                })}
           </p>
         ) : null}
 

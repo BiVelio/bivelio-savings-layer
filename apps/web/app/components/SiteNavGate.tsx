@@ -11,6 +11,10 @@ import { esPantallaDeAcceso } from "./piel";
  * (brand and language only: CabeceraDeAcceso, «castillo», 10-12-2026) and no
  * announcement band. Wrapping the (async, server) NavBar as children keeps the
  * auth check server-side while gating visibility by route on the client.
+ *
+ * A 404 under /dashboard is hidden here too: by the route alone this gate
+ * cannot tell the dashboard from its 404. That 404 paints its own minimal
+ * header instead (CabeceraDeLa404DelPanel.tsx, 12-12-2026).
  */
 export function SiteNavGate({ children }: { children: ReactNode }) {
   const pathname = usePathname();

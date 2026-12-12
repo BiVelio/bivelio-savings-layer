@@ -116,12 +116,20 @@ export interface OrgContext {
    * tarjeta de Cuenta y la guía del panel (`guia-del-tour.ts`), para nombrar
    * el plan y contar cómo se paga; nada lo usa para filtrar ni cobrar.
    * Opcional: los contextos construidos a mano (tests) no lo llevan.
+   *
+   * `cancelAtPeriodEnd` (12-12-2026): la empresa ha cancelado y la suscripción
+   * termina al final del periodo (columna desde 0004, la escribe el webhook).
+   * Lo lee la tarjeta de Cuenta durante el año gratis de UnTwice for Startups:
+   * cancelado en el portal, sigue `trialing` hasta el final, y la tarjeta tiene
+   * que decir que no se renovará en vez de anunciar el cobro. Opcional, como
+   * `priceId`: ausente = no se sabe que esté cancelada.
    */
   subscription: {
     status: string;
     currentPeriodEnd: string | null;
     pastDueSince: string | null;
     priceId?: string | null;
+    cancelAtPeriodEnd?: boolean;
   } | null;
   license: {
     status: "active" | "grace" | "expired" | "revoked";
@@ -209,6 +217,7 @@ export async function getOrgContext(
     current_period_end?: string | null;
     past_due_since?: string | null;
     price_id?: string | null;
+    cancel_at_period_end?: boolean | null;
     created_at?: string | null;
   } | null;
   type Licencia = { expires_at?: string; grace_days?: number; revoked?: boolean; plan?: string | null };
@@ -239,7 +248,9 @@ export async function getOrgContext(
     // Asientos y estado de cobro. Los tres campos de estado se LEÍAN y se tiraban:
     // un impago era invisible porque `past_due` mapea a plan "pro". Y el Price
     // (`price_id`, columna desde 0004, la misma que ya lee el Extracto): Team y
-    // Pro solo se distinguen por él. VARIAS FILAS, NO `limit(1)` a secas: una
+    // Pro solo se distinguen por él. Y `cancel_at_period_end` (también desde
+    // 0004, lo escribe el webhook): una cancelación pendiente, que el año gratis
+    // tiene que enseñar. VARIAS FILAS, NO `limit(1)` a secas: una
     // organización puede tener más de una (ver `suscripcionQueManda`), y sin
     // `order` Postgres devolvía una cualquiera.
     (async (): Promise<Suscripcion> => {
@@ -247,7 +258,7 @@ export async function getOrgContext(
         const { data } = await supabase
           .schema("bvsala")
           .from("subscriptions")
-          .select("seats, status, current_period_end, past_due_since, price_id, created_at")
+          .select("seats, status, current_period_end, past_due_since, price_id, cancel_at_period_end, created_at")
           .eq("org_id", orgId)
           .order("created_at", { ascending: false })
           .limit(FILAS_DE_SUSCRIPCION);
@@ -310,6 +321,7 @@ export async function getOrgContext(
         currentPeriodEnd: suscripcion.current_period_end ?? null,
         pastDueSince: suscripcion.past_due_since ?? null,
         priceId: suscripcion.price_id ?? null,
+        cancelAtPeriodEnd: suscripcion.cancel_at_period_end === true,
       };
     }
   }

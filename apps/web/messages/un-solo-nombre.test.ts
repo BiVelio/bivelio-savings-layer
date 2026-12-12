@@ -14,7 +14,8 @@ import { describe, expect, it } from "vitest";
  *   · «BV-SALA» queda para el paper, el paquete y el chip del algoritmo del pie
  *     (`landing.footer.badge`, convención de todos los pies BV-*).
  * El logo es la marca dibujada y no es un texto de aquí: «UnTwice by BiVelio» en
- * las páginas públicas y «Savings by BiVelio» en las pantallas de cuenta (abajo).
+ * todas partes (el «Savings by BiVelio» de las pantallas de cuenta se fue el
+ * 12-12-2026: app/components/savings-logo.test.ts).
  *
  * LA MARCA UNTWICE. El 08-12-2026 BiVelio Savings Layer pasó a ser UnTwice by
  * BiVelio. El NIVEL 1 (09-12-2026) cambió la marca DIBUJADA de las páginas
@@ -34,8 +35,7 @@ import { describe, expect, it } from "vitest";
  * ese nombre y la imagen lo lleva escrito (`NOMBRE_ANTERIOR_PERMITIDO`).
  * No cambian: el paquete (@bivelio/savings-layer), los identificadores de
  * código que salen en los textos (`SavingsReport`, `createSavingsLayer`), el
- * dominio, ni el logo DIBUJADO de las pantallas de cuenta («Savings by
- * BiVelio», `app.topbar.brandAria`: describe la imagen que se ve).
+ * dominio.
  */
 
 const LOCALES = ["ca", "de", "en", "es", "fr", "id", "it", "nl", "pl", "pt", "tr", "vi"] as const;

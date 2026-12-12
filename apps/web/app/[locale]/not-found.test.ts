@@ -63,6 +63,31 @@ describe("la 404 de la web es propia y traducida", () => {
     expect(cliente).toMatch(/usePathname\(\)/);
   });
 
+  it("la 404 del panel abre con la marca de UnTwice: su cabecera va ANTES del <main>, y solo en esa variante", () => {
+    // 12-12-2026: bajo /dashboard la 404 salía sin cabecera (ni logo ni idioma),
+    // con la marca solo en el pie. SiteNavGate oculta la pública en /dashboard y
+    // el layout del panel no la envuelve, así que se pone la suya.
+    const src = readFileSync(AQUI + "not-found.tsx", "utf8");
+    const cabecera = src.indexOf("<SegunRuta panel={<CabeceraDeLa404DelPanel />} publico={null} />");
+    expect(cabecera).toBeGreaterThan(-1);
+    expect(src.indexOf("<main")).toBeGreaterThan(cabecera);
+    const barra = readFileSync(APP + "components/CabeceraDeLa404DelPanel.tsx", "utf8");
+    // El logo vuelve al resumen y se llama como el de la barra del panel
+    // («UnTwice by BiVelio — …», en los 12 idiomas).
+    expect(barra).toContain('<Link href="/dashboard" className="nav-brand ut-marca" aria-label={a("brandAria")}>');
+    expect(barra).toContain('useTranslations("app.topbar")');
+    expect(barra).toMatch(/<UnTwiceLogo id="[^"]+" \/>/);
+    expect(barra).toContain("<LocaleSwitcher />");
+    // Su salto al contenido, delante de la cabecera, y el destino detrás.
+    expect(barra.indexOf("<SkipLink />")).toBeLessThan(barra.indexOf("<NavShell>"));
+    expect(barra.indexOf("<SkipTarget />")).toBeGreaterThan(barra.indexOf("</NavShell>"));
+    expect(barra).not.toMatch(/Savings|savings\.bivelio\.com/);
+    for (const loc of LOCALES) {
+      const m = JSON.parse(readFileSync(`${MENSAJES}${loc}.json`, "utf8"));
+      expect(m.app.topbar.brandAria, loc).toMatch(/^UnTwice by BiVelio — \S/);
+    }
+  });
+
   it("no hay una 404 dentro de /dashboard: con loading.tsx delante nunca podría dar 404", () => {
     // Comprobado con `next start`: el shell (200) ya se ha enviado cuando la
     // página lanza notFound(), y el HTML sale con «Cargando el panel…».

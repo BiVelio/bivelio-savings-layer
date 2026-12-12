@@ -13,9 +13,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  *    caduca al final de la prueba (en las API de 2025-03-31 en adelante, el
  *    `current_period_end` del item ES el `trial_end`), plan `pro`, y la
  *    exención de comisión ni se pone ni se quita;
- *  · `customer.subscription.deleted` al final, sin tarjeta: plan `free`,
+ *  · `customer.subscription.deleted` al final, si la empresa canceló antes
+ *    (o quitó la tarjeta: la red `missing_payment_method=cancel`): plan `free`,
  *    revocación de lo de pago (conservando Measure) y vuelta a Measure;
- *  · de `trialing` a `active` (añadió tarjeta): nueva licencia con el periodo
+ *  · de `trialing` a `active` (la renovación automática con la tarjeta que se
+ *    pidió al activar, decisión del 12-12-2026): nueva licencia con el periodo
  *    pagado.
  *
  * El arnés es el de webhook-equipo-asientos.test.ts.
@@ -151,7 +153,7 @@ describe("el webhook de siempre con el año gratis", () => {
     expect(emisiones()).toEqual([expect.objectContaining({ seats: 10, periodEndUnix: FIN_DE_LA_PRUEBA })]);
   });
 
-  it("⛔ al final, sin tarjeta (`customer.subscription.deleted`): plan free, se revoca lo de pago (Measure se conserva) y vuelve a Measure", async () => {
+  it("⛔ al final, cancelada antes o sin tarjeta (`customer.subscription.deleted`): plan free, se revoca lo de pago (Measure se conserva) y vuelve a Measure", async () => {
     vigente = { jti: "lic-ano-gratis", seats: 10, expiresAt: new Date(FIN_DE_LA_PRUEBA * 1000).toISOString() };
     const cancelada = suscripcion({ status: "canceled", canceled_at: FIN_DE_LA_PRUEBA, ended_at: FIN_DE_LA_PRUEBA });
     const r = await enviar("customer.subscription.deleted", cancelada, FIN_DE_LA_PRUEBA + 5);
@@ -165,7 +167,23 @@ describe("el webhook de siempre con el año gratis", () => {
     expect(emitir).not.toHaveBeenCalled();
   });
 
-  it("con tarjeta añadida, de `trialing` a `active`: nueva licencia hasta el fin del año pagado", async () => {
+  it("cancelada en el portal en modo flexible (`cancel_at` = fin de la prueba, `cancel_at_period_end` false): la fila dice que no se renovará", async () => {
+    enVivo = suscripcion({ cancel_at_period_end: false, cancel_at: FIN_DE_LA_PRUEBA });
+    await enviar("customer.subscription.updated", enVivo, T + 60);
+    const filas = escrituras.filter((e) => e.tabla === "subscriptions" && "cancel_at_period_end" in e.fila);
+    expect(filas.length).toBeGreaterThan(0);
+    expect(filas.at(-1)!.fila.cancel_at_period_end).toBe(true);
+  });
+
+  it("sin cancelar (`cancel_at` vacío) la fila dice que se renovará; un `cancel_at` posterior al periodo tampoco cuenta", async () => {
+    const { cancelaAlFinDelPeriodo } = await import("@/lib/stripe/cancelacion");
+    expect(cancelaAlFinDelPeriodo({ cancel_at_period_end: false, cancel_at: null }, FIN_DE_LA_PRUEBA)).toBe(false);
+    expect(cancelaAlFinDelPeriodo({ cancel_at_period_end: false, cancel_at: FIN_DE_LA_PRUEBA + 86400 }, FIN_DE_LA_PRUEBA)).toBe(false);
+    expect(cancelaAlFinDelPeriodo({ cancel_at_period_end: true, cancel_at: null }, FIN_DE_LA_PRUEBA)).toBe(true);
+    expect(cancelaAlFinDelPeriodo({ cancel_at_period_end: false, cancel_at: FIN_DE_LA_PRUEBA }, null)).toBe(false);
+  });
+
+  it("la renovación automática, de `trialing` a `active`: nueva licencia hasta el fin del año pagado", async () => {
     const finDelAnoPagado = FIN_DE_LA_PRUEBA + 365 * 86400;
     vigente = { jti: "lic-ano-gratis", seats: 10, expiresAt: new Date(FIN_DE_LA_PRUEBA * 1000).toISOString() };
     enVivo = suscripcion({ status: "active" }, finDelAnoPagado);

@@ -100,7 +100,7 @@ run the product.
 
 With no key (the open-core default), neither the SDK nor the `bvsala` gateway
 calls our servers at all: the saving levers run on your machine, so an
-outage on our side changes nothing. A key only adds Savings Cloud (the team
+outage on our side changes nothing. A key only adds UnTwice Cloud (the team
 dashboard, shared measurement, seats and license management), and a key that is
 configured but invalid, expired or revoked fails closed. Everything below applies
 when you configure a key.

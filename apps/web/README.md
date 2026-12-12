@@ -81,6 +81,26 @@ That's it — no servers, TLS and scaling are automatic.
 One free year of Cloud Team (10 seats) for verified startups, activated with a
 personal, signed, single-use link. Rules in `lib/billing/startups.ts`.
 
+**Card required, renews automatically** (CEO decision, 2026-12-12, replacing
+plan D5): the company adds a debit or credit card at activation to verify
+itself (card only: `payment_method_types=["card"]`, so no SEPA debit); €0
+today. On the same date next year the Team yearly plan renews at its published
+price (the Team yearly Price: fixed fee for the included seats, each extra seat
+on top) unless the company cancels before, from “Manage plan” (cancel at period
+end = the last day of the trial, so nothing is charged; the account page then
+says it won't renew). The app tells them we remind them 30 and 7 days before
+(`STARTUPS.diasDeAviso`); those reminders are ours, not Stripe's account-level
+setting. A €0.50 refunded test charge is pending the CEO and NOT implemented:
+its only seam is `lineasDelCargoDePrueba()`.
+
+> ⛔ **Before switching `BVSALA_STARTUPS` on in production:** the 30- and 7-day
+> reminder emails are **not built yet** (no cron, no email). Either build them
+> (a daily, idempotent cron over `trialing` subscriptions with
+> `programa=startups` whose trial ends in 30 or 7 days, and an email with the
+> date, the amount and how to cancel; at the latest 11 months after the first
+> activation) or stop promising them in the texts. Emails share template and
+> sender with other products and need the CEO's OK.
+
 - **Issue** a link at `/<locale>/dashboard/startups` (or `POST /api/startups/vale`),
   only for the addresses in `BVSALA_STARTUPS_EMISORES`. The link is
   `/<locale>/dashboard/account?vale=…`; it carries an HMAC of the email (never
@@ -90,12 +110,14 @@ personal, signed, single-use link. Rules in `lib/billing/startups.ts`.
   Program names never go in this public repo.
 - **Activate**: the company's org owner signs in with that email and clicks the
   button. The checkout route checks the signature, expiry, session email,
-  revocation list, disposable email, owner role, live subscription (409),
+  revocation list, disposable email, owner role, live subscription (409) and
   single use (Stripe Search by `vale_id`, by domain and by org within the
-  program, any status) and that the org's Stripe customer has no saved payment
-  method, default or attached (otherwise: support). Then: Team yearly × 10,
-  `trial_end` on the same date next year, `missing_payment_method=cancel`, no
-  discounts, no Adaptive Pricing, metadata `programa=startups`. The Checkout
+  program, any status). A card already saved on the org's Stripe customer no
+  longer sends the company to support: the card is collected anyway. Then: Team
+  yearly × 10, `payment_method_collection=always`, `payment_method_types=["card"]`, `trial_end` on the same date
+  next year, `missing_payment_method=cancel` as a safety net (a removed card
+  cancels instead of leaving an unpaid invoice), no discounts, no Adaptive
+  Pricing, metadata `programa=startups` and `renovacion=automatica`. The Checkout
   idempotency key is the company domain only, so a domain never has two open
   sessions (a second, different request within 24 h gets 409
   `activacion_en_curso`).
@@ -103,7 +125,9 @@ personal, signed, single-use link. Rules in `lib/billing/startups.ts`.
   adding the issuer's user id) to `BVSALA_STARTUPS_VALES_ANULADOS`; rotating
   `BVSALA_STARTUPS_SECRETO` revokes every outstanding link.
 - **Portal**: during the free year it opens `STRIPE_PORTAL_CONFIGURATION_ID_STARTUPS`
-  (no seat or price changes); without it, support. The webhook is unchanged.
+  (card, invoices, details and cancel at period end; no seat or price changes);
+  without it, support (which also cancels). The webhook is unchanged: the
+  renewal is the trial turning `active`.
 
 Variables (names only; values live in Vercel): `BVSALA_STARTUPS` (`1` = on),
 `BVSALA_STARTUPS_SECRETO` (secret, never displayed), `BVSALA_STARTUPS_EMISORES`,

@@ -17,7 +17,17 @@ import type { OrgContext } from "./data";
  *    otro caso explica por qué no, sin botón. El vale sale de la barra de
  *    direcciones al montar la tarjeta.
  *  · Con la suscripción del año en prueba, la tarjeta del plan dice «Team ·
- *    Gratis hasta el …» y cuándo y cómo acaba.
+ *    Gratis hasta el … · después, <cuota>/año» y cuándo y cómo acaba.
+ *  · CON TARJETA Y RENOVACIÓN AUTOMÁTICA (decisión del CEO del 12-12-2026): la
+ *    tarjeta de activación, la de vuelta de Stripe y la del plan dicen que se
+ *    pide tarjeta para verificar la empresa, que hoy se pagan 0 €, que el día
+ *    del final el plan Team anual se renueva solo al precio publicado salvo que
+ *    se cancele antes, cómo se cancela («Gestionar plan») y que avisamos 30 y 7
+ *    días antes. Ningún «no se cobra nada» ni «vuelve a Measure» del programa.
+ *  · CANCELADO EN EL PORTAL (sigue `trialing` con `cancel_at_period_end`): la
+ *    tarjeta del plan dice «no se renovará» y que no se cobrará nada, en vez de
+ *    seguir anunciando la cuota. Y la cuota y los asientos de la renovación son
+ *    los de la suscripción (`ctx.seats`), no la constante del programa.
  *
  * Las piezas se pintan con los mensajes de verdad de los 12 idiomas; Supabase
  * y Stripe no se tocan.
@@ -95,6 +105,11 @@ const EN_EL_ANO_GRATIS: OrgContext = {
   serviceAccount: null,
   medir: "de-pago",
 };
+
+/** Lo que el servidor le pasa a la tarjeta, con valores reconocibles para buscarlos en el HTML. */
+const TERMINOS = { renovacion: { hoy: "HOY-0", anual: "ANUAL-1290", extraAnual: "EXTRA-120" }, avisos: [30, 7] as const };
+/** La etiqueta del botón del portal en cada idioma, sin la flecha: es lo que los textos dicen que hay que pulsar. */
+const etiquetaDelPortal = (loc: string) => mensajesDe(loc).dashboard.accountPlanStrip.managePlan!.replace(/\s*→\s*$/, "");
 
 const valeDe = (email = CORREO, ahora = AHORA - 3600_000) =>
   firmarVale({ email, socio: "p01", dominio: "acme.io", emisor: EMISOR }, { secreto: SECRETO, ahora }).vale;
@@ -188,7 +203,15 @@ describe("la página de Cuenta con ?vale=", () => {
     usar("en");
     const vale = valeDe();
     const { tarjeta, tira } = await pagina({ vale, period: "yearly" });
-    expect(tarjeta).toEqual({ estado: "listo", vale, fin: "January 4, 2028", asientos: 10 });
+    expect(tarjeta).toEqual({
+      estado: "listo",
+      vale,
+      fin: "January 4, 2028",
+      asientos: 10,
+      // De los Prices de Team (aquí, su respaldo de planes.ts), formateados en el servidor.
+      renovacion: { hoy: "€0", anual: "€1,290", extraAnual: "€120" },
+      avisos: [30, 7],
+    });
     expect(tira.sinBotonesDeCompra).toBe(true);
   });
 
@@ -249,7 +272,7 @@ describe("la página de Cuenta con ?vale=", () => {
 describe("la tarjeta pintada, en los 12 idiomas", () => {
   it.each(LOCALES)("%s: el botón «Activa tu año gratis de Team», con la fecha y los asientos", async (loc) => {
     const m = mensajesDe(loc).dashboard.startups;
-    const html = await pintarTarjeta(loc, { estado: "listo", vale: "v1.a.b", fin: "FECHA-DE-PRUEBA", asientos: 10 });
+    const html = await pintarTarjeta(loc, { estado: "listo", vale: "v1.a.b", fin: "FECHA-DE-PRUEBA", asientos: 10, ...TERMINOS });
     const texto = legible(html);
     expect(html).toContain('class="btn btn-primary"');
     expect(texto).toContain(m.activate);
@@ -258,6 +281,23 @@ describe("la tarjeta pintada, en los 12 idiomas", () => {
     expect(texto).toMatch(/\b10\b/);
     // El vale no se pinta en el HTML: viaja solo en el cuerpo del POST.
     expect(html).not.toContain("v1.a.b");
+  });
+
+  it.each(LOCALES)("%s: ANTES del botón, las condiciones: tarjeta, 0 € hoy, renovación al precio publicado, cómo cancelar y los avisos", async (loc) => {
+    const m = mensajesDe(loc).dashboard.startups;
+    const html = await pintarTarjeta(loc, { estado: "listo", vale: "v1.a.b", fin: "FECHA-DE-PRUEBA", asientos: 10, ...TERMINOS });
+    const texto = legible(html);
+    // Lo que se paga hoy y al renovar, tal como llega del servidor.
+    for (const cifra of ["HOY-0", "ANUAL-1290", "EXTRA-120"]) expect(texto, `${loc} ${cifra}`).toContain(cifra);
+    // Los tres párrafos, enteros y con sus valores.
+    const con = (k: string, v: Record<string, string>) => legible(Object.entries(v).reduce((acc, [a, b]) => acc.split(`{${a}}`).join(b), m[k]!));
+    expect(texto).toContain(con("body", { seats: "10", date: "FECHA-DE-PRUEBA", today: "HOY-0" }));
+    expect(texto).toContain(con("renewal", { seats: "10", date: "FECHA-DE-PRUEBA", price: "ANUAL-1290", extra: "EXTRA-120" }));
+    expect(texto).toContain(con("cancel", { date: "FECHA-DE-PRUEBA", firstReminder: "30", lastReminder: "7" }));
+    // Cómo se cancela: el botón del portal, con su nombre en ese idioma.
+    expect(m.cancel).toContain(etiquetaDelPortal(loc));
+    // Las condiciones van ANTES del botón que manda a Stripe.
+    expect(html.indexOf("ANUAL-1290")).toBeLessThan(html.indexOf('class="btn btn-primary"'));
   });
 
   it.each(LOCALES)("%s: los estados sin botón dicen su motivo, y no hay botón", async (loc) => {
@@ -290,7 +330,6 @@ describe("la tarjeta pintada, en los 12 idiomas", () => {
       "vale_usado",
       "activacion_en_curso",
       "startups_solo_propietario",
-      "startups_tarjeta_guardada",
       "correo_desechable",
       "correo_sin_verificar",
       "startups_no_configurado",
@@ -299,6 +338,10 @@ describe("la tarjeta pintada, en los 12 idiomas", () => {
       expect(ruta, code).toContain(`"${code}"`);
       expect(ERRORES_DEL_VALE[code], code).toBeTruthy();
     }
+    // La guarda de «tarjeta guardada» se retiró el 12-12-2026: ni la ruta la
+    // responde ni la tarjeta la traduce.
+    expect(ruta).not.toContain('"startups_tarjeta_guardada"');
+    expect(ERRORES_DEL_VALE).not.toHaveProperty("startups_tarjeta_guardada");
     for (const loc of LOCALES) {
       const m = mensajesDe(loc).dashboard as unknown as Record<string, Record<string, string>>;
       for (const clave of Object.values(ERRORES_DEL_VALE)) {
@@ -319,7 +362,7 @@ describe("la vuelta de Stripe tras activar el año gratis (`?checkout=success&pr
   it("la página pide el texto del año gratis solo con `programa=startups` y el programa aprovisionado", async () => {
     encender();
     usar("en");
-    expect(await bannerDe({ checkout: "success", programa: "startups" })).toMatchObject({ resultado: "success", anoGratis: true });
+    expect(await bannerDe({ checkout: "success", programa: "startups" })).toMatchObject({ resultado: "success", anoGratis: true, hoy: "€0" });
     expect(await bannerDe({ checkout: "success" })).toMatchObject({ resultado: "success", anoGratis: false });
     expect(await bannerDe({ checkout: "success", programa: "otra-cosa" })).toMatchObject({ anoGratis: false });
     // Sin programa (producción hoy), la vuelta de Stripe es exactamente la de siempre.
@@ -338,13 +381,16 @@ describe("la vuelta de Stripe tras activar el año gratis (`?checkout=success&pr
           createElement(
             NextIntlClientProvider,
             { locale: loc, messages: mensajesDe(loc), timeZone: "Europe/Madrid", onError: lanzar } as never,
-            createElement(CheckoutBanner, { resultado: "success", activo: false, anoGratis }),
+            createElement(CheckoutBanner, { resultado: "success", activo: false, anoGratis, hoy: "HOY-0" }),
           ),
         ),
       );
-    const sinEtiquetas = (k: string) => legible(m.checkoutBanner[k]!.replace(/<\/?b>/g, ""));
+    const sinEtiquetas = (k: string) => legible(m.checkoutBanner[k]!.replace(/<\/?b>/g, "").split("{today}").join("HOY-0"));
     const gratis = pintar(true);
     expect(gratis).toContain(sinEtiquetas("successPendingStartups"));
+    // 0 € hoy, dicho con la cifra que llega del servidor.
+    expect(m.checkoutBanner.successPendingStartups).toContain("{today}");
+    expect(gratis).toContain("HOY-0");
     expect(gratis).not.toContain(sinEtiquetas("successPending"));
     expect(gratis).not.toContain(sinEtiquetas("pendingNote"));
     // Sin el año gratis, el de siempre.
@@ -357,24 +403,40 @@ describe("la vuelta de Stripe tras activar el año gratis (`?checkout=success&pr
 });
 
 describe("la tarjeta del plan durante el año gratis: «Team · Gratis hasta el …»", () => {
-  it("con el programa aprovisionado, el estado dice «Free until <fecha>» y la nota explica cómo acaba", async () => {
+  it("con el programa aprovisionado: «Team · Free until <fecha> · then <cuota>/year», y la nota dice que se renueva y cómo cancelar", async () => {
     encender();
     const html = await pintarTira("en", EN_EL_ANO_GRATIS);
     const texto = legible(html);
     expect(/<h2 id="acct-plan-titulo"[^>]*>([^<]*)<\/h2>/.exec(html)?.[1]).toBe("Team");
-    expect(texto).toContain("Free until January 4, 2028");
+    // La cuota es la de Team anual (aquí, el respaldo de planes.ts): la misma que cobra la renovación.
+    expect(texto).toContain("Free until January 4, 2028 · then €1,290/year");
     expect(texto).not.toContain("Subscription active");
     expect(texto).toContain("Your free year ends on January 4, 2028.");
+    expect(texto).toContain("renews automatically at its published price, €1,290 a year for 10 seats, charged to the card you added");
+    expect(texto).toContain("cancel any time before then in “Manage plan”: Team stays until January 4, 2028 and you pay nothing");
+    expect(texto).toContain("We'll remind you 30 and 7 days before.");
     expect(texto).toContain("before you go over 10 seats");
+    expect(texto).not.toContain("Measure");
+    expect(texto).not.toContain("add a payment method");
   });
 
-  it.each(LOCALES)("%s: la fecha en el estado y en la nota", async (loc) => {
+  it.each(LOCALES)("%s: la fecha y la cuota en el estado; en la nota, la renovación, cómo cancelar y los avisos", async (loc) => {
     encender();
     const m = mensajesDe(loc).dashboard.accountPlanStrip;
     const fecha = new Intl.DateTimeFormat(loc, { dateStyle: "long", timeZone: "UTC" }).format(new Date("2028-01-04T23:59:59Z"));
+    const { terminosDeLaRenovacion } = await import("@/lib/legal/precios-publicados");
+    const { TARIFAS_RESPALDO } = await import("@/lib/stripe/pricing");
+    const cuota = terminosDeLaRenovacion(loc, TARIFAS_RESPALDO).anual;
     const texto = legible(await pintarTira(loc, EN_EL_ANO_GRATIS));
-    expect(texto).toContain(legible(m.statusFreeUntil!.replace("{date}", fecha)));
+    expect(texto).toContain(legible(m.statusFreeUntil!.replace("{date}", fecha).replace("{price}", cuota)));
     expect(texto).not.toContain(legible(m.statusActive!));
+    const nota = Object.entries({ date: fecha, price: cuota, seats: "10", firstReminder: "30", lastReminder: "7" }).reduce(
+      (acc, [a, b]) => acc.split(`{${a}}`).join(b),
+      m.freeYearNote!,
+    );
+    expect(texto).toContain(legible(nota));
+    // Cómo se cancela: el botón del portal que sí ve, con su nombre en ese idioma.
+    expect(m.freeYearNote).toContain(etiquetaDelPortal(loc));
   });
 
   it("⛔ con el interruptor apagado, mientras el portal «startups» siga puesto, el año gratis se sigue viendo", async () => {
@@ -394,6 +456,132 @@ describe("la tarjeta del plan durante el año gratis: «Team · Gratis hasta el 
     expect(await pintarTira("en", SIN_PLAN, { sinBotonesDeCompra: true })).not.toContain("data-botones-de-pago");
     encender();
     expect(await pintarTira("en", EN_EL_ANO_GRATIS, { sinBotonesDeCompra: true })).toContain("data-botones-de-pago");
+  });
+});
+
+describe("⛔ el año gratis CANCELADO en el portal (sigue `trialing` con `cancel_at_period_end`)", () => {
+  const CANCELADO: OrgContext = {
+    ...EN_EL_ANO_GRATIS,
+    subscription: { ...EN_EL_ANO_GRATIS.subscription!, cancelAtPeriodEnd: true },
+  };
+
+  it("«Free until <fecha> · won't renew», y la nota dice que Team sigue hasta ese día y que no se cobrará nada", async () => {
+    encender();
+    const texto = legible(await pintarTira("en", CANCELADO));
+    expect(texto).toContain("Free until January 4, 2028 · won't renew");
+    expect(texto).toContain(
+      "You cancelled the renewal: Team stays until January 4, 2028 and nothing will be charged to your card. Changed your mind? Write to support@bivelio.com.",
+    );
+    // Nada de lo que anuncia el cobro: ni la cuota, ni «se renueva», ni la tarjeta, ni los avisos.
+    expect(texto).not.toContain("then €1,290/year");
+    expect(texto).not.toContain("renews automatically");
+    expect(texto).not.toContain("charged to the card you added");
+    expect(texto).not.toContain("We'll remind you");
+    expect(texto).not.toContain("Subscription active");
+  });
+
+  it.each(LOCALES)("%s: el estado y la nota de la cancelación, con la fecha; sin la nota de la renovación", async (loc) => {
+    encender();
+    const m = mensajesDe(loc).dashboard.accountPlanStrip;
+    const fecha = new Intl.DateTimeFormat(loc, { dateStyle: "long", timeZone: "UTC" }).format(new Date("2028-01-04T23:59:59Z"));
+    const texto = legible(await pintarTira(loc, CANCELADO));
+    expect(texto).toContain(legible(m.statusFreeUntilCancelled!.split("{date}").join(fecha)));
+    expect(texto).toContain(legible(m.freeYearCancelledNote!.split("{date}").join(fecha)));
+    const { terminosDeLaRenovacion } = await import("@/lib/legal/precios-publicados");
+    const { TARIFAS_RESPALDO } = await import("@/lib/stripe/pricing");
+    const cuota = terminosDeLaRenovacion(loc, TARIFAS_RESPALDO).anual;
+    expect(texto).not.toContain(legible(m.statusFreeUntil!.replace("{date}", fecha).replace("{price}", cuota)));
+    expect(texto).not.toContain(legible(cuota));
+  });
+
+  it("sin la marca (o con `false`), la de siempre: se renueva y se dice la cuota", async () => {
+    encender();
+    const sinMarca = legible(await pintarTira("en", EN_EL_ANO_GRATIS));
+    const noCancelada = legible(
+      await pintarTira("en", { ...EN_EL_ANO_GRATIS, subscription: { ...EN_EL_ANO_GRATIS.subscription!, cancelAtPeriodEnd: false } }),
+    );
+    for (const texto of [sinMarca, noCancelada]) {
+      expect(texto).toContain("Free until January 4, 2028 · then €1,290/year");
+      expect(texto).not.toContain("won't renew");
+      expect(texto).not.toContain("You cancelled");
+    }
+  });
+
+  it("⛔ una suscripción de pago normal cancelada al final del periodo no cambia (la marca solo cuenta en el año gratis)", async () => {
+    encender();
+    const texto = legible(
+      await pintarTira("en", { ...EN_EL_ANO_GRATIS, subscription: { ...EN_EL_ANO_GRATIS.subscription!, status: "active", cancelAtPeriodEnd: true } }),
+    );
+    expect(texto).toContain("Subscription active");
+    expect(texto).not.toContain("won't renew");
+  });
+
+  it("getOrgContext lee `cancel_at_period_end` de la suscripción y lo pasa al contexto", async () => {
+    const { getOrgContext } = await import("./data");
+    const fila = (cancel: boolean | null) => ({
+      seats: 10,
+      status: "trialing",
+      current_period_end: "2028-01-04T23:59:59+00:00",
+      past_due_since: null,
+      price_id: "price_team_y",
+      cancel_at_period_end: cancel,
+      created_at: "2027-01-04T10:00:00+00:00",
+    });
+    const columnas: string[] = [];
+    const doble = (filas: Record<string, unknown>[]) => {
+      const consulta = (tabla: string) => {
+        const datos: Record<string, unknown>[] =
+          tabla === "org_members" ? [{ role: "owner", organizations: { name: "Acme", plan: "pro" } }] : tabla === "subscriptions" ? filas : [];
+        const q: Record<string, unknown> = {
+          select: (c: string) => {
+            if (tabla === "subscriptions") columnas.push(c);
+            return q;
+          },
+          order: () => q,
+          limit: () => q,
+          eq: () => q,
+          maybeSingle: async () => ({ data: datos[0] ?? null, error: null }),
+          then: (res: (v: { data: unknown; error: null }) => unknown) => res({ data: datos, error: null }),
+        };
+        return q;
+      };
+      return { schema: () => ({ from: consulta }), from: consulta } as never;
+    };
+    const ORG = "99999999-9999-4999-8999-999999999999";
+    const USUARIO = "11111111-1111-4111-8111-111111111111";
+    expect((await getOrgContext(doble([fila(true)]), ORG, USUARIO)).subscription).toMatchObject({ status: "trialing", cancelAtPeriodEnd: true });
+    expect((await getOrgContext(doble([fila(false)]), ORG, USUARIO)).subscription).toMatchObject({ cancelAtPeriodEnd: false });
+    // Una fila con null no se da por cancelada.
+    expect((await getOrgContext(doble([fila(null)]), ORG, USUARIO)).subscription).toMatchObject({ cancelAtPeriodEnd: false });
+    expect(columnas[0]).toContain("cancel_at_period_end");
+  });
+});
+
+describe("la cuota de la renovación sale de los asientos de la suscripción, no de la constante", () => {
+  it("con 15 asientos (soporte los subió durante el año): 1.290 € + 5 × 120 € = 1.890 €, y «15 seats»", async () => {
+    encender();
+    const texto = legible(await pintarTira("en", { ...EN_EL_ANO_GRATIS, seats: 15 }));
+    expect(texto).toContain("Free until January 4, 2028 · then €1,890/year");
+    expect(texto).toContain("€1,890 a year for 15 seats");
+    expect(texto).toContain("before you go over 15 seats");
+    expect(texto).not.toContain("€1,290");
+  });
+
+  it("sin asientos leídos, los del programa (10): la cuota fija", async () => {
+    encender();
+    const texto = legible(await pintarTira("en", { ...EN_EL_ANO_GRATIS, seats: null }));
+    expect(texto).toContain("then €1,290/year");
+    expect(texto).toContain("€1,290 a year for 10 seats");
+  });
+
+  it("cuotaDeLaRenovacion: la cuota fija hasta los incluidos y cada extra aparte, con las tarifas de Team anual", async () => {
+    const { cuotaDeLaRenovacion } = await import("@/lib/legal/precios-publicados");
+    const { TARIFAS_RESPALDO } = await import("@/lib/stripe/pricing");
+    expect(cuotaDeLaRenovacion("en", TARIFAS_RESPALDO, 10)).toBe("€1,290");
+    expect(cuotaDeLaRenovacion("en", TARIFAS_RESPALDO, 11)).toBe("€1,410");
+    expect(cuotaDeLaRenovacion("en", TARIFAS_RESPALDO, 15)).toBe("€1,890");
+    // Por debajo de los incluidos, la cuota fija igual (como el Price escalonado).
+    expect(cuotaDeLaRenovacion("en", TARIFAS_RESPALDO, 3)).toBe("€1,290");
   });
 });
 
@@ -457,5 +645,113 @@ describe("la página interna /<l>/dashboard/startups (solo el emisor)", () => {
     for (const clave of ["email", "partner", "domain", "locale", "create"]) expect(texto, `${loc} ${clave}`).toContain(legible(m[clave]!));
     expect(texto).toContain("p01");
     expect(texto).toContain("example.com");
+  });
+});
+
+describe("⛔ el año gratis ya no es «sin tarjeta» (decisión del CEO del 12-12-2026), en los 12 idiomas", () => {
+  /**
+   * Las frases de antes, tal como estaban en origin/main (4d91a7e5): decían o
+   * daban a entender que no se pedía tarjeta, que no se cobraba nada y que al
+   * final se volvía a Measure. Ninguna puede quedar en ningún texto del catálogo.
+   */
+  const ANTIGUAS: Record<(typeof LOCALES)[number], string[]> = {
+    en: ["Nothing is charged today", "If you don't add a payment method", "goes back to Measure", "add a payment method in “Manage plan”"],
+    es: ["Hoy no se cobra nada", "no añades un método de pago", "vuelve a Measure", "añade un método de pago en «Gestionar plan»"],
+    ca: ["Avui no es cobra res", "no hi afegeixes un mètode de pagament", "torna a Measure", "afegeix un mètode de pagament"],
+    fr: ["Rien n’est facturé aujourd’hui", "Rien n'est débité aujourd'hui", "revient à Measure", "ajoutez un moyen de paiement"],
+    it: ["Oggi non paghi nulla", "Oggi non ti addebitiamo nulla", "torna a Measure", "aggiungi un metodo di pagamento in"],
+    de: ["Heute wird nichts berechnet", "zurück zu Measure", "keine Zahlungsmethode hinzufügst"],
+    pt: ["Hoje não se cobra nada", "Hoje não é cobrado nada", "volta ao Measure", "não adicionares um método de pagamento"],
+    tr: ["Bugün hiçbir ücret alınmaz", "Measure'a geri döner", "ödeme yöntemi eklemezseniz"],
+    nl: ["Vandaag wordt er niets in rekening gebracht", "Er wordt vandaag niets afgeschreven", "terug naar Measure", "geen betaalmethode toe"],
+    pl: ["Dziś nic nie zostanie pobrane", "Dziś nic nie jest pobierane", "wróci do Measure", "nie dodasz metody płatności"],
+    id: ["Hari ini tidak ada biaya yang ditagihkan", "Tidak ada biaya hari ini", "kembali ke Measure", "tidak menambahkan metode pembayaran"],
+    vi: ["Hôm nay bạn không bị tính phí", "quay lại Measure", "không thêm phương thức thanh toán"],
+  };
+
+  /** Todos los textos de un catálogo, en plano. */
+  function plano(o: unknown, p = ""): [string, string][] {
+    if (typeof o === "string") return [[p, o]];
+    if (o !== null && typeof o === "object") return Object.entries(o).flatMap(([k, v]) => plano(v, p ? `${p}.${k}` : k));
+    return [];
+  }
+
+  /** Los textos del programa que ve la empresa (la página interna del emisor, `startups.links`, no). */
+  const DEL_PROGRAMA = (loc: string) =>
+    plano(mensajesDe(loc).dashboard).filter(
+      ([k]) =>
+        (k.startsWith("startups.") && !k.startsWith("startups.links.")) ||
+        [
+          "accountPlanStrip.statusFreeUntil",
+          "accountPlanStrip.statusFreeUntilCancelled",
+          "accountPlanStrip.freeYearNote",
+          "accountPlanStrip.freeYearCancelledNote",
+          "accountPlanStrip.errPortalStartups",
+        ].includes(k) ||
+        /^checkoutBanner\.\w+Startups$/.test(k),
+    );
+
+  it.each(LOCALES)("%s: ninguna de las frases de antes, en todo el catálogo", (loc) => {
+    const todo = plano(mensajesDe(loc));
+    const quedan = ANTIGUAS[loc].flatMap((frase) => todo.filter(([, v]) => v.includes(frase)).map(([k]) => `${k}: «${frase}»`));
+    expect(quedan).toEqual([]);
+  });
+
+  it.each(LOCALES)("%s: los textos del programa no mandan a nadie «de vuelta a Measure»", (loc) => {
+    const conMeasure = DEL_PROGRAMA(loc).filter(([, v]) => /Measure/.test(v)).map(([k]) => k);
+    expect(conMeasure).toEqual([]);
+  });
+
+  it.each(LOCALES)("%s: tarjeta, 0 € hoy, precio de la renovación y los avisos, por parámetro (ni una cifra a mano)", (loc) => {
+    const d = mensajesDe(loc).dashboard as unknown as Record<string, Record<string, string>>;
+    expect(d.startups!.body).toContain("{today}");
+    expect(d.startups!.renewal).toEqual(expect.stringContaining("{price}"));
+    expect(d.startups!.renewal).toEqual(expect.stringContaining("{extra}"));
+    expect(d.startups!.renewal).toEqual(expect.stringContaining("{date}"));
+    for (const k of ["firstReminder", "lastReminder", "date"]) expect(d.startups!.cancel, k).toContain(`{${k}}`);
+    expect(d.accountPlanStrip!.statusFreeUntil).toContain("{price}");
+    for (const k of ["price", "firstReminder", "lastReminder", "date", "seats"]) expect(d.accountPlanStrip!.freeYearNote, k).toContain(`{${k}}`);
+    expect(d.checkoutBanner!.successPendingStartups).toContain("{today}");
+    // Ni un dígito ni un símbolo de moneda escrito a mano en los textos que hablan
+    // de dinero y de plazos: todo llega por parámetro.
+    const conDinero = [
+      d.startups!.body,
+      d.startups!.renewal,
+      d.startups!.cancel,
+      d.accountPlanStrip!.statusFreeUntil,
+      d.accountPlanStrip!.freeYearNote,
+      d.accountPlanStrip!.statusFreeUntilCancelled,
+      d.accountPlanStrip!.freeYearCancelledNote,
+      d.checkoutBanner!.successPendingStartups,
+    ];
+    // Ya cancelado: la fecha por parámetro, y ni cuota ni avisos (no habrá renovación).
+    expect(d.accountPlanStrip!.statusFreeUntilCancelled).toContain("{date}");
+    expect(d.accountPlanStrip!.statusFreeUntilCancelled).not.toContain("{price}");
+    expect(d.accountPlanStrip!.freeYearCancelledNote).toContain("{date}");
+    expect(d.accountPlanStrip!.freeYearCancelledNote).not.toContain("{price}");
+    expect(d.accountPlanStrip!.freeYearCancelledNote).toContain("support@bivelio.com");
+    for (const v of conDinero) {
+      expect(v).not.toMatch(/[0-9]/);
+      expect(v).not.toMatch(/[€$£]/);
+    }
+  });
+
+  it.each(LOCALES)("%s: el mensaje de la guarda retirada («tarjeta guardada») ya no existe", (loc) => {
+    expect(mensajesDe(loc).dashboard.startups).not.toHaveProperty("savedCard");
+  });
+
+  it("⛔ el portal sin su configuración: el texto dice cómo cancelar (por soporte), en los 12 idiomas y en la ruta", () => {
+    for (const loc of LOCALES) expect(mensajesDe(loc).dashboard.accountPlanStrip.errPortalStartups, loc).toContain("support@bivelio.com");
+    const portal = fuente("../../api/stripe/portal/route.ts");
+    expect(portal).toContain("To cancel, or for any other change, write to support@bivelio.com");
+  });
+
+  it("⛔ el código: la sesión pide la tarjeta SIEMPRE y la ruta no la esquiva", () => {
+    const lib = fuente("../../../lib/billing/startups.ts");
+    expect(lib).toContain('payment_method_collection: "always"');
+    // Y SOLO TARJETA: sin fijarlo, en euros Checkout ofrece SEPA (un IBAN).
+    expect(lib).toContain('payment_method_types: ["card"]');
+    expect(lib).not.toContain('payment_method_collection: "if_required"');
+    expect(lib).not.toContain("tieneMetodoDePagoGuardado");
   });
 });
