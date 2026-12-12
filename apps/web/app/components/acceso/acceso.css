@@ -339,13 +339,20 @@ a.acc-idioma:hover, .acc-idiomas-menu > summary.acc-idioma:hover { border-color:
 .acc-cuadro { margin: 0; width: 100%; aspect-ratio: 16 / 9; border-radius: clamp(12px, 2cqw, 22px); overflow: hidden; background: var(--bg); box-shadow: var(--acc-sombra-cuadro); }
 .acc-plancha { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; }
 
-/* La tira: tres personajes enteros sobre la línea de la ruta, y el lema de la
-   portada encima cuando hay sitio. Solo en una columna. */
+/* La tira: tres personajes enteros, de pie sobre la ruta del pie (la línea
+   de `.acc-ruta`, justo debajo: la tira acaba donde empieza el pie), y el
+   lema de la portada encima cuando hay sitio. Solo en una columna. Hasta el
+   11-12-2026 traía su propia línea, 8 px por debajo de los pies; con la del
+   pie se veían dos rayas casi pegadas. Los personajes miden lo mismo que
+   entonces (el alto de la tira, 8 px menos, y sin aquel relleno). La ruta
+   va en medio del aire de encima del pie (`--acc-pie-aire`, «El pie»): la
+   tira baja lo mismo con `translate`, que no mueve nada más, para que los
+   pies sigan pisando la raya; y va por encima del pie (`z-index`), que si no
+   tapa el borde de abajo de cada personaje. */
 .acc-tira-grupo { display: none; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
 .acc-tira-lema { display: none; max-width: 30ch; margin: 0; font-size: 15px; font-weight: 500; line-height: 1.45; color: var(--ink-soft); text-align: center; text-wrap: balance; }
-.acc-tira { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: clamp(10px, 4cqw, 28px); height: clamp(64px, 100cqh - 28px, 112px); padding-bottom: 8px; }
+.acc-tira { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: center; gap: clamp(10px, 4cqw, 28px); height: clamp(56px, 100cqh - 36px, 104px); translate: 0 calc(var(--acc-pie-aire, 12px) / 2 - 1px); }
 .acc-tira img { display: block; width: auto; height: 100%; max-width: none; }
-.acc-tira::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; border-radius: 99px; background: linear-gradient(90deg, #2F6BFF, #22D3EE 55%, #5EF2A5); }
 
 /* En una columna la escena va bajo la tarjeta y se enseña por escalones,
    según el hueco que deje la tarjeta (el aire entre las dos va DENTRO de la
@@ -369,13 +376,36 @@ a.acc-idioma:hover, .acc-idiomas-menu > summary.acc-idioma:hover { border-color:
   }
   @container acc-escena (min-height: 216px) {
     .acc-tira-lema { display: block; }
-    .acc-tira { height: 104px; }
+    .acc-tira { height: 96px; }
   }
 }
 @container acc-escena (max-height: 91px) { .acc-tira-grupo { display: none; } }
 @container acc-escena (max-width: 239px) { .acc-escena-marco, .acc-tira-grupo { display: none; } }
 
-/* ── El pie: la línea de propiedad y, en app.untwice.com, las cookies ──────
+/* ── El pie: la ruta, la línea de propiedad y, en app.untwice.com, las cookies
+   CEO, 11-12-2026, con una foto del pie de noche: «haz esta zona del login de
+   app.untwice.com más sexy, ahora es demasiado seria». Lleva lo de untwice.com
+   sin sumar alto a la pantalla, que es para entrar:
+    · LA RUTA (`.acc-ruta`, decorado): la línea del atajo del logo, del azul al
+      menta y con su punto en cada punta, a lo ancho del pie, en medio del
+      aire de encima de la línea de propiedad (`--acc-pie-aire`, el relleno
+      de arriba del pie, más los 4 px de arriba de la línea de texto, donde
+      no hay letra). Posición absoluta: no mide nada. Así nunca queda pegada
+      a lo que haya encima (el aviso de cookies o la plancha, que acaban justo
+      donde empieza el pie): con 12 px de aire, la raya a 7 px de su borde, y
+      con 6, a 4. Una luz la recorre tres veces al cargar (`acc-viaje`, en
+      globals.css: se mueve con `transform`, sin repintar) y se para; con
+      `prefers-reduced-motion`, quieta y sin luz. La luz no sale de la franja
+      de la ruta (`overflow: hidden`): no pasa por encima de lo de arriba.
+      De noche, la raya con su brillo.
+    · LA LÍNEA DE PROPIEDAD, a la izquierda (alineada con la tarjeta en dos
+      columnas), en la tinta suave y en texto corrido, como en untwice.com.
+    · «AJUSTES DE COOKIES», una píldora como las de la cabecera (el idioma,
+      el tema), con la galleta delante desde 768 px de ancho: por debajo, la
+      píldora mide lo mismo que el botón de antes (con la galleta, la línea
+      de propiedad se partía en una línea más en un móvil, y de 629 a 660 px
+      en una tableta, y cada umbral de «El acceso le hace sitio» dejaría de
+      valer). Desde 768 px las dos caben en una fila en los 12 idiomas.
    LA LÍNEA DE PROPIEDAD SE VE SIEMPRE, en todos los hosts y en todos los
    tamaños (CEO, 08-12-2026: todo texto legal dice que UnTwice es software
    propiedad de BiVelio Inc, EIN 35-2973094). Puede quedar bajo el borde si
@@ -385,20 +415,41 @@ a.acc-idioma:hover, .acc-idiomas-menu > summary.acc-idioma:hover { border-color:
    alto o más.
    Con «Ajustes de cookies» (solo en app.untwice.com) comparte fila cuando le
    quedan 150 px o más (con menos, en tres o cuatro líneas, cuesta más que
-   dos filas): el pie cuesta una fila y no dos. Sola, ocupa la fila entera,
-   centrada, como siempre.
+   dos filas): el pie cuesta una fila y no dos. Sola, ocupa la fila entera.
+   En una columna, el pie no pasa de 720 px de ancho, centrado.
    Para que no le cueste la primera pantalla al formulario, en una columna de
    700 px de alto o menos: 8 px de aire sobre la tarjeta, 6 sobre el pie, el
    pie dentro del relleno de abajo (le deja 6 px) y la línea un poco más
    prieta. Sin esto, el alta táctil se desplazaba 4 px a 430-820 × 641 y
-   25 px en alemán a 430 × 641 (regla 7). */
-.acc-pie { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 16px; min-width: 0; padding-top: 12px; }
-.acc-dueno { flex: 1 1 150px; min-width: 0; margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); text-align: center; text-wrap: balance; }
+   25 px en alemán a 430 × 641 (regla 7).
+   `--acc-pie-aire`, el relleno de arriba del pie (12 px si nadie lo cambia),
+   se cambia en `.acc-cuerpo` y no en el pie: lo leen también la ruta y la
+   tira de personajes. */
+.acc-pie { position: relative; flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; justify-self: center; width: 100%; max-width: 720px; min-width: 0; padding-top: var(--acc-pie-aire, 12px); }
+.acc-dueno { flex: 1 1 150px; min-width: 0; margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); text-align: start; text-wrap: balance; }
 .acc-pie > .acc-cookies { flex: none; }
+.acc-ruta { position: absolute; top: 0; left: 0; right: 0; height: calc(var(--acc-pie-aire, 12px) + 4px); overflow: hidden; pointer-events: none; }
+/* La raya: 2 px del azul al menta, con un punto de 5 px en cada punta. */
+.acc-ruta::before {
+  content: ""; position: absolute; left: 4px; right: 4px; top: calc(50% - 3px); height: 6px;
+  background:
+    radial-gradient(circle, #2F6BFF 2.4px, rgba(47, 107, 255, 0) 3px) 0 50% / 6px 6px no-repeat,
+    radial-gradient(circle, #5EF2A5 2.4px, rgba(94, 242, 165, 0) 3px) 100% 50% / 6px 6px no-repeat,
+    linear-gradient(90deg, #2F6BFF, #22D3EE 55%, #5EF2A5) 50% 50% / calc(100% - 6px) 2px no-repeat;
+}
+/* La luz: un destello blanco con halo cian, dibujado en la punta izquierda de
+   una capa tan ancha como la ruta, que `acc-viaje` lleva de una punta a la
+   otra en unos tres segundos; descansa cuatro y medio, y a la tercera vuelta
+   (a los 24 s) se queda quieta, apagada. */
+.acc-ruta::after { content: ""; display: none; position: absolute; top: 0; bottom: 0; left: 0; width: 100%; background: radial-gradient(closest-side, #FFFFFF, rgba(255, 255, 255, .92) 30%, rgba(34, 211, 238, .55) 62%, rgba(34, 211, 238, 0)) 0 50% / 44px 100% no-repeat; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .acc-ruta::after { display: block; animation: acc-viaje 7.5s cubic-bezier(.45, 0, .25, 1) 1.5s 3; }
+}
 @media not all and (min-width: 1024px) and (min-aspect-ratio: 6/5) {
   @media (max-height: 700px) {
     .acc-pagina { --acc-pad-arriba: 8px; --acc-pie-abajo: calc(6px - var(--acc-pad-abajo)); }
-    .acc-pie { padding-top: 6px; margin-bottom: var(--acc-pie-abajo); }
+    .acc-cuerpo { --acc-pie-aire: 6px; }
+    .acc-pie { margin-bottom: var(--acc-pie-abajo); }
     .acc-dueno { line-height: 1.4; }
   }
 }
@@ -414,8 +465,14 @@ a.acc-idioma:hover, .acc-idiomas-menu > summary.acc-idioma:hover { border-color:
   .acc-col { display: contents; }
   .acc-card { grid-column: 1; grid-row: 1; }
   /* El pie entra en el relleno de abajo: «Ajustes de cookies» (app.untwice.com)
-     ya trae su aire dentro, y así no le quita alto a la tarjeta. */
-  .acc-pie { grid-column: 1; grid-row: 2; margin-bottom: calc(-1 * var(--acc-pad-abajo)); }
+     ya trae su aire dentro, y así no le quita alto a la tarjeta. Le deja algo
+     de aire al borde (la línea de propiedad tocaba el de la ventana): nada a
+     568 px de alto, 9 a 641 y 12 desde 664. Donde cada píxel cuenta, sin
+     aire, como antes: con un plan elegido o un aviso del servidor en la
+     tarjeta (con 6 px de aire, el alta con Pro a 1024 × 641 con el dedo se
+     desplazaba 6 px más). */
+  .acc-pie { grid-column: 1; grid-row: 2; margin-bottom: calc(clamp(0px, (100vh - 568px) / 8, 12px) - var(--acc-pad-abajo)); }
+  .acc-cuerpo:has(.acc-plan-elegido, .acc-card > .auth-msg) > .acc-pie { margin-bottom: calc(-1 * var(--acc-pad-abajo)); }
   .acc-escena {
     grid-column: 2; grid-row: 1 / span 2;
     align-self: start; align-items: flex-start; position: sticky; top: var(--acc-pad-arriba);
@@ -594,7 +651,7 @@ a.acc-idioma:hover, .acc-idiomas-menu > summary.acc-idioma:hover { border-color:
   /* (Con 700 px de alto o menos, estos cuatro ya los compacta la hoja en
      cualquier host: «El pie» y «Lo que se retira primero».) */
   @media (min-height: 701px) {
-    .acc-cuerpo[data-con-aviso] > .acc-pie { padding-top: calc(12px - var(--acc-ka, 0) * (12px - 6px)); }
+    .acc-cuerpo[data-con-aviso] { --acc-pie-aire: calc(12px - var(--acc-ka, 0) * (12px - 6px)); }
     .acc-cuerpo[data-con-aviso] .acc-intro .sub { margin-top: calc(6px - var(--acc-ka, 0) * (6px - 4px)); }
     .acc-cuerpo[data-con-aviso] .acc-card .ui-tfc { gap: calc(6px - var(--acc-ka, 0) * (6px - 4px) - var(--acc-kb, 0) * 2px); }
     .acc-cuerpo[data-con-aviso] .acc-cruce { margin-top: calc(clamp(10px, 2vh, 18px) - var(--acc-ka, 0) * (clamp(10px, 2vh, 18px) - 6px) - var(--acc-kb, 0) * 2px - var(--acc-kc, 0) * 2px - var(--acc-kd, 0) * 2px); }
@@ -1176,11 +1233,45 @@ a.acc-idioma:hover, .acc-idiomas-menu > summary.acc-idioma:hover { border-color:
   .acc-cuerpo[data-con-aviso]:has(.acc-card .acc-plan-letra) { padding-top: 8px; }
   .acc-cuerpo[data-con-aviso] .acc-card:has(.acc-plan-letra) { padding-block: calc(var(--acc-relleno-tarjeta) - var(--acc-app-n, 0) * 12px); }
 }
+/* «Ajustes de cookies» al pie («El pie», más arriba): la píldora de los
+   botones de la cabecera (filo de 1 px, fondo de la tarjeta al 75 %, letra de
+   14/600), con el filo pintado por dentro (`box-shadow`) y la letra de antes
+   (la de la marca) para que mida lo mismo que el botón de antes: con la del
+   texto, 2 px más estrecha, en polaco a 377 px y en indonesio a 332 compartía
+   fila con la línea de propiedad, que pasaba a cuatro líneas (6 px más de
+   pie). La galleta, desde 768 px; al pasar por encima,
+   gira un poco, como el sol del botón del tema.
+   La píldora que se VE es 6 px más baja que el botón (30 px con ratón, 38
+   con el dedo): 3 px de borde transparente arriba y abajo, con el fondo y el
+   filo dentro (`background-clip`; la sombra por dentro ya va dentro del
+   borde). Lo que se pulsa y el anillo del foco siguen siendo el botón
+   entero. Así, cuando el pie toca el borde de abajo de la ventana (a 320 ×
+   568 con el aviso de cookies), la píldora no queda cortada por él. */
 .acc-cookies { margin: 0; font-size: 14px; }
-.acc-ajustes-cookies { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: none; font-family: var(--font-editorial); font-size: 14px; font-weight: 600; color: var(--ink-soft); cursor: pointer; transition: color var(--dur-1) var(--ease-out); }
-.acc-ajustes-cookies:hover { color: var(--ink); }
+.acc-ajustes-cookies { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border: solid transparent; border-width: 3px 0; border-radius: 999px; background: color-mix(in srgb, var(--surface) 75%, transparent) padding-box; box-shadow: inset 0 0 0 1px var(--line); font: 600 14px/1.2 var(--font-editorial); color: var(--ink-soft); white-space: nowrap; cursor: pointer; transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out); }
+.acc-ajustes-cookies svg { display: none; flex: none; width: 14px; height: 14px; transition: transform .3s var(--ease-out); }
+.acc-ajustes-cookies:hover { color: var(--ink); background-color: var(--surface); box-shadow: inset 0 0 0 1px var(--acc-filo); }
+.acc-ajustes-cookies:hover svg { transform: rotate(-20deg) scale(1.08); }
+/* Desde 768 px, la galleta, en los 12 idiomas. Lo justo para que quepa sin
+   partir la línea de propiedad en una línea más en ninguno (medido el
+   12-12-2026 en los 12, con ratón y con el dedo, de 768 a 2560 px): galleta
+   de 14 px a 5 de la letra, 8 px de relleno y 8 entre la línea de propiedad
+   y la píldora. El justo es el polaco («Ustawienia plików cookie», el más
+   largo): en dos columnas, con el pie de 460 px, la línea de propiedad pide
+   243 px para quedarse en dos líneas y le sobran 3. A los demás, 25 o más.
+   Con la galleta de 16 px a 6 de la letra, 10 y 12 de relleno y 16 entre
+   las dos, en polaco pasaba a tres líneas (21 px más de pie, y el alta con
+   Team a 1280 × 720 con el dedo se desplazaba 12 px). Si crece la
+   traducción de una de las dos, lo avisa pie-de-acceso.test.ts: hay que
+   volver a medir. */
+@media (min-width: 768px) {
+  .acc-pie { column-gap: 8px; }
+  .acc-ajustes-cookies { gap: 5px; padding-inline: 8px; }
+  .acc-ajustes-cookies svg { display: block; }
+}
 /* Con ratón, 36 px de alto (WCAG 2.5.8 pide 24); con el dedo, los 44. */
 @media (pointer: fine) { .acc-ajustes-cookies { min-height: 36px; } }
+@media (prefers-reduced-motion: reduce) { .acc-ajustes-cookies svg { transition: none; } .acc-ajustes-cookies:hover svg { transform: none; } }
 
 /* ── El modo noche (11-12-2026) ──────────────────────────────────────────────
    CEO, 11-12-2026: «https://app.untwice.com/en/login tiene que tener modo
@@ -1278,6 +1369,11 @@ a.acc-idioma:hover, .acc-idiomas-menu > summary.acc-idioma:hover { border-color:
 [data-tema="noche"] .acc-card .ui-bdgc { --ui-bdgc-info-fg: var(--brand); }
 /* La lista del menú de idiomas: su sombra, en negro. */
 [data-tema="noche"] .acc-idiomas-lista { box-shadow: 0 18px 44px -18px rgba(0, 0, 0, .8); }
+/* La ruta del pie, con su brillo de noche (el de la ruta del logo en la
+   portada de noche). Corto (2 px) para que se apague dentro de la franja de
+   la ruta, que lo recorta: con 4 px, con 6 de aire, el corte se veía como
+   una banda. */
+[data-tema="noche"] .acc-ruta::before { filter: drop-shadow(0 0 2px rgba(34, 211, 238, .7)); }
 /* El botón del tema: de noche, la luna. */
 [data-tema="noche"] .acc-tema-rayos { transform: rotate(90deg) scale(.4); opacity: 0; }
 [data-tema="noche"] .acc-tema-sombra { transform: none; }

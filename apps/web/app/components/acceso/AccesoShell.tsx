@@ -8,6 +8,30 @@ import { SoloEnApp } from "@/app/components/SoloEnApp";
 
 import { CabeceraDeAcceso } from "./CabeceraDeAcceso";
 import { EscenaDeAcceso } from "./EscenaDeAcceso";
+import { Icono } from "./iconos";
+
+/**
+ * LA LÍNEA DE PROPIEDAD («UnTwice es software propiedad de BiVelio Inc, EIN
+ * 35-2973094.», en cada idioma), en texto corrido, como en el pie de
+ * untwice.com (Footer.tsx): sin los puntos de la marca ni negritas, que son
+ * solo del logo (UnTwiceWordmark.tsx). Además, el punto (`.wm-i`) es un
+ * `inline-block`: en el árbol de accesibilidad de Chrome partiría el nombre
+ * de la sociedad en trozos («UnTw i ce …», «B i Vel i o Inc»).
+ * Lo único que se envuelve es «EIN 35-2973094», en un `<span>` en línea
+ * (`.ut-nb`, sin cortes; no trocea la línea para los lectores), para que el
+ * número no se parta por el guion (en turco se partía de 390 a 1920 px).
+ */
+export function conElEinEntero(linea: string): ReactNode[] {
+  return linea.split(/(EIN [0-9-]+)/).map((trozo, i) =>
+    i % 2 ? (
+      <span key={i} className="ut-nb">
+        {trozo}
+      </span>
+    ) : (
+      trozo
+    ),
+  );
+}
 
 /**
  * LAS COOKIES DE PUBLICIDAD EN EL MARCO DE ACCESO. Los textos llegan del
@@ -98,10 +122,13 @@ export function AccesoShell({
         {/* En la columna de la tarjeta y DENTRO de <main>: en dos columnas la
             escena ocupa también su fila, así que el pie no suma alto. */}
         <footer className="acc-pie">
-          <p className="acc-dueno">{t("footerOwner")}</p>
+          {/* La línea de la ruta de la marca, del azul al menta, con la luz
+              que la recorre: decorado, sin texto ni foco (acceso.css, «El pie»). */}
+          <span className="acc-ruta" aria-hidden="true" />
+          <p className="acc-dueno">{conElEinEntero(t("footerOwner"))}</p>
           {cookies ? (
             <SoloEnApp className="acc-cookies">
-              <AjustesCookies className="acc-ajustes-cookies" texto={cookies.ajustes} />
+              <AjustesCookies className="acc-ajustes-cookies" icono={<Icono nombre="galleta" />} texto={cookies.ajustes} />
             </SoloEnApp>
           ) : null}
         </footer>

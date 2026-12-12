@@ -16,6 +16,8 @@ const DIBUJOS = {
   candado: "M5.6 9.2h8.8v7H5.6zM7.4 9.2V6.9a2.6 2.6 0 0 1 5.2 0v2.3M10 12.2v1.6",
   organizacion: "M4 16.5V4.6h7.4v11.9M11.4 8.4H16v8.1M3 16.5h14M6.6 7.4h2.2M6.6 10.2h2.2M6.6 13h2.2M13.4 11.2h.6M13.4 13.8h.6",
   persona: "M10 10.2a3.1 3.1 0 1 0 0-6.2 3.1 3.1 0 0 0 0 6.2zM4.2 16.4c.6-2.6 2.9-4 5.8-4s5.2 1.4 5.8 4",
+  /** La galleta mordida de «Ajustes de cookies», al pie (AccesoShell). */
+  galleta: "M11.3 2.6A7.5 7.5 0 1 0 17.4 8.7a2.4 2.4 0 0 1-2.6-3.1 2.4 2.4 0 0 1-3.5-3zM7 7.6h.01M12.7 12.9h.01M8.3 12.9h.01M10.9 9.5h.01",
 } as const;
 
 export type NombreDeIcono = keyof typeof DIBUJOS;
