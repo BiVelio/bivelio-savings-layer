@@ -281,6 +281,8 @@
     "sentTitleExisting": "You already have an account",
     "sentTitleReset": "Check your inbox",
     "sentEmailLabel": "Email",
+    "resetNoAccountHint": "No email in a few minutes? You may not have an account with this address yet.",
+    "resetCreateAccount": "Create an account",
     "useAnotherEmail": "Use a different email",
     "requestNewLink": "Request a new link",
     "successNext": "Next step: install the package and connect your first call. Until then the dashboard has nothing to measure.",

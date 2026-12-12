@@ -281,6 +281,8 @@
     "sentTitleExisting": "Bạn đã có tài khoản",
     "sentTitleReset": "Kiểm tra hộp thư của bạn",
     "sentEmailLabel": "Email",
+    "resetNoAccountHint": "Sau vài phút vẫn chưa nhận được email? Có thể bạn chưa có tài khoản với địa chỉ này.",
+    "resetCreateAccount": "Tạo tài khoản",
     "useAnotherEmail": "Dùng email khác",
     "requestNewLink": "Yêu cầu liên kết mới",
     "successNext": "Bước tiếp theo: cài đặt gói và kết nối lệnh gọi đầu tiên của bạn. Cho đến lúc đó, bảng điều khiển chưa có gì để đo.",

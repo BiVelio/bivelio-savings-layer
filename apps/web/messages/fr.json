@@ -281,6 +281,8 @@
     "sentTitleExisting": "Vous avez déjà un compte",
     "sentTitleReset": "Vérifiez votre boîte de réception",
     "sentEmailLabel": "E-mail",
+    "resetNoAccountHint": "Rien reçu d’ici quelques minutes ? Vous n’avez peut‑être pas encore de compte avec cette adresse.",
+    "resetCreateAccount": "Créer un compte",
     "useAnotherEmail": "Utiliser un autre e-mail",
     "requestNewLink": "Demander un nouveau lien",
     "successNext": "Étape suivante : installez le paquet et connectez votre premier appel. D'ici là, le tableau de bord n'a rien à mesurer.",

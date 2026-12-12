@@ -281,6 +281,8 @@
     "sentTitleExisting": "Hai già un account",
     "sentTitleReset": "Controlla la posta",
     "sentEmailLabel": "Email",
+    "resetNoAccountHint": "Non ti arriva niente entro qualche minuto? Forse non hai ancora un account con questo indirizzo.",
+    "resetCreateAccount": "Crea un account",
     "useAnotherEmail": "Usa un'altra email",
     "requestNewLink": "Richiedi un nuovo link",
     "successNext": "Passo successivo: installa il pacchetto e collega la tua prima chiamata. Fino ad allora la dashboard non ha nulla da misurare.",

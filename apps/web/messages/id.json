@@ -281,6 +281,8 @@
     "sentTitleExisting": "Anda sudah punya akun",
     "sentTitleReset": "Periksa kotak masuk Anda",
     "sentEmailLabel": "Email",
+    "resetNoAccountHint": "Belum ada email setelah beberapa menit? Mungkin Anda belum punya akun dengan alamat ini.",
+    "resetCreateAccount": "Buat akun",
     "useAnotherEmail": "Gunakan email lain",
     "requestNewLink": "Minta tautan baru",
     "successNext": "Langkah berikutnya: pasang paketnya dan hubungkan panggilan pertama Anda. Sampai saat itu dasbor belum punya apa pun untuk diukur.",

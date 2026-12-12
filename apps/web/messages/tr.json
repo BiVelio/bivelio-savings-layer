@@ -281,6 +281,8 @@
     "sentTitleExisting": "Zaten bir hesabınız var",
     "sentTitleReset": "Gelen kutunuzu kontrol edin",
     "sentEmailLabel": "E-posta",
+    "resetNoAccountHint": "Birkaç dakika içinde e‑posta gelmedi mi? Bu adresle henüz bir hesabınız olmayabilir.",
+    "resetCreateAccount": "Hesap oluştur",
     "useAnotherEmail": "Başka bir e-posta kullan",
     "requestNewLink": "Yeni bir bağlantı iste",
     "successNext": "Sonraki adım: paketi kurun ve ilk çağrınızı bağlayın. O zamana kadar panelin ölçecek bir şeyi yok.",

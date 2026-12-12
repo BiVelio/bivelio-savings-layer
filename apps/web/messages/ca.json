@@ -281,6 +281,8 @@
     "sentTitleExisting": "Ja tens un compte",
     "sentTitleReset": "Revisa la safata",
     "sentEmailLabel": "Correu",
+    "resetNoAccountHint": "No t’arriba res en uns minuts? Potser encara no tens compte amb aquest correu.",
+    "resetCreateAccount": "Crea un compte",
     "useAnotherEmail": "Fes servir un altre correu",
     "requestNewLink": "Demana un enllaç nou",
     "successNext": "Pas següent: instal·la el paquet i connecta la teva primera crida. Fins aleshores el tauler no té res per mesurar.",
