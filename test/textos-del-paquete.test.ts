@@ -162,6 +162,35 @@ describe("m01 · la clave solo añade la nube; Measure ya no apaga nada; la somb
   });
 });
 
+/**
+ * 1.2.8 · LA DESCRIPCIÓN DE npm CABE ENTERA.
+ *
+ * El registro de npm guarda la descripción cortada a 255 caracteres. La de la 1.2.7
+ * medía 347, y la página del paquete (y la búsqueda de npm) la enseñaba cortada a
+ * media palabra: «…every saving is reported request by request. Apache-2.0, z»
+ * (auditoría de las fichas, 12-12-2026). Sin ningún carácter fuera de ASCII,
+ * caracteres y bytes son lo mismo, así que cabe se cuente como se cuente.
+ */
+describe("1.2.8 · la descripción de npm cabe entera en los 255 caracteres del registro", () => {
+  const descripcion = (JSON.parse(leer("package.json")) as { description: string }).description;
+
+  it("mide 255 caracteres o menos (y 255 bytes en UTF-8), solo ASCII, y acaba en punto", () => {
+    expect(descripcion.length, descripcion).toBeLessThanOrEqual(255);
+    expect(Buffer.byteLength(descripcion, "utf8"), descripcion).toBeLessThanOrEqual(255);
+    expect(descripcion).toMatch(/^[\x20-\x7e]+$/);
+    expect(descripcion.endsWith(".")).toBe(true);
+  });
+
+  it("presenta UnTwice by BiVelio y dice lo que hace cada pieza, sin prometer de más", () => {
+    expect(descripcion.startsWith("UnTwice by BiVelio (formerly BiVelio Savings Layer; engine: BV-SALA): ")).toBe(true);
+    expect(descripcion).toContain("a TypeScript SDK that serves repeated LLM calls from its cache");
+    // El gateway mide por defecto: no tiene caché.
+    expect(descripcion).toContain("a local gateway that meters coding agents");
+    expect(descripcion).toContain("with a report per request");
+    expect(descripcion).toContain("Apache-2.0, zero telemetry by default.");
+  });
+});
+
 describe("m03 · BiVelio no aloja ninguna caché: fuera «shared caches», y la frase del almacén propio", () => {
   it("⛔ ni el README, ni PyPI, ni la descripción de npm venden cachés compartidas", () => {
     const descripcion = (JSON.parse(leer("package.json")) as { description: string }).description;
@@ -169,7 +198,9 @@ describe("m03 · BiVelio no aloja ninguna caché: fuera «shared caches», y la 
       expect(texto, nombre).not.toMatch(/shared (semantic )?caches/i);
       expect(texto, nombre).not.toMatch(/org entitlements/i);
     }
-    expect(descripcion).toContain("the optional cloud adds the team dashboard and shared measurement");
+    // Hasta la 1.2.7 la descripción acababa en «the optional cloud adds the team dashboard and
+    // shared measurement», pero npm la cortaba antes de llegar ahí (ver «1.2.8 · la descripción
+    // de npm cabe entera»). Lo que añade la nube lo dice el README: lo comprueba la prueba siguiente.
   });
 
   it("lo que se paga es lo mismo en el README, en `--help`, en `doctor` y en `init`", () => {

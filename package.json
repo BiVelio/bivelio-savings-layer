@@ -1,13 +1,19 @@
 {
   "name": "@bivelio/savings-layer",
-  "version": "1.2.7",
-  "description": "UnTwice by BiVelio (formerly BiVelio Savings Layer; engine: BV-SALA): a zero-dependency TypeScript SDK that serves repeated LLM calls from its cache, and a local gateway that meters coding agents; every saving is reported request by request. Apache-2.0, zero telemetry by default; the optional cloud adds the team dashboard and shared measurement.",
+  "version": "1.2.8",
+  "description": "UnTwice by BiVelio (formerly BiVelio Savings Layer; engine: BV-SALA): a TypeScript SDK that serves repeated LLM calls from its cache, and a local gateway that meters coding agents, with a report per request. Apache-2.0, zero telemetry by default.",
   "keywords": [
     "llm",
     "cost-optimization",
     "llm-costs",
     "token-accounting",
     "observability",
+    "caching",
+    "prompt-caching",
+    "gateway",
+    "openai",
+    "anthropic",
+    "typescript",
     "bivelio",
     "untwice"
   ],

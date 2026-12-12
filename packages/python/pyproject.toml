@@ -17,10 +17,12 @@ requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "BiVelio Inc.", email = "support@bivelio.com" }]
-# Las de npm (package.json) más las que son de este paquete: openai, anthropic y
-# gateway (el cliente habla con el gateway local). Ni caching, ni claude-code, ni
-# typescript: el cliente no cachea ni envuelve agentes (test/readme-pypi.test.ts).
-keywords = ["llm", "cost-optimization", "llm-costs", "token-accounting", "observability", "openai", "anthropic", "gateway", "bivelio", "untwice"]
+# Las de npm (package.json), en su orden, salvo las tres que son del paquete de
+# npm y no de este: caching, prompt-caching y typescript. El cliente es Python, no
+# cachea ni ahorra por sí mismo (mide a través del gateway) y no envuelve agentes
+# (ni claude-code ni cursor). openai, anthropic y gateway sí son suyas: envuelve
+# los SDK oficiales y habla con el gateway local (test/readme-pypi.test.ts).
+keywords = ["llm", "cost-optimization", "llm-costs", "token-accounting", "observability", "gateway", "openai", "anthropic", "bivelio", "untwice"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Environment :: Console",

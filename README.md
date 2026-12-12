@@ -15,7 +15,7 @@ EIN 35-2973094.
 
 ---
 
-<h1 align="center">The savings layer for your LLM bill</h1>
+<h1 align="center">UnTwice: the savings layer for your LLM bill</h1>
 
 <p align="center">
   <a href="https://peerlist.io/bivelio/project/bivelio-savings-layer"><img src="https://dqy38fnwh4fqs.cloudfront.net/website/project-spotlight/project-week-rank-one-light.svg" alt="#1 Project of the Week on Peerlist" height="64"></a>

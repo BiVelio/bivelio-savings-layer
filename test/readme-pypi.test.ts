@@ -109,7 +109,7 @@ describe("la página de PyPI es el README de GitHub y npm, más el cliente de Py
       return i;
     };
     expect(posicion("untwice-de-la-idea.jpg")).toBeLessThan(posicion("## Python client on PyPI"));
-    expect(posicion("## Python client on PyPI")).toBeLessThan(posicion('<h1 align="center">The savings layer for your LLM bill</h1>'));
+    expect(posicion("## Python client on PyPI")).toBeLessThan(posicion('<h1 align="center">UnTwice: the savings layer for your LLM bill</h1>'));
     expect(posicion("## Python client reference")).toBeGreaterThan(posicion("<summary><b>Requirements</b></summary>"));
     expect(posicion("## Python client reference")).toBeLessThan(posicion("## Thank you"));
     // La página acaba como la de GitHub.
@@ -251,11 +251,16 @@ describe("la ficha de PyPI (pyproject) tiene lo que tienen GitHub y npm", () => 
     expect(npm.engines.node).toBe(">=20.19.0");
   });
 
-  it("las palabras clave de npm están todas en PyPI (y gateway, que es a lo que habla el cliente)", () => {
+  it("las palabras clave de npm están en PyPI, en su orden, salvo las que solo son del paquete de npm (y gateway, que es a lo que habla el cliente)", () => {
     const keywords = JSON.parse(/^keywords = (\[.*\])$/m.exec(py)![1]!) as string[];
-    for (const k of npm.keywords) expect(keywords, k).toContain(k);
+    // 1.2.8: npm anuncia también lo que es del paquete de npm y no del cliente de Python
+    // (la caché del SDK, la caché de prompts que colocan el SDK y el gateway, TypeScript).
+    // Esas no pasan a PyPI: el cliente mide a través del gateway y no ahorra por sí mismo.
+    const SOLO_DE_NPM = ["caching", "prompt-caching", "typescript"];
+    for (const k of SOLO_DE_NPM) expect(npm.keywords, k).toContain(k);
+    expect(keywords).toEqual(npm.keywords.filter((k) => !SOLO_DE_NPM.includes(k)));
     expect(keywords).toContain("gateway");
     // Lo que no es de este paquete no se anuncia: el cliente no cachea ni envuelve agentes de código.
-    for (const k of ["caching", "claude-code", "cursor", "typescript"]) expect(keywords).not.toContain(k);
+    for (const k of [...SOLO_DE_NPM, "claude-code", "cursor"]) expect(keywords).not.toContain(k);
   });
 });
