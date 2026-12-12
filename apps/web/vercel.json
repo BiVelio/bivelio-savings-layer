@@ -27,6 +27,10 @@
     {
       "path": "/api/cron/retencion",
       "schedule": "45 3 * * *"
+    },
+    {
+      "path": "/api/startups/avisos",
+      "schedule": "0 9 * * *"
     }
   ]
 }

@@ -9,6 +9,7 @@ import { STARTUPS, esCorreoValido, normalizarCorreo } from "@/lib/billing/startu
 import { alAcabarLaPrueba } from "@/lib/billing/startups-historial";
 import { componerAvisoDeRenovacion } from "@/lib/correo/aviso-renovacion";
 import type { CorreoCompuesto, Idioma, ResultadoEnvio } from "@/lib/correo/invitacion";
+import { IDIOMA_DEL_CORREO } from "@/lib/correo/startups";
 import { formatearPrecio } from "@/lib/format/precio";
 import { HOST_APP } from "@/lib/hosts/reglas";
 
@@ -34,11 +35,15 @@ import { HOST_APP } from "@/lib/hosts/reglas";
  *   3. vuelve a leer EN VIVO cada una de esas (pocas al día):
  *      `subscriptions.retrieve`, porque la búsqueda de Stripe va con retraso y
  *      una baja de última hora no puede recibir «se renueva»;
- *   4. manda a cada una UN correo (lib/correo/aviso-renovacion.ts) en su idioma
- *      (`metadata.idioma`, que guarda el checkout del vale al activar; si no
- *      está, el primero de `preferred_locales` del cliente que sea de la app; si
- *      no, inglés), con la fecha y lo que se cobrará, leído del Price DE ESA
- *      suscripción (no de la tarifa publicada: renueva con el suyo).
+ *   4. manda a cada una UN correo (lib/correo/aviso-renovacion.ts), SIEMPRE EN
+ *      INGLÉS (decisión del CEO del 12-12-2026: «la carta hazla en inglés
+ *      TODO»; la fecha y el importe, también), con la fecha y lo que se
+ *      cobrará, leído del Price DE ESA suscripción (no de la tarifa publicada:
+ *      renueva con el suyo). Su idioma solo va en el ENLACE del botón
+ *      (`/<l>/dashboard/account`, para que la app se abra en el suyo):
+ *      `metadata.idioma`, que guarda el checkout del vale al activar; si no
+ *      está, el primero de `preferred_locales` del cliente que sea de la app;
+ *      si no, inglés.
  *
  * IDEMPOTENTE SIN ESCRIBIR NADA EN STRIPE. Dos piezas:
  *   · la ventana es un DÍA de calendario UTC exacto (30 o 7 días antes del día
@@ -78,7 +83,7 @@ export const AVISOS = {
   interruptor: "BVSALA_STARTUPS_AVISOS",
   /** El secreto del cron: el que Vercel Cron manda como `Authorization: Bearer …`. */
   secreto: "CRON_SECRET",
-  /** La ruta y el horario que hay que añadir a vercel.json (con el OK del CEO; hoy NO está). */
+  /** La ruta y el horario del cron en vercel.json (OK del CEO del 12-12-2026; el interruptor sigue siendo la puerta). */
   ruta: "/api/startups/avisos",
   horario: "0 9 * * *",
   /** Las suscripciones del programa en su año gratis. Stripe Search no filtra por `trial_end`. */
@@ -105,7 +110,7 @@ export const AVISOS = {
    * (`maxDuration`).
    */
   plazoDeEnvioMs: 210_000,
-  /** El idioma si no se sabe otro. */
+  /** El idioma del ENLACE si no se sabe otro (el correo va siempre en inglés). */
   idiomaPorDefecto: "en" as Idioma,
   /** Lo que se cuenta de las alertas (ids, nunca correos). */
   maxIdsEnLaAlerta: 20,
@@ -181,7 +186,8 @@ function idiomaDeLaApp(valor: unknown): Idioma | null {
 }
 
 /**
- * El idioma del aviso: el de la activación (`metadata.idioma`, lo guarda el
+ * El idioma del ENLACE del aviso (`/<l>/dashboard/account`; el correo va
+ * siempre en inglés): el de la activación (`metadata.idioma`, lo guarda el
  * checkout del vale), si no el primero de `preferred_locales` del cliente que
  * sea de la app («pt-BR» → «pt»), y si no, inglés.
  */
@@ -254,6 +260,7 @@ export type DecisionDelAviso =
       ventana: number;
       /** `trial_end` (unix, s). */
       finS: number;
+      /** El idioma del ENLACE (`idiomaDelAviso`); el correo va en inglés. */
       idioma: Idioma;
       /** El correo del cliente, normalizado. NUNCA a un registro. */
       destinatario: string;
@@ -384,29 +391,21 @@ export function tarifaDelPrecio(
   return null;
 }
 
-/** Lo que se cobrará al renovar, formateado en el idioma (como la página de Cuenta). */
-export function importeDeLaRenovacion(tarifa: TarifaDePlan, asientos: number, idioma: Idioma): string {
+/** Lo que se cobrará al renovar, formateado en inglés, el idioma del correo. */
+export function importeDeLaRenovacion(tarifa: TarifaDePlan, asientos: number): string {
   const cuota = calcularCuota(tarifa, asientos);
-  return formatearPrecio(idioma, { amount: cuota.totalCentimos, currency: cuota.currency });
+  return formatearPrecio(IDIOMA_DEL_CORREO, { amount: cuota.totalCentimos, currency: cuota.currency });
 }
 
 /**
- * El día del final, en el idioma y en UTC (el año gratis acaba a las 23:59:59
- * UTC): lo mismo que la tarjeta del plan. En francés el día 1 es «1er» (ICU
- * pone «1 janvier»). Las plantillas que ponen artículo delante (it, ca) dicen
- * «il giorno» / «el dia»: la fecha empieza por la cifra a secas.
+ * El día del final, en inglés (el idioma del correo) y en UTC (el año gratis
+ * acaba a las 23:59:59 UTC): el mismo día que la tarjeta del plan.
  */
-export function fechaDelFinal(finS: number, idioma: Idioma): string {
-  const formato = new Intl.DateTimeFormat(idioma, { dateStyle: "long", timeZone: "UTC" });
-  const fecha = new Date(finS * 1000);
-  if (idioma !== "fr") return formato.format(fecha);
-  return formato
-    .formatToParts(fecha)
-    .map((p) => (p.type === "day" && p.value === "1" ? "1er" : p.value))
-    .join("");
+export function fechaDelFinal(finS: number): string {
+  return new Intl.DateTimeFormat(IDIOMA_DEL_CORREO, { dateStyle: "long", timeZone: "UTC" }).format(new Date(finS * 1000));
 }
 
-/** El botón: la página de Cuenta en app.untwice.com, donde está «Gestionar plan». */
+/** El botón: la página de Cuenta en app.untwice.com, donde está “Manage plan”, en el idioma de quien lo recibe. */
 export function enlaceDeLaCuenta(idioma: Idioma): string {
   return `https://${HOST_APP}/${idioma}/dashboard/account`;
 }
@@ -635,10 +634,10 @@ export async function ejecutarAvisos(d: DependenciasDeLosAvisos): Promise<Result
       continue;
     }
 
+    // El correo, en inglés; su idioma, solo en el enlace.
     const correo = componerAvisoDeRenovacion({
-      idioma: decision.idioma,
-      fecha: fechaDelFinal(decision.finS, decision.idioma),
-      importe: importeDeLaRenovacion(tarifa, decision.asientos, decision.idioma),
+      fecha: fechaDelFinal(decision.finS),
+      importe: importeDeLaRenovacion(tarifa, decision.asientos),
       asientos: decision.asientos,
       enlace: enlaceDeLaCuenta(decision.idioma),
       avisos: STARTUPS.diasDeAviso,

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { idsDePreciosAnteriores } from "@/lib/billing/precios-anteriores";
 import { STARTUPS, finDelAnoGratis } from "@/lib/billing/startups";
 import { filaDeLaSuscripcion } from "@/lib/billing/startups-historial";
-import type { CorreoCompuesto, ResultadoEnvio } from "@/lib/correo/invitacion";
+import { IDIOMAS, type CorreoCompuesto, type Idioma, type ResultadoEnvio } from "@/lib/correo/invitacion";
 import { formatearPrecio } from "@/lib/format/precio";
 
 import {
@@ -375,7 +375,7 @@ describe("a quién se avisa: solo a quien se va a cobrar", () => {
   });
 });
 
-describe("el idioma del aviso", () => {
+describe("el idioma del ENLACE del aviso (el correo va siempre en inglés)", () => {
   it("el de la activación (`metadata.idioma`), si es de la app", () => {
     expect(idiomaDelAviso({ idioma: "ca" }, ["de"])).toBe("ca");
     expect(idiomaDelAviso({ idioma: "vi" }, null)).toBe("vi");
@@ -392,17 +392,15 @@ describe("el idioma del aviso", () => {
   });
 });
 
-describe("el importe: el del Price DE LA SUSCRIPCIÓN, formateado en su idioma", () => {
+describe("el importe: el del Price DE LA SUSCRIPCIÓN, formateado en inglés", () => {
   const team = tarifaDelPrecio(precio({ tiers: TRAMOS_TEAM_ANUAL as unknown as Stripe.Price["tiers"] }))!;
 
   it("Team anual escalonado: la cuota fija por los 10 incluidos y cada asiento extra aparte", () => {
     expect(team).toEqual({ fijaCentimos: 129_000, asientosIncluidos: 10, asientoCentimos: 12_000, currency: "eur" });
-    expect(importeDeLaRenovacion(team, 10, "en")).toBe(formatearPrecio("en", { amount: 129_000, currency: "eur" }));
-    expect(importeDeLaRenovacion(team, 12, "en")).toBe(formatearPrecio("en", { amount: 153_000, currency: "eur" }));
-    expect(importeDeLaRenovacion(team, 10, "es")).toBe(formatearPrecio("es", { amount: 129_000, currency: "eur" }));
-    // ICU aparte (espacios finos o duros), las cifras son esas.
-    expect(importeDeLaRenovacion(team, 10, "en").replace(/[\s  ]/g, "")).toBe("€1,290");
-    expect(importeDeLaRenovacion(team, 10, "es").replace(/[\s  ]/g, "")).toBe("1.290€");
+    expect(importeDeLaRenovacion(team, 10)).toBe(formatearPrecio("en", { amount: 129_000, currency: "eur" }));
+    expect(importeDeLaRenovacion(team, 12)).toBe(formatearPrecio("en", { amount: 153_000, currency: "eur" }));
+    // ICU aparte (espacios finos o duros), las cifras son esas, en inglés.
+    expect(importeDeLaRenovacion(team, 10).replace(/[\s  ]/g, "")).toBe("€1,290");
   });
 
   it("por unidad, también; y si no se puede leer con seguridad, `null` (nunca una cifra inventada)", () => {
@@ -424,18 +422,11 @@ describe("el importe: el del Price DE LA SUSCRIPCIÓN, formateado en su idioma",
     ).toBeNull();
   });
 
-  it("en francés el día 1 es «1er» (ICU pone «1»); los demás días y los demás idiomas, tal cual", () => {
-    expect(fechaDelFinal(S("2028-01-01T23:59:59Z"), "fr")).toBe("1er janvier 2028");
-    expect(fechaDelFinal(S("2028-01-11T23:59:59Z"), "fr")).toBe("11 janvier 2028");
-    expect(fechaDelFinal(S("2028-01-21T23:59:59Z"), "fr")).toBe("21 janvier 2028");
-    expect(fechaDelFinal(S("2028-01-01T23:59:59Z"), "es")).toBe("1 de enero de 2028");
-  });
-
-  it("la fecha, la del día del final en UTC y en el idioma (la misma que la tarjeta del plan); el botón, a la Cuenta en app.untwice.com", () => {
-    expect(fechaDelFinal(FIN, "en")).toBe(new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(new Date(FIN * 1000)));
-    expect(fechaDelFinal(FIN, "en")).toBe("January 4, 2028");
-    // 23:59:59 UTC ya es el día 5 en Madrid: la fecha es la UTC, la del final de verdad.
-    expect(fechaDelFinal(FIN, "es")).toBe("4 de enero de 2028");
+  it("la fecha, la del día del final en UTC y en inglés; el botón, a la Cuenta en app.untwice.com en el idioma de quien lo recibe", () => {
+    expect(fechaDelFinal(FIN)).toBe(new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(new Date(FIN * 1000)));
+    expect(fechaDelFinal(FIN)).toBe("January 4, 2028");
+    // 23:59:59 UTC ya es el día siguiente en Madrid: la fecha es la UTC, la del final de verdad.
+    expect(fechaDelFinal(S("2028-01-01T23:59:59Z"))).toBe("January 1, 2028");
     expect(enlaceDeLaCuenta("es")).toBe("https://app.untwice.com/es/dashboard/account");
     expect(enlaceDeLaCuenta("vi")).toBe("https://app.untwice.com/vi/dashboard/account");
   });
@@ -554,7 +545,7 @@ describe("una pasada: lee, decide, compone y manda", () => {
     expect(r.llamadas).toEqual([]);
   });
 
-  it("manda a las que tocan, con su clave, su idioma, su fecha y su importe; salta y cuenta las demás", async () => {
+  it("manda a las que tocan, con su clave, su fecha y su importe, en inglés y con su idioma en el enlace; salta y cuenta las demás", async () => {
     const hoy = MS("2027-12-05T09:00:00Z");
     const fin7 = S("2027-12-12T23:59:59Z");
     const subs = [
@@ -575,8 +566,10 @@ describe("una pasada: lee, decide, compone y manda", () => {
       ["bo@beta.dev", claveDelAviso("sub_7_en", 7, fin7)],
     ]);
     const [es, en] = r.entregados.map((e) => e.correo);
-    expect(es!.asunto).toBe("Tu año gratis de UnTwice Cloud Team termina el 4 de enero de 2028");
-    expect(es!.texto).toContain(formatearPrecio("es", { amount: 129_000, currency: "eur" }));
+    // La de `metadata.idioma: "es"`: el correo en inglés (fecha e importe incluidos); su idioma, solo en el enlace.
+    expect(es!.asunto).toBe("Your free year of UnTwice Cloud Team ends on January 4, 2028");
+    expect(es!.texto).toContain(formatearPrecio("en", { amount: 129_000, currency: "eur" }));
+    expect(es!.html).toContain('lang="en"');
     expect(es!.html).toContain('href="https://app.untwice.com/es/dashboard/account"');
     expect(en!.asunto).toBe("Your free year of UnTwice Cloud Team ends on December 12, 2027");
     expect(en!.html).toContain('href="https://app.untwice.com/en/dashboard/account"');
@@ -606,6 +599,33 @@ describe("una pasada: lee, decide, compone y manda", () => {
       { id: "sub_30_es", params: { expand: ["customer"] } },
       { id: "sub_7_en", params: { expand: ["customer"] } },
     ]);
+  });
+
+  it("cada idioma recibe el MISMO correo en inglés: su idioma (de la activación o de Stripe) solo va en el enlace", async () => {
+    const hoy = MS("2027-12-05T09:00:00Z");
+    const subs = IDIOMAS.map((l, i) =>
+      // La mitad con el idioma de la activación; la otra, sin él y con el de `preferred_locales` del cliente.
+      i % 2 === 0
+        ? sub({ id: `sub_${l}`, metadata: { programa: "startups", idioma: l }, customer: cliente({ id: `cus_${l}`, email: `ana@${l}.example.io` }) })
+        : sub({ id: `sub_${l}`, metadata: { programa: "startups" }, customer: cliente({ id: `cus_${l}`, email: `ana@${l}.example.io`, preferred_locales: [`${l}-XX`] }) }),
+    );
+    const { stripe } = stripeFalso([subs]);
+    const r = resendFalso(() => hoy);
+    const res = await ejecutarAvisos({ stripe, enviar: r.enviar, ahora: hoy, esperar: sinEsperar });
+    expect(res.resumen.enviados).toBe(IDIOMAS.length);
+    expect(r.entregados.map((e) => e.destinatario)).toEqual(IDIOMAS.map((l) => `ana@${l}.example.io`));
+    const sinEnlace = (s: string, l: Idioma) => s.split(enlaceDeLaCuenta(l)).join("<enlace>");
+    const ingles = r.entregados[IDIOMAS.indexOf("en")]!.correo;
+    for (const [i, l] of IDIOMAS.entries()) {
+      const c = r.entregados[i]!.correo;
+      expect(c.asunto, l).toBe("Your free year of UnTwice Cloud Team ends on January 4, 2028");
+      expect(c.html, l).toContain('lang="en"');
+      expect(c.html, l).toContain(`href="https://app.untwice.com/${l}/dashboard/account"`);
+      expect(c.texto, l).toContain(`Go to my Account:\nhttps://app.untwice.com/${l}/dashboard/account`);
+      expect(c.texto, l).toContain(formatearPrecio("en", { amount: 129_000, currency: "eur" }));
+      expect(sinEnlace(c.texto, l), l).toBe(sinEnlace(ingles.texto, "en"));
+      expect(sinEnlace(c.html, l), l).toBe(sinEnlace(ingles.html, "en"));
+    }
   });
 
   it("⛔ la búsqueda va con retraso: se decide otra vez con la suscripción EN VIVO (cancelada hace un momento: no recibe «se renueva»)", async () => {

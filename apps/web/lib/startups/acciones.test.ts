@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { verificarVale } from "@/lib/billing/startups";
-import type { CorreoCompuesto, ResultadoEnvio } from "@/lib/correo/invitacion";
+import { IDIOMAS, type CorreoCompuesto, type ResultadoEnvio } from "@/lib/correo/invitacion";
 
 import {
   anotarActivaciones,
@@ -126,7 +126,9 @@ describe("invitar: el correo sale solo, con el enlace personal de siempre", () =
     expect(m.enviados).toHaveLength(1);
     const { correo, destinatario, idempotencia } = m.enviados[0]!;
     expect(destinatario).toBe("team+startup01@acme.io");
-    expect(correo.asunto).toBe("Tu año gratis de UnTwice Cloud Team");
+    // Invitada en español: el correo, en inglés (decisión del CEO del 12-12-2026); su idioma, solo en el enlace.
+    expect(correo.asunto).toBe("Your free year of UnTwice Cloud Team");
+    expect(correo.html).toContain('lang="en"');
     const { url, vale } = valeDelCorreo(correo);
     expect(url.startsWith(`${ORIGEN}/es/dashboard/account?vale=`)).toBe(true);
     expect(url).toBe(enlaceDeActivacion(ORIGEN, "es", vale));
@@ -143,6 +145,29 @@ describe("invitar: el correo sale solo, con el enlace personal de siempre", () =
     expect(inv).toMatchObject({ estado: "enviada", vale_id: v.vale.i, envios: 1, ultimo_error: null, creada_por: EMISOR });
     expect(await activa(m, v.vale.i)).toBe(true);
     sinCorreos(m);
+  });
+
+  it("cada idioma de la invitación recibe el MISMO correo en inglés: su idioma solo va en el enlace", async () => {
+    const m = montar(DESPUES);
+    const c = await conComunidad(m);
+    for (const idioma of IDIOMAS) {
+      const r = await invitar(m.cx, EMISOR, { comunidadId: c.id, email: `ana@acme-${idioma}.io`, dominio: `acme-${idioma}.io`, empresa: "Acme", idioma });
+      expect(r.ok && r.envio.resultado, idioma).toBe("enviada");
+    }
+    expect(m.enviados.map((e) => e.destinatario)).toEqual(IDIOMAS.map((l) => `ana@acme-${l}.io`));
+    const sinEnlace = (e: (typeof m.enviados)[number]) => e.correo.texto.split(valeDelCorreo(e.correo).url).join("<enlace>");
+    const ingles = m.enviados[IDIOMAS.indexOf("en")]!;
+    for (const [i, idioma] of IDIOMAS.entries()) {
+      const e = m.enviados[i]!;
+      expect(e.correo.asunto, idioma).toBe("Your free year of UnTwice Cloud Team");
+      expect(e.correo.html, idioma).toContain('lang="en"');
+      expect(e.correo.texto.startsWith("Your free year of UnTwice Cloud Team\n"), idioma).toBe(true);
+      const { url, vale } = valeDelCorreo(e.correo);
+      expect(url, idioma).toBe(enlaceDeActivacion(ORIGEN, idioma, vale));
+      expect(url.startsWith(`${ORIGEN}/${idioma}/dashboard/account?vale=`), idioma).toBe(true);
+      expect(e.correo.html, idioma).toContain(`href="${url}"`);
+      expect(sinEnlace(e), idioma).toBe(sinEnlace(ingles));
+    }
   });
 
   it("D8: antes del 1-1-2027 una empresa real queda programada y no sale nada", async () => {
@@ -452,7 +477,9 @@ describe("las solicitudes", () => {
     expect(r.ok && r.envio.resultado).toBe("enviada");
     expect(m.tablas.solicitudes[0]).toMatchObject({ estado: "aprobada", resuelta_por: EMISOR });
     expect(m.tablas.invitaciones[0]).toMatchObject({ solicitud_id: m.tablas.solicitudes[0]!.id, estado: "enviada" });
-    expect(m.enviados[0]!.correo.asunto).toBe("Votre année gratuite d’UnTwice Cloud Team");
+    // Pedida desde la página en francés: el correo, en inglés; el enlace, en francés.
+    expect(m.enviados[0]!.correo.asunto).toBe("Your free year of UnTwice Cloud Team");
+    expect(valeDelCorreo(m.enviados[0]!.correo).url.startsWith(`${ORIGEN}/fr/dashboard/account?vale=`)).toBe(true);
     expect(await aprobar(m.cx, EMISOR, m.tablas.solicitudes[0]!.id)).toEqual({ ok: false, fallo: "estado" });
     sinCorreos(m);
   });

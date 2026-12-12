@@ -14,6 +14,12 @@
  *
  * La CONSOLA es la única que llama a esto, y solo con BVSALA_STARTUPS_CONSOLA=1
  * (lib/startups/consola.ts): con el interruptor apagado no sale ningún correo.
+ *
+ * SIEMPRE EN INGLÉS (decisión del CEO del 12-12-2026: «la carta hazla en inglés
+ * TODO»): este correo y el aviso de la renovación (aviso-renovacion.ts) salen
+ * en inglés a todo el mundo, sea cual sea el idioma de quien lo recibe o el de
+ * la consola. El idioma de la persona solo va en el ENLACE (`/<l>/…`), para
+ * que la app se abra en el suyo.
  */
 
 import { correoUntwice, textoUntwice, type AccionCorreo, type OpcionesCarcasa } from "./carcasa-untwice";
@@ -25,10 +31,20 @@ import { COMUNES_UNTWICE, PROPIEDAD } from "./textos-untwice";
 /** El buzón de soporte del programa (D10). */
 export const SOPORTE_STARTUPS = "support@bivelio.com";
 
+/**
+ * El idioma de los correos de UnTwice for Startups (el año gratis y el aviso de
+ * la renovación): inglés, para todo el mundo. El de quien lo recibe va solo en
+ * el enlace.
+ */
+export const IDIOMA_DEL_CORREO = "en" satisfies Idioma;
+
 export interface DatosAnoGratis {
   /** El nombre de la empresa, tal como lo escribieron: se limpia aquí (`nombreParaCorreo`). */
   empresa: string;
-  /** `<origen>/<l>/dashboard/account?vale=…` */
+  /**
+   * `<origen>/<l>/dashboard/account?vale=…`, con `<l>` el idioma de la
+   * invitación: la app se abre en el suyo; el correo va en inglés.
+   */
   enlace: string;
   /** La validez del vale (STARTUPS.diasDeValidez). */
   dias: number;
@@ -39,7 +55,6 @@ export interface DatosAnoGratis {
    * (STARTUPS.diasDeAviso: 30 y 7). Los mismos que dice la página de Cuenta.
    */
   avisos: readonly [number, number];
-  idioma: Idioma;
 }
 
 /** UNA pasada y con función: ni un «{asientos}» escrito en el nombre se vuelve a sustituir, ni «$&» se interpreta. */
@@ -50,13 +65,13 @@ function rellenar(plantilla: string, valores: Record<string, string>, valor: (v:
 const sinNegritas = (s: string) => s.replace(/<\/?b>/g, "");
 
 /**
- * «Your free year of UnTwice Cloud Team». Función PURA. Los pasos van
+ * «Your free year of UnTwice Cloud Team», en inglés. Función PURA. Los pasos van
  * numerados dentro del párrafo del cuerpo (la carcasa lo pinta en un <p>: una
  * lista ahí no sería HTML válido y algunos clientes la descolocan).
  */
 export function componerAnoGratis(d: DatosAnoGratis, opciones: OpcionesCarcasa = {}): CorreoCompuesto {
-  const t = ANO_GRATIS[d.idioma];
-  const k = COMUNES_UNTWICE[d.idioma];
+  const t = ANO_GRATIS;
+  const k = COMUNES_UNTWICE[IDIOMA_DEL_CORREO];
   const valores = { empresa: nombreParaCorreo(d.empresa), asientos: String(d.asientos) };
   const pasosHtml = t.pasos.map((p, i) => `<b>${i + 1}.</b> ${escapar(p)}`).join("<br>");
   const pasosTexto = t.pasos.map((p, i) => `${i + 1}. ${p}`).join("\n");
@@ -65,10 +80,10 @@ export function componerAnoGratis(d: DatosAnoGratis, opciones: OpcionesCarcasa =
   const accion: AccionCorreo = { tipo: "boton", enlace: d.enlace, etiqueta: t.boton };
   const fin = rellenar(t.fin, { primero: String(d.avisos[0]), ultimo: String(d.avisos[1]) }, (v) => v);
   const letraPequena = [t.caduca.replace("{dias}", String(d.dias)), fin, t.yaPagan, t.soporte, t.ignorar];
-  const pie = { lema: k.lema, propiedad: PROPIEDAD[d.idioma] };
+  const pie = { lema: k.lema, propiedad: PROPIEDAD[IDIOMA_DEL_CORREO] };
   const html = correoUntwice(
     {
-      idioma: d.idioma,
+      idioma: IDIOMA_DEL_CORREO,
       asunto: t.asunto,
       preencabezado: t.preencabezado,
       titulo: t.titulo,
@@ -82,7 +97,7 @@ export function componerAnoGratis(d: DatosAnoGratis, opciones: OpcionesCarcasa =
     },
     opciones,
   );
-  const texto = textoUntwice({ titulo: t.titulo, cuerpo: cuerpoTexto, accion, letraPequena, pie, idioma: d.idioma });
+  const texto = textoUntwice({ titulo: t.titulo, cuerpo: cuerpoTexto, accion, letraPequena, pie, idioma: IDIOMA_DEL_CORREO });
   return { asunto: t.asunto, html, texto };
 }
 
