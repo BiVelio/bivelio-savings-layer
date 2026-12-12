@@ -19,12 +19,12 @@ import {
   finDelAnoGratis,
   firmarVale,
   huellaDelCorreo,
+  lineasDelCargoDePrueba,
   normalizarDominio,
   parametrosDeLaSesion,
   programaAprovisionado,
   secretoDeStartups,
   startupsEncendido,
-  tieneMetodoDePagoGuardado,
   valeAnulado,
   valesAnulados,
   verificarVale,
@@ -263,7 +263,7 @@ describe("el final del año gratis", () => {
   });
 });
 
-describe("Stripe: las búsquedas, la tarjeta guardada y la sesión", () => {
+describe("Stripe: las búsquedas y la sesión", () => {
   const contenido = firmarVale(DATOS, { secreto: SECRETO, ahora: AHORA, valeId: "vale_id_de_prueba_0001" }).contenido;
 
   it("un solo uso: el mismo vale_id, el mismo dominio o la misma organización dentro del programa, en cualquier estado", () => {
@@ -282,18 +282,7 @@ describe("Stripe: las búsquedas, la tarjeta guardada y la sesión", () => {
     expect(() => busquedasDeUnSoloUso(contenido, "x' OR '1")).toThrow();
   });
 
-  it("⛔ tarjeta guardada = `invoice_settings.default_payment_method` o `default_source` (con la forma de un Customer de Stripe)", () => {
-    const cliente = (o: Record<string, unknown>) =>
-      ({ id: "cus_1", object: "customer", default_source: null, invoice_settings: { default_payment_method: null, custom_fields: null, footer: null, rendering_options: null }, ...o }) as never;
-    expect(tieneMetodoDePagoGuardado(cliente({}))).toBe(false);
-    expect(tieneMetodoDePagoGuardado(cliente({ invoice_settings: { default_payment_method: "pm_123" } }))).toBe(true);
-    expect(tieneMetodoDePagoGuardado(cliente({ invoice_settings: { default_payment_method: { id: "pm_123", object: "payment_method" } } }))).toBe(true);
-    expect(tieneMetodoDePagoGuardado(cliente({ default_source: "card_123" }))).toBe(true);
-    expect(tieneMetodoDePagoGuardado({ id: "cus_1", object: "customer", deleted: true } as never)).toBe(false);
-    expect(tieneMetodoDePagoGuardado(null)).toBe(false);
-  });
-
-  it("⛔ los parámetros EXACTOS de Checkout: Team anual × 10 fijo, prueba que se cancela sin tarjeta, sin descuentos, sin Adaptive Pricing", () => {
+  it("⛔ los parámetros EXACTOS de Checkout: Team anual × 10 fijo, TARJETA SIEMPRE, prueba que se renueva sola, sin descuentos, sin Adaptive Pricing", () => {
     const p = parametrosDeLaSesion({
       vale: contenido,
       price: "price_team_anual",
@@ -321,6 +310,7 @@ describe("Stripe: las búsquedas, la tarjeta guardada y la sesión", () => {
         dominio: "acme.io",
         vale_id: "vale_id_de_prueba_0001",
         emisor: EMISOR,
+        renovacion: "automatica",
       },
       subscription_data: {
         metadata: {
@@ -332,11 +322,13 @@ describe("Stripe: las búsquedas, la tarjeta guardada y la sesión", () => {
           dominio: "acme.io",
           vale_id: "vale_id_de_prueba_0001",
           emisor: EMISOR,
+          renovacion: "automatica",
         },
         trial_end: 1_830_000_000,
         trial_settings: { end_behavior: { missing_payment_method: "cancel" } },
       },
-      payment_method_collection: "if_required",
+      payment_method_collection: "always",
+      payment_method_types: ["card"],
       adaptive_pricing: { enabled: false },
       success_url: "https://app.untwice.com/en/dashboard/account?checkout=success",
       cancel_url: "https://app.untwice.com/en/dashboard/account?checkout=cancelled&programa=startups",
@@ -345,6 +337,40 @@ describe("Stripe: las búsquedas, la tarjeta guardada y la sesión", () => {
     expect(p).not.toHaveProperty("allow_promotion_codes");
     expect(p.line_items![0]).not.toHaveProperty("adjustable_quantity");
     expect(STARTUPS.asientos).toBe(10);
+    // La decisión del 12-12-2026, una a una: tarjeta siempre (verifica la empresa
+    // y deja cobrar la renovación), la red de `missing_payment_method: cancel` si
+    // la quitan, y la marca de la renovación automática en los DOS sitios.
+    expect(p.payment_method_collection).toBe("always");
+    // Y ese método es una TARJETA: sin fijarlo, en euros Checkout ofrece SEPA y
+    // el año se activaría con un IBAN (y la renovación saldría por adeudo).
+    expect(p.payment_method_types).toEqual(["card"]);
+    expect(p).not.toHaveProperty("payment_method_configuration");
+    expect(p.subscription_data!.trial_settings).toEqual({ end_behavior: { missing_payment_method: "cancel" } });
+    expect((p.metadata as Record<string, string>).renovacion).toBe("automatica");
+    expect((p.subscription_data!.metadata as Record<string, string>).renovacion).toBe("automatica");
+  });
+
+  it("⛔ el hueco del cargo de prueba (0,50 € devueltos) existe y está VACÍO: pendiente del CEO, hoy no se cobra nada", () => {
+    expect(lineasDelCargoDePrueba()).toEqual([]);
+    const p = parametrosDeLaSesion({
+      vale: contenido,
+      price: "price_team_anual",
+      orgId: "org-1",
+      userId: "user-1",
+      email: "ana@acme.io",
+      trialEnd: 1_830_000_000,
+      successUrl: "s",
+      cancelUrl: "c",
+    });
+    // UNA sola línea: la suscripción. Ningún cargo de pago único.
+    expect(p.line_items).toEqual([{ price: "price_team_anual", quantity: 10 }]);
+    expect(p).not.toHaveProperty("payment_intent_data");
+    expect(p).not.toHaveProperty("invoice_creation");
+  });
+
+  it("los avisos de la renovación: 30 y 7 días antes, del primero al último", () => {
+    expect(STARTUPS.diasDeAviso).toEqual([30, 7]);
+    expect(STARTUPS.renovacion).toBe("automatica");
   });
 
   it("con el cliente de la organización, se reutiliza y se le guardan dirección y nombre", () => {

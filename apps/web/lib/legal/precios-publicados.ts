@@ -1,5 +1,6 @@
 import { DIAS_ACTIVOS_PARA_CONTAR_ASIENTO, MAX_ASIENTOS } from "@/lib/billing/asientos";
 import { MINIMO_FACTURABLE_EUR } from "@/lib/billing/facturacion";
+import { calcularCuota } from "@/lib/billing/planes";
 import {
   COMISIONAR_ELISION_SUELO,
   COMISIONAR_REFERENCIA,
@@ -168,6 +169,52 @@ export function terminosDeLosPlanes(locale: string, t: TarifasDeLosPlanes): Term
     },
     moneda: t.pro.monthly.currency.toUpperCase(),
   };
+}
+
+/** Lo que el panel dice de la renovación del año gratis de UnTwice for Startups, ya formateado. */
+export interface TerminosDeLaRenovacion {
+  /** Lo que se paga hoy al activar: cero, en la moneda de Team anual. */
+  hoy: string;
+  /** La cuota anual de Team (los asientos incluidos): la que se cobra al renovar. */
+  anual: string;
+  /** Cada asiento por encima de los incluidos, al año. */
+  extraAnual: string;
+}
+
+/**
+ * EL AÑO GRATIS SE RENUEVA AL PRECIO PUBLICADO (decisión del CEO del 12-12-2026).
+ * Las cifras son las de Team anual que cobra la renovación: su Price de Stripe
+ * (o el respaldo de planes.ts), las mismas que pinta /pricing. Ni una cifra
+ * nueva escrita a mano.
+ */
+export function terminosDeLaRenovacion(locale: string, t: TarifasDeLosPlanes): TerminosDeLaRenovacion {
+  const ey = t.equipo.yearly;
+  const planes = terminosDeLosPlanes(locale, t);
+  return {
+    hoy: formatearPrecio(locale, { amount: 0, currency: ey.currency }),
+    anual: planes.equipo.anual,
+    extraAnual: planes.equipo.extraAnual,
+  };
+}
+
+/**
+ * LO QUE COBRARÍA LA RENOVACIÓN DE UN AÑO GRATIS CON ESTOS ASIENTOS, formateado:
+ * la cuota fija de Team anual y, por encima de los incluidos, cada asiento extra
+ * (`calcularCuota`, el espejo del Price escalonado). Con los 10 del programa es
+ * la cuota fija; si soporte sube los asientos durante el año, la cifra sube con
+ * ellos, como la factura de Stripe (que renueva con la cantidad de la
+ * suscripción).
+ *
+ * DEUDA CONOCIDA: las tarifas son las del Price de Team anual que se vende HOY.
+ * Coinciden con las de la suscripción por construcción (el checkout del vale la
+ * crea con ese Price), pero si un día se cambia el Price de Team anual (un Price
+ * nuevo), las suscripciones del programa ya creadas renovarán con el SUYO, y esta
+ * cifra tendrá que salir de su Price (leído en plan-de-pago.ts, la única lectura
+ * del Price del panel), no de la tarifa publicada.
+ */
+export function cuotaDeLaRenovacion(locale: string, t: TarifasDeLosPlanes, asientos: number): string {
+  const cuota = calcularCuota(t.equipo.yearly, asientos);
+  return formatearPrecio(locale, { amount: cuota.totalCentimos, currency: cuota.currency });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

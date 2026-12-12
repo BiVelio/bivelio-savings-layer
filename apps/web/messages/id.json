@@ -931,9 +931,11 @@
       "offerCheckoutTeamYearly": "Berlangganan Team — mulai {yearly} untuk tahun pertama →",
       "offerNote": "<b>Black Friday:</b> diskon {pct} untuk {months, plural, other {# tagihan bulanan pertama}} atau tagihan tahunan pertama; setelah itu harga normal. Berlaku hingga {until} waktu Madrid. Tidak dapat digabungkan dengan kode lain. <terms>Ketentuan penawaran</terms>",
       "offerWithCode": "Diskon tidak dapat digabungkan: jika kode {codigo} khusus untuk akun Anda, atau memberi potongan setidaknya sama besar selama setidaknya sama lama, saat membayar kode Anda yang diterapkan; jika tidak, penawaran Black Friday.",
-      "statusFreeUntil": "Gratis hingga {date}",
-      "freeYearNote": "Tahun gratis Anda berakhir pada {date}. Untuk tetap di Team dengan harga normal, tambahkan metode pembayaran di «Kelola paket» sebelum tanggal itu. Jika tidak, Team berakhir pada hari itu dan organisasi Anda kembali ke Measure. Selama tahun gratis, kursi dan paket tidak dapat diubah: tulis ke support@bivelio.com sebelum Anda melebihi {seats} kursi.",
-      "errPortalStartups": "Selama tahun gratis Anda, perubahan paket dilakukan oleh tim kami. Tulis ke support@bivelio.com."
+      "statusFreeUntil": "Gratis hingga {date} · lalu {price}/tahun",
+      "statusFreeUntilCancelled": "Gratis hingga {date} · tidak diperpanjang",
+      "freeYearNote": "Tahun gratis Anda berakhir pada {date}. Pada hari itu, paket Team tahunan diperpanjang otomatis dengan harga yang dipublikasikan, {price} per tahun untuk {seats} kursi, dan ditagihkan ke kartu yang Anda tambahkan. Jika tidak menginginkannya, batalkan kapan saja sebelum tanggal itu di «Kelola paket»: Team tetap aktif hingga {date} dan Anda tidak membayar apa pun. Kami akan mengingatkan Anda {firstReminder} dan {lastReminder} hari sebelumnya. Selama tahun gratis, kursi dan paket tidak dapat diubah: tulis ke support@bivelio.com sebelum Anda melebihi {seats} kursi.",
+      "freeYearCancelledNote": "Anda telah membatalkan perpanjangan: Team tetap aktif hingga {date} dan kartu Anda tidak akan ditagih. Berubah pikiran? Tulis ke support@bivelio.com.",
+      "errPortalStartups": "Selama tahun gratis Anda, perubahan paket dilakukan oleh tim kami. Untuk membatalkan atau melakukan perubahan lain, tulis ke support@bivelio.com dan kami akan melakukannya untuk Anda."
     },
     "referenceLedgerCards": {
       "proven": "terbukti",
@@ -989,7 +991,7 @@
       "goToInstall": "Dapatkan kunci lisensi Anda →",
       "cancelled": "<b>Tidak ada pembayaran yang diselesaikan</b> — Anda tidak dikenai biaya apa pun. Anda bisa mulai lagi kapan saja.",
       "successLate": "<b>Masih tertunda.</b> Sudah lebih dari dua menit dan lisensi belum muncul: itu tidak normal. Jangan membeli lagi. Tulis ke support@bivelio.com dengan email yang Anda pakai membayar dan kami aktifkan secara manual.",
-      "successPendingStartups": "<b>Kembali dari Stripe.</b> Kami sedang mengaktifkan tahun gratis Team Anda — biasanya hanya beberapa detik, dan halaman ini menyegarkan dirinya sendiri. Tidak ada biaya hari ini.",
+      "successPendingStartups": "<b>Kembali dari Stripe.</b> Kami sedang mengaktifkan tahun gratis Team Anda — biasanya hanya beberapa detik, dan halaman ini menyegarkan dirinya sendiri. Hari ini Anda telah membayar {today}. Kartu Anda akan ditagih saat paket Team tahunan diperpanjang di akhir tahun gratis, kecuali Anda membatalkannya sebelumnya.",
       "successLateStartups": "<b>Masih tertunda.</b> Sudah lebih dari dua menit dan tahun gratis Anda belum muncul: itu tidak normal. Jangan mengaktifkannya lagi. Tulis ke support@bivelio.com dari email kerja Anda dan kami aktifkan secara manual.",
       "cancelledNote": "Membatalkan pembayaran tidak membatalkan langganan yang sudah Anda miliki.",
       "pendingNote": "Kembali dari Stripe tidak mengonfirmasi pembayaran: paket Anda aktif saat Stripe mengonfirmasinya kepada kami. Sementara itu, jangan membeli lagi."
@@ -1335,7 +1337,9 @@
     "startups": {
       "eyebrow": "UnTwice for Startups",
       "title": "Tahun gratis Team Anda",
-      "body": "Cloud Team dengan {seats} kursi, gratis hingga {date}. Hari ini tidak ada biaya yang ditagihkan. Jika Anda tidak menambahkan metode pembayaran sebelum tanggal itu, Team berakhir pada hari tersebut dan organisasi Anda kembali ke Measure, yang gratis.",
+      "body": "Cloud Team dengan {seats} kursi, gratis hingga {date}. Hari ini Anda membayar {today}. Untuk memverifikasi perusahaan Anda, kami meminta kartu debit atau kartu kredit.",
+      "renewal": "Pada {date}, paket Team tahunan diperpanjang otomatis dengan harga yang dipublikasikan, {price} per tahun untuk {seats} kursi ditambah {extra} per tahun untuk setiap kursi tambahan, dan ditagihkan ke kartu tersebut, kecuali Anda membatalkannya sebelumnya.",
+      "cancel": "Anda dapat membatalkannya kapan saja dari «Kelola paket»; jika Anda membatalkan sebelum {date}, Anda tidak membayar apa pun. Kami akan mengingatkan Anda {firstReminder} dan {lastReminder} hari sebelumnya.",
       "activate": "Aktifkan tahun gratis Team Anda",
       "note": "Satu kali per perusahaan. Butuh lebih dari {seats} kursi? Tulis ke support@bivelio.com sebelum menambahkannya.",
       "expired": "Tautan aktivasi ini sudah kedaluwarsa. Tulis ke support@bivelio.com dan kami akan mengirimkan tautan baru.",
@@ -1347,7 +1351,6 @@
       "alreadyPlan": "Organisasi Anda sudah memiliki paket, jadi tautan ini tidak dapat memulai tahun gratis. Tulis ke support@bivelio.com dan kami akan menyepakati dengan Anda kapan tahun gratis Anda dimulai.",
       "alreadyActive": "Tahun gratis Team Anda sudah aktif.",
       "ownerOnly": "Hanya pemilik organisasi Anda yang dapat mengaktifkan tahun gratis. Tulis ke support@bivelio.com dan kami akan mengirimkan tautannya ke email pemilik.",
-      "savedCard": "Organisasi Anda sudah memiliki metode pembayaran tersimpan, jadi kami mengaktifkan tahun gratis bersama Anda secara manual. Tulis ke support@bivelio.com.",
       "disposable": "Penawaran ini tidak dapat diaktifkan dengan alamat email sementara.",
       "notVerified": "Konfirmasi alamat email Anda terlebih dahulu, lalu buka tautan itu lagi.",
       "unavailable": "Aktivasi sedang tidak tersedia. Tulis ke support@bivelio.com.",

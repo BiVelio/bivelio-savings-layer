@@ -931,9 +931,11 @@
       "offerCheckoutTeamYearly": "Subscriu-te a Team — des de {yearly} el primer any →",
       "offerNote": "<b>Black Friday:</b> −{pct} a {months, plural, one {la primera factura mensual} other {les # primeres factures mensuals}} o a la primera anual; després, el preu normal. La pots contractar fins al {until}, hora de Madrid. No s’acumula amb altres codis. <terms>Condicions de l’oferta</terms>",
       "offerWithCode": "Els descomptes no s’acumulen: si el codi {codigo} és personal per al teu compte, o descompta almenys el mateix durant almenys el mateix temps, en pagar s’aplicarà el teu codi; si no, l’oferta Black Friday.",
-      "statusFreeUntil": "Gratis fins al {date}",
-      "freeYearNote": "El teu any gratuït s’acaba el {date}. Per continuar a Team al preu normal, afegeix un mètode de pagament a «Gestiona el pla» abans d’aquesta data. Si no ho fas, Team s’acaba aquell dia i la teva organització torna a Measure. Durant l’any gratuït no es poden canviar ni els seients ni el pla: escriu-nos a support@bivelio.com abans de passar de {seats} seients.",
-      "errPortalStartups": "Durant el teu any gratuït, els canvis de pla els fa el nostre equip. Escriu-nos a support@bivelio.com."
+      "statusFreeUntil": "Gratis fins al {date} · després, {price}/any",
+      "statusFreeUntilCancelled": "Gratis fins al {date} · no es renovarà",
+      "freeYearNote": "El teu any gratuït s’acaba el {date}. Aquell dia, el pla Team anual es renova automàticament al seu preu publicat, {price} l’any per {seats} seients, i es cobra a la targeta que vas afegir. Per evitar-ho, cancel·la’l quan vulguis abans d’aquesta data a «Gestiona el pla»: Team continua fins al {date} i no pagues res. T’ho recordarem {firstReminder} i {lastReminder} dies abans. Durant l’any gratuït no es poden canviar ni els seients ni el pla: escriu-nos a support@bivelio.com abans de passar de {seats} seients.",
+      "freeYearCancelledNote": "Has cancel·lat la renovació: Team continua fins al {date} i no es cobrarà res a la teva targeta. Has canviat d’idea? Escriu-nos a support@bivelio.com.",
+      "errPortalStartups": "Durant el teu any gratuït, els canvis de pla els fa el nostre equip. Per cancel·lar, o per a qualsevol altre canvi, escriu-nos a support@bivelio.com i ho fem per tu."
     },
     "referenceLedgerCards": {
       "proven": "comprovat",
@@ -989,7 +991,7 @@
       "goToInstall": "Obtén la teva clau de llicència →",
       "cancelled": "<b>No s'ha completat cap pagament</b> — no se t'ha cobrat res. Pots tornar a començar quan vulguis.",
       "successLate": "<b>Encara pendent.</b> Fa més de dos minuts i la llicència encara no apareix: no és normal. No tornis a comprar. Escriu-nos a support@bivelio.com amb el correu amb què vas pagar i l'activem a mà.",
-      "successPendingStartups": "<b>De tornada de Stripe.</b> Estem activant el teu any gratuït de Team — normalment triga uns segons i aquesta pàgina s'actualitza sola. Avui no es cobra res.",
+      "successPendingStartups": "<b>De tornada de Stripe.</b> Estem activant el teu any gratuït de Team — normalment triga uns segons i aquesta pàgina s’actualitza sola. Avui has pagat {today}. Es cobrarà a la teva targeta quan el pla Team anual es renovi al final de l’any gratuït, tret que el cancel·lis abans.",
       "successLateStartups": "<b>Encara pendent.</b> Fa més de dos minuts i el teu any gratuït encara no apareix: no és normal. No el tornis a activar. Escriu-nos a support@bivelio.com des del teu correu de feina i l'activem a mà.",
       "cancelledNote": "Cancel·lar el pagament no cancel·la cap subscripció que ja tinguessis.",
       "pendingNote": "Tornar de Stripe no confirma el pagament: el teu pla s'activa quan Stripe ens ho confirma. No tornis a comprar mentrestant."
@@ -1335,7 +1337,9 @@
     "startups": {
       "eyebrow": "UnTwice for Startups",
       "title": "El teu any gratuït de Team",
-      "body": "Cloud Team amb {seats} seients, gratis fins al {date}. Avui no es cobra res. Si abans d’aquesta data no hi afegeixes un mètode de pagament, Team s’acaba aquell dia i la teva organització torna a Measure, que és gratuït.",
+      "body": "Cloud Team amb {seats} seients, gratis fins al {date}. Avui pagues {today}. Per verificar la teva empresa, et demanem una targeta de dèbit o de crèdit.",
+      "renewal": "El {date}, el pla Team anual es renova automàticament al seu preu publicat, {price} l’any per {seats} seients més {extra} l’any per cada seient addicional, i es cobra a aquesta targeta, tret que el cancel·lis abans.",
+      "cancel": "Pots cancel·lar-lo quan vulguis des de «Gestiona el pla»; si el cancel·les abans del {date}, no pagues res. T’ho recordarem {firstReminder} i {lastReminder} dies abans.",
       "activate": "Activa el teu any gratuït de Team",
       "note": "Una vegada per empresa. Necessites més de {seats} seients? Escriu-nos a support@bivelio.com abans d’afegir-los.",
       "expired": "Aquest enllaç d’activació ha caducat. Escriu-nos a support@bivelio.com i te n’enviem un de nou.",
@@ -1347,7 +1351,6 @@
       "alreadyPlan": "La teva organització ja té un pla, així que aquest enllaç no pot començar un any gratuït. Escriu-nos a support@bivelio.com i acordem amb tu quan comença.",
       "alreadyActive": "El teu any gratuït de Team ja és actiu.",
       "ownerOnly": "Només qui té el perfil de propietari de la teva organització pot activar l’any gratuït. Escriu-nos a support@bivelio.com i enviarem l’enllaç al seu correu.",
-      "savedCard": "La teva organització ja té un mètode de pagament desat, així que l’any gratuït l’activem amb tu a mà. Escriu-nos a support@bivelio.com.",
       "disposable": "Aquesta oferta no es pot activar amb una adreça de correu temporal.",
       "notVerified": "Primer confirma la teva adreça de correu i després torna a obrir l’enllaç.",
       "unavailable": "Ara mateix no es pot activar. Escriu-nos a support@bivelio.com.",

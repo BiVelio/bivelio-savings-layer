@@ -931,9 +931,11 @@
       "offerCheckoutTeamYearly": "Neem Team — vanaf {yearly} het eerste jaar →",
       "offerNote": "<b>Black Friday:</b> {pct} korting op {months, plural, one {de eerste maandfactuur} other {de eerste # maandfacturen}} of op de eerste jaarfactuur; daarna de normale prijs. Af te sluiten tot {until}, Madrid-tijd. Niet te combineren met andere codes. <terms>Voorwaarden van de aanbieding</terms>",
       "offerWithCode": "Kortingen zijn niet te combineren: is de code {codigo} persoonlijk voor je account, of geeft hij minstens evenveel korting gedurende minstens even lang, dan wordt bij het betalen jouw code toegepast; anders de Black Friday-aanbieding.",
-      "statusFreeUntil": "Gratis tot {date}",
-      "freeYearNote": "Je gratis jaar eindigt op {date}. Wil je daarna tegen de normale prijs op Team blijven, voeg dan vóór die datum een betaalmethode toe via ‘Abonnement beheren’. Doe je dat niet, dan stopt Team op die dag en gaat je organisatie terug naar Measure. Tijdens het gratis jaar kun je seats en abonnement niet wijzigen: mail naar support@bivelio.com voordat je meer dan {seats} seats gebruikt.",
-      "errPortalStartups": "Tijdens je gratis jaar lopen wijzigingen in je abonnement via ons team. Mail naar support@bivelio.com."
+      "statusFreeUntil": "Gratis tot {date} · daarna {price}/jaar",
+      "statusFreeUntilCancelled": "Gratis tot {date} · wordt niet verlengd",
+      "freeYearNote": "Je gratis jaar eindigt op {date}. Op die dag wordt het jaarabonnement Team automatisch verlengd tegen de gepubliceerde prijs, {price} per jaar voor {seats} seats, en afgeschreven van de kaart die je hebt toegevoegd. Wil je dat niet, zeg dan op elk moment vóór die datum op via ‘Abonnement beheren’: Team blijft actief tot {date} en je betaalt niets. We herinneren je er {firstReminder} en {lastReminder} dagen van tevoren aan. Tijdens het gratis jaar kun je seats en abonnement niet wijzigen: mail naar support@bivelio.com voordat je meer dan {seats} seats gebruikt.",
+      "freeYearCancelledNote": "Je hebt de verlenging opgezegd: Team blijft actief tot {date} en er wordt niets van je kaart afgeschreven. Toch van gedachten veranderd? Mail naar support@bivelio.com.",
+      "errPortalStartups": "Tijdens je gratis jaar lopen wijzigingen in je abonnement via ons team. Wil je opzeggen of iets anders wijzigen, mail dan naar support@bivelio.com en wij regelen het voor je."
     },
     "referenceLedgerCards": {
       "proven": "bewezen",
@@ -989,7 +991,7 @@
       "goToInstall": "Haal je licentiesleutel op →",
       "cancelled": "<b>Er is geen betaling voltooid</b> — er is niets bij je in rekening gebracht. Je kunt het opnieuw proberen wanneer je maar wilt.",
       "successLate": "<b>Nog in behandeling.</b> Er zijn meer dan twee minuten verstreken en de licentie is er nog niet: dat is niet normaal. Koop niet opnieuw. Mail naar support@bivelio.com met het e-mailadres waarmee je betaalde en we activeren hem handmatig.",
-      "successPendingStartups": "<b>Terug van Stripe.</b> We activeren je gratis Team-jaar — dit duurt meestal een paar seconden en deze pagina ververst zichzelf. Er wordt vandaag niets afgeschreven.",
+      "successPendingStartups": "<b>Terug van Stripe.</b> We activeren je gratis Team-jaar — dit duurt meestal een paar seconden en deze pagina ververst zichzelf. Vandaag heb je {today} betaald. Je kaart wordt belast wanneer het jaarabonnement Team aan het einde van het gratis jaar wordt verlengd, tenzij je eerder opzegt.",
       "successLateStartups": "<b>Nog in behandeling.</b> Er zijn meer dan twee minuten verstreken en je gratis jaar is er nog niet: dat is niet normaal. Activeer het niet opnieuw. Mail vanaf je werkadres naar support@bivelio.com en we activeren het handmatig.",
       "cancelledNote": "Het afbreken van de betaling zegt geen abonnement op dat je al had.",
       "pendingNote": "Terugkomen van Stripe bevestigt de betaling niet: je abonnement wordt actief zodra Stripe het ons bevestigt. Koop in de tussentijd niet opnieuw."
@@ -1335,7 +1337,9 @@
     "startups": {
       "eyebrow": "UnTwice for Startups",
       "title": "Je gratis Team-jaar",
-      "body": "Cloud Team met {seats} seats, gratis tot {date}. Vandaag wordt er niets in rekening gebracht. Voeg je vóór die datum geen betaalmethode toe, dan stopt Team op die dag en gaat je organisatie terug naar Measure, dat gratis is.",
+      "body": "Cloud Team met {seats} seats, gratis tot {date}. Vandaag betaal je {today}. Om je bedrijf te verifiëren, vragen we om een debit- of creditcard.",
+      "renewal": "Op {date} wordt het jaarabonnement Team automatisch verlengd tegen de gepubliceerde prijs, {price} per jaar voor {seats} seats plus {extra} per jaar voor elke extra seat, en van die kaart afgeschreven, tenzij je eerder opzegt.",
+      "cancel": "Je kunt op elk moment opzeggen via ‘Abonnement beheren’; zeg je op vóór {date}, dan betaal je niets. We herinneren je er {firstReminder} en {lastReminder} dagen van tevoren aan.",
       "activate": "Activeer je gratis Team-jaar",
       "note": "Eén keer per bedrijf. Heb je meer dan {seats} seats nodig? Mail naar support@bivelio.com voordat je ze toevoegt.",
       "expired": "Deze activatielink is verlopen. Mail naar support@bivelio.com en we sturen je een nieuwe.",
@@ -1347,7 +1351,6 @@
       "alreadyPlan": "Je organisatie heeft al een abonnement, dus deze link kan geen gratis jaar starten. Mail naar support@bivelio.com, dan spreken we met je af wanneer je gratis jaar begint.",
       "alreadyActive": "Je gratis Team-jaar is al actief.",
       "ownerOnly": "Alleen de eigenaar van je organisatie kan het gratis jaar activeren. Mail naar support@bivelio.com, dan sturen we de link naar het e-mailadres van de eigenaar.",
-      "savedCard": "Je organisatie heeft al een opgeslagen betaalmethode, dus we activeren het gratis jaar handmatig samen met jou. Mail naar support@bivelio.com.",
       "disposable": "Dit aanbod kan niet worden geactiveerd met een tijdelijk e-mailadres.",
       "notVerified": "Bevestig eerst je e-mailadres en open de link daarna opnieuw.",
       "unavailable": "Activeren kan op dit moment niet. Mail naar support@bivelio.com.",

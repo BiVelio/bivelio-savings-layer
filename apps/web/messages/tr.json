@@ -931,9 +931,11 @@
       "offerCheckoutTeamYearly": "Team’e abone olun — ilk yıl başlangıç: {yearly} →",
       "offerNote": "<b>Black Friday:</b> ilk {months, plural, one {# aylık faturada} other {# aylık faturada}} ya da ilk yıllık faturada {pct} indirim; sonrasında normal fiyat. {until} tarihine kadar (Madrid saati) geçerlidir. Başka kodlarla birleştirilemez. <terms>Kampanya koşulları</terms>",
       "offerWithCode": "İndirimler birleştirilemez: {codigo} kodu hesabınıza özelse ya da en az aynı süre boyunca en az aynı indirimi sağlıyorsa, ödemede sizin kodunuz uygulanır; yoksa Black Friday kampanyası.",
-      "statusFreeUntil": "{date} tarihine kadar ücretsiz",
-      "freeYearNote": "Ücretsiz yılınız {date} tarihinde sona eriyor. Normal fiyatla Team'de kalmak için bu tarihten önce «Planı yönet» bölümünden bir ödeme yöntemi ekleyin. Eklemezseniz Team o gün sona erer ve kuruluşunuz Measure'a geri döner. Ücretsiz yıl boyunca ne koltuklar ne de plan değiştirilebilir: {seats} koltuğu aşmadan önce support@bivelio.com adresine yazın.",
-      "errPortalStartups": "Ücretsiz yılınız boyunca plan değişiklikleri ekibimiz üzerinden yapılır. support@bivelio.com adresine yazın."
+      "statusFreeUntil": "{date} tarihine kadar ücretsiz · sonra {price}/yıl",
+      "statusFreeUntilCancelled": "{date} tarihine kadar ücretsiz · yenilenmeyecek",
+      "freeYearNote": "Ücretsiz yılınız {date} tarihinde sona eriyor. O gün yıllık Team planı, yayımlanan fiyatıyla otomatik olarak yenilenir: {seats} koltuk için yılda {price}; ücret eklediğiniz karttan alınır. Bunu istemiyorsanız bu tarihten önce istediğiniz zaman «Planı yönet» bölümünden iptal edin: Team {date} tarihine kadar devam eder ve hiçbir ücret ödemezsiniz. Size {firstReminder} ve {lastReminder} gün önce hatırlatacağız. Ücretsiz yıl boyunca ne koltuklar ne de plan değiştirilebilir: {seats} koltuğu aşmadan önce support@bivelio.com adresine yazın.",
+      "freeYearCancelledNote": "Yenilemeyi iptal ettiniz: Team {date} tarihine kadar devam eder ve kartınızdan hiçbir ücret alınmaz. Fikrinizi mi değiştirdiniz? support@bivelio.com adresine yazın.",
+      "errPortalStartups": "Ücretsiz yılınız boyunca plan değişiklikleri ekibimiz üzerinden yapılır. İptal etmek ya da başka bir değişiklik için support@bivelio.com adresine yazın; sizin yerinize biz yapalım."
     },
     "referenceLedgerCards": {
       "proven": "kanıtlandı",
@@ -989,7 +991,7 @@
       "goToInstall": "Lisans anahtarınızı alın →",
       "cancelled": "<b>Ödeme tamamlanmadı</b> — sizden hiçbir ücret alınmadı. İstediğiniz zaman yeniden başlayabilirsiniz.",
       "successLate": "<b>Hâlâ beklemede.</b> İki dakikadan fazla geçti ve lisans hâlâ görünmüyor: bu normal değil. Tekrar satın almayın. Ödeme yaptığınız e-postayla support@bivelio.com adresine yazın, elle etkinleştirelim.",
-      "successPendingStartups": "<b>Stripe’tan döndünüz.</b> Ücretsiz Team yılınızı etkinleştiriyoruz — bu genellikle birkaç saniye sürer ve bu sayfa kendi kendine yenilenir. Bugün hiçbir ücret alınmaz.",
+      "successPendingStartups": "<b>Stripe’tan döndünüz.</b> Ücretsiz Team yılınızı etkinleştiriyoruz — bu genellikle birkaç saniye sürer ve bu sayfa kendi kendine yenilenir. Bugün {today} ödediniz. Daha önce iptal etmezseniz, ücretsiz yılın sonunda yıllık Team planı yenilendiğinde kartınızdan ücret alınır.",
       "successLateStartups": "<b>Hâlâ beklemede.</b> İki dakikadan fazla geçti ve ücretsiz yılınız hâlâ görünmüyor: bu normal değil. Yeniden etkinleştirmeyin. İş e-postanızdan support@bivelio.com adresine yazın, elle etkinleştirelim.",
       "cancelledNote": "Ödemeyi iptal etmek, zaten sahip olduğunuz hiçbir aboneliği iptal etmez.",
       "pendingNote": "Stripe'tan dönmek ödemeyi onaylamaz: planınız, Stripe bize onay verdiğinde etkinleşir. Bu sırada yeniden satın almayın."
@@ -1335,7 +1337,9 @@
     "startups": {
       "eyebrow": "UnTwice for Startups",
       "title": "Ücretsiz Team yılınız",
-      "body": "{seats} koltuklu Cloud Team, {date} tarihine kadar ücretsiz. Bugün hiçbir ücret alınmaz. O tarihe kadar bir ödeme yöntemi eklemezseniz Team o gün sona erer ve kuruluşunuz ücretsiz olan Measure'a geri döner.",
+      "body": "{seats} koltuklu Cloud Team, {date} tarihine kadar ücretsiz. Bugün {today} ödersiniz. Şirketinizi doğrulamak için bir banka kartı ya da kredi kartı istiyoruz.",
+      "renewal": "{date} tarihinde yıllık Team planı, yayımlanan fiyatıyla otomatik olarak yenilenir: {seats} koltuk için yılda {price}, her ek koltuk için yılda {extra}. Daha önce iptal etmezseniz ücret bu karttan alınır.",
+      "cancel": "İstediğiniz zaman «Planı yönet» bölümünden iptal edebilirsiniz; {date} tarihinden önce iptal ederseniz hiçbir ücret ödemezsiniz. Size {firstReminder} ve {lastReminder} gün önce hatırlatacağız.",
       "activate": "Ücretsiz Team yılınızı etkinleştirin",
       "note": "Şirket başına bir kez. {seats} koltuktan fazlasına mı ihtiyacınız var? Eklemeden önce support@bivelio.com adresine yazın.",
       "expired": "Bu etkinleştirme bağlantısının süresi doldu. support@bivelio.com adresine yazın, size yenisini gönderelim.",
@@ -1347,7 +1351,6 @@
       "alreadyPlan": "Kuruluşunuzun zaten bir planı var, bu yüzden bu bağlantı ücretsiz bir yıl başlatamaz. support@bivelio.com adresine yazın, ücretsiz yılınızın ne zaman başlayacağını sizinle birlikte belirleyelim.",
       "alreadyActive": "Ücretsiz Team yılınız zaten etkin.",
       "ownerOnly": "Ücretsiz yılı yalnızca kuruluşunuzun sahibi etkinleştirebilir. support@bivelio.com adresine yazın, bağlantıyı sahibin e-posta adresine gönderelim.",
-      "savedCard": "Kuruluşunuzun kayıtlı bir ödeme yöntemi var, bu yüzden ücretsiz yılı sizinle birlikte elle etkinleştiriyoruz. support@bivelio.com adresine yazın.",
       "disposable": "Bu teklif geçici bir e-posta adresiyle etkinleştirilemez.",
       "notVerified": "Önce e-posta adresinizi doğrulayın, ardından bağlantıyı yeniden açın.",
       "unavailable": "Etkinleştirme şu anda kullanılamıyor. support@bivelio.com adresine yazın.",
