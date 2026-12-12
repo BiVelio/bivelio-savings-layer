@@ -314,6 +314,41 @@ function idDe(ref: string | { id?: string } | null | undefined): string | null {
   return typeof ref === "string" ? ref : (ref.id ?? null);
 }
 
+type SuscripcionParaElFinal = Pick<
+  Stripe.Subscription,
+  "cancel_at_period_end" | "cancel_at" | "trial_end" | "trial_settings" | "default_payment_method" | "default_source" | "customer"
+>;
+
+/** ¿Tiene con qué cobrarse? La tarjeta de la suscripción, o la predeterminada del cliente (si no está borrado). */
+export function tieneMetodoDePago(sub: Pick<SuscripcionParaElFinal, "default_payment_method" | "default_source" | "customer">): boolean {
+  const cliente = typeof sub.customer === "object" && sub.customer !== null ? sub.customer : null;
+  return (
+    Boolean(idDe(sub.default_payment_method as string | { id?: string } | null)) ||
+    Boolean(idDe(sub.default_source as string | { id?: string } | null)) ||
+    tieneMetodoDePagoGuardado(cliente)
+  );
+}
+
+/**
+ * Qué hará Stripe al acabar la prueba (`AlAcabarLaPrueba`). PURA, y sin mirar
+ * el estado: quien llama sabe que está en prueba. La comparten el histórico (la
+ * columna «al acabar») y los avisos de la renovación (lib/startups/avisos.ts: a
+ * quién se avisa), para que las dos lecturas no se separen. Sin
+ * `trial_settings`, Stripe hace lo de por defecto: emitir la factura.
+ */
+export function alAcabarLaPrueba(sub: SuscripcionParaElFinal): AlAcabarLaPrueba {
+  const gratisHasta = typeof sub.trial_end === "number" ? sub.trial_end : null;
+  // `cancel_at` antes del final de la prueba (o en él): no llega a cobrarse.
+  const cancelaAntesDelCobro =
+    Boolean(sub.cancel_at_period_end) || (typeof sub.cancel_at === "number" && (gratisHasta === null || sub.cancel_at <= gratisHasta));
+  if (cancelaAntesDelCobro) return "cancel_requested";
+  if (tieneMetodoDePago(sub)) return "charge";
+  const sinTarjeta = sub.trial_settings?.end_behavior?.missing_payment_method ?? "create_invoice";
+  if (sinTarjeta === "cancel") return "auto_cancel";
+  if (sinTarjeta === "pause") return "pause";
+  return "invoice";
+}
+
 /** Quién emitió el enlace, frente a quien mira. */
 function emisorFrenteA(emisor: string | null, usuarioId: string): { emitidaPorTi: boolean; emitidaPorOtro: boolean } {
   if (emisor === null) return { emitidaPorTi: false, emitidaPorOtro: false };
@@ -328,25 +363,10 @@ export function filaDeLaSuscripcion(sub: Stripe.Subscription, contexto: Contexto
   const vivo = cliente && !borrado ? (cliente as Stripe.Customer) : null;
   const socio = dato(meta.socio);
   const estado = estadoDelHistorial(sub, contexto.ahoraMs);
-  const metodoDePago =
-    Boolean(idDe(sub.default_payment_method as string | { id?: string } | null)) ||
-    Boolean(idDe(sub.default_source as string | { id?: string } | null)) ||
-    tieneMetodoDePagoGuardado(vivo);
+  const metodoDePago = tieneMetodoDePago(sub);
   const cancelaAlFinal = Boolean(sub.cancel_at_period_end) || typeof sub.cancel_at === "number";
   const gratisHasta = typeof sub.trial_end === "number" ? sub.trial_end : null;
-  // `cancel_at` antes del final de la prueba (o en él): no llega a cobrarse.
-  const cancelaAntesDelCobro =
-    Boolean(sub.cancel_at_period_end) || (typeof sub.cancel_at === "number" && (gratisHasta === null || sub.cancel_at <= gratisHasta));
-  // Sin `trial_settings`, Stripe hace lo de por defecto: emitir la factura.
-  const sinTarjeta = sub.trial_settings?.end_behavior?.missing_payment_method ?? "create_invoice";
-  let alAcabar: AlAcabarLaPrueba | null = null;
-  if (estado === "trial") {
-    if (cancelaAntesDelCobro) alAcabar = "cancel_requested";
-    else if (metodoDePago) alAcabar = "charge";
-    else if (sinTarjeta === "cancel") alAcabar = "auto_cancel";
-    else if (sinTarjeta === "pause") alAcabar = "pause";
-    else alAcabar = "invoice";
-  }
+  const alAcabar: AlAcabarLaPrueba | null = estado === "trial" ? alAcabarLaPrueba(sub) : null;
   const cantidades = (sub.items?.data ?? []).map((it) => it.quantity).filter((q): q is number => typeof q === "number");
   const pais = dato(vivo?.address?.country);
   return {

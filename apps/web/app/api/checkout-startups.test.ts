@@ -316,7 +316,8 @@ describe("el vale, encendido", () => {
       client_reference_id: USUARIO,
       metadata: { org_id: ORG_NUEVA, user_id: USUARIO, email: CORREO, plan: "equipo", ...programa },
       subscription_data: {
-        metadata: { org_id: ORG_NUEVA, user_id: USUARIO, plan: "equipo", ...programa },
+        // `idioma`: el de la activación, SOLO en la suscripción (los avisos de la renovación lo leen de ahí).
+        metadata: { org_id: ORG_NUEVA, user_id: USUARIO, plan: "equipo", ...programa, idioma: "es" },
         trial_end: trialEnd,
         trial_settings: { end_behavior: { missing_payment_method: "cancel" } },
       },
@@ -570,6 +571,8 @@ describe("el vale, encendido", () => {
     it("un idioma que no es de la app no entra en las URL de vuelta: inglés", async () => {
       expect((await pedir({ vale: vale(), locale: "../x" })).status).toBe(200);
       expect(sesion!.success_url).toBe("https://app.untwice.com/en/dashboard/account?checkout=success&programa=startups");
+      // Y el idioma de los avisos de la renovación, tampoco: inglés.
+      expect((sesion!.subscription_data as { metadata: Record<string, string> }).metadata.idioma).toBe("en");
     });
   });
 

@@ -94,12 +94,11 @@ setting. A €0.50 refunded test charge is pending the CEO and NOT implemented:
 its only seam is `lineasDelCargoDePrueba()`.
 
 > ⛔ **Before switching `BVSALA_STARTUPS` on in production:** the 30- and 7-day
-> reminder emails are **not built yet** (no cron, no email). Either build them
-> (a daily, idempotent cron over `trialing` subscriptions with
-> `programa=startups` whose trial ends in 30 or 7 days, and an email with the
-> date, the amount and how to cancel; at the latest 11 months after the first
-> activation) or stop promising them in the texts. Emails share template and
-> sender with other products and need the CEO's OK.
+> reminder emails are **built but OFF** (see «Renewal reminders» below). They
+> have to be **on** first: the CEO's OK to the email (it shares template and
+> sender with other products), the cron entry in `vercel.json` (also the
+> CEO's OK) and `BVSALA_STARTUPS_AVISOS=1`. At the latest 11 months after the
+> first activation.
 
 - **Issue** a link at `/<locale>/dashboard/startups` (or `POST /api/startups/vale`),
   only for the addresses in `BVSALA_STARTUPS_EMISORES`. The link is
@@ -213,8 +212,9 @@ from `lib/billing/startups.ts` (community code = `socio`, issuer = `emisor`).
   published price unless cancelled; reminders 30 and 7 days before, from
   `STARTUPS.diasDeAviso`; cancelling before costs nothing), the same facts as
   the Account page since #688. An `Idempotency-Key` per vale. The reminders
-  themselves are not built yet (see the ⛔ above): the console email promises
-  them exactly as the Account page does.
+  themselves are a separate email and cron, OFF by default (see «Renewal
+  reminders» below): the console email promises them exactly as the Account
+  page does.
   Rejecting an application sends nothing; the reason is only for the issuer.
 - **Never in logs**: email addresses. The audit table refuses any `@` (a CHECK).
 
@@ -256,6 +256,99 @@ by address, then
 and `delete from bvsala.startups_solicitudes where email = '<address>';`
 (audit rows keep only ids and domains; their links are set to null). An
 activated company's data lives in Stripe and in its UnTwice account.
+
+### Renewal reminders (third switch, OFF by default)
+
+The reminders the app already promises (Account page, plan card, console
+email: «we remind you 30 and 7 days before»). Rules in `lib/startups/avisos.ts`,
+email in `lib/correo/aviso-renovacion.ts` (texts: `textos-aviso-renovacion.ts`,
+12 locales), route `GET /api/startups/avisos`.
+
+- **What it does, once a day**: reads Stripe, **read-only**
+  (`subscriptions.search` with `metadata['programa']:'startups' AND
+  status:'trialing'`, `expand: ["data.customer"]`, every page; and
+  `prices.retrieve(…, { expand: ["tiers"] })` once per Price), keeps the free
+  years whose `trial_end` falls exactly **30 or 7 UTC calendar days** from today
+  (`STARTUPS.diasDeAviso`) and that **will be charged** (`alAcabarLaPrueba`, the
+  same reading as the issuer's history): not cancelled
+  (`cancel_at_period_end`, or `cancel_at` on or before the end, are skipped),
+  with a card (subscription or customer default) and one yearly line of a
+  **Team yearly Price** (`STRIPE_PRICE_ID_TEAM_YEARLY` or a previous Team id;
+  `metadata.plan`, if present, must be `equipo`: the Stripe account is shared)
+  with no discount or tax that would change the amount (those are skipped and
+  raise a warning alert, so nobody gets a wrong figure; the program sets none).
+  Without a card: `missing_payment_method=cancel` (what the vale's checkout
+  sets) or `pause` means nothing is charged, so no reminder; anything else
+  (`create_invoice`, or no `trial_settings`, e.g. a manual subscription without
+  «Cancel immediately») means Stripe **will invoice** the year: no reminder (it
+  says «charged to your card») and a **critical** alert with the subscription
+  id so support writes to the company. Same critical alert for the ones that
+  will be charged but have no customer or no valid email. Each one in the
+  window is **read again live** (`subscriptions.retrieve`, `expand:
+  ["customer"]`) right before sending, because Stripe Search lags: a
+  cancellation a minute ago must not get «renews automatically». Each gets one email to the Stripe customer's address: «Your free
+  year of UnTwice Cloud Team ends on <date>. On <date> the Team yearly plan
+  renews automatically at <price> a year for <seats> seats, charged to your
+  card, unless you cancel before. Cancel any time from “Manage plan” …;
+  cancelling before costs nothing», button to `/<l>/dashboard/account` on
+  app.untwice.com. The price is computed from **that subscription's own
+  Price** and quantity (what Stripe will charge), the date is the trial end's
+  UTC day, both formatted in the email's locale.
+- **Locale**: `metadata.idioma` of the subscription (the checkout of the vale
+  now stores the activation locale there; the session itself is unchanged),
+  else the first app locale in the customer's `preferred_locales`, else
+  English.
+- **Idempotent without writing to Stripe**: the window is one exact UTC day,
+  so tomorrow never repeats today's reminder; within the day each email carries
+  Resend's `Idempotency-Key` (`bvsala-startups-aviso-v1-<sub>-d<30|7>-<trial_end>`),
+  kept 24 h by Resend, so a retry or a second run the same day sends nothing new
+  (a 409 from Resend counts as already sent). Trade-off: if the cron does not
+  run at all on a window day, that reminder is lost (the other one remains);
+  every failure raises a critical alert and the fix is to re-run it **the same
+  UTC day**. Storing «reminder sent» in subscription metadata would remove that
+  gap, but it writes to Stripe and needs the CEO's OK (not given).
+- **Time budget**: 210 s counted from the start of the request (the Stripe
+  read included), checked before each live re-read and again before each send;
+  whatever is left is reported as pending (207 + critical alert) for a same-day
+  re-run. `maxDuration` is 300 s: after the budget there is room for at most
+  one slow re-read and Price read (or one send) plus the route's alerts.
+- **Who can call it**: only with `BVSALA_STARTUPS_AVISOS=1` **and**
+  `Authorization: Bearer $CRON_SECRET` (what Vercel Cron sends; compared in
+  constant time). Anything else, and every other method, is a 404. Switched on
+  without `CRON_SECRET`: 404 plus one critical alert per instance. With the
+  header: 501 without `STRIPE_SECRET_KEY`/`RESEND_API_KEY` (alert), 502 if Stripe
+  does not answer (alert, nothing sent), 207 if some email failed (alert with
+  subscription ids), 200 otherwise. `?seco=1` decides and composes but sends
+  nothing (a dry run; it needs no `RESEND_API_KEY`). It does **not** depend on
+  `BVSALA_STARTUPS`: switching the program off does not end free years already
+  running, and their reminders must still go out.
+- **Never in logs or alerts**: email addresses. The response and the log line
+  carry counts only; alerts carry subscription ids and reasons.
+- **Sender**: the console email's (`enviarCorreoDeStartups`: `remitenteDe("savings")`,
+  replies to support, the app's Resend account).
+
+**The cron entry is NOT in `vercel.json`** (adding it needs the CEO's OK). To
+switch the reminders on, add exactly this to the `crons` array of
+`apps/web/vercel.json` (daily at 09:00 UTC). The test
+`app/api/startups-avisos.test.ts` accepts either no entry or exactly this one
+(plus, optionally, the second daily run below), so CI stays green; any other
+path or schedule for this route fails it:
+
+```json
+{ "path": "/api/startups/avisos", "schedule": "0 9 * * *" }
+```
+
+Optional safety net, same CEO OK: a second daily run (for example
+`"0 15 * * *"`) re-sends only what failed in the morning; the idempotency keys
+make it a no-op otherwise.
+
+Variables (names only): `BVSALA_STARTUPS_AVISOS` (`1` = on; anything else =
+off), plus the app's existing `CRON_SECRET`, `STRIPE_SECRET_KEY` and
+`RESEND_API_KEY`. Order: CEO's OK to the email and the cron entry → deploy with
+the entry → `BVSALA_STARTUPS_AVISOS=1` → redeploy → optionally call it once by
+hand with `?seco=1` and read the counts. **Rollback**: set
+`BVSALA_STARTUPS_AVISOS` empty and redeploy (the route goes back to 404; the
+cron entry can stay, it then gets a 404).
 
 ## The API surface (api.savings.bivelio.com)
 

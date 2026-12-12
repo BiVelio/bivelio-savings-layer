@@ -2,6 +2,8 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 
 import type Stripe from "stripe";
 
+import { locales } from "@/i18n/config";
+
 import { ASIENTOS_INCLUIDOS_EQUIPO } from "./planes";
 
 /**
@@ -18,8 +20,9 @@ import { ASIENTOS_INCLUIDOS_EQUIPO } from "./planes";
  * aparte, lib/billing/planes.ts) salvo que la empresa cancele antes desde el
  * portal (cancelar al final del periodo = al final de la prueba: no se cobra
  * nada). Los avisos de 30 y 7 días los mandamos nosotros
- * (`STARTUPS.diasDeAviso`, cuyo envío aún falta: es condición para encender el
- * programa), no el ajuste de la cuenta de Stripe. Lo que antes
+ * (`STARTUPS.diasDeAviso`; el envío, lib/startups/avisos.ts, apagado: tenerlo
+ * encendido es condición para encender el programa), no el ajuste de la
+ * cuenta de Stripe. Lo que antes
  * era «sin tarjeta, se cancela sola y vuelve a Measure» ya no vale.
  *
  * Reglas puras (sin red, sin base de datos): el interruptor y las variables,
@@ -80,13 +83,13 @@ export const STARTUPS = {
    * avisos los mandamos nosotros, no el ajuste de la cuenta de Stripe (que es de
    * toda la cuenta, compartida con otros productos).
    *
-   * ⛔ EL ENVÍO AÚN NO EXISTE (12-12-2026): ni cron ni correo. Los textos lo
-   * prometen, así que es CONDICIÓN para encender BVSALA_STARTUPS en producción:
-   * o el envío está hecho (un cron diario e idempotente que busque las pruebas
-   * `programa=startups` cuyo final caiga a 30 y a 7 días, y un correo con la
-   * fecha, el importe y cómo cancelar), o los textos dejan de prometerlo. Como
-   * muy tarde, a los 11 meses de la primera activación. Los correos comparten
-   * plantilla y remitente con otros productos: hace falta el OK del CEO.
+   * EL ENVÍO ESTÁ HECHO, APAGADO (12-12-2026): lib/startups/avisos.ts y GET
+   * /api/startups/avisos, un cron diario e idempotente detrás de
+   * BVSALA_STARTUPS_AVISOS. ⛔ Sigue siendo CONDICIÓN para encender
+   * BVSALA_STARTUPS en producción que esté ENCENDIDO: el OK del CEO al correo
+   * (comparte plantilla y remitente con otros productos), la entrada del cron
+   * en vercel.json (README) y BVSALA_STARTUPS_AVISOS=1. Como muy tarde, a los
+   * 11 meses de la primera activación.
    */
   diasDeAviso: [30, 7],
 } as const;
@@ -469,6 +472,12 @@ export interface EntradaDeLaSesion {
   trialEnd: number;
   successUrl: string;
   cancelUrl: string;
+  /**
+   * El idioma de la app en el que se activa (uno de i18n/config.ts). Va a la
+   * metadata de la SUSCRIPCIÓN (`idioma`): es el idioma de los avisos de la
+   * renovación (lib/startups/avisos.ts). Otro valor, o ninguno, no se guarda.
+   */
+  idioma?: string;
 }
 
 /**
@@ -497,7 +506,10 @@ export interface EntradaDeLaSesion {
  *     cobra en euros;
  *   · la metadata del programa (con `renovacion=automatica`) en la sesión y en
  *     la suscripción, además de la de siempre (`org_id`, `user_id`, `plan`),
- *     que es la que lee el webhook.
+ *     que es la que lee el webhook;
+ *   · en la suscripción, además, el `idioma` de la activación: el de los avisos
+ *     de la renovación (30 y 7 días antes), que no tienen otro sitio del que
+ *     sacarlo (la organización no guarda idioma).
  */
 export function parametrosDeLaSesion(e: EntradaDeLaSesion): Stripe.Checkout.SessionCreateParams {
   const programa = {
@@ -508,6 +520,7 @@ export function parametrosDeLaSesion(e: EntradaDeLaSesion): Stripe.Checkout.Sess
     emisor: e.vale.r,
     renovacion: STARTUPS.renovacion,
   };
+  const idioma: Record<string, string> = e.idioma !== undefined && (locales as readonly string[]).includes(e.idioma) ? { idioma: e.idioma } : {};
   return {
     mode: "subscription",
     line_items: [{ price: e.price, quantity: STARTUPS.asientos }, ...lineasDelCargoDePrueba()],
@@ -518,7 +531,7 @@ export function parametrosDeLaSesion(e: EntradaDeLaSesion): Stripe.Checkout.Sess
     client_reference_id: e.userId,
     metadata: { org_id: e.orgId, user_id: e.userId, email: e.email, plan: "equipo", ...programa },
     subscription_data: {
-      metadata: { org_id: e.orgId, user_id: e.userId, plan: "equipo", ...programa },
+      metadata: { org_id: e.orgId, user_id: e.userId, plan: "equipo", ...programa, ...idioma },
       trial_end: e.trialEnd,
       trial_settings: { end_behavior: { missing_payment_method: "cancel" } },
     },

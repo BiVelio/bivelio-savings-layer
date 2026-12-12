@@ -373,6 +373,31 @@ describe("Stripe: las búsquedas y la sesión", () => {
     expect(STARTUPS.renovacion).toBe("automatica");
   });
 
+  it("el idioma de la activación va SOLO a la metadata de la suscripción (el de los avisos de la renovación); uno que no es de la app, no", () => {
+    const base = {
+      vale: contenido,
+      price: "price_team_anual",
+      orgId: "org-1",
+      userId: "user-1",
+      email: "ana@acme.io",
+      trialEnd: 1_830_000_000,
+      successUrl: "s",
+      cancelUrl: "c",
+    };
+    const sinIdioma = parametrosDeLaSesion(base);
+    for (const idioma of ["es", "en", "ca", "fr", "de", "it", "pt", "nl", "pl", "tr", "id", "vi"]) {
+      const p = parametrosDeLaSesion({ ...base, idioma });
+      expect((p.subscription_data!.metadata as Record<string, string>).idioma, idioma).toBe(idioma);
+      // La sesión (y su metadata) no cambia: solo la suscripción lleva el idioma.
+      expect(p.metadata).toEqual(sinIdioma.metadata);
+      expect({ ...p, subscription_data: { ...p.subscription_data, metadata: sinIdioma.subscription_data!.metadata } }).toEqual(sinIdioma);
+    }
+    for (const raro of ["../x", "EN", "pt-BR", "ja", ""]) {
+      expect(parametrosDeLaSesion({ ...base, idioma: raro }), raro).toEqual(sinIdioma);
+    }
+    expect(sinIdioma.subscription_data!.metadata).not.toHaveProperty("idioma");
+  });
+
   it("con el cliente de la organización, se reutiliza y se le guardan dirección y nombre", () => {
     const p = parametrosDeLaSesion({
       vale: contenido,
