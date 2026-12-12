@@ -167,6 +167,22 @@ describe("el webhook de siempre con el año gratis", () => {
     expect(emitir).not.toHaveBeenCalled();
   });
 
+  it("cancelada en el portal en modo flexible (`cancel_at` = fin de la prueba, `cancel_at_period_end` false): la fila dice que no se renovará", async () => {
+    enVivo = suscripcion({ cancel_at_period_end: false, cancel_at: FIN_DE_LA_PRUEBA });
+    await enviar("customer.subscription.updated", enVivo, T + 60);
+    const filas = escrituras.filter((e) => e.tabla === "subscriptions" && "cancel_at_period_end" in e.fila);
+    expect(filas.length).toBeGreaterThan(0);
+    expect(filas.at(-1)!.fila.cancel_at_period_end).toBe(true);
+  });
+
+  it("sin cancelar (`cancel_at` vacío) la fila dice que se renovará; un `cancel_at` posterior al periodo tampoco cuenta", async () => {
+    const { cancelaAlFinDelPeriodo } = await import("@/lib/stripe/cancelacion");
+    expect(cancelaAlFinDelPeriodo({ cancel_at_period_end: false, cancel_at: null }, FIN_DE_LA_PRUEBA)).toBe(false);
+    expect(cancelaAlFinDelPeriodo({ cancel_at_period_end: false, cancel_at: FIN_DE_LA_PRUEBA + 86400 }, FIN_DE_LA_PRUEBA)).toBe(false);
+    expect(cancelaAlFinDelPeriodo({ cancel_at_period_end: true, cancel_at: null }, FIN_DE_LA_PRUEBA)).toBe(true);
+    expect(cancelaAlFinDelPeriodo({ cancel_at_period_end: false, cancel_at: FIN_DE_LA_PRUEBA }, null)).toBe(false);
+  });
+
   it("la renovación automática, de `trialing` a `active`: nueva licencia hasta el fin del año pagado", async () => {
     const finDelAnoPagado = FIN_DE_LA_PRUEBA + 365 * 86400;
     vigente = { jti: "lic-ano-gratis", seats: 10, expiresAt: new Date(FIN_DE_LA_PRUEBA * 1000).toISOString() };
