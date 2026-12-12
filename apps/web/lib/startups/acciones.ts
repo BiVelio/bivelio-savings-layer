@@ -77,7 +77,11 @@ export type ResultadoDeEnvio =
 
 const iso = (ms: number) => new Date(ms).toISOString();
 
-/** Un idioma de correo de la lista, o inglés. */
+/**
+ * El idioma de la invitación, de la lista, o inglés. Solo decide el del ENLACE
+ * (`/<l>/dashboard/account?vale=…`, la app se abre en el suyo): el correo sale
+ * siempre en inglés (lib/correo/startups.ts, decisión del CEO del 12-12-2026).
+ */
 export function idiomaDeCorreo(x: unknown): Idioma {
   return typeof x === "string" && (IDIOMAS as string[]).includes(x) ? (x as Idioma) : "en";
 }
@@ -157,15 +161,13 @@ export async function emitirYEnviar(
   );
   if (!reservada) return { resultado: "fallo", motivo: "estado" };
 
-  // 2. Mandar.
-  const idioma = idiomaDeCorreo(inv.idioma);
+  // 2. Mandar. El correo, en inglés; el idioma de la invitación, solo en el enlace.
   const correo = componerAnoGratis({
     empresa: inv.empresa,
-    enlace: enlaceDeActivacion(cx.origen, idioma, firmado.vale),
+    enlace: enlaceDeActivacion(cx.origen, idiomaDeCorreo(inv.idioma), firmado.vale),
     dias: STARTUPS.diasDeValidez,
     asientos: STARTUPS.asientos,
     avisos: STARTUPS.diasDeAviso,
-    idioma,
   });
   const envio = await cx.enviar(correo, inv.email, `bvsala-startups-${firmado.valeId}`);
   if (!envio.ok) {

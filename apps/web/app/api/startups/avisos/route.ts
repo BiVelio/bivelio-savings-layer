@@ -20,10 +20,11 @@ import { billingConfigured } from "@/lib/stripe/env";
  * GET /api/startups/avisos — LOS AVISOS DE LA RENOVACIÓN DEL AÑO GRATIS (30 y 7
  * días antes), una vez al día. Las reglas: lib/startups/avisos.ts.
  *
- * Pensada para Vercel Cron, que manda `Authorization: Bearer $CRON_SECRET`.
- * La entrada en vercel.json NO está (hace falta el OK del CEO): el README dice
- * exactamente cuál añadir. También se puede lanzar a mano con la misma
- * cabecera; `?seco=1` decide y compone sin mandar nada.
+ * La llama Vercel Cron cada día a las 09:00 UTC (apps/web/vercel.json, OK del
+ * CEO del 12-12-2026), con `Authorization: Bearer $CRON_SECRET`. Con
+ * BVSALA_STARTUPS_AVISOS apagado esa llamada recibe un 404 y no hace nada: el
+ * interruptor sigue siendo la puerta. También se puede lanzar a mano con la
+ * misma cabecera; `?seco=1` decide y compone sin mandar nada.
  *
  * NO EXISTE (404, sin decir por qué) con BVSALA_STARTUPS_AVISOS apagado, sin la
  * cabecera buena, y con cualquier otro método. Encendido y sin CRON_SECRET,

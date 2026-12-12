@@ -84,12 +84,12 @@ export const STARTUPS = {
    * toda la cuenta, compartida con otros productos).
    *
    * EL ENVÍO ESTÁ HECHO, APAGADO (12-12-2026): lib/startups/avisos.ts y GET
-   * /api/startups/avisos, un cron diario e idempotente detrás de
-   * BVSALA_STARTUPS_AVISOS. ⛔ Sigue siendo CONDICIÓN para encender
-   * BVSALA_STARTUPS en producción que esté ENCENDIDO: el OK del CEO al correo
-   * (comparte plantilla y remitente con otros productos), la entrada del cron
-   * en vercel.json (README) y BVSALA_STARTUPS_AVISOS=1. Como muy tarde, a los
-   * 11 meses de la primera activación.
+   * /api/startups/avisos, un cron diario e idempotente (ya en vercel.json, a
+   * las 09:00 UTC) detrás de BVSALA_STARTUPS_AVISOS. ⛔ Sigue siendo CONDICIÓN
+   * para encender BVSALA_STARTUPS en producción que esté ENCENDIDO: el OK del
+   * CEO al correo (comparte plantilla y remitente con otros productos) y
+   * BVSALA_STARTUPS_AVISOS=1. Como muy tarde, a los 11 meses de la primera
+   * activación.
    */
   diasDeAviso: [30, 7],
 } as const;
@@ -474,8 +474,9 @@ export interface EntradaDeLaSesion {
   cancelUrl: string;
   /**
    * El idioma de la app en el que se activa (uno de i18n/config.ts). Va a la
-   * metadata de la SUSCRIPCIÓN (`idioma`): es el idioma de los avisos de la
-   * renovación (lib/startups/avisos.ts). Otro valor, o ninguno, no se guarda.
+   * metadata de la SUSCRIPCIÓN (`idioma`): es el idioma del ENLACE de los
+   * avisos de la renovación (lib/startups/avisos.ts; el correo va siempre en
+   * inglés). Otro valor, o ninguno, no se guarda.
    */
   idioma?: string;
 }
@@ -507,9 +508,10 @@ export interface EntradaDeLaSesion {
  *   · la metadata del programa (con `renovacion=automatica`) en la sesión y en
  *     la suscripción, además de la de siempre (`org_id`, `user_id`, `plan`),
  *     que es la que lee el webhook;
- *   · en la suscripción, además, el `idioma` de la activación: el de los avisos
- *     de la renovación (30 y 7 días antes), que no tienen otro sitio del que
- *     sacarlo (la organización no guarda idioma).
+ *   · en la suscripción, además, el `idioma` de la activación: el del enlace de
+ *     los avisos de la renovación (30 y 7 días antes; el correo, en inglés),
+ *     que no tienen otro sitio del que sacarlo (la organización no guarda
+ *     idioma).
  */
 export function parametrosDeLaSesion(e: EntradaDeLaSesion): Stripe.Checkout.SessionCreateParams {
   const programa = {

@@ -2952,7 +2952,7 @@
       "company": "Şirket",
       "domain": "Şirketin alan adı",
       "community": "Topluluk",
-      "locale": "E-postanın dili"
+      "locale": "Bağlantının dili"
     },
     "invite": {
       "title": "Bir startup davet edin",

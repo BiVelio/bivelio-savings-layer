@@ -2952,7 +2952,7 @@
       "company": "Company",
       "domain": "Company domain",
       "community": "Community",
-      "locale": "Language of the email"
+      "locale": "Language of the link"
     },
     "invite": {
       "title": "Invite a startup",

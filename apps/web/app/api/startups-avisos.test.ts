@@ -8,7 +8,9 @@ import { claveDelAviso } from "@/lib/startups/avisos";
 /**
  * GET /api/startups/avisos — EL CRON DE LOS AVISOS DE LA RENOVACIÓN.
  *
- * Apagado (lo de hoy, y lo que deja fusionar esto): 404 a todo, sin leer nada.
+ * Apagado (lo de hoy): 404 a todo, sin leer nada; también a la llamada diaria
+ * de Vercel Cron (la entrada ya está en vercel.json, OK del CEO del
+ * 12-12-2026): con el interruptor apagado es un no-op.
  * Encendido: 404 sin `Authorization: Bearer $CRON_SECRET` (y una alerta si el
  * secreto falta), 501 sin Stripe o sin Resend, 502 si Stripe no contesta, 207
  * si algún correo falla, 200 si todo va bien. Nunca un correo en un registro.
@@ -202,23 +204,57 @@ describe("⛔ APAGADO (por defecto): la ruta no existe y no lee nada", () => {
     });
   }
 
-  it("vercel.json: o no tiene el cron (hoy; hace falta el OK del CEO), o tiene EXACTAMENTE el del README; el interruptor es la puerta", () => {
+  it("vercel.json: el cron diario (OK del CEO del 12-12-2026) está, EXACTAMENTE el del README, junto a los demás; el interruptor es la puerta", () => {
     const vercel = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8")) as { crons: { path: string; schedule: string }[] };
     const delAviso = vercel.crons.filter((c) => c.path.startsWith("/api/startups/avisos"));
-    if (delAviso.length > 0) {
-      // Seguir el README no pone el CI en rojo: la de las 09:00 UTC y, si acaso, un segundo pase diario (p. ej. 0 15 * * *).
-      expect(delAviso).toContainEqual({ path: "/api/startups/avisos", schedule: "0 9 * * *" });
-      for (const c of delAviso) {
-        expect(c.path).toBe("/api/startups/avisos");
-        expect(c.schedule).toMatch(/^\d{1,2} \d{1,2} \* \* \*$/);
-      }
-      expect(new Set(delAviso.map((c) => c.schedule)).size).toBe(delAviso.length);
+    // La de las 09:00 UTC, una vez al día; y, si acaso, un segundo pase diario (p. ej. 0 15 * * *), sin repetir horario.
+    expect(delAviso).toContainEqual({ path: "/api/startups/avisos", schedule: "0 9 * * *" });
+    for (const c of delAviso) {
+      expect(c.path).toBe("/api/startups/avisos");
+      expect(c.schedule).toMatch(/^\d{1,2} \d{1,2} \* \* \*$/);
     }
+    expect(new Set(delAviso.map((c) => c.schedule)).size).toBe(delAviso.length);
+    // Los crons de antes, intactos (mismo orden, mismos horarios): solo se AÑADE este.
+    expect(vercel.crons.filter((c) => !c.path.startsWith("/api/startups/avisos"))).toEqual([
+      { path: "/api/cron/dunning", schedule: "30 3 * * *" },
+      { path: "/api/cron/invariantes", schedule: "0 */6 * * *" },
+      { path: "/api/cron/cierre-extractos", schedule: "0 5 1 * *" },
+      { path: "/api/cron/facturar-extractos", schedule: "0 7 1 * *" },
+      { path: "/api/cron/cobrar-asientos", schedule: "30 7 1 * *" },
+      { path: "/api/cron/retencion", schedule: "45 3 * * *" },
+    ]);
     const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
     expect(readme).toContain('{ "path": "/api/startups/avisos", "schedule": "0 9 * * *" }');
     expect(readme).toContain("BVSALA_STARTUPS_AVISOS");
     const ejemplo = readFileSync(new URL("../../.env.local.example", import.meta.url), "utf8");
     expect(ejemplo).toMatch(/^BVSALA_STARTUPS_AVISOS=$/m);
+    // El comentario de la variable no puede seguir pidiendo una entrada del cron que ya existe.
+    const comentario = ejemplo
+      .split(/^BVSALA_STARTUPS_AVISOS=$/m)[0]!
+      .split(/^[A-Z0-9_]+=.*$/m)
+      .at(-1)!
+      .replace(/^#\s?/gm, "")
+      .replace(/\s+/g, " ");
+    expect(comentario).toContain("La entrada del cron ya está en vercel.json (09:00 UTC");
+    expect(comentario).toContain("con esta variable vacía la llamada diaria recibe un 404");
+    expect(comentario).not.toContain("y la entrada del cron en vercel.json");
+  });
+
+  it("⛔ la llamada diaria de Vercel Cron (GET a la ruta de vercel.json con `Bearer $CRON_SECRET`), con BVSALA_STARTUPS_AVISOS sin definir: 404, un no-op", async () => {
+    const vercel = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8")) as { crons: { path: string; schedule: string }[] };
+    const delAviso = vercel.crons.find((c) => c.path === "/api/startups/avisos");
+    expect(delAviso).toBeDefined();
+    vi.stubEnv("BVSALA_STARTUPS_AVISOS", undefined as unknown as string);
+    expect(process.env.BVSALA_STARTUPS_AVISOS).toBeUndefined();
+    const ruta = await cargar();
+    // Lo que manda Vercel Cron: GET, `Authorization: Bearer <CRON_SECRET>` (el mismo secreto que /api/cron/*).
+    const res = await ruta.GET(new Request(`https://savings.bivelio.com${delAviso!.path}`, { headers: { authorization: `Bearer ${SECRETO}` } }));
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "Not found." });
+    expect(estado.busquedas).toBe(0);
+    expect(estado.relecturas).toEqual([]);
+    expect(llamadasAResend).toBe(0);
+    expect(alertas).toEqual([]);
   });
 });
 
@@ -266,14 +302,19 @@ describe("encendido: la puerta del cron", () => {
 });
 
 describe("encendido y autorizado: la pasada", () => {
-  it("200: un correo a cada una que toca hoy (30 y 7 días), con su clave de idempotencia, en su idioma; las demás, contadas", async () => {
+  it("200: un correo a cada una que toca hoy (30 y 7 días), con su clave de idempotencia, en inglés y con su idioma en el enlace; las demás, contadas", async () => {
     const r = await llamar();
     expect(r.status).toBe(200);
     expect(r.cache).toBe("no-store");
     expect(entregados).toEqual([
-      { to: ["ana@acme.io"], subject: "Tu año gratis de UnTwice Cloud Team termina el 4 de enero de 2028", clave: claveDelAviso("sub_30_es", 30, FIN_30) },
+      { to: ["ana@acme.io"], subject: "Your free year of UnTwice Cloud Team ends on January 4, 2028", clave: claveDelAviso("sub_30_es", 30, FIN_30) },
       { to: ["bo@beta.dev"], subject: "Your free year of UnTwice Cloud Team ends on December 12, 2027", clave: claveDelAviso("sub_7_en", 7, FIN_7) },
     ]);
+    // La de `metadata.idioma: "es"`: el correo en inglés; el botón, a la Cuenta en español.
+    const html = (clave: string) => (JSON.parse(clavesVistas.get(clave)!) as { html: string }).html;
+    expect(html(claveDelAviso("sub_30_es", 30, FIN_30))).toContain('lang="en"');
+    expect(html(claveDelAviso("sub_30_es", 30, FIN_30))).toContain('href="https://app.untwice.com/es/dashboard/account"');
+    expect(html(claveDelAviso("sub_7_en", 7, FIN_7))).toContain('href="https://app.untwice.com/en/dashboard/account"');
     expect(r.cuerpo).toMatchObject({
       dia: "2027-12-05",
       ensayo: false,

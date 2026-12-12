@@ -96,9 +96,9 @@ its only seam is `lineasDelCargoDePrueba()`.
 > ⛔ **Before switching `BVSALA_STARTUPS` on in production:** the 30- and 7-day
 > reminder emails are **built but OFF** (see «Renewal reminders» below). They
 > have to be **on** first: the CEO's OK to the email (it shares template and
-> sender with other products), the cron entry in `vercel.json` (also the
-> CEO's OK) and `BVSALA_STARTUPS_AVISOS=1`. At the latest 11 months after the
-> first activation.
+> sender with other products) and `BVSALA_STARTUPS_AVISOS=1`. The daily cron
+> entry is already in `vercel.json` (CEO's OK, 2026-12-12). At the latest 11
+> months after the first activation.
 
 - **Issue** a link at `/<locale>/dashboard/startups` (or `POST /api/startups/vale`),
   only for the addresses in `BVSALA_STARTUPS_EMISORES`. The link is
@@ -206,7 +206,11 @@ from `lib/billing/startups.ts` (community code = `socio`, issuer = `emisor`).
   the webhook is unchanged.
 - **Email**: one template only, «Your free year of UnTwice Cloud Team», through
   the app's Resend account (`RESEND_API_KEY`, sender `remitenteDe("savings")`,
-  replies to support), in the UnTwice shell and 12 locales, with numbered steps
+  replies to support), in the UnTwice shell and **in English only** (CEO
+  decision, 2026-12-12: to everyone, whatever the recipient's or the console's
+  language). The invitation's language only goes in the link
+  (`/<l>/dashboard/account?vale=…`), so the app opens in theirs; the console's
+  language field sets just that. With numbered steps
   (sign in with this address and confirm it, activate as the owner, card on
   Stripe, €0 today) and what happens at month 12 (automatic renewal at the
   published price unless cancelled; reminders 30 and 7 days before, from
@@ -262,7 +266,8 @@ activated company's data lives in Stripe and in its UnTwice account.
 The reminders the app already promises (Account page, plan card, console
 email: «we remind you 30 and 7 days before»). Rules in `lib/startups/avisos.ts`,
 email in `lib/correo/aviso-renovacion.ts` (texts: `textos-aviso-renovacion.ts`,
-12 locales), route `GET /api/startups/avisos`.
+English only), route `GET /api/startups/avisos`, called by Vercel Cron once a
+day.
 
 - **What it does, once a day**: reads Stripe, **read-only**
   (`subscriptions.search` with `metadata['programa']:'startups' AND
@@ -293,11 +298,13 @@ email in `lib/correo/aviso-renovacion.ts` (texts: `textos-aviso-renovacion.ts`,
   cancelling before costs nothing», button to `/<l>/dashboard/account` on
   app.untwice.com. The price is computed from **that subscription's own
   Price** and quantity (what Stripe will charge), the date is the trial end's
-  UTC day, both formatted in the email's locale.
-- **Locale**: `metadata.idioma` of the subscription (the checkout of the vale
-  now stores the activation locale there; the session itself is unchanged),
-  else the first app locale in the customer's `preferred_locales`, else
-  English.
+  UTC day, both formatted in English.
+- **Language**: the email is **always in English** (CEO decision, 2026-12-12,
+  same as the console email). The recipient's locale only goes in the button's
+  link (`/<l>/dashboard/account`), so the app opens in theirs: `metadata.idioma`
+  of the subscription (the checkout of the vale now stores the activation
+  locale there; the session itself is unchanged), else the first app locale in
+  the customer's `preferred_locales`, else English.
 - **Idempotent without writing to Stripe**: the window is one exact UTC day,
   so tomorrow never repeats today's reminder; within the day each email carries
   Resend's `Idempotency-Key` (`bvsala-startups-aviso-v1-<sub>-d<30|7>-<trial_end>`),
@@ -327,28 +334,30 @@ email in `lib/correo/aviso-renovacion.ts` (texts: `textos-aviso-renovacion.ts`,
 - **Sender**: the console email's (`enviarCorreoDeStartups`: `remitenteDe("savings")`,
   replies to support, the app's Resend account).
 
-**The cron entry is NOT in `vercel.json`** (adding it needs the CEO's OK). To
-switch the reminders on, add exactly this to the `crons` array of
-`apps/web/vercel.json` (daily at 09:00 UTC). The test
-`app/api/startups-avisos.test.ts` accepts either no entry or exactly this one
-(plus, optionally, the second daily run below), so CI stays green; any other
+**The cron entry IS in `vercel.json`** (CEO's OK, 2026-12-12): daily at
+09:00 UTC, next to the other crons, with the same
+`Authorization: Bearer $CRON_SECRET` that Vercel sends to `/api/cron/*`. It is
+scheduled even while the reminders are OFF: with `BVSALA_STARTUPS_AVISOS`
+unset the daily call gets a 404 and reads and sends nothing, so the switch is
+still the only gate. The test `app/api/startups-avisos.test.ts` requires
+exactly this entry (plus, optionally, the second daily run below); any other
 path or schedule for this route fails it:
 
 ```json
 { "path": "/api/startups/avisos", "schedule": "0 9 * * *" }
 ```
 
-Optional safety net, same CEO OK: a second daily run (for example
+Optional safety net, not added: a second daily run (for example
 `"0 15 * * *"`) re-sends only what failed in the morning; the idempotency keys
 make it a no-op otherwise.
 
 Variables (names only): `BVSALA_STARTUPS_AVISOS` (`1` = on; anything else =
 off), plus the app's existing `CRON_SECRET`, `STRIPE_SECRET_KEY` and
-`RESEND_API_KEY`. Order: CEO's OK to the email and the cron entry → deploy with
-the entry → `BVSALA_STARTUPS_AVISOS=1` → redeploy → optionally call it once by
+`RESEND_API_KEY`. Order: CEO's OK to the email → `BVSALA_STARTUPS_AVISOS=1` →
+redeploy (the cron entry is already deployed) → optionally call it once by
 hand with `?seco=1` and read the counts. **Rollback**: set
 `BVSALA_STARTUPS_AVISOS` empty and redeploy (the route goes back to 404; the
-cron entry can stay, it then gets a 404).
+cron entry stays, it then gets a 404).
 
 ## The API surface (api.savings.bivelio.com)
 

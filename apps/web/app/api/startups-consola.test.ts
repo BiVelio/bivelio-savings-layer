@@ -223,6 +223,8 @@ describe("encendida: solo el emisor", () => {
     expect(estado.enviados).toHaveLength(1);
     expect(estado.enviados[0]!.destinatario).toBe("team+startup01@example.org");
     expect((estado.enviados[0]!.correo as CorreoCompuesto).texto).toContain("https://app.untwice.com/es/dashboard/account?vale=");
+    // Invitada en español: el correo, en inglés (decisión del CEO del 12-12-2026); el enlace, en español.
+    expect((estado.enviados[0]!.correo as CorreoCompuesto).asunto).toBe("Your free year of UnTwice Cloud Team");
   });
 
   it("una empresa real en diciembre: programada (D8), sin correo; «Enviar ahora» antes de la apertura, 409", async () => {

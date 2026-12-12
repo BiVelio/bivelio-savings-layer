@@ -2952,7 +2952,7 @@
       "company": "Công ty",
       "domain": "Tên miền công ty",
       "community": "Cộng đồng",
-      "locale": "Ngôn ngữ email"
+      "locale": "Ngôn ngữ của liên kết"
     },
     "invite": {
       "title": "Mời một startup",
