@@ -94,7 +94,7 @@
         },
         "plan": {
           "title": "O teu plano: {plan}",
-          "wherePill": "Em cima, junto ao nome da tua organização, a etiqueta «{pill}» lembra-te a todo o momento com que plano trabalha este painel.",
+          "wherePill": "Na barra superior, a etiqueta «{pill}» lembra-te a todo o momento com que plano trabalha este painel.",
           "whereAccount": "Em «{account}» vês a todo o momento com que plano trabalha a tua organização.",
           "howPro": "O Pro paga-se por lugar. Um lugar é uma máquina ou uma identidade de serviço que usa a camada, não uma pessoa: podes convidar toda a tua equipa sem que mude o que pagas.",
           "howTeam": "O Team é uma quota fixa que já inclui um número de lugares. Um lugar é uma máquina ou uma identidade de serviço que usa a camada, não uma pessoa: podes convidar toda a tua equipa sem que mude o que pagas.",

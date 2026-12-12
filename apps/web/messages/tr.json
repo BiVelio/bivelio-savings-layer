@@ -94,7 +94,7 @@
         },
         "plan": {
           "title": "Planınız: {plan}",
-          "wherePill": "Üstte, kuruluşunuzun adının yanındaki “{pill}” etiketi, bu panelin hangi planla çalıştığını her zaman gösterir.",
+          "wherePill": "Üst çubuktaki “{pill}” etiketi, bu panelin hangi planla çalıştığını her zaman gösterir.",
           "whereAccount": "“{account}” bölümünde kuruluşunuzun hangi planla çalıştığını her zaman görebilirsiniz.",
           "howPro": "Pro koltuk başına ödenir. Koltuk, katmanı kullanan bir makine veya hizmet kimliğidir, bir kişi değil: ödediğiniz tutar değişmeden tüm ekibinizi davet edebilirsiniz.",
           "howTeam": "Team, belirli sayıda koltuğu zaten içeren sabit bir ücrettir. Koltuk, katmanı kullanan bir makine veya hizmet kimliğidir, bir kişi değil: ödediğiniz tutar değişmeden tüm ekibinizi davet edebilirsiniz.",

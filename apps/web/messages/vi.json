@@ -94,7 +94,7 @@
         },
         "plan": {
           "title": "Gói của bạn: {plan}",
-          "wherePill": "Ở trên cùng, cạnh tên tổ chức của bạn, nhãn “{pill}” luôn cho bạn biết bảng điều khiển này đang chạy theo gói nào.",
+          "wherePill": "Trên thanh trên cùng, nhãn “{pill}” luôn cho bạn biết bảng điều khiển này đang chạy theo gói nào.",
           "whereAccount": "Trong “{account}”, bạn luôn thấy tổ chức của mình đang dùng gói nào.",
           "howPro": "Pro tính phí theo ghế. Một ghế là một máy hoặc một danh tính dịch vụ dùng lớp, không phải một người: bạn có thể mời cả nhóm mà số tiền phải trả không đổi.",
           "howTeam": "Team là một mức phí cố định đã bao gồm một số ghế. Một ghế là một máy hoặc một danh tính dịch vụ dùng lớp, không phải một người: bạn có thể mời cả nhóm mà số tiền phải trả không đổi.",

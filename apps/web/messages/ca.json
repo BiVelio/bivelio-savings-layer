@@ -94,7 +94,7 @@
         },
         "plan": {
           "title": "El teu pla: {plan}",
-          "wherePill": "A dalt, al costat del nom de la teva organització, l'etiqueta «{pill}» et recorda en tot moment amb quin pla treballa aquest panell.",
+          "wherePill": "A la barra superior, l'etiqueta «{pill}» et recorda en tot moment amb quin pla treballa aquest panell.",
           "whereAccount": "A «{account}» veus en tot moment amb quin pla treballa la teva organització.",
           "howPro": "Pro es paga per seient. Un seient és una màquina o una identitat de servei que fa servir la capa, no una persona: pots convidar tot el teu equip sense que canviï el que pagues.",
           "howTeam": "Team és una quota fixa que ja inclou un nombre de seients. Un seient és una màquina o una identitat de servei que fa servir la capa, no una persona: pots convidar tot el teu equip sense que canviï el que pagues.",

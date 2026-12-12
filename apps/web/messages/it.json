@@ -94,7 +94,7 @@
         },
         "plan": {
           "title": "Il tuo piano: {plan}",
-          "wherePill": "In alto, accanto al nome della tua organizzazione, l'etichetta «{pill}» ti ricorda sempre con quale piano lavora questa dashboard.",
+          "wherePill": "Nella barra superiore, l'etichetta «{pill}» ti ricorda sempre con quale piano lavora questa dashboard.",
           "whereAccount": "In «{account}» vedi sempre con quale piano lavora la tua organizzazione.",
           "howPro": "Pro si paga per postazione. Una postazione è una macchina o un'identità di servizio che usa il layer, non una persona: puoi invitare tutto il tuo team senza che cambi quanto paghi.",
           "howTeam": "Team è una quota fissa che include già un certo numero di postazioni. Una postazione è una macchina o un'identità di servizio che usa il layer, non una persona: puoi invitare tutto il tuo team senza che cambi quanto paghi.",

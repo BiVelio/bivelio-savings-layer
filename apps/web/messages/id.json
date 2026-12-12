@@ -94,7 +94,7 @@
         },
         "plan": {
           "title": "Paket Anda: {plan}",
-          "wherePill": "Di bagian atas, di samping nama organisasi Anda, label “{pill}” selalu menunjukkan paket yang dipakai dasbor ini.",
+          "wherePill": "Di bilah atas, label “{pill}” selalu menunjukkan paket yang dipakai dasbor ini.",
           "whereAccount": "Di “{account}” Anda selalu bisa melihat paket yang dipakai organisasi Anda.",
           "howPro": "Pro dibayar per kursi. Kursi adalah mesin atau identitas layanan yang memakai lapisan, bukan orang: Anda bisa mengundang seluruh tim tanpa mengubah jumlah yang Anda bayar.",
           "howTeam": "Team adalah biaya tetap yang sudah mencakup sejumlah kursi. Kursi adalah mesin atau identitas layanan yang memakai lapisan, bukan orang: Anda bisa mengundang seluruh tim tanpa mengubah jumlah yang Anda bayar.",

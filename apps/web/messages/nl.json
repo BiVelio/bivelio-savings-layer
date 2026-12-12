@@ -94,7 +94,7 @@
         },
         "plan": {
           "title": "Je abonnement: {plan}",
-          "wherePill": "Bovenaan, naast de naam van je organisatie, laat het label “{pill}” je altijd zien met welk abonnement dit dashboard werkt.",
+          "wherePill": "In de bovenbalk laat het label “{pill}” je altijd zien met welk abonnement dit dashboard werkt.",
           "whereAccount": "In “{account}” zie je altijd met welk abonnement je organisatie werkt.",
           "howPro": "Pro betaal je per seat. Een seat is een machine of service-identiteit die de laag gebruikt, geen persoon: je kunt je hele team uitnodigen zonder dat wat je betaalt verandert.",
           "howTeam": "Team is een vast bedrag waarin al een aantal seats zit. Een seat is een machine of service-identiteit die de laag gebruikt, geen persoon: je kunt je hele team uitnodigen zonder dat wat je betaalt verandert.",

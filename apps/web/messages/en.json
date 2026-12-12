@@ -94,7 +94,7 @@
         },
         "plan": {
           "title": "Your plan: {plan}",
-          "wherePill": "At the top, next to your organization's name, the “{pill}” label always tells you which plan this dashboard runs on.",
+          "wherePill": "In the top bar, the “{pill}” label always tells you which plan this dashboard runs on.",
           "whereAccount": "In “{account}” you can always see which plan your organization is on.",
           "howPro": "Pro is paid per seat. A seat is a machine or service identity that uses the layer, not a person: you can invite your whole team without changing what you pay.",
           "howTeam": "Team is a fixed fee that already includes a number of seats. A seat is a machine or service identity that uses the layer, not a person: you can invite your whole team without changing what you pay.",
