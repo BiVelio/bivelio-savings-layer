@@ -17,9 +17,10 @@ import { COMUNES_UNTWICE, PROPIEDAD } from "./textos-untwice";
  * EL AVISO DE LA RENOVACIÓN, SOLO EN INGLÉS (decisión del CEO del 12-12-2026:
  * «la carta hazla en inglés TODO»): «Your free year of UnTwice Cloud Team ends
  * on <fecha>. On <fecha> the Team yearly plan renews at <importe> on your card
- * unless you cancel before. Cancel any time from Manage plan; cancelling
- * before costs nothing.» Con el botón a la Cuenta, en el idioma de quien lo
- * recibe: es lo ÚNICO que cambia con su idioma.
+ * unless you cancel before. You can cancel free of charge from Manage plan up
+ * to the day before the charge; once the second year has been charged, it
+ * isn't refunded.» (decisión A del CEO del 13-12-2026). Con el botón a la
+ * Cuenta, en el idioma de quien lo recibe: es lo ÚNICO que cambia con su idioma.
  *
  * ICU APARTE. La fecha y el importe se formatean con el Intl de Node, que
  * cambia de una versión de ICU a otra en detalles invisibles (el espacio fino,
@@ -89,6 +90,11 @@ describe("el aviso de la renovación, SOLO en inglés", () => {
     // “Manage plan”: la MISMA etiqueta que el botón de la app en inglés.
     expect(t.cancelar).toContain(etiquetaDeGestionarPlan());
     expect(c.texto).toContain(etiquetaDeGestionarPlan());
+    // Decisión A del CEO (13-12-2026): gratis hasta el día antes del cobro, «antes del
+    // <fecha>», y el segundo año, una vez cobrado, no se reembolsa. Ni «any time».
+    expect(t.cancelar).toContain("up to the day before the charge, that is, before {fecha}");
+    expect(t.cancelar).toContain("Once the second year has been charged, it isn't refunded.");
+    for (const parte of [c.html, c.texto]) expect(parte).not.toMatch(/any time/i);
     // Los textos no escriben cifras a mano: llegan por parámetro.
     for (const [campo, valor] of Object.entries(t)) expect(valor.replace(/support@bivelio\.com/, ""), campo).not.toMatch(/\d/);
     expect(t.porQue).toContain("{primero}");
@@ -126,7 +132,7 @@ describe("el aviso de la renovación, SOLO en inglés", () => {
         "",
         "Your free year of UnTwice Cloud Team ends on January 4, 2028. On January 4, 2028 the Team yearly plan renews automatically at €1,290 a year for 10 seats, charged to your card, unless you cancel before.",
         "",
-        "Cancel any time from “Manage plan” on your Account page: Team stays until January 4, 2028, and cancelling before costs nothing.",
+        "You can cancel free of charge from “Manage plan” on your Account page up to the day before the charge, that is, before January 4, 2028; Team stays until that date. Once the second year has been charged, it isn't refunded.",
         "",
         "Go to my Account:\nhttps://app.untwice.com/en/dashboard/account",
         "",

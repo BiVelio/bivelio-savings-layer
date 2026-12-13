@@ -943,9 +943,9 @@
       "offerWithCode": "Els descomptes no s’acumulen: si el codi {codigo} és personal per al teu compte, o descompta almenys el mateix durant almenys el mateix temps, en pagar s’aplicarà el teu codi; si no, l’oferta Black Friday.",
       "statusFreeUntil": "Gratis fins al {date} · després, {price}/any",
       "statusFreeUntilCancelled": "Gratis fins al {date} · no es renovarà",
-      "freeYearNote": "El teu any gratuït s’acaba el {date}. Aquell dia, el pla Team anual es renova automàticament al seu preu publicat, {price} l’any per {seats} seients, i es cobra a la targeta que vas afegir. Per evitar-ho, cancel·la’l quan vulguis abans d’aquesta data a «Gestiona el pla»: Team continua fins al {date} i no pagues res. T’ho recordarem {firstReminder} i {lastReminder} dies abans. Durant l’any gratuït no es poden canviar ni els seients ni el pla: escriu-nos a support@bivelio.com abans de passar de {seats} seients.",
+      "freeYearNote": "El teu any gratuït s’acaba el {date}. Aquell dia, el pla Team anual es renova automàticament al seu preu publicat, {price} l’any per {seats} seients, i es cobra a la targeta que vas afegir. Per evitar-ho, cancel·la’l gratis a «Gestiona el pla» fins al dia abans del cobrament, és a dir, abans del {date}: Team continua fins a aquesta data i no pagues res. T’ho recordarem {firstReminder} i {lastReminder} dies abans. Un cop cobrat, el segon any no es reemborsa. Durant l’any gratuït no es poden canviar ni els seients ni el pla: escriu-nos a support@bivelio.com abans de passar de {seats} seients.",
       "freeYearCancelledNote": "Has cancel·lat la renovació: Team continua fins al {date} i no es cobrarà res a la teva targeta. Has canviat d’idea? Escriu-nos a support@bivelio.com.",
-      "errPortalStartups": "Durant el teu any gratuït, els canvis de pla els fa el nostre equip. Per cancel·lar, o per a qualsevol altre canvi, escriu-nos a support@bivelio.com i ho fem per tu."
+      "errPortalStartups": "Durant el teu any gratuït, els canvis de pla els fa el nostre equip. Per cancel·lar, o per a qualsevol altre canvi, escriu-nos a support@bivelio.com i ho fem per tu. Cancel·lar és gratis fins al dia abans del cobrament. Un cop cobrat, el segon any no es reemborsa."
     },
     "referenceLedgerCards": {
       "proven": "comprovat",
@@ -1001,7 +1001,7 @@
       "goToInstall": "Obtén la teva clau de llicència →",
       "cancelled": "<b>No s'ha completat cap pagament</b> — no se t'ha cobrat res. Pots tornar a començar quan vulguis.",
       "successLate": "<b>Encara pendent.</b> Fa més de dos minuts i la llicència encara no apareix: no és normal. No tornis a comprar. Escriu-nos a support@bivelio.com amb el correu amb què vas pagar i l'activem a mà.",
-      "successPendingStartups": "<b>De tornada de Stripe.</b> Estem activant el teu any gratuït de Team — normalment triga uns segons i aquesta pàgina s’actualitza sola. Avui has pagat {today}. Es cobrarà a la teva targeta quan el pla Team anual es renovi al final de l’any gratuït, tret que el cancel·lis abans.",
+      "successPendingStartups": "<b>De tornada de Stripe.</b> Estem activant el teu any gratuït de Team — normalment triga uns segons i aquesta pàgina s’actualitza sola. Avui has pagat {today}. Es cobrarà a la teva targeta quan el pla Team anual es renovi al final de l’any gratuït, tret que el cancel·lis abans. Pots cancel·lar-lo gratis des de «Gestiona el pla» fins al dia abans del cobrament. Un cop cobrat, el segon any no es reemborsa.",
       "successLateStartups": "<b>Encara pendent.</b> Fa més de dos minuts i el teu any gratuït encara no apareix: no és normal. No el tornis a activar. Escriu-nos a support@bivelio.com des del teu correu de feina i l'activem a mà.",
       "cancelledNote": "Cancel·lar el pagament no cancel·la cap subscripció que ja tinguessis.",
       "pendingNote": "Tornar de Stripe no confirma el pagament: el teu pla s'activa quan Stripe ens ho confirma. No tornis a comprar mentrestant."
@@ -1349,7 +1349,7 @@
       "title": "El teu any gratuït de Team",
       "body": "Cloud Team amb {seats} seients, gratis fins al {date}. Avui pagues {today}. Per verificar la teva empresa, et demanem una targeta de dèbit o de crèdit.",
       "renewal": "El {date}, el pla Team anual es renova automàticament al seu preu publicat, {price} l’any per {seats} seients més {extra} l’any per cada seient addicional, i es cobra a aquesta targeta, tret que el cancel·lis abans.",
-      "cancel": "Pots cancel·lar-lo quan vulguis des de «Gestiona el pla»; si el cancel·les abans del {date}, no pagues res. T’ho recordarem {firstReminder} i {lastReminder} dies abans.",
+      "cancel": "Pots cancel·lar-lo gratis des de «Gestiona el pla» fins al dia abans del cobrament, és a dir, abans del {date}. T’ho recordarem {firstReminder} i {lastReminder} dies abans. Un cop cobrat, el segon any no es reemborsa.",
       "activate": "Activa el teu any gratuït de Team",
       "note": "Una vegada per empresa. Necessites més de {seats} seients? Escriu-nos a support@bivelio.com abans d’afegir-los.",
       "expired": "Aquest enllaç d’activació ha caducat. Escriu-nos a support@bivelio.com i te n’enviem un de nou.",
@@ -3198,7 +3198,7 @@
     "doneTitle": "Sol·licitud rebuda",
     "done": "Gràcies. Si la teva sol·licitud s’aprova, el teu enllaç personal d’activació arribarà a {email}. Si no reps res, escriu-nos a support@bivelio.com.",
     "terms": "Un any gratuït per empresa. <privacy>Política de privadesa</privacy>.",
-    "renewal": "Per activar-lo, afegeixes una targeta de dèbit o de crèdit que verifica la teva empresa; avui pagues {today}. Al cap de 12 mesos, el pla Team anual es renova automàticament al seu preu publicat, tret que el cancel·lis abans. T’ho recordarem {first} i {last} dies abans.",
+    "renewal": "Per activar-lo, afegeixes una targeta de dèbit o de crèdit que verifica la teva empresa; avui pagues {today}. Al cap de 12 mesos, el pla Team anual es renova automàticament al seu preu publicat, tret que el cancel·lis abans. T’ho recordarem {first} i {last} dies abans. Pots cancel·lar-lo gratis des de «Gestiona el pla» fins al dia abans del cobrament. Un cop cobrat, el segon any no es reemborsa.",
     "errors": {
       "empresa": "Escriu el nom de la teva empresa.",
       "dominio": "Escriu la web de la teva empresa, com example.com.",

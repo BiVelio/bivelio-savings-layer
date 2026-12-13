@@ -943,9 +943,9 @@
       "offerWithCode": "Kortingen zijn niet te combineren: is de code {codigo} persoonlijk voor je account, of geeft hij minstens evenveel korting gedurende minstens even lang, dan wordt bij het betalen jouw code toegepast; anders de Black Friday-aanbieding.",
       "statusFreeUntil": "Gratis tot {date} · daarna {price}/jaar",
       "statusFreeUntilCancelled": "Gratis tot {date} · wordt niet verlengd",
-      "freeYearNote": "Je gratis jaar eindigt op {date}. Op die dag wordt het jaarabonnement Team automatisch verlengd tegen de gepubliceerde prijs, {price} per jaar voor {seats} seats, en afgeschreven van de kaart die je hebt toegevoegd. Wil je dat niet, zeg dan op elk moment vóór die datum op via ‘Abonnement beheren’: Team blijft actief tot {date} en je betaalt niets. We herinneren je er {firstReminder} en {lastReminder} dagen van tevoren aan. Tijdens het gratis jaar kun je seats en abonnement niet wijzigen: mail naar support@bivelio.com voordat je meer dan {seats} seats gebruikt.",
+      "freeYearNote": "Je gratis jaar eindigt op {date}. Op die dag wordt het jaarabonnement Team automatisch verlengd tegen de gepubliceerde prijs, {price} per jaar voor {seats} seats, en afgeschreven van de kaart die je hebt toegevoegd. Wil je dat niet, zeg dan kosteloos op via ‘Abonnement beheren’ tot de dag vóór de afschrijving, dus vóór {date}: Team blijft actief tot die datum en je betaalt niets. We herinneren je er {firstReminder} en {lastReminder} dagen van tevoren aan. Is het tweede jaar eenmaal afgeschreven, dan wordt het niet terugbetaald. Tijdens het gratis jaar kun je seats en abonnement niet wijzigen: mail naar support@bivelio.com voordat je meer dan {seats} seats gebruikt.",
       "freeYearCancelledNote": "Je hebt de verlenging opgezegd: Team blijft actief tot {date} en er wordt niets van je kaart afgeschreven. Toch van gedachten veranderd? Mail naar support@bivelio.com.",
-      "errPortalStartups": "Tijdens je gratis jaar lopen wijzigingen in je abonnement via ons team. Wil je opzeggen of iets anders wijzigen, mail dan naar support@bivelio.com en wij regelen het voor je."
+      "errPortalStartups": "Tijdens je gratis jaar lopen wijzigingen in je abonnement via ons team. Wil je opzeggen of iets anders wijzigen, mail dan naar support@bivelio.com en wij regelen het voor je. Opzeggen is kosteloos tot de dag vóór de afschrijving. Is het tweede jaar eenmaal afgeschreven, dan wordt het niet terugbetaald."
     },
     "referenceLedgerCards": {
       "proven": "bewezen",
@@ -1001,7 +1001,7 @@
       "goToInstall": "Haal je licentiesleutel op →",
       "cancelled": "<b>Er is geen betaling voltooid</b> — er is niets bij je in rekening gebracht. Je kunt het opnieuw proberen wanneer je maar wilt.",
       "successLate": "<b>Nog in behandeling.</b> Er zijn meer dan twee minuten verstreken en de licentie is er nog niet: dat is niet normaal. Koop niet opnieuw. Mail naar support@bivelio.com met het e-mailadres waarmee je betaalde en we activeren hem handmatig.",
-      "successPendingStartups": "<b>Terug van Stripe.</b> We activeren je gratis Team-jaar — dit duurt meestal een paar seconden en deze pagina ververst zichzelf. Vandaag heb je {today} betaald. Je kaart wordt belast wanneer het jaarabonnement Team aan het einde van het gratis jaar wordt verlengd, tenzij je eerder opzegt.",
+      "successPendingStartups": "<b>Terug van Stripe.</b> We activeren je gratis Team-jaar — dit duurt meestal een paar seconden en deze pagina ververst zichzelf. Vandaag heb je {today} betaald. Je kaart wordt belast wanneer het jaarabonnement Team aan het einde van het gratis jaar wordt verlengd, tenzij je eerder opzegt. Je kunt kosteloos opzeggen via ‘Abonnement beheren’ tot de dag vóór de afschrijving. Is het tweede jaar eenmaal afgeschreven, dan wordt het niet terugbetaald.",
       "successLateStartups": "<b>Nog in behandeling.</b> Er zijn meer dan twee minuten verstreken en je gratis jaar is er nog niet: dat is niet normaal. Activeer het niet opnieuw. Mail vanaf je werkadres naar support@bivelio.com en we activeren het handmatig.",
       "cancelledNote": "Het afbreken van de betaling zegt geen abonnement op dat je al had.",
       "pendingNote": "Terugkomen van Stripe bevestigt de betaling niet: je abonnement wordt actief zodra Stripe het ons bevestigt. Koop in de tussentijd niet opnieuw."
@@ -1349,7 +1349,7 @@
       "title": "Je gratis Team-jaar",
       "body": "Cloud Team met {seats} seats, gratis tot {date}. Vandaag betaal je {today}. Om je bedrijf te verifiëren, vragen we om een debit- of creditcard.",
       "renewal": "Op {date} wordt het jaarabonnement Team automatisch verlengd tegen de gepubliceerde prijs, {price} per jaar voor {seats} seats plus {extra} per jaar voor elke extra seat, en van die kaart afgeschreven, tenzij je eerder opzegt.",
-      "cancel": "Je kunt op elk moment opzeggen via ‘Abonnement beheren’; zeg je op vóór {date}, dan betaal je niets. We herinneren je er {firstReminder} en {lastReminder} dagen van tevoren aan.",
+      "cancel": "Je kunt kosteloos opzeggen via ‘Abonnement beheren’ tot de dag vóór de afschrijving, dus vóór {date}. We herinneren je er {firstReminder} en {lastReminder} dagen van tevoren aan. Is het tweede jaar eenmaal afgeschreven, dan wordt het niet terugbetaald.",
       "activate": "Activeer je gratis Team-jaar",
       "note": "Eén keer per bedrijf. Heb je meer dan {seats} seats nodig? Mail naar support@bivelio.com voordat je ze toevoegt.",
       "expired": "Deze activatielink is verlopen. Mail naar support@bivelio.com en we sturen je een nieuwe.",
@@ -3198,7 +3198,7 @@
     "doneTitle": "Aanvraag ontvangen",
     "done": "Bedankt. Als je aanvraag wordt goedgekeurd, komt je persoonlijke activatielink naar {email}. Hoor je niets, mail dan naar support@bivelio.com.",
     "terms": "Eén gratis jaar per bedrijf. <privacy>Privacybeleid</privacy>.",
-    "renewal": "Om het te activeren, voeg je een debit- of creditcard toe waarmee we je bedrijf verifiëren; vandaag betaal je {today}. Na 12 maanden wordt het jaarabonnement Team automatisch verlengd tegen de gepubliceerde prijs, tenzij je eerder opzegt. We herinneren je er {first} en {last} dagen van tevoren aan.",
+    "renewal": "Om het te activeren, voeg je een debit- of creditcard toe waarmee we je bedrijf verifiëren; vandaag betaal je {today}. Na 12 maanden wordt het jaarabonnement Team automatisch verlengd tegen de gepubliceerde prijs, tenzij je eerder opzegt. We herinneren je er {first} en {last} dagen van tevoren aan. Je kunt kosteloos opzeggen via ‘Abonnement beheren’ tot de dag vóór de afschrijving. Is het tweede jaar eenmaal afgeschreven, dan wordt het niet terugbetaald.",
     "errors": {
       "empresa": "Vul de naam van je bedrijf in.",
       "dominio": "Vul de website van je bedrijf in, zoals example.com.",

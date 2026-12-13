@@ -24,6 +24,12 @@ import type { OrgContext } from "./data";
  *    del final el plan Team anual se renueva solo al precio publicado salvo que
  *    se cancele antes, cómo se cancela («Gestionar plan») y que avisamos 30 y 7
  *    días antes. Ningún «no se cobra nada» ni «vuelve a Measure» del programa.
+ *  · CANCELAR, GRATIS HASTA EL DÍA ANTES DEL COBRO (decisión A del CEO del
+ *    13-12-2026): todos los textos del programa que hablan de cancelar (la
+ *    activación, la vuelta de Stripe, la nota del plan, el portal sin
+ *    configuración y el formulario público) lo dicen, y que una vez cobrado el
+ *    segundo año no se reembolsa. Donde la app conoce la fecha, «antes del
+ *    <fin del año gratis>». Ningún «cuando quieras» sin ese límite.
  *  · CANCELADO EN EL PORTAL (sigue `trialing` con `cancel_at_period_end`): la
  *    tarjeta del plan dice «no se renovará» y que no se cobrará nada, en vez de
  *    seguir anunciando la cuota. Y la cuota y los asientos de la renovación son
@@ -413,8 +419,11 @@ describe("la tarjeta del plan durante el año gratis: «Team · Gratis hasta el 
     expect(texto).not.toContain("Subscription active");
     expect(texto).toContain("Your free year ends on January 4, 2028.");
     expect(texto).toContain("renews automatically at its published price, €1,290 a year for 10 seats, charged to the card you added");
-    expect(texto).toContain("cancel any time before then in “Manage plan”: Team stays until January 4, 2028 and you pay nothing");
-    expect(texto).toContain("We'll remind you 30 and 7 days before.");
+    expect(texto).toContain(
+      "cancel free of charge in “Manage plan” up to the day before the charge, that is, before January 4, 2028: Team stays until that date and you pay nothing",
+    );
+    expect(texto).toContain("We'll remind you 30 and 7 days before. Once the second year has been charged, it isn't refunded.");
+    expect(texto).not.toContain("cancel any time");
     expect(texto).toContain("before you go over 10 seats");
     expect(texto).not.toContain("Measure");
     expect(texto).not.toContain("add a payment method");
@@ -753,5 +762,74 @@ describe("⛔ el año gratis ya no es «sin tarjeta» (decisión del CEO del 12-
     expect(lib).toContain('payment_method_types: ["card"]');
     expect(lib).not.toContain('payment_method_collection: "if_required"');
     expect(lib).not.toContain("tieneMetodoDePagoGuardado");
+  });
+});
+
+describe("cancelar gratis hasta el día antes del cobro; una vez cobrado, el segundo año no se reembolsa (decisión A del CEO del 13-12-2026), en los 12 idiomas", () => {
+  /**
+   * Por idioma: el límite para cancelar gratis, que el segundo año ya cobrado no
+   * se reembolsa, «antes del <fecha>» donde la app conoce la fecha del cobro
+   * (el fin del año gratis), y el «cuando quieras» de antes, que ya no se dice.
+   */
+  const DICE: Record<(typeof LOCALES)[number], { limite: string; sinReembolso: string; antesDe: string; antiguas: string[] }> = {
+    es: { limite: "hasta el día antes del cobro", sinReembolso: "Una vez cobrado, el segundo año no se reembolsa.", antesDe: "antes del {date}", antiguas: ["cuando quieras"] },
+    en: { limite: "up to the day before the charge", sinReembolso: "Once the second year has been charged, it isn't refunded.", antesDe: "before {date}", antiguas: ["any time"] },
+    ca: { limite: "fins al dia abans del cobrament", sinReembolso: "Un cop cobrat, el segon any no es reemborsa.", antesDe: "abans del {date}", antiguas: ["quan vulguis"] },
+    de: { limite: "bis zum Tag vor der Abbuchung", sinReembolso: "Ist das zweite Jahr einmal abgebucht, wird es nicht erstattet.", antesDe: "vor dem {date}", antiguas: ["jederzeit"] },
+    fr: { limite: "jusqu’à la veille du débit", sinReembolso: "Une fois débitée, la deuxième année n’est pas remboursée.", antesDe: "avant le {date}", antiguas: ["à tout moment", "quand vous voulez"] },
+    id: { limite: "hingga sehari sebelum penagihan", sinReembolso: "Setelah tahun kedua ditagih, biayanya tidak dikembalikan.", antesDe: "sebelum {date}", antiguas: ["kapan saja"] },
+    it: { limite: "fino al giorno prima dell’addebito", sinReembolso: "Una volta addebitato, il secondo anno non viene rimborsato.", antesDe: "prima del {date}", antiguas: ["quando vuoi"] },
+    nl: { limite: "tot de dag vóór de afschrijving", sinReembolso: "Is het tweede jaar eenmaal afgeschreven, dan wordt het niet terugbetaald.", antesDe: "vóór {date}", antiguas: ["op elk moment"] },
+    pl: { limite: "do dnia poprzedzającego pobranie opłaty", sinReembolso: "Opłata za drugi rok, raz pobrana, nie podlega zwrotowi.", antesDe: "przed {date}", antiguas: ["w każdej chwili", "w dowolnym momencie"] },
+    pt: { limite: "até à véspera da cobrança", sinReembolso: "Depois de cobrado, o segundo ano não é reembolsado.", antesDe: "antes de {date}", antiguas: ["quando quiseres"] },
+    tr: { limite: "ücretin alınmasından bir gün öncesine kadar", sinReembolso: "İkinci yılın ücreti alındıktan sonra iade edilmez.", antesDe: "{date} tarihinden önce", antiguas: ["istediğiniz zaman", "İstediğiniz zaman"] },
+    vi: { limite: "chậm nhất một ngày trước ngày trừ tiền", sinReembolso: "Sau khi đã trừ tiền cho năm thứ hai, khoản này sẽ không được hoàn lại.", antesDe: "trước {date}", antiguas: ["bất cứ lúc nào"] },
+  };
+
+  /** Los textos del programa que hablan de cancelar: los que tienen que decirlo. */
+  const DE_CANCELAR = (loc: string) => {
+    const m = mensajesDe(loc) as unknown as {
+      dashboard: Record<string, Record<string, string>>;
+      startupsSolicitud: Record<string, string>;
+    };
+    return {
+      "startups.cancel": m.dashboard.startups!.cancel!,
+      "accountPlanStrip.freeYearNote": m.dashboard.accountPlanStrip!.freeYearNote!,
+      "checkoutBanner.successPendingStartups": m.dashboard.checkoutBanner!.successPendingStartups!,
+      "accountPlanStrip.errPortalStartups": m.dashboard.accountPlanStrip!.errPortalStartups!,
+      "startupsSolicitud.renewal": m.startupsSolicitud.renewal!,
+    };
+  };
+
+  it.each(LOCALES)("%s: cada texto que habla de cancelar dice hasta cuándo es gratis y que el segundo año cobrado no se reembolsa", (loc) => {
+    const d = DICE[loc];
+    for (const [clave, v] of Object.entries(DE_CANCELAR(loc))) {
+      expect(v, `${loc} ${clave}`).toContain(d.limite);
+      expect(v, `${loc} ${clave}`).toContain(d.sinReembolso);
+      for (const vieja of d.antiguas) expect(v, `${loc} ${clave}: «${vieja}»`).not.toContain(vieja);
+    }
+  });
+
+  it.each(LOCALES)("%s: donde la app conoce la fecha del cobro, «antes del <fecha>», la misma que ya enseña", (loc) => {
+    const d = DICE[loc];
+    const textos = DE_CANCELAR(loc);
+    for (const clave of ["startups.cancel", "accountPlanStrip.freeYearNote"] as const) {
+      expect(textos[clave], `${loc} ${clave}`).toContain(d.antesDe);
+      // La renuncia al reembolso va DESPUÉS de cómo se cancela gratis, en el mismo párrafo.
+      expect(textos[clave].indexOf(d.sinReembolso), `${loc} ${clave}`).toBeGreaterThan(textos[clave].indexOf(d.limite));
+    }
+  });
+
+  it("es/en: la redacción de referencia del CEO", () => {
+    const es = DE_CANCELAR("es");
+    const en = DE_CANCELAR("en");
+    expect(es["startupsSolicitud.renewal"]).toContain(
+      "Puedes cancelarlo gratis desde «Gestionar plan» hasta el día antes del cobro. Una vez cobrado, el segundo año no se reembolsa.",
+    );
+    expect(en["startupsSolicitud.renewal"]).toContain(
+      "You can cancel free of charge from “Manage plan” up to the day before the charge. Once the second year has been charged, it isn't refunded.",
+    );
+    expect(es["startups.cancel"]).toContain("Puedes cancelarlo gratis desde «Gestionar plan» hasta el día antes del cobro, es decir, antes del {date}.");
+    expect(en["startups.cancel"]).toContain("You can cancel free of charge from “Manage plan” up to the day before the charge, that is, before {date}.");
   });
 });

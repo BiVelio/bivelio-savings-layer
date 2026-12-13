@@ -22,10 +22,13 @@
  *  - LO MISMO QUE LA ACTIVACIÓN (#688, el cambio de D5 del 12-12-2026): hoy
  *    0 €, se pide una tarjeta de débito o de crédito para verificar la empresa
  *    y, a los 12 meses, el plan Team anual se renueva solo al precio publicado
- *    salvo que se cancele antes (cancelar antes no cuesta nada), con los
- *    avisos de 30 y 7 días antes (`STARTUPS.diasDeAviso`, por parámetro, como
- *    en la página de Cuenta). Nada de «sin tarjeta» ni de «vuelve a Measure»:
- *    lo vigila startups.test.ts;
+ *    salvo que se cancele antes, con los avisos de 30 y 7 días antes
+ *    (`STARTUPS.diasDeAviso`, por parámetro, como en la página de Cuenta).
+ *    Nada de «sin tarjeta» ni de «vuelve a Measure»: lo vigila startups.test.ts;
+ *  - CÓMO SE CANCELA (decisión A del CEO del 13-12-2026): gratis desde
+ *    “Manage plan” hasta el día antes del cobro; una vez cobrado, el segundo
+ *    año no se reembolsa. Lo mismo que la Cuenta, con las mismas palabras que
+ *    la app en inglés;
  *  - los pasos, numerados: abrir el enlace, entrar con ESTA dirección (y
  *    confirmarla si se pide), activar (si la organización ya existe, solo su
  *    propietario), Stripe (dirección de facturación y tarjeta, 0 €) y listo;
@@ -51,9 +54,11 @@ export interface PlantillaAnoGratis {
   /** `{dias}`. */
   caduca: string;
   /**
-   * Una vez por empresa y cómo sigue a los 12 meses (renovación, los avisos y
-   * cómo cancelar). `{primero}` y `{ultimo}`: los días de aviso antes de la
-   * renovación (STARTUPS.diasDeAviso, 30 y 7), los mismos que dice la Cuenta.
+   * Una vez por empresa y cómo sigue a los 12 meses (renovación, los avisos,
+   * cómo cancelar gratis hasta el día antes del cobro y que, una vez cobrado,
+   * el segundo año no se reembolsa). `{primero}` y `{ultimo}`: los días de
+   * aviso antes de la renovación (STARTUPS.diasDeAviso, 30 y 7), los mismos
+   * que dice la Cuenta.
    */
   fin: string;
   /** D7: quien ya tiene un plan de pago no usa el enlace, escribe a soporte. */
@@ -77,7 +82,7 @@ export const ANO_GRATIS: PlantillaAnoGratis = {
   ],
   boton: "Activate my free year",
   caduca: "The link is personal to this email address, works once and expires in {dias} days.",
-  fin: "One free year per company. After 12 months, the Team yearly plan renews automatically at its published price and is charged to that card, unless you cancel before. We'll remind you {primero} and {ultimo} days before. You can cancel any time from your Account page, and if you cancel before the 12 months are up, you pay nothing.",
+  fin: "One free year per company. After 12 months, the Team yearly plan renews automatically at its published price and is charged to that card, unless you cancel before. We'll remind you {primero} and {ultimo} days before. You can cancel free of charge from “Manage plan” on your Account page up to the day before the charge. Once the second year has been charged, it isn't refunded.",
   yaPagan: "Does your organization already have a paid plan? Then this link can't start the free year: write to support@bivelio.com and we'll agree its start with you.",
   soporte: "Questions? Write to support@bivelio.com.",
   ignorar: "If you weren't expecting this email, ignore it: nothing will happen.",

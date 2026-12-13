@@ -943,9 +943,9 @@
       "offerWithCode": "Discounts don’t stack: if the code {codigo} is personal to your account, or takes off at least as much for at least as long, checkout will apply your code; otherwise, the Black Friday offer.",
       "statusFreeUntil": "Free until {date} · then {price}/year",
       "statusFreeUntilCancelled": "Free until {date} · won't renew",
-      "freeYearNote": "Your free year ends on {date}. That day the Team yearly plan renews automatically at its published price, {price} a year for {seats} seats, charged to the card you added. To avoid it, cancel any time before then in “Manage plan”: Team stays until {date} and you pay nothing. We'll remind you {firstReminder} and {lastReminder} days before. Seats and plan can't be changed during the free year: write to support@bivelio.com before you go over {seats} seats.",
+      "freeYearNote": "Your free year ends on {date}. That day the Team yearly plan renews automatically at its published price, {price} a year for {seats} seats, charged to the card you added. To avoid it, cancel free of charge in “Manage plan” up to the day before the charge, that is, before {date}: Team stays until that date and you pay nothing. We'll remind you {firstReminder} and {lastReminder} days before. Once the second year has been charged, it isn't refunded. Seats and plan can't be changed during the free year: write to support@bivelio.com before you go over {seats} seats.",
       "freeYearCancelledNote": "You cancelled the renewal: Team stays until {date} and nothing will be charged to your card. Changed your mind? Write to support@bivelio.com.",
-      "errPortalStartups": "During your free year, plan changes go through our team. To cancel, or for any other change, write to support@bivelio.com and we'll do it for you."
+      "errPortalStartups": "During your free year, plan changes go through our team. To cancel, or for any other change, write to support@bivelio.com and we'll do it for you. Cancelling is free of charge up to the day before the charge. Once the second year has been charged, it isn't refunded."
     },
     "referenceLedgerCards": {
       "proven": "proven",
@@ -1001,7 +1001,7 @@
       "goToInstall": "Get your licence key →",
       "cancelled": "<b>No payment was completed</b> — nothing has been charged to you. You can start again whenever you like.",
       "successLate": "<b>Still pending.</b> It's been more than two minutes and the licence hasn't appeared yet: that's not normal. Don't buy again. Write to support@bivelio.com with the email you paid with and we'll activate it by hand.",
-      "successPendingStartups": "<b>Back from Stripe.</b> We're activating your free Team year — this usually takes a few seconds and this page refreshes itself. You paid {today} today. Your card will be charged when the Team yearly plan renews at the end of the free year, unless you cancel before.",
+      "successPendingStartups": "<b>Back from Stripe.</b> We're activating your free Team year — this usually takes a few seconds and this page refreshes itself. You paid {today} today. Your card will be charged when the Team yearly plan renews at the end of the free year, unless you cancel before. You can cancel free of charge from “Manage plan” up to the day before the charge. Once the second year has been charged, it isn't refunded.",
       "successLateStartups": "<b>Still pending.</b> It's been more than two minutes and your free year hasn't appeared yet: that's not normal. Don't activate it again. Write to support@bivelio.com from your work email and we'll activate it by hand.",
       "cancelledNote": "Cancelling checkout does not cancel any subscription you already had.",
       "pendingNote": "Coming back from Stripe does not confirm the payment: your plan activates when Stripe confirms it to us. Do not buy again in the meantime."
@@ -1349,7 +1349,7 @@
       "title": "Your free Team year",
       "body": "Cloud Team with {seats} seats, free until {date}. Today you pay {today}. To verify your company, we ask for a debit or credit card.",
       "renewal": "On {date} the Team yearly plan renews automatically at its published price, {price} a year for {seats} seats plus {extra} a year for each extra seat, and is charged to that card unless you cancel before.",
-      "cancel": "You can cancel any time from “Manage plan”; if you cancel before {date}, you pay nothing. We'll remind you {firstReminder} and {lastReminder} days before.",
+      "cancel": "You can cancel free of charge from “Manage plan” up to the day before the charge, that is, before {date}. We'll remind you {firstReminder} and {lastReminder} days before. Once the second year has been charged, it isn't refunded.",
       "activate": "Activate your free Team year",
       "note": "Once per company. Need more than {seats} seats? Write to support@bivelio.com before you add them.",
       "expired": "This activation link has expired. Write to support@bivelio.com and we'll send you a new one.",
@@ -3198,7 +3198,7 @@
     "doneTitle": "Request received",
     "done": "Thanks. If your request is approved, your personal activation link will arrive at {email}. If you hear nothing, write to support@bivelio.com.",
     "terms": "One free year per company. See our <privacy>privacy policy</privacy>.",
-    "renewal": "To activate it, you add a debit or credit card that verifies your company; today you pay {today}. After 12 months, the Team yearly plan renews automatically at its published price unless you cancel before. We'll remind you {first} and {last} days before.",
+    "renewal": "To activate it, you add a debit or credit card that verifies your company; today you pay {today}. After 12 months, the Team yearly plan renews automatically at its published price unless you cancel before. We'll remind you {first} and {last} days before. You can cancel free of charge from “Manage plan” up to the day before the charge. Once the second year has been charged, it isn't refunded.",
     "errors": {
       "empresa": "Enter your company name.",
       "dominio": "Enter your company website, such as example.com.",

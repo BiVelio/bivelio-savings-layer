@@ -943,9 +943,9 @@
       "offerWithCode": "Các mức giảm không cộng dồn: nếu mã {codigo} dành riêng cho tài khoản của bạn, hoặc giảm ít nhất bằng ưu đãi trong ít nhất cùng thời gian, khi thanh toán mã của bạn sẽ được áp dụng; nếu không, áp dụng ưu đãi Black Friday.",
       "statusFreeUntil": "Miễn phí đến {date} · sau đó {price}/năm",
       "statusFreeUntilCancelled": "Miễn phí đến {date} · sẽ không gia hạn",
-      "freeYearNote": "Năm miễn phí của bạn kết thúc vào {date}. Vào ngày đó, gói Team theo năm sẽ tự động gia hạn theo giá đã công bố, {price} mỗi năm cho {seats} ghế, và được trừ vào thẻ bạn đã thêm. Nếu không muốn, hãy huỷ bất cứ lúc nào trước ngày đó trong «Quản lý gói»: Team vẫn hoạt động đến {date} và bạn không phải trả gì. Chúng tôi sẽ nhắc bạn {firstReminder} ngày và {lastReminder} ngày trước đó. Trong năm miễn phí, không thể thay đổi số ghế hay gói: hãy viết cho support@bivelio.com trước khi dùng quá {seats} ghế.",
+      "freeYearNote": "Năm miễn phí của bạn kết thúc vào {date}. Vào ngày đó, gói Team theo năm sẽ tự động gia hạn theo giá đã công bố, {price} mỗi năm cho {seats} ghế, và được trừ vào thẻ bạn đã thêm. Nếu không muốn, hãy huỷ miễn phí trong «Quản lý gói» chậm nhất một ngày trước ngày trừ tiền, tức là trước {date}: Team vẫn hoạt động đến ngày đó và bạn không phải trả gì. Chúng tôi sẽ nhắc bạn {firstReminder} ngày và {lastReminder} ngày trước đó. Sau khi đã trừ tiền cho năm thứ hai, khoản này sẽ không được hoàn lại. Trong năm miễn phí, không thể thay đổi số ghế hay gói: hãy viết cho support@bivelio.com trước khi dùng quá {seats} ghế.",
       "freeYearCancelledNote": "Bạn đã huỷ gia hạn: Team vẫn hoạt động đến {date} và thẻ của bạn sẽ không bị trừ tiền. Đổi ý? Hãy viết cho support@bivelio.com.",
-      "errPortalStartups": "Trong năm miễn phí, việc thay đổi gói do đội ngũ của chúng tôi thực hiện. Để huỷ hoặc thay đổi bất cứ điều gì khác, hãy viết cho support@bivelio.com và chúng tôi sẽ làm giúp bạn."
+      "errPortalStartups": "Trong năm miễn phí, việc thay đổi gói do đội ngũ của chúng tôi thực hiện. Để huỷ hoặc thay đổi bất cứ điều gì khác, hãy viết cho support@bivelio.com và chúng tôi sẽ làm giúp bạn. Việc huỷ là miễn phí nếu thực hiện chậm nhất một ngày trước ngày trừ tiền. Sau khi đã trừ tiền cho năm thứ hai, khoản này sẽ không được hoàn lại."
     },
     "referenceLedgerCards": {
       "proven": "đã chứng minh",
@@ -1001,7 +1001,7 @@
       "goToInstall": "Nhận khóa cấp phép của bạn →",
       "cancelled": "<b>Chưa có khoản thanh toán nào được hoàn tất</b> — bạn chưa bị tính phí gì cả. Bạn có thể bắt đầu lại bất cứ lúc nào.",
       "successLate": "<b>Vẫn đang chờ.</b> Đã hơn hai phút mà giấy phép vẫn chưa xuất hiện: điều này không bình thường. Đừng mua lại. Hãy viết cho support@bivelio.com kèm email bạn đã dùng để thanh toán và chúng tôi sẽ kích hoạt thủ công.",
-      "successPendingStartups": "<b>Bạn vừa quay lại từ Stripe.</b> Chúng tôi đang kích hoạt năm Team miễn phí của bạn — việc này thường mất vài giây và trang này sẽ tự làm mới. Hôm nay bạn đã trả {today}. Thẻ của bạn sẽ bị trừ tiền khi gói Team theo năm gia hạn vào cuối năm miễn phí, trừ khi bạn huỷ trước.",
+      "successPendingStartups": "<b>Bạn vừa quay lại từ Stripe.</b> Chúng tôi đang kích hoạt năm Team miễn phí của bạn — việc này thường mất vài giây và trang này sẽ tự làm mới. Hôm nay bạn đã trả {today}. Thẻ của bạn sẽ bị trừ tiền khi gói Team theo năm gia hạn vào cuối năm miễn phí, trừ khi bạn huỷ trước. Bạn có thể huỷ miễn phí trong «Quản lý gói» chậm nhất một ngày trước ngày trừ tiền. Sau khi đã trừ tiền cho năm thứ hai, khoản này sẽ không được hoàn lại.",
       "successLateStartups": "<b>Vẫn đang chờ.</b> Đã hơn hai phút mà năm miễn phí của bạn vẫn chưa xuất hiện: điều này không bình thường. Đừng kích hoạt lại. Hãy viết cho support@bivelio.com từ email công việc của bạn và chúng tôi sẽ kích hoạt thủ công.",
       "cancelledNote": "Huỷ thanh toán không huỷ bất kỳ gói đăng ký nào bạn đã có.",
       "pendingNote": "Quay lại từ Stripe không xác nhận việc thanh toán: gói của bạn được kích hoạt khi Stripe xác nhận với chúng tôi. Trong lúc đó, đừng mua lại."
@@ -1349,7 +1349,7 @@
       "title": "Năm Team miễn phí của bạn",
       "body": "Cloud Team với {seats} ghế, miễn phí đến {date}. Hôm nay bạn trả {today}. Để xác minh công ty của bạn, chúng tôi cần một thẻ ghi nợ hoặc thẻ tín dụng.",
       "renewal": "Vào {date}, gói Team theo năm sẽ tự động gia hạn theo giá đã công bố, {price} mỗi năm cho {seats} ghế cộng {extra} mỗi năm cho mỗi ghế thêm, và được trừ vào thẻ đó, trừ khi bạn huỷ trước.",
-      "cancel": "Bạn có thể huỷ bất cứ lúc nào trong «Quản lý gói»; nếu huỷ trước {date}, bạn không phải trả gì. Chúng tôi sẽ nhắc bạn {firstReminder} ngày và {lastReminder} ngày trước đó.",
+      "cancel": "Bạn có thể huỷ miễn phí trong «Quản lý gói» chậm nhất một ngày trước ngày trừ tiền, tức là trước {date}. Chúng tôi sẽ nhắc bạn {firstReminder} ngày và {lastReminder} ngày trước đó. Sau khi đã trừ tiền cho năm thứ hai, khoản này sẽ không được hoàn lại.",
       "activate": "Kích hoạt năm Team miễn phí",
       "note": "Mỗi công ty một lần. Cần hơn {seats} ghế? Hãy viết cho support@bivelio.com trước khi thêm.",
       "expired": "Liên kết kích hoạt này đã hết hạn. Hãy viết cho support@bivelio.com và chúng tôi sẽ gửi bạn liên kết mới.",
@@ -3198,7 +3198,7 @@
     "doneTitle": "Đã nhận yêu cầu",
     "done": "Cảm ơn bạn. Nếu yêu cầu được duyệt, liên kết kích hoạt cá nhân sẽ được gửi tới {email}. Nếu bạn không nhận được gì, hãy viết cho support@bivelio.com.",
     "terms": "Mỗi công ty một năm miễn phí. <privacy>Chính sách quyền riêng tư</privacy>.",
-    "renewal": "Để kích hoạt, bạn thêm một thẻ ghi nợ hoặc thẻ tín dụng để xác minh công ty; hôm nay bạn trả {today}. Sau 12 tháng, gói Team theo năm sẽ tự động gia hạn theo giá đã công bố, trừ khi bạn huỷ trước. Chúng tôi sẽ nhắc bạn {first} ngày và {last} ngày trước đó.",
+    "renewal": "Để kích hoạt, bạn thêm một thẻ ghi nợ hoặc thẻ tín dụng để xác minh công ty; hôm nay bạn trả {today}. Sau 12 tháng, gói Team theo năm sẽ tự động gia hạn theo giá đã công bố, trừ khi bạn huỷ trước. Chúng tôi sẽ nhắc bạn {first} ngày và {last} ngày trước đó. Bạn có thể huỷ miễn phí trong «Quản lý gói» chậm nhất một ngày trước ngày trừ tiền. Sau khi đã trừ tiền cho năm thứ hai, khoản này sẽ không được hoàn lại.",
     "errors": {
       "empresa": "Hãy nhập tên công ty của bạn.",
       "dominio": "Hãy nhập trang web công ty, ví dụ example.com.",
