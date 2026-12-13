@@ -16,7 +16,10 @@ import { COMUNES_UNTWICE, PROPIEDAD } from "./textos-untwice";
  * solo va en el enlace. El asunto fijo, lo que escribe un tercero escapado, el
  * enlace entero en el texto plano, los cinco pasos numerados, lo mismo que la
  * activación desde #688 (tarjeta, 0 € hoy, renovación automática salvo que se
- * cancele, avisos 30 y 7 días antes) y las palabras prohibidas de siempre fuera.
+ * cancele, avisos 30 y 7 días antes), cómo se cancela desde la decisión A del
+ * CEO del 13-12-2026 (gratis desde “Manage plan” hasta el día antes del cobro;
+ * una vez cobrado, el segundo año no se reembolsa) y las palabras prohibidas de
+ * siempre fuera.
  */
 
 const ENLACE = "https://app.untwice.com/es/dashboard/account?vale=v1.eyJ2IjoxfQ.firma_de_pega-123";
@@ -115,7 +118,7 @@ describe("el año gratis, SOLO en inglés", () => {
         `Activate my free year:\n${ENLACE}`,
         "",
         "The link is personal to this email address, works once and expires in 14 days.",
-        "One free year per company. After 12 months, the Team yearly plan renews automatically at its published price and is charged to that card, unless you cancel before. We'll remind you 30 and 7 days before. You can cancel any time from your Account page, and if you cancel before the 12 months are up, you pay nothing.",
+        "One free year per company. After 12 months, the Team yearly plan renews automatically at its published price and is charged to that card, unless you cancel before. We'll remind you 30 and 7 days before. You can cancel free of charge from “Manage plan” on your Account page up to the day before the charge. Once the second year has been charged, it isn't refunded.",
         "Does your organization already have a paid plan? Then this link can't start the free year: write to support@bivelio.com and we'll agree its start with you.",
         "Questions? Write to support@bivelio.com.",
         "If you weren't expecting this email, ignore it: nothing will happen.",
@@ -128,7 +131,12 @@ describe("el año gratis, SOLO en inglés", () => {
     const en = componerAnoGratis(base).texto;
     expect(en).toMatch(/debit or credit card/);
     expect(en).toMatch(/renews automatically at its published price/);
-    expect(en).toMatch(/if you cancel before the 12 months are up, you pay nothing/);
+    // Cómo se cancela (decisión A del CEO del 13-12-2026): gratis desde “Manage plan”
+    // (la etiqueta del botón de la app en inglés) hasta el día antes del cobro, y el
+    // segundo año, una vez cobrado, no se reembolsa. Ni «any time» sin ese límite.
+    expect(en).toContain("You can cancel free of charge from “Manage plan” on your Account page up to the day before the charge.");
+    expect(en).toContain("Once the second year has been charged, it isn't refunded.");
+    expect(en).not.toMatch(/any time|you pay nothing/i);
     expect(en).toMatch(/We'll remind you 30 and 7 days before/);
     expect(en).not.toMatch(/no card|without a card|Nothing is charged|payment method/i);
   });
