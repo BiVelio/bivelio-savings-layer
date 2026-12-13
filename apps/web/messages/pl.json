@@ -3046,7 +3046,27 @@
       "revokeBody": "Link wysłany do {company} przestanie działać, a domenę będzie można zaprosić ponownie.",
       "cancel": "Anuluj",
       "lastError": "Ostatni e-mail się nie powiódł ({reason}).",
-      "stripeUnavailable": "Nie udało się teraz sprawdzić aktywacji w Stripe."
+      "stripeUnavailable": "Nie udało się teraz sprawdzić aktywacji w Stripe.",
+      "activationsNotSaved": "Stripe został odczytany, ale nie udało się zapisać wszystkich aktywacji. Odśwież stronę za chwilę."
+    },
+    "renewal": {
+      "renews": "Odnowi się {date}",
+      "renewsNoDate": "Odnowi się",
+      "willNotRenew": "Nie odnowi się · anulowano {date}",
+      "willNotRenewEnds": "Nie odnowi się · kończy się {date}",
+      "willNotRenewNoDate": "Nie odnowi się",
+      "paid": "Odnowiona · płatna · następne odnowienie {date}",
+      "paidNoDate": "Odnowiona · płatna",
+      "ended": "Zakończona {date}",
+      "endedNoDate": "Zakończona",
+      "paymentPending": "Płatność oczekująca",
+      "notFound": "Nie znaleziono w Stripe",
+      "unavailable": "Nie udało się odczytać Stripe",
+      "summary": "Przewidywane odnowienia: {count, plural, one {# firma} few {# firmy} many {# firm} other {# firmy}}",
+      "summaryNotRenewing": "Bez odnowienia: {count}",
+      "summaryPending": "Płatność oczekująca: {count}",
+      "summaryNoAmount": "{count, plural, one {# odnowienie nie ma kwoty i nie jest wliczone do sumy.} few {# odnowienia nie mają kwoty i nie są wliczone do sumy.} many {# odnowień nie ma kwoty i nie jest wliczonych do sumy.} other {# odnowienia nie mają kwoty i nie są wliczone do sumy.}}",
+      "summaryNote": "Odczytane ze Stripe przy otwarciu tej strony. Zmiana sprzed chwili może pojawić się z opóźnieniem do minuty. Liczy tylko aktywowane firmy z tej listy."
     },
     "status": {
       "pendiente": "Oczekujące",

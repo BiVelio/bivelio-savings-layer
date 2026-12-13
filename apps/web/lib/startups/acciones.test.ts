@@ -744,8 +744,8 @@ describe("las activaciones, leídas de Stripe", () => {
       m.cx,
       lista,
       new Map([
-        [valeA, { creada, estado: "trialing", dominio: "acme.io" }],
-        [valeViejoB, { creada, estado: "trialing", dominio: "beta.io" }],
+        [valeA, { creada, estado: "trialing", dominio: "acme.io", suscripcion: "sub_A" }],
+        [valeViejoB, { creada, estado: "trialing", dominio: "beta.io", suscripcion: "sub_B" }],
       ]),
     );
     expect(despues.map((i) => i.estado).sort()).toEqual(["activada", "activada"]);

@@ -3046,7 +3046,27 @@
       "revokeBody": "Il link inviato a {company} smette di funzionare e il dominio si può invitare di nuovo.",
       "cancel": "Annulla",
       "lastError": "L’ultima email non è riuscita ({reason}).",
-      "stripeUnavailable": "Al momento non è stato possibile controllare le attivazioni su Stripe."
+      "stripeUnavailable": "Al momento non è stato possibile controllare le attivazioni su Stripe.",
+      "activationsNotSaved": "Stripe è stato letto, ma non è stato possibile salvare tutte le attivazioni. Ricarica la pagina tra un momento."
+    },
+    "renewal": {
+      "renews": "Si rinnoverà il {date}",
+      "renewsNoDate": "Si rinnoverà",
+      "willNotRenew": "Non si rinnoverà · annullato il {date}",
+      "willNotRenewEnds": "Non si rinnoverà · termina il {date}",
+      "willNotRenewNoDate": "Non si rinnoverà",
+      "paid": "Rinnovato · a pagamento · prossimo rinnovo il {date}",
+      "paidNoDate": "Rinnovato · a pagamento",
+      "ended": "Terminato il {date}",
+      "endedNoDate": "Terminato",
+      "paymentPending": "Pagamento in sospeso",
+      "notFound": "Non trovato su Stripe",
+      "unavailable": "Impossibile leggere Stripe",
+      "summary": "Rinnovi previsti: {count, plural, one {# azienda} other {# aziende}}",
+      "summaryNotRenewing": "Non si rinnoveranno: {count}",
+      "summaryPending": "Pagamento in sospeso: {count}",
+      "summaryNoAmount": "{count, plural, one {# rinnovo non ha un importo e non viene sommato.} other {# rinnovi non hanno un importo e non vengono sommati.}}",
+      "summaryNote": "Letto da Stripe all’apertura di questa pagina. Una modifica appena fatta può metterci fino a un minuto a comparire. Conta solo le aziende attivate di questo elenco."
     },
     "status": {
       "pendiente": "In sospeso",

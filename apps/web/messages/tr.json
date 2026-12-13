@@ -3046,7 +3046,27 @@
       "revokeBody": "{company} şirketine gönderilen bağlantı çalışmayı durdurur ve alan adı yeniden davet edilebilir.",
       "cancel": "Vazgeç",
       "lastError": "Son e-posta başarısız oldu ({reason}).",
-      "stripeUnavailable": "Etkinleştirmeler şu anda Stripe'ta kontrol edilemedi."
+      "stripeUnavailable": "Etkinleştirmeler şu anda Stripe'ta kontrol edilemedi.",
+      "activationsNotSaved": "Stripe okundu, ancak etkinleştirmelerin tümü kaydedilemedi. Sayfayı birazdan yeniden yükleyin."
+    },
+    "renewal": {
+      "renews": "Yenileneceği tarih: {date}",
+      "renewsNoDate": "Yenilenecek",
+      "willNotRenew": "Yenilenmeyecek · iptal tarihi: {date}",
+      "willNotRenewEnds": "Yenilenmeyecek · bitiş: {date}",
+      "willNotRenewNoDate": "Yenilenmeyecek",
+      "paid": "Yenilendi · ücretli · sonraki yenileme: {date}",
+      "paidNoDate": "Yenilendi · ücretli",
+      "ended": "Sona erdi: {date}",
+      "endedNoDate": "Sona erdi",
+      "paymentPending": "Ödeme bekleniyor",
+      "notFound": "Stripe'ta bulunamadı",
+      "unavailable": "Stripe okunamadı",
+      "summary": "Beklenen yenilemeler: {count, plural, one {# şirket} other {# şirket}}",
+      "summaryNotRenewing": "Yenilenmeyecek: {count}",
+      "summaryPending": "Ödeme bekleniyor: {count}",
+      "summaryNoAmount": "{count, plural, one {# yenilemenin tutarı yok ve toplama eklenmedi.} other {# yenilemenin tutarı yok ve toplama eklenmedi.}}",
+      "summaryNote": "Bu sayfa açılırken Stripe’tan okundu. Az önce yapılan bir değişikliğin görünmesi bir dakikayı bulabilir. Yalnızca bu listedeki etkinleştirilmiş şirketleri sayar."
     },
     "status": {
       "pendiente": "Beklemede",
