@@ -1,3 +1,4 @@
+import { CUENTA_DE_X } from "@/app/components/sitio";
 import { gemelaEnElSitioPublico, IDIOMAS_DE_LAS_GEMELAS } from "@/lib/hosts/reglas";
 
 import { locales, defaultLocale } from "./config";
@@ -92,6 +93,7 @@ export function tarjetaSocial(locale: string, alt: string) {
   const imagen = absolute(ruta);
   return {
     openGraph: { locale, images: [{ url: imagen, ...medidas, alt }] },
-    twitter: { card: "summary_large_image" as const, images: [imagen] },
+    // `site`: la cuenta de X de UnTwice (13-12-2026), la que X nombra en la tarjeta.
+    twitter: { card: "summary_large_image" as const, site: CUENTA_DE_X, images: [imagen] },
   };
 }

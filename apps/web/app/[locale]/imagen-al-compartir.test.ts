@@ -54,12 +54,25 @@ describe("la imagen al compartir", () => {
     }
   });
 
+  it("toda página con openGraph propio nombra la cuenta de X de UnTwice (twitter:site, 13-12-2026)", () => {
+    // O por tarjetaSocial(), que la trae, o escrita en su objeto `twitter`.
+    const conOg = paginas(AQUI).filter((p) => /openGraph\s*:/.test(readFileSync(p, "utf8")));
+    for (const p of conOg) {
+      const src = readFileSync(p, "utf8");
+      const tw = src.slice(src.search(/twitter\s*:/));
+      const objeto = tw.slice(0, tw.indexOf("}") + 1);
+      expect(/\.\.\.social\.twitter\b/.test(objeto) || /\bsite:\s*CUENTA_DE_X\b/.test(objeto), p).toBe(true);
+    }
+  });
+
   it("tarjetaSocial apunta a la imagen de marca, 1200×630", () => {
     const s = tarjetaSocial("de", "Titel");
     expect(s.openGraph.locale).toBe("de");
     expect(s.openGraph.images[0]).toMatchObject({ width: 1200, height: 630, type: "image/jpeg", alt: "Titel" });
     expect(s.openGraph.images[0].url).toMatch(new RegExp(`${IMAGEN_AL_COMPARTIR.ruta.replace(/[.]/g, "\\.")}$`));
     expect(s.twitter.card).toBe("summary_large_image");
+    // La cuenta de X de UnTwice (13-12-2026): `twitter:site` en todas las que usan la tarjeta.
+    expect(s.twitter.site).toBe("@UnTwiceDev");
     expect(s.twitter.images[0]).toBe(s.openGraph.images[0].url);
   });
 

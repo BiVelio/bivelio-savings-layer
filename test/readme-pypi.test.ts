@@ -223,7 +223,7 @@ describe("la ficha de PyPI (pyproject) tiene lo que tienen GitHub y npm", () => 
     [...py.slice(py.indexOf("[project.urls]"), py.indexOf("\n[", py.indexOf("[project.urls]") + 1)).matchAll(/^"?([^"=\n]+?)"? = "([^"]+)"$/gm)].map((m) => [m[1]!, m[2]!]),
   );
 
-  it("los enlaces del proyecto: web, documentación, repositorio, cambios, incidencias, precios, privacidad y el paquete de npm", () => {
+  it("los enlaces del proyecto: web, documentación, repositorio, cambios, incidencias, precios, privacidad, las redes de UnTwice y el paquete de npm", () => {
     expect(urls).toEqual({
       Homepage: "https://untwice.com",
       // La página del cliente en GitHub: el README de GitHub entero más la referencia de Python.
@@ -233,6 +233,9 @@ describe("la ficha de PyPI (pyproject) tiene lo que tienen GitHub y npm", () => 
       Issues: `${REPO}/issues`,
       Pricing: "https://untwice.com/en/pricing/",
       Privacy: "https://untwice.com/en/privacy/",
+      // Las cuentas de UnTwice (13-12-2026), las mismas que el pie de la web y el README.
+      X: "https://x.com/UnTwiceDev",
+      LinkedIn: "https://www.linkedin.com/company/untwice",
       "TypeScript SDK and gateway (npm)": "https://www.npmjs.com/package/@bivelio/savings-layer",
     });
     // Los mismos que npm: su homepage y su bugs.url.

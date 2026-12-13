@@ -52,8 +52,9 @@ dependencies = []
 # package.json de npm (test/publicar-pypi.test.ts lo exige); Homepage e Issues,
 # los `homepage` y `bugs.url` de npm (test/readme-pypi.test.ts). Documentation es
 # esta misma página en GitHub (el README de GitHub entero más la referencia del
-# cliente de Python): el README de la raíz no documenta `import bvsala`. PyPI admite
-# etiquetas de 32 caracteres como mucho: la de npm tiene 32.
+# cliente de Python): el README de la raíz no documenta `import bvsala`. X y LinkedIn
+# son las cuentas de UnTwice (13-12-2026), las mismas que el pie de la web y el
+# README. PyPI admite etiquetas de 32 caracteres como mucho: la de npm tiene 32.
 [project.urls]
 Homepage = "https://untwice.com"
 Documentation = "https://github.com/BiVelio/bivelio-savings-layer/tree/main/packages/python#readme"
@@ -62,6 +63,8 @@ Changelog = "https://github.com/BiVelio/bivelio-savings-layer/blob/main/CHANGELO
 Issues = "https://github.com/BiVelio/bivelio-savings-layer/issues"
 Pricing = "https://untwice.com/en/pricing/"
 Privacy = "https://untwice.com/en/privacy/"
+X = "https://x.com/UnTwiceDev"
+LinkedIn = "https://www.linkedin.com/company/untwice"
 "TypeScript SDK and gateway (npm)" = "https://www.npmjs.com/package/@bivelio/savings-layer"
 
 [tool.hatch.version]
