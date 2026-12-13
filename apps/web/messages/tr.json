@@ -1468,6 +1468,32 @@
         "sessionsErrorCompanies": "Yukarıdaki şirketler eksiksizdir.",
         "byPartnerIntro": "Farklı şirketler. Bir şirket iki sütunda sayılabilir; örneğin ödeme yapıp sonra iptal ettiyse."
       }
+    },
+    "insigniaStartups": {
+      "abrir": "Rozeti paylaşın",
+      "titulo": "Ekibiniz artık UnTwice for Startups'ın bir parçası",
+      "descripcion": "Bunu ekibinizle ve ağınızla paylaşın: bağlantıyla, e-postayla, LinkedIn'de ya da X'te veya web sitenizdeki rozetle.",
+      "insigniaAlt": "UnTwice for Startups rozeti (Member)",
+      "textoTitulo": "Paylaşılan metin",
+      "texto": "UnTwice for Startups'ın bir parçasıyız: {months, plural, other {# ay}} ücretsiz UnTwice Cloud Team.",
+      "asunto": "UnTwice for Startups'ın bir parçasıyız",
+      "compartirTitulo": "Paylaşın",
+      "copiarEnlace": "Bağlantıyı kopyala",
+      "enlaceCopiado": "Bağlantı kopyalandı",
+      "correo": "E-postayla gönder",
+      "linkedin": "LinkedIn'de paylaş",
+      "x": "X'te paylaş",
+      "sinDatos": "Bağlantı, kuruluşunuz veya hesabınız hakkında hiçbir veri içermez.",
+      "descargarTitulo": "Rozeti indirin",
+      "descargarAyuda": "Her dosya yeni bir sekmede açılır: oradan kaydedin.",
+      "horizontal": "{format} yatay",
+      "cuadrada": "{format} kare",
+      "codigoTitulo": "Web siteniz için kod",
+      "codigoAyuda": "Web sitenizin HTML'ine yapıştırın: rozeti gösterir ve UnTwice for Startups'a bağlantı verir.",
+      "copiarCodigo": "Kodu kopyala",
+      "codigoCopiado": "Kod kopyalandı",
+      "copiaFallida": "Kopyalanamadı. Metni seçip elle kopyalayın.",
+      "cerrar": "Kapat"
     }
   },
   "landing": {

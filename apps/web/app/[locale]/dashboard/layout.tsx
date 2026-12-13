@@ -37,6 +37,7 @@ import { hostDe } from "@/lib/hosts/reglas";
 import { preciosSinComision } from "@/lib/stripe/env";
 import { startupsEnElRail } from "@/lib/startups/consola";
 import { authConfigured } from "@/lib/supabase/env";
+import { distintivoDeStartups } from "./distintivo-de-startups";
 import { ambitoDelTour, guiaDelTour } from "./guia-del-tour";
 import { loadDashboard } from "./load";
 import { planDeLaBarra } from "./plan-de-pago";
@@ -69,7 +70,7 @@ export default async function DashboardLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const { user, ctx, orgFallo } = await loadDashboard();
+  const { user, ctx, orgId, orgFallo } = await loadDashboard();
   if (authConfigured && !user) {
     // El `next` es la URL pedida, con su consulta (cabecera del middleware, ver
     // lib/auth/destino.ts). Lo arregló #277 y lo perdió #307 al reescribir la
@@ -106,7 +107,9 @@ export default async function DashboardLayout({
               píldora se omite en vez de nombrar el plan más barato a través de una
               lectura que falló o de una compra que aún no ha terminado. De pago,
               «Pro» o «Team» por el Price de la suscripción, o «Plan de pago» si
-              no se puede afirmar cuál. */}
+              no se puede afirmar cuál. A las organizaciones de UnTwice for
+              Startups, el distintivo del programa en su lugar (mismo plan,
+              con el sello y la ventana para compartir la insignia). */}
           <AppTopbar
             email={user?.email ?? ""}
             plan={planDeLaBarra(ctx, precios)}
@@ -115,6 +118,7 @@ export default async function DashboardLayout({
             guia={guia}
             modalidad={modalidad}
             ambito={ambitoDelTour(user?.id)}
+            startups={distintivoDeStartups(ctx, orgId, precios)}
           />
           <div className="app-body">
             {/* La sección «UnTwice for Startups», solo para el emisor (en el

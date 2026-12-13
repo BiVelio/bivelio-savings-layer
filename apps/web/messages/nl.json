@@ -1468,6 +1468,32 @@
         "sessionsErrorCompanies": "De bedrijven hierboven zijn wel volledig.",
         "byPartnerIntro": "Verschillende bedrijven. Een bedrijf kan in twee kolommen meetellen, bijvoorbeeld als het betaald heeft en daarna heeft opgezegd."
       }
+    },
+    "insigniaStartups": {
+      "abrir": "Badge delen",
+      "titulo": "Je team doet nu mee aan UnTwice for Startups",
+      "descripcion": "Deel het met je team en je netwerk: via een link, per e-mail, op LinkedIn of op X, of met de badge op je website.",
+      "insigniaAlt": "Badge van UnTwice for Startups (Member)",
+      "textoTitulo": "Wat er gedeeld wordt",
+      "texto": "We doen mee aan UnTwice for Startups: {months, plural, one {# maand} other {# maanden}} UnTwice Cloud Team gratis.",
+      "asunto": "We doen mee aan UnTwice for Startups",
+      "compartirTitulo": "Delen",
+      "copiarEnlace": "Link kopiëren",
+      "enlaceCopiado": "Link gekopieerd",
+      "correo": "Per e-mail versturen",
+      "linkedin": "Delen op LinkedIn",
+      "x": "Posten op X",
+      "sinDatos": "De link bevat geen gegevens over je organisatie of je account.",
+      "descargarTitulo": "Badge downloaden",
+      "descargarAyuda": "Elk bestand opent in een nieuw tabblad: sla het daar op.",
+      "horizontal": "{format} liggend",
+      "cuadrada": "{format} vierkant",
+      "codigoTitulo": "Code voor je website",
+      "codigoAyuda": "Plak hem in de HTML van je website: hij toont de badge en linkt naar UnTwice for Startups.",
+      "copiarCodigo": "Code kopiëren",
+      "codigoCopiado": "Code gekopieerd",
+      "copiaFallida": "Kopiëren lukt niet. Selecteer de tekst en kopieer hem met de hand.",
+      "cerrar": "Sluiten"
     }
   },
   "landing": {

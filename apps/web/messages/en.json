@@ -1468,6 +1468,32 @@
         "sessionsErrorCompanies": "The companies above are complete.",
         "byPartnerIntro": "Distinct companies. One company can count in two columns, for example if it paid and later cancelled."
       }
+    },
+    "insigniaStartups": {
+      "abrir": "Share the badge",
+      "titulo": "Your team is now part of UnTwice for Startups",
+      "descripcion": "Share it with your team and your network: by link, by email, on LinkedIn or on X, or with the badge on your website.",
+      "insigniaAlt": "UnTwice for Startups badge (Member)",
+      "textoTitulo": "What gets shared",
+      "texto": "We're part of UnTwice for Startups: {months, plural, one {# month} other {# months}} of UnTwice Cloud Team, free.",
+      "asunto": "We're part of UnTwice for Startups",
+      "compartirTitulo": "Share",
+      "copiarEnlace": "Copy link",
+      "enlaceCopiado": "Link copied",
+      "correo": "Send by email",
+      "linkedin": "Share on LinkedIn",
+      "x": "Post on X",
+      "sinDatos": "The link carries no data about your organization or your account.",
+      "descargarTitulo": "Download the badge",
+      "descargarAyuda": "Each file opens in a new tab: save it from there.",
+      "horizontal": "Horizontal {format}",
+      "cuadrada": "Square {format}",
+      "codigoTitulo": "Code for your website",
+      "codigoAyuda": "Paste it into your website's HTML: it shows the badge and links to UnTwice for Startups.",
+      "copiarCodigo": "Copy code",
+      "codigoCopiado": "Code copied",
+      "copiaFallida": "Couldn't copy. Select the text and copy it by hand.",
+      "cerrar": "Close"
     }
   },
   "landing": {

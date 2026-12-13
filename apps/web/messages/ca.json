@@ -1468,6 +1468,32 @@
         "sessionsErrorCompanies": "Les empreses de dalt sí que són completes.",
         "byPartnerIntro": "Empreses diferents. Una empresa pot comptar en dues columnes; per exemple, si va pagar i després es va donar de baixa."
       }
+    },
+    "insigniaStartups": {
+      "abrir": "Comparteix el distintiu",
+      "titulo": "El teu equip ja forma part d’UnTwice for Startups",
+      "descripcion": "Comparteix-ho amb el teu equip i amb la teva xarxa: per enllaç, per correu, a LinkedIn o a X, o amb el distintiu al teu web.",
+      "insigniaAlt": "Distintiu d’UnTwice for Startups (Member)",
+      "textoTitulo": "El que es comparteix",
+      "texto": "Formem part d’UnTwice for Startups: {months, plural, one {# mes} other {# mesos}} d’UnTwice Cloud Team gratis.",
+      "asunto": "Formem part d’UnTwice for Startups",
+      "compartirTitulo": "Comparteix",
+      "copiarEnlace": "Copia l’enllaç",
+      "enlaceCopiado": "Enllaç copiat",
+      "correo": "Envia per correu",
+      "linkedin": "Comparteix a LinkedIn",
+      "x": "Publica a X",
+      "sinDatos": "L’enllaç no porta cap dada de la teva organització ni del teu compte.",
+      "descargarTitulo": "Descarrega el distintiu",
+      "descargarAyuda": "Cada fitxer s’obre en una pestanya nova: desa’l des d’allà.",
+      "horizontal": "{format} horitzontal",
+      "cuadrada": "{format} quadrat",
+      "codigoTitulo": "Codi per al teu web",
+      "codigoAyuda": "Enganxa’l a l’HTML del teu web: mostra el distintiu i enllaça a UnTwice for Startups.",
+      "copiarCodigo": "Copia el codi",
+      "codigoCopiado": "Codi copiat",
+      "copiaFallida": "No s’ha pogut copiar. Selecciona el text i copia’l a mà.",
+      "cerrar": "Tanca"
     }
   },
   "landing": {

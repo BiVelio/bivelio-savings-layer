@@ -262,6 +262,14 @@ export function primerVisible(selectores: readonly string[], raiz: Pick<Document
  */
 export const CLAVE_DEL_TOUR = "bvsala.tour.v2";
 
+/**
+ * La marca de sesión de «guía pedida desde otra ruta» (sessionStorage): la
+ * pone «Ver tour» fuera del Resumen y la lee la guía al llegar a él. Aquí, y
+ * no dentro de TourGuide, para que la ventana de la insignia de UnTwice for
+ * Startups (DistintivoDeStartups) sepa que esa vez manda la guía.
+ */
+export const PENDIENTE_DEL_TOUR = "bvsala.tour.pendiente";
+
 export function claveDelTour(plan: PlanDelTour, ambito?: string | null): string {
   return ambito ? `${CLAVE_DEL_TOUR}:${plan}:${ambito}` : `${CLAVE_DEL_TOUR}:${plan}`;
 }

@@ -9,12 +9,14 @@ import { getSidebarState } from "@/lib/dashboard/sidebar-state";
 import { LIMITES_MEDIR } from "@/lib/license/medir-publico";
 import { puede } from "@/lib/org/permisos";
 
+import type { DistintivoDeLaBarra } from "@/app/[locale]/dashboard/distintivo-de-startups";
 import type { PlanDeLaBarra } from "@/app/[locale]/dashboard/plan-de-pago";
 
 import { CuentaMenu } from "./CuentaMenu";
+import { DistintivoDeStartups } from "./DistintivoDeStartups";
 import { destinoDelHito } from "./setup-destinos";
 import { TourGuide } from "./TourGuide";
-import type { ModalidadDePago, PlanDelTour } from "./tour-pasos";
+import { claveDelTour, type ModalidadDePago, type PlanDelTour } from "./tour-pasos";
 
 /**
  * Barra superior del panel — misma altura, fondo translúcido y hairline que
@@ -49,6 +51,13 @@ import type { ModalidadDePago, PlanDelTour } from "./tour-pasos";
  * siendo un POST a /auth/signout. El idioma se queda fuera, con su propio
  * diálogo. Nada de esto se inventa: sin lectura, la fila sale sin cifra, y sin
  * rol legible no hay etiqueta de rol.
+ *
+ * UNTWICE FOR STARTUPS (13-12-2026). A las organizaciones del programa
+ * (`startups`, de dashboard/distintivo-de-startups.ts) la píldora del plan se
+ * les cambia por el distintivo del programa: «Team» con el sello, que abre la
+ * ventana para compartir la insignia (DistintivoDeStartups). Dice el mismo
+ * plan que la píldora, con el mismo nombre accesible delante. Sin `startups`,
+ * la barra es la de siempre.
  */
 export async function AppTopbar({
   email,
@@ -58,6 +67,7 @@ export async function AppTopbar({
   guia = "base",
   modalidad = null,
   ambito = null,
+  startups = null,
 }: {
   email: string;
   /** El plan que nombra la píldora, ya decidido por `planDeLaBarra`
@@ -80,6 +90,8 @@ export async function AppTopbar({
   modalidad?: ModalidadDePago | null;
   /** El resumen del id de usuario para la marca de «vista» de la guía. */
   ambito?: string | null;
+  /** La organización es de UnTwice for Startups: el distintivo en lugar de la píldora. */
+  startups?: DistintivoDeLaBarra | null;
 }) {
   const t = await getTranslations("nav");
   const a = await getTranslations("app.topbar");
@@ -160,7 +172,18 @@ export async function AppTopbar({
               <span className="app-org-nombre">{orgName}</span>
             </span>
           ) : null}
-          {planLabel ? (
+          {planLabel && startups ? (
+            // UnTwice for Startups: el mismo plan, con el sello del programa y
+            // su ventana para compartir la insignia.
+            <DistintivoDeStartups
+              plan={planLabel}
+              planAria={a("planAria", { plan: planLabel })}
+              meses={startups.meses}
+              ambito={startups.ambito}
+              abrirSola={startups.abrirSola}
+              claveDeLaGuia={claveDelTour(guia, ambito)}
+            />
+          ) : planLabel ? (
             // La barra «/» es muda: sin esto un lector de pantalla diría «Acme
             // Team» de corrido, como si fuera el nombre de la organización. Lee
             // «Plan: Team»; la vista sigue diciendo solo «Team».

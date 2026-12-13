@@ -1468,6 +1468,32 @@
         "sessionsErrorCompanies": "Perusahaan di atas tetap lengkap.",
         "byPartnerIntro": "Perusahaan yang berbeda. Satu perusahaan bisa terhitung di dua kolom, misalnya jika sudah membayar lalu membatalkan."
       }
+    },
+    "insigniaStartups": {
+      "abrir": "Bagikan lencana",
+      "titulo": "Tim Anda kini bagian dari UnTwice for Startups",
+      "descripcion": "Bagikan ke tim dan jaringan Anda: lewat tautan, email, LinkedIn atau X, atau dengan lencana di situs web Anda.",
+      "insigniaAlt": "Lencana UnTwice for Startups (Member)",
+      "textoTitulo": "Yang dibagikan",
+      "texto": "Kami bagian dari UnTwice for Startups: {months, plural, other {# bulan}} UnTwice Cloud Team gratis.",
+      "asunto": "Kami bagian dari UnTwice for Startups",
+      "compartirTitulo": "Bagikan",
+      "copiarEnlace": "Salin tautan",
+      "enlaceCopiado": "Tautan disalin",
+      "correo": "Kirim lewat email",
+      "linkedin": "Bagikan di LinkedIn",
+      "x": "Posting di X",
+      "sinDatos": "Tautan ini tidak membawa data apa pun tentang organisasi atau akun Anda.",
+      "descargarTitulo": "Unduh lencana",
+      "descargarAyuda": "Setiap berkas terbuka di tab baru: simpan dari sana.",
+      "horizontal": "{format} horizontal",
+      "cuadrada": "{format} persegi",
+      "codigoTitulo": "Kode untuk situs web Anda",
+      "codigoAyuda": "Tempelkan ke HTML situs web Anda: kode ini menampilkan lencana dan menautkan ke UnTwice for Startups.",
+      "copiarCodigo": "Salin kode",
+      "codigoCopiado": "Kode disalin",
+      "copiaFallida": "Tidak dapat menyalin. Pilih teksnya dan salin secara manual.",
+      "cerrar": "Tutup"
     }
   },
   "landing": {
