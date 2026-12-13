@@ -236,7 +236,8 @@
     "loadingEllipsis": "…",
     "notWired": "El inicio de sesión aún no está configurado: define NEXT_PUBLIC_SUPABASE_ANON_KEY en el despliegue.",
     "checkEmail": "Revisa tu correo para confirmar tu cuenta y luego inicia sesión.",
-    "existingAccountLoginLink": "Este correo ya tiene una cuenta. Te hemos enviado un enlace para entrar directamente: revísalo (y la carpeta de spam) y entra sin contraseña.",
+    "existingAccountLoginLink": "Este correo ya tiene una cuenta. Te hemos enviado un enlace para entrar directamente: revísalo (y la carpeta de spam) y entra sin contraseña. Tu contraseña no ha cambiado.",
+    "existingAccountLinkRecent": "Este correo ya tiene una cuenta. Ahora mismo no podemos enviarte otro enlace: si acabas de recibir uno para entrar, úsalo; si no, inicia sesión con tu contraseña. Tu contraseña no ha cambiado.",
     "successTitle": "Cuenta verificada",
     "successBody": "Tu correo está confirmado y tu cuenta de UnTwice Cloud queda lista. Bienvenido — el medidor te espera.",
     "successCta": "Ir al panel",
@@ -254,6 +255,7 @@
     "resetLinkExpired": "Este enlace no es válido o ha caducado. Solicita uno nuevo.",
     "callbackFailed": "No hemos podido validar el enlace. Solicita uno nuevo.",
     "signupLinkUsed": "Este enlace de confirmación ya se ha usado o ha caducado. A veces el filtro de seguridad del correo abre los enlaces antes que tú. Si tu cuenta está confirmada, entra con tu correo y tu contraseña.",
+    "loginLinkUsed": "Este enlace para entrar ya se ha usado o ha caducado. A veces el filtro de seguridad del correo abre los enlaces antes que tú. Entra con tu correo y tu contraseña o, si no la recuerdas, pulsa «¿La olvidaste?».",
     "checkoutReturnedSignIn": "Has vuelto de Stripe. Entra para ver el estado de tu plan; no vuelvas a pagar.",
     "checkoutCancelledSignIn": "No se ha cobrado nada.",
     "errors": {

@@ -236,7 +236,8 @@
     "loadingEllipsis": "…",
     "notWired": "Fitur masuk belum tersambung — atur NEXT_PUBLIC_SUPABASE_ANON_KEY di deployment.",
     "checkEmail": "Periksa email Anda untuk mengonfirmasi akun, lalu masuk.",
-    "existingAccountLoginLink": "Email ini sudah punya akun. Kami telah mengirimkan tautan untuk masuk langsung: periksa kotak masuk (dan spam) lalu masuk tanpa kata sandi.",
+    "existingAccountLoginLink": "Email ini sudah punya akun. Kami telah mengirimkan tautan untuk masuk langsung: periksa kotak masuk (dan spam) lalu masuk tanpa kata sandi. Kata sandi Anda tidak berubah.",
+    "existingAccountLinkRecent": "Email ini sudah punya akun. Saat ini kami tidak dapat mengirimkan tautan lain: jika Anda baru saja menerima tautan untuk masuk, gunakan tautan itu; jika tidak, masuk dengan kata sandi Anda. Kata sandi Anda tidak berubah.",
     "successTitle": "Akun terverifikasi",
     "successBody": "Email Anda terkonfirmasi dan akun UnTwice Cloud Anda siap. Selamat datang — meterannya menunggu.",
     "successCta": "Buka dasbor",
@@ -254,6 +255,7 @@
     "resetLinkExpired": "Tautan ini tidak valid atau kedaluwarsa. Minta yang baru.",
     "callbackFailed": "Kami tidak dapat memvalidasi tautan ini. Minta yang baru.",
     "signupLinkUsed": "Tautan konfirmasi ini sudah dipakai atau kedaluwarsa. Filter keamanan email terkadang membuka tautan sebelum Anda. Jika akun Anda sudah dikonfirmasi, masuk dengan email dan kata sandi Anda.",
+    "loginLinkUsed": "Tautan masuk ini sudah dipakai atau kedaluwarsa. Filter keamanan email terkadang membuka tautan sebelum Anda. Masuk dengan email dan kata sandi Anda atau, jika tidak ingat, klik “Lupa?”.",
     "checkoutReturnedSignIn": "Anda kembali dari Stripe. Masuk untuk melihat status paket Anda; jangan membayar lagi.",
     "checkoutCancelledSignIn": "Anda tidak dikenai biaya apa pun.",
     "errors": {

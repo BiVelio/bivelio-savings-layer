@@ -78,9 +78,9 @@ describe("/auth/callback · el clic del anuncio sigue hasta la confirmación del
     expect(oauth.cruda).toBe(`${O}/es/dashboard`);
   });
 
-  it("un enlace de alta ya gastado va al acceso sin identificadores, como antes", async () => {
+  it("un enlace de alta ya gastado va al acceso sin identificadores, como antes; solo lleva su destino", async () => {
     const r = await get("next=%2Fes%2Fdashboard&gclid=abc&token_hash=th_gastado_1&type=signup");
-    expect(r.cruda).toBe(`${O}/es/login?error=enlace_usado`);
+    expect(r.cruda).toBe(`${O}/es/login?error=enlace_usado&next=%2Fes%2Fdashboard`);
   });
 
   it("en el host nuevo hace lo mismo, sin salir de él", async () => {

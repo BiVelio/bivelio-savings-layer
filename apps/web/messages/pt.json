@@ -236,7 +236,8 @@
     "loadingEllipsis": "…",
     "notWired": "O início de sessão ainda não está configurado — define NEXT_PUBLIC_SUPABASE_ANON_KEY no deploy.",
     "checkEmail": "Verifica o teu e-mail para confirmares a conta e depois inicia sessão.",
-    "existingAccountLoginLink": "Este e-mail já tem uma conta. Enviámos-te um link para entrares diretamente: verifica a caixa de entrada (e o spam) e entra sem palavra-passe.",
+    "existingAccountLoginLink": "Este e-mail já tem uma conta. Enviámos-te um link para entrares diretamente: verifica a caixa de entrada (e o spam) e entra sem palavra-passe. A tua palavra-passe não mudou.",
+    "existingAccountLinkRecent": "Este e-mail já tem uma conta. Neste momento não te podemos enviar outro link: se acabaste de receber um para entrar, usa-o; se não, inicia sessão com a tua palavra-passe. A tua palavra-passe não mudou.",
     "successTitle": "Conta verificada",
     "successBody": "O teu e-mail está confirmado e a tua conta UnTwice Cloud está pronta. Bem-vindo — o medidor espera por ti.",
     "successCta": "Ir para o painel",
@@ -254,6 +255,7 @@
     "resetLinkExpired": "Este link é inválido ou expirou. Solicita um novo.",
     "callbackFailed": "Não conseguimos validar este link. Solicita um novo.",
     "signupLinkUsed": "Este link de confirmação já foi usado ou expirou. Às vezes, os filtros de segurança do e-mail abrem os links antes de ti. Se a tua conta está confirmada, inicia sessão com o teu e-mail e a tua palavra-passe.",
+    "loginLinkUsed": "Este link para entrar já foi usado ou expirou. Às vezes, os filtros de segurança do e-mail abrem os links antes de ti. Inicia sessão com o teu e-mail e a tua palavra-passe ou, se não te lembras dela, clica em «Esqueceste-a?».",
     "checkoutReturnedSignIn": "Voltaste da Stripe. Inicia sessão para veres o estado do teu plano; não voltes a pagar.",
     "checkoutCancelledSignIn": "Não te foi cobrado nada.",
     "errors": {

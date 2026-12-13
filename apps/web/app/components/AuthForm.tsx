@@ -17,6 +17,7 @@ import { Button } from "@/vendor/affectui/button-clean";
 import { TextField } from "@/vendor/affectui/text-field-clean";
 
 import { AccesoEnviado, MensajeDeAcceso } from "./acceso/AccesoEstado";
+import { avisoDeCuentaExistente, esAltaDeCuentaExistente, subvistaDeEnvio } from "./acceso/alta-con-cuenta";
 import { CampoClave } from "./acceso/CampoClave";
 import { correoDeLaConsulta, direccionSinCorreo, tomarCorreoParaElAlta } from "./acceso/correo-del-alta";
 import { EnlaceConDestino } from "./acceso/EnlaceConDestino";
@@ -188,10 +189,13 @@ export default function AuthForm({
         // confirmación — `identities` llega vacío. Decirle «revisa tu correo» a
         // quien olvidó su cuenta es engañoso (dueño, 2026-11-16): se le dice la
         // verdad Y se le manda un enlace de acceso (magic link) para que entre
-        // sin recordar la contraseña. Sin creación de cuenta (`shouldCreateUser:
-        // false`), así un tercero no fabrica cuentas ajenas ni saca más
-        // información de la que ya tenía: solo el dueño real recibe el enlace.
-        if (data.user && data.user.identities && data.user.identities.length === 0) {
+        // sin recordar la contraseña. Con eso el alta SÍ deja ver que un correo
+        // tiene cuenta: es lo que se decidió ese día, y la respuesta de Supabase
+        // ya lo distinguía (`identities` vacío). Lo que impide
+        // `shouldCreateUser: false` es otra cosa: que este segundo paso cree una
+        // cuenta a nombre de alguien. El enlace solo lo recibe el dueño del
+        // buzón. La contraseña recién escrita no se guarda: la tarjeta lo dice.
+        if (esAltaDeCuentaExistente(data)) {
           const { error: otpError } = await supabase.auth.signInWithOtp({
             email,
             options: {
@@ -199,8 +203,13 @@ export default function AuthForm({
               emailRedirectTo: `${window.location.origin}/auth/callback?next=${nextSignup}`,
             },
           });
-          if (otpError) throw otpError;
-          setMsg({ type: "info", text: t("existingAccountLoginLink") });
+          // Si el envío choca con el límite de correo de Supabase, la cuenta
+          // existe igual: sale la misma tarjeta con otra frase, y no «Demasiados
+          // intentos». Ese límite no prueba que acabe de salir un correo (puede
+          // ser el tope de todo el proyecto), y la frase no lo afirma. Cualquier
+          // otro error se lanza al `catch` (acceso/alta-con-cuenta.ts).
+          const aviso = avisoDeCuentaExistente(otpError);
+          setMsg({ type: "info", text: aviso === "existingAccountLinkRecent" ? t("existingAccountLinkRecent") : t("existingAccountLoginLink") });
         } else {
           setMsg({ type: "info", text: t("checkEmail") });
         }
@@ -227,21 +236,12 @@ export default function AuthForm({
 
   const enReset = view === "reset";
 
-  // QUÉ SE ENVIÓ. Los tres avisos de éxito —alta pendiente de confirmar, cuenta
-  // que ya existía (#569) y enlace de recuperación— dejan de ser una franja
-  // sobre un formulario que ya no sirve y pasan a ser una subvista propia. Se
-  // deduce del texto que `onSubmit` ya dejó en `msg` (los tres salen de `t`),
-  // para no tocar ni una línea del envío.
-  const enviado =
-    msg.type !== "info"
-      ? null
-      : msg.text === t("existingAccountLoginLink")
-        ? "existente"
-        : msg.text === t("checkEmail")
-          ? "nueva"
-          : msg.text === t("resetEmailSent")
-            ? "recuperacion"
-            : null;
+  // QUÉ SE ENVIÓ. Los avisos de éxito —alta pendiente de confirmar, cuenta que
+  // ya existía (#569, con sus dos frases) y enlace de recuperación— dejan de
+  // ser una franja sobre un formulario que ya no sirve y pasan a ser una
+  // subvista propia. Se deduce del texto que `onSubmit` ya dejó en `msg`
+  // (todos salen de `t`): acceso/alta-con-cuenta.ts.
+  const enviado = subvistaDeEnvio(msg, t);
 
   if (enviado) {
     return (

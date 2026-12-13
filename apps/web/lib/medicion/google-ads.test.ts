@@ -52,6 +52,8 @@ describe("dónde corre gtag", () => {
       "/es/signup?next=%2Fes%2Fdashboard%3Fplan%3Dpro",
       "/es/login",
       "/es/login?error=enlace_usado",
+      "/es/login?error=enlace_usado&next=%2Fes%2Fdashboard",
+      "/es/login?error=enlace_acceso_usado&next=%2Fes%2Fdashboard%2Faccount",
       "/es/reset-password",
       "/es/invitacion/bvi_9f2c1e0b7a",
       "/es/dashboard",
