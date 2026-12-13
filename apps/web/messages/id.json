@@ -943,9 +943,9 @@
       "offerWithCode": "Diskon tidak dapat digabungkan: jika kode {codigo} khusus untuk akun Anda, atau memberi potongan setidaknya sama besar selama setidaknya sama lama, saat membayar kode Anda yang diterapkan; jika tidak, penawaran Black Friday.",
       "statusFreeUntil": "Gratis hingga {date} · lalu {price}/tahun",
       "statusFreeUntilCancelled": "Gratis hingga {date} · tidak diperpanjang",
-      "freeYearNote": "Tahun gratis Anda berakhir pada {date}. Pada hari itu, paket Team tahunan diperpanjang otomatis dengan harga yang dipublikasikan, {price} per tahun untuk {seats} kursi, dan ditagihkan ke kartu yang Anda tambahkan. Jika tidak menginginkannya, batalkan kapan saja sebelum tanggal itu di «Kelola paket»: Team tetap aktif hingga {date} dan Anda tidak membayar apa pun. Kami akan mengingatkan Anda {firstReminder} dan {lastReminder} hari sebelumnya. Selama tahun gratis, kursi dan paket tidak dapat diubah: tulis ke support@bivelio.com sebelum Anda melebihi {seats} kursi.",
+      "freeYearNote": "Tahun gratis Anda berakhir pada {date}. Pada hari itu, paket Team tahunan diperpanjang otomatis dengan harga yang dipublikasikan, {price} per tahun untuk {seats} kursi, dan ditagihkan ke kartu yang Anda tambahkan. Jika tidak menginginkannya, batalkan secara gratis di «Kelola paket» hingga sehari sebelum penagihan, yaitu sebelum {date}: Team tetap aktif hingga tanggal itu dan Anda tidak membayar apa pun. Kami akan mengingatkan Anda {firstReminder} dan {lastReminder} hari sebelumnya. Setelah tahun kedua ditagih, biayanya tidak dikembalikan. Selama tahun gratis, kursi dan paket tidak dapat diubah: tulis ke support@bivelio.com sebelum Anda melebihi {seats} kursi.",
       "freeYearCancelledNote": "Anda telah membatalkan perpanjangan: Team tetap aktif hingga {date} dan kartu Anda tidak akan ditagih. Berubah pikiran? Tulis ke support@bivelio.com.",
-      "errPortalStartups": "Selama tahun gratis Anda, perubahan paket dilakukan oleh tim kami. Untuk membatalkan atau melakukan perubahan lain, tulis ke support@bivelio.com dan kami akan melakukannya untuk Anda."
+      "errPortalStartups": "Selama tahun gratis Anda, perubahan paket dilakukan oleh tim kami. Untuk membatalkan atau melakukan perubahan lain, tulis ke support@bivelio.com dan kami akan melakukannya untuk Anda. Pembatalan gratis hingga sehari sebelum penagihan. Setelah tahun kedua ditagih, biayanya tidak dikembalikan."
     },
     "referenceLedgerCards": {
       "proven": "terbukti",
@@ -1001,7 +1001,7 @@
       "goToInstall": "Dapatkan kunci lisensi Anda →",
       "cancelled": "<b>Tidak ada pembayaran yang diselesaikan</b> — Anda tidak dikenai biaya apa pun. Anda bisa mulai lagi kapan saja.",
       "successLate": "<b>Masih tertunda.</b> Sudah lebih dari dua menit dan lisensi belum muncul: itu tidak normal. Jangan membeli lagi. Tulis ke support@bivelio.com dengan email yang Anda pakai membayar dan kami aktifkan secara manual.",
-      "successPendingStartups": "<b>Kembali dari Stripe.</b> Kami sedang mengaktifkan tahun gratis Team Anda — biasanya hanya beberapa detik, dan halaman ini menyegarkan dirinya sendiri. Hari ini Anda telah membayar {today}. Kartu Anda akan ditagih saat paket Team tahunan diperpanjang di akhir tahun gratis, kecuali Anda membatalkannya sebelumnya.",
+      "successPendingStartups": "<b>Kembali dari Stripe.</b> Kami sedang mengaktifkan tahun gratis Team Anda — biasanya hanya beberapa detik, dan halaman ini menyegarkan dirinya sendiri. Hari ini Anda telah membayar {today}. Kartu Anda akan ditagih saat paket Team tahunan diperpanjang di akhir tahun gratis, kecuali Anda membatalkannya sebelumnya. Anda dapat membatalkannya secara gratis dari «Kelola paket» hingga sehari sebelum penagihan. Setelah tahun kedua ditagih, biayanya tidak dikembalikan.",
       "successLateStartups": "<b>Masih tertunda.</b> Sudah lebih dari dua menit dan tahun gratis Anda belum muncul: itu tidak normal. Jangan mengaktifkannya lagi. Tulis ke support@bivelio.com dari email kerja Anda dan kami aktifkan secara manual.",
       "cancelledNote": "Membatalkan pembayaran tidak membatalkan langganan yang sudah Anda miliki.",
       "pendingNote": "Kembali dari Stripe tidak mengonfirmasi pembayaran: paket Anda aktif saat Stripe mengonfirmasinya kepada kami. Sementara itu, jangan membeli lagi."
@@ -1349,7 +1349,7 @@
       "title": "Tahun gratis Team Anda",
       "body": "Cloud Team dengan {seats} kursi, gratis hingga {date}. Hari ini Anda membayar {today}. Untuk memverifikasi perusahaan Anda, kami meminta kartu debit atau kartu kredit.",
       "renewal": "Pada {date}, paket Team tahunan diperpanjang otomatis dengan harga yang dipublikasikan, {price} per tahun untuk {seats} kursi ditambah {extra} per tahun untuk setiap kursi tambahan, dan ditagihkan ke kartu tersebut, kecuali Anda membatalkannya sebelumnya.",
-      "cancel": "Anda dapat membatalkannya kapan saja dari «Kelola paket»; jika Anda membatalkan sebelum {date}, Anda tidak membayar apa pun. Kami akan mengingatkan Anda {firstReminder} dan {lastReminder} hari sebelumnya.",
+      "cancel": "Anda dapat membatalkannya secara gratis dari «Kelola paket» hingga sehari sebelum penagihan, yaitu sebelum {date}. Kami akan mengingatkan Anda {firstReminder} dan {lastReminder} hari sebelumnya. Setelah tahun kedua ditagih, biayanya tidak dikembalikan.",
       "activate": "Aktifkan tahun gratis Team Anda",
       "note": "Satu kali per perusahaan. Butuh lebih dari {seats} kursi? Tulis ke support@bivelio.com sebelum menambahkannya.",
       "expired": "Tautan aktivasi ini sudah kedaluwarsa. Tulis ke support@bivelio.com dan kami akan mengirimkan tautan baru.",
@@ -3178,7 +3178,7 @@
     "doneTitle": "Permintaan diterima",
     "done": "Terima kasih. Jika permintaan Anda disetujui, tautan aktivasi pribadi Anda akan dikirim ke {email}. Jika Anda tidak menerima kabar, tulis ke support@bivelio.com.",
     "terms": "Satu tahun gratis per perusahaan. <privacy>Kebijakan privasi</privacy>.",
-    "renewal": "Untuk mengaktifkannya, Anda menambahkan kartu debit atau kartu kredit untuk memverifikasi perusahaan Anda; hari ini Anda membayar {today}. Setelah 12 bulan, paket Team tahunan diperpanjang otomatis dengan harga yang dipublikasikan, kecuali Anda membatalkannya sebelumnya. Kami akan mengingatkan Anda {first} dan {last} hari sebelumnya.",
+    "renewal": "Untuk mengaktifkannya, Anda menambahkan kartu debit atau kartu kredit untuk memverifikasi perusahaan Anda; hari ini Anda membayar {today}. Setelah 12 bulan, paket Team tahunan diperpanjang otomatis dengan harga yang dipublikasikan, kecuali Anda membatalkannya sebelumnya. Kami akan mengingatkan Anda {first} dan {last} hari sebelumnya. Anda dapat membatalkannya secara gratis dari «Kelola paket» hingga sehari sebelum penagihan. Setelah tahun kedua ditagih, biayanya tidak dikembalikan.",
     "errors": {
       "empresa": "Masukkan nama perusahaan Anda.",
       "dominio": "Masukkan situs web perusahaan Anda, misalnya example.com.",

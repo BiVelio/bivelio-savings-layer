@@ -943,9 +943,9 @@
       "offerWithCode": "Rabatte sind nicht kombinierbar: Ist der Code {codigo} persönlich für dein Konto oder rabattiert er mindestens genauso viel mindestens genauso lange, wird beim Bezahlen dein Code angewendet; sonst das Black-Friday-Angebot.",
       "statusFreeUntil": "Kostenlos bis zum {date} · danach {price}/Jahr",
       "statusFreeUntilCancelled": "Kostenlos bis zum {date} · ohne Verlängerung",
-      "freeYearNote": "Dein kostenloses Jahr endet am {date}. An diesem Tag verlängert sich der Team-Jahresplan automatisch zum veröffentlichten Preis, {price} pro Jahr für {seats} Seats, abgebucht von der Karte, die du hinzugefügt hast. Wenn du das nicht willst, kündige jederzeit vorher unter „Plan verwalten“: Team bleibt bis zum {date} aktiv und du zahlst nichts. Wir erinnern dich {firstReminder} und {lastReminder} Tage vorher daran. Während des kostenlosen Jahres lassen sich weder Seats noch Plan ändern: Schreib an support@bivelio.com, bevor du mehr als {seats} Seats nutzt.",
+      "freeYearNote": "Dein kostenloses Jahr endet am {date}. An diesem Tag verlängert sich der Team-Jahresplan automatisch zum veröffentlichten Preis, {price} pro Jahr für {seats} Seats, abgebucht von der Karte, die du hinzugefügt hast. Wenn du das nicht willst, kündige bis zum Tag vor der Abbuchung, also vor dem {date}, kostenlos unter „Plan verwalten“: Team bleibt bis zu diesem Datum aktiv und du zahlst nichts. Wir erinnern dich {firstReminder} und {lastReminder} Tage vorher daran. Ist das zweite Jahr einmal abgebucht, wird es nicht erstattet. Während des kostenlosen Jahres lassen sich weder Seats noch Plan ändern: Schreib an support@bivelio.com, bevor du mehr als {seats} Seats nutzt.",
       "freeYearCancelledNote": "Du hast die Verlängerung gekündigt: Team bleibt bis zum {date} aktiv und deine Karte wird nicht belastet. Doch anders entschieden? Schreib an support@bivelio.com.",
-      "errPortalStartups": "Während deines kostenlosen Jahres laufen Planänderungen über unser Team. Zum Kündigen oder für jede andere Änderung schreib an support@bivelio.com, dann erledigen wir das für dich."
+      "errPortalStartups": "Während deines kostenlosen Jahres laufen Planänderungen über unser Team. Zum Kündigen oder für jede andere Änderung schreib an support@bivelio.com, dann erledigen wir das für dich. Kündigen ist bis zum Tag vor der Abbuchung kostenlos. Ist das zweite Jahr einmal abgebucht, wird es nicht erstattet."
     },
     "referenceLedgerCards": {
       "proven": "bewiesen",
@@ -1001,7 +1001,7 @@
       "goToInstall": "Hol dir deinen Lizenzschlüssel →",
       "cancelled": "<b>Es wurde keine Zahlung abgeschlossen</b> — dir wurde nichts berechnet. Du kannst den Vorgang jederzeit erneut starten.",
       "successLate": "<b>Noch ausstehend.</b> Es sind mehr als zwei Minuten vergangen und die Lizenz ist noch nicht da: das ist nicht normal. Kauf nicht noch mal. Schreib an support@bivelio.com mit der E-Mail, mit der du bezahlt hast, und wir schalten sie von Hand frei.",
-      "successPendingStartups": "<b>Zurück von Stripe.</b> Wir aktivieren dein kostenloses Team-Jahr — das dauert meist ein paar Sekunden, und diese Seite aktualisiert sich von selbst. Heute hast du {today} bezahlt. Deine Karte wird belastet, wenn sich der Team-Jahresplan am Ende des kostenlosen Jahres verlängert, außer du kündigst vorher.",
+      "successPendingStartups": "<b>Zurück von Stripe.</b> Wir aktivieren dein kostenloses Team-Jahr — das dauert meist ein paar Sekunden, und diese Seite aktualisiert sich von selbst. Heute hast du {today} bezahlt. Deine Karte wird belastet, wenn sich der Team-Jahresplan am Ende des kostenlosen Jahres verlängert, außer du kündigst vorher. Du kannst bis zum Tag vor der Abbuchung kostenlos unter „Plan verwalten“ kündigen. Ist das zweite Jahr einmal abgebucht, wird es nicht erstattet.",
       "successLateStartups": "<b>Noch ausstehend.</b> Es sind mehr als zwei Minuten vergangen und dein kostenloses Jahr ist noch nicht da: das ist nicht normal. Aktivier es nicht noch einmal. Schreib von deiner geschäftlichen E-Mail-Adresse an support@bivelio.com, und wir schalten es von Hand frei.",
       "cancelledNote": "Der Abbruch des Bezahlvorgangs kündigt kein Abo, das du bereits hattest.",
       "pendingNote": "Die Rückkehr von Stripe bestätigt die Zahlung nicht: Dein Plan wird aktiviert, sobald Stripe sie uns bestätigt. Kaufe in der Zwischenzeit nicht erneut."
@@ -1349,7 +1349,7 @@
       "title": "Dein kostenloses Team-Jahr",
       "body": "Cloud Team mit {seats} Seats, kostenlos bis zum {date}. Heute zahlst du {today}. Um dein Unternehmen zu verifizieren, bitten wir dich um eine Debit- oder Kreditkarte.",
       "renewal": "Am {date} verlängert sich der Team-Jahresplan automatisch zum veröffentlichten Preis, {price} pro Jahr für {seats} Seats plus {extra} pro Jahr für jeden weiteren Seat, und wird von dieser Karte abgebucht, außer du kündigst vorher.",
-      "cancel": "Du kannst jederzeit unter „Plan verwalten“ kündigen; wenn du vor dem {date} kündigst, zahlst du nichts. Wir erinnern dich {firstReminder} und {lastReminder} Tage vorher daran.",
+      "cancel": "Du kannst bis zum Tag vor der Abbuchung, also vor dem {date}, kostenlos unter „Plan verwalten“ kündigen. Wir erinnern dich {firstReminder} und {lastReminder} Tage vorher daran. Ist das zweite Jahr einmal abgebucht, wird es nicht erstattet.",
       "activate": "Kostenloses Team-Jahr aktivieren",
       "note": "Einmal pro Unternehmen. Du brauchst mehr als {seats} Seats? Schreib an support@bivelio.com, bevor du sie hinzufügst.",
       "expired": "Dieser Aktivierungslink ist abgelaufen. Schreib an support@bivelio.com, dann schicken wir dir einen neuen.",
@@ -3178,7 +3178,7 @@
     "doneTitle": "Anfrage erhalten",
     "done": "Danke. Wenn deine Anfrage genehmigt wird, kommt dein persönlicher Aktivierungslink an {email}. Wenn du nichts hörst, schreib an support@bivelio.com.",
     "terms": "Ein kostenloses Jahr pro Unternehmen. <privacy>Datenschutzerklärung</privacy>.",
-    "renewal": "Zum Aktivieren gibst du eine Debit- oder Kreditkarte an, mit der wir dein Unternehmen verifizieren; heute zahlst du {today}. Nach 12 Monaten verlängert sich der Team-Jahresplan automatisch zum veröffentlichten Preis, außer du kündigst vorher. Wir erinnern dich {first} und {last} Tage vorher daran.",
+    "renewal": "Zum Aktivieren gibst du eine Debit- oder Kreditkarte an, mit der wir dein Unternehmen verifizieren; heute zahlst du {today}. Nach 12 Monaten verlängert sich der Team-Jahresplan automatisch zum veröffentlichten Preis, außer du kündigst vorher. Wir erinnern dich {first} und {last} Tage vorher daran. Du kannst bis zum Tag vor der Abbuchung kostenlos unter „Plan verwalten“ kündigen. Ist das zweite Jahr einmal abgebucht, wird es nicht erstattet.",
     "errors": {
       "empresa": "Gib den Namen deines Unternehmens ein.",
       "dominio": "Gib die Website deines Unternehmens ein, z. B. example.com.",

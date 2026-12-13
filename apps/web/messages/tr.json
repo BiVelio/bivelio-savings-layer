@@ -943,9 +943,9 @@
       "offerWithCode": "İndirimler birleştirilemez: {codigo} kodu hesabınıza özelse ya da en az aynı süre boyunca en az aynı indirimi sağlıyorsa, ödemede sizin kodunuz uygulanır; yoksa Black Friday kampanyası.",
       "statusFreeUntil": "{date} tarihine kadar ücretsiz · sonra {price}/yıl",
       "statusFreeUntilCancelled": "{date} tarihine kadar ücretsiz · yenilenmeyecek",
-      "freeYearNote": "Ücretsiz yılınız {date} tarihinde sona eriyor. O gün yıllık Team planı, yayımlanan fiyatıyla otomatik olarak yenilenir: {seats} koltuk için yılda {price}; ücret eklediğiniz karttan alınır. Bunu istemiyorsanız bu tarihten önce istediğiniz zaman «Planı yönet» bölümünden iptal edin: Team {date} tarihine kadar devam eder ve hiçbir ücret ödemezsiniz. Size {firstReminder} ve {lastReminder} gün önce hatırlatacağız. Ücretsiz yıl boyunca ne koltuklar ne de plan değiştirilebilir: {seats} koltuğu aşmadan önce support@bivelio.com adresine yazın.",
+      "freeYearNote": "Ücretsiz yılınız {date} tarihinde sona eriyor. O gün yıllık Team planı, yayımlanan fiyatıyla otomatik olarak yenilenir: {seats} koltuk için yılda {price}; ücret eklediğiniz karttan alınır. Bunu istemiyorsanız ücretin alınmasından bir gün öncesine kadar, yani {date} tarihinden önce, «Planı yönet» bölümünden ücretsiz iptal edin: Team bu tarihe kadar devam eder ve hiçbir ücret ödemezsiniz. Size {firstReminder} ve {lastReminder} gün önce hatırlatacağız. İkinci yılın ücreti alındıktan sonra iade edilmez. Ücretsiz yıl boyunca ne koltuklar ne de plan değiştirilebilir: {seats} koltuğu aşmadan önce support@bivelio.com adresine yazın.",
       "freeYearCancelledNote": "Yenilemeyi iptal ettiniz: Team {date} tarihine kadar devam eder ve kartınızdan hiçbir ücret alınmaz. Fikrinizi mi değiştirdiniz? support@bivelio.com adresine yazın.",
-      "errPortalStartups": "Ücretsiz yılınız boyunca plan değişiklikleri ekibimiz üzerinden yapılır. İptal etmek ya da başka bir değişiklik için support@bivelio.com adresine yazın; sizin yerinize biz yapalım."
+      "errPortalStartups": "Ücretsiz yılınız boyunca plan değişiklikleri ekibimiz üzerinden yapılır. İptal etmek ya da başka bir değişiklik için support@bivelio.com adresine yazın; sizin yerinize biz yapalım. İptal, ücretin alınmasından bir gün öncesine kadar ücretsizdir. İkinci yılın ücreti alındıktan sonra iade edilmez."
     },
     "referenceLedgerCards": {
       "proven": "kanıtlandı",
@@ -1001,7 +1001,7 @@
       "goToInstall": "Lisans anahtarınızı alın →",
       "cancelled": "<b>Ödeme tamamlanmadı</b> — sizden hiçbir ücret alınmadı. İstediğiniz zaman yeniden başlayabilirsiniz.",
       "successLate": "<b>Hâlâ beklemede.</b> İki dakikadan fazla geçti ve lisans hâlâ görünmüyor: bu normal değil. Tekrar satın almayın. Ödeme yaptığınız e-postayla support@bivelio.com adresine yazın, elle etkinleştirelim.",
-      "successPendingStartups": "<b>Stripe’tan döndünüz.</b> Ücretsiz Team yılınızı etkinleştiriyoruz — bu genellikle birkaç saniye sürer ve bu sayfa kendi kendine yenilenir. Bugün {today} ödediniz. Daha önce iptal etmezseniz, ücretsiz yılın sonunda yıllık Team planı yenilendiğinde kartınızdan ücret alınır.",
+      "successPendingStartups": "<b>Stripe’tan döndünüz.</b> Ücretsiz Team yılınızı etkinleştiriyoruz — bu genellikle birkaç saniye sürer ve bu sayfa kendi kendine yenilenir. Bugün {today} ödediniz. Daha önce iptal etmezseniz, ücretsiz yılın sonunda yıllık Team planı yenilendiğinde kartınızdan ücret alınır. «Planı yönet» bölümünden, ücretin alınmasından bir gün öncesine kadar ücretsiz iptal edebilirsiniz. İkinci yılın ücreti alındıktan sonra iade edilmez.",
       "successLateStartups": "<b>Hâlâ beklemede.</b> İki dakikadan fazla geçti ve ücretsiz yılınız hâlâ görünmüyor: bu normal değil. Yeniden etkinleştirmeyin. İş e-postanızdan support@bivelio.com adresine yazın, elle etkinleştirelim.",
       "cancelledNote": "Ödemeyi iptal etmek, zaten sahip olduğunuz hiçbir aboneliği iptal etmez.",
       "pendingNote": "Stripe'tan dönmek ödemeyi onaylamaz: planınız, Stripe bize onay verdiğinde etkinleşir. Bu sırada yeniden satın almayın."
@@ -1349,7 +1349,7 @@
       "title": "Ücretsiz Team yılınız",
       "body": "{seats} koltuklu Cloud Team, {date} tarihine kadar ücretsiz. Bugün {today} ödersiniz. Şirketinizi doğrulamak için bir banka kartı ya da kredi kartı istiyoruz.",
       "renewal": "{date} tarihinde yıllık Team planı, yayımlanan fiyatıyla otomatik olarak yenilenir: {seats} koltuk için yılda {price}, her ek koltuk için yılda {extra}. Daha önce iptal etmezseniz ücret bu karttan alınır.",
-      "cancel": "İstediğiniz zaman «Planı yönet» bölümünden iptal edebilirsiniz; {date} tarihinden önce iptal ederseniz hiçbir ücret ödemezsiniz. Size {firstReminder} ve {lastReminder} gün önce hatırlatacağız.",
+      "cancel": "«Planı yönet» bölümünden, ücretin alınmasından bir gün öncesine kadar, yani {date} tarihinden önce, ücretsiz iptal edebilirsiniz. Size {firstReminder} ve {lastReminder} gün önce hatırlatacağız. İkinci yılın ücreti alındıktan sonra iade edilmez.",
       "activate": "Ücretsiz Team yılınızı etkinleştirin",
       "note": "Şirket başına bir kez. {seats} koltuktan fazlasına mı ihtiyacınız var? Eklemeden önce support@bivelio.com adresine yazın.",
       "expired": "Bu etkinleştirme bağlantısının süresi doldu. support@bivelio.com adresine yazın, size yenisini gönderelim.",
@@ -3178,7 +3178,7 @@
     "doneTitle": "Başvuru alındı",
     "done": "Teşekkürler. Başvurunuz onaylanırsa kişisel etkinleştirme bağlantınız {email} adresine gelir. Bir haber alamazsanız support@bivelio.com adresine yazın.",
     "terms": "Şirket başına bir ücretsiz yıl. <privacy>Gizlilik politikası</privacy>.",
-    "renewal": "Etkinleştirmek için şirketinizi doğrulayan bir banka kartı ya da kredi kartı eklersiniz; bugün {today} ödersiniz. 12 ay sonra yıllık Team planı, yayımlanan fiyatıyla otomatik olarak yenilenir; daha önce iptal etmezseniz ücret bu karttan alınır. Size {first} ve {last} gün önce hatırlatacağız.",
+    "renewal": "Etkinleştirmek için şirketinizi doğrulayan bir banka kartı ya da kredi kartı eklersiniz; bugün {today} ödersiniz. 12 ay sonra yıllık Team planı, yayımlanan fiyatıyla otomatik olarak yenilenir; daha önce iptal etmezseniz ücret bu karttan alınır. Size {first} ve {last} gün önce hatırlatacağız. «Planı yönet» bölümünden, ücretin alınmasından bir gün öncesine kadar ücretsiz iptal edebilirsiniz. İkinci yılın ücreti alındıktan sonra iade edilmez.",
     "errors": {
       "empresa": "Şirketinizin adını girin.",
       "dominio": "Şirketinizin web sitesini girin, örneğin example.com.",

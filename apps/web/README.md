@@ -88,7 +88,11 @@ today. On the same date next year the Team yearly plan renews at its published
 price (the Team yearly Price: fixed fee for the included seats, each extra seat
 on top) unless the company cancels before, from “Manage plan” (cancel at period
 end = the last day of the trial, so nothing is charged; the account page then
-says it won't renew). The app tells them we remind them 30 and 7 days before
+says it won't renew). **Cancelling is free up to the day before the charge;
+once charged, the second year isn't refunded** (CEO decision A, 2026-12-13):
+the activation card, the plan note, the back-from-Stripe banner, the
+portal-to-support message and the public form say so before anyone pays.
+The app tells them we remind them 30 and 7 days before
 (`STARTUPS.diasDeAviso`); those reminders are ours, not Stripe's account-level
 setting. A €0.50 refunded test charge is pending the CEO and NOT implemented:
 its only seam is `lineasDelCargoDePrueba()`.
@@ -179,8 +183,9 @@ from `lib/billing/startups.ts` (community code = `socio`, issuer = `emisor`).
   what activating means, the same facts as the email and the Account page
   (#688): a debit or credit card, €0 today (formatted from Team yearly's
   currency, no Stripe call), automatic renewal at the published price after 12
-  months unless cancelled, and the reminders `STARTUPS.diasDeAviso` (30 and 7)
-  days before. A hidden trap field with a name no
+  months unless cancelled, the reminders `STARTUPS.diasDeAviso` (30 and 7)
+  days before, and that cancelling is free up to the day before the charge
+  while a charged second year isn't refunded. A hidden trap field with a name no
   browser autofills (filled = stored but flagged, never auto-approved, shown in
   the queue), rate limits (5 per IP per 10 min before anything; 3 per email and
   per domain per day, counted only once the link and the data are valid; per
@@ -224,7 +229,8 @@ from `lib/billing/startups.ts` (community code = `socio`, issuer = `emisor`).
   (sign in with this address and confirm it, activate as the owner, card on
   Stripe, €0 today) and what happens at month 12 (automatic renewal at the
   published price unless cancelled; reminders 30 and 7 days before, from
-  `STARTUPS.diasDeAviso`; cancelling before costs nothing), the same facts as
+  `STARTUPS.diasDeAviso`; how to cancel: `ANO_GRATIS.fin` in
+  `lib/correo/textos-startups.ts`), the same facts as
   the Account page since #688. An `Idempotency-Key` per vale. The reminders
   themselves are a separate email and cron, OFF by default (see «Renewal
   reminders» below): the console email promises them exactly as the Account
@@ -304,8 +310,9 @@ day.
   cancellation a minute ago must not get «renews automatically». Each gets one email to the Stripe customer's address: «Your free
   year of UnTwice Cloud Team ends on <date>. On <date> the Team yearly plan
   renews automatically at <price> a year for <seats> seats, charged to your
-  card, unless you cancel before. Cancel any time from “Manage plan” …;
-  cancelling before costs nothing», button to `/<l>/dashboard/account` on
+  card, unless you cancel before.», then how to cancel
+  (`AVISO_RENOVACION.cancelar` in `lib/correo/textos-aviso-renovacion.ts`),
+  button to `/<l>/dashboard/account` on
   app.untwice.com. The price is computed from **that subscription's own
   Price** and quantity (what Stripe will charge), the date is the trial end's
   UTC day, both formatted in English.

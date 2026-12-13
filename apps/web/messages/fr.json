@@ -943,9 +943,9 @@
       "offerWithCode": "Les réductions ne se cumulent pas : si le code {codigo} est personnel pour votre compte, ou offre au moins la même réduction pendant au moins la même durée, c’est votre code qui sera appliqué au paiement ; sinon, l’offre Black Friday.",
       "statusFreeUntil": "Gratuit jusqu’au {date} · puis {price}/an",
       "statusFreeUntilCancelled": "Gratuit jusqu’au {date} · sans renouvellement",
-      "freeYearNote": "Votre année gratuite se termine le {date}. Ce jour-là, le forfait Team annuel se renouvelle automatiquement à son prix publié, {price} par an pour {seats} sièges, débité sur la carte que vous avez ajoutée. Pour l’éviter, annulez-le quand vous voulez avant cette date dans « Gérer le forfait » : Team reste actif jusqu’au {date} et vous ne payez rien. Nous vous le rappellerons {firstReminder} et {lastReminder} jours avant. Pendant l’année gratuite, ni les sièges ni le forfait ne peuvent être modifiés : écrivez à support@bivelio.com avant de dépasser {seats} sièges.",
+      "freeYearNote": "Votre année gratuite se termine le {date}. Ce jour-là, le forfait Team annuel se renouvelle automatiquement à son prix publié, {price} par an pour {seats} sièges, débité sur la carte que vous avez ajoutée. Pour l’éviter, annulez-le gratuitement dans « Gérer le forfait » jusqu’à la veille du débit, c’est-à-dire avant le {date} : Team reste actif jusqu’à cette date et vous ne payez rien. Nous vous le rappellerons {firstReminder} et {lastReminder} jours avant. Une fois débitée, la deuxième année n’est pas remboursée. Pendant l’année gratuite, ni les sièges ni le forfait ne peuvent être modifiés : écrivez à support@bivelio.com avant de dépasser {seats} sièges.",
       "freeYearCancelledNote": "Vous avez annulé le renouvellement : Team reste actif jusqu’au {date} et rien ne sera débité sur votre carte. Vous avez changé d’avis ? Écrivez à support@bivelio.com.",
-      "errPortalStartups": "Pendant votre année gratuite, les changements de forfait passent par notre équipe. Pour annuler, ou pour tout autre changement, écrivez à support@bivelio.com et nous nous en chargeons."
+      "errPortalStartups": "Pendant votre année gratuite, les changements de forfait passent par notre équipe. Pour annuler, ou pour tout autre changement, écrivez à support@bivelio.com et nous nous en chargeons. L’annulation est gratuite jusqu’à la veille du débit. Une fois débitée, la deuxième année n’est pas remboursée."
     },
     "referenceLedgerCards": {
       "proven": "prouvé",
@@ -1001,7 +1001,7 @@
       "goToInstall": "Obtenez votre clé de licence →",
       "cancelled": "<b>Aucun paiement n'a été effectué</b> — rien ne vous a été débité. Vous pouvez recommencer quand vous voulez.",
       "successLate": "<b>Toujours en attente.</b> Plus de deux minutes se sont écoulées et la licence n'apparaît toujours pas : ce n'est pas normal. Ne rachetez pas. Écrivez à support@bivelio.com avec l'e-mail utilisé pour payer et nous l'activerons à la main.",
-      "successPendingStartups": "<b>De retour de Stripe.</b> Nous activons votre année gratuite de Team — cela prend en général quelques secondes et cette page se rafraîchit toute seule. Aujourd’hui, vous avez payé {today}. Votre carte sera débitée lorsque le forfait Team annuel se renouvellera à la fin de l’année gratuite, sauf si vous l’annulez avant.",
+      "successPendingStartups": "<b>De retour de Stripe.</b> Nous activons votre année gratuite de Team — cela prend en général quelques secondes et cette page se rafraîchit toute seule. Aujourd’hui, vous avez payé {today}. Votre carte sera débitée lorsque le forfait Team annuel se renouvellera à la fin de l’année gratuite, sauf si vous l’annulez avant. Vous pouvez l’annuler gratuitement depuis « Gérer le forfait » jusqu’à la veille du débit. Une fois débitée, la deuxième année n’est pas remboursée.",
       "successLateStartups": "<b>Toujours en attente.</b> Plus de deux minutes se sont écoulées et votre année gratuite n'apparaît toujours pas : ce n'est pas normal. Ne la réactivez pas. Écrivez à support@bivelio.com depuis votre adresse professionnelle et nous l'activerons à la main.",
       "cancelledNote": "Annuler le paiement n'annule aucun abonnement que vous aviez déjà.",
       "pendingNote": "Revenir de Stripe ne confirme pas le paiement : votre forfait s'active lorsque Stripe nous le confirme. N'achetez pas de nouveau entre-temps."
@@ -1349,7 +1349,7 @@
       "title": "Votre année gratuite de Team",
       "body": "Cloud Team avec {seats} sièges, gratuit jusqu’au {date}. Aujourd’hui, vous payez {today}. Pour vérifier votre entreprise, nous vous demandons une carte de débit ou de crédit.",
       "renewal": "Le {date}, le forfait Team annuel se renouvelle automatiquement à son prix publié, {price} par an pour {seats} sièges plus {extra} par an pour chaque siège supplémentaire, et il est débité sur cette carte, sauf si vous l’annulez avant.",
-      "cancel": "Vous pouvez l’annuler à tout moment depuis « Gérer le forfait » ; si vous l’annulez avant le {date}, vous ne payez rien. Nous vous le rappellerons {firstReminder} et {lastReminder} jours avant.",
+      "cancel": "Vous pouvez l’annuler gratuitement depuis « Gérer le forfait » jusqu’à la veille du débit, c’est-à-dire avant le {date}. Nous vous le rappellerons {firstReminder} et {lastReminder} jours avant. Une fois débitée, la deuxième année n’est pas remboursée.",
       "activate": "Activer votre année gratuite de Team",
       "note": "Une fois par entreprise. Besoin de plus de {seats} sièges ? Écrivez à support@bivelio.com avant de les ajouter.",
       "expired": "Ce lien d’activation a expiré. Écrivez à support@bivelio.com et nous vous en enverrons un nouveau.",
@@ -3178,7 +3178,7 @@
     "doneTitle": "Demande reçue",
     "done": "Merci. Si votre demande est approuvée, votre lien personnel d’activation arrivera à {email}. Si vous n’avez pas de nouvelles, écrivez à support@bivelio.com.",
     "terms": "Une année gratuite par entreprise. <privacy>Politique de confidentialité</privacy>.",
-    "renewal": "Pour l’activer, vous ajoutez une carte de débit ou de crédit qui vérifie votre entreprise ; aujourd’hui, vous payez {today}. Au bout de 12 mois, le forfait Team annuel se renouvelle automatiquement à son prix publié, sauf si vous l’annulez avant. Nous vous le rappellerons {first} et {last} jours avant.",
+    "renewal": "Pour l’activer, vous ajoutez une carte de débit ou de crédit qui vérifie votre entreprise ; aujourd’hui, vous payez {today}. Au bout de 12 mois, le forfait Team annuel se renouvelle automatiquement à son prix publié, sauf si vous l’annulez avant. Nous vous le rappellerons {first} et {last} jours avant. Vous pouvez l’annuler gratuitement depuis « Gérer le forfait » jusqu’à la veille du débit. Une fois débitée, la deuxième année n’est pas remboursée.",
     "errors": {
       "empresa": "Saisissez le nom de votre entreprise.",
       "dominio": "Saisissez le site de votre entreprise, comme example.com.",

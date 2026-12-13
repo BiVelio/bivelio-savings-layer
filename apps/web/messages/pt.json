@@ -943,9 +943,9 @@
       "offerWithCode": "Os descontos não se acumulam: se o código {codigo} for pessoal para a tua conta, ou descontar pelo menos o mesmo durante pelo menos o mesmo tempo, ao pagar será aplicado o teu código; caso contrário, a oferta Black Friday.",
       "statusFreeUntil": "Grátis até {date} · depois, {price}/ano",
       "statusFreeUntilCancelled": "Grátis até {date} · não será renovado",
-      "freeYearNote": "O teu ano grátis termina a {date}. Nesse dia, o plano Team anual renova-se automaticamente ao preço publicado, {price} por ano para {seats} lugares, cobrado no cartão que adicionaste. Para o evitar, cancela quando quiseres antes dessa data em «Gerir plano»: o Team continua até {date} e não pagas nada. Vamos lembrar-te {firstReminder} e {lastReminder} dias antes. Durante o ano grátis não é possível alterar nem os lugares nem o plano: escreve para support@bivelio.com antes de passares de {seats} lugares.",
+      "freeYearNote": "O teu ano grátis termina a {date}. Nesse dia, o plano Team anual renova-se automaticamente ao preço publicado, {price} por ano para {seats} lugares, cobrado no cartão que adicionaste. Para o evitar, cancela gratuitamente em «Gerir plano» até à véspera da cobrança, ou seja, antes de {date}: o Team continua até essa data e não pagas nada. Vamos lembrar-te {firstReminder} e {lastReminder} dias antes. Depois de cobrado, o segundo ano não é reembolsado. Durante o ano grátis não é possível alterar nem os lugares nem o plano: escreve para support@bivelio.com antes de passares de {seats} lugares.",
       "freeYearCancelledNote": "Cancelaste a renovação: o Team continua até {date} e não será cobrado nada no teu cartão. Mudaste de ideias? Escreve para support@bivelio.com.",
-      "errPortalStartups": "Durante o teu ano grátis, as alterações de plano passam pela nossa equipa. Para cancelar, ou para qualquer outra alteração, escreve para support@bivelio.com e tratamos disso por ti."
+      "errPortalStartups": "Durante o teu ano grátis, as alterações de plano passam pela nossa equipa. Para cancelar, ou para qualquer outra alteração, escreve para support@bivelio.com e tratamos disso por ti. Cancelar é gratuito até à véspera da cobrança. Depois de cobrado, o segundo ano não é reembolsado."
     },
     "referenceLedgerCards": {
       "proven": "comprovado",
@@ -1001,7 +1001,7 @@
       "goToInstall": "Obtém a tua chave de licença →",
       "cancelled": "<b>Não foi concluído nenhum pagamento</b> — não te foi cobrado nada. Podes começar de novo quando quiseres.",
       "successLate": "<b>Ainda pendente.</b> Já passaram mais de dois minutos e a licença ainda não aparece: não é normal. Não voltes a comprar. Escreve para support@bivelio.com com o email com que pagaste e ativamo-la à mão.",
-      "successPendingStartups": "<b>De volta do Stripe.</b> Estamos a ativar o teu ano grátis de Team — normalmente demora alguns segundos e esta página atualiza-se sozinha. Hoje pagaste {today}. O cartão será cobrado quando o plano Team anual se renovar no fim do ano grátis, a não ser que o canceles antes.",
+      "successPendingStartups": "<b>De volta do Stripe.</b> Estamos a ativar o teu ano grátis de Team — normalmente demora alguns segundos e esta página atualiza-se sozinha. Hoje pagaste {today}. O cartão será cobrado quando o plano Team anual se renovar no fim do ano grátis, a não ser que o canceles antes. Podes cancelar gratuitamente em «Gerir plano» até à véspera da cobrança. Depois de cobrado, o segundo ano não é reembolsado.",
       "successLateStartups": "<b>Ainda pendente.</b> Já passaram mais de dois minutos e o teu ano grátis ainda não aparece: não é normal. Não o voltes a ativar. Escreve para support@bivelio.com a partir do teu email de trabalho e ativamo-lo à mão.",
       "cancelledNote": "Cancelar o pagamento não cancela nenhuma subscrição que já tivesses.",
       "pendingNote": "Voltar da Stripe não confirma o pagamento: o teu plano é ativado quando a Stripe nos confirma. Entretanto, não voltes a comprar."
@@ -1349,7 +1349,7 @@
       "title": "O teu ano grátis de Team",
       "body": "Cloud Team com {seats} lugares, grátis até {date}. Hoje pagas {today}. Para verificarmos a tua empresa, pedimos-te um cartão de débito ou de crédito.",
       "renewal": "A {date}, o plano Team anual renova-se automaticamente ao preço publicado, {price} por ano para {seats} lugares mais {extra} por ano por cada lugar adicional, e é cobrado nesse cartão, a não ser que o canceles antes.",
-      "cancel": "Podes cancelar quando quiseres em «Gerir plano»; se cancelares antes de {date}, não pagas nada. Vamos lembrar-te {firstReminder} e {lastReminder} dias antes.",
+      "cancel": "Podes cancelar gratuitamente em «Gerir plano» até à véspera da cobrança, ou seja, antes de {date}. Vamos lembrar-te {firstReminder} e {lastReminder} dias antes. Depois de cobrado, o segundo ano não é reembolsado.",
       "activate": "Ativa o teu ano grátis de Team",
       "note": "Uma vez por empresa. Precisas de mais de {seats} lugares? Escreve para support@bivelio.com antes de os adicionares.",
       "expired": "Este link de ativação expirou. Escreve para support@bivelio.com e enviamos-te um novo.",
@@ -3178,7 +3178,7 @@
     "doneTitle": "Pedido recebido",
     "done": "Obrigado. Se o teu pedido for aprovado, o teu link pessoal de ativação chega a {email}. Se não receberes nada, escreve para support@bivelio.com.",
     "terms": "Um ano grátis por empresa. <privacy>Política de privacidade</privacy>.",
-    "renewal": "Para o ativares, adicionas um cartão de débito ou de crédito que verifica a tua empresa; hoje pagas {today}. Ao fim de 12 meses, o plano Team anual renova-se automaticamente ao preço publicado, a não ser que o canceles antes. Vamos lembrar-te {first} e {last} dias antes.",
+    "renewal": "Para o ativares, adicionas um cartão de débito ou de crédito que verifica a tua empresa; hoje pagas {today}. Ao fim de 12 meses, o plano Team anual renova-se automaticamente ao preço publicado, a não ser que o canceles antes. Vamos lembrar-te {first} e {last} dias antes. Podes cancelar gratuitamente em «Gerir plano» até à véspera da cobrança. Depois de cobrado, o segundo ano não é reembolsado.",
     "errors": {
       "empresa": "Escreve o nome da tua empresa.",
       "dominio": "Escreve o site da tua empresa, como example.com.",

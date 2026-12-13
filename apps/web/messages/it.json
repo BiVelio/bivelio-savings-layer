@@ -943,9 +943,9 @@
       "offerWithCode": "Gli sconti non si cumulano: se il codice {codigo} è personale per il tuo account, o sconta almeno altrettanto per almeno lo stesso tempo, al pagamento verrà applicato il tuo codice; altrimenti, l’offerta Black Friday.",
       "statusFreeUntil": "Gratis fino al {date} · poi {price}/anno",
       "statusFreeUntilCancelled": "Gratis fino al {date} · non si rinnoverà",
-      "freeYearNote": "Il tuo anno gratuito termina il {date}. Quel giorno il piano Team annuale si rinnova automaticamente al prezzo pubblicato, {price} all’anno per {seats} postazioni, addebitato sulla carta che hai aggiunto. Per evitarlo, annullalo quando vuoi prima di quella data da «Gestisci piano»: Team resta attivo fino al {date} e non paghi nulla. Te lo ricorderemo {firstReminder} e {lastReminder} giorni prima. Durante l’anno gratuito non si possono cambiare né le postazioni né il piano: scrivi a support@bivelio.com prima di superare {seats} postazioni.",
+      "freeYearNote": "Il tuo anno gratuito termina il {date}. Quel giorno il piano Team annuale si rinnova automaticamente al prezzo pubblicato, {price} all’anno per {seats} postazioni, addebitato sulla carta che hai aggiunto. Per evitarlo, annullalo gratuitamente da «Gestisci piano» fino al giorno prima dell’addebito, cioè prima del {date}: Team resta attivo fino a quella data e non paghi nulla. Te lo ricorderemo {firstReminder} e {lastReminder} giorni prima. Una volta addebitato, il secondo anno non viene rimborsato. Durante l’anno gratuito non si possono cambiare né le postazioni né il piano: scrivi a support@bivelio.com prima di superare {seats} postazioni.",
       "freeYearCancelledNote": "Hai annullato il rinnovo: Team resta attivo fino al {date} e sulla tua carta non verrà addebitato nulla. Hai cambiato idea? Scrivi a support@bivelio.com.",
-      "errPortalStartups": "Durante il tuo anno gratuito, i cambi di piano passano dal nostro team. Per annullare, o per qualsiasi altra modifica, scrivi a support@bivelio.com e ce ne occupiamo noi."
+      "errPortalStartups": "Durante il tuo anno gratuito, i cambi di piano passano dal nostro team. Per annullare, o per qualsiasi altra modifica, scrivi a support@bivelio.com e ce ne occupiamo noi. L’annullamento è gratuito fino al giorno prima dell’addebito. Una volta addebitato, il secondo anno non viene rimborsato."
     },
     "referenceLedgerCards": {
       "proven": "comprovato",
@@ -1001,7 +1001,7 @@
       "goToInstall": "Ottieni la tua chiave di licenza →",
       "cancelled": "<b>Nessun pagamento è stato completato</b> — non ti abbiamo addebitato nulla. Puoi ricominciare quando vuoi.",
       "successLate": "<b>Ancora in attesa.</b> Sono passati più di due minuti e la licenza non compare ancora: non è normale. Non ricomprare. Scrivi a support@bivelio.com con l'email con cui hai pagato e la attiviamo a mano.",
-      "successPendingStartups": "<b>Di ritorno da Stripe.</b> Stiamo attivando il tuo anno gratuito di Team — di solito ci vogliono pochi secondi e questa pagina si aggiorna da sola. Oggi hai pagato {today}. Ti addebiteremo l’importo sulla carta quando il piano Team annuale si rinnoverà alla fine dell’anno gratuito, a meno che tu non lo annulli prima.",
+      "successPendingStartups": "<b>Di ritorno da Stripe.</b> Stiamo attivando il tuo anno gratuito di Team — di solito ci vogliono pochi secondi e questa pagina si aggiorna da sola. Oggi hai pagato {today}. Ti addebiteremo l’importo sulla carta quando il piano Team annuale si rinnoverà alla fine dell’anno gratuito, a meno che tu non lo annulli prima. Puoi annullarlo gratuitamente da «Gestisci piano» fino al giorno prima dell’addebito. Una volta addebitato, il secondo anno non viene rimborsato.",
       "successLateStartups": "<b>Ancora in attesa.</b> Sono passati più di due minuti e il tuo anno gratuito non compare ancora: non è normale. Non riattivarlo. Scrivi a support@bivelio.com dalla tua email di lavoro e lo attiviamo a mano.",
       "cancelledNote": "Annullare il pagamento non annulla alcun abbonamento che avevi già.",
       "pendingNote": "Tornare da Stripe non conferma il pagamento: il tuo piano si attiva quando Stripe ce lo conferma. Nel frattempo non acquistare di nuovo."
@@ -1349,7 +1349,7 @@
       "title": "Il tuo anno gratuito di Team",
       "body": "Cloud Team con {seats} postazioni, gratis fino al {date}. Oggi paghi {today}. Per verificare la tua azienda, ti chiediamo una carta di debito o di credito.",
       "renewal": "Il {date} il piano Team annuale si rinnova automaticamente al prezzo pubblicato, {price} all’anno per {seats} postazioni più {extra} all’anno per ogni postazione in più, e viene addebitato su quella carta, a meno che tu non lo annulli prima.",
-      "cancel": "Puoi annullarlo quando vuoi da «Gestisci piano»; se lo annulli prima del {date}, non paghi nulla. Te lo ricorderemo {firstReminder} e {lastReminder} giorni prima.",
+      "cancel": "Puoi annullarlo gratuitamente da «Gestisci piano» fino al giorno prima dell’addebito, cioè prima del {date}. Te lo ricorderemo {firstReminder} e {lastReminder} giorni prima. Una volta addebitato, il secondo anno non viene rimborsato.",
       "activate": "Attiva il tuo anno gratuito di Team",
       "note": "Una volta per azienda. Ti servono più di {seats} postazioni? Scrivi a support@bivelio.com prima di aggiungerle.",
       "expired": "Questo link di attivazione è scaduto. Scrivi a support@bivelio.com e te ne mandiamo uno nuovo.",
@@ -3178,7 +3178,7 @@
     "doneTitle": "Richiesta ricevuta",
     "done": "Grazie. Se la tua richiesta viene approvata, il tuo link personale di attivazione arriverà a {email}. Se non ricevi nulla, scrivi a support@bivelio.com.",
     "terms": "Un anno gratuito per azienda. <privacy>Informativa sulla privacy</privacy>.",
-    "renewal": "Per attivarlo, aggiungi una carta di debito o di credito che verifica la tua azienda; oggi paghi {today}. Dopo 12 mesi, il piano Team annuale si rinnova automaticamente al prezzo pubblicato, a meno che tu non lo annulli prima. Te lo ricorderemo {first} e {last} giorni prima.",
+    "renewal": "Per attivarlo, aggiungi una carta di debito o di credito che verifica la tua azienda; oggi paghi {today}. Dopo 12 mesi, il piano Team annuale si rinnova automaticamente al prezzo pubblicato, a meno che tu non lo annulli prima. Te lo ricorderemo {first} e {last} giorni prima. Puoi annullarlo gratuitamente da «Gestisci piano» fino al giorno prima dell’addebito. Una volta addebitato, il secondo anno non viene rimborsato.",
     "errors": {
       "empresa": "Inserisci il nome della tua azienda.",
       "dominio": "Inserisci il sito della tua azienda, come example.com.",
