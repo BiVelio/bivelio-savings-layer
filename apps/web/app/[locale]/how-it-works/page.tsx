@@ -9,6 +9,7 @@ import Footer from "@/app/components/Footer";
 import { FormatVerifier } from "@/app/components/FormatVerifier";
 import { HowItWorks } from "@/app/components/HowItWorks";
 import { LogoProveedor } from "@/app/components/LogoProveedor";
+import { CUENTA_DE_X } from "@/app/components/sitio";
 import { SkillPorSuperficie } from "@/app/components/SkillPorSuperficie";
 import { SnippetPorSistema } from "@/app/components/SnippetPorSistema";
 import { CodeFrame, PageHeader, SectionHead } from "@/app/components/ui";
@@ -49,7 +50,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     // `og:locale` como el resto de páginas, que lo reciben de `tarjetaSocial`;
     // esta no la usa porque su imagen es su propio `opengraph-image`.
     openGraph: { title, description, url, siteName: "UnTwice", type: "article", locale },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: { card: "summary_large_image", site: CUENTA_DE_X, title, description },
   };
 }
 

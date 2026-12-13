@@ -52,6 +52,19 @@ describe("JSON-LD de la portada", () => {
     expect(JSON.stringify(s.offers)).toMatch(/free, with no key and no signup/);
   });
 
+  it("sameAs: el software lleva su repo, npm, PyPI y las cuentas de UnTwice; la organización, las de BiVelio", () => {
+    // 13-12-2026: las redes de UnTwice (X y LinkedIn) van en el nodo del producto.
+    expect(nodo("SoftwareApplication").sameAs).toEqual([
+      URL_DEL_CODIGO,
+      "https://www.npmjs.com/package/@bivelio/savings-layer",
+      "https://pypi.org/project/bivelio-savings-layer/",
+      "https://x.com/UnTwiceDev",
+      "https://www.linkedin.com/company/untwice",
+    ]);
+    // Las de la empresa no cambian: son de BiVelio, no del producto.
+    expect(nodo("Organization").sameAs).toEqual(["https://github.com/BiVelio", "https://www.linkedin.com/company/bivelio/"]);
+  });
+
   it("Organization: BiVelio Inc, Delaware — lo mismo que dice el pie", () => {
     const o = nodo("Organization");
     expect(o.legalName).toBe("BiVelio Inc");

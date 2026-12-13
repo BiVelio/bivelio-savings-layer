@@ -1,4 +1,4 @@
-import { URL_CORPORATIVA, URL_DEL_CODIGO } from "@/app/components/sitio";
+import { URL_CORPORATIVA, URL_DE_LINKEDIN, URL_DE_X, URL_DEL_CODIGO } from "@/app/components/sitio";
 import { SITE_URL, absolute, dondeVive } from "@/i18n/site";
 
 /**
@@ -9,11 +9,13 @@ import { SITE_URL, absolute, dondeVive } from "@/i18n/site";
  *    «BiVelio Savings Layer», que sigue como `alternateName` para quien busca
  *    el nombre anterior) para que el buscador no lo titule con el dominio.
  *  · `Organization` — BiVelio Inc, Delaware (Estados Unidos): lo mismo que dice
- *    el pie (`landing.footer.entity`). Logo y redes, los del propio sitio.
+ *    el pie (`landing.footer.entity`). Logo y redes, los de la EMPRESA (la
+ *    organización de GitHub y la página de LinkedIn de BiVelio).
  *  · `SoftwareApplication` — el motor open source: Apache-2.0, gratis sin clave
  *    (`offers` a precio 0: SOLO el motor; la nube no se anuncia aquí con
  *    precio, sus cifras viven en /pricing y salen de Stripe), su repositorio y
- *    sus descargas (npm y PyPI). Lleva también el tipo `SoftwareSourceCode`
+ *    sus descargas (npm y PyPI), y en `sameAs` además las cuentas de UnTwice en
+ *    X y LinkedIn (13-12-2026). Lleva también el tipo `SoftwareSourceCode`
  *    porque `codeRepository` es una propiedad de ese tipo, no del primero.
  *  · `FAQPage` — SOLO las preguntas que la portada enseña, con su texto exacto
  *    (la página pasa la misma lista que pinta `PreguntasDeCompra`).
@@ -88,7 +90,7 @@ export function aplicacion(locale: string, descripcion: string): Nodo {
     programmingLanguage: ["TypeScript", "Python"],
     downloadUrl: [NPM, PYPI],
     installUrl: `${URL_DEL_CODIGO}#install-anywhere-in-60-seconds`,
-    sameAs: [URL_DEL_CODIGO, NPM, PYPI],
+    sameAs: [URL_DEL_CODIGO, NPM, PYPI, URL_DE_X, URL_DE_LINKEDIN],
     author: { "@id": ID_ORGANIZACION },
     publisher: { "@id": ID_ORGANIZACION },
   };

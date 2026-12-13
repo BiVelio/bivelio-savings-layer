@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import { CUENTA_DE_X } from "@/app/components/sitio";
 import { metaFor } from "@/i18n/locale-meta";
 import { HOST_APP, HOST_SITIO_PUBLICO, IDIOMAS_DEL_SITIO_PUBLICO } from "@/lib/hosts/reglas";
 
@@ -74,6 +75,7 @@ export async function metadatosDeAcceso(locale: string, pantalla: PantallaDeAcce
       locale: metaFor(locale).ogLocale,
       images: [{ url: imagen, ...MEDIDAS_DE_LA_IMAGEN, alt }],
     },
-    twitter: { card: "summary_large_image", title, description, images: [{ url: imagen, alt }] },
+    // `site`: la cuenta de X de UnTwice (13-12-2026).
+    twitter: { card: "summary_large_image", site: CUENTA_DE_X, title, description, images: [{ url: imagen, alt }] },
   };
 }

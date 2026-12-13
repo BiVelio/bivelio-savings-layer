@@ -12,23 +12,28 @@ import { elegirVariante } from "./franja-lanzamiento";
 import { InsigniaDeCampana } from "./InsigniaDeCampana";
 import { lineaDePropiedadDelPie } from "./linea-de-propiedad";
 
-import { ArrowRightIcon, GitHubIcon, LinkedInIcon } from "./icons";
-import { URL_DEL_CODIGO } from "./sitio";
+import { ArrowRightIcon, GitHubIcon, LinkedInIcon, XIcon } from "./icons";
+import { URL_DE_LINKEDIN, URL_DE_X, URL_DEL_CODIGO } from "./sitio";
 import { NOMBRE_DEL_LOGO, UnTwiceLogo } from "./UnTwiceLogo";
 import { BivelioFirma, UnTwiceWordmark } from "./UnTwiceWordmark";
 
-// Cuentas propiedad de BiVelio, las mismas que publica el SocialDock de
-// bivelio.com y el pie de untwice.com. No hay cuenta de X (x.com/bivelio es un
-// 404), así que X no está en vez de apuntar a otro sitio.
+// LAS REDES DE UNTWICE (13-12-2026): X (@UnTwiceDev), su página de empresa en
+// LinkedIn y el repositorio del motor en GitHub, en ese orden. El pie de
+// untwice.com (repositorio BiVelio/UnTwice) es el mismo diseño y debe llevar
+// este mismo bloque: si uno cambia, se cambia el otro. Hasta hoy eran las de
+// BiVelio (su LinkedIn y la organización de GitHub) y no había X porque UnTwice
+// no tenía cuenta; las de BiVelio como empresa siguen en los datos
+// estructurados de la organización.
 // El nombre accesible de cada icono sale del catálogo (`landing.footer.*`), no
 // de un literal en inglés, y dice que se abre en otra pestaña (`nav.newTab`),
 // como en untwice.com: es lo único que un lector de pantalla dice de ellos.
 const SOCIALS = [
-  { href: "https://www.linkedin.com/company/bivelio/", clave: "footer.socialLinkedIn", Icon: LinkedInIcon },
-  { href: "https://github.com/BiVelio", clave: "footer.socialGitHub", Icon: GitHubIcon },
+  { href: URL_DE_X, clave: "footer.socialX", Icon: XIcon },
+  { href: URL_DE_LINKEDIN, clave: "footer.socialLinkedIn", Icon: LinkedInIcon },
+  { href: URL_DEL_CODIGO, clave: "footer.socialGitHub", Icon: GitHubIcon },
 ] as const;
 
-/** Dock de cristal con las redes de la compañía — la píldora del footer corporativo. */
+/** Dock de cristal con las redes de UnTwice — la píldora del pie. */
 async function SocialDock({ sinGitHub = false }: { sinGitHub?: boolean }) {
   const t = await getTranslations("landing");
   const tn = await getTranslations("nav");

@@ -108,8 +108,8 @@ export const AccountIcon = () => (
 );
 
 /* ── Marcas sociales: sólidas y con la caja de 24 del logotipo oficial, así que
-      no pasan por el <Icon> de trazo. Mismos paths que el SocialDock de
-      bivelio.com. ── */
+      no pasan por el <Icon> de trazo. LinkedIn y GitHub, mismos paths que el
+      SocialDock de bivelio.com; X, el logotipo oficial de x.com. ── */
 function Glyph({ d }: { d: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -117,6 +117,11 @@ function Glyph({ d }: { d: string }) {
     </svg>
   );
 }
+
+/** El logotipo oficial de X (la «X» de 2023), en la misma caja de 24. */
+export const XIcon = () => (
+  <Glyph d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
+);
 
 export const LinkedInIcon = () => (
   <Glyph d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.44-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.47-.89 1.63-1.83 3.36-1.83 3.6 0 4.27 2.37 4.27 5.46v6.26zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zm-1.78 13.02h3.56V9H3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45C23.2 24 24 23.23 24 22.28V1.72C24 .77 23.2 0 22.22 0z" />

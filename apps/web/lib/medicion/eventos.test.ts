@@ -108,7 +108,9 @@ describe("adónde sale un enlace", () => {
 
   it("nada más: ni otros hosts, ni hosts que solo empiezan igual, ni rutas propias", () => {
     for (const href of [
-      "https://www.linkedin.com/company/bivelio/",
+      // Las redes del pie (13-12-2026: las de UnTwice) no son descargas.
+      "https://x.com/UnTwiceDev",
+      "https://www.linkedin.com/company/untwice",
       "https://bivelio.com/es/privacy",
       "https://github.com.example.org/x",
       "https://savings.bivelio.com/es/pricing",

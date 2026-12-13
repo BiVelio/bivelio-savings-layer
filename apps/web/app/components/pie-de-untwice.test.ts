@@ -8,6 +8,7 @@ import { HostDelServidor } from "@/lib/hosts/HostDelServidor";
 import { ficheroDelSitioPublico, paginaDelSitioPublico } from "@/lib/hosts/reglas";
 
 import { EnlaceAlSitioPublico } from "./EnlaceAlSitioPublico";
+import { URL_DE_LINKEDIN, URL_DE_X, URL_DEL_CODIGO } from "./sitio";
 
 // El .tsx puede bajar a `React.createElement`, que Next inyecta y aquí no hay
 // (mismo apaño que nvidia-inception.test.ts).
@@ -44,6 +45,24 @@ describe("los destinos del pie, en untwice.com", () => {
     expect(fuente).not.toMatch(/savings\.bivelio\.com/);
     // Las únicas rutas de la app: el logotipo (la portada, que en todos los hosts sale a untwice.com) y el alta.
     expect([...fuente.matchAll(/<Link [^>]*href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/signup", "/"]);
+  });
+
+  it("las redes del pie son las de UnTwice: X, LinkedIn y GitHub, en ese orden (13-12-2026)", () => {
+    expect([URL_DE_X, URL_DE_LINKEDIN, URL_DEL_CODIGO]).toEqual([
+      "https://x.com/UnTwiceDev",
+      "https://www.linkedin.com/company/untwice",
+      "https://github.com/BiVelio/bivelio-savings-layer",
+    ]);
+    const fuente = readFileSync(new URL("./Footer.tsx", import.meta.url), "utf8");
+    const redes = fuente.slice(fuente.indexOf("const SOCIALS = ["), fuente.indexOf("] as const;", fuente.indexOf("const SOCIALS = [")));
+    expect([...redes.matchAll(/href: (\w+), clave: "([^"]+)", Icon: (\w+)/g)].map((m) => [m[1], m[2], m[3]])).toEqual([
+      ["URL_DE_X", "footer.socialX", "XIcon"],
+      ["URL_DE_LINKEDIN", "footer.socialLinkedIn", "LinkedInIcon"],
+      ["URL_DEL_CODIGO", "footer.socialGitHub", "GitHubIcon"],
+    ]);
+    // Ni la organización de GitHub ni el LinkedIn de BiVelio: esos son de la empresa.
+    expect(fuente).not.toMatch(/linkedin\.com\/company\/bivelio|github\.com\/BiVelio"/);
+    expect(fuente).toContain('target="_blank" rel="noopener noreferrer me"');
   });
 });
 
