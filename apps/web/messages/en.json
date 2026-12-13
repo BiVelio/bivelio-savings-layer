@@ -236,7 +236,8 @@
     "loadingEllipsis": "…",
     "notWired": "Sign-in isn't wired up yet — set NEXT_PUBLIC_SUPABASE_ANON_KEY in the deploy.",
     "checkEmail": "Check your email to confirm your account, then sign in.",
-    "existingAccountLoginLink": "This email already has an account. We've sent you a link to sign in directly: check your inbox (and spam) and enter without a password.",
+    "existingAccountLoginLink": "This email already has an account. We've sent you a link to sign in directly: check your inbox (and spam) and enter without a password. Your password hasn't changed.",
+    "existingAccountLinkRecent": "This email already has an account. We can't send you another link right now: if you've just received a sign-in link, use it; otherwise, sign in with your password. Your password hasn't changed.",
     "successTitle": "Account verified",
     "successBody": "Your email is confirmed and your UnTwice Cloud account is ready. Welcome — the meter is waiting.",
     "successCta": "Go to the dashboard",
@@ -254,6 +255,7 @@
     "resetLinkExpired": "This reset link is invalid or has expired. Request a new one.",
     "callbackFailed": "We couldn't validate that link. Request a new one.",
     "signupLinkUsed": "This confirmation link has already been used or has expired. Email security filters sometimes open links before you do. If your account is confirmed, sign in with your email and password.",
+    "loginLinkUsed": "This sign-in link has already been used or has expired. Email security filters sometimes open links before you do. Sign in with your email and password or, if you don't remember it, choose “Forgot it?”.",
     "checkoutReturnedSignIn": "You're back from Stripe. Sign in to see your plan's status; don't pay again.",
     "checkoutCancelledSignIn": "Nothing has been charged.",
     "errors": {

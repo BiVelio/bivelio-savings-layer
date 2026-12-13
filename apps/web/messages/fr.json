@@ -236,7 +236,8 @@
     "loadingEllipsis": "…",
     "notWired": "La connexion n'est pas encore configurée — définissez NEXT_PUBLIC_SUPABASE_ANON_KEY dans le déploiement.",
     "checkEmail": "Vérifiez votre e-mail pour confirmer votre compte, puis connectez-vous.",
-    "existingAccountLoginLink": "Cet e-mail possède déjà un compte. Nous vous avons envoyé un lien pour vous connecter directement : vérifiez votre boîte (et vos spams) et entrez sans mot de passe.",
+    "existingAccountLoginLink": "Cet e-mail possède déjà un compte. Nous vous avons envoyé un lien pour vous connecter directement : vérifiez votre boîte (et vos spams) et entrez sans mot de passe. Votre mot de passe n'a pas changé.",
+    "existingAccountLinkRecent": "Cet e-mail possède déjà un compte. Nous ne pouvons pas vous envoyer un autre lien pour le moment : si vous venez de recevoir un lien de connexion, utilisez-le ; sinon, connectez-vous avec votre mot de passe. Votre mot de passe n'a pas changé.",
     "successTitle": "Compte vérifié",
     "successBody": "Votre e-mail est confirmé et votre compte UnTwice Cloud est prêt. Bienvenue — le compteur vous attend.",
     "successCta": "Aller au panneau",
@@ -254,6 +255,7 @@
     "resetLinkExpired": "Ce lien est invalide ou a expiré. Demandez-en un nouveau.",
     "callbackFailed": "Nous n'avons pas pu valider ce lien. Demandez-en un nouveau.",
     "signupLinkUsed": "Ce lien de confirmation a déjà été utilisé ou a expiré. Les filtres de sécurité des messageries ouvrent parfois les liens avant vous. Si votre compte est confirmé, connectez-vous avec votre e-mail et votre mot de passe.",
+    "loginLinkUsed": "Ce lien de connexion a déjà été utilisé ou a expiré. Les filtres de sécurité des messageries ouvrent parfois les liens avant vous. Connectez-vous avec votre e-mail et votre mot de passe ou, si vous ne vous en souvenez plus, cliquez sur « Oublié ? ».",
     "checkoutReturnedSignIn": "Vous revenez de Stripe. Connectez-vous pour voir l'état de votre forfait ; ne payez pas à nouveau.",
     "checkoutCancelledSignIn": "Rien ne vous a été débité.",
     "errors": {

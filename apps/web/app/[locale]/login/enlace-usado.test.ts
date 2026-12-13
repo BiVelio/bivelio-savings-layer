@@ -52,13 +52,13 @@ vi.mock("@/app/components/acceso/AccesoShell", () => ({
   AccesoShell: ({ children }: { children: ReactNode }) => createElement("main", null, children),
 }));
 
-async function pintar(locale: string, error?: string) {
+async function pintar(locale: string, error?: string, next?: string) {
   estado.locale = locale;
   estado.messages = mensajesDe(locale);
   const { default: LoginPage } = await import("./page.js");
   const pagina = await LoginPage({
     params: Promise.resolve({ locale }),
-    searchParams: Promise.resolve(error === undefined ? {} : { error }),
+    searchParams: Promise.resolve({ ...(error === undefined ? {} : { error }), ...(next === undefined ? {} : { next }) }),
   });
   return renderToStaticMarkup(pagina);
 }
@@ -95,11 +95,65 @@ describe("A2-18 · /login?error=enlace_usado", () => {
     const otro = await pintar("es", "auth_callback");
     expect(otro).toContain(enHtml(a.callbackFailed!));
     expect(otro).not.toContain(enHtml(a.signupLinkUsed ?? "∅"));
+    expect(otro).not.toContain(enHtml(a.loginLinkUsed ?? "∅"));
     // Lo que trae el query no se refleja nunca en la página.
     const raro = await pintar("es", "<script>x</script>");
     expect(raro).toContain(enHtml(a.callbackFailed!));
     expect(raro).not.toContain("<script>x</script>");
+    // Un código parecido, o repetido en la consulta, no es ninguno de los dos.
+    for (const casi of ["enlace_acceso_usado ", "ENLACE_ACCESO_USADO", "enlace_acceso", ["enlace_acceso_usado", "enlace_usado"]]) {
+      const html = await pintar("es", casi as string);
+      expect(html, String(casi)).toContain(enHtml(a.callbackFailed!));
+      expect(html, String(casi)).not.toContain(enHtml(a.loginLinkUsed!));
+    }
     const limpio = await pintar("es");
     expect(limpio).not.toContain('role="alert"');
+  });
+});
+
+/**
+ * EL ENLACE PARA ENTRAR YA USADO (13-12-2026). El alta de quien ya tenía cuenta
+ * manda un enlace de acceso. Si llega gastado (el filtro del correo) o caducado,
+ * /auth/callback manda aquí con `?error=enlace_acceso_usado` y el `next`. Antes
+ * se leía «Solicita uno nuevo», y en esta pantalla no hay dónde pedir otro
+ * enlace de acceso: lo que hay es la contraseña y «¿La olvidaste?».
+ */
+describe("/login?error=enlace_acceso_usado", () => {
+  for (const loc of LOCALES) {
+    it(`${loc}: dice que el enlace para entrar ya se usó y nombra «${mensajesDe(loc).auth.forgotShort}», el botón que hay en la pantalla`, async () => {
+      const a = mensajesDe(loc).auth;
+      expect(a.loginLinkUsed, `${loc}: falta auth.loginLinkUsed`).toBeTruthy();
+      expect(a.loginLinkUsed).not.toBe(a.callbackFailed);
+      expect(a.loginLinkUsed).not.toBe(a.signupLinkUsed);
+      // El nombre del botón de recuperación, tal cual lo pinta el formulario.
+      expect(a.loginLinkUsed).toContain(a.forgotShort!);
+      const html = await pintar(loc, "enlace_acceso_usado", "/es/dashboard/account?vale=vale_de_prueba");
+      expect(html).toContain(enHtml(a.loginLinkUsed!));
+      expect(html).not.toContain(enHtml(a.callbackFailed!));
+      expect(html).not.toContain(enHtml(a.signupLinkUsed!));
+      expect(html).toContain('role="alert"');
+      // El destino solo viaja: no se pinta.
+      expect(html).not.toContain("vale_de_prueba");
+    });
+  }
+
+  it("en/es: usado o caducado, y las dos salidas que existen; nada de «pide uno nuevo»", () => {
+    const en = mensajesDe("en").auth.loginLinkUsed!;
+    const es = mensajesDe("es").auth.loginLinkUsed!;
+    expect(es).toBe(
+      "Este enlace para entrar ya se ha usado o ha caducado. A veces el filtro de seguridad del correo abre los enlaces antes que tú. Entra con tu correo y tu contraseña o, si no la recuerdas, pulsa «¿La olvidaste?».",
+    );
+    expect(en).toMatch(/already been used or has expired/);
+    expect(en).toMatch(/Sign in with your email and password/);
+    expect(en).toContain("“Forgot it?”");
+    expect(en).not.toMatch(/request a new/i);
+    expect(es).not.toMatch(/solicita uno nuevo/i);
+  });
+
+  it("el código de registro sigue pintando su texto, no el del enlace de acceso", async () => {
+    const a = mensajesDe("es").auth;
+    const html = await pintar("es", "enlace_usado");
+    expect(html).toContain(enHtml(a.signupLinkUsed!));
+    expect(html).not.toContain(enHtml(a.loginLinkUsed!));
   });
 });
