@@ -82,6 +82,8 @@ describe("metadatos de las pantallas de acceso", () => {
 
         const tw = m.twitter as Record<string, unknown> & { images: { url: string }[] };
         expect(tw.card, donde).toBe("summary_large_image");
+        // La cuenta de X de UnTwice (13-12-2026).
+        expect(tw.site, donde).toBe("@UnTwiceDev");
         expect(tw.title, donde).toBe(titulo);
         expect(tw.description, donde).toBe(descripcion);
         expect(tw.images[0]!.url, donde).toBe(imagenDeUntwice(loc));

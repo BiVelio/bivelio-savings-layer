@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **UnTwice on X and LinkedIn.** The README (the page GitHub, npm and PyPI show)
+  adds UnTwice on X, [@UnTwiceDev](https://x.com/UnTwiceDev), and on LinkedIn,
+  [linkedin.com/company/untwice](https://www.linkedin.com/company/untwice), next to
+  its website and account links. The PyPI project links add X and LinkedIn too. npm
+  and PyPI show this with the next release.
+
 ## 1.2.8 — 2026-12-12 — package pages
 
 No code changes: the SDK, the `bvsala` gateway and the Python client behave as in

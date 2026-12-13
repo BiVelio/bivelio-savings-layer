@@ -5,8 +5,9 @@
 **BiVelio Savings Layer is now UnTwice.** Same engine (BV‑SALA by BiVelio), same packages
 (`@bivelio/savings-layer` on npm, `bivelio-savings-layer` on PyPI), same Apache-2.0 license.
 Website: [untwice.com](https://untwice.com) · Accounts, dashboard and billing:
-[app.untwice.com](https://app.untwice.com). UnTwice is software owned by BiVelio Inc,
-EIN 35-2973094.
+[app.untwice.com](https://app.untwice.com) · X: [@UnTwiceDev](https://x.com/UnTwiceDev) ·
+LinkedIn: [UnTwice](https://www.linkedin.com/company/untwice). UnTwice is software owned
+by BiVelio Inc, EIN 35-2973094.
 
 <p align="center">
   <sub><b>Announcement</b> · From an idea to a product of its own</sub><br>

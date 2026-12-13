@@ -12,7 +12,7 @@ import { GraciasPeerlist } from "@/app/components/landing/GraciasPeerlist";
 import { TarjetaLanzamiento } from "@/app/components/landing/TarjetaLanzamiento";
 import { elegirVariante } from "@/app/components/franja-lanzamiento";
 import { InsigniaDeCampana } from "@/app/components/InsigniaDeCampana";
-import { URL_DEL_CODIGO } from "@/app/components/sitio";
+import { CUENTA_DE_X, URL_DEL_CODIGO } from "@/app/components/sitio";
 import { CodeFrame, Recibo } from "@/app/components/ui";
 import { Marcado } from "@/app/components/campana/Marcado";
 import { ANCHO_MINIMO_DE_LA_ESCENA, ESCENA_DEL_CASTILLO, urlDeUntwice } from "@/app/components/piel";
@@ -129,6 +129,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     },
     twitter: {
       card: "summary_large_image",
+      // La cuenta de X de UnTwice (13-12-2026).
+      site: CUENTA_DE_X,
       title,
       description,
       images: [absolute(IMAGEN_AL_COMPARTIR.ruta)],

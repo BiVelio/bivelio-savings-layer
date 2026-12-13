@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { MEDIDAS_DE_LA_IMAGEN, imagenDeUntwice } from "@/app/components/acceso/metadatos";
 import { COLOR_DE_LA_BARRA } from "@/app/components/acceso/tema";
+import { CUENTA_DE_X } from "@/app/components/sitio";
 import { metaFor } from "@/i18n/locale-meta";
 import { routing } from "@/i18n/routing";
 
@@ -51,7 +52,7 @@ export async function metadatosDeLa404(pedido: string): Promise<Metadata> {
       locale: metaFor(locale).ogLocale,
       images: [{ url: imagen, ...MEDIDAS_DE_LA_IMAGEN, alt }],
     },
-    twitter: { card: "summary_large_image", title, description, images: [{ url: imagen, alt }] },
+    twitter: { card: "summary_large_image", site: CUENTA_DE_X, title, description, images: [{ url: imagen, alt }] },
   };
 }
 

@@ -62,7 +62,7 @@ describe("saltar al contenido", () => {
 describe("nombres accesibles en el idioma de quien lee", () => {
   it("el pie y la barra del panel no llevan aria-label escritos en inglés", () => {
     const pie = leer("./Footer.tsx");
-    expect(pie).not.toMatch(/BiVelio on (LinkedIn|GitHub)/);
+    expect(pie).not.toMatch(/(BiVelio|UnTwice) on (X|LinkedIn|GitHub)/);
     // Su nombre y que se abre en otra pestaña, como en untwice.com (12-12-2026).
     expect(pie).toContain("aria-label={`${t(clave)} ${tn(\"newTab\")}`}");
     const barra = leer("./app/AppTopbar.tsx");
@@ -80,23 +80,31 @@ describe("nombres accesibles en el idioma de quien lee", () => {
   });
 
   for (const l of LOCALES) {
-    it(`${l}: trae las cinco claves, y traducidas`, () => {
+    it(`${l}: trae las seis claves, y traducidas`, () => {
       const c = catalogo(l);
       const en = catalogo("en");
       const valores = {
         skip: c.nav.skipToContent,
         marca: c.app.topbar.brandAria as string,
+        x: c.landing.footer.socialX,
         linkedin: c.landing.footer.socialLinkedIn,
         github: c.landing.footer.socialGitHub,
         tabla: c.benchmarksPage.tableRegion as string,
       };
       for (const [k, v] of Object.entries(valores)) expect(v, k).toBeTruthy();
       expect(valores.marca).toContain("UnTwice by BiVelio");
+      // Las redes son las de UnTwice (13-12-2026), no las de BiVelio.
+      for (const red of [valores.x, valores.linkedin, valores.github]) {
+        expect(red).toContain("UnTwice");
+        expect(red).not.toContain("BiVelio");
+      }
+      expect(valores.x).toMatch(/\bX\b/);
       expect(valores.linkedin).toContain("LinkedIn");
       expect(valores.github).toContain("GitHub");
       expect(valores.tabla).toContain("{title}");
       if (l !== "en") {
         expect(valores.skip).not.toBe(en.nav.skipToContent);
+        expect(valores.x).not.toBe(en.landing.footer.socialX);
         expect(valores.linkedin).not.toBe(en.landing.footer.socialLinkedIn);
         expect(valores.tabla).not.toBe(en.benchmarksPage.tableRegion);
       }

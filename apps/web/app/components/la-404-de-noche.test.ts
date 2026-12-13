@@ -46,6 +46,7 @@ describe("los metadatos de la 404", () => {
       expect(og.siteName).toBe("UnTwice");
       expect(og.images[0]!.url).toMatch(/^https:\/\/untwice\.com\/compartido\/og\/untwice-1200x630(-es|-ca|-fr)?\.jpg$/);
       expect((m.twitter as { card: string }).card).toBe("summary_large_image");
+      expect((m.twitter as { site: string }).site).toBe("@UnTwiceDev");
     });
   }
 
