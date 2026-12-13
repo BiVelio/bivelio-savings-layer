@@ -1468,6 +1468,32 @@
         "sessionsErrorCompanies": "Các công ty ở trên vẫn đầy đủ.",
         "byPartnerIntro": "Các công ty khác nhau. Một công ty có thể được tính ở hai cột, ví dụ nếu đã trả phí rồi sau đó hủy."
       }
+    },
+    "insigniaStartups": {
+      "abrir": "Chia sẻ huy hiệu",
+      "titulo": "Nhóm của bạn đã là thành viên của UnTwice for Startups",
+      "descripcion": "Hãy chia sẻ với nhóm và mạng lưới của bạn: qua liên kết, email, LinkedIn hoặc X, hoặc bằng huy hiệu trên trang web của bạn.",
+      "insigniaAlt": "Huy hiệu UnTwice for Startups (Member)",
+      "textoTitulo": "Nội dung được chia sẻ",
+      "texto": "Chúng tôi là thành viên của UnTwice for Startups: {months, plural, other {# tháng}} UnTwice Cloud Team miễn phí.",
+      "asunto": "Chúng tôi là thành viên của UnTwice for Startups",
+      "compartirTitulo": "Chia sẻ",
+      "copiarEnlace": "Sao chép liên kết",
+      "enlaceCopiado": "Đã sao chép liên kết",
+      "correo": "Gửi qua email",
+      "linkedin": "Chia sẻ trên LinkedIn",
+      "x": "Đăng lên X",
+      "sinDatos": "Liên kết không chứa dữ liệu nào về tổ chức hay tài khoản của bạn.",
+      "descargarTitulo": "Tải huy hiệu",
+      "descargarAyuda": "Mỗi tệp mở trong một thẻ mới: hãy lưu tệp từ đó.",
+      "horizontal": "{format} ngang",
+      "cuadrada": "{format} vuông",
+      "codigoTitulo": "Mã cho trang web của bạn",
+      "codigoAyuda": "Dán vào HTML của trang web: mã hiển thị huy hiệu và liên kết tới UnTwice for Startups.",
+      "copiarCodigo": "Sao chép mã",
+      "codigoCopiado": "Đã sao chép mã",
+      "copiaFallida": "Không sao chép được. Hãy chọn văn bản và sao chép thủ công.",
+      "cerrar": "Đóng"
     }
   },
   "landing": {

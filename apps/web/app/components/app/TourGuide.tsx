@@ -27,6 +27,7 @@ import {
   marcarTour,
   pasosDelPlan,
   pasosDelRecorrido,
+  PENDIENTE_DEL_TOUR,
   primerVisible,
   seVe,
   tourVisto,
@@ -94,7 +95,7 @@ import { textoDelPaso, type PropsDeLaGuia, type Traductor } from "./tour-textos"
  * siendo nuestros, de la librería solo quedaba el `innerHTML`.
  */
 
-const PENDIENTE = "bvsala.tour.pendiente";
+const PENDIENTE = PENDIENTE_DEL_TOUR;
 
 /** Lo más que se espera a que el Resumen pinte su titular. */
 const ESPERA_MAXIMA_MS = 8000;

@@ -13,6 +13,14 @@ import { BivelioFirma, UnTwiceWordmark } from "./UnTwiceWordmark";
 export const NOMBRE_DEL_LOGO = "UnTwice by BiVelio";
 
 /**
+ * The two strokes of the route mark, in its 120 × 64 box: the long way round
+ * and the straight shortcut under it, with a dot at each end (10,54 and
+ * 110,54). Shared with the UnTwice for Startups seal (SelloDeStartups.tsx).
+ */
+export const RUTA_LARGA = "M10 54 V36 Q10 28 18 28 H30 Q38 28 38 20 V14 Q38 6 46 6 H100 Q110 6 110 16 V54";
+export const RUTA_CORTA = "M10 54 H110";
+
+/**
  * The route mark alone: the long way round and the straight shortcut under it.
  * Decoration (`aria-hidden`): whoever places it names what it stands for. Used
  * where the «S» of Savings used to stamp a piece (the receipt, level 3).
@@ -29,14 +37,14 @@ export function UnTwiceRuta({ id, className }: { id: string; className?: string 
         </linearGradient>
       </defs>
       <path
-        d="M10 54 V36 Q10 28 18 28 H30 Q38 28 38 20 V14 Q38 6 46 6 H100 Q110 6 110 16 V54"
+        d={RUTA_LARGA}
         fill="none"
         stroke={`url(#${gradiente})`}
         strokeWidth="8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M10 54 H110" fill="none" stroke={`url(#${gradiente})`} strokeWidth="8" strokeLinecap="round" />
+      <path d={RUTA_CORTA} fill="none" stroke={`url(#${gradiente})`} strokeWidth="8" strokeLinecap="round" />
       <circle cx="10" cy="54" r="7" fill="#2563ff" />
       <circle cx="110" cy="54" r="7" fill="#5ef2a5" />
     </svg>

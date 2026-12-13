@@ -1468,6 +1468,32 @@
         "sessionsErrorCompanies": "As empresas acima estão completas.",
         "byPartnerIntro": "Empresas distintas. Uma empresa pode contar em duas colunas, por exemplo se pagou e depois cancelou."
       }
+    },
+    "insigniaStartups": {
+      "abrir": "Partilhar o distintivo",
+      "titulo": "A tua equipa já faz parte do UnTwice for Startups",
+      "descripcion": "Partilha-o com a tua equipa e com a tua rede: por link, por e-mail, no LinkedIn ou no X, ou com o distintivo no teu site.",
+      "insigniaAlt": "Distintivo do UnTwice for Startups (Member)",
+      "textoTitulo": "O que é partilhado",
+      "texto": "Fazemos parte do UnTwice for Startups: {months, plural, one {# mês} other {# meses}} de UnTwice Cloud Team grátis.",
+      "asunto": "Fazemos parte do UnTwice for Startups",
+      "compartirTitulo": "Partilhar",
+      "copiarEnlace": "Copiar link",
+      "enlaceCopiado": "Link copiado",
+      "correo": "Enviar por e-mail",
+      "linkedin": "Partilhar no LinkedIn",
+      "x": "Publicar no X",
+      "sinDatos": "O link não leva nenhum dado da tua organização nem da tua conta.",
+      "descargarTitulo": "Descarregar o distintivo",
+      "descargarAyuda": "Cada ficheiro abre num novo separador: guarda-o a partir daí.",
+      "horizontal": "{format} horizontal",
+      "cuadrada": "{format} quadrado",
+      "codigoTitulo": "Código para o teu site",
+      "codigoAyuda": "Cola-o no HTML do teu site: mostra o distintivo e liga ao UnTwice for Startups.",
+      "copiarCodigo": "Copiar código",
+      "codigoCopiado": "Código copiado",
+      "copiaFallida": "Não foi possível copiar. Seleciona o texto e copia-o à mão.",
+      "cerrar": "Fechar"
     }
   },
   "landing": {

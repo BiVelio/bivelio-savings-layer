@@ -1468,6 +1468,32 @@
         "sessionsErrorCompanies": "Firmy powyżej są kompletne.",
         "byPartnerIntro": "Różne firmy. Jedna firma może się liczyć w dwóch kolumnach, na przykład jeśli zapłaciła, a potem zrezygnowała."
       }
+    },
+    "insigniaStartups": {
+      "abrir": "Udostępnij odznakę",
+      "titulo": "Twój zespół jest już częścią UnTwice for Startups",
+      "descripcion": "Udostępnij to swojemu zespołowi i swojej sieci: linkiem, e-mailem, na LinkedIn lub na X albo odznaką na swojej stronie.",
+      "insigniaAlt": "Odznaka UnTwice for Startups (Member)",
+      "textoTitulo": "Co zostanie udostępnione",
+      "texto": "Jesteśmy częścią UnTwice for Startups: {months, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}} UnTwice Cloud Team za darmo.",
+      "asunto": "Jesteśmy częścią UnTwice for Startups",
+      "compartirTitulo": "Udostępnij",
+      "copiarEnlace": "Kopiuj link",
+      "enlaceCopiado": "Link skopiowany",
+      "correo": "Wyślij e-mailem",
+      "linkedin": "Udostępnij na LinkedIn",
+      "x": "Opublikuj na X",
+      "sinDatos": "Link nie zawiera żadnych danych o Twojej organizacji ani o Twoim koncie.",
+      "descargarTitulo": "Pobierz odznakę",
+      "descargarAyuda": "Każdy plik otwiera się w nowej karcie: zapisz go stamtąd.",
+      "horizontal": "{format} poziomo",
+      "cuadrada": "{format} kwadrat",
+      "codigoTitulo": "Kod na Twoją stronę",
+      "codigoAyuda": "Wklej go do HTML swojej strony: wyświetla odznakę i prowadzi do UnTwice for Startups.",
+      "copiarCodigo": "Kopiuj kod",
+      "codigoCopiado": "Kod skopiowany",
+      "copiaFallida": "Nie udało się skopiować. Zaznacz tekst i skopiuj go ręcznie.",
+      "cerrar": "Zamknij"
     }
   },
   "landing": {
