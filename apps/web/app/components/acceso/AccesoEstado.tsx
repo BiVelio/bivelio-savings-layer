@@ -20,8 +20,10 @@ export function MensajeDeAcceso({ tipo, id, children }: { tipo: "error" | "info"
 
 /**
  * LA SUBVISTA «YA ESTÁ»: sustituye al formulario cuando la acción terminó y lo
- * que queda es ir al correo (alta pendiente de confirmar, cuenta que ya existía,
- * enlace de recuperación) o esperar la redirección (contraseña cambiada).
+ * que queda es ir al correo (alta pendiente de confirmar, enlace de
+ * recuperación), elegir cómo entrar (cuenta que ya existía: ahí no se ha
+ * enviado nada, opción D del 13-12-2026) o esperar la redirección (contraseña
+ * cambiada).
  *
  * Al aparecer recibe el foco el título: quien navega con teclado o con lector
  * de pantalla acababa de pulsar un botón que ya no existe, y sin esto el foco

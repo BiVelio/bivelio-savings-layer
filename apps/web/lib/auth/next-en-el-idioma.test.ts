@@ -55,13 +55,15 @@ describe("nextEnElIdioma", () => {
     }
   });
 
-  it("AuthForm lo aplica antes de las dos llamadas que mandan correo en el alta", () => {
+  it("AuthForm lo aplica antes de los dos destinos de correo del alta: la confirmación y el enlace para entrar que se pide con el botón", () => {
     const src = readFileSync(`${APP_WEB}app/components/AuthForm.tsx`, "utf8");
     const linea = "const nextSignup = encodeURIComponent(destino ? nextEnElIdioma(destino, locale) : `/${locale}/dashboard`);";
     expect(src).toContain(linea);
     const i = src.indexOf(linea);
     expect(i).toBeLessThan(src.indexOf("supabase.auth.signUp("));
-    expect(i).toBeLessThan(src.indexOf("supabase.auth.signInWithOtp("));
+    // Opción D (13-12-2026): el alta ya no manda el enlace; guarda adónde llevaría, y lo manda el botón.
+    expect(src.indexOf("setRedirectDelEnlace(")).toBeGreaterThan(-1);
+    expect(i).toBeLessThan(src.indexOf("setRedirectDelEnlace("));
     expect(src.match(/auth\/callback\?next=\$\{nextSignup\}/g)).toHaveLength(2);
     // La recuperación ya iba en el idioma de la página.
     expect(src).toContain("const next = encodeURIComponent(`/${locale}/reset-password`);");

@@ -463,7 +463,8 @@ describe("dónde está enchufado", () => {
     expect(src).toContain("const anuncio = sufijoDeIdsDeClicDelAlta();");
     expect(src.match(/\$\{anuncio\}/g)).toHaveLength(1);
     expect(src).toMatch(/auth\.signUp\(\{[^]*?emailRedirectTo: `\$\{window\.location\.origin\}\/auth\/callback\?next=\$\{nextSignup\}\$\{anuncio\}`,/);
-    expect(src).toMatch(/signInWithOtp\(\{[^]*?emailRedirectTo: `\$\{window\.location\.origin\}\/auth\/callback\?next=\$\{nextSignup\}`,/);
+    // Opción D (13-12-2026): ese enlace ya no lo manda el alta, sino un botón; su destino es el mismo, sin `anuncio`.
+    expect(src).toContain("setRedirectDelEnlace(`${window.location.origin}/auth/callback?next=${nextSignup}`);");
     expect(src).toContain("redirectTo: `${window.location.origin}/auth/callback?next=${next}`,");
   });
 

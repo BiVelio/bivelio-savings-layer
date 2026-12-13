@@ -14,8 +14,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * con el código `enlace_usado`, que pinta un texto propio (ver
  * app/[locale]/login/enlace-usado.test.ts).
  *
- * EL ENLACE PARA ENTRAR, IGUAL, Y NINGUNO PIERDE EL DESTINO (13-12-2026). El alta
- * de quien ya tenía cuenta manda un enlace de acceso (`magiclink`), al que el
+ * EL ENLACE PARA ENTRAR, IGUAL, Y NINGUNO PIERDE EL DESTINO (13-12-2026). En el
+ * alta, quien ya tenía cuenta puede pedir un enlace de acceso (`magiclink`), al que el
  * filtro del correo le hace lo mismo. Llegaba a «auth_callback» («Solicita uno
  * nuevo», y en el login no hay dónde pedirlo) y sin el `next`: quien venía con
  * un vale entraba con su contraseña y aterrizaba en el panel a secas. Ahora:

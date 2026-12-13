@@ -112,8 +112,8 @@ describe("A2-18 · /login?error=enlace_usado", () => {
 });
 
 /**
- * EL ENLACE PARA ENTRAR YA USADO (13-12-2026). El alta de quien ya tenía cuenta
- * manda un enlace de acceso. Si llega gastado (el filtro del correo) o caducado,
+ * EL ENLACE PARA ENTRAR YA USADO (13-12-2026). En el alta, quien ya tenía cuenta
+ * puede pedir un enlace de acceso. Si llega gastado (el filtro del correo) o caducado,
  * /auth/callback manda aquí con `?error=enlace_acceso_usado` y el `next`. Antes
  * se leía «Solicita uno nuevo», y en esta pantalla no hay dónde pedir otro
  * enlace de acceso: lo que hay es la contraseña y «¿La olvidaste?».

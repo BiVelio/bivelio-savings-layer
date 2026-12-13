@@ -74,8 +74,9 @@ export default async function LoginPage({
             {/* `enlace_usado`: un enlace de registro que ya se canjeó (a menudo lo abre
                 el filtro de seguridad del correo antes que la persona) o caducó. Ahí no
                 hay «enlace nuevo» que pedir: si la cuenta está confirmada, se entra.
-                `enlace_acceso_usado`: lo mismo con el enlace para entrar que manda el
-                alta a quien ya tenía cuenta. Aquí tampoco hay dónde pedir otro: se
+                `enlace_acceso_usado`: lo mismo con el enlace para entrar que, desde el
+                13-12-2026, pide con un botón en el alta quien ya tenía cuenta (antes
+                lo mandaba el alta sola). Aquí tampoco hay dónde pedir otro: se
                 entra con la contraseña o se recupera con «¿La olvidaste?». Los tres
                 textos son fijos; el valor del query solo se compara. */}
             {error ? (

@@ -431,7 +431,8 @@ describe("el camino entero, de /pricing al botón de pago", () => {
     expect(src).toContain("return pedido ? safeNextPath(pedido) : null;");
     expect(src).toContain("const nextSignup = encodeURIComponent(destino ? nextEnElIdioma(destino, locale) : `/${locale}/dashboard`);");
     expect(src).toContain("emailRedirectTo: `${window.location.origin}/auth/callback?next=${nextSignup}${anuncio}`,");
-    expect(src).toContain("emailRedirectTo: `${window.location.origin}/auth/callback?next=${nextSignup}`,");
+    // El enlace para entrar de una cuenta existente (opción D, 13-12-2026: lo manda un botón, con este destino).
+    expect(src).toContain("setRedirectDelEnlace(`${window.location.origin}/auth/callback?next=${nextSignup}`);");
   });
 });
 
