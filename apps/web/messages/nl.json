@@ -3046,7 +3046,27 @@
       "revokeBody": "De link die naar {company} is gestuurd werkt niet meer, en het domein kan opnieuw worden uitgenodigd.",
       "cancel": "Annuleren",
       "lastError": "De laatste e-mail is mislukt ({reason}).",
-      "stripeUnavailable": "De activaties konden nu niet in Stripe worden gecontroleerd."
+      "stripeUnavailable": "De activaties konden nu niet in Stripe worden gecontroleerd.",
+      "activationsNotSaved": "Stripe is gelezen, maar niet alle activaties konden worden opgeslagen. Laad de pagina zo opnieuw."
+    },
+    "renewal": {
+      "renews": "Wordt verlengd op {date}",
+      "renewsNoDate": "Wordt verlengd",
+      "willNotRenew": "Wordt niet verlengd · opgezegd op {date}",
+      "willNotRenewEnds": "Wordt niet verlengd · eindigt op {date}",
+      "willNotRenewNoDate": "Wordt niet verlengd",
+      "paid": "Verlengd · betalend · volgende verlenging op {date}",
+      "paidNoDate": "Verlengd · betalend",
+      "ended": "Beëindigd op {date}",
+      "endedNoDate": "Beëindigd",
+      "paymentPending": "Betaling openstaand",
+      "notFound": "Niet gevonden in Stripe",
+      "unavailable": "Stripe kon niet worden gelezen",
+      "summary": "Verwachte verlengingen: {count, plural, one {# bedrijf} other {# bedrijven}}",
+      "summaryNotRenewing": "Worden niet verlengd: {count}",
+      "summaryPending": "Betaling openstaand: {count}",
+      "summaryNoAmount": "{count, plural, one {# verlenging heeft geen bedrag en telt niet mee in het totaal.} other {# verlengingen hebben geen bedrag en tellen niet mee in het totaal.}}",
+      "summaryNote": "Uit Stripe gelezen bij het openen van deze pagina. Een wijziging van zojuist kan tot een minuut nodig hebben om te verschijnen. Telt alleen de geactiveerde bedrijven in deze lijst."
     },
     "status": {
       "pendiente": "In behandeling",

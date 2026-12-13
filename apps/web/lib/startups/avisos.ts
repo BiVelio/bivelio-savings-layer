@@ -287,9 +287,10 @@ const lleno = (x: unknown) => (Array.isArray(x) ? x.length > 0 : Boolean(x));
  * asientos? Un descuento (de la suscripción, de la línea o del cliente) o un
  * impuesto (automático o con tipos fijos). El programa no pone ninguno
  * (`parametrosDeLaSesion`), así que hoy es una red: si soporte añadiera uno,
- * el correo diría un importe falso.
+ * el correo diría un importe falso. La consola la usa igual para no pintar un
+ * importe de renovación que no es el que se cobrará (lib/startups/renovacion.ts).
  */
-function importeAlterado(sub: Stripe.Subscription, linea: Stripe.SubscriptionItem, cliente: Stripe.Customer): boolean {
+export function importeAlterado(sub: Stripe.Subscription, linea: Stripe.SubscriptionItem, cliente: Stripe.Customer): boolean {
   const legado = (o: object) => (o as { discount?: unknown }).discount;
   return (
     lleno(sub.discounts) ||

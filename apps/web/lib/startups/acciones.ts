@@ -24,7 +24,7 @@ import {
   type FalloDeDatos,
 } from "./consola";
 import { Conflicto, type Comunidad, type Invitacion, type Repo } from "./datos";
-import type { Activacion } from "./stripe";
+import { activacionesPorDominio, buscarActivacion, type Activacion } from "./stripe";
 
 /**
  * LAS ACCIONES DE LA CONSOLA DE STARTUPS: invitar (una o en lote), reenviar,
@@ -625,19 +625,17 @@ export async function solicitar(
  * Marca `activada` cada invitación enviada cuya empresa abrió una suscripción
  * del programa: por su vale vigente o, si fue con uno anterior (un reenvío
  * tardío) o con un enlace hecho a mano, por su dominio (una vez por empresa).
- * Devuelve la lista con los cambios ya aplicados.
+ * La regla de casado es `buscarActivacion` (./stripe), la misma con la que la
+ * consola lee después su renovación. Devuelve la lista con los cambios ya
+ * aplicados.
  */
-export async function anotarActivaciones(cx: Contexto, invitaciones: Invitacion[], activaciones: Map<string, Activacion>): Promise<Invitacion[]> {
+export async function anotarActivaciones(cx: Contexto, invitaciones: Invitacion[], activaciones: ReadonlyMap<string, Activacion>): Promise<Invitacion[]> {
   const candidatas = invitaciones.filter((i) => i.estado === "enviada");
   if (candidatas.length === 0 || activaciones.size === 0) return invitaciones;
-  const porDominio = new Map<string, { valeId: string; activacion: Activacion }>();
-  for (const [valeId, activacion] of activaciones) {
-    if (activacion.dominio && !porDominio.has(activacion.dominio)) porDominio.set(activacion.dominio, { valeId, activacion });
-  }
+  const porDominio = activacionesPorDominio(activaciones);
   const porId = new Map(invitaciones.map((i) => [i.id, i]));
   for (const inv of candidatas) {
-    const vigente = inv.vale_id ? activaciones.get(inv.vale_id) : undefined;
-    const hallada = vigente ? { valeId: inv.vale_id!, activacion: vigente } : porDominio.get(inv.dominio);
+    const hallada = buscarActivacion(inv, activaciones, porDominio);
     if (!hallada) continue;
     const hecha = await cx.repo.cambiarInvitacion(inv.id, { estado: "activada", activada_en: iso(hallada.activacion.creada * 1000) }, { estados: ["enviada"] });
     if (!hecha) continue;

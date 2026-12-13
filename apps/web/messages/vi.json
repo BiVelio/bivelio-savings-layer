@@ -3046,7 +3046,27 @@
       "revokeBody": "Liên kết đã gửi cho {company} sẽ ngừng hoạt động và có thể mời lại tên miền này.",
       "cancel": "Hủy",
       "lastError": "Email gần nhất thất bại ({reason}).",
-      "stripeUnavailable": "Hiện không thể kiểm tra các lượt kích hoạt trên Stripe."
+      "stripeUnavailable": "Hiện không thể kiểm tra các lượt kích hoạt trên Stripe.",
+      "activationsNotSaved": "Đã đọc Stripe, nhưng không thể lưu tất cả các lượt kích hoạt. Hãy tải lại trang sau giây lát."
+    },
+    "renewal": {
+      "renews": "Sẽ gia hạn ngày {date}",
+      "renewsNoDate": "Sẽ gia hạn",
+      "willNotRenew": "Sẽ không gia hạn · đã hủy ngày {date}",
+      "willNotRenewEnds": "Sẽ không gia hạn · kết thúc ngày {date}",
+      "willNotRenewNoDate": "Sẽ không gia hạn",
+      "paid": "Đã gia hạn · trả phí · lần gia hạn tiếp theo ngày {date}",
+      "paidNoDate": "Đã gia hạn · trả phí",
+      "ended": "Đã kết thúc ngày {date}",
+      "endedNoDate": "Đã kết thúc",
+      "paymentPending": "Đang chờ thanh toán",
+      "notFound": "Không tìm thấy trên Stripe",
+      "unavailable": "Không thể đọc Stripe",
+      "summary": "Gia hạn dự kiến: {count, plural, other {# công ty}}",
+      "summaryNotRenewing": "Sẽ không gia hạn: {count}",
+      "summaryPending": "Đang chờ thanh toán: {count}",
+      "summaryNoAmount": "{count, plural, other {# lần gia hạn không có số tiền và không được cộng vào tổng.}}",
+      "summaryNote": "Đọc từ Stripe khi mở trang này. Một thay đổi vừa thực hiện có thể mất tới một phút mới xuất hiện. Chỉ tính các công ty đã kích hoạt trong danh sách này."
     },
     "status": {
       "pendiente": "Đang chờ",

@@ -3046,7 +3046,27 @@
       "revokeBody": "Le lien envoyé à {company} cesse de fonctionner, et le domaine peut être invité de nouveau.",
       "cancel": "Annuler",
       "lastError": "Le dernier e-mail a échoué ({reason}).",
-      "stripeUnavailable": "Les activations n’ont pas pu être vérifiées dans Stripe pour le moment."
+      "stripeUnavailable": "Les activations n’ont pas pu être vérifiées dans Stripe pour le moment.",
+      "activationsNotSaved": "Stripe a été lu, mais toutes les activations n’ont pas pu être enregistrées. Rechargez la page dans un instant."
+    },
+    "renewal": {
+      "renews": "Renouvellement le {date}",
+      "renewsNoDate": "Sera renouvelé",
+      "willNotRenew": "Ne sera pas renouvelé · résilié le {date}",
+      "willNotRenewEnds": "Ne sera pas renouvelé · prend fin le {date}",
+      "willNotRenewNoDate": "Ne sera pas renouvelé",
+      "paid": "Renouvelé · payant · prochain renouvellement le {date}",
+      "paidNoDate": "Renouvelé · payant",
+      "ended": "Terminé le {date}",
+      "endedNoDate": "Terminé",
+      "paymentPending": "Paiement en attente",
+      "notFound": "Introuvable dans Stripe",
+      "unavailable": "Impossible de lire Stripe",
+      "summary": "Renouvellements prévus : {count, plural, one {# entreprise} other {# entreprises}}",
+      "summaryNotRenewing": "Sans renouvellement : {count}",
+      "summaryPending": "Paiement en attente : {count}",
+      "summaryNoAmount": "{count, plural, one {# renouvellement n’a pas de montant et n’est pas compté dans le total.} other {# renouvellements n’ont pas de montant et ne sont pas comptés dans le total.}}",
+      "summaryNote": "Lu dans Stripe à l’ouverture de cette page. Un changement tout récent peut mettre jusqu’à une minute à apparaître. Ne compte que les entreprises activées de cette liste."
     },
     "status": {
       "pendiente": "En attente",

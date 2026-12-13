@@ -756,10 +756,11 @@ function comprobarPlazo(senal: AbortSignal | undefined): void {
  * Todas las suscripciones del programa, hasta `tope`. `completo: false` si
  * Stripe dice que hay más (o si dice que hay más y no da por dónde seguir). Si
  * una página falla, o se agota el plazo (`senal`), LANZA: quien llama no pinta
- * nada a medias.
+ * nada a medias. Solo usa la búsqueda: la consola de startups la reutiliza
+ * (lib/startups/renovacion.ts) con un cliente que no lista sesiones.
  */
 export async function leerSuscripcionesDelPrograma(
-  stripe: StripeDelHistorial,
+  stripe: Pick<StripeDelHistorial, "subscriptions">,
   tope: number = HISTORIAL.maxSuscripciones,
   senal?: AbortSignal,
 ): Promise<{ subs: Stripe.Subscription[]; completo: boolean }> {

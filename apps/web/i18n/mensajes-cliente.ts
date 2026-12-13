@@ -77,9 +77,22 @@ export const RAMAS_DEL_CLIENTE = {
   /**
    * /dashboard/startups/consola/*: la consola de UnTwice for Startups. Va en su
    * propio tramo (y su layout mira antes quién pide) para que sus textos NO
-   * viajen en el panel de todos: solo el emisor los recibe.
+   * viajen en el panel de todos: solo el emisor los recibe. De la lista de
+   * invitaciones, las etiquetas de la renovación que ya usa el histórico del
+   * programa (sin tarjeta, en pausa, otro estado, la lectura hasta el tope):
+   * las mismas palabras, una sola traducción.
    */
-  consola: ["startupsConsola", "dashboard.copyButton", "nav.newTab"],
+  consola: [
+    "startupsConsola",
+    "dashboard.copyButton",
+    "dashboard.startups.history.willCancel",
+    "dashboard.startups.history.willBeInvoiced",
+    "dashboard.startups.history.willPause",
+    "dashboard.startups.history.statusPaused",
+    "dashboard.startups.history.statusOther",
+    "dashboard.startups.history.capped",
+    "nav.newTab",
+  ],
 } as const satisfies Record<string, readonly string[]>;
 
 export type TramoDelCliente = keyof typeof RAMAS_DEL_CLIENTE;

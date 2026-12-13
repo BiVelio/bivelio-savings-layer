@@ -3046,7 +3046,27 @@
       "revokeBody": "The link sent to {company} stops working, and the domain can be invited again.",
       "cancel": "Cancel",
       "lastError": "Last email failed ({reason}).",
-      "stripeUnavailable": "Activations couldn't be checked in Stripe just now."
+      "stripeUnavailable": "Activations couldn't be checked in Stripe just now.",
+      "activationsNotSaved": "Stripe was read, but not every activation could be saved. Reload the page in a moment."
+    },
+    "renewal": {
+      "renews": "Renews on {date}",
+      "renewsNoDate": "Will renew",
+      "willNotRenew": "Won't renew · cancelled on {date}",
+      "willNotRenewEnds": "Won't renew · ends on {date}",
+      "willNotRenewNoDate": "Won't renew",
+      "paid": "Renewed · paying · next renewal on {date}",
+      "paidNoDate": "Renewed · paying",
+      "ended": "Ended on {date}",
+      "endedNoDate": "Ended",
+      "paymentPending": "Payment pending",
+      "notFound": "Not found in Stripe",
+      "unavailable": "Couldn't read Stripe",
+      "summary": "Expected renewals: {count, plural, one {# company} other {# companies}}",
+      "summaryNotRenewing": "Won't renew: {count}",
+      "summaryPending": "Payment pending: {count}",
+      "summaryNoAmount": "{count, plural, one {# renewal has no amount and isn't added to the total.} other {# renewals have no amount and aren't added to the total.}}",
+      "summaryNote": "Read from Stripe when this page opened. A change made moments ago can take up to a minute to show up. Counts only the activated companies in this list."
     },
     "status": {
       "pendiente": "Pending",
