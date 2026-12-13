@@ -22,7 +22,8 @@
  * aún no tengas cuenta con este correo» y «Crear una cuenta», que lleva al
  * alta con la dirección ya escrita y con el `next` de siempre
  * (EnlaceConDestino). Si la cuenta sí existía, el alta ya sabe qué hacer:
- * manda un enlace para entrar sin contraseña (AuthForm, «existente»).
+ * lo dice y ofrece iniciar sesión o pedir un enlace para entrar sin
+ * contraseña (AuthForm, «existente»; desde el 13-12-2026 no lo manda sola).
  *
  * POR QUÉ LA DIRECCIÓN NO VA EN LA URL. El botón la deja en la memoria de la
  * página (`dejarCorreoParaElAlta`) justo cuando Next navega por su cuenta al

@@ -122,7 +122,7 @@ export async function GET(request: Request) {
     // UN ENLACE DE ACCESO QUE NO SE PUEDE CANJEAR (13-12-2026). Le pasa lo mismo
     // que al de registro: el filtro del correo lo gasta, o caduca. «Solicita uno
     // nuevo» no se podía cumplir, porque el login no tiene dónde pedir otro
-    // enlace de acceso (solo lo manda el alta, a quien ya tenía cuenta). Código
+    // enlace de acceso (solo lo puede pedir, en el alta, quien ya tenía cuenta). Código
     // propio, con un texto que dice la verdad y las dos salidas que sí existen:
     // la contraseña y «¿La olvidaste?». El idioma, como en las demás salidas de
     // error: el del `next`, y sin él elige next-intl.

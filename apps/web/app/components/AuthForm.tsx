@@ -17,7 +17,16 @@ import { Button } from "@/vendor/affectui/button-clean";
 import { TextField } from "@/vendor/affectui/text-field-clean";
 
 import { AccesoEnviado, MensajeDeAcceso } from "./acceso/AccesoEstado";
-import { avisoDeCuentaExistente, esAltaDeCuentaExistente, subvistaDeEnvio } from "./acceso/alta-con-cuenta";
+import {
+  ESPERA_DEL_ENLACE_MS,
+  botonDelEnlaceApagado,
+  esAltaDeCuentaExistente,
+  fraseDeCuentaExistente,
+  pasoAlVencerLaEspera,
+  pedirEnlaceDeAcceso,
+  subvistaDeEnvio,
+  type PasoDelEnlace,
+} from "./acceso/alta-con-cuenta";
 import { CampoClave } from "./acceso/CampoClave";
 import { correoDeLaConsulta, direccionSinCorreo, tomarCorreoParaElAlta } from "./acceso/correo-del-alta";
 import { EnlaceConDestino } from "./acceso/EnlaceConDestino";
@@ -54,8 +63,9 @@ function sinPartirElNombre(trozos: ReactNode): ReactNode {
  *   · `pie`: lo que va bajo el formulario (el cruce entre entrada y alta, la
  *     salida al motor open source). En la vista de recuperación, en su lugar,
  *     «← Volver a iniciar sesión».
- * Cuando ya se envió algo (la subvista «revisa tu correo») no queda nada de
- * eso: su título pasa a ser el `<h1>`.
+ * Cuando el envío terminó (la subvista «revisa tu correo», o «Ya tienes una
+ * cuenta», donde no se ha enviado nada: opción D) no queda nada de eso: su
+ * título pasa a ser el `<h1>`.
  */
 export default function AuthForm({
   mode,
@@ -80,6 +90,17 @@ export default function AuthForm({
   // enlace de reset. El cambio de contraseña se hace en /reset-password, adonde
   // lleva ese enlace tras pasar por /auth/callback.
   const [view, setView] = useState<"form" | "reset">("form");
+  // EL ENLACE PARA ENTRAR DE LA TARJETA «YA TIENES UNA CUENTA» (opción D,
+  // 13-12-2026). El alta no lo manda: lo pide la persona con un botón. Aquí se
+  // guarda en qué punto está, el texto del error si lo hubo, adónde lleva el
+  // enlace (lo que el alta calculó al enviar el formulario) y si el botón
+  // sigue apagado por la ventana de envío de Supabase.
+  const [enlace, setEnlace] = useState<{ paso: PasoDelEnlace; error?: string }>({ paso: "sin-pedir" });
+  const [redirectDelEnlace, setRedirectDelEnlace] = useState<string | null>(null);
+  const [enlaceEnEspera, setEnlaceEnEspera] = useState(false);
+  const pidiendoEnlace = useRef(false);
+  const tandaDelEnlace = useRef(0);
+  const relojDelEnlace = useRef<ReturnType<typeof setTimeout> | null>(null);
   const formulario = useRef<HTMLFormElement>(null);
   const vistaAnterior = useRef(view);
 
@@ -105,6 +126,13 @@ export default function AuthForm({
     // Con `null`, como pide Next (igual que BotonDeTema con `?tema=`).
     if (sinCorreo !== null) window.history.replaceState(null, "", sinCorreo);
   }, [mode]);
+  // El reloj del botón no sobrevive a la pantalla.
+  useEffect(
+    () => () => {
+      if (relojDelEnlace.current) clearTimeout(relojDelEnlace.current);
+    },
+    [],
+  );
   useEffect(() => {
     if (view !== "reset") return;
     const antes = document.title;
@@ -170,7 +198,8 @@ export default function AuthForm({
         // El `next` pedido va en el idioma de ESTA página (auditoría del 10-12,
         // ADS-M3): quien cambió de idioma en el alta recibe el correo, la
         // confirmación y el panel en el que eligió (next-en-el-idioma.ts). Lo
-        // usan los dos correos de esta rama: el alta y el enlace de acceso.
+        // usan los dos correos del alta: la confirmación y, si la cuenta ya
+        // existía y la persona lo pide, el enlace para entrar.
         const nextSignup = encodeURIComponent(destino ? nextEnElIdioma(destino, locale) : `/${locale}/dashboard`);
         // El clic del anuncio (`gclid`, `gbraid`, `wbraid`), si lo hay, viaja
         // en el enlace de confirmación como parámetros de primer nivel, junto
@@ -187,29 +216,26 @@ export default function AuthForm({
         if (error) throw error;
         // CUENTA EXISTENTE: Supabase no crea nada y NO envía el correo de
         // confirmación — `identities` llega vacío. Decirle «revisa tu correo» a
-        // quien olvidó su cuenta es engañoso (dueño, 2026-11-16): se le dice la
-        // verdad Y se le manda un enlace de acceso (magic link) para que entre
-        // sin recordar la contraseña. Con eso el alta SÍ deja ver que un correo
-        // tiene cuenta: es lo que se decidió ese día, y la respuesta de Supabase
-        // ya lo distinguía (`identities` vacío). Lo que impide
-        // `shouldCreateUser: false` es otra cosa: que este segundo paso cree una
-        // cuenta a nombre de alguien. El enlace solo lo recibe el dueño del
-        // buzón. La contraseña recién escrita no se guarda: la tarjeta lo dice.
+        // quien olvidó su cuenta es engañoso, así que se le dice la verdad
+        // (dueño, 2026-11-16, #569). Con eso el alta SÍ deja ver que un correo
+        // tiene cuenta: se decidió aquel día, y la respuesta de Supabase ya lo
+        // distinguía.
+        //
+        // OPCIÓN D (CEO, 13-12-2026): «LA OPCION D creo que es la mejor verdad?
+        // La otra es como que altera una posible vulnerabilidad». Cambia en
+        // parte lo del 16-11, que además mandaba aquí mismo un enlace de acceso:
+        // AQUÍ YA NO SE ENVÍA NADA. Con el envío automático, cualquiera que
+        // escribiera una dirección ajena en el alta hacía llegar un correo a
+        // ese buzón. La tarjeta ofrece «Iniciar sesión» (con el destino) y un
+        // botón, «Envíame un enlace para entrar»: el enlace solo sale si la
+        // persona lo pulsa (`pedirEnlace`, abajo). Aquí solo se guarda adónde
+        // llevaría, que es lo mismo que hasta hoy: el `next` saneado y en el
+        // idioma de la página, sin los identificadores del anuncio. La
+        // contraseña recién escrita no se guarda: la tarjeta lo dice.
         if (esAltaDeCuentaExistente(data)) {
-          const { error: otpError } = await supabase.auth.signInWithOtp({
-            email,
-            options: {
-              shouldCreateUser: false,
-              emailRedirectTo: `${window.location.origin}/auth/callback?next=${nextSignup}`,
-            },
-          });
-          // Si el envío choca con el límite de correo de Supabase, la cuenta
-          // existe igual: sale la misma tarjeta con otra frase, y no «Demasiados
-          // intentos». Ese límite no prueba que acabe de salir un correo (puede
-          // ser el tope de todo el proyecto), y la frase no lo afirma. Cualquier
-          // otro error se lanza al `catch` (acceso/alta-con-cuenta.ts).
-          const aviso = avisoDeCuentaExistente(otpError);
-          setMsg({ type: "info", text: aviso === "existingAccountLinkRecent" ? t("existingAccountLinkRecent") : t("existingAccountLoginLink") });
+          setRedirectDelEnlace(`${window.location.origin}/auth/callback?next=${nextSignup}`);
+          reiniciarEnlace();
+          setMsg({ type: "info", text: t("existingAccount") });
         } else {
           setMsg({ type: "info", text: t("checkEmail") });
         }
@@ -234,16 +260,64 @@ export default function AuthForm({
     }
   }
 
+  /** La tarjeta «Ya tienes una cuenta» empieza de cero: sin enlace pedido y con el botón encendido. */
+  function reiniciarEnlace() {
+    if (relojDelEnlace.current) clearTimeout(relojDelEnlace.current);
+    relojDelEnlace.current = null;
+    pidiendoEnlace.current = false;
+    // Una respuesta que llegue de una tarjeta anterior («Usar otro correo»
+    // mientras se enviaba) ya no pinta nada en esta.
+    tandaDelEnlace.current += 1;
+    setEnlaceEnEspera(false);
+    setEnlace({ paso: "sin-pedir" });
+  }
+
+  /**
+   * «ENVÍAME UN ENLACE PARA ENTRAR»: el único sitio desde el que sale ese
+   * correo, y solo al pulsar el botón (opción D, 13-12-2026). Mientras envía no
+   * admite otro clic. Si sale, o si Supabase dice que ahora no puede enviar
+   * otro, el botón queda apagado `ESPERA_DEL_ENLACE_MS` (la ventana de
+   * Supabase): antes de eso, otro clic solo podía devolver el límite. El límite
+   * no prueba que haya salido un correo y su frase no lo afirma
+   * (acceso/alta-con-cuenta.ts). Cualquier otro error se enseña como error y
+   * se puede reintentar.
+   */
+  async function pedirEnlace() {
+    if (!redirectDelEnlace || pidiendoEnlace.current || botonDelEnlaceApagado(enlace.paso, enlaceEnEspera)) return;
+    pidiendoEnlace.current = true;
+    const tanda = tandaDelEnlace.current;
+    setEnlace({ paso: "enviando" });
+    try {
+      const { createClient } = await import("@/lib/supabase/client");
+      const aviso = await pedirEnlaceDeAcceso(createClient().auth, email, redirectDelEnlace);
+      if (tanda !== tandaDelEnlace.current) return;
+      setEnlaceEnEspera(true);
+      // Al vencer la espera el botón se enciende, y la frase del límite («ahora
+      // mismo no podemos enviarte otro enlace») deja de ser cierta: se quita.
+      relojDelEnlace.current = setTimeout(() => {
+        setEnlaceEnEspera(false);
+        setEnlace((antes) => ({ ...antes, paso: pasoAlVencerLaEspera(antes.paso) }));
+      }, ESPERA_DEL_ENLACE_MS);
+      setEnlace({ paso: aviso === "existingAccountLinkRecent" ? "limite" : "enviado" });
+    } catch (err) {
+      if (tanda !== tandaDelEnlace.current) return;
+      setEnlace({ paso: "error", error: textoDeErrorDeAuth(err, t) });
+    } finally {
+      if (tanda === tandaDelEnlace.current) pidiendoEnlace.current = false;
+    }
+  }
+
   const enReset = view === "reset";
 
-  // QUÉ SE ENVIÓ. Los avisos de éxito —alta pendiente de confirmar, cuenta que
-  // ya existía (#569, con sus dos frases) y enlace de recuperación— dejan de
-  // ser una franja sobre un formulario que ya no sirve y pasan a ser una
-  // subvista propia. Se deduce del texto que `onSubmit` ya dejó en `msg`
+  // QUÉ PASÓ AL ENVIAR. Los avisos de éxito —alta pendiente de confirmar,
+  // cuenta que ya existía (ahí no se envió nada: opción D) y enlace de
+  // recuperación— dejan de ser una franja sobre un formulario que ya no sirve
+  // y pasan a ser una subvista propia. Se deduce del texto que `onSubmit` ya dejó en `msg`
   // (todos salen de `t`): acceso/alta-con-cuenta.ts.
   const enviado = subvistaDeEnvio(msg, t);
 
   if (enviado) {
+    const enlaceApagado = botonDelEnlaceApagado(enlace.paso, enlaceEnEspera);
     return (
       <AccesoEnviado
         icono="correo"
@@ -264,15 +338,37 @@ export default function AuthForm({
         // no es un secreto que el producto guarde; decir aquí «no existe» pide
         // consultar el Supabase compartido y es decisión del CEO
         // (acceso/correo-del-alta.ts). La tarjeta dice qué hacer si no llega
-        // nada y ofrece el alta con la dirección ya escrita. Si la cuenta sí
-        // existía, el alta manda un enlace para entrar («existente»).
+        // nada y ofrece el alta con la dirección ya escrita. Si en el alta la
+        // cuenta sí existía («existente»), no se ha enviado nada: se entra con
+        // la contraseña o se pide el enlace con el botón.
         nota={enviado === "recuperacion" ? t("resetNoAccountHint") : undefined}
         acciones={
           <>
             {enviado === "existente" ? (
-              <EnlaceConDestino a="/login" className="btn btn-ghost btn-block">
-                {t("signIn")}
-              </EnlaceConDestino>
+              <>
+                {/* Lo que pasó con el enlace PEDIDO: salió, o falló. El límite
+                    de envío no va aquí: cambia la frase de la tarjeta. */}
+                {enlace.paso === "enviado" ? <MensajeDeAcceso tipo="info">{t("existingAccountLinkSent")}</MensajeDeAcceso> : null}
+                {enlace.paso === "error" && enlace.error ? <MensajeDeAcceso tipo="error">{enlace.error}</MensajeDeAcceso> : null}
+                {/* Lo principal: entrar con la contraseña, sin perder el destino. */}
+                <EnlaceConDestino a="/login" className="btn btn-primary btn-block">
+                  {t("signIn")}
+                </EnlaceConDestino>
+                {/* `aria-disabled` y no `disabled`: el foco no se cae del botón
+                    al apagarse (como el Button de affectUI mientras carga). El
+                    clic lo para `pedirEnlace`. */}
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-block"
+                  aria-disabled={enlaceApagado || undefined}
+                  aria-busy={enlace.paso === "enviando" || undefined}
+                  onClick={pedirEnlace}
+                >
+                  {/* Mientras envía, el mismo «Un momento…» del botón del formulario:
+                      que se vea (y se oiga) que el clic ha hecho algo. */}
+                  {enlace.paso === "enviando" ? t("working") : t("existingAccountSendLink")}
+                </button>
+              </>
             ) : null}
             {enviado === "recuperacion" ? (
               <EnlaceConDestino a="/signup" correo={email} className="btn btn-ghost btn-block">
@@ -284,6 +380,7 @@ export default function AuthForm({
               className="acc-enlace"
               onClick={() => {
                 setMsg({ type: "idle", text: "" });
+                reiniciarEnlace();
                 if (enviado === "recuperacion") setView("form");
               }}
             >
@@ -292,7 +389,7 @@ export default function AuthForm({
           </>
         }
       >
-        {msg.text}
+        {enviado === "existente" ? t(fraseDeCuentaExistente(enlace.paso)) : msg.text}
       </AccesoEnviado>
     );
   }
