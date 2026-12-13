@@ -3046,7 +3046,27 @@
       "revokeBody": "El enlace enviado a {company} deja de funcionar y el dominio se puede volver a invitar.",
       "cancel": "Cancelar",
       "lastError": "El último correo falló ({reason}).",
-      "stripeUnavailable": "Ahora mismo no se han podido mirar las activaciones en Stripe."
+      "stripeUnavailable": "Ahora mismo no se han podido mirar las activaciones en Stripe.",
+      "activationsNotSaved": "Stripe se ha leído, pero no se han podido guardar todas las activaciones. Vuelve a cargar la página dentro de un momento."
+    },
+    "renewal": {
+      "renews": "Se renovará el {date}",
+      "renewsNoDate": "Se renovará",
+      "willNotRenew": "No se renovará · canceló el {date}",
+      "willNotRenewEnds": "No se renovará · termina el {date}",
+      "willNotRenewNoDate": "No se renovará",
+      "paid": "Renovada · de pago · próxima renovación el {date}",
+      "paidNoDate": "Renovada · de pago",
+      "ended": "Terminada el {date}",
+      "endedNoDate": "Terminada",
+      "paymentPending": "Cobro pendiente",
+      "notFound": "No aparece en Stripe",
+      "unavailable": "No se ha podido leer Stripe",
+      "summary": "Renovaciones previstas: {count, plural, one {# empresa} other {# empresas}}",
+      "summaryNotRenewing": "No se renovarán: {count}",
+      "summaryPending": "Cobro pendiente: {count}",
+      "summaryNoAmount": "{count, plural, one {# renovación no tiene importe y no se suma.} other {# renovaciones no tienen importe y no se suman.}}",
+      "summaryNote": "Leído de Stripe al abrir esta página. Un cambio de hace un momento puede tardar hasta un minuto en verse. Cuenta solo las empresas activadas de esta lista."
     },
     "status": {
       "pendiente": "Pendiente",

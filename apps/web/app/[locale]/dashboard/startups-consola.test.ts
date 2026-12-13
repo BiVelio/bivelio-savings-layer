@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RAMAS_DEL_CLIENTE, elegirRamas } from "@/i18n/mensajes-cliente";
 import type { StartupsEnElRail } from "@/lib/startups/consola";
 import type { Repo } from "@/lib/startups/datos";
+import type { RenovacionVisible } from "@/lib/startups/renovacion";
+import { FIN_DEL_ANO_GRATIS, S, canceladaEnElPortal, precioConTramos, precioDeLaBusqueda, suscripcionDePega } from "@/lib/startups/renovacion-de-pega";
 import { repoEnMemoria } from "@/lib/startups/repo-en-memoria";
 
 /**
@@ -41,6 +43,14 @@ const estado = vi.hoisted(() => ({
   usuario: null as null | { id: string; email: string; emailConfirmado: boolean },
   repo: null as unknown,
   busquedas: 0,
+  /** Lo que devuelve la búsqueda de Stripe de pega, y si falla. */
+  subs: [] as unknown[],
+  fallaStripe: false,
+  /** Los Prices con sus tramos que «tiene» Stripe, y cuántas veces se leen. */
+  precios: {} as Record<string, unknown>,
+  lecturasDePrecio: 0,
+  /** Stripe dice que hay más suscripciones de las que da (y no da por dónde seguir): la lectura se queda incompleta. */
+  hayMas: false,
 }));
 
 vi.mock("next-intl/server", () => ({
@@ -83,7 +93,16 @@ vi.mock("@/lib/stripe/client", () => ({
     subscriptions: {
       search: async () => {
         estado.busquedas++;
-        return { data: [], has_more: false, next_page: null };
+        if (estado.fallaStripe) throw Object.assign(new Error("Stripe de pega caído"), { type: "StripeConnectionError" });
+        return { data: estado.subs, has_more: estado.hayMas, next_page: null };
+      },
+    },
+    prices: {
+      retrieve: async (id: string) => {
+        estado.lecturasDePrecio++;
+        const precio = estado.precios[id];
+        if (!precio) throw new Error(`Price de pega desconocido: ${id}`);
+        return precio;
       },
     },
   }),
@@ -129,6 +148,11 @@ beforeEach(() => {
   estado.usuario = { ...CEO };
   estado.repo = repoEnMemoria(() => Date.now()).repo;
   estado.busquedas = 0;
+  estado.subs = [];
+  estado.fallaStripe = false;
+  estado.precios = {};
+  estado.lecturasDePrecio = 0;
+  estado.hayMas = false;
   vi.stubEnv("BVSALA_STARTUPS_CONSOLA", "");
   vi.stubEnv("LICENSE_ISSUER_EMAILS", "");
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -401,6 +425,177 @@ describe("las cuatro páginas", () => {
     expect(estado.busquedas).toBe(1);
   });
 
+  /** Tres empresas invitadas y enviadas en enero (después de la apertura), con su vale. */
+  async function tresEnviadas() {
+    vi.setSystemTime(Date.parse("2027-01-04T10:00:00Z"));
+    encender();
+    const { crearComunidad } = await import("@/lib/startups/comunidades");
+    const { invitar } = await import("@/lib/startups/acciones");
+    const repo = estado.repo as Repo;
+    const cx = { repo, enviar: async () => ({ ok: true as const }), ahora: () => Date.now(), entorno: process.env, origen: "https://app.untwice.com", esperar: async () => {}, emisorVigente: async () => true };
+    const c = await crearComunidad(cx, CEO.id, { nombre: "Socio", modo: "manual", codigo: "p01" });
+    if (!c.ok) throw new Error("no");
+    for (const [empresa, dominio] of [["Acme", "acme.io"], ["Beta", "beta.io"], ["Gamma", "gamma.io"]] as const) {
+      await invitar(cx, CEO.id, { comunidadId: c.comunidad.id, email: `ana@${dominio}`, dominio, empresa, idioma: "es" });
+    }
+    const todas = await repo.invitaciones(10);
+    const de = (dominio: string) => todas.find((i) => i.dominio === dominio)!;
+    expect(todas.map((i) => i.estado)).toEqual(["enviada", "enviada", "enviada"]);
+    return { repo, acme: de("acme.io"), beta: de("beta.io"), gamma: de("gamma.io") };
+  }
+
+  it("invitaciones: de cada activada, si se renovará (de UNA búsqueda en Stripe), y el resumen de las renovaciones arriba", async () => {
+    estado.locale = "es";
+    const { repo, acme, beta, gamma } = await tresEnviadas();
+    // Acme y Gamma ya estaban activadas; Beta se activa al abrir la página, por su dominio (pagó con otro vale).
+    for (const i of [acme, gamma]) await repo.cambiarInvitacion(i.id, { estado: "activada", activada_en: "2027-01-03T10:00:00.000Z" });
+    const precio = "price_team_de_la_pagina";
+    estado.precios = { [precio]: precioConTramos({ id: precio }) };
+    const linea = { object: "list", data: [{ id: "si", quantity: 10, current_period_end: FIN_DEL_ANO_GRATIS, price: precioDeLaBusqueda({ id: precio }) }] };
+    const meta = (dominio: string, vale: string | null) => ({ programa: "startups", socio: "p01", dominio, vale_id: vale });
+    estado.subs = [
+      suscripcionDePega({ id: "sub_acme", items: linea, metadata: meta("acme.io", acme.vale_id) }),
+      canceladaEnElPortal(S("2027-01-03T18:30:00Z"), { id: "sub_beta", items: linea, metadata: meta("beta.io", "consola_OTROVALEOTROVALEOTROVA") }),
+      suscripcionDePega({ id: "sub_gamma", status: "canceled", ended_at: S("2027-01-02T10:00:00Z"), items: linea, metadata: meta("gamma.io", gamma.vale_id) }),
+    ];
+    const eventosAntes = (await repo.eventos(1000)).length;
+
+    const arbol = await abrir("invitaciones");
+    const { ListaDeInvitaciones } = await import("./startups/consola/_consola/ListaDeInvitaciones");
+    const props = elementos(arbol, ListaDeInvitaciones)[0] as {
+      filas: { email: string; estado: string; renovacion: RenovacionVisible | null }[];
+      stripeSinLeer: boolean;
+      resumen: unknown;
+    };
+    const fila = (email: string) => props.filas.find((f) => f.email === email)!;
+    const { formatearPrecio } = await import("@/lib/format/precio");
+    const cuota = formatearPrecio("es", { amount: 129_000, currency: "eur" });
+
+    // UNA búsqueda para todo (activar y renovar) y UNA lectura del Price de Team.
+    expect(estado.busquedas).toBe(1);
+    expect(estado.lecturasDePrecio).toBe(1);
+    expect(props.stripeSinLeer).toBe(false);
+    expect(fila("ana@acme.io").renovacion).toEqual({ estado: "renews", fecha: "13 dic 2027", pedidaEl: "", importe: cuota, estadoEnStripe: "trialing" });
+    expect(fila("ana@beta.io")).toMatchObject({
+      estado: "activada",
+      renovacion: { estado: "will_not_renew", pedidaEl: "3 ene 2027", fecha: "13 dic 2027", importe: "" },
+    });
+    expect(fila("ana@gamma.io").renovacion).toMatchObject({ estado: "ended", fecha: "2 ene 2027" });
+    expect(props.resumen).toEqual({ seRenovaran: 1, importe: cuota, sinImporte: 0, noSeRenovaran: 1, cobroPendiente: 0, tope: null });
+
+    // Lo que ve quien administra, en español.
+    const html = pintar("es", "consola", createElement(ListaDeInvitaciones, props as never)).replace(/\u00a0/g, " ");
+    const plano = cuota.replace(/\u00a0/g, " ");
+    // El resumen, en trozos: si la línea se parte, ninguno empieza por «·» (el separador lo pone el CSS detrás de cada uno).
+    expect(html).toContain(`<p class="stc-renovaciones-cifras"><span>Renovaciones previstas: 1 empresa</span><span>${plano}</span><span>No se renovarán: 1</span></p>`);
+    expect(html).not.toMatch(/<span>\s*·/);
+    expect(html).toContain("Un cambio de hace un momento puede tardar hasta un minuto en verse.");
+    expect(html).not.toContain("Stripe tiene más");
+    expect(html).toContain(`Se renovará el 13 dic 2027 · ${plano}`);
+    expect(html).toContain("No se renovará · canceló el 3 ene 2027");
+    expect(html).toContain("Terminada el 2 ene 2027");
+    expect(html).not.toContain("Cobro pendiente");
+    expect(html).not.toMatch(/\bYC\b/);
+
+    // Nada nuevo en la base: solo el «activada» de Beta, que ya existía (ningún tipo de evento nuevo).
+    const despues = await repo.eventos(1000);
+    // `eventos` da los más nuevos primero.
+    expect(despues.slice(0, despues.length - eventosAntes).map((e) => e.accion)).toEqual(["activada"]);
+  });
+
+  it("⛔ si Stripe no contesta: la lista se pinta igual, cada activada lo dice con una nota discreta y no hay resumen", async () => {
+    estado.locale = "es";
+    const { repo, acme } = await tresEnviadas();
+    await repo.cambiarInvitacion(acme.id, { estado: "activada", activada_en: "2027-01-03T10:00:00.000Z" });
+    estado.fallaStripe = true;
+    const arbol = await abrir("invitaciones");
+    const { ListaDeInvitaciones } = await import("./startups/consola/_consola/ListaDeInvitaciones");
+    const props = elementos(arbol, ListaDeInvitaciones)[0] as { filas: { email: string; estado: string; renovacion: RenovacionVisible | null }[]; stripeSinLeer: boolean; resumen: unknown };
+    expect(estado.busquedas).toBe(1);
+    expect(props.stripeSinLeer).toBe(true);
+    expect(props.resumen).toBeNull();
+    expect(props.filas.find((f) => f.email === "ana@acme.io")!.renovacion).toMatchObject({ estado: "stripe_unavailable", fecha: "", importe: "" });
+    // Las enviadas no llevan renovación (solo las activadas).
+    expect(props.filas.filter((f) => f.estado === "enviada").every((f) => f.renovacion === null)).toBe(true);
+    const html = pintar("es", "consola", createElement(ListaDeInvitaciones, props as never));
+    expect(html).toContain("No se ha podido leer Stripe");
+    expect(html).not.toContain("Renovaciones previstas");
+  });
+
+  it("⛔ si Stripe contesta pero la base falla al marcar una activada: no se culpa a Stripe y lo leído (cada fila y el resumen) se enseña", async () => {
+    estado.locale = "es";
+    const { repo, acme, beta } = await tresEnviadas();
+    await repo.cambiarInvitacion(acme.id, { estado: "activada", activada_en: "2027-01-03T10:00:00.000Z" });
+    const precio = "price_team_de_la_pagina";
+    estado.precios = { [precio]: precioConTramos({ id: precio }) };
+    const linea = { object: "list", data: [{ id: "si", quantity: 10, current_period_end: FIN_DEL_ANO_GRATIS, price: precioDeLaBusqueda({ id: precio }) }] };
+    estado.subs = [
+      suscripcionDePega({ id: "sub_acme", items: linea, metadata: { programa: "startups", dominio: "acme.io", vale_id: acme.vale_id } }),
+      suscripcionDePega({ id: "sub_beta", items: linea, metadata: { programa: "startups", dominio: "beta.io", vale_id: beta.vale_id } }),
+    ];
+    // Marcar Beta como «activada» falla en la base.
+    const { FalloDeBase } = await import("@/lib/startups/datos");
+    vi.spyOn(repo, "cambiarInvitacion").mockRejectedValue(new FalloDeBase("cambiarInvitacion", null));
+    const arbol = await abrir("invitaciones");
+    const { ListaDeInvitaciones } = await import("./startups/consola/_consola/ListaDeInvitaciones");
+    const props = elementos(arbol, ListaDeInvitaciones)[0] as {
+      filas: { email: string; estado: string; renovacion: RenovacionVisible | null }[];
+      stripeSinLeer: boolean;
+      activacionesSinGuardar: boolean;
+      resumen: { seRenovaran: number } | null;
+    };
+    expect(estado.busquedas).toBe(1);
+    expect(props.stripeSinLeer).toBe(false);
+    expect(props.activacionesSinGuardar).toBe(true);
+    expect(props.filas.find((f) => f.email === "ana@acme.io")!.renovacion).toMatchObject({ estado: "renews", fecha: "13 dic 2027" });
+    // Beta sigue «enviada» en esta carga (la base no la guardó): sin renovación, y fuera del resumen.
+    expect(props.filas.find((f) => f.email === "ana@beta.io")).toMatchObject({ estado: "enviada", renovacion: null });
+    expect(props.resumen).toMatchObject({ seRenovaran: 1, tope: null });
+    const html = pintar("es", "consola", createElement(ListaDeInvitaciones, props as never));
+    expect(html).toContain("no se han podido guardar todas las activaciones");
+    expect(html).not.toContain("no se han podido mirar las activaciones en Stripe");
+    expect(html).toContain("Renovaciones previstas: 1 empresa");
+  });
+
+  it("⛔ si Stripe tiene más suscripciones del programa de las que se leen: una activada que no está entre las leídas NO dice «No aparece», y el resumen avisa", async () => {
+    estado.locale = "es";
+    const { repo, acme, gamma } = await tresEnviadas();
+    for (const i of [acme, gamma]) await repo.cambiarInvitacion(i.id, { estado: "activada", activada_en: "2027-01-03T10:00:00.000Z" });
+    estado.hayMas = true;
+    estado.subs = [suscripcionDePega({ id: "sub_acme", metadata: { programa: "startups", dominio: "acme.io", vale_id: acme.vale_id } })];
+    const arbol = await abrir("invitaciones");
+    const { ListaDeInvitaciones } = await import("./startups/consola/_consola/ListaDeInvitaciones");
+    const props = elementos(arbol, ListaDeInvitaciones)[0] as {
+      filas: { email: string; renovacion: RenovacionVisible | null }[];
+      stripeSinLeer: boolean;
+      resumen: { tope: number | null } | null;
+    };
+    expect(props.stripeSinLeer).toBe(false);
+    expect(props.filas.find((f) => f.email === "ana@acme.io")!.renovacion).toMatchObject({ estado: "renews" });
+    expect(props.filas.find((f) => f.email === "ana@gamma.io")!.renovacion).toMatchObject({ estado: "stripe_unavailable" });
+    expect(props.resumen).toMatchObject({ tope: 500 });
+    const html = pintar("es", "consola", createElement(ListaDeInvitaciones, props as never));
+    expect(html).toContain("Solo se muestran las primeras 500 suscripciones: Stripe tiene más.");
+    expect(html).not.toContain("No aparece en Stripe");
+  });
+
+  it("sin nada enviado ni activado, Stripe ni se mira (el coste: cero búsquedas)", async () => {
+    encender();
+    const { crearComunidad } = await import("@/lib/startups/comunidades");
+    const { invitar } = await import("@/lib/startups/acciones");
+    const cx = { repo: estado.repo as Repo, enviar: async () => ({ ok: true as const }), ahora: () => Date.now(), entorno: process.env, origen: "https://app.untwice.com", esperar: async () => {}, emisorVigente: async () => true };
+    const c = await crearComunidad(cx, CEO.id, { nombre: "Socio", modo: "manual", codigo: "p01" });
+    if (!c.ok) throw new Error("no");
+    // En diciembre, una empresa real queda programada (D8).
+    await invitar(cx, CEO.id, { comunidadId: c.comunidad.id, email: "ana@acme.io", dominio: "acme.io", empresa: "Acme", idioma: "en" });
+    const arbol = await abrir("invitaciones");
+    const { ListaDeInvitaciones } = await import("./startups/consola/_consola/ListaDeInvitaciones");
+    const props = elementos(arbol, ListaDeInvitaciones)[0] as { filas: { estado: string; renovacion: unknown }[]; resumen: unknown };
+    expect(props.filas.map((f) => [f.estado, f.renovacion])).toEqual([["programada", null]]);
+    expect(props.resumen).toBeNull();
+    expect(estado.busquedas).toBe(0);
+  });
+
   it("comunidades: el enlace privado se enseña (derivado, en app.untwice.com) y no lleva el nombre; el código se corrige solo sin invitaciones", async () => {
     encender();
     const { crearComunidad } = await import("@/lib/startups/comunidades");
@@ -477,10 +672,41 @@ describe("los componentes de la consola, en los 12 idiomas y solo con su tramo",
     enviada: "12 Dec 2026",
     caduca: "26 Dec 2026",
     activada: "13 Dec 2026",
+    renovacion: null as RenovacionVisible | null,
     ultimoError: i === 0 ? "resend_429" : null,
     puedeReenviar: true,
     puedeRevocar: true,
   }));
+  /** Una activada por cada señal de la renovación (las fechas e importes, ya formateados en el servidor). */
+  const RENOVACIONES: RenovacionVisible[] = (
+    [
+      ["renews", "13 Dec 2027", "", "€1,290"],
+      ["renews", "", "", ""],
+      ["will_not_renew", "13 Dec 2027", "13 Dec 2026", ""],
+      ["will_not_renew", "13 Dec 2027", "", ""],
+      ["paid_will_not_renew", "", "", ""],
+      ["auto_cancel", "13 Dec 2027", "", ""],
+      ["invoice", "13 Dec 2027", "", ""],
+      ["will_pause", "13 Dec 2027", "", ""],
+      ["paid", "13 Dec 2028", "", "€1,290"],
+      ["paid", "", "", ""],
+      ["payment_pending", "", "", ""],
+      ["paused", "", "", ""],
+      ["ended", "2 Jan 2027", "", ""],
+      ["ended", "", "", ""],
+      ["other", "", "", ""],
+      ["not_found", "", "", ""],
+      ["stripe_unavailable", "", "", ""],
+    ] as const
+  ).map(([estadoDeLaRenovacion, fecha, pedidaEl, importe]) => ({ estado: estadoDeLaRenovacion, fecha, pedidaEl, importe, estadoEnStripe: "algo_nuevo" }));
+  const ACTIVADAS = RENOVACIONES.map((renovacion, i) => ({
+    ...FILAS[4]!,
+    id: `00000000-0000-4000-8000-0000000001${String(i).padStart(2, "0")}`,
+    renovacion,
+  }));
+  const RESUMEN = { seRenovaran: 2, importe: "€2,580", sinImporte: 1, noSeRenovaran: 3, cobroPendiente: 1, tope: 500 };
+  /** Lo que React escribe en el HTML de un texto. */
+  const enHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
 
   it.each(LOCALES)("%s", async (loc) => {
     const { InvitarStartup } = await import("./startups/consola/_consola/InvitarStartup");
@@ -499,6 +725,51 @@ describe("los componentes de la consola, en los 12 idiomas y solo con su tramo",
 
     const lista = pintar(loc, "consola", createElement(ListaDeInvitaciones, { filas: FILAS, stripeSinLeer: true }));
     for (const e of Object.values(m.status as unknown as Record<string, string>)) expect(lista).toContain(e.replace(/'/g, "&#x27;"));
+
+    // La renovación de cada activada y el resumen, en su idioma (con las etiquetas que ya usa el histórico).
+    const conRenovacion = pintar(
+      loc,
+      "consola",
+      createElement(ListaDeInvitaciones, { filas: ACTIVADAS, stripeSinLeer: false, activacionesSinGuardar: true, resumen: RESUMEN }),
+    );
+    const t = createTranslator({ locale: loc, messages: mensajesDe(loc), namespace: "startupsConsola" as never, onError: lanzar }) as unknown as (k: string, v?: Record<string, unknown>) => string;
+    const h = createTranslator({ locale: loc, messages: mensajesDe(loc), namespace: "dashboard.startups.history" as never, onError: lanzar }) as unknown as (
+      k: string,
+      v?: Record<string, unknown>,
+    ) => string;
+    const esperados = [
+      `${t("renewal.renews", { date: "13 Dec 2027" })} · €1,290`,
+      t("renewal.renewsNoDate"),
+      t("renewal.willNotRenew", { date: "13 Dec 2026" }),
+      t("renewal.willNotRenewEnds", { date: "13 Dec 2027" }),
+      t("renewal.willNotRenewNoDate"),
+      h("willCancel"),
+      h("willBeInvoiced", { date: "13 Dec 2027" }),
+      h("willPause"),
+      `${t("renewal.paid", { date: "13 Dec 2028" })} · €1,290`,
+      t("renewal.paidNoDate"),
+      t("renewal.paymentPending"),
+      h("statusPaused"),
+      t("renewal.ended", { date: "2 Jan 2027" }),
+      t("renewal.endedNoDate"),
+      h("statusOther", { status: "algo_nuevo" }),
+      t("renewal.notFound"),
+      t("renewal.unavailable"),
+      t("renewal.summary", { count: 2 }),
+      t("renewal.summaryNotRenewing", { count: 3 }),
+      t("renewal.summaryPending", { count: 1 }),
+      h("capped", { max: 500 }),
+      t("list.activationsNotSaved"),
+      t("renewal.summaryNoAmount", { count: 1 }),
+      t("renewal.summaryNote"),
+    ];
+    for (const e of esperados) expect(conRenovacion, e).toContain(enHtml(e));
+    // El resumen, un trozo por cifra (el separador va en el CSS, detrás de cada una).
+    expect(conRenovacion).toContain(
+      `<p class="stc-renovaciones-cifras"><span>${enHtml(t("renewal.summary", { count: 2 }))}</span><span>€2,580</span><span>${enHtml(t("renewal.summaryNotRenewing", { count: 3 }))}</span><span>${enHtml(t("renewal.summaryPending", { count: 1 }))}</span></p>`,
+    );
+    // Ni un «YC» en lo que se pinta.
+    expect(conRenovacion).not.toMatch(/\bYC\b/);
     expect(pintar(loc, "consola", createElement(ListaDeInvitaciones, { filas: [], stripeSinLeer: false }))).toContain(m.list!.empty!.replace(/'/g, "&#x27;"));
 
     const cola = pintar(

@@ -3046,7 +3046,27 @@
       "revokeBody": "L’enllaç enviat a {company} deixa de funcionar i el domini es pot tornar a convidar.",
       "cancel": "Cancel·lar",
       "lastError": "L’últim correu ha fallat ({reason}).",
-      "stripeUnavailable": "Ara mateix no s’han pogut consultar les activacions a Stripe."
+      "stripeUnavailable": "Ara mateix no s’han pogut consultar les activacions a Stripe.",
+      "activationsNotSaved": "S’ha llegit Stripe, però no s’han pogut desar totes les activacions. Torna a carregar la pàgina d’aquí a un moment."
+    },
+    "renewal": {
+      "renews": "Es renovarà el {date}",
+      "renewsNoDate": "Es renovarà",
+      "willNotRenew": "No es renovarà · va cancel·lar el {date}",
+      "willNotRenewEnds": "No es renovarà · acaba el {date}",
+      "willNotRenewNoDate": "No es renovarà",
+      "paid": "Renovada · de pagament · propera renovació el {date}",
+      "paidNoDate": "Renovada · de pagament",
+      "ended": "Acabada el {date}",
+      "endedNoDate": "Acabada",
+      "paymentPending": "Cobrament pendent",
+      "notFound": "No apareix a Stripe",
+      "unavailable": "No s’ha pogut llegir Stripe",
+      "summary": "Renovacions previstes: {count, plural, one {# empresa} other {# empreses}}",
+      "summaryNotRenewing": "No es renovaran: {count}",
+      "summaryPending": "Cobrament pendent: {count}",
+      "summaryNoAmount": "{count, plural, one {# renovació no té import i no se suma.} other {# renovacions no tenen import i no se sumen.}}",
+      "summaryNote": "Llegit de Stripe en obrir aquesta pàgina. Un canvi de fa un moment pot trigar fins a un minut a aparèixer. Només compta les empreses activades d’aquesta llista."
     },
     "status": {
       "pendiente": "Pendent",

@@ -2,8 +2,16 @@ import { NextResponse } from "next/server";
 
 import { estadoVisible, filaCsv } from "@/lib/startups/consola";
 import { repoDeSupabase } from "@/lib/startups/datos";
+import {
+  COLUMNAS_CSV_DE_LA_RENOVACION,
+  columnasCsvDeLaRenovacion,
+  leerElProgramaEnStripe,
+  renovacionDeLaInvitacion,
+  type ProgramaEnStripe,
+} from "@/lib/startups/renovacion";
 import { noExiste, siFallaLaBase } from "@/lib/startups/rutas";
 import { emisorDeLaPeticion } from "@/lib/startups/servidor";
+import { getStripe } from "@/lib/stripe/client";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -12,6 +20,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * `link_expires_on`, `vale_id`…). Solo el emisor con la consola encendida;
  * para todos los demás, 404. Cada valor pasa por `valorCsv`: lo que escribe un
  * tercero (la empresa) no se ejecuta como fórmula al abrirlo.
+ *
+ * LA RENOVACIÓN (el CEO, 13-12-2026: saber si se ingresará el año siguiente):
+ * de cada invitación activada, `renewal_status`, `renews_on`,
+ * `renewal_amount_eur` y `cancel_requested_on`, de UNA lectura de Stripe en
+ * solo lectura y solo si hay alguna activada (lib/startups/renovacion.ts, la
+ * misma de la lista). Si Stripe no contesta, el fichero sale igual, con
+ * `stripe_unavailable` en esas filas. Aquí no se escribe nada.
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,6 +45,7 @@ const COLUMNAS = [
   "activation_date",
   "revoked_on",
   "last_error",
+  ...COLUMNAS_CSV_DE_LA_RENOVACION,
 ];
 
 export async function GET(): Promise<NextResponse> {
@@ -41,6 +57,14 @@ export async function GET(): Promise<NextResponse> {
     const [invitaciones, comunidades] = await Promise.all([repo.todasLasInvitaciones(), repo.comunidades()]);
     const codigo = new Map(comunidades.map((c) => [c.id, c.codigo]));
     const ahora = Date.now();
+    let programa: ProgramaEnStripe | null = null;
+    if (invitaciones.some((i) => i.estado === "activada")) {
+      try {
+        programa = await leerElProgramaEnStripe(getStripe(), ahora);
+      } catch (err) {
+        console.error("[startups/consola/exportar] no se pudo leer Stripe", { error: err instanceof Error ? err.name : "desconocido" });
+      }
+    }
     const filas = invitaciones.map((i) =>
       filaCsv([
         i.creada_en,
@@ -56,6 +80,7 @@ export async function GET(): Promise<NextResponse> {
         i.activada_en ?? "",
         i.revocada_en ?? "",
         i.ultimo_error ?? "",
+        ...columnasCsvDeLaRenovacion(renovacionDeLaInvitacion(i, programa)),
       ]),
     );
     const csv = [filaCsv(COLUMNAS), ...filas].join("\r\n") + "\r\n";

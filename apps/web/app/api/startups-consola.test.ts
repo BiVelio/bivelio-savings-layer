@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { CorreoCompuesto } from "@/lib/correo/invitacion";
 import type { Repo } from "@/lib/startups/datos";
+import { FIN_DEL_ANO_GRATIS, S, canceladaEnElPortal, precioConTramos, precioDeLaBusqueda, suscripcionDePega } from "@/lib/startups/renovacion-de-pega";
 import { repoEnMemoria } from "@/lib/startups/repo-en-memoria";
 import { tokenVigente } from "@/lib/startups/consola";
 
@@ -32,6 +33,13 @@ const estado = vi.hoisted(() => ({
   repo: null as unknown,
   aperturasDeLaBase: 0,
   enviados: [] as { correo: unknown; destinatario: string }[],
+  /** Stripe de pega (la exportación lee la renovación): lo que devuelve la búsqueda, si falla y cuántas veces se busca. */
+  subs: [] as unknown[],
+  precios: {} as Record<string, unknown>,
+  fallaStripe: false,
+  busquedas: 0,
+  /** Stripe dice que hay más de las que da (sin por dónde seguir): la lectura queda incompleta. */
+  hayMas: false,
 }));
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -52,6 +60,23 @@ vi.mock("@/lib/supabase/admin", () => ({
 vi.mock("@/lib/startups/datos", async (original) => ({
   ...(await original<typeof import("@/lib/startups/datos")>()),
   repoDeSupabase: () => estado.repo,
+}));
+vi.mock("@/lib/stripe/client", () => ({
+  getStripe: () => ({
+    subscriptions: {
+      search: async () => {
+        estado.busquedas++;
+        if (estado.fallaStripe) throw Object.assign(new Error("Stripe de pega caído"), { type: "StripeConnectionError" });
+        return { data: estado.subs, has_more: estado.hayMas, next_page: null };
+      },
+    },
+    prices: {
+      retrieve: async (id: string) => {
+        if (!estado.precios[id]) throw new Error(`Price de pega desconocido: ${id}`);
+        return estado.precios[id];
+      },
+    },
+  }),
 }));
 vi.mock("@/lib/correo/startups", async (original) => ({
   ...(await original<typeof import("@/lib/correo/startups")>()),
@@ -99,6 +124,11 @@ beforeEach(() => {
   estado.repo = repoEnMemoria(() => Date.now()).repo;
   estado.aperturasDeLaBase = 0;
   estado.enviados = [];
+  estado.subs = [];
+  estado.precios = {};
+  estado.fallaStripe = false;
+  estado.busquedas = 0;
+  estado.hayMas = false;
   vi.stubEnv("BVSALA_STARTUPS_CONSOLA", "");
   vi.stubEnv("LICENSE_ISSUER_EMAILS", "");
   vi.spyOn(console, "info").mockImplementation(() => {});
@@ -275,10 +305,62 @@ describe("encendida: solo el emisor", () => {
     expect(res.headers.get("cache-control")).toBe("no-store");
     const csv = await res.text();
     expect(csv.split("\r\n")[0]).toBe(
-      "created_on,partner_code,company,domain,email,status,link_sent_on,link_expires_on,vale_id,sends,activation_date,revoked_on,last_error",
+      "created_on,partner_code,company,domain,email,status,link_sent_on,link_expires_on,vale_id,sends,activation_date,revoked_on,last_error,renewal_status,renews_on,renewal_amount_eur,cancel_requested_on",
     );
     expect(csv).toContain(`"'=HYPERLINK(""http://x"",""y"")"`);
     expect(csv).toContain(",p01,");
+    // Ninguna activada: ni se mira Stripe, y las columnas de la renovación van vacías.
+    expect(estado.busquedas).toBe(0);
+    expect(csv.split("\r\n")[1]).toMatch(/,,,,$/);
+  });
+
+  it("exportar: de cada activada, si se renovará (fecha e importe) o cuándo pidió la baja, de UNA lectura de Stripe; si Stripe cae, el fichero sale igual", async () => {
+    vi.setSystemTime(Date.parse("2027-01-04T10:00:00Z"));
+    const c = await post("comunidades", { accion: "crear", nombre: "Socio", modo: "manual", codigo: "p01" });
+    const comunidadId = (c.cuerpo.comunidad as { id: string }).id;
+    for (const dominio of ["acme.io", "beta.io", "gamma.io"]) {
+      await post("invitaciones", { accion: "invitar", comunidadId, email: `ana@${dominio}`, dominio, empresa: dominio, idioma: "es" });
+    }
+    const repo = estado.repo as Repo;
+    const todas = await repo.invitaciones(10);
+    const de = (dominio: string) => todas.find((i) => i.dominio === dominio)!;
+    // Acme y Beta, activadas; Gamma sigue enviada (la exportación no escribe: no la marca).
+    for (const d of ["acme.io", "beta.io"]) await repo.cambiarInvitacion(de(d).id, { estado: "activada", activada_en: "2027-01-03T10:00:00.000Z" });
+    estado.precios = { price_team_csv: precioConTramos({ id: "price_team_csv" }) };
+    const linea = { object: "list", data: [{ id: "si", quantity: 10, current_period_end: FIN_DEL_ANO_GRATIS, price: precioDeLaBusqueda({ id: "price_team_csv" }) }] };
+    estado.subs = [
+      suscripcionDePega({ id: "sub_acme", items: linea, metadata: { programa: "startups", dominio: "acme.io", vale_id: de("acme.io").vale_id } }),
+      // Beta: por su dominio, y cancelada en el portal con la facturación flexible.
+      canceladaEnElPortal(S("2027-01-03T18:30:00Z"), { id: "sub_beta", items: linea, metadata: { programa: "startups", dominio: "beta.io", vale_id: "manual_OTRO" } }),
+      suscripcionDePega({ id: "sub_gamma", items: linea, metadata: { programa: "startups", dominio: "gamma.io", vale_id: de("gamma.io").vale_id } }),
+    ];
+    const eventosAntes = (await repo.eventos(1000)).length;
+    const { GET } = await import("./startups/consola/exportar/route");
+    const filaDe = (csv: string, dominio: string) => csv.split("\r\n").find((l) => l.includes(`,ana@${dominio},`))!;
+
+    const csv = await (await GET()).text();
+    expect(estado.busquedas).toBe(1);
+    expect(filaDe(csv, "acme.io")).toMatch(/,activada,.*,renews,2027-12-13,1290\.00,$/);
+    expect(filaDe(csv, "beta.io")).toMatch(/,activada,.*,will_not_renew,,,2027-01-03$/);
+    expect(filaDe(csv, "gamma.io")).toMatch(/,enviada,.*,,,,$/);
+    // Solo lectura: ni un evento más en la base.
+    expect((await repo.eventos(1000)).length).toBe(eventosAntes);
+
+    estado.fallaStripe = true;
+    const res = await GET();
+    expect(res.status).toBe(200);
+    const sinStripe = await res.text();
+    expect(filaDe(sinStripe, "acme.io")).toMatch(/,stripe_unavailable,,,$/);
+    expect(filaDe(sinStripe, "gamma.io")).toMatch(/,,,,$/);
+
+    // Stripe tiene más de las que se leen y la de Acme no está entre las leídas: «stripe_unavailable», nunca «not_found».
+    estado.fallaStripe = false;
+    estado.hayMas = true;
+    estado.subs = estado.subs.filter((x) => (x as { id: string }).id !== "sub_acme");
+    const incompleto = await (await GET()).text();
+    expect(filaDe(incompleto, "acme.io")).toMatch(/,stripe_unavailable,,,$/);
+    expect(incompleto).not.toContain("not_found");
+    expect(filaDe(incompleto, "beta.io")).toMatch(/,will_not_renew,,,2027-01-03$/);
   });
 });
 

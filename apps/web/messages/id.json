@@ -3046,7 +3046,27 @@
       "revokeBody": "Tautan yang dikirim ke {company} berhenti berfungsi, dan domainnya bisa diundang lagi.",
       "cancel": "Batal",
       "lastError": "Email terakhir gagal ({reason}).",
-      "stripeUnavailable": "Aktivasi tidak dapat diperiksa di Stripe saat ini."
+      "stripeUnavailable": "Aktivasi tidak dapat diperiksa di Stripe saat ini.",
+      "activationsNotSaved": "Stripe sudah dibaca, tetapi tidak semua aktivasi dapat disimpan. Muat ulang halaman sebentar lagi."
+    },
+    "renewal": {
+      "renews": "Akan diperpanjang pada {date}",
+      "renewsNoDate": "Akan diperpanjang",
+      "willNotRenew": "Tidak akan diperpanjang · dibatalkan pada {date}",
+      "willNotRenewEnds": "Tidak akan diperpanjang · berakhir pada {date}",
+      "willNotRenewNoDate": "Tidak akan diperpanjang",
+      "paid": "Diperpanjang · berbayar · perpanjangan berikutnya pada {date}",
+      "paidNoDate": "Diperpanjang · berbayar",
+      "ended": "Berakhir pada {date}",
+      "endedNoDate": "Berakhir",
+      "paymentPending": "Pembayaran tertunda",
+      "notFound": "Tidak ditemukan di Stripe",
+      "unavailable": "Stripe tidak dapat dibaca",
+      "summary": "Perpanjangan yang diperkirakan: {count, plural, other {# perusahaan}}",
+      "summaryNotRenewing": "Tidak akan diperpanjang: {count}",
+      "summaryPending": "Pembayaran tertunda: {count}",
+      "summaryNoAmount": "{count, plural, other {# perpanjangan tidak memiliki jumlah dan tidak ditambahkan ke total.}}",
+      "summaryNote": "Dibaca dari Stripe saat halaman ini dibuka. Perubahan yang baru saja dibuat bisa memerlukan hingga satu menit untuk muncul. Hanya menghitung perusahaan yang sudah diaktifkan dalam daftar ini."
     },
     "status": {
       "pendiente": "Tertunda",

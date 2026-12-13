@@ -3046,7 +3046,27 @@
       "revokeBody": "Der an {company} gesendete Link funktioniert nicht mehr, und die Domain kann erneut eingeladen werden.",
       "cancel": "Abbrechen",
       "lastError": "Die letzte E-Mail ist fehlgeschlagen ({reason}).",
-      "stripeUnavailable": "Die Aktivierungen konnten gerade nicht in Stripe geprüft werden."
+      "stripeUnavailable": "Die Aktivierungen konnten gerade nicht in Stripe geprüft werden.",
+      "activationsNotSaved": "Stripe wurde gelesen, aber nicht alle Aktivierungen konnten gespeichert werden. Lade die Seite gleich noch einmal."
+    },
+    "renewal": {
+      "renews": "Verlängert sich am {date}",
+      "renewsNoDate": "Verlängert sich",
+      "willNotRenew": "Keine Verlängerung · gekündigt am {date}",
+      "willNotRenewEnds": "Keine Verlängerung · endet am {date}",
+      "willNotRenewNoDate": "Keine Verlängerung",
+      "paid": "Verlängert · zahlend · nächste Verlängerung am {date}",
+      "paidNoDate": "Verlängert · zahlend",
+      "ended": "Beendet am {date}",
+      "endedNoDate": "Beendet",
+      "paymentPending": "Zahlung ausstehend",
+      "notFound": "In Stripe nicht gefunden",
+      "unavailable": "Stripe konnte nicht gelesen werden",
+      "summary": "Erwartete Verlängerungen: {count, plural, one {# Unternehmen} other {# Unternehmen}}",
+      "summaryNotRenewing": "Ohne Verlängerung: {count}",
+      "summaryPending": "Zahlung ausstehend: {count}",
+      "summaryNoAmount": "{count, plural, one {# Verlängerung hat keinen Betrag und wird nicht mitgerechnet.} other {# Verlängerungen haben keinen Betrag und werden nicht mitgerechnet.}}",
+      "summaryNote": "Beim Öffnen dieser Seite aus Stripe gelesen. Eine gerade erst gemachte Änderung kann bis zu einer Minute brauchen, bis sie erscheint. Zählt nur die aktivierten Unternehmen dieser Liste."
     },
     "status": {
       "pendiente": "Ausstehend",

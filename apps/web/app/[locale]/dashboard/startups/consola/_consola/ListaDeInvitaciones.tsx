@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
+import type { EstadoDeRenovacionVisible, RenovacionVisible, ResumenVisible } from "@/lib/startups/renovacion";
 import { Badge, type BadgeTone } from "@/vendor/affectui/badge-clean";
 import { DataTable } from "@/vendor/affectui/data-table-clean";
 import { AlertDialog } from "@/vendor/affectui/dialog";
@@ -22,6 +23,8 @@ export interface FilaDeInvitacion {
   enviada: string;
   caduca: string;
   activada: string;
+  /** Solo de las activadas: qué pasará al acabar su periodo, leído de Stripe (lib/startups/renovacion.ts). */
+  renovacion: RenovacionVisible | null;
   ultimoError: string | null;
   puedeReenviar: boolean;
   puedeRevocar: boolean;
@@ -37,6 +40,27 @@ export const TONO_DEL_ESTADO: Record<FilaDeInvitacion["estado"], BadgeTone> = {
   revocada: "neutral",
 };
 
+/**
+ * El tono de la señal de la renovación: la que se renovará, en azul; la que
+ * no se renovará porque pidió la baja, en ámbar (un aviso, no una alarma); lo
+ * que ya no cuenta (sin tarjeta, en pausa, terminada), en gris; un cobro sin
+ * pagar, en rojo. Sin lectura de Stripe no hay insignia: una nota discreta.
+ */
+export const TONO_DE_LA_RENOVACION: Record<Exclude<EstadoDeRenovacionVisible, "stripe_unavailable">, BadgeTone> = {
+  renews: "info",
+  will_not_renew: "warning",
+  paid_will_not_renew: "warning",
+  auto_cancel: "neutral",
+  invoice: "warning",
+  will_pause: "neutral",
+  paid: "success",
+  payment_pending: "danger",
+  paused: "neutral",
+  ended: "neutral",
+  other: "neutral",
+  not_found: "neutral",
+};
+
 const RUTA = "/api/startups/consola/invitaciones";
 
 /**
@@ -44,10 +68,24 @@ const RUTA = "/api/startups/consola/invitaciones";
  * (pendiente → programada → enviando → enviada → activada | caducada |
  * revocada) y las dos acciones: reenviar (vale nuevo: solo ese vale) y revocar
  * (con confirmación). «Activada» la mira el servidor en Stripe al abrir la
- * página.
+ * página, y con ella si se renovará; arriba, el resumen de las renovaciones
+ * (`resumen`, solo con cifras de Stripe).
  */
-export function ListaDeInvitaciones({ filas, stripeSinLeer }: { filas: FilaDeInvitacion[]; stripeSinLeer: boolean }) {
+export function ListaDeInvitaciones({
+  filas,
+  stripeSinLeer,
+  activacionesSinGuardar = false,
+  resumen = null,
+}: {
+  filas: FilaDeInvitacion[];
+  stripeSinLeer: boolean;
+  /** Stripe se leyó, pero la base no guardó todas las activaciones (la renovación de las ya activadas sí se enseña). */
+  activacionesSinGuardar?: boolean;
+  resumen?: ResumenVisible | null;
+}) {
   const t = useTranslations("startupsConsola");
+  // Las etiquetas que ya usa el histórico del programa (/dashboard/startups) para lo que no es ni renovar ni la baja.
+  const h = useTranslations("dashboard.startups.history");
   const router = useRouter();
   const [ocupada, setOcupada] = useState<string | null>(null);
   const [aRevocar, setARevocar] = useState<FilaDeInvitacion | null>(null);
@@ -75,6 +113,42 @@ export function ListaDeInvitaciones({ filas, stripeSinLeer }: { filas: FilaDeInv
     router.refresh();
   }
 
+  /** La señal de la renovación de una activada, en palabras (el importe, detrás). */
+  function textoDeLaRenovacion(r: RenovacionVisible): string {
+    const conImporte = (texto: string) => (r.importe ? `${texto} · ${r.importe}` : texto);
+    switch (r.estado) {
+      case "renews":
+        return conImporte(r.fecha ? t("renewal.renews", { date: r.fecha }) : t("renewal.renewsNoDate"));
+      case "will_not_renew":
+      case "paid_will_not_renew":
+        return r.pedidaEl
+          ? t("renewal.willNotRenew", { date: r.pedidaEl })
+          : r.fecha
+            ? t("renewal.willNotRenewEnds", { date: r.fecha })
+            : t("renewal.willNotRenewNoDate");
+      case "auto_cancel":
+        return h("willCancel");
+      case "invoice":
+        return h("willBeInvoiced", { date: r.fecha });
+      case "will_pause":
+        return h("willPause");
+      case "paid":
+        return conImporte(r.fecha ? t("renewal.paid", { date: r.fecha }) : t("renewal.paidNoDate"));
+      case "payment_pending":
+        return t("renewal.paymentPending");
+      case "paused":
+        return h("statusPaused");
+      case "ended":
+        return r.fecha ? t("renewal.ended", { date: r.fecha }) : t("renewal.endedNoDate");
+      case "not_found":
+        return t("renewal.notFound");
+      case "stripe_unavailable":
+        return t("renewal.unavailable");
+      default:
+        return h("statusOther", { status: r.estadoEnStripe });
+    }
+  }
+
   return (
     <div className="pfc-tarjeta equipo-card">
       <div className="equipo-head">
@@ -89,6 +163,25 @@ export function ListaDeInvitaciones({ filas, stripeSinLeer }: { filas: FilaDeInv
         <p className="ck-note" role="status">
           {t("list.stripeUnavailable")}
         </p>
+      ) : null}
+      {activacionesSinGuardar ? (
+        <p className="ck-note" role="status">
+          {t("list.activationsNotSaved")}
+        </p>
+      ) : null}
+      {resumen ? (
+        <div className="stc-renovaciones">
+          {/* Cada cifra es su propio trozo: al partirse la línea, ninguna empieza por el separador (lo pone el CSS detrás de cada una). */}
+          <p className="stc-renovaciones-cifras">
+            <span>{t("renewal.summary", { count: resumen.seRenovaran })}</span>
+            <span>{resumen.importe}</span>
+            <span>{t("renewal.summaryNotRenewing", { count: resumen.noSeRenovaran })}</span>
+            {resumen.cobroPendiente > 0 ? <span>{t("renewal.summaryPending", { count: resumen.cobroPendiente })}</span> : null}
+          </p>
+          {resumen.sinImporte > 0 ? <p className="ck-note">{t("renewal.summaryNoAmount", { count: resumen.sinImporte })}</p> : null}
+          {resumen.tope !== null ? <p className="ck-note">{h("capped", { max: resumen.tope })}</p> : null}
+          <p className="ck-note">{t("renewal.summaryNote")}</p>
+        </div>
       ) : null}
       {mensaje ? (
         <p className={`equipo-msg ${mensaje.tipo}`} role={mensaje.tipo === "error" ? "alert" : "status"}>
@@ -133,6 +226,17 @@ export function ListaDeInvitaciones({ filas, stripeSinLeer }: { filas: FilaDeInv
                         ? `${t("list.sentOn", { date: f.enviada })} · ${t("list.expiresOn", { date: f.caduca })}`
                         : ""}
                   </span>
+                  {f.renovacion ? (
+                    <span className="stc-renovacion">
+                      {f.renovacion.estado === "stripe_unavailable" ? (
+                        <span className="equipo-caduca">{textoDeLaRenovacion(f.renovacion)}</span>
+                      ) : (
+                        <Badge size="sm" tone={TONO_DE_LA_RENOVACION[f.renovacion.estado]}>
+                          {textoDeLaRenovacion(f.renovacion)}
+                        </Badge>
+                      )}
+                    </span>
+                  ) : null}
                   {f.ultimoError ? <span className="stc-fallo">{t("list.lastError", { reason: f.ultimoError })}</span> : null}
                 </span>
               ),
