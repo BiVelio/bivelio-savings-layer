@@ -939,7 +939,7 @@
       "offerCheckoutYearly": "Abonneren — {yearly}/seat het eerste jaar →",
       "offerCheckoutTeamMonthly": "Neem Team — vanaf {monthly}/mnd gedurende {months, plural, one {# maand} other {# maanden}} →",
       "offerCheckoutTeamYearly": "Neem Team — vanaf {yearly} het eerste jaar →",
-      "offerNote": "<b>Black Friday:</b> {pct} korting op {months, plural, one {de eerste maandfactuur} other {de eerste # maandfacturen}} of op de eerste jaarfactuur; daarna de normale prijs. Af te sluiten tot {until}, Madrid-tijd. Niet te combineren met andere codes. <terms>Voorwaarden van de aanbieding</terms>",
+      "offerNote": "<b>Black Friday:</b> {pct} korting op {months, plural, one {de eerste maandfactuur} other {de eerste # maandfacturen}} of op de eerste jaarfactuur; daarna de normale prijs. Af te sluiten tot {until}, Madrid-tijd. Niet te combineren met andere codes. Geldt niet voor abonnementen die via UnTwice for Startups worden geactiveerd. <terms>Voorwaarden van de aanbieding</terms>",
       "offerWithCode": "Kortingen zijn niet te combineren: is de code {codigo} persoonlijk voor je account, of geeft hij minstens evenveel korting gedurende minstens even lang, dan wordt bij het betalen jouw code toegepast; anders de Black Friday-aanbieding.",
       "statusFreeUntil": "Gratis tot {date} · daarna {price}/jaar",
       "statusFreeUntilCancelled": "Gratis tot {date} · wordt niet verlengd",
@@ -2610,7 +2610,7 @@
       "what": "<b>Wat het inhoudt:</b> {pct} korting op Pro en Team, ook op elke extra Team-seat. Measure blijft gratis en Enterprise verandert niet.",
       "amounts": "<b>Met de aanbieding:</b> Pro kost {proMonthly} per seat per maand of {proYearly} per seat op de eerste jaarfactuur. Team kost {teamMonthly} per maand of {teamYearly} het eerste jaar, met {included} seats inbegrepen; elke extra seat kost {extraMonthly} per maand of {extraYearly} op de eerste jaarfactuur. In {currency}.",
       "duration": "<b>Hoe lang het geldt:</b> de korting geldt {months, plural, one {één maand} other {# maanden}} vanaf je aanmelding. Bij maandelijkse betaling dekt ze {months, plural, one {de eerste maandbetaling} other {de eerste # maandbetalingen}}; bij jaarlijkse betaling de betaling voor het eerste jaar. Seats die je {months, plural, one {in die maand} other {in die # maanden}} toevoegt, krijgen ook de korting; seats die je later toevoegt, worden naar rato tegen de normale prijs gefactureerd. Daarna betaal je de normale prijs: bij Pro {proMonthly} per seat per maand of {proYearly} per seat per jaar; bij Team {teamMonthly} per maand of {teamYearly} per jaar, plus {extraMonthly} per maand of {extraYearly} per jaar voor elke extra seat.",
-      "until": "<b>Tot wanneer:</b> de aanbieding geldt voor nieuwe Pro- of Team-abonnementen die je tot {until} (Madrid-tijd, {utc} UTC) via je account afsluit. Vanaf dat moment gaan de website en de betaling vanzelf terug naar de normale prijzen. Wie met de aanbieding een abonnement nam, houdt wat er over is van {months, plural, one {de eerste maand} other {de eerste # maanden}} of van het eerste jaar.",
+      "until": "<b>Tot wanneer:</b> de aanbieding geldt voor nieuwe Pro- of Team-abonnementen die je tot {until} (Madrid-tijd, {utc} UTC) via je account afsluit. Vanaf dat moment gaan de website en de betaling vanzelf terug naar de normale prijzen. Wie met de aanbieding een abonnement nam, houdt wat er over is van {months, plural, one {de eerste maand} other {de eerste # maanden}} of van het eerste jaar. De aanbieding geldt niet voor abonnementen die via UnTwice for Startups worden geactiveerd.",
       "rules": "<b>Niet met terugwerkende kracht:</b> de prijs van abonnementen die vóór de aanbieding zijn afgesloten, verandert niet. <b>Niet te combineren</b> met andere promotiecodes: er geldt maar één korting. Heb je een eigen code die persoonlijk is voor je account, of die minstens evenveel korting geeft gedurende minstens even lang, dan geldt jouw code in plaats van de aanbieding; anders deze aanbieding.",
       "scope": "De korting geldt voor de abonnementsprijs. De verrekening voor extra gebruikte seats in een afgesloten maand (zie ‘Hoe een seat wordt geteld en gefactureerd’) wordt tegen de normale prijs gefactureerd. <b>Eindprijzen voor bedrijven: bij het afrekenen komt er geen btw bij.</b>"
     },
@@ -2975,7 +2975,7 @@
       "activity": "Activiteit"
     },
     "d8": {
-      "before": "Tot 1 januari 2027 krijgen alleen testdomeinen de e-mail (dat van het bedrijf en dat van de ontvanger). Uitnodigingen aan andere bedrijven worden als ingepland opgeslagen en er gaat niets vanzelf weg: klik vanaf 1 januari 2027 op ‘Ingeplande nu versturen’ om ze te versturen, {max} per klik.",
+      "before": "Vóór de openingsdatum krijgen alleen testdomeinen de e-mail (dat van het bedrijf en dat van de ontvanger). Uitnodigingen aan andere bedrijven worden als ingepland opgeslagen en er gaat niets vanzelf weg: klik vanaf de openingsdatum op ‘Ingeplande nu versturen’ om ze te versturen, {max} per klik.",
       "testDomains": "Testdomeinen: {domains}",
       "noTestDomains": "Er zijn geen testdomeinen ingesteld.",
       "scheduled": "{count, plural, one {# uitnodiging ingepland.} other {# uitnodigingen ingepland.}}",
@@ -3007,7 +3007,7 @@
     "sending": "Bezig met versturen…",
     "result": {
       "sent": "Uitnodiging verstuurd.",
-      "scheduled": "Opgeslagen als ingepland. Ze gaat niet vanzelf weg: klik vanaf 1 januari 2027 op ‘Ingeplande nu versturen’.",
+      "scheduled": "Opgeslagen als ingepland. Ze gaat niet vanzelf weg: klik vanaf de openingsdatum op ‘Ingeplande nu versturen’.",
       "failed": "De uitnodiging is opgeslagen, maar de e-mail is niet verstuurd. Gebruik Opnieuw versturen."
     },
     "errors": {
@@ -3027,7 +3027,7 @@
       "formato": "Verwacht: e-mail, domein, bedrijf.",
       "envio": "Aangemaakt, maar de e-mail is niet verstuurd.",
       "sin_secreto": "Het geheim van het programma ontbreekt: er kan geen link worden ondertekend.",
-      "antes_de_la_apertura": "Niet vóór 1 januari 2027.",
+      "antes_de_la_apertura": "Niet vóór de openingsdatum.",
       "generic": "Dat lukte niet. Probeer het opnieuw."
     },
     "list": {
@@ -3171,7 +3171,7 @@
         "aprobar_auto": "Aanvraag automatisch goedgekeurd",
         "rechazar": "Aanvraag afgewezen",
         "invitar": "Uitnodiging aangemaakt",
-        "programar": "Ingepland voor 1-1-2027",
+        "programar": "Ingepland",
         "enviar": "E-mail verstuurd",
         "envio_fallido": "E-mail mislukt",
         "reenviar": "Opnieuw verstuurd",

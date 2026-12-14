@@ -17,7 +17,7 @@ import { esCorreoDesechable } from "@/lib/license/medir";
  * solo y que únicamente él tenga, en el menú, una entrada para invitar a las
  * comunidades de los programas de socios. Comunidades con su enlace privado de
  * solicitud, la cola de solicitudes, las invitaciones (una o en lote) que
- * mandan el correo solas, la guarda D8 y el registro. El vale es el de siempre
+ * mandan el correo solas, la guarda de la apertura y el registro. El vale es el de siempre
  * (lib/billing/startups.ts): aquí no se firma nada de otra manera.
  *
  * APAGADA POR DEFECTO. Sin BVSALA_STARTUPS_CONSOLA=1 no hay entrada en el menú,
@@ -38,14 +38,23 @@ type Entorno = Record<string, string | undefined>;
 export const CONSOLA = {
   /** El interruptor: solo «1» la enciende. */
   interruptor: "BVSALA_STARTUPS_CONSOLA",
-  /** Los dominios de prueba que D8 deja recibir el correo antes de la apertura. No es secreta. */
+  /** Los dominios de prueba que recibían el correo antes de la apertura. No es secreta. */
   dominiosDePrueba: "BVSALA_STARTUPS_DOMINIOS_PRUEBA",
   /**
-   * D8 (aprobada el 12-12-2026): «ningún vale a empresas reales antes del
-   * 1-1-2027». Medianoche UTC del 1 de enero: lo más pronto que la consola
-   * manda un correo a una empresa real.
+   * LA APERTURA: lo más pronto que la consola manda un correo a una empresa
+   * real. D8 (12-12-2026) la puso en el 1-1-2027; el CEO la sustituyó el
+   * 14-12-2026, «TIENE QUE ACTIVARSE YA»: una startup aprobada recibe su
+   * invitación y activa su año gratis ya. Medianoche UTC del 14-12-2026: ya ha
+   * pasado, así que todo sale al momento y lo que quedó `programada` entre el
+   * 12 y el 13 lo manda el emisor con «Enviar ahora».
+   *
+   * El −85 % y el programa siguen sin mezclarse por las otras dos vías: la
+   * rama del vale no lleva ni descuento ni códigos (lib/billing/startups.ts) y
+   * las condiciones publicadas del −85 % dicen que no se aplica a las
+   * suscripciones activadas con UnTwice for Startups (`pricingPage.offer.until` y
+   * la nota del panel, `dashboard.accountPlanStrip.offerNote`).
    */
-  aperturaMs: Date.UTC(2027, 0, 1, 0, 0, 0),
+  aperturaMs: Date.UTC(2026, 11, 14, 0, 0, 0),
   /** Líneas por lote: el envío va a ritmo de Resend y la función tiene un tope de tiempo. */
   maxLote: 50,
   /** Programadas que salen por pulsación de «Enviar ahora» (se pulsa otra vez para el resto). */
@@ -167,7 +176,7 @@ export function listaDeDominios(texto: string | readonly string[] | null | undef
   return { dominios, invalidos };
 }
 
-/** ¿Está el dominio en la lista, él o un dominio del que es subdominio? (Los dominios de prueba de D8.) */
+/** ¿Está el dominio en la lista, él o un dominio del que es subdominio? (Los dominios de prueba de antes de la apertura.) */
 export function dominioEnLista(dominio: string, lista: readonly string[]): boolean {
   const d = normalizarDominio(dominio);
   if (!d) return false;
@@ -276,7 +285,7 @@ export function siguienteVersion(actual: number | null): number {
   return (actual ?? 0) + 1;
 }
 
-// ── D8: nada a empresas reales antes del 1-1-2027 ────────────────────────────
+// ── La apertura (14-12-2026; sustituye a D8, que esperaba al 1-1-2027) ───────
 
 /** Los dominios de prueba (BVSALA_STARTUPS_DOMINIOS_PRUEBA, separados por comas), normalizados. */
 export function dominiosDePrueba(entorno: Entorno = process.env): string[] {
@@ -294,18 +303,18 @@ export function dominioDelCorreo(email: string): string | null {
   return arroba < 0 ? null : normalizarDominio(e.slice(arroba + 1));
 }
 
-/** ¿Aún no ha llegado la apertura de D8? */
+/** ¿Aún no ha llegado la apertura? Desde el 14-12-2026, nunca: el programa está abierto. */
 export function antesDeLaApertura(ahoraMs: number): boolean {
   return ahoraMs < CONSOLA.aperturaMs;
 }
 
 /**
- * ¿Se manda ya, o se programa para la apertura? Antes del 1-1-2027 solo sale
- * lo que es de prueba POR LOS DOS LADOS: el dominio de la empresa Y el del
- * destinatario (una invitación suelta puede llevar otro dominio de correo a
- * sabiendas, y D8 habla de a quién le llega). El resto espera, como
- * `programada`, a que el emisor pulse «Enviar ahora» desde el 1-1-2027 (no hay
- * cron: hay una regla contra crons nuevos).
+ * ¿Se manda ya, o se programa para la apertura? DESDE LA APERTURA (14-12-2026)
+ * TODO SALE YA, también a empresas reales. Antes de ella solo salía lo que era
+ * de prueba POR LOS DOS LADOS: el dominio de la empresa Y el del destinatario
+ * (una invitación suelta puede llevar otro dominio de correo a sabiendas). El
+ * resto quedaba `programada`, a la espera de que el emisor pulse «Enviar
+ * ahora» (no hay cron: hay una regla contra crons nuevos).
  */
 export function decidirEnvio(dominio: string, email: string, ahoraMs: number, entorno: Entorno = process.env): "enviar" | "programar" {
   if (!antesDeLaApertura(ahoraMs)) return "enviar";

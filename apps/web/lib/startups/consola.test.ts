@@ -218,15 +218,28 @@ describe("los dominios", () => {
   });
 });
 
-describe("D8: nada a empresas reales antes del 1-1-2027", () => {
-  const ANTES = Date.parse("2026-12-31T23:59:59Z");
-  const APERTURA = Date.parse("2027-01-01T00:00:00Z");
+describe("la apertura (14-12-2026, «TIENE QUE ACTIVARSE YA»; sustituye a D8): antes solo salía lo de prueba", () => {
+  const ANTES = Date.parse("2026-12-13T23:59:59Z");
+  const APERTURA = Date.parse("2026-12-14T00:00:00Z");
+  /** El día de la decisión, por la mañana, y la víspera de la fecha que ponía D8. */
+  const HOY = Date.parse("2026-12-14T10:00:00Z");
+  const VISPERA_DE_ENERO = Date.parse("2026-12-31T23:59:59Z");
   const PRUEBA = { BVSALA_STARTUPS_DOMINIOS_PRUEBA: "bivelio.com, example.org" };
 
-  it("la apertura es la medianoche UTC del 1 de enero de 2027", () => {
+  it("la apertura es la medianoche UTC del 14 de diciembre de 2026: ya no se espera al 1-1-2027", () => {
     expect(CONSOLA.aperturaMs).toBe(APERTURA);
     expect(antesDeLaApertura(ANTES)).toBe(true);
     expect(antesDeLaApertura(APERTURA)).toBe(false);
+    expect(antesDeLaApertura(HOY)).toBe(false);
+    expect(antesDeLaApertura(VISPERA_DE_ENERO)).toBe(false);
+  });
+
+  it("⛔ en diciembre de 2026 una empresa real sale ya, con o sin dominios de prueba puestos", () => {
+    for (const cuando of [HOY, VISPERA_DE_ENERO]) {
+      expect(decidirEnvio("acme.io", "ana@acme.io", cuando, PRUEBA)).toBe("enviar");
+      expect(decidirEnvio("acme.io", "ana@acme.io", cuando, {})).toBe("enviar");
+      expect(decidirEnvio("example.org", "ceo@realcorp.com", cuando, PRUEBA)).toBe("enviar");
+    }
   });
 
   it("antes: una empresa real se programa; un dominio de prueba (o subdominio suyo), con un destinatario de prueba, sale ya", () => {
@@ -236,7 +249,7 @@ describe("D8: nada a empresas reales antes del 1-1-2027", () => {
     expect(decidirEnvio("example.org", "ana@example.org", ANTES, {})).toBe("programar");
   });
 
-  it("antes: D8 mira también a quién le llega (una invitación suelta puede llevar otro dominio de correo)", () => {
+  it("antes: la guarda mira también a quién le llega (una invitación suelta puede llevar otro dominio de correo)", () => {
     expect(decidirEnvio("example.org", "ceo@realcorp.com", ANTES, PRUEBA)).toBe("programar");
     expect(decidirEnvio("acme.io", "ceo@example.org", ANTES, PRUEBA)).toBe("programar");
     expect(decidirEnvio("example.org", "no-es-un-correo", ANTES, PRUEBA)).toBe("programar");

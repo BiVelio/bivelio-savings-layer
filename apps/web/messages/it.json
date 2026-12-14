@@ -939,7 +939,7 @@
       "offerCheckoutYearly": "Abbonati — {yearly}/postazione il primo anno →",
       "offerCheckoutTeamMonthly": "Abbonati a Team — da {monthly}/mese per {months, plural, one {# mese} other {# mesi}} →",
       "offerCheckoutTeamYearly": "Abbonati a Team — da {yearly} il primo anno →",
-      "offerNote": "<b>Black Friday:</b> −{pct} {months, plural, one {sulla prima fattura mensile} other {sulle prime # fatture mensili}} o sulla prima annuale; poi il prezzo normale. Puoi sottoscriverla fino al {until}, ora di Madrid. Non cumulabile con altri codici. <terms>Condizioni dell’offerta</terms>",
+      "offerNote": "<b>Black Friday:</b> −{pct} {months, plural, one {sulla prima fattura mensile} other {sulle prime # fatture mensili}} o sulla prima annuale; poi il prezzo normale. Puoi sottoscriverla fino al {until}, ora di Madrid. Non cumulabile con altri codici. Non si applica agli abbonamenti attivati tramite UnTwice for Startups. <terms>Condizioni dell’offerta</terms>",
       "offerWithCode": "Gli sconti non si cumulano: se il codice {codigo} è personale per il tuo account, o sconta almeno altrettanto per almeno lo stesso tempo, al pagamento verrà applicato il tuo codice; altrimenti, l’offerta Black Friday.",
       "statusFreeUntil": "Gratis fino al {date} · poi {price}/anno",
       "statusFreeUntilCancelled": "Gratis fino al {date} · non si rinnoverà",
@@ -2610,7 +2610,7 @@
       "what": "<b>Cosa include:</b> uno sconto dell’{pct} su Pro e Team, anche su ogni postazione aggiuntiva di Team. Measure resta gratuito ed Enterprise non cambia.",
       "amounts": "<b>Con l’offerta:</b> Pro, {proMonthly} per postazione al mese o {proYearly} per postazione nella prima fattura annuale. Team, {teamMonthly} al mese o {teamYearly} il primo anno, con {included} postazioni incluse; ogni postazione aggiuntiva, {extraMonthly} al mese o {extraYearly} nella prima fattura annuale. In {currency}.",
       "duration": "<b>Quanto dura:</b> lo sconto dura {months, plural, one {un mese} other {# mesi}} dalla sottoscrizione. Con pagamento mensile copre {months, plural, one {la prima rata} other {le prime # rate}}; con pagamento annuale, la rata del primo anno. Le postazioni che aggiungi {months, plural, one {in quel mese} other {in quei # mesi}} hanno anch’esse lo sconto; quelle aggiunte dopo si fatturano, in proporzione, al prezzo normale. Dopo paghi il prezzo normale: per Pro, {proMonthly} per postazione al mese o {proYearly} per postazione all’anno; per Team, {teamMonthly} al mese o {teamYearly} all’anno, più {extraMonthly} al mese o {extraYearly} all’anno per ogni postazione aggiuntiva.",
-      "until": "<b>Fino a quando:</b> vale per i nuovi abbonamenti Pro o Team sottoscritti dal tuo account fino al {until}, ora di Madrid ({utc} UTC). Da quel momento il sito e il pagamento tornano da soli ai prezzi normali. Chi si è abbonato con l’offerta conserva ciò che gli resta {months, plural, one {del primo mese} other {dei primi # mesi}} o del primo anno.",
+      "until": "<b>Fino a quando:</b> vale per i nuovi abbonamenti Pro o Team sottoscritti dal tuo account fino al {until}, ora di Madrid ({utc} UTC). Da quel momento il sito e il pagamento tornano da soli ai prezzi normali. Chi si è abbonato con l’offerta conserva ciò che gli resta {months, plural, one {del primo mese} other {dei primi # mesi}} o del primo anno. Non si applica agli abbonamenti attivati tramite UnTwice for Startups.",
       "rules": "<b>Non è retroattiva:</b> non cambia il prezzo degli abbonamenti sottoscritti prima dell’offerta. <b>Non è cumulabile</b> con altri codici promozionali: si applica un solo sconto. Se hai un codice tuo, personale per il tuo account o che sconta almeno altrettanto per almeno lo stesso tempo, si applica il tuo al posto dell’offerta; altrimenti, questa offerta.",
       "scope": "Lo sconto si applica alla quota dell’abbonamento. Il conguaglio per le postazioni usate in più in un mese chiuso (vedi «Come si conta e si fattura una postazione») si fattura al prezzo normale. <b>Prezzi finali per le aziende: al pagamento non si aggiunge l’IVA.</b>"
     },
@@ -2975,7 +2975,7 @@
       "activity": "Attività"
     },
     "d8": {
-      "before": "Fino al 1° gennaio 2027 l’email arriva solo ai domini di prova (quello dell’azienda e quello del destinatario). Gli inviti alle altre aziende vengono salvati come programmati e non parte niente da solo: dal 1° gennaio 2027, premi «Invia ora i programmati» per inviarli, {max} per volta.",
+      "before": "Prima della data di apertura l’email arriva solo ai domini di prova (quello dell’azienda e quello del destinatario). Gli inviti alle altre aziende vengono salvati come programmati e non parte niente da solo: dalla data di apertura, premi «Invia ora i programmati» per inviarli, {max} per volta.",
       "testDomains": "Domini di prova: {domains}",
       "noTestDomains": "Non ci sono domini di prova configurati.",
       "scheduled": "{count, plural, one {# invito programmato.} other {# inviti programmati.}}",
@@ -3007,7 +3007,7 @@
     "sending": "Invio in corso…",
     "result": {
       "sent": "Invito inviato.",
-      "scheduled": "Salvato come programmato. Non parte da solo: dal 1° gennaio 2027, premi «Invia ora i programmati».",
+      "scheduled": "Salvato come programmato. Non parte da solo: dalla data di apertura, premi «Invia ora i programmati».",
       "failed": "L’invito è stato salvato, ma l’email non è partita. Usa Invia di nuovo."
     },
     "errors": {
@@ -3027,7 +3027,7 @@
       "formato": "Atteso: email, dominio, azienda.",
       "envio": "Creato, ma l’email non è partita.",
       "sin_secreto": "Manca il segreto del programma: non si può firmare nessun link.",
-      "antes_de_la_apertura": "Non prima del 1° gennaio 2027.",
+      "antes_de_la_apertura": "Non prima della data di apertura.",
       "generic": "Non ha funzionato. Riprova."
     },
     "list": {
@@ -3171,7 +3171,7 @@
         "aprobar_auto": "Richiesta approvata automaticamente",
         "rechazar": "Richiesta rifiutata",
         "invitar": "Invito creato",
-        "programar": "Programmato per l’1-1-2027",
+        "programar": "Programmato",
         "enviar": "Email inviata",
         "envio_fallido": "Email non riuscita",
         "reenviar": "Inviato di nuovo",
