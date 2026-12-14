@@ -268,7 +268,11 @@ describe("arrancarGateway — passthrough que mide", () => {
     recursos.push(gw);
     const r = await fetch(`http://127.0.0.1:${gw.puerto}/v1/messages`, { method: "POST", body: "{}" });
     expect(r.status).toBe(502);
-    expect(((await r.json()) as { error: string }).error).toContain("upstream unreachable");
+    // 1.2.9 · con la forma de error de Anthropic en /v1/messages (antes: `{"error":"…","detail":"…"}`).
+    const cuerpo = (await r.json()) as { type: string; error: { type: string; message: string } };
+    expect(cuerpo.type).toBe("error");
+    expect(cuerpo.error.type).toBe("api_error");
+    expect(cuerpo.error.message).toContain("bvsala gateway: upstream unreachable");
   });
 
   it("stream:false — la respuesta JSON con usage también se mide (S0.2: antes se reenviaba sin registrarse)", async () => {
@@ -817,9 +821,12 @@ describe("arrancarGateway — los defectos de la 0.4.20 (verificación del 2026-
     recursos.push(gw);
     const r = await fetch(`http://127.0.0.1:${gw.puerto}/v1/messages`, { method: "POST", body: "{}" });
     expect(r.status).toBe(502);
-    const json = (await r.json()) as { error: string; detail: string };
-    expect(json.error).toContain("upstream unreachable");
-    expect(json.detail).toContain("ECONNREFUSED");
+    // 1.2.9 · la causa va al FINAL del mensaje, corta, sin la traza de undici
+    // («TypeError: fetch failed · cause: Error: …»), que se queda en el log.
+    const json = (await r.json()) as { type: string; error: { type: string; message: string } };
+    expect(json.error.message).toContain("upstream unreachable");
+    expect(json.error.message).toMatch(/\(cause: connect ECONNREFUSED 127\.0\.0\.1:\d+\)$/);
+    expect(json.error.message).not.toMatch(/TypeError|fetch failed/);
     // Y en el log, lo mismo: un probador con «fetch failed» a secas no sabe
     // si es la red, el upstream o una cabecera que undici rechazó.
     expect(lineas.find((l) => l.includes("upstream unreachable"))).toContain("ECONNREFUSED");

@@ -1,6 +1,6 @@
 {
   "name": "@bivelio/savings-layer",
-  "version": "1.2.8",
+  "version": "1.2.9",
   "description": "UnTwice by BiVelio (formerly BiVelio Savings Layer; engine: BV-SALA): a TypeScript SDK that serves repeated LLM calls from its cache, and a local gateway that meters coding agents, with a report per request. Apache-2.0, zero telemetry by default.",
   "keywords": [
     "llm",
@@ -106,6 +106,7 @@
     "example:litellm": "BVSALA_DEV_OPEN=1 tsx examples/litellm/check.ts",
     "init:ejemplos": "tsx scripts/ejemplos-de-init.ts",
     "paridad:vectores": "tsx scripts/paridad-vectores.ts",
+    "anillo2:espia": "node scripts/espia-anthropic.mjs 8402",
     "example:licensed": "tsx examples/licensing/licensed.ts",
     "license:demo": "tsx examples/licensing/demo.ts",
     "example:revocation": "tsx examples/licensing/revocation.ts",

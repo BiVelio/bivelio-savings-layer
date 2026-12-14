@@ -8,7 +8,14 @@ import { fileURLToPath } from "node:url";
 import { describirEstadoDeElision } from "./palanca.js";
 import { describirEstadoDeEsfuerzo } from "./esfuerzo.js";
 import { describirEstadoDeHermano } from "./hermano.js";
-import { arrancarGateway, type GatewayArrancado } from "./servidor.js";
+import {
+  arrancarGateway,
+  instalarRedDeSeguridad,
+  leerTimeoutDeUpstream,
+  TIMEOUT_UPSTREAM_POR_DEFECTO_MS,
+  VARIABLE_TIMEOUT_UPSTREAM,
+  type GatewayArrancado,
+} from "./servidor.js";
 import { resumenDeDegradaciones } from "./degradacion.js";
 import {
   argumentoDesconocido,
@@ -40,9 +47,10 @@ import {
   LO_QUE_ANADE_LA_NUBE,
   VARIABLE_GATEWAY_SOLO_OBSERVAR,
   enLineas,
+  lineaCortaComunitaria,
   lineaDeCoalescencia,
 } from "./textos-publicos.js";
-import { leerEnrolamiento, planDeAnillo2 } from "./anillo2.js";
+import { leerEnrolamiento, planDeAnillo2, upstreamEsLaCaptura } from "./anillo2.js";
 import { flagDeUpstream, resolverUpstream } from "./upstream.js";
 import { connect } from "node:net";
 
@@ -69,6 +77,8 @@ import { instalarAgentsMd, instalarSkill } from "./skill.js";
 import { soportaZstd } from "./medidor.js";
 import { BV_SALA_VERSION } from "../src/index.js";
 import { EMBEDDED_PUBLIC_KEY } from "../src/license/index.js";
+import { tienePrecioDeCatalogo } from "../src/pricing/catalogo.js";
+import { avisosDePreciosDelUsuario } from "../src/pricing/precios-del-usuario.js";
 
 /**
  * El CLI de la pasarela:
@@ -118,7 +128,7 @@ function ayuda(): void {
   console.log(`bvsala ${BV_SALA_VERSION} — UnTwice by BiVelio (engine: BV-SALA)
 
 Commands:
-  gateway [--port N] [--upstream U]
+  gateway [--port N] [--upstream U] [--verbose]
                          Local saving + metering proxy (default port 8402) for anything that honours a
                          base URL: Claude Code, opencode, Goose, Crush… and the official OpenAI
                          and Anthropic SDKs in any language, Python included.
@@ -135,6 +145,8 @@ Commands:
                          for the other provider. Behind an origin that is not the provider's
                          own API (a proxy such as LiteLLM), requests are metered but no
                          saving is credited: list prices only hold at the provider's API.
+                         --verbose prints the full startup detail (the state of every lever);
+                         by default the banner says only what you need to start working.
   claude [args…]         Run Claude Code through the gateway. No configuration needed.
                          An ANTHROPIC_BASE_URL you had already set (a company proxy, LiteLLM…)
                          is never replaced behind your back: the gateway forwards there, or
@@ -209,6 +221,14 @@ Environment:
   BVSALA_SEAT_ID         Stable seat identity per replica (optional).
   BVSALA_GATEWAY_UPSTREAM  Alternative upstream: openai | anthropic | an origin URL (default: the
                          terminal's own). --upstream wins over it.
+  ${VARIABLE_TIMEOUT_UPSTREAM}
+                         How long the gateway waits for the provider, in milliseconds: until the
+                         response headers arrive and, after that, between one piece of the body
+                         and the next. Default ${TIMEOUT_UPSTREAM_POR_DEFECTO_MS} (${TIMEOUT_UPSTREAM_POR_DEFECTO_MS / 1000} s, what the official Anthropic SDK waits);
+                         0 removes the limit. When it runs out the client gets a 504 that says
+                         "upstream timed out after N s" (before 1.2.9 Node's 300 s applied and it
+                         read "upstream unreachable"). A stream that keeps sending data, pings
+                         included, is never cut by it.
   BVSALA_GATEWAY_COALESCE  =1 enables duplicate-request coalescing (experimental).
   BVSALA_GATEWAY_USAGE_INJECT
                          =1 adds stream_options.include_usage to streamed /v1/chat/completions
@@ -284,7 +304,9 @@ Environment:
   BVSALA_CODEX_AUTH      api-key | chatgpt — forces the Codex auth mode.
   BVSALA_GATEWAY_LOG     =1 shows the per-request log inside the wrappers too, on stderr (silenced
                          by default so it does not overwrite the TUI; the exit summary says what
-                         was metered).
+                         was metered), and the full startup detail, like --verbose. Each log
+                         line starts with the UTC time and, for Claude Code, ends with the first
+                         8 characters of its session id (and of the subagent's id).
   CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1  (Claude Code, API key only) your models in /model.
 
 The gateway is open core: it starts with no keys at all (COMMUNITY mode), free, with zero telemetry.
@@ -329,12 +351,21 @@ if (retirados.length > 0) {
 // A2-16 · un flag que `gateway` o `doctor` no conocen es un error, no un ajuste
 // por defecto en silencio (`--upsteam openai` arrancaba contra Anthropic).
 if (comando === "gateway" || comando === "doctor") {
-  const desconocido = argumentoDesconocido(comando, resto);
+  // `--verbose` (1.2.9) es de `gateway` y no lleva valor: se aparta antes de
+  // juzgar los demás. En un envoltorio lo de detrás del terminal es del
+  // terminal: ahí el detalle se pide con BVSALA_GATEWAY_LOG=1.
+  const desconocido = argumentoDesconocido(comando, comando === "gateway" ? resto.filter((a) => a !== "--verbose") : resto);
   if (desconocido !== null) {
     console.error(desconocido);
     process.exit(1);
   }
 }
+/**
+ * El cartel de arranque ENTERO (el estado de cada palanca, el protocolo del
+ * A/B): solo con `gateway --verbose` o BVSALA_GATEWAY_LOG=1. Por defecto el
+ * cartel dice lo que hace falta para empezar a trabajar (1.2.9).
+ */
+const verboso = (comando === "gateway" && resto.includes("--verbose")) || process.env.BVSALA_GATEWAY_LOG === "1";
 const effortEnv = process.env.BVSALA_GATEWAY_EFFORT;
 /** BVSALA_GATEWAY_OBSERVE_ONLY=1: paso limpio, en cualquier plan (servidor.ts `soloObservar`). */
 const soloObservar = process.env.BVSALA_GATEWAY_OBSERVE_ONLY === "1";
@@ -526,6 +557,14 @@ if (!up.ok) {
   process.exit(1);
 }
 
+// El tiempo de espera hacia el proveedor (1.2.9): un valor ilegible es un error
+// dicho ANTES de arrancar nada, como un flag desconocido.
+const timeoutUpstream = leerTimeoutDeUpstream(process.env[VARIABLE_TIMEOUT_UPSTREAM]);
+if (!timeoutUpstream.ok) {
+  console.error(timeoutUpstream.error);
+  process.exit(1);
+}
+
 // El base URL que el usuario YA tenía en la variable del terminal (un proxy de
 // empresa, LiteLLM, z.ai…): jamás se pisa para mandar su sesión, y el token de
 // ese proxy, a api.anthropic.com. O ese origen pasa a ser el upstream de este
@@ -597,8 +636,18 @@ const enrolamientoAnillo2 = envoltorio?.upstream
   : leerEnrolamiento(() =>
       readFileSync(process.env.BVSALA_ANILLO2_FICHERO ?? join(homedir(), ".bvsala", "anillo2.json"), "utf8"),
     );
+// 1.2.9 · la función `claude` de la shell de la casa encadena con la VARIABLE
+// (BVSALA_GATEWAY_UPSTREAM=http://127.0.0.1:<espía>), no con el fichero. Si la
+// variable es exactamente el espía del enrolamiento activo, el upstream lo
+// impuso el anillo 2 igual que si lo hubiera puesto el fichero.
+const upstreamEsCaptura = upstreamEsLaCaptura({
+  enrolamiento: enrolamientoAnillo2,
+  upstream: up.upstream,
+  origen: up.origen,
+});
 const planAnillo2 = planDeAnillo2({
   enrolamiento: enrolamientoAnillo2,
+  ...(upstreamEsCaptura ? { upstreamEsCaptura: true } : {}),
   espiaVivo: enrolamientoAnillo2 !== null && (await puertoEscucha(enrolamientoAnillo2.espia)),
   upstreamEnv: upstreamDelUsuario,
   ...(up.origen !== "none" ? { upstreamOrigen: up.origen } : {}),
@@ -606,6 +655,16 @@ const planAnillo2 = planDeAnillo2({
   hoyUtcIso: new Date().toISOString().slice(0, 10),
 });
 const upstreamPedido = upstreamDelUsuario ?? planAnillo2.upstream;
+// 1.2.9 · ¿el upstream lo IMPUSO el enrolamiento (y no el usuario)? Solo
+// entonces el gateway tiene respaldo: si el espía rechaza la conexión a mitad
+// de sesión, esa petición va al origen que habría habido sin encadenar. Un
+// upstream elegido por el usuario (flag, variable o su base URL) jamás. La
+// única variable que cuenta como impuesta es la que apunta exactamente al
+// espía del enrolamiento activo (`upstreamEsCaptura`, arriba); un `--upstream`
+// explícito nunca.
+const directoSinEncadenar = envoltorio?.upstream ?? "https://api.anthropic.com";
+const encadenadoPorElAnillo2 =
+  (upstreamDelUsuario === undefined && planAnillo2.upstream !== undefined) || upstreamEsCaptura;
 const elisionPedida = process.env.BVSALA_GATEWAY_ELISION ?? planAnillo2.elision;
 
 let arranque: GatewayArrancado;
@@ -643,6 +702,11 @@ try {
       : envoltorio?.upstream
         ? { upstream: envoltorio.upstream }
         : {}),
+    // Cada línea del log por petición, con su hora (UTC): sin ella no se puede
+    // situar un corte en el tiempo leyendo el log.
+    horaEnElLog: true,
+    upstreamTimeoutMs: timeoutUpstream.ms,
+    ...(encadenadoPorElAnillo2 ? { respaldoDeCaptura: { directo: directoSinEncadenar } } : {}),
     ...(process.env.BVSALA_GATEWAY_COALESCE === "1" ? { coalescer: true } : {}),
     // Opt-in: pedir el usage por los clientes de Chat Completions que no lo
     // piden. Cambia la forma del último chunk (choices: []), así que nunca por
@@ -697,20 +761,68 @@ try {
   process.exit(1);
 }
 
+// 1.2.9 · LA RED DE SEGURIDAD. Con el gateway ya escuchando (un fallo de
+// arranque sigue saliendo con su mensaje y exit 1): un error sin recoger en
+// cualquier camino asíncrono se registra —sin cabeceras, cuerpos ni secretos— y
+// el proceso sigue sirviendo. El espía de I+D murió el 14-12-2026 justo por no
+// tenerla, con todas las sesiones dentro.
+instalarRedDeSeguridad(process, (l) => console.error(l));
+
 const upstreamEfectivo = upstreamPedido ?? envoltorio?.upstream ?? "https://api.anthropic.com";
 salida(`[bvsala gateway] v${BV_SALA_VERSION} listening on http://127.0.0.1:${arranque.puerto} → ${upstreamEfectivo}`);
-// Sin claves, la primera línea es la de textos-publicos.ts: la de license.ts
-// decía «every local saving lever on», y en el gateway va UNA por defecto.
-(licencia.lineIsWarning ? console.error : salida)(
-  `[bvsala gateway] ${licencia.source === "community" ? LINEA_MODO_COMUNITARIO : licencia.line}`,
-);
-for (const w of licencia.warnings) console.error(`[bvsala gateway] ${w}`);
-salida(
-  serviceAccountKey
-    ? "[bvsala gateway] metering: ON (service key present: usage also goes to your dashboard)"
-    : "[bvsala gateway] metering: LOCAL ONLY (community mode, no BiVelio service key): every request is measured on " +
-        "this machine with the provider's usage and nothing is sent to BiVelio · per-request reports with x-bvsala-report",
-);
+// 1.2.9 · EL CARTEL DE FÁBRICA, EN DOS LÍNEAS: dónde escucha (arriba) y qué
+// hace (esta). En `bvsala gateway` la segunda acaba con la receta para apuntar
+// el terminal (`segundaDelCartel`, más abajo): son dos líneas en total, no dos
+// y una tercera. Solo cuando NADA se ha tocado: sin claves, sin aviso de licencia,
+// sin `--verbose`, sin solo-observar y sin ninguna variable de palanca puesta.
+// En cuanto algo de eso cambia, cada cosa vuelve a decir su línea, como siempre:
+// lo que el usuario pidió se confirma y un aviso no se resume jamás.
+const cartelCorto =
+  licencia.source === "community" &&
+  !licencia.lineIsWarning &&
+  licencia.warnings.length === 0 &&
+  !serviceAccountKey &&
+  !verboso &&
+  !soloObservar &&
+  process.env.BVSALA_GATEWAY_ELISION === undefined &&
+  process.env.BVSALA_GATEWAY_DIALES_ELISION !== "1" &&
+  planAnillo2.elision === undefined;
+/**
+ * La segunda línea del cartel corto de `bvsala gateway`, retenida hasta saber
+ * la receta de apuntado: se imprimen JUNTAS, en una sola línea (la última del
+ * arranque). En un envoltorio no hay receta —el terminal ya va apuntado— y la
+ * línea sale aquí mismo.
+ */
+let segundaDelCartel: string | null = null;
+if (cartelCorto) {
+  const corta = `[bvsala gateway] ${lineaCortaComunitaria(comando === "gateway")}`;
+  if (esEnvoltorio) salida(corta);
+  else segundaDelCartel = corta;
+} else {
+  // Sin claves, la primera línea es la de textos-publicos.ts: la de license.ts
+  // decía «every local saving lever on», y en el gateway va UNA por defecto.
+  (licencia.lineIsWarning ? console.error : salida)(
+    `[bvsala gateway] ${licencia.source === "community" ? LINEA_MODO_COMUNITARIO : licencia.line}`,
+  );
+  for (const w of licencia.warnings) console.error(`[bvsala gateway] ${w}`);
+  salida(
+    serviceAccountKey
+      ? "[bvsala gateway] metering: ON (service key present: usage also goes to your dashboard)"
+      : verboso
+        ? "[bvsala gateway] metering: LOCAL ONLY (community mode, no BiVelio service key): every request is measured on " +
+          "this machine with the provider's usage and nothing is sent to BiVelio · per-request reports with x-bvsala-report"
+        : "[bvsala gateway] metering: LOCAL ONLY - every request is measured on this machine with the provider's own usage",
+  );
+}
+// 1.2.9 · el fichero de precios puestos a mano (BVSALA_PRICES_FILE), dicho AL
+// ARRANCAR: que se está usando, cuántos modelos tarifa y cada problema. Antes
+// un fichero roto solo se veía al llegar la primera petición de un modelo sin
+// fila. Por stderr: son cifras del usuario, no precios verificados, y un
+// fichero ilegible es un aviso. Sin la variable no imprime nada.
+for (const l of avisosDePreciosDelUsuario((id) => tienePrecioDeCatalogo(id))) console.error(l);
+if (verboso && timeoutUpstream.ms !== TIMEOUT_UPSTREAM_POR_DEFECTO_MS) {
+  salida(`[bvsala gateway] upstream timeout: ${timeoutUpstream.ms} ms (${VARIABLE_TIMEOUT_UPSTREAM}; default ${TIMEOUT_UPSTREAM_POR_DEFECTO_MS})`);
+}
 if (heredado.tipo === "usar") console.error(`[bvsala ${comando}] ${heredado.aviso}`);
 if (process.env.BVSALA_METERING_URL) {
   console.error(
@@ -757,25 +869,48 @@ if (process.env.BVSALA_GATEWAY_SHADOW === "1" && !serviceAccountKey) {
     // una sola línea que lo dice, en vez de «TTL tuning ON» y «ARMED» encima.
     salida(`[bvsala gateway] ${LINEA_PALANCAS_SOLO_OBSERVAR}`);
   } else {
-    const estado = describirEstadoDeElision(
-      elisionPedida,
-      hayCanal,
-      process.env.BVSALA_GATEWAY_DIALES_ELISION === "1",
-      comunidad,
-      medir,
-    );
-    (estado.aviso ? console.error : salida)(`[bvsala gateway] ${estado.linea}`);
+    // 1.2.9 · EL CARTEL, CORTO. Hasta la 1.2.8 el arranque de fábrica eran
+    // tres líneas largas de estado interno («context elision dials OFF»,
+    // «sibling model routing: OFF», «per-turn effort: OFF») antes de poder
+    // trabajar. Lo que el gateway HACE no cambia; cambia lo que se dice:
+    //   · un AVISO (una palanca que se cree encendida y no lo está) sale
+    //     siempre, por stderr, como hasta ahora;
+    //   · una palanca que el usuario tocó (su variable está puesta) dice su
+    //     estado: es la confirmación de lo que pidió;
+    //   · con una licencia de pago la línea del canal sale entera: de ella
+    //     depende qué palancas actúan;
+    //   · el estado de fábrica se resume en UNA línea, y el detalle queda para
+    //     `--verbose` o BVSALA_GATEWAY_LOG=1.
+    const dialesAMano = process.env.BVSALA_GATEWAY_DIALES_ELISION === "1";
+    const estado = describirEstadoDeElision(elisionPedida, hayCanal, dialesAMano, comunidad, medir);
+    const deFabrica = (comunidad || medir) && process.env.BVSALA_GATEWAY_ELISION === undefined && !dialesAMano;
+    if (estado.aviso || verboso || !deFabrica) {
+      (estado.aviso ? console.error : salida)(`[bvsala gateway] ${estado.linea}`);
+    } else if (!cartelCorto) {
+      // (Con el cartel corto esto ya va dicho en su segunda línea.)
+      salida(
+        "[bvsala gateway] levers: one is on by default (cache TTL tuning) and it only acts on Anthropic API-key traffic " +
+          "that asks for the 1-hour cache; on a Claude or ChatGPT subscription this run only measures. " +
+          `Full detail: ${comando === "gateway" ? "--verbose or " : ""}BVSALA_GATEWAY_LOG=1`,
+      );
+    }
     // Palanca C dicha en voz alta, por la misma razón: una bandera puesta en un
     // terminal sin clave (o con el canal cerrado) es control en silencio.
     const estadoHermano = describirEstadoDeHermano(siblingModelEnv, hayCanal, elisionPedida !== "0", comunidad, medir);
-    (estadoHermano.aviso ? console.error : salida)(`[bvsala gateway] ${estadoHermano.linea}`);
+    if (estadoHermano.aviso || verboso || siblingModelEnv !== undefined) {
+      (estadoHermano.aviso ? console.error : salida)(`[bvsala gateway] ${estadoHermano.linea}`);
+    }
     // Palanca D dicha en voz alta por la misma razón que las otras: una palanca
     // que se cree encendida y no lo está es la trampa muda que ya costó un A/B.
     const estadoEsfuerzo = describirEstadoDeEsfuerzo(effortEnv, hayCanal, elisionPedida !== "0", comunidad, medir);
-    (estadoEsfuerzo.aviso ? console.error : salida)(`[bvsala gateway] ${estadoEsfuerzo.linea}`);
+    if (estadoEsfuerzo.aviso || verboso || effortEnv !== undefined) {
+      (estadoEsfuerzo.aviso ? console.error : salida)(`[bvsala gateway] ${estadoEsfuerzo.linea}`);
+    }
   }
   if (planAnillo2.linea) {
-    (planAnillo2.aviso ? console.error : salida)(`[bvsala gateway] ${planAnillo2.linea}`);
+    // El protocolo entero del A/B, solo en detalle; por defecto, la versión corta.
+    const lineaAnillo2 = planAnillo2.aviso || verboso ? planAnillo2.linea : (planAnillo2.lineaCorta ?? planAnillo2.linea);
+    (planAnillo2.aviso ? console.error : salida)(`[bvsala gateway] ${lineaAnillo2}`);
   }
 }
 if (up.upstream && envoltorio?.upstream && up.upstream !== envoltorio.upstream) {
@@ -871,22 +1006,25 @@ if (envoltorio && esEnvoltorio) {
   // elección (`up.upstream` vacío) el destino es Anthropic, directo o a través
   // del espía del anillo 2, y la línea es la de siempre.
   const host = new URL(upstreamEfectivo).hostname;
+  // Con el cartel corto la receta cierra su segunda línea; si no, va en la suya.
+  const prefijoDeReceta = segundaDelCartel === null ? "[bvsala gateway] " : `${segundaDelCartel} · `;
   if (host === "api.openai.com") {
     console.log(
-      `[bvsala gateway] point your SDK at it: base_url=http://127.0.0.1:${arranque.puerto}/v1 (OpenAI SDKs) · ` +
+      `${prefijoDeReceta}point your SDK at it: base_url=http://127.0.0.1:${arranque.puerto}/v1 (OpenAI SDKs) · ` +
         "streamed chat completions are metered when the request sets stream_options.include_usage · bvsala doctor for recipes",
     );
   } else if (host === "api.anthropic.com" || up.upstream === undefined) {
     console.log(
-      `[bvsala gateway] point your terminal at it (or use \`bvsala ${TERMINALES_CON_ENVOLTORIO.join("|")}\`):  ` +
-        // ENABLE_TOOL_SEARCH=true como en docs/terminales/claude-code.md («not optional»): sin
-        // ella, contra un host que no es el oficial, Claude Code manda todas las
-        // definiciones de herramientas en cada petición.
+      `${prefijoDeReceta}point your terminal at it (or use \`bvsala ${TERMINALES_CON_ENVOLTORIO.join("|")}\`):  ` +
+        // ENABLE_TOOL_SEARCH=true como en docs/terminales/claude-code.md: solo
+        // importa en Claude Code anterior a v2.1.304 (ahí, sin ella y contra un
+        // host que no es el oficial, mandaba todas las definiciones de
+        // herramientas en cada petición); en los posteriores es inofensiva.
         `ENABLE_TOOL_SEARCH=true ANTHROPIC_BASE_URL=http://127.0.0.1:${arranque.puerto} claude   ·   bvsala doctor for the others`,
     );
   } else {
     console.log(
-      `[bvsala gateway] point your client at http://127.0.0.1:${arranque.puerto} plus the path prefix it already uses ` +
+      `${prefijoDeReceta}point your client at http://127.0.0.1:${arranque.puerto} plus the path prefix it already uses ` +
         "(for example /v1) · bvsala doctor for recipes",
     );
   }

@@ -59,7 +59,8 @@ describe.skipIf(process.platform === "win32")("A2-10 · bvsala <terminal>: nada 
     expect(r.stdout).toBe('{"ok":true}\n');
     expect(JSON.parse(r.stdout)).toEqual({ ok: true });
     expect(r.stderr).toMatch(/\[bvsala gateway\] v\S+ listening on http:\/\/127\.0\.0\.1:\d+/);
-    expect(r.stderr).toContain("[bvsala gateway] metering:");
+    // 1.2.9: el cartel de fábrica son dos líneas; la segunda dice que se mide en este equipo.
+    expect(r.stderr).toContain("every request is measured on this machine");
   });
 
   it("bvsala gemini: la nota del terminal también va a stderr", () => {

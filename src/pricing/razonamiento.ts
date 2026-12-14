@@ -125,6 +125,10 @@ export const RAZONA_POR_FILA: Readonly<Record<string, boolean>> = {
   "claude-mythos-5": true,
   "claude-sonnet-4": false,
   "claude-haiku-4-5": false,
+  // Haiku 5.5: «Adaptive thinking is on by default» y «Omit `temperature`,
+  // `top_p`, and `top_k`»
+  // (https://platform.claude.com/docs/en/models/haiku-5-5/overview, 2026-12-14).
+  "claude-haiku-5-5": true,
   "claude-3-5-sonnet": false,
   "claude-3-5-haiku": false,
   "claude-3-opus": false,

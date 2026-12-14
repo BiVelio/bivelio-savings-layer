@@ -192,9 +192,11 @@ describe("la forma del catálogo", () => {
       "gpt-6.2-sol": { inputPer1k: 0.002, outputPer1k: 0.01, cachedInputPer1k: 0.0001 },
       "gpt-6.2-astra": { inputPer1k: 0.008, outputPer1k: 0.04, cachedInputPer1k: 0.0004 },
       // ai.google.dev/gemini-api/docs/pricing, «Standard», «Paid Tier» (entrada /
-      // salida / caché). Carbon y Argon, el precio «through November 30, 2026».
-      "gemini-4-carbon": { inputPer1k: 0.002, outputPer1k: 0.01, cachedInputPer1k: 0.0001 },
-      "gemini-4-argon": { inputPer1k: 0.002, outputPer1k: 0.01, cachedInputPer1k: 0.0001 },
+      // salida / caché). Carbon y Argon, el precio «starting December 1, 2026»:
+      // desde la versión 2026-12-14 la fila es el que rige ese día, y el de
+      // «through November 30, 2026» su tramo anterior (más abajo).
+      "gemini-4-carbon": { inputPer1k: 0.004, outputPer1k: 0.02, cachedInputPer1k: 0.0002 },
+      "gemini-4-argon": { inputPer1k: 0.004, outputPer1k: 0.02, cachedInputPer1k: 0.0002 },
       "gemini-4-neon": { inputPer1k: 0.003, outputPer1k: 0.015, cachedInputPer1k: 0.00015 },
       "gemini-4-hydrogen": { inputPer1k: 0.0015, outputPer1k: 0.0075, cachedInputPer1k: 0.000075 },
     };
@@ -210,9 +212,12 @@ describe("la forma del catálogo", () => {
       expect(CATALOGO[m]!.cachedInputPer1k! / CATALOGO[m]!.inputPer1k, m).toBeCloseTo(0.05, 12);
     }
     // Gemini 4 Carbon y Argon doblan el 1-dic-2026 («starting December 1, 2026»).
+    // Las mismas dos cifras para las mismas dos fechas que antes de subir la
+    // versión: ninguna petición cambia de precio.
     for (const m of ["gemini-4-carbon", "gemini-4-argon"]) {
-      expect(precioDeLista(m, Date.parse("2026-11-30T23:59:59Z")), m).toBe(CATALOGO[m]);
-      expect(precioDeLista(m, Date.parse("2026-12-01T00:00:00Z")), m).toEqual({ inputPer1k: 0.004, outputPer1k: 0.02, cachedInputPer1k: 0.0002 });
+      expect(precioDeLista(m, Date.parse("2026-11-30T23:59:59Z")), m).toEqual({ inputPer1k: 0.002, outputPer1k: 0.01, cachedInputPer1k: 0.0001 });
+      expect(precioDeLista(m, Date.parse("2026-11-19T12:00:00Z")), m).toEqual({ inputPer1k: 0.002, outputPer1k: 0.01, cachedInputPer1k: 0.0001 });
+      expect(precioDeLista(m, Date.parse("2026-12-01T00:00:00Z")), m).toBe(CATALOGO[m]);
     }
     // Lo que sigue sin fila no hereda de la nueva: otra versión menor, avisa.
     expect(precioDeLista("gpt-6.3-sol")).toBeUndefined();

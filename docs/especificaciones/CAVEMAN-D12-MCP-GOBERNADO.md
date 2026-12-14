@@ -59,7 +59,7 @@ sigue intacta.
 
 ## Límites
 
-- **El buzón solo guarda las peticiones que pidieron informe** (`x-bvsala-report: 1`), las últimas 1000 y como mucho una hora. `session_costs` no es la factura: es esa ventana, y lo dice.
+- **`session_costs` es una ventana, no la factura**, y lo dice: las últimas peticiones del gateway y como mucho una hora (la nota de la herramienta da las cifras que declara el propio gateway). Desde la 1.2.9 el resumen (`GET /_bvsala/v1/summary`) cuenta **toda petición de inferencia**, pidiera informe o no. Hasta la 1.2.8 solo contaba las que llevaban `x-bvsala-report: 1`, y con Claude Code de fábrica, que no la manda, salía vacío (incidencia del 14-12-2026). El servidor MCP lee la versión del gateway (`/_bvsala/v1/status`) y, si es anterior a la 1.2.9, la nota explica por qué sale vacío y cómo arreglarlo: actualizar bvsala o lanzar Claude Code con `ANTHROPIC_CUSTOM_HEADERS="x-bvsala-report: 1"`. Los informes por petición (`/_bvsala/v1/reports/…`) siguen exigiendo la cabecera: eso no cambia.
 - **El gateway no compacta tool outputs.** `lossless-data` corre en el SDK, así que en el gateway `compaction_opportunities` sale casi siempre a cero, con una nota que lo explica, nunca como un ahorro.
 - **Una sola instancia.** La URL por defecto es la de `bvsala gateway` (8402). Un gateway arrancado como envoltorio (`bvsala claude`) usa un puerto efímero, y hay que pasarlo con `--port`.
 - **La «sesión» es la de Claude Code** (`x-claude-code-session-id`). Sin esa cabecera, las peticiones van a `sessionId: null`.
