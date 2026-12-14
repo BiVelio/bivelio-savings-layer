@@ -2,6 +2,7 @@ import * as zlib from "node:zlib";
 
 import { veredictoDelTier } from "../src/economics/tier-diferido.js";
 import { precioDeLista, precioDeListaPropio } from "../src/pricing/catalogo.js";
+import { esPrecioDelUsuario } from "../src/pricing/precios-del-usuario.js";
 import { salidaNoRepetible } from "../src/pricing/razonamiento.js";
 import { REFERENCE_OUTPUT_SHARE, type CostModel, type ReferenceCredit } from "../src/tokenizer/accounting.js";
 import type { SavingsReport } from "../src/contracts/types.js";
@@ -71,6 +72,8 @@ export class ObservadorSse {
   readonly eventos: Record<string, number> = {};
 
   private finalizado = false;
+  /** ¿Llegó un `message_delta` CON su `usage`? Es el contador final del proveedor. */
+  private deltaConUso = false;
 
   observar(chunk: Buffer | string): void {
     this.procesar(this.parser.push(chunk));
@@ -108,6 +111,7 @@ export class ObservadorSse {
         const elision = elisionDeContextManagement(d.context_management);
         if (elision) this.elisionObservada = elision;
         const usage = d.usage ?? d.message?.usage;
+        if (ev === "message_delta" && d.usage !== null && typeof d.usage === "object") this.deltaConUso = true;
         if (usage) {
           // El objeto anidado se FUSIONA, no se pisa: un delta que trajera un
           // cache_creation parcial (o null) borraría el desglose 1h de
@@ -135,6 +139,28 @@ export class ObservadorSse {
       this.procesar(this.parser.end());
     }
     return (this.eventos["message_delta"] ?? 0) > 0 && (this.eventos["message_stop"] ?? 0) > 0 ? this.uso : null;
+  }
+
+  /**
+   * El contador FINAL del proveedor aunque falte el cierre (`message_stop`).
+   *
+   * Anthropic manda el consumo definitivo de la respuesta en `message_delta`
+   * (el de `message_start` trae `output_tokens: 1` de marcador) y DESPUÉS un
+   * `message_stop` que no lleva nada. Si la conexión se corta entre los dos, la
+   * respuesta está generada y facturada entera, y el contador ya pasó por aquí.
+   * Hasta la 1.2.8 esa petición quedaba «not metered: the provider cut the
+   * answer before its final usage», que no era verdad: el consumo final había
+   * llegado (incidente del 14-12-2026, hallazgo 12).
+   *
+   * `usageFinal()` sigue siendo el estricto (respuesta COMPLETA): es el que
+   * decide si una gemela puede valorarse por referencia y si una negativa no
+   * se cobró. Este solo responde «¿qué facturó el proveedor?», y solo con un
+   * `message_delta` que trajo `usage`: sin él devuelve null y nada se mide.
+   */
+  usoFinalDelProveedor(): UsoSse | null {
+    const completo = this.usageFinal();
+    if (completo !== null) return completo;
+    return this.deltaConUso ? this.uso : null;
   }
 
   /** Los borrados que el PROVEEDOR declaró para esta respuesta (S4a), si hubo. */
@@ -630,8 +656,6 @@ export function costeDeTokens(precio: CostModel, tokens: RegistroMedido["tokens"
  */
 export function costeMedido(model: string, uso: UsoSse, at?: number): RegistroMedido | null {
   const instante = at ?? Date.now();
-  const precio = precioDeLista(model, instante);
-  if (!precio) return null;
   // LA COMPACTACIÓN DEL SERVIDOR se factura fuera del primer nivel: se suman
   // sus iteraciones (solo las `compaction`, ver el módulo). Sin compactación,
   // `extra` es null y todo queda como estaba.
@@ -653,7 +677,52 @@ export function costeMedido(model: string, uso: UsoSse, at?: number): RegistroMe
     cacheEscrita,
   );
   const tokens = { entrada, salida, cacheLeida, cacheEscrita, cacheEscrita1h };
+  // 1.2.9 · EL PRECIO, CON LA LONGITUD DEL PROMPT. Un modelo que el proveedor
+  // factura por longitud (hoy claude-haiku-5-5: otro precio por encima de
+  // 100.000 tokens de prompt) se tarifa al tramo de ESTA petición. La longitud
+  // es la del PRIMER NIVEL del usage —entrada fresca + lectura + escritura de
+  // caché, lo que el proveedor llama el prompt de la petición—, sin las
+  // iteraciones de compactación, que son otra llamada del servidor con su
+  // propio prompt. Sin pasarla, el catálogo devolvía siempre el tramo corto y
+  // una petición larga se medía cinco veces por debajo de la factura.
+  const precio = precioDeLista(model, instante, tokensDelPrompt(uso));
+  if (!precio) return null;
   return { costeUsd: costeDeTokens(precio, tokens, model), precio, tokens, instante };
+}
+
+/**
+ * La longitud del prompt de una petición tal y como la declara el `usage` del
+ * proveedor: entrada fresca + lectura de caché + escritura de caché, del primer
+ * nivel. Es lo que decide el tramo de un modelo que se factura por longitud
+ * (`precioDeLista(model, at, tokensDelPrompt)`).
+ */
+export function tokensDelPrompt(uso: UsoSse): number {
+  const desglose = uso.cache_creation;
+  const escrita =
+    uso.cache_creation_input_tokens ??
+    (desglose?.ephemeral_5m_input_tokens ?? 0) + (desglose?.ephemeral_1h_input_tokens ?? 0);
+  return (uso.input_tokens ?? 0) + (uso.cache_read_input_tokens ?? 0) + escrita;
+}
+
+/**
+ * Los tokens que el proveedor declaró, aunque el modelo no tenga precio: para
+ * que una petición «no medida» por falta de precio no pierda también el conteo.
+ * Mismos campos que `RegistroMedido.tokens`, sin tarifar nada.
+ */
+export function tokensDeclarados(uso: UsoSse): RegistroMedido["tokens"] {
+  const extra = extraDeCompactacion(uso.iterations);
+  const desglose = uso.cache_creation;
+  const primerNivel =
+    uso.cache_creation_input_tokens ??
+    (desglose?.ephemeral_5m_input_tokens ?? 0) + (desglose?.ephemeral_1h_input_tokens ?? 0);
+  const cacheEscrita = primerNivel + (extra?.cacheWrite ?? 0);
+  return {
+    entrada: (uso.input_tokens ?? 0) + (extra?.input ?? 0),
+    salida: (uso.output_tokens ?? 0) + (extra?.output ?? 0),
+    cacheLeida: (uso.cache_read_input_tokens ?? 0) + (extra?.cacheRead ?? 0),
+    cacheEscrita,
+    cacheEscrita1h: Math.min(Math.min(desglose?.ephemeral_1h_input_tokens ?? 0, primerNivel) + (extra?.cacheWrite1h ?? 0), cacheEscrita),
+  };
 }
 
 /**
@@ -1339,7 +1408,14 @@ export function valorarGemelaPorReferencia(
   if (factorPedido === null || factorServido === null) return { ok: false, reason: "service-tier" };
   const tierFactor = Math.min(factorPedido, factorServido);
 
-  const precio = precioDeListaPropio(model, medidoPrimaria.instante);
+  // Al tramo de la longitud del prompt de la primaria (un modelo facturado por
+  // longitud): la gemela habría mandado ese mismo prompt.
+  const tPrimaria = medidoPrimaria.tokens;
+  const precio = precioDeListaPropio(
+    model,
+    medidoPrimaria.instante,
+    tPrimaria.entrada + tPrimaria.cacheLeida + tPrimaria.cacheEscrita,
+  );
   const c = precio?.cachedInputPer1k;
   if (
     !precio ||
@@ -1503,7 +1579,11 @@ export function informeSombra(
  * verja de precios rompe en CI para avisar.
  */
 export function ahorroDeHermano(hermano: CambioDeModelo, medido: RegistroMedido): number {
-  const precioSolicitado = precioDeLista(hermano.solicitado, medido.instante);
+  const precioSolicitado = precioDeLista(
+    hermano.solicitado,
+    medido.instante,
+    medido.tokens.entrada + medido.tokens.cacheLeida + medido.tokens.cacheEscrita,
+  );
   if (precioSolicitado === undefined) return 0;
   return Math.max(0, costeDeTokens(precioSolicitado, medido.tokens, hermano.solicitado) - medido.costeUsd);
 }
@@ -1569,7 +1649,17 @@ function construirInforme(
   // acredita nada. Es lo que la Parte G ya hace con la gemela coalescida
   // (`unofficial-upstream`), ahora también con la rebaja de TTL, el hermano y el
   // suelo de la elisión, que es dinero a precio de lectura de caché de lista.
-  const acreditable = !coalescida && !subscription && !upstreamNoOficial;
+  //
+  // PRECIO PUESTO A MANO (1.2.9, `BVSALA_PRICES_FILE`): la misma razón, más
+  // fuerte. Las restas de las palancas son entre dos precios de LISTA
+  // verificados; si el precio de este modelo lo tecleó el usuario
+  // (`esPrecioDelUsuario`), el resultado sería un ahorro en dólares calculado
+  // con una cifra que nadie ha contrastado, presentado como medido. Lo que el
+  // usuario teclea mide SU coste y no abre ningún crédito: la palanca se aplica,
+  // baseline == actual, no hay suelo de elisión ni ahorro nativo, y el informe
+  // sale `estimated` (abajo), nunca `measured`.
+  const precioAMano = esPrecioDelUsuario(medido.precio);
+  const acreditable = !coalescida && !subscription && !upstreamNoOficial && !precioAMano;
   // Y una negativa que no se cobró tampoco acredita palanca alguna (arriba).
   const acreditaPalancas = acreditable && !sinCobro;
   const escrita5m = medido.tokens.cacheEscrita - medido.tokens.cacheEscrita1h;
@@ -1618,7 +1708,7 @@ function construirInforme(
   const ahorroMedido = baselineMedido - medido.costeUsd;
   // B2 · el suelo de la elisión del proveedor (ver sueloDeElision). Una gemela
   // coalescida no viajó: no elidió nada y no tiene suelo.
-  const sueloElision = coalescida || upstreamNoOficial || sinCobro ? 0 : sueloDeElision(medido.precio, elision);
+  const sueloElision = coalescida || upstreamNoOficial || sinCobro || precioAMano ? 0 : sueloDeElision(medido.precio, elision);
   // EL AHORRO NATIVO (report.nativeSavings): lo que la caché de prefijo DEL
   // PROVEEDOR le quitó a esta factura, neto de la prima de escritura. Carril
   // propio: no toca baseline, actual, netSavings ni basis, y jamás entra en la
@@ -1676,7 +1766,10 @@ function construirInforme(
           // que enseñar.
           netSavingsRatio: baselineMedido > 0 ? Math.max(-100, Math.min(1, ahorroMedido / baselineMedido)) : 0,
           netSavingsUsd: baselineMedido - medido.costeUsd,
-          basis: "measured" as const,
+          // Con un precio puesto a mano el coste es una estimación con la
+          // cifra del usuario, no una medida a precio de lista: `estimated`,
+          // que jamás entra en la base de la comisión ni en «measured».
+          basis: precioAMano ? ("estimated" as const) : ("measured" as const),
           // B2 · solo cuando hay dinero: el campo AUSENTE es «no hubo borrado
           // atribuible», y un 0 explícito no añadiría nada.
           ...(sueloElision > 0 ? { eliminatedInputFloorCost: sueloElision } : {}),

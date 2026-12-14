@@ -1,5 +1,6 @@
-import { createServer, type ServerResponse } from "node:http";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { randomUUID } from "node:crypto";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 import { UsageEmitter, deriveSeatId, detectCi } from "../src/metering/index.js";
 import { RevocationPoller, RevocationSnapshot, type LicenseKeyset } from "../src/license/index.js";
@@ -9,6 +10,7 @@ import {
   ObservadorResponses,
   ObservadorChatCompletions,
   costeMedido,
+  tokensDeclarados,
   informeMedido,
   informeCoalescido,
   informeSombra,
@@ -34,6 +36,7 @@ import {
   type RebajaAplicada,
   type UsoSse,
 } from "./medidor.js";
+import { VARIABLE_DE_PRECIOS, esPrecioDelUsuario } from "../src/pricing/precios-del-usuario.js";
 import { CarrilSombra } from "./sombra-vivo.js";
 import { CanalComunitario, CanalDeEntitlements, type FuenteDeEntitlements } from "./entitlements.js";
 import {
@@ -77,7 +80,8 @@ import {
   type TurnoTtl,
 } from "./fallos-ttl.js";
 import { Coalescedor, claveDePeticion, esOperacionCoalescible, materialDeCabeceras, MAX_CAPTURA_BYTES, type HuellaDeLaPrimaria } from "./coalescencia.js";
-import { esUpstreamOficial, rutaReescrita, urlHaciaElUpstream } from "./upstream.js";
+import { aliasDelOrigen, esUpstreamOficial, rutaReescrita, urlHaciaElUpstream } from "./upstream.js";
+import { RespaldoDeCaptura, esConexionRechazada } from "./anillo2.js";
 import { RecuentoDeMedicion, type EstadoDeMedicion } from "./recuento.js";
 import {
   BuzonDeInformes,
@@ -86,9 +90,11 @@ import {
   ESQUEMA_ESTADO,
   VigiaDeIdDeRespuesta,
   atenderRutaLocal,
+  hostLocal,
   idDeCuerpoJson,
   origenPublico,
   pideInforme,
+  resumenLocal,
   rutaLocal,
 } from "./informes-locales.js";
 import { BV_SALA_VERSION } from "../src/version.js";
@@ -291,6 +297,32 @@ export interface OpcionesGateway {
    * TOPE_CONEXIONES_AL_CERRAR_MS.
    */
   topeConexionesAlCerrarMs?: number;
+  /**
+   * 1.2.9 · cuánto espera el gateway al proveedor, en milisegundos: hasta que
+   * llegan las cabeceras de la respuesta y, después, entre un trozo del cuerpo
+   * y el siguiente. Por defecto TIMEOUT_UPSTREAM_POR_DEFECTO_MS (600 s, lo que
+   * espera el SDK oficial de Anthropic); `0` quita el límite. En bin.ts es
+   * BVSALA_GATEWAY_UPSTREAM_TIMEOUT_MS. Hasta la 1.2.8 no se fijaba y regían
+   * los 300 s por defecto de Node.
+   */
+  upstreamTimeoutMs?: number;
+  /**
+   * 1.2.9 · EL RESPALDO DEL ENCADENADO (anillo 2). Solo lo pasa bin.ts cuando
+   * `upstream` lo impuso el fichero de enrolamiento de la casa y NO el usuario:
+   * si ese upstream (el espía de captura) rechaza la conexión, la petición se
+   * reenvía a `directo` —es seguro: nada llegó al proveedor—, se avisa una vez
+   * por `warn` y se vuelve a probar el espía cada `reintentoMs` (30 s por
+   * defecto). Con un upstream elegido por el usuario esto no se pasa nunca:
+   * su 502 es la respuesta correcta (gateway/anillo2.ts, RespaldoDeCaptura).
+   */
+  respaldoDeCaptura?: { directo: string; reintentoMs?: number };
+  /**
+   * 1.2.9 · la hora ISO (UTC) al principio de cada línea de log. La enciende
+   * bin.ts (el log del CLI es para leerlo una persona y situar un corte en el
+   * tiempo). Por defecto no: quien arranca el gateway desde código recibe las
+   * líneas por `log` y ya les pone la hora que quiera.
+   */
+  horaEnElLog?: boolean;
   /** Inyectables para tests. */
   fetchImpl?: typeof fetch;
   log?: (linea: string) => void;
@@ -451,6 +483,266 @@ function describirFallo(err: unknown): string {
   return `${String(err)} · cause: ${detalle}`;
 }
 
+// ── 1.2.9 · LOS TIEMPOS DE ESPERA HACIA EL PROVEEDOR ───────────────────────
+//
+// Hasta la 1.2.8 el fetch al proveedor no fijaba ningún tiempo y regían los de
+// Node (undici): 300 s hasta las cabeceras y 300 s entre trozos del cuerpo. Una
+// respuesta sin stream de más de 5 minutos —fácil con un modelo que razona
+// largo— funcionaba sin el gateway y con él daba un 502 «upstream unreachable»
+// a los 300,8 s (medido el 14-12-2026); y un proxy compatible que no manda
+// pings se cortaba igual a mitad de stream. El SDK oficial de Anthropic espera
+// 10 minutos: el gateway no puede ser más impaciente que el cliente al que
+// sirve.
+
+/** Lo que el gateway espera al proveedor si nadie dice otra cosa: 600 s. */
+export const TIMEOUT_UPSTREAM_POR_DEFECTO_MS = 600_000;
+/** La variable de bin.ts que lo cambia. */
+export const VARIABLE_TIMEOUT_UPSTREAM = "BVSALA_GATEWAY_UPSTREAM_TIMEOUT_MS";
+
+/**
+ * El valor de BVSALA_GATEWAY_UPSTREAM_TIMEOUT_MS. Sin variable (o vacía), el
+ * defecto. Solo milisegundos enteros; `0` quita el límite. Cualquier otra cosa
+ * es un error que se dice al arrancar: un valor ignorado en silencio dejaría
+ * al cliente creyendo que cambió algo.
+ */
+export function leerTimeoutDeUpstream(valor: string | undefined): { ok: true; ms: number } | { ok: false; error: string } {
+  const v = valor?.trim();
+  if (v === undefined || v === "") return { ok: true, ms: TIMEOUT_UPSTREAM_POR_DEFECTO_MS };
+  if (!/^\d{1,9}$/.test(v)) {
+    return {
+      ok: false,
+      error:
+        `[bvsala gateway] ${VARIABLE_TIMEOUT_UPSTREAM} must be a whole number of milliseconds ` +
+        `(default ${TIMEOUT_UPSTREAM_POR_DEFECTO_MS}, i.e. ${TIMEOUT_UPSTREAM_POR_DEFECTO_MS / 1000} s; 0 removes the limit). Nothing was started.`,
+    };
+  }
+  return { ok: true, ms: Number(v) };
+}
+
+/** «600 s» o, si no son segundos enteros, «1500 ms». */
+function duracion(ms: number): string {
+  return ms % 1000 === 0 ? `${ms / 1000} s` : `${ms} ms`;
+}
+
+/**
+ * Un `Agent` de undici con los tiempos del gateway, para pasarlo como
+ * `dispatcher` al fetch. Se construye con la MISMA clase que usa el fetch de
+ * este Node (la de su despachador global), no con el paquete `undici` de npm:
+ * el paquete publicado no tiene dependencias de ejecución, y mezclar un undici
+ * de npm con el fetch interno de Node es justo lo que su documentación
+ * desaconseja. Si el despachador global es otro (un `EnvHttpProxyAgent` con
+ * NODE_USE_ENV_PROXY), se respeta: sigue saliendo por el proxy del usuario.
+ *
+ * En Node 20 el despachador global no existe hasta el primer fetch: se
+ * despierta con un `data:` que no toca la red. Si este Node no lo expone,
+ * devuelve null y el gateway lo dice una vez: rigen los 300 s de Node.
+ */
+async function agenteConTiempos(ms: number): Promise<{ destroy?: () => Promise<void> } | null> {
+  const SIMBOLO = Symbol.for("undici.globalDispatcher.1");
+  const global = globalThis as unknown as Record<symbol, unknown>;
+  try {
+    if (global[SIMBOLO] === undefined) await fetch("data:text/plain,bvsala").then((r) => r.arrayBuffer());
+    const actual = global[SIMBOLO] as { constructor?: unknown } | undefined;
+    const Clase = actual?.constructor;
+    if (typeof Clase !== "function" || Clase === Object) return null;
+    const agente = new (Clase as new (o: Record<string, unknown>) => { destroy?: () => Promise<void>; dispatch?: unknown })({
+      headersTimeout: ms,
+      bodyTimeout: ms,
+    });
+    return typeof agente.dispatch === "function" ? agente : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Por qué falló un fetch al proveedor, en lo que al cliente le cambia algo. */
+export type ClaseDeFallo = "timeout-cabeceras" | "timeout-cuerpo" | "rechazada" | "dns" | "otro";
+
+/** Todas las causas encadenadas de un error (`cause`, y los `errors` de un AggregateError). */
+function causasDe(err: unknown): { code?: unknown; name?: unknown; message?: unknown }[] {
+  const vistas: { code?: unknown; name?: unknown; message?: unknown }[] = [];
+  const andar = (e: unknown, hondo: number): void => {
+    if (e === null || typeof e !== "object" || hondo > 6) return;
+    const x = e as { cause?: unknown; errors?: unknown };
+    vistas.push(e as { code?: unknown; name?: unknown; message?: unknown });
+    if (Array.isArray(x.errors)) for (const sub of x.errors) andar(sub, hondo + 1);
+    if (x.cause !== undefined && x.cause !== e) andar(x.cause, hondo + 1);
+  };
+  andar(err, 0);
+  return vistas;
+}
+
+export function clasificarFallo(err: unknown): ClaseDeFallo {
+  const codigos = new Set(causasDe(err).map((c) => (typeof c.code === "string" ? c.code : "")));
+  if (codigos.has("UND_ERR_HEADERS_TIMEOUT")) return "timeout-cabeceras";
+  if (codigos.has("UND_ERR_BODY_TIMEOUT")) return "timeout-cuerpo";
+  if (esConexionRechazada(err)) return "rechazada";
+  if (codigos.has("ENOTFOUND") || codigos.has("EAI_AGAIN")) return "dns";
+  return "otro";
+}
+
+/**
+ * La causa técnica en CORTO, para el final del mensaje que ve el cliente:
+ * «connect ECONNREFUSED 127.0.0.1:8402», «UND_ERR_HEADERS_TIMEOUT». La causa
+ * más honda, sin el «TypeError: fetch failed · cause: Error: …» de undici, sin
+ * saltos de línea y acotada. La traza entera sigue en el log (`describirFallo`).
+ */
+export function causaCorta(err: unknown): string {
+  const causas = causasDe(err);
+  const honda = causas[causas.length - 1];
+  if (honda === undefined) return String(err).replace(/\s+/g, " ").slice(0, 160);
+  const codigo = typeof honda.code === "string" ? honda.code : "";
+  const mensaje = typeof honda.message === "string" ? honda.message.replace(/\s+/g, " ").trim() : "";
+  const texto = codigo !== "" && mensaje.includes(codigo) ? mensaje : [codigo, mensaje].filter((t) => t !== "").join(": ");
+  return (texto === "" ? String(honda.name ?? "unknown error") : texto).slice(0, 160);
+}
+
+// ── 1.2.9 · LOS ERRORES PROPIOS, CON LA FORMA DEL PROVEEDOR ────────────────
+//
+// Hasta la 1.2.8 un 502 del gateway era `{"error":"bvsala gateway: upstream
+// unreachable","detail":"TypeError: fetch failed · cause: Error: connect
+// ECONNREFUSED …"}`: ni la forma de error de Anthropic ni la de OpenAI, así que
+// Claude Code y los SDK lo enseñaban en crudo, traza de undici incluida. Ahora
+// cada ruta responde con la forma de SU dialecto, y el SDK del cliente saca de
+// ella un mensaje legible.
+
+export type FormaDeError = "anthropic" | "openai" | "gemini";
+type TipoDeErrorPropio = "api_error" | "timeout_error" | "invalid_request_error";
+
+/** Los alias de `--upstream` que hablan el dialecto de OpenAI. */
+const ALIAS_DE_OPENAI = new Set(["openai", "qwen", "glm", "moonshot", "minimax", "openrouter", "ollama", "vllm", "lmstudio"]);
+
+/**
+ * Qué forma de error espera el cliente de ESTA ruta. Manda la ruta (un gateway
+ * delante de DeepSeek sirve los dos dialectos); sin ruta conocida, el
+ * proveedor; y sin ninguna de las dos, la de Anthropic, el destino por defecto.
+ */
+export function formaDeErrorPara(pathname: string, upstreamBase: string): FormaDeError {
+  if (dialectoGemini(pathname) !== null || /^\/v1(beta|alpha)?\/models\//.test(pathname)) return "gemini";
+  if (pathname.startsWith("/v1/messages") || pathname === "/v1/complete") return "anthropic";
+  if (/\/(chat\/completions|completions|responses|embeddings)$/.test(pathname) || pathname.includes("/backend-api/")) return "openai";
+  const alias = aliasDelOrigen(upstreamBase);
+  if (alias === "gemini") return "gemini";
+  if (alias !== undefined && ALIAS_DE_OPENAI.has(alias)) return "openai";
+  return "anthropic";
+}
+
+/** El cuerpo JSON de un error del GATEWAY (no del proveedor), en la forma del dialecto. */
+export function cuerpoDeErrorPropio(forma: FormaDeError, status: number, tipo: TipoDeErrorPropio, mensaje: string): string {
+  if (forma === "openai") {
+    return JSON.stringify({
+      error: {
+        message: mensaje,
+        type: tipo === "invalid_request_error" ? "invalid_request_error" : "server_error",
+        param: null,
+        code: tipo === "timeout_error" ? "bvsala_gateway_timeout" : tipo === "invalid_request_error" ? "bvsala_gateway_bad_request" : "bvsala_gateway_error",
+      },
+    });
+  }
+  if (forma === "gemini") {
+    return JSON.stringify({
+      error: {
+        code: status,
+        message: mensaje,
+        status: tipo === "timeout_error" ? "DEADLINE_EXCEEDED" : tipo === "invalid_request_error" ? "INVALID_ARGUMENT" : "UNAVAILABLE",
+      },
+    });
+  }
+  return JSON.stringify({ type: "error", error: { type: tipo, message: mensaje } });
+}
+
+/** El motivo de «not metered» cuando quien cortó la espera fue el gateway, no el proveedor. */
+export const motivoDeTiempoAgotado = (ms: number): string =>
+  `the gateway timed out after ${duracion(ms)} without data from the provider, before its final usage`;
+
+/**
+ * 1.2.9 · espera a que el cliente vacíe su búfer. `res.write()` devuelve false
+ * cuando el cliente lee más despacio de lo que el proveedor manda: hasta la
+ * 1.2.8 se ignoraba y el gateway guardaba la respuesta entera en memoria (de 37
+ * a 519 MB en 8 s con 300 MB de SSE y un cliente parado). Aquí se deja de leer
+ * del proveedor hasta `drain`; si el cliente se va (`close`) o la petición se
+ * aborta, se sale igual y el bucle de fuera lo ve.
+ */
+function esperarDrenaje(res: ServerResponse, senal: AbortSignal): Promise<void> {
+  if (res.destroyed || senal.aborted) return Promise.resolve();
+  return new Promise((resolve) => {
+    const fin = (): void => {
+      res.off("drain", fin);
+      res.off("close", fin);
+      senal.removeEventListener("abort", fin);
+      resolve();
+    };
+    res.once("drain", fin);
+    res.once("close", fin);
+    senal.addEventListener("abort", fin, { once: true });
+  });
+}
+
+// ── 1.2.9 · LA RED DE SEGURIDAD DEL PROCESO ────────────────────────────────
+
+/**
+ * Un error en UNA línea que se puede pegar en un issue: nombre, código, el
+ * mensaje acotado y el primer marco de la traza (un fichero y una línea, no
+ * datos). Lo que tenga pinta de credencial se tapa: el mensaje de un error
+ * ajeno puede citar una cabecera.
+ */
+export function describirErrorSinSecretos(err: unknown): string {
+  const e = (err ?? {}) as { name?: unknown; code?: unknown; message?: unknown; stack?: unknown };
+  const tapar = (t: string): string =>
+    t
+      .replace(/\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{6,}/gi, "$1 [hidden]")
+      .replace(/\b(sk|bvk|rk|pk|key|xox[abp]|ghp|gho)[-_][A-Za-z0-9._-]{6,}/gi, "[hidden]")
+      .replace(/\b[A-Za-z0-9+_-]{40,}={0,2}/g, "[hidden]");
+  const nombre = typeof e.name === "string" && e.name !== "" ? e.name : typeof err;
+  const codigo = typeof e.code === "string" ? ` [${e.code}]` : "";
+  const mensaje =
+    typeof e.message === "string" ? e.message : err !== null && typeof err === "object" ? "" : String(err);
+  const marco =
+    typeof e.stack === "string"
+      ? (e.stack
+          .split("\n")
+          .map((l) => l.trim())
+          .find((l) => l.startsWith("at ")) ?? "")
+      : "";
+  return tapar(`${nombre}${codigo}: ${mensaje.replace(/\s+/g, " ").trim().slice(0, 300)}${marco ? ` (${marco.slice(0, 200)})` : ""}`);
+}
+
+/**
+ * `uncaughtException` y `unhandledRejection` que REGISTRAN y no matan el
+ * proceso. El incidente del 14-12-2026 fue esto mismo en el espía de I+D: un
+ * solo reset de red escapó de un handler async y Node cerró el proceso con
+ * todas las sesiones dentro. En el gateway lo impide hoy el try/catch del
+ * handler, que aguantó toda la batería; esta es la red por si mañana un camino
+ * nuevo (un temporizador, un emisor) se sale de él. Un proxy local que se cae
+ * deja sin terminal a quien lo usa: aquí vale más seguir sirviendo y decirlo.
+ *
+ * No se registran cabeceras ni cuerpos (nunca están en el error) y el mensaje
+ * pasa por `describirErrorSinSecretos`. Con tope: un fallo en bucle no puede
+ * inundar la terminal.
+ */
+export function instalarRedDeSeguridad(
+  proceso: { on(evento: "uncaughtException" | "unhandledRejection", oyente: (err: unknown) => void): unknown },
+  avisar: (linea: string) => void,
+): void {
+  const TOPE = 20;
+  let vistos = 0;
+  const registrar = (clase: string) => (err: unknown): void => {
+    vistos++;
+    if (vistos > TOPE && vistos % 100 !== 0) return;
+    try {
+      avisar(
+        `[bvsala gateway] internal error caught (${clase}); the gateway keeps running. Please report it: ` +
+          describirErrorSinSecretos(err) +
+          (vistos === TOPE ? ` · ${TOPE} of these so far: from now on only one in 100 is printed` : ""),
+      );
+    } catch {
+      /* si ni stderr funciona, callar es lo único que no empeora nada */
+    }
+  };
+  proceso.on("uncaughtException", registrar("uncaughtException"));
+  proceso.on("unhandledRejection", registrar("unhandledRejection"));
+}
+
 /**
  * El servidor no pudo ponerse a escuchar. Lleva el `code` de Node (EADDRINUSE,
  * EACCES…) y el puerto que falló para que bin.ts lo traduzca en una línea del
@@ -506,6 +798,27 @@ function entregaCompleta(res: ServerResponse): Promise<boolean> {
   });
 }
 
+/** Un id opaco de sesión o de agente tal como lo aceptaría la ingesta; cualquier otra cosa, nada. */
+function idOpaco(v: string | string[] | undefined): string | undefined {
+  const s = Array.isArray(v) ? v[0] : v;
+  return s !== undefined && /^[A-Za-z0-9._:/-]{1,128}$/.test(s) ? s : undefined;
+}
+
+/**
+ * Lo que una línea de log añade para saber de QUIÉN es: los 8 primeros
+ * caracteres de la sesión de Claude Code (`x-claude-code-session-id`) y, en un
+ * subagente, los de su `x-claude-code-agent-id`. Son las dos cabeceras que
+ * Claude Code manda en cada petición (docs/terminales/claude-code.md) y las
+ * mismas que ya viajan en el informe como atribución: ids opacos, no secretos.
+ * Ocho caracteres bastan para casar la línea con el transcript de la sesión.
+ * Sin esas cabeceras (otro cliente), nada.
+ */
+export function sufijoDeSesion(cabeceras: Record<string, string | string[] | undefined>): string {
+  const sesion = idOpaco(cabeceras["x-claude-code-session-id"]);
+  const agente = idOpaco(cabeceras["x-claude-code-agent-id"]);
+  return (sesion !== undefined ? ` · session ${sesion.slice(0, 8)}` : "") + (agente !== undefined ? ` · agent ${agente.slice(0, 8)}` : "");
+}
+
 export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArrancado> {
   // ── OPEN CORE ─────────────────────────────────────────────────────────────
   // Sin licencia el gateway arranca en MODO COMUNITARIO: el ahorro local entero
@@ -528,8 +841,45 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
   // a precio de lista (ver esUpstreamOficial). Fijo durante la vida del proceso.
   const upstreamOficial = esUpstreamOficial(upstreamBase);
   const fetchImpl = opts.fetchImpl ?? fetch;
-  const log = opts.log ?? ((l: string) => console.log(l));
+  // 1.2.9 · cada línea de log lleva la HORA (ISO, UTC) delante y, si la
+  // petición trae la sesión de Claude Code, su identificador detrás (y el del
+  // subagente). Con tres subagentes en paralelo salían líneas idénticas de
+  // forma y no se sabía de quién era cada una ni cuándo ocurrió, que es justo
+  // lo que hace falta para reconstruir un incidente. El sello viaja en un
+  // AsyncLocalStorage: las líneas que nacen después de servir (la medición, el
+  // carril sombra en su setImmediate) siguen sabiendo de qué petición son.
+  // Solo ids opacos de sesión que ya viajan en el informe: jamás una cabecera
+  // de autorización ni nada del cuerpo.
+  const sello = new AsyncLocalStorage<{ sufijo: string }>();
+  const logCrudo = opts.log ?? ((l: string) => console.log(l));
+  const conHora = opts.horaEnElLog === true;
+  const log = (l: string): void => logCrudo(`${conHora ? `${new Date().toISOString()} ` : ""}${l}${sello.getStore()?.sufijo ?? ""}`);
   const warn = opts.warn ?? ((l: string) => console.error(l));
+  // 1.2.9 · los tiempos de espera hacia el proveedor, explícitos (ver
+  // TIMEOUT_UPSTREAM_POR_DEFECTO_MS). El agente es del gateway y se destruye al cerrar.
+  const timeoutUpstreamMs =
+    typeof opts.upstreamTimeoutMs === "number" && Number.isFinite(opts.upstreamTimeoutMs) && opts.upstreamTimeoutMs >= 0
+      ? Math.floor(opts.upstreamTimeoutMs)
+      : TIMEOUT_UPSTREAM_POR_DEFECTO_MS;
+  const agente = await agenteConTiempos(timeoutUpstreamMs);
+  if (agente === null && !opts.fetchImpl) {
+    avisarUnaVez(
+      "gateway-sin-agente",
+      `[bvsala gateway] this Node (${process.version}) does not expose its fetch dispatcher, so the gateway cannot set ` +
+        `its own upstream timeout (${duracion(timeoutUpstreamMs)}): Node's default of 300 s applies.`,
+    );
+  }
+  // 1.2.9 · el respaldo del encadenado al espía de captura (anillo 2). Solo
+  // existe si bin.ts dice que el upstream lo impuso el enrolamiento.
+  const directoBase = opts.respaldoDeCaptura?.directo.replace(/\/+$/, "");
+  const respaldo =
+    directoBase !== undefined && directoBase !== "" && directoBase !== upstreamBase
+      ? new RespaldoDeCaptura({
+          captura: origenPublico(upstreamBase),
+          avisar: warn,
+          ...(opts.respaldoDeCaptura?.reintentoMs !== undefined ? { reintentoMs: opts.respaldoDeCaptura.reintentoMs } : {}),
+        })
+      : null;
   const now = opts.license?.now ?? Date.now;
   const baseLicencias = opts.license?.licenseServerUrl?.replace(/\/+$/, "");
 
@@ -623,6 +973,36 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
   // El buzón de informes locales (informes-locales.ts): solo guarda lo que una
   // petición pidió con `x-bvsala-report: 1`; sin esa cabecera no hace nada.
   const buzon = new BuzonDeInformes();
+  // 1.2.9 · EL LIBRO DEL RESUMEN. `GET /_bvsala/v1/summary` (lo que lee `bvsala
+  // mcp` para dar el coste por sesión) agregaba solo el buzón, es decir, solo
+  // las peticiones con `x-bvsala-report`: con Claude Code de fábrica, que no
+  // manda esa cabecera, salía vacío y parecía roto. El libro anota TODAS las
+  // peticiones de inferencia (POST a una ruta con dialecto) más las que pidieron
+  // informe, con el MISMO objeto que el recuento de salida y el log.
+  //
+  // Lo que NO cambia, y por qué esto no rompe la regla del buzón:
+  //   · sin `x-bvsala-report` sigue sin haber cabecera de vuelta ni informe que
+  //     pedir: el libro no está detrás de ninguna ruta de informes (`/reports`
+  //     sigue leyendo solo el buzón), y el resumen no devuelve ni un id;
+  //   · nada sale del equipo: es memoria del proceso, acotada como el buzón
+  //     (los últimos 1000, una hora), y la ruta solo responde a loopback;
+  //   · guarda contadores, coste, modelo e ids opacos de sesión —lo que ya
+  //     tenía el recuento—, nunca contenido.
+  const libro = new BuzonDeInformes();
+  const anotar = {
+    medido: (
+      requestId: string,
+      informe: Parameters<BuzonDeInformes["medido"]>[1],
+      extra?: Parameters<BuzonDeInformes["medido"]>[2],
+    ): void => {
+      buzon.medido(requestId, informe, extra);
+      libro.medido(requestId, informe, extra);
+    },
+    noMedido: (requestId: string, motivo: string, usage?: Parameters<BuzonDeInformes["noMedido"]>[2]): void => {
+      buzon.noMedido(requestId, motivo, usage);
+      libro.noMedido(requestId, motivo, usage);
+    },
+  };
 
   // S4a · el canal de entitlements existe SIEMPRE que haya clave de servicio (sin
   // clave no hay org que consultar), con independencia de `opts.elision`: por él
@@ -773,7 +1153,7 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
     aviso: AvisoDeNoMedido,
     detalle?: string,
   ): void => {
-    buzon.noMedido(requestId, motivo);
+    anotar.noMedido(requestId, motivo);
     log(
       `[gateway] ${metodo} ${path} → ${status}${stream ? " (stream)" : ""} · not metered: ${motivo}` +
         (detalle ? ` · detail: ${detalle}` : ""),
@@ -879,7 +1259,7 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
     modeloDeRuta?: string | null,
   ): void => {
     if (!uso) {
-      buzon.noMedido(requestId, "the provider reported no usage");
+      anotar.noMedido(requestId, "the provider reported no usage");
       return;
     }
     const usoFinal: UsoSse = uso;
@@ -892,7 +1272,7 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
       const motivo = `could not read the model from the request body${codificacion ? ` (content-encoding: ${codificacion})` : ""}`;
       log(`${cabeza} · not metered: ${motivo}`);
       recuento.noMedida(motivo);
-      buzon.noMedido(requestId, "could not read the model from the request body");
+      anotar.noMedido(requestId, "could not read the model from the request body");
       avisarUnaVez(
         `gateway-sin-modelo:${path}`,
         `[bvsala gateway] could not read the model from the ${path} request body (content-encoding: ${codificacion ?? "none"}); its usage is forwarded but not metered.`,
@@ -908,6 +1288,11 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
     // Al precio del día en que LLEGÓ la petición (la vigencia del catálogo).
     const medido = costeMedido(servido, uso, inicioMs);
     if (medido) {
+      // 1.2.9 · ¿el precio lo puso el usuario a mano (BVSALA_PRICES_FILE)? Se
+      // mide su coste con SU cifra, y se dice: ninguna palanca acredita ahorro
+      // (medidor.ts, construirInforme), el informe sale `estimated` y nada
+      // hipotético se calcula sobre una cifra sin verificar.
+      const precioAMano = esPrecioDelUsuario(medido.precio);
       // Parte G · una gemela se valora por referencia con el contador de su
       // primaria si la regla lo permite; si no, sigue `estimated` y el log dice
       // por qué. Solo gemelas: una petición que viajó se mide con el suyo.
@@ -953,7 +1338,7 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
       else recuento.medida(informe.cost, suscripcion === true);
       // El MISMO objeto que va a la ingesta: el cliente que lo pidió ve los
       // números de su panel, sin recalcular nada.
-      buzon.medido(requestId, informe);
+      anotar.medido(requestId, informe, precioAMano ? { precioDelUsuario: true } : {});
       // B2 · el suelo del borrado del proveedor: solo existe si hubo borrado,
       // es atribuible a nuestros diales y el modelo tiene precio de lectura.
       const suelo = informe.cost.eliminatedInputFloorCost;
@@ -986,6 +1371,9 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
               ` (net $${informe.cost.netSavingsUsd.toFixed(6)} on this call)`
             : "") +
           (sinCobro ? " · refusal the provider does not bill: measured at $0, no saving credited" : "") +
+          (precioAMano
+            ? ` · priced by you (${VARIABLE_DE_PRECIOS}), not a verified list price: estimated, no saving credited`
+            : "") +
           (suscripcion && !coalescida && (rebaja || hermano)
             ? " · subscription traffic: lever applied, saving not credited (no per-token invoice)"
             : "") +
@@ -1020,7 +1408,7 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
       //    1h, a la prima de 5 min (`ahorroDeRebaja`), al precio del modelo que
       //    habría servido. Solo si la capa HABRÍA rebajado (`rebajaSombra`).
       const enMedicionAhora = soloObservar;
-      if (enMedicionAhora && !coalescida && path === "/v1/messages" && !suscripcion && upstreamOficial && sinCobro !== true) {
+      if (enMedicionAhora && !coalescida && path === "/v1/messages" && !suscripcion && upstreamOficial && sinCobro !== true && !precioAMano) {
         try {
           const hipotesis = reescribirModelo(cuerpo, codificacion);
           const alternativo = hipotesis ? costeMedido(hipotesis.cambio.servido, usoFinal, inicioMs) : null;
@@ -1059,7 +1447,7 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
           /* la sombra jamás rompe el gateway ni el metering */
         }
       }
-      if (carrilSombra && !enMedicionAhora && !coalescida && path === "/v1/messages") {
+      if (carrilSombra && !enMedicionAhora && !coalescida && path === "/v1/messages" && !precioAMano) {
         setImmediate(() => {
           try {
             const json = jsonDelCuerpo(cuerpo, codificacion);
@@ -1087,8 +1475,22 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
         });
       }
     } else {
-      buzon.noMedido(requestId, `model "${servido}" has no list price in the catalog`);
-      log(`${cabeza} · not metered: model "${servido}" has no list price in the catalog`);
+      // 1.2.9 · sin precio no hay dólares, pero el conteo del proveedor NO se
+      // tira: viaja en el informe local (`usage`) y en la línea del log. Hasta
+      // la 1.2.8 el recibo salía con `report: null` y sin un solo token.
+      const t = tokensDeclarados(usoFinal);
+      anotar.noMedido(requestId, `model "${servido}" has no list price in the catalog`, {
+        model: servido,
+        inputTokens: t.entrada,
+        outputTokens: t.salida,
+        cacheReadInputTokens: t.cacheLeida,
+        cacheCreationInputTokens: t.cacheEscrita,
+      });
+      log(
+        `${cabeza} · not metered: model "${servido}" has no list price in the catalog ` +
+          `(provider usage kept: in ${t.entrada}, cache↑${t.cacheEscrita} cache↓${t.cacheLeida}, out ${t.salida}; ` +
+          `set a price with ${VARIABLE_DE_PRECIOS} to meter it)`,
+      );
       recuento.noMedida(`model "${servido}" has no list price in the catalog`);
       avisarUnaVez(
         `gateway-sin-precio:${servido}`,
@@ -1138,9 +1540,12 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
     }
   };
 
-  const server = createServer(async (req, res) => {
+  const atender = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     const requestId = randomUUID();
     const inicioMs = Date.now();
+    // ¿Pidió esta petición su informe? Se mira ya: TODA respuesta propia del
+    // gateway (también el 402 de licencia) lleva entonces `x-bvsala-request-id`.
+    const conInforme = pideInforme(req.headers[CABECERA_PIDE_INFORME]);
 
     // ── LA VERJA DE LICENCIA (LICENSE §2) ───────────────────────────────────
     // ANTES de leer el cuerpo, de la coalescencia y de cualquier fetch: el ÚNICO
@@ -1163,6 +1568,7 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
         "content-type": "application/json",
         "cache-control": "no-store",
         "x-bvsala-license-status": v.state,
+        ...(conInforme ? { [CABECERA_ID_DE_PETICION]: requestId } : {}),
       });
       res.end(req.method === "HEAD" ? undefined : refusalBody(v.state));
       let ruta = "/";
@@ -1190,6 +1596,17 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
     // Detrás de la verja de licencia, como todo, y jamás hacia el upstream.
     const local = rutaLocal(req.url);
     if (local !== null) {
+      // 1.2.9 · el resumen agrega el LIBRO (todo el tráfico de inferencia), no
+      // solo el buzón de quien mandó `x-bvsala-report`. Misma forma de
+      // respuesta (`bvsala.gateway.summary/1`). Un método que no es GET o un
+      // Host que no es de loopback siguen cayendo en atenderRutaLocal, que
+      // responde 405 y 403 como siempre.
+      if (local.pathname === "/_bvsala/v1/summary" && req.method === "GET" && hostLocal(req.headers.host)) {
+        req.resume();
+        res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+        res.end(JSON.stringify(resumenLocal(libro.vigentes(), libro.limite, (id) => libro.sesionDe(id))));
+        return;
+      }
       await atenderRutaLocal(req, res, local, {
         buzon,
         estado: () => ({
@@ -1212,10 +1629,13 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
       });
       return;
     }
-    // ¿Pidió esta petición su informe? Solo entonces se abre buzón, se lee el id
-    // de la respuesta y se añade `x-bvsala-request-id`. Sin la cabecera, nada.
-    const conInforme = pideInforme(req.headers[CABECERA_PIDE_INFORME]);
+    // Solo si la petición pidió su informe se abre buzón, se lee el id de la
+    // respuesta y se añade `x-bvsala-request-id`. Sin la cabecera, nada de eso.
     const vigiaId = conInforme ? new VigiaDeIdDeRespuesta() : null;
+    // La sesión que declara la petición (id opaco de Claude Code), leída YA: el
+    // libro la guarda al abrir la entrada, para que una petición que acabe sin
+    // informe (no medida, cortada en vuelo) cuente en SU sesión y no en `null`.
+    const sesionDeLaPeticion = idOpaco(req.headers["x-claude-code-session-id"]) ?? null;
     if (conInforme) {
       let ruta = "/";
       try {
@@ -1223,12 +1643,16 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
       } catch {
         /* una ruta ilegible se guarda como "/" */
       }
-      buzon.abrir(requestId, ruta);
+      buzon.abrir(requestId, ruta, sesionDeLaPeticion);
+      libro.abrir(requestId, ruta, sesionDeLaPeticion);
     }
     const conId = (cabeceras: Record<string, string | string[] | number | undefined>) =>
       conInforme ? { ...cabeceras, [CABECERA_ID_DE_PETICION]: requestId } : cabeceras;
     // El estado que respondió el upstream, para el motivo de un informe que nada cerró.
     let estadoUpstream: number | null = null;
+    // Si el gateway agotó su espera antes de que el proveedor respondiera, el
+    // motivo que cierra el informe lo dice (el `finally` de abajo).
+    let motivoSinRespuesta: string | null = null;
     // La petición está viva solo mientras el cliente la escucha. Si se va —Esc en
     // Claude Code, cierra la pestaña— se ABORTA el upstream: antes seguía
     // generando la completion entera y facturándola sin que nadie la leyera. El
@@ -1246,9 +1670,18 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
     const destino = urlHaciaElUpstream(req.url, upstreamBase);
     if (destino === null) {
       req.resume();
-      res.writeHead(400, conId({ "content-type": "application/json" }));
-      res.end(JSON.stringify({ error: "bvsala gateway: the request target is not a path this gateway can forward" }));
-      if (conInforme) buzon.noMedido(requestId, "the request target is not a path the gateway can forward");
+      res.writeHead(400, conId({ "content-type": "application/json", "cache-control": "no-store" }));
+      res.end(
+        req.method === "HEAD"
+          ? undefined
+          : cuerpoDeErrorPropio(
+              formaDeErrorPara("/", upstreamBase),
+              400,
+              "invalid_request_error",
+              "bvsala gateway: the request target is not a path this gateway can forward. Nothing was sent to the provider.",
+            ),
+      );
+      if (conInforme) anotar.noMedido(requestId, "the request target is not a path the gateway can forward");
       log(`[gateway] ${req.method} → 400 (request target is not a forwardable path; nothing was sent upstream)`);
       return;
     }
@@ -1261,6 +1694,55 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
     const url = destino;
     const urlAlUpstream = new URL(url);
     urlAlUpstream.pathname = rutaReescrita(upstreamBase, url.pathname);
+    // El libro del resumen: toda petición de inferencia, pidiera informe o no.
+    if (!conInforme && req.method === "POST" && tieneDialecto(url.pathname)) libro.abrir(requestId, url.pathname, sesionDeLaPeticion);
+    // El contador final del PROVEEDOR: en Anthropic basta el `message_delta` con
+    // su usage aunque falte `message_stop` (medidor.ts, usoFinalDelProveedor).
+    const usoFacturado = (
+      o: ObservadorSse | ObservadorResponses | ObservadorChatCompletions | ObservadorGemini,
+    ): UsoSse | null => (o instanceof ObservadorSse ? o.usoFinalDelProveedor() : o.usageFinal());
+    // Los errores PROPIOS de esta petición, en la forma de su dialecto.
+    const forma = formaDeErrorPara(url.pathname, upstreamBase);
+    // A dónde viajó de verdad (el espía o, con el respaldo, el origen directo): para el mensaje.
+    let destinoReal = upstreamBase;
+    /**
+     * El proveedor no llegó a responder. Tres casos que hasta la 1.2.8 decían
+     * lo mismo («502 upstream unreachable»): el cliente se fue antes (no hay a
+     * quién responder, y el log no culpa al proveedor), el gateway agotó su
+     * espera (504, dicho como tal) y el destino no está (502).
+     */
+    const falloSinRespuesta = (err: unknown, enReintento: boolean): void => {
+      if (ac.signal.aborted) {
+        log(`[gateway] ${req.method} ${url.pathname} → client aborted before the provider answered; upstream cancelled`);
+        return;
+      }
+      const clase = clasificarFallo(err);
+      const origen = origenPublico(destinoReal);
+      const causa = causaCorta(err);
+      const agotado = clase === "timeout-cabeceras" || clase === "timeout-cuerpo";
+      const status = agotado ? 504 : 502;
+      const mensaje = agotado
+        ? `bvsala gateway: upstream timed out after ${duracion(timeoutUpstreamMs)} - ${origen} accepted the request but sent no ` +
+          `response in that time, so the gateway stopped waiting (the provider did not cut it). ` +
+          `${VARIABLE_TIMEOUT_UPSTREAM} changes the limit. (cause: ${causa})`
+        : clase === "rechazada"
+          ? `bvsala gateway: upstream unreachable - ${origen} refused the connection, so nothing reached the provider. ` +
+            `Check that it is running (or the gateway's --upstream) and retry. (cause: ${causa})`
+          : clase === "dns"
+            ? `bvsala gateway: upstream unreachable - the name of ${origen} could not be resolved (no network, or DNS). ` +
+              `Nothing reached the provider; retry when the network is back. (cause: ${causa})`
+            : `bvsala gateway: upstream unreachable - the request to ${origen} failed before any answer arrived. (cause: ${causa})`;
+      if (agotado) motivoSinRespuesta = `the gateway timed out after ${duracion(timeoutUpstreamMs)} waiting for the provider's answer`;
+      if (!res.headersSent) {
+        res.writeHead(status, conId({ "content-type": "application/json", "cache-control": "no-store" }));
+        res.end(req.method === "HEAD" ? undefined : cuerpoDeErrorPropio(forma, status, agotado ? "timeout_error" : "api_error", mensaje));
+      }
+      log(
+        `[gateway] ${req.method} ${url.pathname} → ${status} ` +
+          (agotado ? `upstream timed out after ${duracion(timeoutUpstreamMs)}` : "upstream unreachable") +
+          `${enReintento ? " on retry" : ""}: ${describirFallo(err)}`,
+      );
+    };
     // Fuera del try: si el cliente cierra la conexión ANTES de que el upstream
     // termine (Codex CLI lo hace nada más recibir `response.completed`), la
     // medición del camino normal no se alcanza, pero el usage YA observado es
@@ -1311,10 +1793,7 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
     // (y agent-id en subagentes). Solo pasan identidades que la verja del ingest
     // aceptaría — un valor raro aquí tiraría el LOTE entero con un 400. Son ids
     // opacos de sesión, jamás de usuario (la doc de Anthropic lo prohíbe).
-    const idSeguro = (v: string | string[] | undefined): string | undefined => {
-      const s = Array.isArray(v) ? v[0] : v;
-      return s !== undefined && /^[A-Za-z0-9._:/-]{1,128}$/.test(s) ? s : undefined;
-    };
+    const idSeguro = idOpaco;
     const sesionId = idSeguro(req.headers["x-claude-code-session-id"]);
     const agenteId = idSeguro(req.headers["x-claude-code-agent-id"]);
     const atribucion: Atribucion | undefined =
@@ -1728,23 +2207,48 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
       // cabeceras del cliente.
       let cuerpoEnviado: Buffer = cuerpoSaliente;
       let cabecerasEnviadas: Record<string, string> = h;
-      try {
-        upstream = await fetchImpl(urlAlUpstream, {
+      // 1.2.9 · EL VIAJE AL PROVEEDOR. Con el agente del gateway (tiempos de
+      // espera explícitos) y, si el upstream lo impuso el enrolamiento del
+      // anillo 2, con su respaldo: ante una conexión RECHAZADA por el espía la
+      // MISMA petición sale al origen directo. Es seguro porque un rechazo
+      // significa que no salió ni un byte; cualquier otro fallo se propaga.
+      const urlDirecta = ((): URL | null => {
+        if (respaldo === null || directoBase === undefined) return null;
+        const d = urlHaciaElUpstream(req.url, directoBase);
+        if (d === null) return null;
+        d.pathname = rutaReescrita(directoBase, d.pathname);
+        return d;
+      })();
+      const pedir = async (cabecerasQueViajan: Record<string, string>, cuerpoQueViaja: Buffer): Promise<Response> => {
+        const init = {
           method: req.method,
-          headers: h,
-          body: ["GET", "HEAD"].includes(req.method ?? "") ? undefined : cuerpoSaliente,
+          headers: cabecerasQueViajan,
+          body: ["GET", "HEAD"].includes(req.method ?? "") ? undefined : cuerpoQueViaja,
           redirect: "manual",
           signal: ac.signal,
-        });
-      } catch (err) {
-        // El upstream ni siquiera respondió (DNS/conexión) — distinto de un
-        // corte a mitad de stream, que cae en el catch de fuera.
-        captura?.abortar();
-        if (!res.headersSent) {
-          res.writeHead(502, { "content-type": "application/json" });
-          res.end(JSON.stringify({ error: "bvsala gateway: upstream unreachable", detail: describirFallo(err) }));
+          ...(agente !== null ? { dispatcher: agente } : {}),
+        } as RequestInit;
+        if (respaldo === null || urlDirecta === null || directoBase === undefined) return fetchImpl(urlAlUpstream, init);
+        if (respaldo.intentarCaptura()) {
+          try {
+            const r = await fetchImpl(urlAlUpstream, init);
+            respaldo.anotarRespuesta();
+            return r;
+          } catch (err) {
+            if (ac.signal.aborted || !esConexionRechazada(err)) throw err;
+            respaldo.anotarRechazo();
+          }
         }
-        log(`[gateway] ${req.method} ${url.pathname} → upstream unreachable: ${describirFallo(err)}`);
+        destinoReal = directoBase;
+        return fetchImpl(urlDirecta, init);
+      };
+      try {
+        upstream = await pedir(h, cuerpoSaliente);
+      } catch (err) {
+        // El upstream ni siquiera respondió (DNS, conexión, tiempo agotado) —
+        // distinto de un corte a mitad de stream, que cae en el catch de fuera.
+        captura?.abortar();
+        falloSinRespuesta(err, false);
         return;
       }
 
@@ -1801,20 +2305,10 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
         cuerpoEnviado = cuerpo;
         cabecerasEnviadas = cabecerasOriginales;
         try {
-          upstream = await fetchImpl(urlAlUpstream, {
-            method: req.method,
-            headers: cabecerasOriginales,
-            body: cuerpo,
-            redirect: "manual",
-            signal: ac.signal,
-          });
+          upstream = await pedir(cabecerasOriginales, cuerpo);
         } catch (err) {
           captura?.abortar();
-          if (!res.headersSent) {
-            res.writeHead(502, { "content-type": "application/json" });
-            res.end(JSON.stringify({ error: "bvsala gateway: upstream unreachable", detail: describirFallo(err) }));
-          }
-          log(`[gateway] ${req.method} ${url.pathname} → upstream unreachable on retry: ${describirFallo(err)}`);
+          falloSinRespuesta(err, true);
           return;
         }
         // Sin la inyección pasó: el endpoint no admite `stream_options`, y
@@ -1838,6 +2332,12 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
       // `cabeceras` queda INTACTO (la réplica de una gemela lo reutiliza): el id
       // de esta petición va solo en lo que se escribe a su cliente.
       res.writeHead(upstream.status, conId(cabeceras));
+      // 1.2.9 · las cabeceras salen YA, no con el primer byte del cuerpo: el
+      // cliente ve el código HTTP en cuanto lo manda el proveedor. Sin esto, un
+      // proveedor que tarda en mandar el primer trozo dejaba al cliente sin
+      // saber siquiera si era un 200, y un corte en ese tramo le llegaba como un
+      // reset sin estado.
+      res.flushHeaders();
       estadoUpstream = upstream.status;
 
       // chatgpt.com/backend-api/codex (Codex con auth ChatGPT) sirve el SSE SIN
@@ -1876,7 +2376,7 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
       if (upstream.body) {
         for await (const chunk of upstream.body) {
           const b = Buffer.from(chunk);
-          res.write(b);
+          const cabe = res.write(b);
           observador?.observar(b);
           vigiaId?.observar(b);
           if (cuerpoJson) {
@@ -1887,6 +2387,9 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
             } else cuerpoJson.push(b);
           }
           captura?.capturar(b);
+          // Contrapresión: no se lee más del proveedor hasta que el cliente
+          // vacíe su búfer (o se vaya). Ver `esperarDrenaje`.
+          if (!cabe) await esperarDrenaje(res, ac.signal);
         }
       }
       res.end();
@@ -1957,7 +2460,7 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
         // El usage FINAL (message_delta, response.completed, el chunk de uso o
         // [DONE]): el de message_start trae output_tokens:1 de marcador, y un
         // stream que se corta antes de su evento final no es una medida.
-        const uso = observador.usageFinal();
+        const uso = usoFacturado(observador);
         if (uso === null) {
           // Chat Completions sin include_usage no es un corte: es que nadie
           // pidió el contador. Se dice distinto porque se arregla distinto.
@@ -2039,7 +2542,7 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
         // Solo con el usage FINAL del proveedor (message_delta / response.completed):
         // el de message_start trae output_tokens:1 de marcador, y un Esc a mitad
         // de generación no puede convertirse en un registro «medido».
-        const uso = !medida && observador ? observador.usageFinal() : null;
+        const uso = !medida && observador ? usoFacturado(observador) : null;
         if (uso) {
           log(`[gateway] ${req.method} ${url.pathname} → client closed after the final usage; metered anyway`);
           const elision = atribuir(observador instanceof ObservadorSse ? observador.elision() : null, uso);
@@ -2090,11 +2593,18 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
           req.method === "POST" &&
           tieneDialecto(url.pathname)
         ) {
-          const uso = observador ? observador.usageFinal() : null;
+          // 1.2.9 · ¿cortó el proveedor, o fue el gateway el que dejó de esperar
+          // (ningún byte en `timeoutUpstreamMs`)? El log y el motivo lo dicen:
+          // hasta la 1.2.8 un tiempo agotado se leía «the provider cut the answer».
+          const agotado = clasificarFallo(err) === "timeout-cuerpo";
+          const uso = observador ? usoFacturado(observador) : null;
           if (uso) {
             log(
-              `[gateway] ${req.method} ${url.pathname} → ${estadoUpstream ?? 200} (stream) · the provider closed the ` +
-                `connection after the final usage; metered anyway · detail: ${describirFallo(err)}`,
+              `[gateway] ${req.method} ${url.pathname} → ${estadoUpstream ?? 200} (stream) · ` +
+                (agotado
+                  ? `the gateway timed out after ${duracion(timeoutUpstreamMs)} without data, after the final usage`
+                  : "the provider closed the connection after the final usage") +
+                `; metered anyway · detail: ${describirFallo(err)}`,
             );
             const elision = atribuir(observador instanceof ObservadorSse ? observador.elision() : null, uso);
             const sinCobro = url.pathname === "/v1/messages" && observador instanceof ObservadorSse && observador.negativaNoCobrada();
@@ -2111,7 +2621,7 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
               url.pathname,
               estadoUpstream ?? 200,
               observador !== null,
-              MOTIVO_CORTE_DEL_PROVEEDOR,
+              agotado ? motivoDeTiempoAgotado(timeoutUpstreamMs) : MOTIVO_CORTE_DEL_PROVEEDOR,
               null,
               describirFallo(err),
             );
@@ -2119,10 +2629,30 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
           res.destroy();
           return;
         }
-        log(`[gateway] ${req.method} ${url.pathname} → error while serving: ${describirFallo(err)}`);
+        const claseDelCorte = clasificarFallo(err);
+        const esperaAgotada = claseDelCorte === "timeout-cuerpo" || claseDelCorte === "timeout-cabeceras";
+        log(
+          `[gateway] ${req.method} ${url.pathname} → ` +
+            (esperaAgotada ? `upstream timed out after ${duracion(timeoutUpstreamMs)} without data: ` : "error while serving: ") +
+            describirFallo(err),
+        );
         if (!res.headersSent) {
-          res.writeHead(502, { "content-type": "application/json" });
-          res.end(JSON.stringify({ error: "bvsala gateway: stream interrupted", detail: describirFallo(err) }));
+          const status = esperaAgotada ? 504 : 502;
+          res.writeHead(status, conId({ "content-type": "application/json", "cache-control": "no-store" }));
+          res.end(
+            req.method === "HEAD"
+              ? undefined
+              : cuerpoDeErrorPropio(
+                  forma,
+                  status,
+                  esperaAgotada ? "timeout_error" : "api_error",
+                  esperaAgotada
+                    ? `bvsala gateway: upstream timed out after ${duracion(timeoutUpstreamMs)} without data from the provider, ` +
+                        `so the gateway stopped waiting. ${VARIABLE_TIMEOUT_UPSTREAM} changes the limit. (cause: ${causaCorta(err)})`
+                    : "bvsala gateway: the request failed inside the gateway before the provider's answer could be forwarded. " +
+                        `(cause: ${causaCorta(err)})`,
+                ),
+          );
           return;
         }
         if (!res.writableEnded) {
@@ -2135,17 +2665,41 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
       // Un informe que ninguna rama cerró (error del proveedor, count_tokens,
       // upstream inalcanzable, cliente que se fue) se cierra aquí, con su motivo.
       // Nunca pisa uno ya cerrado: el primer cierre manda.
-      if (conInforme) {
-        buzon.noMedido(
-          requestId,
-          ac.signal.aborted
-            ? "the client closed the connection before the provider's final usage"
-            : estadoUpstream === null
-              ? "the request did not get an answer from the provider"
-              : `no usage was read from the provider's answer (HTTP ${estadoUpstream})`,
-        );
-      }
+      // (Sin buzón ni libro abiertos para esta petición, no hace nada.)
+      anotar.noMedido(
+        requestId,
+        ac.signal.aborted
+          ? "the client closed the connection before the provider's final usage"
+          : estadoUpstream === null
+            ? (motivoSinRespuesta ?? "the request did not get an answer from the provider")
+            : `no usage was read from the provider's answer (HTTP ${estadoUpstream})`,
+      );
     }
+  };
+  const server = createServer((req, res) => {
+    sello.run({ sufijo: sufijoDeSesion(req.headers) }, () => {
+      // `atender` tiene su propio try/catch/finally; lo que escape de él (la
+      // verja, una ruta local) no puede convertirse en un rechazo sin manejar:
+      // se registra sin datos de la petición y se cierra esa respuesta.
+      atender(req, res).catch((err: unknown) => {
+        log(`[gateway] ${req.method} → internal error while serving; this request was closed: ${describirErrorSinSecretos(err)}`);
+        try {
+          if (!res.headersSent) {
+            res.writeHead(500, { "content-type": "application/json", "cache-control": "no-store" });
+            res.end(
+              cuerpoDeErrorPropio(
+                formaDeErrorPara("/", upstreamBase),
+                500,
+                "api_error",
+                "bvsala gateway: internal error while serving this request. The gateway keeps running; retry.",
+              ),
+            );
+          } else if (!res.writableEnded) res.destroy();
+        } catch {
+          /* la respuesta ya no existe */
+        }
+      });
+    });
   });
 
   // Codex CLI intenta WebSocket en CADA sesión (supports_websockets está
@@ -2271,6 +2825,12 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
           resolve();
         });
       });
+      // El agente del gateway, al final: ya no queda ninguna petición que lo use.
+      try {
+        await agente?.destroy?.();
+      } catch {
+        /* cerrar nunca falla por esto */
+      }
     },
     licenseStatus: () => veredicto().state,
     degradaciones: () => vigia.contadores(),

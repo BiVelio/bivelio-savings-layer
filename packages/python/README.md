@@ -366,7 +366,8 @@ nothing persisted. On exit it tells you how many requests it metered, what they
 cost at list price, what the levers saved (or why they saved nothing), and which
 requests it could not meter, and why. With `bvsala claude`, an `ANTHROPIC_BASE_URL` you had
 already set (a company proxy, LiteLLM…) is never replaced behind your back: the
-gateway forwards there, or the wrapper stops and says why. For Crush, Droid, Cline, Continue, Cursor or Copilot
+gateway forwards there, or the wrapper stops and says why. Prefer the wrapper: by hand, a gateway that is off leaves Claude Code
+[retrying for minutes](https://github.com/BiVelio/bivelio-savings-layer/blob/main/docs/terminales/claude-code.md#if-claude-code-keeps-retrying). For Crush, Droid, Cline, Continue, Cursor or Copilot
 in VS Code, `bvsala doctor` prints the exact config block. The gateway starts
 with **no keys at all** (COMMUNITY mode: free, zero telemetry).
 Every gateway lever is free, with no key; one is on by default (cache TTL tuning) and the others you switch on.
@@ -395,7 +396,7 @@ untouched. A test suite checks this against a fake upstream on every change
 checks). The gateway also logs, once per session,
 requests that come out worse than your client asked for: cache markers the
 provider ignored, a 1-hour TTL written at 5 minutes upstream, and tool search off
-(Claude Code turns it off by default behind any proxy, this one included;
+(Claude Code before v2.1.304 turns it off behind any proxy, this one included;
 `bvsala claude` turns it back on). What it checks, and its limits:
 [docs/terminales/README.md](https://github.com/BiVelio/bivelio-savings-layer/blob/main/docs/terminales/README.md#what-the-gateway-guarantees-it-forwards-what-your-client-sends).
 

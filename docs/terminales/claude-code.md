@@ -32,10 +32,17 @@ whole terminal (the TUI works as is) and shuts the gateway down when `claude`
 exits. It writes no configuration. It does not touch credentials: `Authorization`
 / `x-api-key` are forwarded whole.
 
+**Use the wrapper for everyday work.** The gateway it starts lives exactly as
+long as that `claude` session, so there is never a session pointed at a gateway
+that is not there. That is the one failure the manual setup below can produce:
+a fixed `ANTHROPIC_BASE_URL` with the gateway switched off leaves Claude Code
+retrying for minutes (see [If Claude Code keeps retrying](#if-claude-code-keeps-retrying)).
+Each `bvsala claude` has its own gateway, so several terminals at once work too.
+
 ## Manual: `ANTHROPIC_BASE_URL`
 
-If you prefer a shared gateway on a fixed port (for several terminals at once,
-for example):
+If you prefer one shared gateway on a fixed port (to see several terminals in a
+single log, for example):
 
 ```bash
 bvsala gateway                                       # window 1: http://127.0.0.1:8402
@@ -44,15 +51,48 @@ ENABLE_TOOL_SEARCH=true ANTHROPIC_BASE_URL=http://127.0.0.1:8402 claude   # wind
 
 Claude Code appends `/v1/messages` on its own. No trailing slash.
 
-**`ENABLE_TOOL_SEARCH=true` is not optional.** When it sees an
-`ANTHROPIC_BASE_URL` that is not the official one, Claude Code turns tool search
-off by default and puts ALL the definitions (the ones from your MCP servers
-included) in the cached prefix of every request. Measured on 2026-09-09 on a
-setup with 226 MCP tools: 450 KB per request, 66 % of the bytes and 25 % of the
-day's bill. The gateway forwards the beta and the `tool_reference` blocks
-intact, so the search works through it. `bvsala claude` turns it on by itself;
-if you already have the variable set (`false`, `auto`, `auto:N`), your value is
-respected.
+**The gateway has to be running before `claude` starts, and for as long as it
+runs.** Do not put a bare `export ANTHROPIC_BASE_URL=http://127.0.0.1:8402` in
+your shell profile, or in the `env` block of Claude Code's `settings.json`: the
+day the gateway is not up (its window was closed, the machine restarted), every
+session fails after minutes of retries. If you want the variable set for you,
+set it only while the gateway answers. In `~/.zshrc` or `~/.bashrc`:
+
+```bash
+# Route Claude Code through the bvsala gateway only while it is running.
+claude() {
+  if curl -fsS -m 1 -o /dev/null http://127.0.0.1:8402/_bvsala/v1/status 2>/dev/null; then
+    ANTHROPIC_BASE_URL=http://127.0.0.1:8402 ENABLE_TOOL_SEARCH="${ENABLE_TOOL_SEARCH:-true}" command claude "$@"
+  else
+    echo "bvsala gateway is not running on :8402 - starting claude without it (not metered)" >&2
+    command claude "$@"
+  fi
+}
+```
+
+The check is a one-second request to the gateway's own status route on this
+machine; with the gateway down it fails at once and `claude` starts directly
+against the provider, unmetered, with a line that says so. It is made when a
+session starts: a gateway stopped in the middle of a session still breaks that
+session (start it again on the same port and the session recovers on its next
+retry). The wrapper does not have that problem.
+
+**`ENABLE_TOOL_SEARCH=true` only matters on Claude Code older than v2.1.304.**
+From v2.1.304 tool search is on by default behind a gateway and the variable is
+not needed; the official documentation says it in these words: "Tool search is
+on by default behind the gateway […] Before v2.1.304, tool search was off behind
+a gateway unless `ENABLE_TOOL_SEARCH` was `true`, `auto`, or `auto:N`"
+([Tool search through an LLM gateway](https://code.claude.com/docs/en/mcp#tool-search-through-a-gateway),
+read on 2026-12-14). On an older version it is worth setting: with a base URL
+that is not the official one, those versions put ALL the tool definitions (the
+ones from your MCP servers included) in the cached prefix of every request.
+Measured on 2026-09-09, on the Claude Code of that date, on a setup with 226 MCP
+tools: 450 KB per request, 66 % of the bytes and 25 % of the day's bill. The
+gateway forwards the beta header, the `defer_loading` fields and the
+`tool_reference` blocks intact, so the search works through it on any version.
+`bvsala claude` sets `ENABLE_TOOL_SEARCH=true` by itself, which is harmless on a
+current version; if you already have the variable set (`false`, `auto`,
+`auto:N`), your value is respected.
 
 ## Checking that it works
 
@@ -68,9 +108,14 @@ With a plain `bvsala gateway` (two terminals), the log is the check, in this
 order:
 
 ```
-[gateway] HEAD /api/hello → 200
-[gateway] POST /v1/messages  · <model> · $0.001234 (in 120, cache↑49268 (1h 49268) cache↓43430, out 8)
+2026-12-14T17:14:51.126Z [gateway] HEAD /api/hello → 200
+2026-12-14T17:14:52.480Z [gateway] POST /v1/messages  · <model> · $0.001234 (in 120, cache↑49268 (1h 49268) cache↓43430, out 8) · session 1a2b3c4d · agent 9f8e7d6c
 ```
+
+Since 1.2.9 every line starts with the time of the request (UTC) and, when
+Claude Code sends them, ends with the first eight characters of its session id
+and of the subagent's id, so that with several agents in parallel you can tell
+whose each request is and when it happened. The credential is never printed.
 
 The `HEAD /api/hello` is the liveness probe Claude Code sends before the first
 call. The line with a `$` is the metered inference. `cache↑` is everything the
@@ -83,6 +128,38 @@ carries `cache↑` alone and the TTL lever has nothing to lower. When the client
 does ask for one hour on an API key, the lever lowers the write to five minutes
 only where a large part of the prompt is being written anyway (session start,
 compaction); a chained turn travels untouched.
+
+## Cost per session, from inside Claude Code (optional MCP server)
+
+`bvsala mcp` is a read-only MCP server over the local gateway's metadata: its
+status, the cost per Claude Code session and the tool-output compaction decisions,
+and nothing else (no prompt, no answer, no request id). Register it once, pointed at
+the port of a gateway you run on a fixed port:
+
+```bash
+bvsala gateway                                   # window 1, fixed port 8402
+claude mcp add bvsala -- bvsala mcp --port 8402  # once
+```
+
+Then ask Claude Code for "the cost per session from bvsala" (the tool is
+`session_costs`). Since 1.2.9 it counts **every inference request that went
+through that gateway**, with nothing to configure in Claude Code; the figures
+are a rolling window of recent traffic (the tool's own note says how many
+requests and minutes), grouped by cost basis and never added across bases. It
+is not your whole bill.
+
+Two limits, said plainly:
+
+- **It reads one gateway, by port.** `bvsala claude` starts its own gateway on
+  an ephemeral port for each session, so the MCP server has no fixed port to
+  read there: for cost per session over MCP, use the shared `bvsala gateway`
+  above (with the guarded function of the manual section). With the wrapper,
+  the cost of the session is the summary it prints on exit.
+- **A gateway older than 1.2.9** only counts requests sent with the header
+  `x-bvsala-report: 1`, which Claude Code does not send by default, so the tool
+  came back empty. Its note now says so and gives the two ways out: update
+  bvsala, or launch Claude Code with
+  `ANTHROPIC_CUSTOM_HEADERS="x-bvsala-report: 1"`.
 
 ## Model discovery (optional, API key only)
 
@@ -118,6 +195,113 @@ is **not** a source, so on a pure subscription the client writes
 3. **Redirects.** Any 3xx on the base URL is a discovery failure by the client's
    design; the gateway forwards the 3xx instead of following it with your
    credential (`redirect: "manual"`, verified).
+
+## If Claude Code keeps retrying
+
+Three different failures look alike from inside Claude Code: it retries on its
+own (ten times by default, `CLAUDE_CODE_MAX_RETRIES`) and only then shows the
+error. The first two were reproduced on 2026-12-14 with Claude Code 2.1.346; the
+third with a fake provider that never answers.
+
+| What you see | What is happening | Fix |
+|---|---|---|
+| about three minutes of retries, then `API Error: Connection refused` with `ECONNREFUSED` — nothing mentions bvsala | `ANTHROPIC_BASE_URL` points at a local port where **no gateway is running**. Nothing was sent to the provider and nothing was billed | start the gateway on that port (`bvsala gateway --port 8402`), or `unset ANTHROPIC_BASE_URL`. To stop it happening again, use `bvsala claude`, or the guarded function above |
+| about three minutes of retries, then `API Error: 502` with `bvsala gateway: upstream unreachable` | the gateway is running but **its upstream is not answering**: a proxy of yours given with `--upstream` or `BVSALA_GATEWAY_UPSTREAM` is down, or there is no network | bring that proxy back; the open sessions recover on their next retry, with no need to restart the gateway. Without a proxy of your own, check the connection |
+| `API Error: 504` with `bvsala gateway: upstream timed out after 600 s` | the upstream **accepted the request and then sent nothing** for the whole waiting time, so the gateway stopped waiting. The provider did not cut anything; nothing says whether it billed the work it had started | retry. If your provider legitimately takes longer than ten minutes without sending a byte (a long non-streamed answer, or a proxy that sends no pings), raise the limit with `BVSALA_GATEWAY_UPSTREAM_TIMEOUT_MS` (below) |
+
+### How long the gateway waits for the provider
+
+`BVSALA_GATEWAY_UPSTREAM_TIMEOUT_MS` is how long the gateway waits, in
+milliseconds, both for the provider's response headers and between two chunks of
+a response. **The default is `600000` (600 s, ten minutes)**, which is what the
+official Anthropic SDK waits; `0` removes the limit. A value that is not a whole
+number of milliseconds stops the gateway before it starts, with a message.
+
+```bash
+BVSALA_GATEWAY_UPSTREAM_TIMEOUT_MS=1800000 bvsala claude    # 30 minutes
+```
+
+Up to 1.2.8 the gateway set no time of its own and Node's default applied: 300 s,
+half of what the SDK waits, so a request that would have succeeded without the
+gateway was cut at five minutes with a `502 upstream unreachable` that blamed
+the provider. A stream that keeps sending bytes (Anthropic sends pings) is never
+cut by this limit, whatever its total length: the clock restarts with every
+chunk. When the wait runs out the answer is a `504` if nothing had been sent to
+the client yet; if the stream had already started, the connection is cut (the
+client sees an incomplete response, never a false ending) and the log says
+`upstream timed out after N s without data`, not "the provider cut the answer".
+
+### The shape of the gateway's own errors
+
+An error the **gateway** produces (the 502 and 504 above, and a 400 for a
+request target it cannot forward) has, since 1.2.9, the error shape of the API
+the route speaks, so Claude Code and the SDKs show one readable sentence instead
+of a raw body:
+
+```json
+{"type":"error","error":{"type":"api_error","message":"bvsala gateway: upstream unreachable - http://127.0.0.1:4000 refused the connection, so nothing reached the provider. Check that it is running (or the gateway's --upstream) and retry. (cause: connect ECONNREFUSED 127.0.0.1:4000)"}}
+```
+
+On `/v1/messages` that is Anthropic's shape (`api_error`, or `timeout_error` on
+a 504); on OpenAI-style routes it is `{"error":{"message","type","param","code"}}`
+and on Gemini routes `{"error":{"code","message","status"}}`. **If you parsed the
+old body, this is a change:** up to 1.2.8 it was
+`{"error":"bvsala gateway: upstream unreachable","detail":"…"}`; the `detail`
+field is gone and `error` is now an object. The message always starts with
+`bvsala gateway:`, and the status codes are the same except that a timeout is
+now 504 instead of 502. Errors that come **from the provider** (429, 500, 529,
+with their `retry-after`) are forwarded byte for byte, as always.
+
+### What the gateway prints when it starts
+
+By default the start-up banner is two lines: where it listens and what it does
+(with no keys: it measures every request on this machine, and on a Claude or
+ChatGPT subscription it only measures). In `bvsala gateway` the second line ends
+with the command to point Claude Code at it. `bvsala gateway --verbose`, or
+`BVSALA_GATEWAY_LOG=1` with any command, prints the full detail: one line per
+lever with its state and the variable that changes it, and the upstream timeout
+when it is not the default. A warning, and the state of anything you set
+yourself, is always printed.
+
+`bvsala doctor` checks the first case for you: if `ANTHROPIC_BASE_URL` is set in
+the shell where you run it and points at this machine, it asks that port for the
+gateway's status and, when nothing answers, says so at the top of its report
+with the fix in one line. It only probes this machine, and it prints the origin
+of the URL, never credentials in it.
+
+If `unset ANTHROPIC_BASE_URL` does not hold (the variable is back in every new
+terminal), it is being exported somewhere: look in your shell profile
+(`~/.zshrc`, `~/.bashrc`, `~/.profile`) and in the `env` block of
+`~/.claude/settings.json`.
+
+## A model that is "not metered"
+
+The gateway prices each request from a catalogue of official list prices that
+ships inside the package. A model that is not in it is forwarded untouched and
+reported as `not metered: model "…" has no list price in the catalog`: nothing
+breaks, but its cost does not appear. Since 1.2.9 the tokens the provider
+reported are not lost: the log line carries them (`provider usage kept: in …,
+out …`) and so does the local report of a request sent with `x-bvsala-report: 1`
+(a `usage` object next to `"report": null`).
+
+Since 1.2.9 the catalogue has `claude-haiku-5-5`, with both of its official
+prices: one for prompts of up to 100,000 tokens and a higher one above that.
+**The gateway applies the one that matches each request**, from the prompt
+length the provider reports in its usage (fresh input plus cache reads plus
+cache writes): above 100,000 tokens the whole request is priced at the higher
+rate. The TypeScript SDK does not have the provider's count when it prices a
+call, so it uses the lower rate for this model; on prompts over 100,000 tokens
+its figure for `claude-haiku-5-5` is below the invoice, never above.
+
+For a model released after your version of the package, you can set the price
+yourself in a local file (`BVSALA_PRICES_FILE`) until the next release brings
+its row: see [A model the catalogue does not have yet](README.md#a-model-the-catalogue-does-not-have-yet).
+The gateway says at start-up that the file is in use (and anything wrong with
+it), and each request priced that way is marked: its log line ends with `priced
+by you (BVSALA_PRICES_FILE), not a verified list price: estimated, no saving
+credited`, its report has `basis: "estimated"` and `priceSource: "user"`, and no
+lever credits a saving on it. A figure you typed measures your cost; it never
+becomes a measured saving.
 
 ## What does NOT go through the gateway (an honest warning)
 

@@ -1,4 +1,5 @@
 import type { CostModel } from "../tokenizer/accounting.js";
+import { precioDelUsuario } from "./precios-del-usuario.js";
 
 /**
  * LIST PRICES PER MODEL.
@@ -58,13 +59,24 @@ import type { CostModel } from "../tokenizer/accounting.js";
 //     propias de gpt-5.1, gpt-6.1-sol, gpt-6.1-terra, gpt-6.2-sol,
 //     gpt-6.2-astra y la familia Gemini 4 (con el tramo del 1-dic de Carbon y
 //     Argon), con sus filas Flex/Batch y su clasificación de razonamiento.
+//   · 2026-12-14 — fila propia de claude-haiku-5-5 (1.2.9), con su tramo por
+//     LONGITUD DEL PROMPT (más de 100.000 tokens de prompt: 5× en entrada,
+//     lectura y salida; TRAMOS_POR_LONGITUD, que entra en la huella desde hoy),
+//     su fila de lote de Anthropic y su clasificación de razonamiento. Las
+//     filas de claude-fable-5-2, claude-opus-5-5 y claude-sonnet-5-5 se
+//     releyeron ese día contra la misma página y no cambian.
+//     Y, por subir la versión pasado el 1-dic: la fila de gemini-4-carbon y
+//     gemini-4-argon pasa a ser el precio que rige desde ese día ($4 / $20 /
+//     $0.20, ya anunciado y tarifado así desde el 1-dic; releído hoy) y el de
+//     noviembre queda como tramo anterior (TRAMOS_ANTERIORES). Ninguna
+//     petición cambia de precio: ni las de antes del 1-dic ni las de después.
 
 /**
  * Version of this price catalogue: the UTC day its content last changed (rows,
  * announced price steps, cache-write premiums, tier rates). Two computations
  * citing the same version were priced with the same content.
  */
-export const PRECIOS_AL_DIA = "2026-11-19";
+export const PRECIOS_AL_DIA = "2026-12-14";
 
 /**
  * Huella sha256 del contenido de cada versión desde que existe la regla, en
@@ -77,6 +89,7 @@ export const HUELLAS_DEL_CATALOGO: Readonly<Record<string, string>> = {
   "2026-09-29": "bfbf91f324c7a3c7319db6c816cb7cce545f4a285e1ff0ad4ac9f1b706634a2e",
   "2026-11-03": "e14ffe5559e35c21f2bbb5d4e42639dc2b80cb262cdb2bd6fd27efdc475ee6d8",
   "2026-11-19": "60e7d0dfbc851948a585c78ab47556f0e848d7ce97ddb07bacd9cfa00d2fab8f",
+  "2026-12-14": "fd74406284bdd33901c49d522008c5f09b87a8adbe6c99a1de8f085310ef2d7c",
 };
 
 /**
@@ -323,6 +336,29 @@ export const CATALOGO: Readonly<Record<string, CostModel>> = {
   "claude-mythos-5":   { inputPer1k: 0.01,   outputPer1k: 0.05,  cachedInputPer1k: 0.001   },
   "claude-sonnet-4":   { inputPer1k: 0.003,  outputPer1k: 0.015, cachedInputPer1k: 0.0003  },
   "claude-haiku-4-5":  { inputPer1k: 0.001,  outputPer1k: 0.005, cachedInputPer1k: 0.0001  },
+  // Haiku 5.5 (id `claude-haiku-5-5`, sin fecha) NO comparte lista con Haiku
+  // 4.5: es diez veces más barato y es el único modelo de Anthropic que se
+  // factura POR LONGITUD DEL PROMPT. Verificado el 2026-12-14 contra la página
+  // OFICIAL de precios de Anthropic
+  // (https://platform.claude.com/docs/en/about-claude/pricing, tabla «Model
+  // pricing»: «Claude Haiku 5.5 (for prompts up to 100,000 tokens) | $0.10 /
+  // MTok | $0.125 / MTok | $0.20 / MTok | $0.01 / MTok | $0.50 / MTok» y
+  // «Claude Haiku 5.5 (for prompts over 100,000 tokens) | $0.50 / MTok |
+  // $0.625 / MTok | $1 / MTok | $0.05 / MTok | $2.50 / MTok»; las escrituras de
+  // 5 min y 1 h son 1,25× y 2× en los dos tramos, las de `primas.ts`; la
+  // lectura es el 0,1× de la casa en los dos).
+  //
+  // ESTA fila es el tramo CORTO (prompt de hasta 100.000 tokens). El largo vive
+  // en TRAMOS_POR_LONGITUD, más abajo, y lo aplica `precioDeLista(model, at,
+  // tokensDelPrompt)` cuando quien tarifa le pasa la longitud del prompt. Quien
+  // NO se la pasa tarifa al corto: en una petición de más de 100.000 tokens
+  // mide los dos lados (coste y ahorro) cinco veces por debajo de la factura,
+  // nunca por encima. Fuera de la fila, como en las demás: el 1,1× de
+  // `inference_geo: "us"`. Sin esta fila su tráfico caía a «no medido» en el
+  // gateway (la herencia por versión menor corta `claude-haiku-5-5` →
+  // `claude-haiku-4-5` a propósito), y con la de 4.5 se habría medido diez
+  // veces más caro.
+  "claude-haiku-5-5":  { inputPer1k: 0.0001, outputPer1k: 0.0005, cachedInputPer1k: 0.00001 },
   "claude-3-5-sonnet": { inputPer1k: 0.003,  outputPer1k: 0.015, cachedInputPer1k: 0.0003  },
   "claude-3-5-haiku":  { inputPer1k: 0.0008, outputPer1k: 0.004, cachedInputPer1k: 0.00008 },
   "claude-3-opus":     { inputPer1k: 0.015,  outputPer1k: 0.075, cachedInputPer1k: 0.0015  },
@@ -383,13 +419,16 @@ export const CATALOGO: Readonly<Record<string, CostModel>> = {
   // thinking) / caché de contexto (solo implícita: «explicit caching is not
   // supported»), sin tramo de contexto largo publicado:
   //   · Carbon y Argon: $2.00 / $10.00 / $0.10 «through November 30, 2026» y
-  //     $4.00 / $20.00 / $0.20 «starting December 1, 2026»: la vigencia de la
-  //     fila acaba el 1-dic y el precio nuevo es su tramo (más abajo).
+  //     $4.00 / $20.00 / $0.20 «starting December 1, 2026». Desde la versión
+  //     2026-12-14 del catálogo la FILA es el precio que rige (el de
+  //     diciembre: releída ese día, la página ya solo publica $4.00 / $20.00 /
+  //     $0.20 para los dos) y el de noviembre es su tramo ANTERIOR, más abajo:
+  //     una petición fechada antes del 1-dic se sigue tarifando a $2.00.
   //   · Neon: $3.00 / $15.00 / $0.15.
   //   · Hydrogen: $1.50 / $7.50 / $0.075 (también tiene tier gratuito).
   // Sin estas filas su tráfico salía `estimated` al precio ilustrativo.
-  "gemini-4-carbon":        { inputPer1k: 0.002,   outputPer1k: 0.01,    cachedInputPer1k: 0.0001   },
-  "gemini-4-argon":         { inputPer1k: 0.002,   outputPer1k: 0.01,    cachedInputPer1k: 0.0001   },
+  "gemini-4-carbon":        { inputPer1k: 0.004,   outputPer1k: 0.02,    cachedInputPer1k: 0.0002   },
+  "gemini-4-argon":         { inputPer1k: 0.004,   outputPer1k: 0.02,    cachedInputPer1k: 0.0002   },
   "gemini-4-neon":          { inputPer1k: 0.003,   outputPer1k: 0.015,   cachedInputPer1k: 0.00015  },
   "gemini-4-hydrogen":      { inputPer1k: 0.0015,  outputPer1k: 0.0075,  cachedInputPer1k: 0.000075 },
 
@@ -441,9 +480,10 @@ export const CATALOGO: Readonly<Record<string, CostModel>> = {
 // por valorar pasarían a tarifarse al precio de enero.
 //
 // Cada fila de CATALOGO es el precio en vigor el día PRECIOS_AL_DIA. Su
-// vigencia vive aquí, en VIGENCIA_DE_FILA, y los precios que el proveedor ya
+// vigencia vive aquí, en VIGENCIA_DE_FILA, los precios que el proveedor ya
 // ha ANUNCIADO para más adelante en TRAMOS_ANUNCIADOS, cada uno con su
-// `vigenteDesde`. La resolución (`precioDeLista(model, at)`) busca el tramo que
+// `vigenteDesde`, y los que dejaron de regir en TRAMOS_ANTERIORES, cada uno
+// con su `vigenteHasta`. La resolución (`precioDeLista(model, at)`) busca el tramo que
 // cubre el día de la petición:
 //
 //   · días UTC `AAAA-MM-DD`; `vigenteDesde` INCLUIDO, `vigenteHasta` EXCLUIDO
@@ -475,9 +515,10 @@ export interface TramoDePrecio {
 /** Vigencia de las filas de CATALOGO que tienen fecha de fin anunciada. */
 const VIGENCIA_DE_FILA: Readonly<Record<string, { readonly vigenteDesde?: string; readonly vigenteHasta?: string }>> = {
   // https://ai.google.dev/gemini-api/docs/pricing (consultada el 2026-11-19):
-  // «$2.00 through November 30, 2026. $4.00 starting December 1, 2026».
-  "gemini-4-carbon": { vigenteHasta: "2026-12-01" },
-  "gemini-4-argon": { vigenteHasta: "2026-12-01" },
+  // «$2.00 through November 30, 2026. $4.00 starting December 1, 2026». La
+  // fila es el precio de diciembre; el de noviembre, en TRAMOS_ANTERIORES.
+  "gemini-4-carbon": { vigenteDesde: "2026-12-01" },
+  "gemini-4-argon": { vigenteDesde: "2026-12-01" },
   // https://ai.google.dev/gemini-api/docs/pricing (consultada el 2026-09-27):
   // «$0.75 through December 31, 2026. $1.50 starting January 1, 2027».
   "gemini-3.8-flash": { vigenteHasta: "2027-01-01" },
@@ -504,26 +545,39 @@ const TRAMOS_ANUNCIADOS: Readonly<Record<string, readonly TramoDePrecio[]>> = {
   "gemini-3.6-flash": [
     { vigenteDesde: "2027-01-01", precio: { inputPer1k: 0.0015, outputPer1k: 0.0075, cachedInputPer1k: 0.00015 } },
   ],
+};
+
+/**
+ * Precios que YA NO rigen, delante de la fila de CATALOGO de su modelo. Existen
+ * para que subir la versión del catálogo pasado el día de un cambio anunciado
+ * no cambie el precio de las peticiones de antes: la fila pasa a ser el precio
+ * nuevo (es la tabla pública, y debe enseñar lo que se cobra el día
+ * PRECIOS_AL_DIA) y el viejo se queda aquí, con su `vigenteHasta`. Hasta la
+ * versión 2026-12-14 no hizo falta ninguno: ningún cambio anunciado había
+ * llegado todavía a su fecha con el catálogo por detrás.
+ */
+const TRAMOS_ANTERIORES: Readonly<Record<string, readonly TramoDePrecio[]>> = {
   // https://ai.google.dev/gemini-api/docs/pricing (consultada el 2026-11-19),
-  // tier de pago «Standard», USD por 1M, «starting December 1, 2026»: entrada
-  // $4.00, salida $20.00, caché $0.20 — el doble exacto de hoy en las tres.
+  // tier de pago «Standard», USD por 1M, «through November 30, 2026»: entrada
+  // $2.00, salida $10.00, caché $0.10 — la mitad exacta de la fila de hoy. Eran
+  // la fila de CATALOGO hasta la versión 2026-11-19.
   "gemini-4-carbon": [
-    { vigenteDesde: "2026-12-01", precio: { inputPer1k: 0.004, outputPer1k: 0.02, cachedInputPer1k: 0.0002 } },
+    { vigenteHasta: "2026-12-01", precio: { inputPer1k: 0.002, outputPer1k: 0.01, cachedInputPer1k: 0.0001 } },
   ],
   "gemini-4-argon": [
-    { vigenteDesde: "2026-12-01", precio: { inputPer1k: 0.004, outputPer1k: 0.02, cachedInputPer1k: 0.0002 } },
+    { vigenteHasta: "2026-12-01", precio: { inputPer1k: 0.002, outputPer1k: 0.01, cachedInputPer1k: 0.0001 } },
   ],
 };
 
 /**
- * Los tramos de cada clave, en orden: la fila de CATALOGO —el MISMO objeto,
- * para que `precioDeLista(k)` siga siendo `CATALOGO[k]` mientras rija— con su
- * vigencia, y detrás los anunciados.
+ * Los tramos de cada clave, en orden: los que ya no rigen, la fila de CATALOGO
+ * —el MISMO objeto, para que `precioDeLista(k)` siga siendo `CATALOGO[k]`
+ * mientras rija— con su vigencia, y detrás los anunciados.
  */
 const TRAMOS: Readonly<Record<string, readonly TramoDePrecio[]>> = Object.fromEntries(
   Object.keys(CATALOGO).map((k) => [
     k,
-    [{ ...VIGENCIA_DE_FILA[k], precio: CATALOGO[k]! }, ...(TRAMOS_ANUNCIADOS[k] ?? [])] as const,
+    [...(TRAMOS_ANTERIORES[k] ?? []), { ...VIGENCIA_DE_FILA[k], precio: CATALOGO[k]! }, ...(TRAMOS_ANUNCIADOS[k] ?? [])] as const,
   ]),
 );
 
@@ -556,6 +610,61 @@ function precioEnDia(clave: string, dia: string): CostModel | undefined {
   return undefined;
 }
 
+// ── EL PRECIO POR LONGITUD DEL PROMPT ───────────────────────────────────────
+//
+// Hasta Haiku 5.5 ninguna fila con tramo de contexto largo lo llevaba aquí: el
+// de gpt-5.4 en adelante y el de Gemini por encima de 200K son 2× y se quedaron
+// fuera («tarifarlo al corto infra-mide los dos lados por igual»). El de Haiku
+// 5.5 es 5× y empieza en 100.000 tokens, una longitud que un agente de código
+// alcanza en una sesión normal: dejarlo fuera sería enseñar la quinta parte de
+// la factura. Por eso es el primero que se modela.
+//
+// La regla del proveedor, literal (página oficial de precios, «Long context
+// pricing», leída el 2026-12-14): «Claude Haiku 5.5 is priced by prompt length:
+// a request whose prompt is over 100,000 tokens pays higher prices. A request's
+// prompt length counts all of its input tokens, including cache reads and cache
+// writes. Each request is priced on its own: a request over the threshold pays
+// the higher prices even when part of its prompt is a cache hit». O sea:
+//   · la longitud es entrada fresca + caché leída + caché escrita;
+//   · el umbral es ESTRICTO (más de 100.000; con 100.000 justos rige el corto);
+//   · por encima, TODA la petición va al precio largo, no solo el exceso.
+
+/** El precio de una fila cuando el prompt de la petición pasa de `masDeTokens`. */
+export interface TramoPorLongitud {
+  /** El prompt (entrada fresca + caché leída + caché escrita) debe SUPERAR esta cifra. */
+  readonly masDeTokens: number;
+  readonly precio: CostModel;
+}
+
+/** Filas de CATALOGO que el proveedor factura más caras por encima de una longitud de prompt. */
+const TRAMOS_POR_LONGITUD: Readonly<Record<string, TramoPorLongitud>> = {
+  // «Claude Haiku 5.5 (for prompts over 100,000 tokens) | $0.50 / MTok | $0.625
+  // / MTok | $1 / MTok | $0.05 / MTok | $2.50 / MTok»
+  // (https://platform.claude.com/docs/en/about-claude/pricing, 2026-12-14).
+  "claude-haiku-5-5": {
+    masDeTokens: 100_000,
+    precio: { inputPer1k: 0.0005, outputPer1k: 0.0025, cachedInputPer1k: 0.00005 },
+  },
+};
+
+/** El tramo por longitud de una clave de catálogo, si lo tiene. Interno: para tests, diagnósticos y la huella. */
+export function tramoPorLongitud(clave: string): TramoPorLongitud | undefined {
+  return TRAMOS_POR_LONGITUD[clave];
+}
+
+/**
+ * El precio de una CLAVE el día `dia` para un prompt de `tokensDelPrompt`
+ * tokens. Sin longitud (o con una que no es un número), el tramo corto: es el
+ * precio de la fila, el que siempre se ha devuelto.
+ */
+function precioEnDiaYLongitud(clave: string, dia: string, tokensDelPrompt?: number): CostModel | undefined {
+  const corto = precioEnDia(clave, dia);
+  if (corto === undefined) return undefined;
+  const largo = TRAMOS_POR_LONGITUD[clave];
+  if (largo !== undefined && typeof tokensDelPrompt === "number" && tokensDelPrompt > largo.masDeTokens) return largo.precio;
+  return corto;
+}
+
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
@@ -566,8 +675,15 @@ const DIA = /^\d{4}-\d{2}-\d{2}$/;
  */
 export function vigenciasIncoherentes(): string[] {
   const malas: string[] = [];
-  for (const k of [...Object.keys(VIGENCIA_DE_FILA), ...Object.keys(TRAMOS_ANUNCIADOS)]) {
+  for (const k of [...Object.keys(VIGENCIA_DE_FILA), ...Object.keys(TRAMOS_ANUNCIADOS), ...Object.keys(TRAMOS_ANTERIORES)]) {
     if (!(k in CATALOGO)) malas.push(`${k}: tiene vigencia o tramos pero no es fila de CATALOGO`);
+  }
+  for (const [k, t] of Object.entries(TRAMOS_POR_LONGITUD)) {
+    if (!(k in CATALOGO)) malas.push(`${k}: tiene tramo por longitud pero no es fila de CATALOGO`);
+    if (!Number.isInteger(t.masDeTokens) || t.masDeTokens <= 0) malas.push(`${k}: umbral de longitud no válido «${t.masDeTokens}»`);
+    // Un tramo por longitud detrás de una fila con precio anunciado para más
+    // adelante necesitaría su propia vigencia, y hoy no la tiene.
+    if (k in VIGENCIA_DE_FILA || k in TRAMOS_ANUNCIADOS || k in TRAMOS_ANTERIORES) malas.push(`${k}: tramo por longitud y vigencia a la vez no está soportado`);
   }
   for (const [k, tramos] of Object.entries(TRAMOS)) {
     tramos.forEach((t, i) => {
@@ -772,16 +888,42 @@ const CLAVES_POR_LONGITUD = clavesPorLongitud(TABLA_DE_BUSQUEDA);
  * The list price for a model on the day of the request, or `undefined` when
  * the catalogue has no price for it in force that day.
  *
+ * One exception, opt-in: for an id the catalogue has NO row for, the price the
+ * user set by hand in the local file `BVSALA_PRICES_FILE` points to, if any
+ * (exact id only; see `precios-del-usuario.ts`). A catalogue row always wins,
+ * and `esPrecioDelUsuario` tells the two apart.
+ *
  * @param model the id as the caller passes it, with or without a vendor prefix.
  * @param at when the request was made (epoch ms or a `Date`); defaults to now.
  *   Prices resolve per UTC day, so a price change the provider has announced
  *   applies from its effective date.
+ * @param tokensDelPrompt the request's prompt length in tokens (fresh input +
+ *   cache reads + cache writes). Only matters for a model the provider prices
+ *   by prompt length (today `claude-haiku-5-5`, over 100,000 tokens). Omitted,
+ *   the short-prompt price is returned.
  */
-export function precioDeLista(model: string, at?: Date | number): CostModel | undefined {
+export function precioDeLista(model: string, at?: Date | number, tokensDelPrompt?: number): CostModel | undefined {
   // La CLAVE sale del mismo emparejador de siempre (con las vetadas a null); el
-  // PRECIO, del tramo de esa clave que cubre el día de la petición.
+  // PRECIO, del tramo de esa clave que cubre el día de la petición y, donde el
+  // proveedor factura por longitud, la longitud de su prompt.
   const clave = claveDeCatalogo(model);
-  return clave === undefined ? undefined : precioEnDia(clave, diaUtc(at));
+  if (clave !== undefined) return precioEnDiaYLongitud(clave, diaUtc(at), tokensDelPrompt);
+  // Sin fila (id nuevo, versión vecina, id vetado): el precio que el usuario
+  // haya puesto A MANO para ese id exacto en `BVSALA_PRICES_FILE`, si lo hay
+  // (`precios-del-usuario.ts`). El catálogo gana siempre: aquí solo se llega
+  // cuando no tiene clave para el id. Una fila que EXISTE pero no rige ese día
+  // (precio caducado sin tramo detrás) no cae aquí: sigue sin precio.
+  return precioDelUsuario(model);
+}
+
+/**
+ * ¿Tiene `model` un precio de CATÁLOGO hoy (suyo o heredado)? No mira los
+ * precios puestos a mano. Para decirle al usuario que una entrada de su
+ * fichero de precios se ignora porque el catálogo ya la cubre.
+ */
+export function tienePrecioDeCatalogo(model: string, at?: Date | number): boolean {
+  const clave = claveDeCatalogo(model);
+  return clave !== undefined && precioEnDia(clave, diaUtc(at)) !== undefined;
 }
 
 /** Catálogo de identidad: cada clave apuntando a sí misma (y las vetadas a null). Se calcula UNA vez. */
@@ -836,7 +978,7 @@ const FECHA_DE_INSTANTANEA = /^\d{4}-?\d{2}-?\d{2}$/;
  * gateway valora su gemela coalescida con la MISMA regla (Parte G) y no puede
  * importar del pipeline. Interno: src/index.ts no la reexporta.
  */
-export function precioDeListaPropio(model: string, at?: Date | number): CostModel | undefined {
+export function precioDeListaPropio(model: string, at?: Date | number, tokensDelPrompt?: number): CostModel | undefined {
   const clave = claveDeCatalogo(model);
   if (clave === undefined) return undefined;
   const barra = model.lastIndexOf("/");
@@ -845,6 +987,7 @@ export function precioDeListaPropio(model: string, at?: Date | number): CostMode
     // `buscarPorModelo` ya garantiza que tras la clave viene un separador.
     if (!FECHA_DE_INSTANTANEA.test(desnudo.slice(clave.length + 1))) return undefined;
   }
-  // La fila PROPIA, al precio del día de la petición (ver la vigencia arriba).
-  return precioEnDia(clave, diaUtc(at));
+  // La fila PROPIA, al precio del día de la petición (ver la vigencia arriba)
+  // y, si se da, de la longitud de su prompt.
+  return precioEnDiaYLongitud(clave, diaUtc(at), tokensDelPrompt);
 }
