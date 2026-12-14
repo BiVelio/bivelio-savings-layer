@@ -8,7 +8,7 @@ import {
   diaUtc,
   precioDeLista,
   precioDeListaPropio,
-  tramosDePrecio,
+  tramoPorLongitud, tramosDePrecio,
   vigenciasIncoherentes,
 } from "../src/pricing/catalogo.js";
 import { SavingsPipeline } from "../src/pipeline/pipeline.js";
@@ -88,19 +88,24 @@ describe("la vigencia del catálogo", () => {
     // catálogo, de hoy o futuro, tiene que salir tantas veces como tramos lo
     // llevan, y nada más.
     const src = readFileSync(new URL("../src/pricing/catalogo.ts", import.meta.url), "utf8");
-    const anunciados = Object.keys(CATALOGO).flatMap((k) => tramosDePrecio(k).slice(1));
+    // «Anunciados» = todo tramo que no es la fila: los futuros y, desde la
+    // versión 2026-12-14, los que ya no rigen (Gemini 4 de noviembre).
+    const anunciados = Object.keys(CATALOGO).flatMap((k) => tramosDePrecio(k).filter((t) => t.precio !== CATALOGO[k]));
     expect(anunciados.length, "hay tramos anunciados que comprobar").toBeGreaterThan(0);
+    // Y los tramos POR LONGITUD (Haiku 5.5, más de 100.000 tokens de prompt):
+    // también son precios del fichero y los techos también los ven.
+    const porLongitud = Object.keys(CATALOGO).flatMap((k) => (tramoPorLongitud(k) ? [tramoPorLongitud(k)!.precio] : []));
+    expect(porLongitud.length, "hay tramos por longitud que comprobar").toBeGreaterThan(0);
     for (const campo of ["cachedInputPer1k", "outputPer1k", "inputPer1k"] as const) {
       const leidos = [...src.matchAll(new RegExp(`\\b${campo}:\\s*([0-9.]+)`, "g"))].map((m) => Number(m[1]));
-      const esperados = Object.keys(CATALOGO)
-        .flatMap((k) => tramosDePrecio(k))
-        .map((t) => t.precio[campo])
+      const esperados = [...Object.keys(CATALOGO).flatMap((k) => tramosDePrecio(k)).map((t) => t.precio), ...porLongitud]
+        .map((precio) => precio[campo])
         .filter((v): v is number => v !== undefined);
       const orden = (xs: number[]) => [...xs].sort((a, b) => a - b);
       expect(orden(leidos), campo).toEqual(orden(esperados));
       // Y lo que de verdad importa a los techos: el máximo leído cubre el de
       // todos los tramos, anunciados incluidos.
-      const maxAnunciado = Math.max(...anunciados.map((t) => t.precio[campo] ?? 0));
+      const maxAnunciado = Math.max(...anunciados.map((t) => t.precio[campo] ?? 0), ...porLongitud.map((precio) => precio[campo] ?? 0));
       expect(Math.max(...leidos), campo).toBeGreaterThanOrEqual(maxAnunciado);
     }
   });

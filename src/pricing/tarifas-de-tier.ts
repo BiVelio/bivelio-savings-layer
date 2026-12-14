@@ -157,7 +157,10 @@ export interface TarifaDeTier extends TarifaPlana {
 // leyeron las tablas Flex y Batch de OpenAI y el bloque Flex de Google para
 // las filas nuevas de A2-5: gpt-5.1, gpt-6.1-sol, gpt-6.1-terra, gpt-6.2-sol,
 // gpt-6.2-astra y Gemini 4.)
-export const TARIFAS_DE_TIER_AL_DIA = "2026-11-19";
+// (2026-12-14: se leyó la tabla «Batch processing» de Anthropic SOLO para la
+// fila nueva de claude-haiku-5-5, que lleva ese `consultado`. Las demás
+// conservan el suyo.)
+export const TARIFAS_DE_TIER_AL_DIA = "2026-12-14";
 
 const OPENAI = "https://developers.openai.com/api/docs/pricing";
 const GOOGLE = "https://ai.google.dev/gemini-api/docs/pricing";
@@ -519,6 +522,14 @@ export const TARIFAS_DE_TIER: Readonly<
       "claude-sonnet-4": an({ inputPer1k: 0.0015, cachedInputPer1k: 0.00015, cacheWritePer1k: 0.001875, outputPer1k: 0.0075 }),
       // Claude Haiku 4.5: $0.50 / $2.50; caché $0.05; escritura $0.625.
       "claude-haiku-4-5": an({ inputPer1k: 0.0005, cachedInputPer1k: 0.00005, cacheWritePer1k: 0.000625, outputPer1k: 0.0025 }),
+      // Claude Haiku 5.5: $0.05 / $0.25 (tabla «Batch processing», fila «Claude
+      // Haiku 5.5 (for prompts up to 100,000 tokens)», leída el 2026-12-14);
+      // caché 0,1× → $0.005; escritura 1,25× → $0.0625. Es el tramo CORTO, el
+      // mismo de su fila de CATALOGO. El largo (más de 100.000 tokens de
+      // prompt: $0.25 / $1.25) no lleva fila de tier: esta resta siempre la
+      // estándar CORTA contra el lote CORTO, y en un prompt largo el ahorro
+      // del lote sale la quinta parte del real, nunca más.
+      "claude-haiku-5-5": { ...an({ inputPer1k: 0.00005, cachedInputPer1k: 0.000005, cacheWritePer1k: 0.0000625, outputPer1k: 0.00025 }), consultado: "2026-12-14" },
       // Claude Haiku 3.5 (la clave de CATALOGO es claude-3-5-haiku): $0.40 / $2; caché $0.04; escritura $0.50.
       "claude-3-5-haiku": an({ inputPer1k: 0.0004, cachedInputPer1k: 0.00004, cacheWritePer1k: 0.0005, outputPer1k: 0.002 }),
     },

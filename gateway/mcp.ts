@@ -6,8 +6,12 @@
  * preguntar, sin salir de la máquina:
  *
  *   · `gateway_status`           — el estado del gateway (`GET /_bvsala/v1/status`);
- *   · `session_costs`            — el coste por sesión de lo que el buzón guarda,
- *                                  por base de coste y sin mezclarlas;
+ *   · `session_costs`            — el coste por sesión del tráfico reciente del
+ *                                  gateway, por base de coste y sin mezclarlas.
+ *                                  Desde la 1.2.9 el resumen del gateway cuenta
+ *                                  TODO el tráfico de inferencia; antes solo las
+ *                                  peticiones con `x-bvsala-report`, y con Claude
+ *                                  Code de fábrica salía vacío (ver `notaDeCostes`);
  *   · `compaction_opportunities` — las decisiones de la compactación sin pérdida
  *                                  de tool outputs (D03), por código de motivo.
  *
@@ -76,7 +80,7 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     name: "session_costs",
     title: "Cost per session",
     description:
-      "Cost per Claude Code session of the requests this gateway's report mailbox holds (the last N, one hour at most): requests, metered or not and why, and money per cost basis (measured, reference, estimated…) kept apart, never added together. Counts and USD only: no request ids, no content.",
+      "Cost per Claude Code session of the inference requests that went through this local gateway recently (a rolling window: the last N requests, one hour at most): requests, metered or not and why, and money per cost basis (measured, reference, estimated…) kept apart, never added together. Counts and USD only: no request ids, no content.",
     inputSchema: sinArgumentos,
     annotations: anotar("Cost per session"),
   },
@@ -101,6 +105,68 @@ const OPORTUNIDAD_POR_MOTIVO: Readonly<Record<string, string>> = {
   invalid_unicode: "contains an unpaired surrogate. Left as is.",
   protected: "a file view or an excepted tool: kept verbatim on purpose (agents edit files by exact match).",
 };
+
+// ── La nota de `session_costs`: qué cuenta el resumen de ESTE gateway ────────
+//
+// Hasta la 1.2.8, `GET /_bvsala/v1/summary` sumaba solo el buzón de informes:
+// las peticiones que llegaban con `x-bvsala-report: 1`. Claude Code no manda
+// esa cabecera, así que quien instalaba este servidor MCP para ver su coste por
+// sesión veía cero sesiones y pensaba que no funcionaba (incidencia del
+// 14-12-2026). Desde la 1.2.9 el gateway anota en el resumen TODA petición de
+// inferencia. Este servidor puede hablar con un gateway más viejo (los dos se
+// instalan por separado en cada máquina), así que mira la versión del gateway y
+// dice la verdad de ESE: qué cuenta, y, si es de los viejos, cómo hacer que
+// Claude Code mande la cabecera.
+
+/** La primera versión del gateway cuyo resumen cuenta todo el tráfico de inferencia. */
+export const RESUMEN_CUENTA_TODO_DESDE = [1, 2, 9] as const;
+
+/** `true`/`false` si la versión se entiende; `null` si no (un gateway sin versión, un texto raro). */
+export function resumenCuentaTodo(version: unknown): boolean | null {
+  const m = typeof version === "string" ? /^v?(\d{1,6})\.(\d{1,6})\.(\d{1,6})(?:[-+].*)?$/.exec(version.trim()) : null;
+  if (!m) return null;
+  for (let i = 0; i < 3; i++) {
+    const n = Number(m[i + 1]);
+    if (n !== RESUMEN_CUENTA_TODO_DESDE[i]) return n > RESUMEN_CUENTA_TODO_DESDE[i]!;
+  }
+  return true;
+}
+
+const NOTA_BASES = "Money is grouped by cost basis and never added across bases: measured and estimated are different things.";
+const COMO_ACTIVAR_EN_GATEWAY_VIEJO =
+  "This gateway is older than 1.2.9: its summary only counts requests sent with the header x-bvsala-report: 1, and Claude Code does not send it by default. " +
+  'Either update bvsala (npm i -g @bivelio/savings-layer@latest) or launch Claude Code with ANTHROPIC_CUSTOM_HEADERS="x-bvsala-report: 1".';
+
+/**
+ * La nota que acompaña al coste por sesión. Pura.
+ *
+ * @param cuentaTodo lo que dijo {@link resumenCuentaTodo} de la versión del gateway.
+ * @param ventana la ventana del resumen (cuántas peticiones hay, cuántas caben, cuánto duran).
+ * @param sesiones cuántas sesiones trae el resumen.
+ */
+export function notaDeCostes(
+  cuentaTodo: boolean | null,
+  ventana: { reports: number; capacity: number; maxAgeMinutes: number },
+  sesiones: number,
+): string {
+  const limites = `the last ${ventana.capacity} requests, ${ventana.maxAgeMinutes} minutes at most`;
+  if (cuentaTodo === false) {
+    return (
+      (sesiones === 0 ? "No sessions here does not mean no traffic. " : "") +
+      `${COMO_ACTIVAR_EN_GATEWAY_VIEJO} What is listed is a rolling window (${limites}), not your whole bill. ${NOTA_BASES}`
+    );
+  }
+  const queCuenta =
+    cuentaTodo === true
+      ? `Every inference request that went through this gateway is counted, whether or not it asked for a report, over a rolling window (${limites}): recent traffic, not your whole bill.`
+      : `The gateway did not report a version this server understands, so it cannot tell whether its summary counts every inference request (1.2.9 and later) or only those sent with x-bvsala-report: 1 (before). It is a rolling window (${limites}), not your whole bill.`;
+  const vacio =
+    sesiones === 0
+      ? " No request is in the window: either nothing has gone through this gateway recently, or the terminal is not pointed at it (bvsala claude does it for you; by hand, ANTHROPIC_BASE_URL must be this gateway's URL)." +
+        " Note that each `bvsala claude` starts its own gateway on its own port: point --gateway/--port at the one you want to read."
+      : "";
+  return `${queCuenta}${vacio} ${NOTA_BASES}`;
+}
 
 // ── El marco: JSON-RPC 2.0 ───────────────────────────────────────────────────
 
@@ -222,13 +288,16 @@ export function crearServidorMcp(o: OpcionesDeMcp): { manejar(linea: string): Pr
     if (nombre === "session_costs") {
       const s = await resumen();
       if (!s.ok) return errorDeHerramienta(s.mensaje);
+      // La versión del gateway decide qué cuenta su resumen. Si el estado no se
+      // puede leer, la nota dice que no se sabe: nunca se afirma de más.
+      const estado = await leer("/_bvsala/v1/status");
+      const version = estado.ok ? (estado.json as { version?: unknown } | null)?.version : undefined;
+      const sesiones = Array.isArray(s.r.sessions) ? s.r.sessions : [];
       return resultado({
         scope: alcance,
         window: s.r.window,
-        sessions: s.r.sessions,
-        note:
-          "Only requests sent with the header x-bvsala-report: 1 are in the mailbox (the last N, one hour at most), so this is not your whole bill. " +
-          "Money is grouped by cost basis and never added across bases: measured and estimated are different things.",
+        sessions: sesiones,
+        note: notaDeCostes(resumenCuentaTodo(version), s.r.window, sesiones.length),
       });
     }
     // compaction_opportunities

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import { CATALOGO } from "../src/pricing/catalogo.js";
+import { CATALOGO, precioDeListaPropio } from "../src/pricing/catalogo.js";
 import { primaDeEscritura } from "../src/pricing/primas.js";
 import {
   TARIFAS_DE_TIER,
@@ -50,6 +50,17 @@ const filas = Object.entries(TARIFAS_DE_TIER).flatMap(([origen, porTier]) =>
   ),
 );
 
+/**
+ * El precio ESTÁNDAR de un modelo el día de la prueba (`AHORA`). No es
+ * `CATALOGO[modelo]`: esa es la fila vigente el día del catálogo, y un modelo
+ * con el precio por tramos de fecha (gemini-4-carbon y gemini-4-argon, que el
+ * 1-dic-2026 pasaron de $2/$10 a $4/$20) tenía otro el 27-sep. Una fila de tier
+ * se compara con el estándar de SU día, que es lo que factura el proveedor.
+ */
+function estandar(modelo: string) {
+  return precioDeListaPropio(modelo, new Date(AHORA))!;
+}
+
 /** Un precio por 1K en unidades enteras de 1e-9 USD. Falla si no es exacto. */
 function nano(precio: number): bigint {
   const n = Math.round(precio * 1e9);
@@ -95,7 +106,7 @@ function diferenciaReal(
   fila: TarifaDeTier,
   u: Uso,
 ): { unidades: bigint; sinPrecio: boolean; sinDesglose: boolean } {
-  const std = CATALOGO[modelo]!;
+  const std = estandar(modelo);
   const prima = primaDeEscritura(modelo);
   const lecturas = u.cachedInputTokens !== undefined;
   const escrituras = prima <= 1 || u.cacheWriteInputTokens !== undefined;
@@ -236,7 +247,7 @@ describe("P1 · con un contador sin desglose, NINGÚN reparto real deja el impor
 
 describe("P1 · con precio del cliente siempre es `estimated`, y nunca pasa ni de SU diferencia ni de la publicada", () => {
   it.each(filas.map((f) => [`${f.origen}/${f.tier}/${f.modelo}`, f] as const))("%s", (_n, f) => {
-    const std = CATALOGO[f.modelo]!;
+    const std = estandar(f.modelo);
     const prima = primaDeEscritura(f.modelo);
     let topadas = 0;
     for (let semilla = 1; semilla <= SEMILLAS; semilla++) {
@@ -330,7 +341,7 @@ describe("P2 · sin fila propia, sin tier o con tier de tarifa estándar, nunca 
 const COMPONENTES = ["inputPer1k", "cachedInputPer1k", "cacheWritePer1k", "outputPer1k"] as const;
 
 function estandarDe(modelo: string): Required<TarifaPlana> {
-  const s = CATALOGO[modelo]!;
+  const s = estandar(modelo);
   return {
     inputPer1k: s.inputPer1k,
     cachedInputPer1k: s.cachedInputPer1k ?? s.inputPer1k,

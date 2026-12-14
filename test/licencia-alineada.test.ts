@@ -347,7 +347,12 @@ describe("la LICENSE nombra la comisión sin copiar cifras", () => {
     // Desde el 2026-09-28 tampoco se acredita detrás de un upstream no oficial
     // (decisión del dueño). Es una exclusión MÁS a favor del cliente: la §6 sigue
     // siendo cierta sin tocarla, y la suscripción sigue fuera.
-    expect(leer("../gateway/medidor.ts")).toContain("const acreditable = !coalescida && !subscription && !upstreamNoOficial;");
+    // Desde la 1.2.9 tampoco con un precio que el usuario puso a mano
+    // (BVSALA_PRICES_FILE): otra exclusión a favor del cliente, por la misma
+    // razón (un ahorro sobre una cifra sin verificar no es «measured»).
+    expect(leer("../gateway/medidor.ts")).toContain(
+      "const acreditable = !coalescida && !subscription && !upstreamNoOficial && !precioAMano;",
+    );
   });
 
   it("⛔ la calibración se define como la calcula el cierre, no remite a «tu primer mes» de la web", () => {

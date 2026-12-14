@@ -14,6 +14,15 @@ export function avisarUnaVez(clave: string, mensaje: string): void {
   console.warn(mensaje);
 }
 
+/**
+ * Da por dicho un aviso SIN imprimirlo: para quien ya lo ha enseñado por otro
+ * camino (el cartel de arranque del gateway) y no quiere que `avisarUnaVez` lo
+ * repita después con las mismas palabras.
+ */
+export function darPorAvisado(clave: string): void {
+  vistos.add(clave);
+}
+
 /** ¿Ya salió el aviso de esta causa? Para no calcular un mensaje que no se va a imprimir. */
 export function yaSeAviso(clave: string): boolean {
   return vistos.has(clave);

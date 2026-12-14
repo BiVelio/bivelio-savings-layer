@@ -432,12 +432,16 @@ export function tarifarIntento(model: string, uso: AttemptUsage, at?: number | D
   }
   const instante = at ?? Date.now();
   const dia = diaUtc(instante);
-  const lista = precioDeLista(model, instante);
+  // La longitud del prompt del intento: decide el tramo de un modelo que el
+  // proveedor factura por longitud (catalogo.ts, TRAMOS_POR_LONGITUD). Los
+  // contadores ya pasaron la verja de enteros de arriba.
+  const promptTokens = uso.inputUncached + uso.cacheRead + uso.cacheWrite5m + uso.cacheWrite1h;
+  const lista = precioDeLista(model, instante, promptTokens);
   const clave = claveDeCatalogo(model);
   if (!lista || clave === undefined) {
     return { state: "unpriced", reason: "no-catalog-price", detail: `no list price for ${model} on ${dia}` };
   }
-  const propio = precioDeListaPropio(model, instante);
+  const propio = precioDeListaPropio(model, instante, promptTokens);
 
   const pIn = aEnteroExacto(lista.inputPer1k, 1e9);
   const pCache = aEnteroExacto(lista.cachedInputPer1k ?? lista.inputPer1k, 1e9);

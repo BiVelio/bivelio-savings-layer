@@ -384,8 +384,10 @@ export interface PreciosSimulados {
  * reproduce corpus pasados, y un turno de diciembre no se tarifa al precio de
  * enero (src/pricing/catalogo.ts, la vigencia por fila).
  */
-export function preciosPara(model: string, at?: number): PreciosSimulados | null {
-  const precio = precioDeLista(model, at);
+export function preciosPara(model: string, at?: number, tokensDelPrompt?: number): PreciosSimulados | null {
+  // `tokensDelPrompt`: la entrada real del turno, para el modelo que el
+  // proveedor factura por longitud de prompt (catalogo.ts, TRAMOS_POR_LONGITUD).
+  const precio = precioDeLista(model, at, tokensDelPrompt);
   if (!precio) return null;
   return {
     inputPer1k: precio.inputPer1k,
@@ -595,7 +597,7 @@ export class CadenaDeSimulacion {
   paso(t: TurnoSombra): CosteSimulado {
     const delPaso = costeVacio();
     const turno = avanzarEstado(this.estado, t.bloques);
-    const precios = preciosPara(t.model, t.at);
+    const precios = preciosPara(t.model, t.at, t.entradaReal);
     // La transformación conserva número y orden de bloques: tipo y marca se
     // toman del bloque original en la misma posición (un muñón hereda el
     // breakpoint del bloque que sustituye).

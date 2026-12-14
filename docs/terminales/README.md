@@ -124,7 +124,17 @@ bvsala gateway --upstream qwen --port 8403    # an OpenAI SDK: openai|deepseek|q
 # export BIVELIO_SERVICE_KEY=bvk_…      # OPTIONAL: only adds the cloud dashboard; uncomment it with your real key (without it: Community mode)
 ```
 
-On startup it prints, among others, these lines:
+On startup it prints two lines: where it listens, and what it does followed by
+how to point your terminal at it (`bvsala claude` and the other wrappers print
+the second line without that recipe, because they point the terminal themselves):
+
+```
+[bvsala gateway] v1.2.x listening on http://127.0.0.1:8402 → https://api.anthropic.com
+[bvsala gateway] COMMUNITY MODE (open core): free, nothing sent to BiVelio - every request is measured on this machine with the provider's own usage; on a Claude or ChatGPT subscription this run only measures (the one default lever, cache TTL tuning, only acts on Anthropic API-key traffic that asks for the 1-hour cache). Full detail: --verbose or BVSALA_GATEWAY_LOG=1 · point your terminal at it (or use `bvsala claude|codex|goose|qwen|opencode|kilo|copilot|aider|gemini`):  ENABLE_TOOL_SEARCH=true ANTHROPIC_BASE_URL=http://127.0.0.1:8402 claude   ·   bvsala doctor for the others
+```
+
+With `bvsala gateway --verbose` (or `BVSALA_GATEWAY_LOG=1`) it prints the full
+detail instead, among others these lines:
 
 ```
 [bvsala gateway] v1.2.x listening on http://127.0.0.1:8402 → https://api.anthropic.com
@@ -220,7 +230,7 @@ exactly as they are printed today:
 | `· not metered: …` | What is happening | Fix |
 |---|---|---|
 | `the provider cut the answer before its final usage` | the provider cut the answer halfway: the final counter never arrived. The gateway breaks the connection with the client (it does not close it as if it had ended well), so the terminal sees the cut and can retry | nothing; the terminal's retry is metered separately |
-| `model "…" has no list price in the catalog` | a model outside the price catalog, on purpose: a price that is present and wrong is worse than none (the console warns once per model) | nothing; it is forwarded without metering |
+| `model "…" has no list price in the catalog` | a model outside the price catalog, on purpose: a price that is present and wrong is worse than none (the console warns once per model) | it is forwarded without metering. To meter it before the next release, give its price yourself: [`BVSALA_PRICES_FILE`](#a-model-the-catalogue-does-not-have-yet) |
 | `could not read the model from the request body (content-encoding: …)` | the body could not be read: unreadable JSON or a compression this Node cannot open (zstd, the one Codex uses, needs Node ≥ 22.15) | upgrade Node |
 | `the request did not ask for usage (stream_options.include_usage)` | streamed Chat Completions without `include_usage`: the provider sends no counter | add `stream_options={"include_usage": True}` to the call, or start with `BVSALA_GATEWAY_USAGE_INJECT=1` |
 | `…; usage injection skips compressed request bodies` | injection is on, but it only adds the option to uncompressed bodies | ask for it in the call |
@@ -232,6 +242,59 @@ exactly as they are printed today:
 | `the response was too large to read its usage` | a JSON response larger than 5 MB: the gateway does not keep it whole to read it | nothing |
 | `the response is neither JSON nor an event stream (content-type: …)` | the upstream answered with another content type on a route the gateway does know how to meter | check the upstream |
 | `no usage dialect for this route` | a route without a counter the gateway knows how to read (embeddings, images, audio…): it only meters `/v1/messages`, `…/chat/completions`, `…/responses` and the Gemini protocol (`:generateContent` / `:streamGenerateContent`) | nothing |
+
+#### A model the catalogue does not have yet
+
+The price catalogue ships inside the package, so a model a provider releases
+today has no row until the next version, and until then its traffic is
+forwarded `not metered`. You can give it a price yourself, from the provider's
+own pricing page, in a local JSON file:
+
+```json
+{
+  "schema": "bvsala.prices.v1",
+  "models": {
+    "claude-nuevo-9-9": { "inputPerMTok": 3, "outputPerMTok": 15, "cacheReadPerMTok": 0.3 }
+  }
+}
+```
+
+```bash
+export BVSALA_PRICES_FILE="$HOME/.config/bvsala/prices.json"   # any path; then start the gateway or the wrapper
+bvsala doctor                                                   # validates the file and lists what it prices
+```
+
+The figures are **USD per million tokens**, the unit providers publish.
+`cacheReadPerMTok` is optional: without it a cache read is priced as fresh
+input, which never inflates a saving. Cache writes are priced from the input
+price with the premium of the model's family (1.25× and 2× on `claude-…` ids).
+The model id is the one in the `not metered: model "…"` line.
+
+What the file can and cannot do:
+
+- **The built-in catalogue always wins.** An entry for a model the catalogue
+  already prices is ignored, and `bvsala doctor` says so.
+- **Exact ids only.** `my-model` does not price `my-model-mini` or a dated
+  snapshot of it: a neighbouring id is another model with another price.
+- **It is your figure, and the gateway says so.** The first time a model is
+  priced from the file, the console prints the model and the prices and that
+  they were set by you, not verified against a list price; at start-up the
+  gateway says the file is in use, which models it prices and anything wrong
+  with it.
+- **It measures your cost; it never credits a saving.** A request priced from
+  the file is reported with `basis: "estimated"` (never `measured`), its local
+  report carries `priceSource: "user"` and its log line says `priced by you`.
+  The levers still act on it, but none credits money: a saving computed from a
+  figure nobody verified is not a measured saving. A repeat of it is never
+  valued by reference and it has no Batch or Flex rate.
+- **Validated, and fail-safe.** A price that is negative, not a number, in an
+  unknown field (`inputPer1k`, for example) or above $40 input, $80 output or
+  $2 cache read per million tokens is rejected with a message, and that model
+  stays `not metered`; the other entries still apply. A file that cannot be read
+  changes nothing.
+- **No network.** The file is read once, when the gateway starts pricing; it is
+  never downloaded, uploaded or sent to BiVelio. Restart the gateway after
+  editing it.
 
 With `BVSALA_GATEWAY_COALESCE=1` (off by default), a read-inference request
 (`messages`, `chat/completions`, `responses` or `embeddings`) identical to
@@ -265,6 +328,14 @@ liveness probe, not an inference.
 `bvsala doctor [--port N]`: it probes the PATH and the existence of the user
 configs (it never reads their contents) and prints the exact block per terminal
 with the given port. It only prints: it writes no configuration.
+It also checks two things of bvsala's own. If `ANTHROPIC_BASE_URL` is set in
+that shell and points at this machine, it asks that port for the gateway's
+status and, when nothing answers, says so at the top with the fix in one line
+(that is the setup that leaves Claude Code retrying for minutes: see
+[its guide](claude-code.md#if-claude-code-keeps-retrying)); a URL on another
+host is not probed, and only the origin of the URL is printed. And if
+`BVSALA_PRICES_FILE` is set, it validates that file and lists the models it
+prices, the entries it rejects and the ones the catalogue overrides.
 
 ### 3 · Windows
 
@@ -395,7 +466,7 @@ counters, for requests that come out worse than your client asked for:
 |---|---|
 | `prompt caching: … no cache read and no cache write` | the request marked `cache_control` at its end (top level or in the last message), the provider counted at least 4,096 input tokens (the largest minimum cacheable prompt in [Anthropic's prompt caching documentation](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), checked on 2026-09-27) and reported neither a cache read nor a cache write |
 | `cache TTL: … wrote the cache at the 5-minute TTL only` | every `cache_control` asked for `ttl: "1h"`, the TTL lever did not touch the request, and the provider wrote only 5-minute entries |
-| `tool search: … tool search is off` | Claude Code traffic (a `x-claude-code-session-id` header or a `claude-cli/` user agent) sent at least 40 full tool definitions, none with `defer_loading` and no `tool_reference`. Claude Code turns tool search off by default behind any proxy, this gateway included: `bvsala claude` turns it back on in a new window, or export `ENABLE_TOOL_SEARCH=true` |
+| `tool search: … tool search is off` | Claude Code traffic (a `x-claude-code-session-id` header or a `claude-cli/` user agent) sent at least 40 full tool definitions, none with `defer_loading` and no `tool_reference`. Claude Code older than v2.1.304 turns tool search off by default behind any proxy, this gateway included (from v2.1.304 it is on by default, so there the cause is your own setting: `ENABLE_TOOL_SEARCH=false`, `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`, or a denied `ToolSearch` tool): `bvsala claude` turns it back on in a new window, or export `ENABLE_TOOL_SEARCH=true`, or update Claude Code |
 
 Each kind is logged once per session (Claude Code's session id; once per gateway
 process for clients that send none) and every case is counted. `bvsala` prints

@@ -78,11 +78,35 @@ export interface InformeLocal {
   reason: string | null;
   /** El informe que el gateway encoló para el panel. null si no se midió o sigue en curso. */
   report: SavingsReport | null;
+  /**
+   * 1.2.9 · Solo cuando el coste se tarifó con un precio que el USUARIO puso a
+   * mano (`BVSALA_PRICES_FILE`) y no con una fila verificada del catálogo. El
+   * informe sale entonces `basis: "estimated"` y sin ningún ahorro acreditado.
+   * Ausente = precio de catálogo.
+   */
+  priceSource?: "user";
+  /**
+   * 1.2.9 · Solo en un `not_metered` en el que el proveedor SÍ declaró su
+   * `usage` (lo normal: el modelo no tiene precio): los tokens que declaró, sin
+   * tarifar. Hasta la 1.2.8 se perdían con el `report: null`.
+   */
+  usage?: TokensSinPrecio;
+}
+
+/** Los tokens que el proveedor declaró para una petición que no se pudo tarifar. */
+export interface TokensSinPrecio {
+  model: string | null;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadInputTokens: number;
+  cacheCreationInputTokens: number;
 }
 
 interface Entrada {
   informe: InformeLocal;
   abiertaMs: number;
+  /** La sesión (id opaco) que mandó la petición, si la declaró: para el resumen. No sale en el informe. */
+  sesion: string | null;
 }
 
 /**
@@ -110,7 +134,7 @@ export class BuzonDeInformes {
     return this.capacidad;
   }
 
-  abrir(requestId: string, path: string): void {
+  abrir(requestId: string, path: string, sesion?: string | null): void {
     this.purgar();
     while (this.entradas.size >= this.capacidad) {
       const masVieja = this.entradas.keys().next().value;
@@ -120,6 +144,7 @@ export class BuzonDeInformes {
     this.entradas.set(requestId, {
       informe: { schema: ESQUEMA_INFORME, requestId, responseId: null, path, status: "pending", reason: null, report: null },
       abiertaMs: this.now(),
+      sesion: sesion ?? null,
     });
     this.avisar();
   }
@@ -147,12 +172,21 @@ export class BuzonDeInformes {
     this.avisar();
   }
 
-  medido(requestId: string, report: SavingsReport): void {
-    this.cerrar(requestId, "metered", null, report);
+  medido(requestId: string, report: SavingsReport, extra: { precioDelUsuario?: boolean } = {}): void {
+    this.cerrar(requestId, "metered", null, report, extra.precioDelUsuario === true ? { priceSource: "user" } : {});
   }
 
-  noMedido(requestId: string, reason: string): void {
-    this.cerrar(requestId, "not_metered", reason, null);
+  noMedido(requestId: string, reason: string, usage?: TokensSinPrecio | null): void {
+    this.cerrar(requestId, "not_metered", reason, null, usage ? { usage: { ...usage } } : {});
+  }
+
+  /**
+   * La sesión con la que se ABRIÓ una entrada (o null). El resumen la usa para
+   * las peticiones que no tienen `report` (no medidas, pendientes): sin esto
+   * caían todas en la sesión `null`, mezcladas.
+   */
+  sesionDe(requestId: string): string | null {
+    return this.entradas.get(requestId)?.sesion ?? null;
   }
 
   /**
@@ -204,7 +238,13 @@ export class BuzonDeInformes {
     });
   }
 
-  private cerrar(requestId: string, status: Exclude<EstadoDelInforme, "pending">, reason: string | null, report: SavingsReport | null): void {
+  private cerrar(
+    requestId: string,
+    status: Exclude<EstadoDelInforme, "pending">,
+    reason: string | null,
+    report: SavingsReport | null,
+    extra: Pick<InformeLocal, "priceSource" | "usage"> = {},
+  ): void {
     const e = this.entradas.get(requestId);
     // El primer cierre manda: una petición se mide una vez.
     if (!e || e.informe.status !== "pending") return;
@@ -213,6 +253,9 @@ export class BuzonDeInformes {
     // Una copia: lo que el cliente lee es lo que se encoló, aunque alguien
     // tocara el objeto después.
     e.informe.report = report === null ? null : structuredClone(report);
+    // Solo si vienen: un informe de siempre conserva exactamente sus campos.
+    if (extra.priceSource !== undefined) e.informe.priceSource = extra.priceSource;
+    if (extra.usage !== undefined) e.informe.usage = extra.usage;
     this.avisar();
   }
 
@@ -381,7 +424,12 @@ const sumar = (m: Record<string, number>, k: string, n = 1) => {
 };
 
 /** El resumen del buzón: agregados por sesión y las decisiones de la cola. Pura. */
-export function resumenLocal(informes: readonly InformeLocal[], capacidad: number): ResumenLocal {
+export function resumenLocal(
+  informes: readonly InformeLocal[],
+  capacidad: number,
+  /** La sesión con la que se abrió cada petición (BuzonDeInformes.sesionDe): manda cuando no hay `report`. */
+  sesionDe?: (requestId: string) => string | null,
+): ResumenLocal {
   const sesiones = new Map<string | null, ResumenDeSesion>();
   const compactacion: OportunidadesDeCompactacion = {
     decisions: 0,
@@ -393,7 +441,10 @@ export function resumenLocal(informes: readonly InformeLocal[], capacidad: numbe
   };
   for (const i of informes) {
     const r = i.report;
-    const sid = etiqueta(r?.attribution?.sessionId, 200);
+    // La sesión del informe medido; si no lo hay (no medida, pendiente), la que
+    // la petición declaró al abrirse. Antes solo se miraba el informe y toda
+    // petición sin él caía en la sesión `null`.
+    const sid = etiqueta(r?.attribution?.sessionId, 200) ?? etiqueta(sesionDe?.(i.requestId), 200);
     let s = sesiones.get(sid);
     if (!s) {
       s = { sessionId: sid, requests: { total: 0, metered: 0, notMetered: 0, pending: 0 }, costByBasis: {}, notMeteredReasons: {}, models: {} };
