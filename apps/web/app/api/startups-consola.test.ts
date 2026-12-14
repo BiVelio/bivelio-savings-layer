@@ -257,7 +257,22 @@ describe("encendida: solo el emisor", () => {
     expect((estado.enviados[0]!.correo as CorreoCompuesto).asunto).toBe("Your free year of UnTwice Cloud Team");
   });
 
-  it("una empresa real en diciembre: programada (D8), sin correo; «Enviar ahora» antes de la apertura, 409", async () => {
+  it("⛔ desde la apertura (14-12-2026) una empresa real recibe su correo YA; y lo que quedó programado el 12-12 sale con «Enviar ahora»", async () => {
+    const c = await post("comunidades", { accion: "crear", nombre: "Socio", modo: "manual", codigo: "p40" });
+    const comunidadId = (c.cuerpo.comunidad as { id: string }).id;
+    // El 12-12 (antes de la apertura) quedó programada…
+    const antes = await post("invitaciones", { accion: "invitar", comunidadId, email: "ana@acme.io", dominio: "acme.io", empresa: "Acme", idioma: "en" });
+    expect(antes.cuerpo.envio).toEqual({ resultado: "programada" });
+    // …y el 14-12 una nueva sale sola y la programada, al pulsar.
+    vi.setSystemTime(Date.parse("2026-12-14T10:00:00Z"));
+    const hoy = await post("invitaciones", { accion: "invitar", comunidadId, email: "bo@beta.io", dominio: "beta.io", empresa: "Beta", idioma: "en" });
+    expect(hoy).toMatchObject({ status: 201, cuerpo: { envio: { resultado: "enviada" } } });
+    expect(estado.enviados.map((e) => e.destinatario)).toEqual(["bo@beta.io"]);
+    expect(await post("invitaciones", { accion: "enviar_programadas" })).toMatchObject({ status: 200, cuerpo: { enviadas: 1, fallidas: 0, restantes: 0 } });
+    expect(estado.enviados.map((e) => e.destinatario)).toEqual(["bo@beta.io", "ana@acme.io"]);
+  });
+
+  it("antes de la apertura (12-12-2026) una empresa real quedaba programada, sin correo; «Enviar ahora» antes de la apertura, 409", async () => {
     const c = await post("comunidades", { accion: "crear", nombre: "Socio", modo: "manual", codigo: "p41" });
     const comunidadId = (c.cuerpo.comunidad as { id: string }).id;
     const r = await post("invitaciones", { accion: "invitar", comunidadId, email: "ana@acme.io", dominio: "acme.io", empresa: "Acme", idioma: "en" });

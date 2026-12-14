@@ -939,7 +939,7 @@
       "offerCheckoutYearly": "Abonnieren — {yearly}/Seat im ersten Jahr →",
       "offerCheckoutTeamMonthly": "Team abonnieren — ab {monthly}/Mon. für {months, plural, one {# Monat} other {# Monate}} →",
       "offerCheckoutTeamYearly": "Team abonnieren — ab {yearly} im ersten Jahr →",
-      "offerNote": "<b>Black Friday:</b> {pct} Rabatt auf {months, plural, one {die erste Monatsrechnung} other {die ersten # Monatsrechnungen}} oder die erste Jahresrechnung; danach der reguläre Preis. Abschließbar bis zum {until}, Madrider Zeit. Nicht mit anderen Codes kombinierbar. <terms>Angebotsbedingungen</terms>",
+      "offerNote": "<b>Black Friday:</b> {pct} Rabatt auf {months, plural, one {die erste Monatsrechnung} other {die ersten # Monatsrechnungen}} oder die erste Jahresrechnung; danach der reguläre Preis. Abschließbar bis zum {until}, Madrider Zeit. Nicht mit anderen Codes kombinierbar. Gilt nicht für Abonnements, die über UnTwice for Startups aktiviert werden. <terms>Angebotsbedingungen</terms>",
       "offerWithCode": "Rabatte sind nicht kombinierbar: Ist der Code {codigo} persönlich für dein Konto oder rabattiert er mindestens genauso viel mindestens genauso lange, wird beim Bezahlen dein Code angewendet; sonst das Black-Friday-Angebot.",
       "statusFreeUntil": "Kostenlos bis zum {date} · danach {price}/Jahr",
       "statusFreeUntilCancelled": "Kostenlos bis zum {date} · ohne Verlängerung",
@@ -2610,7 +2610,7 @@
       "what": "<b>Was es umfasst:</b> {pct} Rabatt auf Pro und Team, auch auf jeden zusätzlichen Team-Seat. Measure bleibt kostenlos, Enterprise ändert sich nicht.",
       "amounts": "<b>Mit dem Angebot:</b> Pro kostet {proMonthly} pro Seat und Monat oder {proYearly} pro Seat in der ersten Jahresrechnung. Team kostet {teamMonthly} pro Monat oder {teamYearly} im ersten Jahr, mit {included} enthaltenen Seats; jeder zusätzliche Seat kostet {extraMonthly} pro Monat oder {extraYearly} in der ersten Jahresrechnung. In {currency}.",
       "duration": "<b>Wie lange es gilt:</b> Der Rabatt gilt {months, plural, one {einen Monat} other {# Monate}} ab Abschluss. Bei monatlicher Zahlung deckt er {months, plural, one {die erste Monatszahlung} other {die ersten # Monatszahlungen}} ab, bei jährlicher Zahlung die Zahlung für das erste Jahr. Seats, die du {months, plural, one {in diesem Monat} other {in diesen # Monaten}} hinzufügst, sind ebenfalls rabattiert; später hinzugefügte Seats werden anteilig zum regulären Preis berechnet. Danach zahlst du den regulären Preis: bei Pro {proMonthly} pro Seat und Monat oder {proYearly} pro Seat und Jahr; bei Team {teamMonthly} pro Monat oder {teamYearly} pro Jahr, dazu {extraMonthly} pro Monat oder {extraYearly} pro Jahr für jeden zusätzlichen Seat.",
-      "until": "<b>Bis wann:</b> Es gilt für neue Pro- oder Team-Abonnements, die bis zum {until} (Madrider Zeit, {utc} UTC) über dein Konto abgeschlossen werden. Ab dann kehren Website und Bezahlvorgang von selbst zu den regulären Preisen zurück. Wer mit dem Angebot abonniert hat, behält, was von {months, plural, one {seinem ersten Monat} other {seinen ersten # Monaten}} oder seinem ersten Jahr übrig ist.",
+      "until": "<b>Bis wann:</b> Es gilt für neue Pro- oder Team-Abonnements, die bis zum {until} (Madrider Zeit, {utc} UTC) über dein Konto abgeschlossen werden. Ab dann kehren Website und Bezahlvorgang von selbst zu den regulären Preisen zurück. Wer mit dem Angebot abonniert hat, behält, was von {months, plural, one {seinem ersten Monat} other {seinen ersten # Monaten}} oder seinem ersten Jahr übrig ist. Das Angebot gilt nicht für Abonnements, die über UnTwice for Startups aktiviert werden.",
       "rules": "<b>Nicht rückwirkend:</b> Der Preis von Abonnements, die vor dem Angebot abgeschlossen wurden, ändert sich nicht. <b>Nicht kombinierbar</b> mit anderen Aktionscodes: Es gilt nur ein Rabatt. Hast du einen eigenen Code, der persönlich für dein Konto ist oder mindestens genauso viel mindestens genauso lange rabattiert, gilt deiner statt des Angebots; sonst dieses Angebot.",
       "scope": "Der Rabatt gilt für die Abonnementgebühr. Die Nachberechnung für zusätzlich genutzte Seats in einem abgeschlossenen Monat (siehe „Wie ein Seat gezählt und abgerechnet wird“) erfolgt zum regulären Preis. <b>Endpreise für Unternehmen: Beim Bezahlen kommt keine MwSt. hinzu.</b>"
     },
@@ -2975,7 +2975,7 @@
       "activity": "Aktivität"
     },
     "d8": {
-      "before": "Bis zum 1. Januar 2027 bekommen nur Testdomains die E-Mail (die des Unternehmens und die des Empfängers). Einladungen an andere Unternehmen werden als eingeplant gespeichert und nichts geht von selbst raus: Klicke ab dem 1. Januar 2027 auf „Eingeplante jetzt senden“, um sie zu verschicken, {max} pro Klick.",
+      "before": "Vor dem Starttermin bekommen nur Testdomains die E-Mail (die des Unternehmens und die des Empfängers). Einladungen an andere Unternehmen werden als eingeplant gespeichert und nichts geht von selbst raus: Klicke ab dem Starttermin auf „Eingeplante jetzt senden“, um sie zu verschicken, {max} pro Klick.",
       "testDomains": "Testdomains: {domains}",
       "noTestDomains": "Es sind keine Testdomains eingerichtet.",
       "scheduled": "{count, plural, one {# Einladung ist eingeplant.} other {# Einladungen sind eingeplant.}}",
@@ -3007,7 +3007,7 @@
     "sending": "Wird gesendet…",
     "result": {
       "sent": "Einladung gesendet.",
-      "scheduled": "Als eingeplant gespeichert. Sie geht nicht von selbst raus: Klicke ab dem 1. Januar 2027 auf „Eingeplante jetzt senden“.",
+      "scheduled": "Als eingeplant gespeichert. Sie geht nicht von selbst raus: Klicke ab dem Starttermin auf „Eingeplante jetzt senden“.",
       "failed": "Die Einladung ist gespeichert, aber die E-Mail ist nicht rausgegangen. Nutze Erneut senden."
     },
     "errors": {
@@ -3027,7 +3027,7 @@
       "formato": "Erwartet: E-Mail, Domain, Unternehmen.",
       "envio": "Erstellt, aber die E-Mail ist nicht rausgegangen.",
       "sin_secreto": "Das Geheimnis des Programms fehlt: Es kann kein Link signiert werden.",
-      "antes_de_la_apertura": "Nicht vor dem 1. Januar 2027.",
+      "antes_de_la_apertura": "Nicht vor dem Starttermin.",
       "generic": "Das hat nicht geklappt. Versuch es noch einmal."
     },
     "list": {
@@ -3171,7 +3171,7 @@
         "aprobar_auto": "Anfrage automatisch genehmigt",
         "rechazar": "Anfrage abgelehnt",
         "invitar": "Einladung erstellt",
-        "programar": "Für den 1.1.2027 eingeplant",
+        "programar": "Eingeplant",
         "enviar": "E-Mail gesendet",
         "envio_fallido": "E-Mail fehlgeschlagen",
         "reenviar": "Erneut gesendet",

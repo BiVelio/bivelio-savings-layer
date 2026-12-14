@@ -939,7 +939,7 @@
       "offerCheckoutYearly": "Subskrybuj — {yearly}/stanowisko w pierwszym roku →",
       "offerCheckoutTeamMonthly": "Subskrybuj Team — od {monthly}/mies. {months, plural, one {przez # miesiąc} few {przez # miesiące} many {przez # miesięcy} other {przez # miesiąca}} →",
       "offerCheckoutTeamYearly": "Subskrybuj Team — od {yearly} w pierwszym roku →",
-      "offerNote": "<b>Black Friday:</b> −{pct} na {months, plural, one {pierwszą fakturę miesięczną} few {pierwsze # faktury miesięczne} many {pierwsze # faktur miesięcznych} other {pierwsze # faktury miesięcznej}} lub pierwszą fakturę roczną; potem cena standardowa. Do zamówienia do {until} czasu madryckiego. Nie łączy się z innymi kodami. <terms>Warunki oferty</terms>",
+      "offerNote": "<b>Black Friday:</b> −{pct} na {months, plural, one {pierwszą fakturę miesięczną} few {pierwsze # faktury miesięczne} many {pierwsze # faktur miesięcznych} other {pierwsze # faktury miesięcznej}} lub pierwszą fakturę roczną; potem cena standardowa. Do zamówienia do {until} czasu madryckiego. Nie łączy się z innymi kodami. Nie dotyczy subskrypcji aktywowanych w ramach UnTwice for Startups. <terms>Warunki oferty</terms>",
       "offerWithCode": "Rabaty się nie łączą: jeśli kod {codigo} jest osobisty dla twojego konta albo daje co najmniej taki sam rabat przez co najmniej tyle samo czasu, przy płatności zostanie zastosowany twój kod; w przeciwnym razie oferta Black Friday.",
       "statusFreeUntil": "Za darmo do {date} · potem {price}/rok",
       "statusFreeUntilCancelled": "Za darmo do {date} · bez odnowienia",
@@ -2610,7 +2610,7 @@
       "what": "<b>Co obejmuje:</b> {pct} rabatu na Pro i Team, także na każde dodatkowe stanowisko w Team. Measure pozostaje bezpłatny, a Enterprise się nie zmienia.",
       "amounts": "<b>Z ofertą:</b> Pro kosztuje {proMonthly} za stanowisko miesięcznie lub {proYearly} za stanowisko na pierwszej fakturze rocznej. Team kosztuje {teamMonthly} miesięcznie lub {teamYearly} w pierwszym roku, z {included} stanowiskami w cenie; każde dodatkowe stanowisko kosztuje {extraMonthly} miesięcznie lub {extraYearly} na pierwszej fakturze rocznej. Waluta: {currency}.",
       "duration": "<b>Jak długo obowiązuje:</b> rabat obowiązuje przez {months, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}} od zamówienia. Przy płatności miesięcznej obejmuje {months, plural, one {pierwszą płatność} few {pierwsze # płatności} many {pierwsze # płatności} other {pierwsze # płatności}}, a przy płatności rocznej płatność za pierwszy rok. Stanowiska dodane w tym czasie również mają rabat; dodane później są rozliczane proporcjonalnie po cenie standardowej. Potem obowiązuje cena standardowa: w Pro {proMonthly} za stanowisko miesięcznie lub {proYearly} za stanowisko rocznie; w Team {teamMonthly} miesięcznie lub {teamYearly} rocznie oraz {extraMonthly} miesięcznie lub {extraYearly} rocznie za każde dodatkowe stanowisko.",
-      "until": "<b>Do kiedy:</b> dotyczy nowych subskrypcji Pro lub Team zamówionych z poziomu konta do {until} czasu madryckiego ({utc} UTC). Od tej chwili strona i płatność same wracają do cen standardowych. Kto zasubskrybował z ofertą, zachowuje to, co zostało z {months, plural, one {pierwszego miesiąca} few {pierwszych # miesięcy} many {pierwszych # miesięcy} other {pierwszych # miesiąca}} albo z pierwszego roku.",
+      "until": "<b>Do kiedy:</b> dotyczy nowych subskrypcji Pro lub Team zamówionych z poziomu konta do {until} czasu madryckiego ({utc} UTC). Od tej chwili strona i płatność same wracają do cen standardowych. Kto zasubskrybował z ofertą, zachowuje to, co zostało z {months, plural, one {pierwszego miesiąca} few {pierwszych # miesięcy} many {pierwszych # miesięcy} other {pierwszych # miesiąca}} albo z pierwszego roku. Nie dotyczy subskrypcji aktywowanych w ramach UnTwice for Startups.",
       "rules": "<b>Nie działa wstecz:</b> nie zmienia ceny subskrypcji zamówionych przed ofertą. <b>Nie łączy się</b> z innymi kodami promocyjnymi: stosowany jest tylko jeden rabat. Jeśli masz własny kod, osobisty dla twojego konta albo dający co najmniej taki sam rabat przez co najmniej tyle samo czasu, zostanie zastosowany twój kod zamiast oferty; w przeciwnym razie ta oferta.",
       "scope": "Rabat dotyczy opłaty za subskrypcję. Rozliczenie za stanowiska użyte ponad subskrypcję w zamkniętym miesiącu (zob. „Jak liczy się i rozlicza stanowisko”) jest fakturowane po cenie standardowej. <b>Ceny końcowe dla firm: przy płatności VAT nie jest doliczany.</b>"
     },
@@ -2975,7 +2975,7 @@
       "activity": "Aktywność"
     },
     "d8": {
-      "before": "Do 1 stycznia 2027 e-mail dostają tylko domeny testowe (domena firmy i domena odbiorcy). Zaproszenia do innych firm zapisują się jako zaplanowane i nic nie wychodzi samo: od 1 stycznia 2027 kliknij „Wyślij teraz zaplanowane”, aby je wysłać, {max} na jedno kliknięcie.",
+      "before": "Przed datą otwarcia e-mail dostają tylko domeny testowe (domena firmy i domena odbiorcy). Zaproszenia do innych firm zapisują się jako zaplanowane i nic nie wychodzi samo: od daty otwarcia kliknij „Wyślij teraz zaplanowane”, aby je wysłać, {max} na jedno kliknięcie.",
       "testDomains": "Domeny testowe: {domains}",
       "noTestDomains": "Nie ustawiono domen testowych.",
       "scheduled": "{count, plural, one {# zaproszenie zaplanowane.} few {# zaproszenia zaplanowane.} many {# zaproszeń zaplanowanych.} other {# zaproszenia zaplanowanego.}}",
@@ -3007,7 +3007,7 @@
     "sending": "Wysyłanie…",
     "result": {
       "sent": "Zaproszenie wysłane.",
-      "scheduled": "Zapisane jako zaplanowane. Nie wyjdzie samo: od 1 stycznia 2027 kliknij „Wyślij teraz zaplanowane”.",
+      "scheduled": "Zapisane jako zaplanowane. Nie wyjdzie samo: od daty otwarcia kliknij „Wyślij teraz zaplanowane”.",
       "failed": "Zaproszenie zostało zapisane, ale e-mail nie wyszedł. Użyj opcji Wyślij ponownie."
     },
     "errors": {
@@ -3027,7 +3027,7 @@
       "formato": "Oczekiwano: e-mail, domena, firma.",
       "envio": "Utworzone, ale e-mail nie wyszedł.",
       "sin_secreto": "Brakuje sekretu programu: nie można podpisać żadnego linku.",
-      "antes_de_la_apertura": "Nie przed 1 stycznia 2027.",
+      "antes_de_la_apertura": "Nie przed datą otwarcia.",
       "generic": "Nie udało się. Spróbuj ponownie."
     },
     "list": {
@@ -3171,7 +3171,7 @@
         "aprobar_auto": "Wniosek zatwierdzony automatycznie",
         "rechazar": "Odrzucono wniosek",
         "invitar": "Utworzono zaproszenie",
-        "programar": "Zaplanowane na 1.01.2027",
+        "programar": "Zaplanowane",
         "enviar": "Wysłano e-mail",
         "envio_fallido": "E-mail się nie powiódł",
         "reenviar": "Wysłano ponownie",

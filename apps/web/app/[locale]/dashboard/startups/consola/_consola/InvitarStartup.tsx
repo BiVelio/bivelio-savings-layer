@@ -32,7 +32,7 @@ interface ResultadoDelLote {
 /**
  * INVITAR: una empresa (correo, empresa, dominio, comunidad, idioma) o un lote
  * pegado («email, dominio, empresa» por línea). Cada invitación manda su
- * correo sola, o queda programada para el 1-1-2027 (D8). Después, la lista de
+ * correo sola (antes de la apertura del 14-12-2026 quedaba programada). Después, la lista de
  * abajo se refresca desde el servidor.
  */
 export function InvitarStartup({

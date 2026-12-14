@@ -939,7 +939,7 @@
       "offerCheckoutYearly": "Subscribe — {yearly}/seat for the first year →",
       "offerCheckoutTeamMonthly": "Subscribe to Team — from {monthly}/mo for {months, plural, one {# month} other {# months}} →",
       "offerCheckoutTeamYearly": "Subscribe to Team — from {yearly} for the first year →",
-      "offerNote": "<b>Black Friday:</b> {pct} off the {months, plural, one {first monthly invoice} other {first # monthly invoices}} or the first yearly one; then the regular price. Available until {until}, Madrid time. Does not stack with other codes. <terms>Offer terms</terms>",
+      "offerNote": "<b>Black Friday:</b> {pct} off the {months, plural, one {first monthly invoice} other {first # monthly invoices}} or the first yearly one; then the regular price. Available until {until}, Madrid time. Does not stack with other codes. Does not apply to subscriptions activated through UnTwice for Startups. <terms>Offer terms</terms>",
       "offerWithCode": "Discounts don’t stack: if the code {codigo} is personal to your account, or takes off at least as much for at least as long, checkout will apply your code; otherwise, the Black Friday offer.",
       "statusFreeUntil": "Free until {date} · then {price}/year",
       "statusFreeUntilCancelled": "Free until {date} · won't renew",
@@ -2610,7 +2610,7 @@
       "what": "<b>What it covers:</b> {pct} off Pro and Team, including each additional Team seat. Measure stays free and Enterprise does not change.",
       "amounts": "<b>With the offer:</b> Pro is {proMonthly} per seat per month, or {proYearly} per seat on the first yearly invoice. Team is {teamMonthly} per month, or {teamYearly} for the first year, with {included} seats included; each additional seat is {extraMonthly} per month, or {extraYearly} on the first yearly invoice. In {currency}.",
       "duration": "<b>How long it lasts:</b> the discount lasts {months, plural, one {one month} other {# months}} from the day you subscribe. On monthly billing it covers the {months, plural, one {first payment} other {first # payments}}; on yearly billing, the payment for the first year. Seats you add within {months, plural, one {that month} other {those # months}} are discounted too; seats you add later are billed, prorated, at the regular price. After that you pay the regular price: Pro is {proMonthly} per seat per month or {proYearly} per seat per year; Team is {teamMonthly} per month or {teamYearly} per year, plus {extraMonthly} per month or {extraYearly} per year for each additional seat.",
-      "until": "<b>Until when:</b> it applies to new Pro or Team subscriptions started from your account until {until}, Madrid time ({utc} UTC). From then on, the site and checkout go back to regular prices on their own. If you subscribed with the offer, you keep whatever is left of your {months, plural, one {first month} other {first # months}} or your first year.",
+      "until": "<b>Until when:</b> it applies to new Pro or Team subscriptions started from your account until {until}, Madrid time ({utc} UTC). From then on, the site and checkout go back to regular prices on their own. If you subscribed with the offer, you keep whatever is left of your {months, plural, one {first month} other {first # months}} or your first year. Does not apply to subscriptions activated through UnTwice for Startups.",
       "rules": "<b>Not retroactive:</b> it does not change the price of subscriptions started before the offer. <b>It does not stack</b> with other promotion codes: only one discount applies. If you bring a code of your own that is personal to your account, or that takes off at least as much for at least as long, yours applies instead of the offer; otherwise, this offer does.",
       "scope": "The discount applies to the subscription fee. The adjustment for seats used above your subscription in a closed month (see “How a seat is counted and billed”) is billed at the regular price. <b>Final prices for businesses: no VAT is added at checkout.</b>"
     },
@@ -2975,7 +2975,7 @@
       "activity": "Activity"
     },
     "d8": {
-      "before": "Until 1 January 2027 only test domains get the email (the company domain and the recipient's). Invitations to other companies are saved as scheduled and nothing goes out on its own: from 1 January 2027, press “Send scheduled now” to send them, {max} per press.",
+      "before": "Before the opening date only test domains get the email (the company domain and the recipient's). Invitations to other companies are saved as scheduled and nothing goes out on its own: from the opening date, press “Send scheduled now” to send them, {max} per press.",
       "testDomains": "Test domains: {domains}",
       "noTestDomains": "No test domains are set.",
       "scheduled": "{count, plural, one {# invitation is scheduled.} other {# invitations are scheduled.}}",
@@ -3007,7 +3007,7 @@
     "sending": "Sending…",
     "result": {
       "sent": "Invitation sent.",
-      "scheduled": "Saved as scheduled. It doesn't go out on its own: from 1 January 2027, press “Send scheduled now”.",
+      "scheduled": "Saved as scheduled. It doesn't go out on its own: from the opening date, press “Send scheduled now”.",
       "failed": "The invitation was saved, but the email didn't go out. Use Resend."
     },
     "errors": {
@@ -3027,7 +3027,7 @@
       "formato": "Expected: email, domain, company.",
       "envio": "Created, but the email didn't go out.",
       "sin_secreto": "The program secret is missing, so no link can be signed.",
-      "antes_de_la_apertura": "Not before 1 January 2027.",
+      "antes_de_la_apertura": "Not before the opening date.",
       "generic": "That didn't work. Try again."
     },
     "list": {
@@ -3171,7 +3171,7 @@
         "aprobar_auto": "Application approved automatically",
         "rechazar": "Application rejected",
         "invitar": "Invitation created",
-        "programar": "Scheduled for 1-1-2027",
+        "programar": "Scheduled",
         "enviar": "Email sent",
         "envio_fallido": "Email failed",
         "reenviar": "Resent",
