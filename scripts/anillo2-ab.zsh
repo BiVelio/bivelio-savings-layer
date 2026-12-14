@@ -18,7 +18,9 @@
 #      arma: la pestaña de agosto que corrió un «brazo par» entero en silencio)
 #      y el clon del repo con el arnés;
 #   3. levanta el espía (scripts/espia-anthropic.mjs) si nadie escucha en su
-#      puerto, y encadena el gateway a él con BVSALA_GATEWAY_UPSTREAM;
+#      puerto —salvo que lo vigile launchd (scripts/launchd/instalar.sh): entonces
+#      lo levanta y lo relanza él— y encadena el gateway a él con
+#      BVSALA_GATEWAY_UPSTREAM;
 #   4. si faltan los informes de AYER (pnpm anillo2 + pnpm anillo2:conciliar),
 #      los lanza en segundo plano y, cuando existen, imprime su resumen al abrir
 #      sesión; un informe que FALLA no se guarda como bueno: queda un .fallo con
@@ -72,8 +74,19 @@ bvsala-ab-puerto-abierto() {
   return 2
 }
 
-# El espía escuchando; si no, se levanta desde el clon, desapegado de la
-# terminal (</dev/null + nohup: sobrevive al cierre de la ventana).
+# ¿Vigila launchd al espía? (scripts/launchd/instalar.sh). 0 = el LaunchAgent
+# está cargado: lo levanta y lo relanza él, aquí no se lanza nada.
+BVSALA_AB_ETIQUETA_ESPIA="${BVSALA_AB_ETIQUETA_ESPIA:-com.bivelio.bvsala-espia}"
+bvsala-ab-espia-vigilado() {
+  launchctl print "gui/$UID/$BVSALA_AB_ETIQUETA_ESPIA" >/dev/null 2>&1
+}
+
+# El espía escuchando. Si lo vigila launchd, se le espera (y se le da un toque)
+# pero NO se lanza otro; si no, se levanta desde el clon, desapegado de la
+# terminal (</dev/null + nohup: sobrevive al cierre de la ventana). Con umask
+# 077: la carpeta y espia.log guardan prompts y no los lee otra cuenta.
+# Devuelve 1 si no hay espía: quien llama decide (la función `claude` abre la
+# sesión igualmente, sin encadenar: ver más abajo).
 bvsala-ab-espia() {
   local p="$BVSALA_AB_PUERTO_ESPIA" rc i
   bvsala-ab-puerto-abierto "$p"; rc=$?
@@ -82,8 +95,21 @@ bvsala-ab-espia() {
     bvsala-ab-error "[anillo2] no puedo comprobar si el espía escucha en :$p (ni zsh/net/tcp ni lsof): no lanzo a ciegas"
     return 1
   fi
-  mkdir -p "$HOME/.bvsala-f0"
-  ( cd "$BVSALA_AB_REPO" && exec nohup node scripts/espia-anthropic.mjs "$p" </dev/null >>"$HOME/.bvsala-f0/espia.log" 2>&1 & ) >/dev/null 2>&1
+  if bvsala-ab-espia-vigilado; then
+    launchctl kickstart "gui/$UID/$BVSALA_AB_ETIQUETA_ESPIA" >/dev/null 2>&1
+    # 12 s por defecto: launchd no relanza antes de 10 s (ThrottleInterval).
+    local vueltas="${BVSALA_AB_ESPERA_ESPIA:-40}"
+    [[ "$vueltas" == <1-400> ]] || vueltas=40
+    bvsala-ab-di "[anillo2] el espía no escucha en :$p; espero hasta $(( vueltas * 3 / 10 )) s a que launchd lo levante…"
+    for i in {1..$vueltas}; do
+      bvsala-ab-puerto-abierto "$p" && { bvsala-ab-di "[anillo2] espía en :$p (lo vigila launchd)"; return 0; }
+      sleep 0.3
+    done
+    bvsala-ab-error "[anillo2] el LaunchAgent $BVSALA_AB_ETIQUETA_ESPIA está cargado pero el espía no escucha en :$p (mira ~/.bvsala-f0/espia.log); no lanzo otro por mi cuenta"
+    return 1
+  fi
+  ( umask 077; mkdir -p "$HOME/.bvsala-f0" )
+  ( umask 077; cd "$BVSALA_AB_REPO" && exec nohup node scripts/espia-anthropic.mjs "$p" </dev/null >>"$HOME/.bvsala-f0/espia.log" 2>&1 & ) >/dev/null 2>&1
   for i in {1..10}; do
     bvsala-ab-puerto-abierto "$p" && { bvsala-ab-di "[anillo2] espía levantado en :$p"; return 0; }
     sleep 0.3
@@ -206,13 +232,29 @@ function claude {
     return 1
   fi
   bvsala-ab-clon || return 1
-  bvsala-ab-espia || return 1
+  # Sin espía NO se deja al usuario sin terminal (14-12-2026: «tiene que poder
+  # trabajar con naturalidad»): se avisa bien alto y la sesión se abre SIN
+  # encadenar — funciona igual, pero no entra en el corpus del A/B. Quien
+  # prefiera el comportamiento de antes (no abrir): BVSALA_AB_EXIGIR_ESPIA=1.
+  local encadenar=1
+  if ! bvsala-ab-espia; then
+    if [[ -n "${BVSALA_AB_EXIGIR_ESPIA:-}" ]]; then
+      bvsala-ab-error "[anillo2] BVSALA_AB_EXIGIR_ESPIA: sin espía no abro sesión. Para trabajar ya sin el A/B: command claude"
+      return 1
+    fi
+    encadenar=0
+    bvsala-ab-error "[anillo2] SIN ESPÍA: abro la sesión igualmente, SIN encadenar. Esta sesión NO queda grabada ni cuenta para el A/B. Causa en ~/.bvsala-f0/espia.log"
+  fi
   bvsala-ab-informes
   # El brazo se fija al lanzar: una sesión que cruce las 00:00 UTC sale como
   # «día mezclado» en la auditoría. Avisar antes, no después.
   local restante=$(( 24 * 60 - (10#$(date -u +%H) * 60 + 10#$(date -u +%M)) ))
   (( restante <= 90 )) && bvsala-ab-di "[anillo2] AVISO: faltan $restante min para las 00:00 UTC — esta sesión cruzará el cambio de brazo (día mezclado); mejor relanzarla después"
-  bvsala-ab-di "[anillo2] $dia UTC → brazo ${(U)brazo} (informativo: los diales de elisión están APAGADOS desde el 09-09; el brazo ya no los arma), gateway encadenado a :$p, sombra=$sombra"
+  if (( encadenar )); then
+    bvsala-ab-di "[anillo2] $dia UTC → brazo ${(U)brazo} (informativo: los diales de elisión están APAGADOS desde el 09-09; el brazo ya no los arma), gateway encadenado a :$p, sombra=$sombra"
+  else
+    bvsala-ab-di "[anillo2] $dia UTC → brazo ${(U)brazo} (informativo), gateway SIN encadenar (sesión fuera del corpus), sombra=$sombra"
+  fi
   if [[ -n "${BVSALA_AB_SECO:-}" ]]; then
     bvsala-ab-di "[anillo2] (seco) no lanzo claude"
     return 0
@@ -223,7 +265,17 @@ function claude {
   # y con él la rebaja de TTL, la única palanca con dinero medido. O sea que el
   # brazo "control" del A/B de B llevaba media semana apagando A. Los diales
   # tienen bandera propia (BVSALA_GATEWAY_DIALES_ELISION) y nacen apagados.
-  BVSALA_GATEWAY_UPSTREAM="http://127.0.0.1:$p" BVSALA_GATEWAY_SHADOW="$sombra" command bvsala claude "$@"
+  if (( encadenar )); then
+    local -x BVSALA_GATEWAY_UPSTREAM="http://127.0.0.1:$p"
+  elif [[ "${BVSALA_GATEWAY_UPSTREAM:-}" == *":$p"(|/) ]]; then
+    # Sin espía y con un BVSALA_GATEWAY_UPSTREAM heredado (del .zshrc) que
+    # apunta a ese mismo puerto: se oculta para esta sesión, o cada petición
+    # sería un 502. Sin la variable, el gateway va al proveedor directo (su
+    # plan del anillo 2 solo se encadena si el espía escucha al arrancar).
+    local BVSALA_GATEWAY_UPSTREAM
+    unset BVSALA_GATEWAY_UPSTREAM
+  fi
+  BVSALA_GATEWAY_SHADOW="$sombra" command bvsala claude "$@"
   local rc=$?
   bvsala-ab-sanear-terminal
   return $rc
