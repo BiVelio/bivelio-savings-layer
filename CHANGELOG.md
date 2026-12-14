@@ -8,6 +8,119 @@
   its website and account links. The PyPI project links add X and LinkedIn too. npm
   and PyPI show this with the next release.
 
+## 1.2.9 — 2026-12-14 — the gateway stops getting in the way: its own timeouts, clear errors, complete metering
+
+Fixes from two independent tests of the published 1.2.8 gateway in front of
+Claude Code (long sessions, parallel subagents, a provider that hangs or drops),
+run with fake providers on one machine. What UnTwice does in front of a coding
+agent does not change: it measures by default, and the one default lever only
+acts on Anthropic API-key traffic that asks for the 1-hour cache. Prices of the
+models already in the catalogue and the cache behaviour are untouched.
+
+### Changed: what you will notice after upgrading
+
+- **The gateway no longer cuts a request at five minutes.** It now sets its own
+  wait for the provider, **600 s by default** (what the official Anthropic SDK
+  waits), for the response headers and between two chunks. Up to 1.2.8 it set
+  none and Node's 300 s applied: a non-streamed answer that took longer, or a
+  provider that sent no bytes for five minutes, was cut by the gateway and
+  reported as a provider failure. New variable
+  **`BVSALA_GATEWAY_UPSTREAM_TIMEOUT_MS`** (milliseconds; `0` removes the limit;
+  an unreadable value stops the gateway before it starts).
+- **A timeout is a `504`, and says so.** When the wait runs out before anything
+  was sent to the client the answer is `504` with `bvsala gateway: upstream timed
+  out after N s`, no longer `502 upstream unreachable`. `502` is kept for a
+  refused connection, a name that does not resolve and a request that fails
+  before any answer. The log says `upstream timed out … without data` instead of
+  "the provider cut the answer", and a client that leaves first is logged as
+  `client aborted`, not as an unreachable upstream.
+- **The gateway's own errors have the shape of the API you called.** On
+  `/v1/messages`: `{"type":"error","error":{"type":"api_error","message":"bvsala
+  gateway: …"}}` (`timeout_error` on a 504); OpenAI-style and Gemini routes get
+  theirs. **If you parsed the old body:** it was `{"error":"bvsala gateway:
+  upstream unreachable","detail":"…"}`; `error` is now an object and the
+  `detail` field is gone (the cause is at the end of the message). They carry
+  `x-bvsala-request-id` when the request asked for its report. Errors that come
+  from the provider (429, 500, 529 and their `retry-after`) are still forwarded
+  byte for byte.
+- **A two-line start-up banner.** With no keys and nothing configured, the
+  gateway prints where it listens and one line saying what it does (free, nothing
+  sent to BiVelio, every request measured locally, and on a Claude or ChatGPT
+  subscription it only measures). In `bvsala gateway` that second line ends with
+  the recipe to point your terminal at it, so the whole start-up is two lines.
+  The full detail, one line per lever, is behind the new
+  **`bvsala gateway --verbose`** or `BVSALA_GATEWAY_LOG=1`. Warnings, and the
+  state of anything you set yourself, are always printed.
+- **Each log line has its time and its session.** A per-request line now starts
+  with the UTC time of the request and ends with `· session xxxxxxxx` (and
+  `· agent xxxxxxxx` for a subagent) when Claude Code sends those ids. If you
+  parse the log, the line no longer starts with `[gateway]`.
+- **`claude-haiku-5-5` is metered.** The catalogue has its row with both official
+  prices, read on Anthropic's pricing page on 2026-12-14: up to 100,000 prompt
+  tokens $0.10 / $0.50 per million (cache read $0.01), and above that $0.50 /
+  $2.50 (cache read $0.05). The gateway applies the one that matches each
+  request, from the prompt length in the provider's usage (fresh input + cache
+  reads + cache writes). The TypeScript SDK prices this model at the lower rate
+  (it does not have the provider's count when it prices), so on prompts over
+  100,000 tokens its figure is below the invoice, never above. Batch rate: the
+  short-prompt one only.
+- **A price you set by hand for a model the catalogue does not have:
+  `BVSALA_PRICES_FILE`.** A local JSON file (USD per million tokens) prices a
+  model released after your version of the package, so its traffic stops being
+  `not metered`. The catalogue always wins, ids match exactly, nothing is
+  downloaded or sent. **A hand-set price measures your cost and never credits a
+  saving:** those requests are reported `estimated` (not `measured`), marked
+  `priceSource: "user"` in the local report and `priced by you` in the log, and
+  no lever credits money on them. The gateway says at start-up that the file is
+  in use and what is wrong with it, and `bvsala doctor` validates it.
+- **`session_costs` (the `bvsala mcp` server) and `GET /_bvsala/v1/summary`
+  count all inference traffic**, not only requests sent with `x-bvsala-report`.
+  With Claude Code, which does not send that header, the summary used to come
+  back empty. Requests that end without a report (a model with no price, a
+  stream cut in flight) are counted in their own session instead of an unnamed
+  one. Talking to an older gateway, the MCP server says so and how to fix it.
+
+### Fixed
+
+- **A response cut after the provider's final usage is metered.** If the
+  provider drops the connection after the `message_delta` that carries the
+  final usage but before `message_stop`, the request is billed by the provider
+  and is now metered; it used to be `not metered: the provider cut the answer
+  before its final usage`. The client still sees the cut.
+- **A client that stops reading no longer grows the gateway's memory.** The
+  gateway waits for the client's buffer to drain before reading more from the
+  provider (measured with a 300 MB response and a client that does not read:
+  from 37 MB to 519 MB in 8 s on 1.2.8; flat now).
+- **The client sees the provider's status as soon as it arrives.** Response
+  headers are flushed when the provider sends them, not with the first byte of
+  the body.
+- **A model with no price keeps its token counts.** The `not metered` log line
+  and the local report (`usage`, next to `"report": null`) carry the tokens the
+  provider reported.
+- **A safety net for the process.** An uncaught error in any asynchronous path
+  is logged (no headers, bodies or secrets) and the gateway keeps serving.
+- **`bvsala doctor` checks a dead `ANTHROPIC_BASE_URL`.** If the variable points
+  at a local port where no gateway answers, the report says so at the top, with
+  the fix.
+
+### Documentation
+
+- `docs/terminales/claude-code.md`: "If Claude Code keeps retrying" covers the
+  gateway being off (about three minutes of retries and `Connection refused`,
+  with nothing naming bvsala), the 502 and the new 504; new sections on
+  `BVSALA_GATEWAY_UPSTREAM_TIMEOUT_MS`, the shape of the gateway's own errors,
+  the start-up banner and `--verbose`, the new log line, and what a
+  `not metered` model keeps. The wrapper (`bvsala claude`) is recommended for
+  daily use: it starts and stops the gateway with the session.
+- `ENABLE_TOOL_SEARCH=true` is documented as what it is today: it only matters
+  on Claude Code older than v2.1.304. The repository guide said "not optional"
+  and contradicted the website's guide.
+- `docs/terminales/README.md`: the banner block shows the short banner and the
+  `--verbose` one; the `BVSALA_PRICES_FILE` section says that a hand-set price
+  never credits a saving.
+
+The Python client is unchanged and stays at 1.2.8.
+
 ## 1.2.8 — 2026-12-12 — package pages
 
 No code changes: the SDK, the `bvsala` gateway and the Python client behave as in

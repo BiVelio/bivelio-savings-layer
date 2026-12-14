@@ -134,7 +134,10 @@ describe("la tabla de tarifas por tier", () => {
     ];
     for (const [origen, tier, m] of casos) {
       const f = TARIFAS_DE_TIER[origen][tier]![m]!;
-      const s = CATALOGO[m]!;
+      // La estándar del día en que la fila de tier regía: la Flex de Carbon y
+      // Argon es la de noviembre y caduca el 30-nov, y desde la versión
+      // 2026-12-14 su fila de CATALOGO es ya el precio de diciembre, el doble.
+      const s = precioDeListaPropio(m, Date.parse("2026-11-19T12:00:00Z"))!;
       const ctx = `${origen}/${tier}/${m}`;
       expect(f.consultado, ctx).toBe("2026-11-19");
       expect(f.inputPer1k, ctx).toBeCloseTo(s.inputPer1k / 2, 12);

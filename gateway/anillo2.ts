@@ -114,6 +114,12 @@ export type PlanAnillo2 = {
   brazo?: Brazo;
   /** Una línea para el arranque. Vacía = no decir nada (no hay enrolamiento). */
   linea: string;
+  /**
+   * La misma noticia en corto, para el cartel por defecto (1.2.9): `linea`
+   * lleva el protocolo del A/B entero y solo sale con `--verbose` o
+   * BVSALA_GATEWAY_LOG=1. Ausente = no hay versión corta: se imprime `linea`.
+   */
+  lineaCorta?: string;
   /** La línea va por stderr y en tono de aviso. */
   aviso: boolean;
 };
@@ -138,6 +144,13 @@ export function planDeAnillo2(args: {
   upstreamEnv: string | undefined;
   /** De dónde salió `upstreamEnv`: `--upstream` o la variable (por defecto). Solo cambia la línea. */
   upstreamOrigen?: "flag" | "env";
+  /**
+   * El upstream de la VARIABLE es exactamente el espía del enrolamiento
+   * (`upstreamEsLaCaptura`): lo puso la función `claude` de la shell de la casa,
+   * no una elección del usuario, y lleva el mismo respaldo que el encadenado
+   * por fichero. Solo cambia lo que dice la línea corta.
+   */
+  upstreamEsCaptura?: boolean;
   elisionEnv: string | undefined;
   hoyUtcIso: string;
 }): PlanAnillo2 {
@@ -149,7 +162,8 @@ export function planDeAnillo2(args: {
     return {
       linea:
         `A/B plan: enrolled but the capture proxy is NOT listening on :${enrolamiento.espia} — NOT chaining ` +
-        "(today's traffic will not enter the corpus). Start it with `pnpm anillo2:espia`.",
+        "(today's traffic will not enter the corpus). Start it with " +
+        `\`node scripts/espia-anthropic.mjs ${enrolamiento.espia}\` from the repository.`,
       aviso: true,
     };
   }
@@ -180,6 +194,153 @@ export function planDeAnillo2(args: {
     // rearma explícitamente cuando se rediseñe por SESIÓN y no por día.
     brazo,
     linea: partes.join(", "),
+    lineaCorta: args.upstreamEsCaptura
+      ? `A/B plan: chained to the capture proxy on :${enrolamiento.espia} (by BVSALA_GATEWAY_UPSTREAM); if it stops ` +
+        "listening, requests go direct to the provider and say so"
+      : upstreamYaPuesto
+      ? `A/B plan: enrolled, upstream kept from ${deDonde} (not chained by the enrolment file)`
+      : `A/B plan: chained to the capture proxy on :${enrolamiento.espia}; if it stops listening, requests go direct ` +
+        "to the provider and say so",
     aviso: false,
   };
+}
+
+/**
+ * ¿Es el upstream de la VARIABLE `BVSALA_GATEWAY_UPSTREAM` exactamente el espía
+ * del enrolamiento activo (`http://127.0.0.1:<espia>`)?
+ *
+ * La función `claude` de la shell de la casa (scripts/anillo2-ab.zsh) encadena
+ * exportando esa variable, no por el fichero. Hasta la 1.2.9 el gateway lo
+ * trataba como un upstream ELEGIDO por el usuario y, con el espía muerto a
+ * mitad de sesión, cada petición daba 502: justo el camino de arranque del
+ * incidente del 14-12-2026. Con esto ese caso lleva el mismo respaldo que el
+ * encadenado por fichero.
+ *
+ * Estricto a propósito, porque de aquí depende que una petición salga hacia
+ * OTRO destino del que dice la variable:
+ *   · solo con enrolamiento ACTIVO (un cliente no lo tiene: para él esto es
+ *     siempre false y un upstream suyo que cae sigue dando 502);
+ *   · solo la variable de entorno: un `--upstream` explícito es una elección y
+ *     jamás salta;
+ *   · solo `http://127.0.0.1:<espia>` tal cual: ni otro host (ni `localhost`),
+ *     ni otro puerto, ni ruta, ni credenciales, ni https.
+ */
+export function upstreamEsLaCaptura(args: {
+  enrolamiento: Enrolamiento | null;
+  upstream: string | undefined;
+  origen: "flag" | "env" | "none" | undefined;
+}): boolean {
+  const { enrolamiento, upstream, origen } = args;
+  if (!enrolamiento || !enrolamiento.activo || origen !== "env" || !upstream) return false;
+  let u: URL;
+  try {
+    u = new URL(upstream);
+  } catch {
+    return false;
+  }
+  return (
+    u.protocol === "http:" &&
+    u.hostname === "127.0.0.1" &&
+    u.port === String(enrolamiento.espia) &&
+    (u.pathname === "/" || u.pathname === "") &&
+    u.search === "" &&
+    u.hash === "" &&
+    u.username === "" &&
+    u.password === ""
+  );
+}
+
+// ── EL RESPALDO: el espía muere A MITAD de sesión (incidente del 14-12-2026) ──
+//
+// `planDeAnillo2` solo mira el espía UNA vez, al arrancar. El 14-12 el espía
+// murió con las sesiones abiertas y cada petición dio «502 upstream
+// unreachable … ECONNREFUSED 127.0.0.1:8402» hasta que alguien lo relanzó a
+// mano: la casa se quedó sin terminal por una herramienta de I+D.
+//
+// La regla, estrecha a propósito:
+//   · SOLO cuando el upstream lo impuso el enrolamiento (este fichero). Un
+//     upstream que eligió el usuario (`--upstream`, BVSALA_GATEWAY_UPSTREAM, el
+//     base URL que ya tenía) jamás se cambia por otro: si su proxy cae, el 502
+//     es la respuesta correcta.
+//   · SOLO ante una CONEXIÓN RECHAZADA (nadie escucha en el puerto). Ahí no
+//     salió ni un byte: reenviar la petición al origen directo no puede
+//     duplicar nada en el proveedor. Un corte a mitad, un reset o un tiempo
+//     agotado NO se reintentan: la petición pudo llegar.
+//   · Se dice UNA vez por caída, por stderr, y otra al volver: ese tráfico no
+//     está en el corpus y el A/B tiene que saberlo.
+//   · Se vuelve a probar el espía como mucho cada `reintentoMs` (30 s): un
+//     connect rechazado en loopback cuesta menos de un milisegundo, y no hay
+//     temporizador que limpiar al cerrar.
+
+/** El aviso de la caída, tal cual lo pide el incidente. */
+export const AVISO_CAPTURA_CAIDA = "capture proxy down; going direct, this traffic is not in the corpus";
+/** Cada cuánto se vuelve a probar un espía que rechazó la conexión. */
+export const REINTENTO_DE_CAPTURA_MS = 30_000;
+
+/**
+ * ¿Falló este fetch porque el destino RECHAZÓ la conexión (ECONNREFUSED)?
+ * undici envuelve el error en «fetch failed» y lo deja en `cause`; con
+ * `localhost` prueba ::1 y 127.0.0.1 y entrega un AggregateError: solo es un
+ * rechazo si lo son TODOS los intentos.
+ */
+export function esConexionRechazada(err: unknown): boolean {
+  const rechazo = (e: unknown): boolean => {
+    if (e === null || typeof e !== "object") return false;
+    const x = e as { code?: unknown; errors?: unknown; cause?: unknown };
+    if (x.code === "ECONNREFUSED") return true;
+    if (Array.isArray(x.errors) && x.errors.length > 0) return x.errors.every(rechazo);
+    return x.cause !== undefined && x.cause !== e && rechazo(x.cause);
+  };
+  return rechazo(err);
+}
+
+/**
+ * El estado del encadenado impuesto por el enrolamiento, por proceso. Pura
+ * salvo por el reloj y el aviso, que se inyectan.
+ */
+export class RespaldoDeCaptura {
+  private caidaDesdeMs: number | null = null;
+  private proximoIntentoMs = 0;
+  private readonly reintentoMs: number;
+  private readonly now: () => number;
+  private readonly avisar: (linea: string) => void;
+  /** El puerto (u origen) del espía, solo para las líneas. */
+  private readonly captura: string;
+
+  constructor(opts: { captura: string; avisar: (linea: string) => void; reintentoMs?: number; now?: () => number }) {
+    this.captura = opts.captura;
+    this.avisar = opts.avisar;
+    this.reintentoMs = Math.max(0, opts.reintentoMs ?? REINTENTO_DE_CAPTURA_MS);
+    this.now = opts.now ?? Date.now;
+  }
+
+  /** ¿Va ahora el tráfico directo (el espía rechazó la última vez que se probó)? */
+  get caida(): boolean {
+    return this.caidaDesdeMs !== null;
+  }
+
+  /** ¿Se prueba el espía con ESTA petición? Siempre, salvo dentro de la espera tras un rechazo. */
+  intentarCaptura(): boolean {
+    return this.caidaDesdeMs === null || this.now() >= this.proximoIntentoMs;
+  }
+
+  /** El espía rechazó la conexión: esta petición (y las de la espera) van directas. Avisa una vez por caída. */
+  anotarRechazo(): void {
+    const ahora = this.now();
+    this.proximoIntentoMs = ahora + this.reintentoMs;
+    if (this.caidaDesdeMs !== null) return;
+    this.caidaDesdeMs = ahora;
+    this.avisar(
+      `[bvsala gateway] ${AVISO_CAPTURA_CAIDA} (${this.captura} refused the connection; ` +
+        `checked again every ${Math.round(this.reintentoMs / 1000)} s)`,
+    );
+  }
+
+  /** El espía respondió: si venía de una caída, se dice que ha vuelto. */
+  anotarRespuesta(): void {
+    if (this.caidaDesdeMs === null) return;
+    const segundos = Math.round((this.now() - this.caidaDesdeMs) / 1000);
+    this.caidaDesdeMs = null;
+    this.avisar(`[bvsala gateway] capture proxy is back on ${this.captura} after ${segundos} s; chaining again`);
+  }
 }

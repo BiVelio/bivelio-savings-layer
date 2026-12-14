@@ -11,7 +11,9 @@ const PUERTO = 8402;
 
 /** Un doctor sin sistema debajo: nada en PATH, ninguna config. */
 function vacio(extra: Parameters<typeof doctor>[1] = {}) {
-  return doctor(PUERTO, { home: HOME, path: "", existe: () => false, enPath: () => false, ...extra });
+  // `env: {}`: el entorno de quien lanza los tests (que puede tener
+  // ANTHROPIC_BASE_URL puesta por `bvsala claude`) no entra en el informe.
+  return doctor(PUERTO, { home: HOME, path: "", existe: () => false, enPath: () => false, env: {}, ...extra });
 }
 
 /** La sección del informe de un terminal (desde su cabecera `» id:` hasta la siguiente). */
@@ -156,7 +158,7 @@ describe("bvsala doctor — la forma exacta del base URL por terminal", () => {
   it("Claude Code y Codex remiten a sus envoltorios", async () => {
     const { texto } = await vacio();
     expect(seccion(texto, "claude")).toContain("use `bvsala claude`");
-    // La forma manual, como docs/terminales/claude-code.md: ENABLE_TOOL_SEARCH=true «is not optional».
+    // La forma manual, como docs/terminales/claude-code.md (la variable solo cambia algo antes de Claude Code v2.1.304).
     expect(seccion(texto, "claude")).toMatch(/by hand: ENABLE_TOOL_SEARCH=true ANTHROPIC_BASE_URL=http:\/\/127\.0\.0\.1:\d+ claude/);
     expect(readFileSync(new URL("../docs/terminales/claude-code.md", import.meta.url), "utf8")).toContain(
       "ENABLE_TOOL_SEARCH=true ANTHROPIC_BASE_URL=http://127.0.0.1:8402 claude",
@@ -416,6 +418,11 @@ describe("bvsala doctor — jamás contenido, solo rutas", () => {
       ["{ existsSync }", "node:fs"],
       ["{ homedir }", "node:os"],
       ["{ delimiter, join }", "node:path"],
+      // 1.2.9 · el fichero de precios puestos a mano (BVSALA_PRICES_FILE): es
+      // configuración de bvsala, no de un terminal, y quien lo lee y lo valida
+      // es su módulo, no este. De node:fs aquí sigue entrando solo existsSync.
+      ["{ tienePrecioDeCatalogo }", "../src/pricing/catalogo.js"],
+      ["{ VARIABLE_DE_PRECIOS, describirPrecio, leerFicheroDePrecios, type LecturaDePrecios }", "../src/pricing/precios-del-usuario.js"],
       // 1.2.4 · las frases comunes del paquete: solo texto, y ese módulo no importa nada.
       // Verificación final de la 1.2.4: más la dependencia que trae la clave, partida con enLineas.
       // 1.2.4 · más la frase de la clave de servicio: Medir = sin clave; pago, como la 1.2.3.
@@ -494,5 +501,142 @@ describe("e2e 1.2.4 · lo que el doctor imprime coincide con las guías y con lo
       ],
     });
     expect(bloquesJson(guia("droid.md"))).toEqual([delDoctor]);
+  });
+});
+
+describe("1.2.9 · ANTHROPIC_BASE_URL apuntando a un gateway apagado", () => {
+  const con = (env: NodeJS.ProcessEnv, sonda: "gateway" | "otro" | "nadie", llamadas: string[] = []) =>
+    vacio({
+      env,
+      sondear: async (origen) => {
+        llamadas.push(origen);
+        return sonda;
+      },
+    });
+
+  it("sin la variable, el informe no dice nada de ella y no se sondea nada", async () => {
+    const llamadas: string[] = [];
+    const { texto } = await con({}, "nadie", llamadas);
+    expect(texto).not.toContain("ANTHROPIC_BASE_URL points at");
+    expect(llamadas).toEqual([]);
+  });
+
+  it("puerto local donde no contesta nadie: aviso ARRIBA, con el síntoma y el arreglo en una línea", async () => {
+    const llamadas: string[] = [];
+    const { texto } = await con({ ANTHROPIC_BASE_URL: "http://127.0.0.1:19150" }, "nadie", llamadas);
+    expect(llamadas).toEqual(["http://127.0.0.1:19150"]);
+    expect(texto).toContain("⚠ ANTHROPIC_BASE_URL points at http://127.0.0.1:19150 and NO gateway answers there.");
+    expect(texto).toContain("retry for about three minutes");
+    expect(texto).toContain('"API Error: Connection refused"');
+    expect(texto).toMatch(/^ {2}fix: unset ANTHROPIC_BASE_URL {3}\(and start sessions with `bvsala claude`/m);
+    expect(texto).toContain("or start the gateway that URL expects: bvsala gateway --port 19150");
+    // Arriba: antes de la primera receta de terminal.
+    expect(texto.indexOf("NO gateway answers")).toBeLessThan(texto.indexOf("» claude:"));
+  });
+
+  it("localhost y [::1] también son esta máquina", async () => {
+    for (const url of ["http://localhost:19151", "http://[::1]:19151/"]) {
+      const { texto } = await con({ ANTHROPIC_BASE_URL: url }, "nadie");
+      expect(texto, url).toContain("NO gateway answers there");
+    }
+  });
+
+  it("si contesta un gateway bvsala, lo dice y no alarma", async () => {
+    const { texto } = await con({ ANTHROPIC_BASE_URL: "http://127.0.0.1:8402" }, "gateway");
+    expect(texto).toContain("ANTHROPIC_BASE_URL points at http://127.0.0.1:8402: a bvsala gateway answers there.");
+    expect(texto).not.toContain("⚠ ANTHROPIC_BASE_URL");
+  });
+
+  it("si contesta otra cosa (un proxy del usuario), lo dice sin llamarlo error", async () => {
+    const { texto } = await con({ ANTHROPIC_BASE_URL: "http://127.0.0.1:4000" }, "otro");
+    expect(texto).toContain("something answers there, but it is not a bvsala gateway");
+    expect(texto).not.toContain("NO gateway answers");
+  });
+
+  it("un host que no es esta máquina NO se sondea: el doctor no sale de aquí", async () => {
+    const llamadas: string[] = [];
+    const { texto } = await con({ ANTHROPIC_BASE_URL: "https://proxy.empresa.example/anthropic" }, "nadie", llamadas);
+    expect(llamadas).toEqual([]);
+    expect(texto).toContain("ANTHROPIC_BASE_URL points at https://proxy.empresa.example: not this machine, so the doctor does not probe it.");
+  });
+
+  it("jamás imprime credenciales, ruta ni consulta de la URL: solo el origen", async () => {
+    const { texto } = await con({ ANTHROPIC_BASE_URL: "http://usuario:contrasena-falsa@127.0.0.1:19152/ruta?token=valor-falso" }, "nadie");
+    expect(texto).toContain("http://127.0.0.1:19152");
+    expect(texto).not.toMatch(/contrasena-falsa|usuario|valor-falso|\/ruta/);
+  });
+
+  it("un /v1 de más se dice, y una URL que no es URL también", async () => {
+    const v1 = await con({ ANTHROPIC_BASE_URL: "http://127.0.0.1:8402/v1" }, "gateway");
+    expect(v1.texto).toContain("it ends in /v1: Claude Code appends /v1/messages itself");
+    const rota = await con({ ANTHROPIC_BASE_URL: "valor-pegado-mal 19153" }, "nadie");
+    expect(rota.texto).toContain("ANTHROPIC_BASE_URL is set but is not a URL");
+    // El valor no se repite: podría ser una clave pegada en la variable equivocada.
+    expect(rota.texto).not.toContain("valor-pegado-mal");
+  });
+
+  it("la sonda de verdad: nadie escuchando → «nadie»; un gateway → «gateway»; otra cosa → «otro»", async () => {
+    const { sondearGateway } = await import("../gateway/doctor.js");
+    const { createServer } = await import("node:http");
+    const { ESQUEMA_ESTADO } = await import("../gateway/informes-locales.js");
+    const servir = async (cuerpo: string, tipo: string) => {
+      const s = createServer((_req, res) => {
+        res.writeHead(200, { "content-type": tipo });
+        res.end(cuerpo);
+      });
+      await new Promise<void>((r) => s.listen(0, "127.0.0.1", r));
+      return { s, origen: `http://127.0.0.1:${(s.address() as { port: number }).port}` };
+    };
+    const gw = await servir(JSON.stringify({ schema: ESQUEMA_ESTADO, gateway: "bvsala" }), "application/json");
+    const otro = await servir("<html>hola</html>", "text/html");
+    try {
+      expect(await sondearGateway(gw.origen)).toBe("gateway");
+      expect(await sondearGateway(otro.origen)).toBe("otro");
+    } finally {
+      await new Promise((r) => gw.s.close(r));
+      await new Promise((r) => otro.s.close(r));
+    }
+    // El puerto que acaba de cerrarse: conexión rechazada.
+    expect(await sondearGateway(gw.origen)).toBe("nadie");
+  });
+});
+
+describe("1.2.9 · el doctor valida el fichero de precios puestos a mano", () => {
+  const leido = (modelos: Record<string, { inputPerMTok: number; outputPerMTok: number; cacheReadPerMTok?: number }>, errores: string[] = []) => ({
+    ruta: "/casa/prueba/precios.json",
+    leido: true,
+    modelos: new Map(Object.entries(modelos)),
+    errores,
+  });
+
+  it("sin BVSALA_PRICES_FILE no dice nada y no lee nada", async () => {
+    let leidas = 0;
+    const { texto } = await vacio({ leerPrecios: () => (leidas++, leido({})) });
+    expect(leidas).toBe(0);
+    expect(texto).not.toContain("BVSALA_PRICES_FILE");
+  });
+
+  it("lista cada modelo con su precio y dice que la cifra es del usuario", async () => {
+    const { texto } = await vacio({
+      env: { BVSALA_PRICES_FILE: "/casa/prueba/precios.json" },
+      leerPrecios: () => leido({ "claude-nuevo-9-9": { inputPerMTok: 3, outputPerMTok: 15, cacheReadPerMTok: 0.3 } }),
+    });
+    expect(texto).toContain("BVSALA_PRICES_FILE=/casa/prueba/precios.json: prices set by you, for models the built-in catalogue does not have.");
+    expect(texto).toContain("· claude-nuevo-9-9: $3 in / $15 out per million tokens, cache read $0.3   (your figure, not a verified list price; the gateway says so when it uses it)");
+  });
+
+  it("una entrada para un modelo del catálogo sale como IGNORADA, y las rechazadas con su motivo", async () => {
+    const { texto } = await vacio({
+      env: { BVSALA_PRICES_FILE: "/casa/prueba/precios.json" },
+      leerPrecios: () => leido({ "claude-opus-5-5": { inputPerMTok: 1, outputPerMTok: 1 } }, ['"roto": "inputPerMTok" is 3000: above the 40 USD per million tokens this tool accepts (is it in another unit?)']),
+    });
+    expect(texto).toContain("· claude-opus-5-5: IGNORED - the catalogue already prices this model, and the catalogue wins.");
+    expect(texto).toContain('⚠ rejected · "roto": "inputPerMTok" is 3000');
+  });
+
+  it("un fichero que no se puede leer se dice arriba, sin tumbar el doctor", async () => {
+    const { texto } = await vacio({ env: { BVSALA_PRICES_FILE: "/no/existe.json" } });
+    expect(texto).toContain("⚠ BVSALA_PRICES_FILE=/no/existe.json: the file does not exist. No hand-set price is in use.");
+    expect(texto).toContain("» claude:");
   });
 });

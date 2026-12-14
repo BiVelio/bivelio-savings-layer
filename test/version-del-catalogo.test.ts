@@ -2,7 +2,14 @@ import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
-import { CATALOGO, HUELLAS_DEL_CATALOGO, PRECIOS_AL_DIA, SIN_FILA_PROPIA, tramosDePrecio } from "../src/pricing/catalogo.js";
+import {
+  CATALOGO,
+  HUELLAS_DEL_CATALOGO,
+  PRECIOS_AL_DIA,
+  SIN_FILA_PROPIA,
+  tramoPorLongitud,
+  tramosDePrecio,
+} from "../src/pricing/catalogo.js";
 import {
   PRIMA_ESCRITURA_CACHE,
   PRIMA_ESCRITURA_CACHE_1H,
@@ -26,6 +33,11 @@ import { TARIFAS_DE_TIER } from "../src/pricing/tarifas-de-tier.js";
  *   · CATALOGO, fila a fila, CON SUS TRAMOS (`tramosDePrecio`): la vigencia de
  *     la fila y los precios anunciados para después. Un tramo nuevo cambia lo
  *     que se cobra en enero aunque la fila de hoy no se mueva.
+ *   · Los tramos POR LONGITUD DEL PROMPT (`tramoPorLongitud`, desde el
+ *     2026-12-14): el precio de la misma fila cuando el prompt pasa de un
+ *     umbral (Haiku 5.5, más de 100.000 tokens). Entra solo donde existe, así
+ *     que las huellas de las versiones anteriores, que no tenían ninguno,
+ *     siguen saliendo iguales.
  *   · SIN_FILA_PROPIA: un veto quita el precio a un id que antes heredaba el de
  *     su pariente. Mismo CATALOGO, otra factura.
  *   · Las primas de escritura de caché: las dos constantes y el resultado de las
@@ -81,6 +93,12 @@ function contenidoVersionado(): unknown {
   ].sort();
   return {
     catalogo: Object.fromEntries(filas.map((k) => [k, tramosDePrecio(k)])),
+    // Ausente (`undefined`, que `normalizar` omite) mientras ninguna fila lo
+    // tenga: así no cambia la huella de las versiones que no lo conocían.
+    porLongitud: (() => {
+      const conTramo = filas.filter((k) => tramoPorLongitud(k) !== undefined);
+      return conTramo.length > 0 ? Object.fromEntries(conTramo.map((k) => [k, tramoPorLongitud(k)])) : undefined;
+    })(),
     sinFilaPropia: [...SIN_FILA_PROPIA].sort(),
     primas: {
       escrituraCache: PRIMA_ESCRITURA_CACHE,

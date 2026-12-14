@@ -151,6 +151,26 @@ export const LINEA_MODO_COMUNITARIO =
   "COMMUNITY MODE (open core): no BiVelio keys set - free, zero telemetry, nothing sent to BiVelio";
 
 /**
+ * 1.2.9 · EL CARTEL CORTO: la segunda (y última) línea de estado del arranque
+ * de fábrica sin claves. Junta lo que antes eran tres líneas —modo comunitario,
+ * medición y palancas— en lo que el usuario necesita antes de trabajar: que es
+ * gratis y nada sale del equipo, que cada petición se mide aquí, y que con una
+ * suscripción este arranque SOLO MIDE. El detalle de siempre (las tres líneas
+ * largas, una por palanca) sale con `--verbose` o BVSALA_GATEWAY_LOG=1.
+ *
+ * @param conFlag si el detalle se puede pedir con `--verbose` (`bvsala
+ *   gateway`); en un envoltorio el flag sería del terminal, y solo vale la variable.
+ */
+export function lineaCortaComunitaria(conFlag: boolean): string {
+  return (
+    "COMMUNITY MODE (open core): free, nothing sent to BiVelio - every request is measured on this machine with the " +
+    "provider's own usage; on a Claude or ChatGPT subscription this run only measures (the one default lever, cache " +
+    "TTL tuning, only acts on Anthropic API-key traffic that asks for the 1-hour cache). " +
+    `Full detail: ${conFlag ? "--verbose or " : ""}BVSALA_GATEWAY_LOG=1`
+  );
+}
+
+/**
  * La línea de las palancas sin claves: qué actúa por defecto, que con
  * suscripción solo se mide, y la variable exacta de cada una de las demás.
  */

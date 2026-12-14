@@ -17,6 +17,10 @@ import { BIN, cajaLimpia, exigirBinCompilado, lanzar, type Caja } from "./helper
  * organization's license carries its feature».
  *
  * Se ejecuta el bin compilado, sin ninguna clave y con un HOME vacío.
+ *
+ * 1.2.9 · el cartel de fábrica es corto (test/gateway-cartel.naturalidad.test.ts);
+ * estas líneas enteras son el DETALLE y salen con `--verbose` o
+ * BVSALA_GATEWAY_LOG=1. Aquí se sigue guardando que ese detalle no pide licencia.
  */
 const VIEJAS = [/if your licen[cs]e includes/i, /licen[cs]e carries/i, /per-seat licen[cs]e/i, /\(=0 turns/];
 
@@ -28,7 +32,7 @@ describe.skipIf(process.platform === "win32")("A2-14/A2-23/A2-29 · sin clave, n
   it("el arranque de `bvsala gateway` sin claves: palancas gratis, sin «licence» ni «fail-closed», con la variable entera", async () => {
     caja = cajaLimpia();
     const p = lanzar(
-      ["gateway", "--port", "0"],
+      ["gateway", "--port", "0", "--verbose"],
       caja.env({ BVSALA_GATEWAY_SIBLING_MODEL: "1", BVSALA_GATEWAY_EFFORT: "low" }),
     );
     try {
@@ -58,7 +62,7 @@ describe.skipIf(process.platform === "win32")("A2-14/A2-23/A2-29 · sin clave, n
   // no hacía nada sin decirlo. Ninguna palanca cambia: solo el cartel.
   it("⛔ el cartel sin claves dice COMMUNITY MODE UNA vez, la línea de la guía", async () => {
     caja = cajaLimpia();
-    const p = lanzar(["gateway", "--port", "0"], caja.env());
+    const p = lanzar(["gateway", "--port", "0", "--verbose"], caja.env());
     try {
       await p.esperar(/point your terminal at it.*\n/);
       const texto = p.stdout() + p.stderr();
@@ -100,7 +104,7 @@ describe.skipIf(process.platform === "win32")("A2-14/A2-23/A2-29 · sin clave, n
 
   it("⛔ BVSALA_GATEWAY_SHADOW=1 sin clave: una línea que dice que se ignora y por qué", async () => {
     caja = cajaLimpia();
-    const p = lanzar(["gateway", "--port", "0"], caja.env({ BVSALA_GATEWAY_SHADOW: "1" }));
+    const p = lanzar(["gateway", "--port", "0", "--verbose"], caja.env({ BVSALA_GATEWAY_SHADOW: "1" }));
     try {
       await p.esperar(/point your terminal at it.*\n/);
       expect(p.stderr()).toContain(
@@ -129,7 +133,12 @@ describe.skipIf(process.platform === "win32")("A2-14/A2-23/A2-29 · sin clave, n
   it("`bvsala claude` sin claves dice lo mismo (por stderr)", () => {
     caja = cajaLimpia();
     caja.terminal("claude", "");
-    const r = spawnSync(process.execPath, [BIN, "claude", "-p", "hola"], { env: caja.env(), encoding: "utf8", timeout: 20_000 });
+    // El detalle, en un envoltorio, se pide con la variable (lo de detrás del terminal es del terminal).
+    const r = spawnSync(process.execPath, [BIN, "claude", "-p", "hola"], {
+      env: caja.env({ BVSALA_GATEWAY_LOG: "1" }),
+      encoding: "utf8",
+      timeout: 20_000,
+    });
     expect(r.status, r.stderr).toBe(0);
     expect(r.stderr).toContain("savings levers (community mode: free, no key needed): cache TTL tuning is the only one ON by default");
     expect(r.stderr).not.toMatch(/every local saving lever|savings levers: ON/);

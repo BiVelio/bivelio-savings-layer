@@ -2,16 +2,31 @@ import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 
+import { tienePrecioDeCatalogo } from "../src/pricing/catalogo.js";
+import { VARIABLE_DE_PRECIOS, describirPrecio, leerFicheroDePrecios, type LecturaDePrecios } from "../src/pricing/precios-del-usuario.js";
 import { FRASE_CLAVE_DE_SERVICIO_Y_PALANCAS, FRASE_DEPENDENCIA_GATEWAY, FRASE_PALANCAS_GATEWAY, LO_QUE_ANADE_LA_NUBE, enLineas } from "./textos-publicos.js";
 
 /**
  * `bvsala doctor`: detecta qué terminales de codificación hay en la máquina e
  * imprime, para cada uno, el bloque exacto que lo enruta por el gateway local.
  *
- * Solo imprime. Y solo mira EXISTENCIA — binarios en el PATH y archivos de
- * configuración de usuario —: este módulo no abre ni lee ningún archivo, y en
- * el informe solo aparecen rutas, jamás contenidos (auth.json, settings con
- * apiKey, etc.).
+ * Solo imprime. Y de la configuración de los TERMINALES solo mira EXISTENCIA
+ * — binarios en el PATH y archivos de configuración de usuario —: no abre ni
+ * lee ninguno, y en el informe solo aparecen rutas, jamás contenidos
+ * (auth.json, settings con apiKey, etc.).
+ *
+ * Dos comprobaciones miran algo más, y las dos son de lo NUESTRO (1.2.9):
+ *
+ *   · `ANTHROPIC_BASE_URL` en el entorno. Si apunta a un puerto de ESTA máquina
+ *     y allí no contesta ningún gateway, Claude Code reintenta unos tres
+ *     minutos y falla con un «Connection refused» que no nombra a bvsala. El
+ *     doctor lo dice arriba del todo, con el arreglo en una línea. La sonda es
+ *     un GET a la ruta de estado del gateway en loopback; nunca sale de la
+ *     máquina (a un host que no es loopback no se le pregunta nada) y de la
+ *     URL solo se imprime el origen, sin credenciales.
+ *   · `BVSALA_PRICES_FILE`, el fichero de precios puestos a mano. Es
+ *     configuración de bvsala, no de un terminal: se lee y se valida, y el
+ *     informe dice qué modelos tarifa y qué entradas se rechazan.
  *
  * La forma del base URL es la trampa central (docs/PASARELA-S3-TERMINALES.md
  * §3): depende del SDK de cada terminal, y una URL copiada de un terminal a
@@ -32,6 +47,119 @@ export interface OpcionesDoctor {
   existe?: (ruta: string) => boolean;
   /** Sonda de binarios en PATH; por defecto recorre `path` con `existe`, sin spawn. */
   enPath?: (bin: string) => boolean;
+  /** El entorno a mirar (`ANTHROPIC_BASE_URL`, `BVSALA_PRICES_FILE`); por defecto `process.env`. */
+  env?: NodeJS.ProcessEnv;
+  /** Sonda de un origen de loopback; por defecto un GET corto a su ruta de estado. */
+  sondear?: (origen: string) => Promise<ResultadoDeSonda>;
+  /** Lector del fichero de precios; por defecto `leerFicheroDePrecios`. */
+  leerPrecios?: (ruta: string) => LecturaDePrecios;
+}
+
+/** Lo que contestó un origen local: un gateway bvsala, otra cosa, o nadie. */
+export type ResultadoDeSonda = "gateway" | "otro" | "nadie";
+
+/** Lo más que espera la sonda. En loopback un gateway vivo contesta en milisegundos. */
+export const TOPE_DE_SONDA_MS = 1_500;
+
+const HOSTS_LOCALES: ReadonlySet<string> = new Set(["127.0.0.1", "localhost", "[::1]", "0.0.0.0"]);
+
+/** GET a `/_bvsala/v1/status` del origen: un gateway bvsala contesta JSON con su esquema. */
+export async function sondearGateway(origen: string, pedir: typeof fetch = fetch): Promise<ResultadoDeSonda> {
+  let r: Response;
+  try {
+    r = await pedir(`${origen}/_bvsala/v1/status`, {
+      method: "GET",
+      redirect: "manual",
+      signal: AbortSignal.timeout(TOPE_DE_SONDA_MS),
+      headers: { accept: "application/json" },
+    });
+  } catch {
+    return "nadie";
+  }
+  try {
+    const json = (await r.json()) as { schema?: unknown } | null;
+    return typeof json?.schema === "string" && json.schema.startsWith("bvsala.") ? "gateway" : "otro";
+  } catch {
+    return "otro";
+  }
+}
+
+/**
+ * Las líneas del doctor sobre `ANTHROPIC_BASE_URL` (vacío si no está puesta).
+ * Solo sondea orígenes de ESTA máquina; de la URL imprime el origen, nunca el
+ * usuario, la contraseña ni la consulta.
+ */
+export async function diagnosticoDeBaseUrl(
+  env: NodeJS.ProcessEnv,
+  sondear: (origen: string) => Promise<ResultadoDeSonda>,
+): Promise<string[]> {
+  const valor = (env.ANTHROPIC_BASE_URL ?? "").trim();
+  if (valor === "") return [];
+  let u: URL;
+  try {
+    u = new URL(valor);
+  } catch {
+    return [
+      "⚠ ANTHROPIC_BASE_URL is set but is not a URL: Claude Code cannot reach any API with it.",
+      "  fix: unset ANTHROPIC_BASE_URL   (then run `bvsala claude`, which sets it by itself)",
+      "",
+    ];
+  }
+  const origen = u.origin;
+  if (!HOSTS_LOCALES.has(u.hostname)) {
+    return [`ANTHROPIC_BASE_URL points at ${origen}: not this machine, so the doctor does not probe it.`, ""];
+  }
+  const lineas: string[] = [];
+  const estado = await sondear(origen);
+  if (estado === "gateway") {
+    lineas.push(`ANTHROPIC_BASE_URL points at ${origen}: a bvsala gateway answers there.`);
+  } else if (estado === "otro") {
+    lineas.push(
+      `ANTHROPIC_BASE_URL points at ${origen}: something answers there, but it is not a bvsala gateway`,
+      "  (another proxy of yours?). Claude Code goes through it, not through bvsala, and nothing is metered here.",
+    );
+  } else {
+    lineas.push(
+      `⚠ ANTHROPIC_BASE_URL points at ${origen} and NO gateway answers there.`,
+      "  Claude Code will retry for about three minutes and then fail with",
+      '  "API Error: Connection refused" - an error that does not mention bvsala.',
+      "  fix: unset ANTHROPIC_BASE_URL   (and start sessions with `bvsala claude`: it starts and stops its own gateway)",
+      `  or start the gateway that URL expects: bvsala gateway --port ${u.port || "80"}`,
+      "  If the variable comes back in every new terminal, it is exported in your shell profile or in the `env` block of",
+      "  Claude Code's settings.json: remove it there, or use the guarded snippet in docs/terminales/claude-code.md.",
+    );
+  }
+  if (/\/v1\/?$/.test(u.pathname)) {
+    lineas.push("⚠ it ends in /v1: Claude Code appends /v1/messages itself, so every request would be a 404. Remove the /v1.");
+  }
+  lineas.push("");
+  return lineas;
+}
+
+/** Las líneas del doctor sobre el fichero de precios puestos a mano (vacío si la variable no está puesta). */
+export function diagnosticoDePrecios(env: NodeJS.ProcessEnv, leer: (ruta: string) => LecturaDePrecios): string[] {
+  const ruta = (env[VARIABLE_DE_PRECIOS] ?? "").trim();
+  if (ruta === "") return [];
+  const l = leer(ruta);
+  if (!l.leido) {
+    return [
+      `⚠ ${VARIABLE_DE_PRECIOS}=${ruta}: ${l.errores[0]}. No hand-set price is in use.`,
+      "  format: docs/terminales/README.md, \"A model the catalogue does not have yet\".",
+      "",
+    ];
+  }
+  const lineas = [`${VARIABLE_DE_PRECIOS}=${ruta}: prices set by you, for models the built-in catalogue does not have.`];
+  for (const [id, e] of l.modelos) {
+    lineas.push(
+      tienePrecioDeCatalogo(id)
+        ? `  · ${id}: IGNORED - the catalogue already prices this model, and the catalogue wins.`
+        : `  · ${id}: ${describirPrecio(e)}   (your figure, not a verified list price; the gateway says so when it uses it)`,
+    );
+  }
+  for (const e of l.errores) lineas.push(`  ⚠ rejected · ${e}`);
+  if (l.modelos.size === 0 && l.errores.length === 0) lineas.push("  (no models in it)");
+  lineas.push("  Exact model ids only; read once per gateway run (restart it after editing); nothing is downloaded or sent.", "");
+  return lineas;
 }
 
 interface Contexto {
@@ -112,8 +240,14 @@ const TERMINALES: readonly Terminal[] = [
     detectable: true,
     receta: ({ base }) => [
       "use `bvsala claude` — starts the gateway on an ephemeral port, launches `claude` pointed at it and shuts it down on exit.",
-      // Igual que docs/terminales/claude-code.md: ENABLE_TOOL_SEARCH=true «is not optional».
+      // Igual que docs/terminales/claude-code.md. ENABLE_TOOL_SEARCH=true solo
+      // cambia algo en Claude Code anterior a la v2.1.304 (la documentación
+      // oficial: «Before v2.1.304, tool search was off behind a gateway unless
+      // ENABLE_TOOL_SEARCH was true, auto, or auto:N»); después es el valor por
+      // defecto y ponerlo no hace daño.
       `by hand: ENABLE_TOOL_SEARCH=true ANTHROPIC_BASE_URL=${base} claude   (no /v1: the client appends /v1/messages)`,
+      "  ENABLE_TOOL_SEARCH=true only matters before Claude Code v2.1.304; from that version tool search is on by default behind a gateway.",
+      "  by hand the gateway must be running first: with ANTHROPIC_BASE_URL set and no gateway, Claude Code retries for ~3 minutes and fails.",
     ],
   },
   {
@@ -476,9 +610,15 @@ export async function doctor(puerto: number, opts: OpcionesDoctor = {}): Promise
   const existe = opts.existe ?? existsSync;
   const enPath = opts.enPath ?? buscadorEnPath(opts.path ?? process.env.PATH ?? "", existe);
 
+  const env = opts.env ?? process.env;
   const base = `http://127.0.0.1:${puerto}`;
   const baseV1 = `${base}/v1`;
   const detectados: string[] = [];
+  // Lo que puede dejar al usuario sin terminal va ARRIBA, antes de las recetas.
+  const delEntorno = [
+    ...(await diagnosticoDeBaseUrl(env, opts.sondear ?? ((o) => sondearGateway(o)))),
+    ...diagnosticoDePrecios(env, opts.leerPrecios ?? leerFicheroDePrecios),
+  ];
   const lineas: string[] = [
     `bvsala doctor — local gateway at ${base}`,
     "Print only: it writes no configuration. Detection by existence (binaries on the PATH and",
@@ -489,6 +629,7 @@ export async function doctor(puerto: number, opts: OpcionesDoctor = {}): Promise
     ...enLineas(FRASE_CLAVE_DE_SERVICIO_Y_PALANCAS, 112),
     ...enLineas(FRASE_DEPENDENCIA_GATEWAY, 112),
     "",
+    ...delEntorno,
   ];
 
   for (const t of TERMINALES) {
