@@ -7,14 +7,15 @@ import { contextoDeVerdad, emisorDeLaPeticion, origenDeLosEnlaces } from "@/lib/
 /**
  * POST /api/startups/consola/invitaciones — LAS INVITACIONES DE UNTWICE FOR
  * STARTUPS (consola del emisor). Cada una emite el vale de siempre
- * (lib/billing/startups.ts) y MANDA EL CORREO sola con el enlace personal, o la
- * deja programada para el 1-1-2027 si D8 lo pide. `{ accion, … }`:
+ * (lib/billing/startups.ts) y MANDA EL CORREO sola con el enlace personal. La
+ * apertura es el 14-12-2026 (sustituye a D8): ya no deja ninguna programada.
+ * `{ accion, … }`:
  *
  *   invitar             { comunidadId, email, dominio, empresa, idioma, permitirOtroDominio? }
  *   lote                { comunidadId, idioma, texto }   («email, dominio, empresa» por línea)
  *   reenviar            { id }   (vale nuevo; el anterior queda anulado)
  *   revocar             { id }
- *   enviar_programadas  {}       (desde el 1-1-2027)
+ *   enviar_programadas  {}       (las que quedaron de antes de la apertura)
  *
  * Solo el emisor con BVSALA_STARTUPS_CONSOLA=1, y solo desde la propia consola
  * (`peticionDeLaConsola`: JSON y mismo origen); para todos los demás, 404. En

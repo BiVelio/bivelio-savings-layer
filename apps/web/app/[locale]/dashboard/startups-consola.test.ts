@@ -586,7 +586,7 @@ describe("las cuatro páginas", () => {
     const cx = { repo: estado.repo as Repo, enviar: async () => ({ ok: true as const }), ahora: () => Date.now(), entorno: process.env, origen: "https://app.untwice.com", esperar: async () => {}, emisorVigente: async () => true };
     const c = await crearComunidad(cx, CEO.id, { nombre: "Socio", modo: "manual", codigo: "p01" });
     if (!c.ok) throw new Error("no");
-    // En diciembre, una empresa real queda programada (D8).
+    // El 12-12-2026, antes de la apertura (14-12), una empresa real quedaba programada.
     await invitar(cx, CEO.id, { comunidadId: c.comunidad.id, email: "ana@acme.io", dominio: "acme.io", empresa: "Acme", idioma: "en" });
     const arbol = await abrir("invitaciones");
     const { ListaDeInvitaciones } = await import("./startups/consola/_consola/ListaDeInvitaciones");
@@ -812,7 +812,7 @@ describe("los componentes de la consola, en los 12 idiomas y solo con su tramo",
     expect(gestor).toContain('href="mailto:deals%40socio.example?subject=UnTwice%20for%20Startups&amp;body=https%3A%2F%2Fapp.untwice.com%2Fen%2Fstartups%2Fsolicitar%2Fx"');
     const d8 = pintar(loc, "consola", createElement(AvisoD8, { antes: true, dominiosDePrueba: ["example.org"], programadas: 3, porPulsacion: 50 }));
     expect(d8).toContain("example.org");
-    // Lo dice claro: nada sale solo, se pulsa desde el 1-1-2027, 50 cada vez.
+    // Lo dice claro: nada sale solo, se pulsa desde la apertura, 50 cada vez.
     expect(d8).toContain("50");
     expect(pintar(loc, "consola", createElement(AvisoD8, { antes: true, dominiosDePrueba: [], programadas: 0, porPulsacion: 50 }))).toContain(m.d8!.noTestDomains!.replace(/'/g, "&#x27;"));
     const despues = pintar(loc, "consola", createElement(AvisoD8, { antes: false, dominiosDePrueba: [], programadas: 2, porPulsacion: 50 }));
