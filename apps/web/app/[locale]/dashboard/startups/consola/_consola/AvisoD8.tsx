@@ -10,10 +10,13 @@ import { Spinner } from "@/vendor/affectui/spinner-clean";
 import { claveDeError, llamar } from "./llamar";
 
 /**
- * D8 EN LA CONSOLA. Antes del 1-1-2027: solo salen los dominios de prueba (los
- * dice) y el resto se guarda como programado. NADA SALE SOLO ese día (no hay
- * cron): desde el 1-1-2027 el emisor pulsa «Enviar ahora», `porPulsacion` cada
- * vez, y el aviso lo dice así. El servidor vuelve a comprobar la fecha.
+ * LA APERTURA EN LA CONSOLA (el nombre viene de D8, que esperaba al 1-1-2027 y
+ * quedó sustituida el 14-12-2026: las startups activan ya). Antes de la
+ * apertura solo salían los dominios de prueba (los dice) y el resto se guardaba
+ * como programado. Desde la apertura todo sale al momento y este aviso solo
+ * aparece si quedan programadas: NADA SALE SOLO (no hay cron), el emisor pulsa
+ * «Enviar ahora», `porPulsacion` cada vez, y el aviso lo dice así. El servidor
+ * vuelve a comprobar la fecha.
  */
 export function AvisoD8({
   antes,

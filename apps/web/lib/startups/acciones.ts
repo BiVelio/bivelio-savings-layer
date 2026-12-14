@@ -39,9 +39,10 @@ import { activacionesPorDominio, buscarActivacion, type Activacion } from "./str
  * construcción, y lo que se aprueba solo lleva el id de quien creó la
  * comunidad, comprobado como emisor en ese momento (`emisorVigente`).
  *
- * D8: antes del 1-1-2027 solo sale lo que es de prueba (el dominio de la
- * empresa y el del destinatario); el resto queda `programada` hasta que el
- * emisor pulse «Enviar ahora» (`enviarProgramadas`).
+ * LA APERTURA (14-12-2026, «TIENE QUE ACTIVARSE YA»; sustituye a D8): las
+ * invitaciones a empresas reales salen ya. Antes de ella solo salía lo que era
+ * de prueba (el dominio de la empresa y el del destinatario); lo que quedó
+ * `programada` lo manda el emisor con «Enviar ahora» (`enviarProgramadas`).
  *
  * El registro (startups_eventos) apunta cada paso con códigos, dominios e ids;
  * nunca un correo.
@@ -95,7 +96,7 @@ export function enlaceDeActivacion(origen: string, idioma: string, vale: string)
 
 /**
  * Emite un vale NUEVO para la invitación y manda el correo, o la deja
- * programada si D8 lo pide. Tres pasos, cada uno «si la invitación sigue
+ * programada si aún no ha llegado la apertura. Tres pasos, cada uno «si la invitación sigue
  * siendo la que leí» (su `version`):
  *
  *   1. RESERVAR: `enviando`, con el vale nuevo como VIGENTE. Desde este
@@ -462,12 +463,12 @@ export async function rechazar(
   return { ok: true };
 }
 
-// ── Las programadas (D8) ─────────────────────────────────────────────────────
+// ── Las programadas (las de antes de la apertura) ────────────────────────────
 
 /**
- * «ENVIAR AHORA»: desde el 1-1-2027, las programadas salen de
+ * «ENVIAR AHORA»: desde la apertura (14-12-2026), las programadas salen de
  * `CONSOLA.maxPorPulsacion` en `CONSOLA.maxPorPulsacion`, a ritmo de Resend.
- * Antes de esa fecha, no (D8). No hay cron: lo pulsa el emisor. Cada una se
+ * Antes de esa fecha, no. No hay cron: lo pulsa el emisor. Cada una se
  * RESERVA antes de mandarla (`emitirYEnviar`): si se pulsa otra vez mientras
  * tanto (o tras un corte), la segunda pulsación se salta las que ya tiene la
  * primera y ninguna empresa recibe dos correos.
@@ -535,7 +536,7 @@ export interface EntradaDeSolicitud {
  *
  * En modo `auto` se aprueba sola si `decidirSolicitud` lo dice (dominio exacto
  * de la lista, sin trampa, primera de su empresa) y su creador sigue siendo
- * emisor; la invitación sale (o se programa, D8).
+ * emisor; la invitación sale (o se programa, antes de la apertura).
  */
 export async function solicitar(
   cx: Contexto,

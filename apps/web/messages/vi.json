@@ -939,7 +939,7 @@
       "offerCheckoutYearly": "Đăng ký — {yearly}/ghế cho năm đầu tiên →",
       "offerCheckoutTeamMonthly": "Đăng ký Team — từ {monthly}/tháng trong {months, plural, other {# tháng}} →",
       "offerCheckoutTeamYearly": "Đăng ký Team — từ {yearly} cho năm đầu tiên →",
-      "offerNote": "<b>Black Friday:</b> giảm {pct} cho {months, plural, other {# hóa đơn tháng đầu tiên}} hoặc hóa đơn năm đầu tiên; sau đó là giá thông thường. Áp dụng đến {until} giờ Madrid. Không cộng dồn với mã khác. <terms>Điều khoản ưu đãi</terms>",
+      "offerNote": "<b>Black Friday:</b> giảm {pct} cho {months, plural, other {# hóa đơn tháng đầu tiên}} hoặc hóa đơn năm đầu tiên; sau đó là giá thông thường. Áp dụng đến {until} giờ Madrid. Không cộng dồn với mã khác. Không áp dụng cho các gói đăng ký được kích hoạt qua UnTwice for Startups. <terms>Điều khoản ưu đãi</terms>",
       "offerWithCode": "Các mức giảm không cộng dồn: nếu mã {codigo} dành riêng cho tài khoản của bạn, hoặc giảm ít nhất bằng ưu đãi trong ít nhất cùng thời gian, khi thanh toán mã của bạn sẽ được áp dụng; nếu không, áp dụng ưu đãi Black Friday.",
       "statusFreeUntil": "Miễn phí đến {date} · sau đó {price}/năm",
       "statusFreeUntilCancelled": "Miễn phí đến {date} · sẽ không gia hạn",
@@ -2610,7 +2610,7 @@
       "what": "<b>Áp dụng cho:</b> giảm {pct} cho Pro và Team, kể cả từng ghế bổ sung của Team. Measure vẫn miễn phí và Enterprise không thay đổi.",
       "amounts": "<b>Với ưu đãi:</b> Pro {proMonthly} mỗi ghế mỗi tháng hoặc {proYearly} mỗi ghế trên hóa đơn năm đầu tiên. Team {teamMonthly} mỗi tháng hoặc {teamYearly} cho năm đầu tiên, đã gồm {included} ghế; mỗi ghế bổ sung {extraMonthly} mỗi tháng hoặc {extraYearly} trên hóa đơn năm đầu tiên. Tính bằng {currency}.",
       "duration": "<b>Thời hạn:</b> mức giảm kéo dài {months, plural, other {# tháng}} kể từ khi bạn đăng ký. Với thanh toán hằng tháng, mức giảm áp dụng cho {months, plural, other {# kỳ thanh toán đầu tiên}}; với thanh toán hằng năm, cho khoản thanh toán của năm đầu tiên. Các ghế bạn thêm trong {months, plural, other {# tháng}} đó cũng được giảm; các ghế thêm sau đó được tính theo tỷ lệ với giá thông thường. Sau đó bạn trả giá thông thường: Pro {proMonthly} mỗi ghế mỗi tháng hoặc {proYearly} mỗi ghế mỗi năm; Team {teamMonthly} mỗi tháng hoặc {teamYearly} mỗi năm, cộng {extraMonthly} mỗi tháng hoặc {extraYearly} mỗi năm cho mỗi ghế bổ sung.",
-      "until": "<b>Đến khi nào:</b> áp dụng cho các gói đăng ký Pro hoặc Team mới được tạo từ tài khoản của bạn đến {until} giờ Madrid ({utc} UTC). Từ thời điểm đó, trang web và thanh toán tự quay về giá thông thường. Ai đã đăng ký với ưu đãi vẫn giữ phần còn lại của {months, plural, other {# tháng đầu}} hoặc của năm đầu tiên.",
+      "until": "<b>Đến khi nào:</b> áp dụng cho các gói đăng ký Pro hoặc Team mới được tạo từ tài khoản của bạn đến {until} giờ Madrid ({utc} UTC). Từ thời điểm đó, trang web và thanh toán tự quay về giá thông thường. Ai đã đăng ký với ưu đãi vẫn giữ phần còn lại của {months, plural, other {# tháng đầu}} hoặc của năm đầu tiên. Không áp dụng cho các gói đăng ký được kích hoạt qua UnTwice for Startups.",
       "rules": "<b>Không hồi tố:</b> không thay đổi giá của các gói đăng ký tạo trước khi có ưu đãi. <b>Không cộng dồn</b> với mã khuyến mãi khác: chỉ áp dụng một mức giảm. Nếu bạn có mã riêng dành cho tài khoản của bạn, hoặc giảm ít nhất bằng ưu đãi trong ít nhất cùng thời gian, mã của bạn sẽ được áp dụng thay cho ưu đãi; nếu không, áp dụng ưu đãi này.",
       "scope": "Mức giảm áp dụng cho phí đăng ký. Khoản điều chỉnh cho số ghế dùng vượt gói đăng ký trong một tháng đã khóa sổ (xem “Cách đếm và tính phí một chỗ”) được tính theo giá thông thường. <b>Giá cuối cùng cho doanh nghiệp: không cộng thêm VAT khi thanh toán.</b>"
     },
@@ -2975,7 +2975,7 @@
       "activity": "Hoạt động"
     },
     "d8": {
-      "before": "Đến ngày 1 tháng 1 năm 2027, chỉ các tên miền thử nghiệm nhận email (tên miền của công ty và của người nhận). Lời mời gửi các công ty khác được lưu ở trạng thái đã lên lịch và không có gì tự gửi đi: từ ngày 1 tháng 1 năm 2027, hãy nhấn «Gửi ngay các lời mời đã lên lịch» để gửi, mỗi lần nhấn {max} lời mời.",
+      "before": "Trước ngày mở, chỉ các tên miền thử nghiệm nhận email (tên miền của công ty và của người nhận). Lời mời gửi các công ty khác được lưu ở trạng thái đã lên lịch và không có gì tự gửi đi: từ ngày mở, hãy nhấn «Gửi ngay các lời mời đã lên lịch» để gửi, mỗi lần nhấn {max} lời mời.",
       "testDomains": "Tên miền thử nghiệm: {domains}",
       "noTestDomains": "Chưa cài đặt tên miền thử nghiệm nào.",
       "scheduled": "{count, plural, other {# lời mời đã lên lịch.}}",
@@ -3007,7 +3007,7 @@
     "sending": "Đang gửi…",
     "result": {
       "sent": "Đã gửi lời mời.",
-      "scheduled": "Đã lưu ở trạng thái đã lên lịch. Lời mời không tự gửi đi: từ ngày 1 tháng 1 năm 2027, hãy nhấn «Gửi ngay các lời mời đã lên lịch».",
+      "scheduled": "Đã lưu ở trạng thái đã lên lịch. Lời mời không tự gửi đi: từ ngày mở, hãy nhấn «Gửi ngay các lời mời đã lên lịch».",
       "failed": "Lời mời đã được lưu nhưng email chưa gửi đi. Hãy dùng Gửi lại."
     },
     "errors": {
@@ -3027,7 +3027,7 @@
       "formato": "Định dạng cần có: email, tên miền, công ty.",
       "envio": "Đã tạo nhưng email chưa gửi đi.",
       "sin_secreto": "Thiếu khóa bí mật của chương trình: không thể ký liên kết nào.",
-      "antes_de_la_apertura": "Không trước ngày 1 tháng 1 năm 2027.",
+      "antes_de_la_apertura": "Không trước ngày mở.",
       "generic": "Không thành công. Hãy thử lại."
     },
     "list": {
@@ -3171,7 +3171,7 @@
         "aprobar_auto": "Yêu cầu được duyệt tự động",
         "rechazar": "Đã từ chối yêu cầu",
         "invitar": "Đã tạo lời mời",
-        "programar": "Đã lên lịch cho 1-1-2027",
+        "programar": "Đã lên lịch",
         "enviar": "Đã gửi email",
         "envio_fallido": "Email thất bại",
         "reenviar": "Đã gửi lại",

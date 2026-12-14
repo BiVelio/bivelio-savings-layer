@@ -36,7 +36,10 @@ import { repoEnMemoria } from "./repo-en-memoria";
 const SECRETO = "secreto-de-pega-para-las-pruebas-0123456789";
 const EMISOR = "33333333-3333-4333-8333-333333333333";
 const OTRO = "44444444-4444-4444-8444-444444444444";
+/** Antes de la apertura (14-12-2026): los dos días en que la guarda de D8 estuvo puesta. */
 const ANTES = Date.parse("2026-12-12T10:00:00Z");
+/** El día de la apertura: «TIENE QUE ACTIVARSE YA» (14-12-2026). */
+const HOY = Date.parse("2026-12-14T10:00:00Z");
 const DESPUES = Date.parse("2027-01-04T10:00:00Z");
 const ORIGEN = "https://app.untwice.com";
 const CENTINELA = "NOMBRE-PRIVADO-CENTINELA";
@@ -170,7 +173,20 @@ describe("invitar: el correo sale solo, con el enlace personal de siempre", () =
     }
   });
 
-  it("D8: antes del 1-1-2027 una empresa real queda programada y no sale nada", async () => {
+  it("⛔ desde la apertura (14-12-2026) una empresa real recibe su invitación YA, sin esperar a enero, y su vale vale hoy", async () => {
+    // Sin dominios de prueba: lo que manda es la fecha, no la lista.
+    const m = montar(HOY, { BVSALA_STARTUPS_DOMINIOS_PRUEBA: undefined });
+    const c = await conComunidad(m);
+    const r = await invitar(m.cx, EMISOR, { comunidadId: c.id, email: "ana@acme.io", dominio: "acme.io", empresa: "Acme", idioma: "en" });
+    expect(r.ok && r.envio.resultado).toBe("enviada");
+    expect(m.enviados.map((e) => e.destinatario)).toEqual(["ana@acme.io"]);
+    expect(m.tablas.invitaciones[0]).toMatchObject({ estado: "enviada" });
+    expect(m.tablas.invitaciones[0]!.vale_id).not.toBeNull();
+    const v = verificarVale(valeDelCorreo(m.enviados[0]!.correo).vale, "ana@acme.io", { secreto: SECRETO, ahora: HOY });
+    expect(v.ok).toBe(true);
+  });
+
+  it("antes de la apertura una empresa real quedaba programada y no salía nada", async () => {
     const m = montar(ANTES);
     const c = await conComunidad(m);
     const r = await invitar(m.cx, EMISOR, { comunidadId: c.id, email: "ana@acme.io", dominio: "acme.io", empresa: "Acme", idioma: "en" });
@@ -179,7 +195,7 @@ describe("invitar: el correo sale solo, con el enlace personal de siempre", () =
     expect(m.tablas.invitaciones[0]).toMatchObject({ estado: "programada", vale_id: null });
   });
 
-  it("D8: antes del 1-1-2027 un dominio de prueba con un destinatario de prueba sale ya", async () => {
+  it("antes de la apertura un dominio de prueba con un destinatario de prueba salía ya", async () => {
     const m = montar(ANTES);
     const c = await conComunidad(m);
     const r = await invitar(m.cx, EMISOR, { comunidadId: c.id, email: "team+startup01@example.org", dominio: "example.org", empresa: "Example", idioma: "es" });
@@ -187,7 +203,7 @@ describe("invitar: el correo sale solo, con el enlace personal de siempre", () =
     expect(m.enviados.map((e) => e.destinatario)).toEqual(["team+startup01@example.org"]);
   });
 
-  it("D8 mira al destinatario: dominio de prueba hacia el correo de una empresa real (a sabiendas) se programa", async () => {
+  it("antes de la apertura la guarda mira al destinatario: dominio de prueba hacia el correo de una empresa real (a sabiendas) se programa", async () => {
     const m = montar(ANTES);
     const c = await conComunidad(m);
     const r = await invitar(m.cx, EMISOR, {
@@ -412,7 +428,19 @@ describe("el lote", () => {
   });
 });
 
-describe("las programadas (D8): «Enviar ahora» desde el 1-1-2027, sin cron", () => {
+describe("las programadas: «Enviar ahora» desde la apertura (14-12-2026), sin cron", () => {
+  it("⛔ las que quedaron programadas el 12-12 se pueden mandar HOY (14-12-2026), sin esperar a enero", async () => {
+    const m = montar(ANTES);
+    const c = await conComunidad(m);
+    await invitar(m.cx, EMISOR, { comunidadId: c.id, email: "ana@acme.io", dominio: "acme.io", empresa: "Acme", idioma: "en" });
+    expect(m.tablas.invitaciones[0]).toMatchObject({ estado: "programada", vale_id: null });
+    m.avanzar(HOY - ANTES);
+    expect(await enviarProgramadas(m.cx, EMISOR)).toEqual({ ok: true, enviadas: 1, fallidas: 0, restantes: 0 });
+    expect(m.enviados.map((e) => e.destinatario)).toEqual(["ana@acme.io"]);
+    expect(m.tablas.invitaciones[0]).toMatchObject({ estado: "enviada" });
+    expect(m.tablas.eventos.map((e) => e.accion)).toContain("enviar_programadas");
+  });
+
   it("antes de la apertura no sale nada; desde ella salen todas, con sus vales recién emitidos", async () => {
     const m = montar(ANTES);
     const c = await conComunidad(m);
