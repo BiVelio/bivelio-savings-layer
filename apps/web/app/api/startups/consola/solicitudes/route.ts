@@ -8,7 +8,7 @@ import { contextoDeVerdad, emisorDeLaPeticion, origenDeLosEnlaces } from "@/lib/
  * POST /api/startups/consola/solicitudes — LA COLA DE SOLICITUDES (consola del
  * emisor). `{ accion, id, … }`:
  *
- *   aprobar   { id }             → invitación + correo (o programada, D8)
+ *   aprobar   { id }             → invitación + correo (sale ya: apertura el 14-12-2026)
  *   rechazar  { id, motivo? }    → sin correo (el OK del CEO cubre solo el del año gratis)
  *
  * Solo el emisor con BVSALA_STARTUPS_CONSOLA=1, y solo desde la propia consola

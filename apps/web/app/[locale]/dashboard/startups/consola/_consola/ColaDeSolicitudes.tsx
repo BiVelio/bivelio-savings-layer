@@ -37,7 +37,7 @@ const RUTA = "/api/startups/consola/solicitudes";
  * (otra solicitud de la misma empresa, ya invitada, campo trampa relleno: el
  * correo de una solicitud no está verificado, así que la misma empresa puede
  * llegar dos veces y es el emisor quien elige). Aprobar crea la invitación y
- * manda el correo (o lo programa, D8). Rechazar pide un motivo opcional, que
+ * manda el correo (antes de la apertura lo programaba). Rechazar pide un motivo opcional, que
  * solo ve el emisor: a la empresa no se le manda nada.
  */
 export function ColaDeSolicitudes({ filas }: { filas: FilaDeSolicitud[] }) {

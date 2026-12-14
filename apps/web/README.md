@@ -144,7 +144,7 @@ active keep running and keep their portal while the portal variable is set.
 
 An issuer-only console that runs the program by itself: partner communities
 with a private application link, an applications queue, invitations (one or a
-pasted batch) that **email the personal activation link automatically**, the D8
+pasted batch) that **email the personal activation link automatically**, the opening
 guard and an activity log. Rules in `lib/startups/*`; the vale is still the one
 from `lib/billing/startups.ts` (community code = `socio`, issuer = `emisor`).
 
@@ -201,10 +201,11 @@ from `lib/billing/startups.ts` (community code = `socio`, issuer = `emisor`).
   parents and its subdomains): `eu.acme.com` is `acme.com`. Automatic approval
   needs the **exact** domain in the community's list, no trap, and no other live
   invitation or open application of the same company.
-- **D8**: before 2027-01-01 00:00 UTC only `BVSALA_STARTUPS_DOMINIOS_PRUEBA`
-  domains are emailed — both the company domain **and** the recipient's. The rest
-  are stored as `programada`; **nothing goes out on its own** (no cron): from
-  1-1-2027 the issuer presses «Send scheduled now» (50 per press).
+- **Opening**: the programme opened on 2026-12-14 00:00 UTC (`CONSOLA.aperturaMs`;
+  it replaces D8, which held real companies until 2027-01-01). Every invitation
+  is emailed when it is issued, to any company. Invitations stored as
+  `programada` before the opening do **not** go out on their own (no cron): the
+  issuer presses «Send scheduled now» (50 per press).
 - **Vales and races**: a console vale has a `vale_id` of the form `consola_…`
   (manual links keep the old 22-character ids). It only activates while it is
   the **current** `vale_id` of an invitation in `enviando`, `enviada` or

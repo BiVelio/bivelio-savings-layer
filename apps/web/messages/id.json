@@ -939,7 +939,7 @@
       "offerCheckoutYearly": "Berlangganan — {yearly}/kursi untuk tahun pertama →",
       "offerCheckoutTeamMonthly": "Berlangganan Team — mulai {monthly}/bln selama {months, plural, other {# bulan}} →",
       "offerCheckoutTeamYearly": "Berlangganan Team — mulai {yearly} untuk tahun pertama →",
-      "offerNote": "<b>Black Friday:</b> diskon {pct} untuk {months, plural, other {# tagihan bulanan pertama}} atau tagihan tahunan pertama; setelah itu harga normal. Berlaku hingga {until} waktu Madrid. Tidak dapat digabungkan dengan kode lain. <terms>Ketentuan penawaran</terms>",
+      "offerNote": "<b>Black Friday:</b> diskon {pct} untuk {months, plural, other {# tagihan bulanan pertama}} atau tagihan tahunan pertama; setelah itu harga normal. Berlaku hingga {until} waktu Madrid. Tidak dapat digabungkan dengan kode lain. Tidak berlaku untuk langganan yang diaktifkan melalui UnTwice for Startups. <terms>Ketentuan penawaran</terms>",
       "offerWithCode": "Diskon tidak dapat digabungkan: jika kode {codigo} khusus untuk akun Anda, atau memberi potongan setidaknya sama besar selama setidaknya sama lama, saat membayar kode Anda yang diterapkan; jika tidak, penawaran Black Friday.",
       "statusFreeUntil": "Gratis hingga {date} · lalu {price}/tahun",
       "statusFreeUntilCancelled": "Gratis hingga {date} · tidak diperpanjang",
@@ -2610,7 +2610,7 @@
       "what": "<b>Cakupan:</b> diskon {pct} untuk Pro dan Team, termasuk setiap kursi tambahan Team. Measure tetap gratis dan Enterprise tidak berubah.",
       "amounts": "<b>Dengan penawaran:</b> Pro {proMonthly} per kursi per bulan atau {proYearly} per kursi pada tagihan tahunan pertama. Team {teamMonthly} per bulan atau {teamYearly} untuk tahun pertama, termasuk {included} kursi; setiap kursi tambahan {extraMonthly} per bulan atau {extraYearly} pada tagihan tahunan pertama. Dalam {currency}.",
       "duration": "<b>Berapa lama:</b> diskon berlaku selama {months, plural, other {# bulan}} sejak Anda berlangganan. Dengan pembayaran bulanan, diskon mencakup {months, plural, other {# pembayaran pertama}}; dengan pembayaran tahunan, pembayaran untuk tahun pertama. Kursi yang Anda tambahkan dalam {months, plural, other {# bulan}} itu juga mendapat diskon; kursi yang ditambahkan sesudahnya ditagih secara prorata dengan harga normal. Setelah itu Anda membayar harga normal: Pro {proMonthly} per kursi per bulan atau {proYearly} per kursi per tahun; Team {teamMonthly} per bulan atau {teamYearly} per tahun, ditambah {extraMonthly} per bulan atau {extraYearly} per tahun untuk setiap kursi tambahan.",
-      "until": "<b>Sampai kapan:</b> berlaku untuk langganan Pro atau Team baru yang dibuat dari akun Anda hingga {until} waktu Madrid ({utc} UTC). Sejak saat itu situs dan pembayaran kembali ke harga normal dengan sendirinya. Yang berlangganan dengan penawaran ini tetap mendapatkan sisa {months, plural, other {# bulan pertama}} atau tahun pertamanya.",
+      "until": "<b>Sampai kapan:</b> berlaku untuk langganan Pro atau Team baru yang dibuat dari akun Anda hingga {until} waktu Madrid ({utc} UTC). Sejak saat itu situs dan pembayaran kembali ke harga normal dengan sendirinya. Yang berlangganan dengan penawaran ini tetap mendapatkan sisa {months, plural, other {# bulan pertama}} atau tahun pertamanya. Tidak berlaku untuk langganan yang diaktifkan melalui UnTwice for Startups.",
       "rules": "<b>Tidak berlaku surut:</b> harga langganan yang dibuat sebelum penawaran tidak berubah. <b>Tidak dapat digabungkan</b> dengan kode promosi lain: hanya satu diskon yang berlaku. Jika Anda membawa kode sendiri yang khusus untuk akun Anda, atau yang memberi potongan setidaknya sama besar selama setidaknya sama lama, kode Anda yang berlaku, bukan penawaran ini; jika tidak, penawaran ini.",
       "scope": "Diskon berlaku untuk biaya langganan. Penyesuaian untuk kursi yang dipakai melebihi langganan dalam bulan yang sudah ditutup (lihat “Cara kursi dihitung dan ditagih”) ditagih dengan harga normal. <b>Harga final untuk bisnis: tidak ada PPN yang ditambahkan saat pembayaran.</b>"
     },
@@ -2975,7 +2975,7 @@
       "activity": "Aktivitas"
     },
     "d8": {
-      "before": "Hingga 1 Januari 2027, email hanya dikirim ke domain uji (domain perusahaan dan domain penerima). Undangan ke perusahaan lain disimpan sebagai terjadwal dan tidak ada yang terkirim dengan sendirinya: mulai 1 Januari 2027, tekan «Kirim yang terjadwal sekarang» untuk mengirimnya, {max} per tekan.",
+      "before": "Sebelum tanggal pembukaan, email hanya dikirim ke domain uji (domain perusahaan dan domain penerima). Undangan ke perusahaan lain disimpan sebagai terjadwal dan tidak ada yang terkirim dengan sendirinya: mulai tanggal pembukaan, tekan «Kirim yang terjadwal sekarang» untuk mengirimnya, {max} per tekan.",
       "testDomains": "Domain uji: {domains}",
       "noTestDomains": "Belum ada domain uji yang diatur.",
       "scheduled": "{count, plural, other {# undangan dijadwalkan.}}",
@@ -3007,7 +3007,7 @@
     "sending": "Mengirim…",
     "result": {
       "sent": "Undangan terkirim.",
-      "scheduled": "Disimpan sebagai terjadwal. Undangan tidak terkirim dengan sendirinya: mulai 1 Januari 2027, tekan «Kirim yang terjadwal sekarang».",
+      "scheduled": "Disimpan sebagai terjadwal. Undangan tidak terkirim dengan sendirinya: mulai tanggal pembukaan, tekan «Kirim yang terjadwal sekarang».",
       "failed": "Undangan tersimpan, tetapi emailnya tidak terkirim. Gunakan Kirim ulang."
     },
     "errors": {
@@ -3027,7 +3027,7 @@
       "formato": "Yang diharapkan: email, domain, perusahaan.",
       "envio": "Dibuat, tetapi emailnya tidak terkirim.",
       "sin_secreto": "Rahasia program tidak ada: tidak ada tautan yang bisa ditandatangani.",
-      "antes_de_la_apertura": "Tidak sebelum 1 Januari 2027.",
+      "antes_de_la_apertura": "Tidak sebelum tanggal pembukaan.",
       "generic": "Tidak berhasil. Coba lagi."
     },
     "list": {
@@ -3171,7 +3171,7 @@
         "aprobar_auto": "Permintaan disetujui otomatis",
         "rechazar": "Permintaan ditolak",
         "invitar": "Undangan dibuat",
-        "programar": "Dijadwalkan untuk 1-1-2027",
+        "programar": "Dijadwalkan",
         "enviar": "Email terkirim",
         "envio_fallido": "Email gagal",
         "reenviar": "Dikirim ulang",

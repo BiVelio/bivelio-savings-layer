@@ -939,7 +939,7 @@
       "offerCheckoutYearly": "Suscríbete — {yearly}/asiento el primer año →",
       "offerCheckoutTeamMonthly": "Suscríbete a Team — desde {monthly}/mes {months, plural, one {el primer mes} other {los # primeros meses}} →",
       "offerCheckoutTeamYearly": "Suscríbete a Team — desde {yearly} el primer año →",
-      "offerNote": "<b>Black Friday:</b> −{pct} en {months, plural, one {la primera factura mensual} other {las # primeras facturas mensuales}} o en la primera anual; después, el precio normal. Puedes contratarla hasta el {until}, hora de Madrid. No se acumula con otros códigos. <terms>Condiciones de la oferta</terms>",
+      "offerNote": "<b>Black Friday:</b> −{pct} en {months, plural, one {la primera factura mensual} other {las # primeras facturas mensuales}} o en la primera anual; después, el precio normal. Puedes contratarla hasta el {until}, hora de Madrid. No se acumula con otros códigos. No se aplica a las suscripciones activadas a través de UnTwice for Startups. <terms>Condiciones de la oferta</terms>",
       "offerWithCode": "No se acumulan descuentos: si el código {codigo} es personal para tu cuenta, o descuenta al menos lo mismo durante al menos el mismo tiempo, al pagar se aplicará tu código; si no, la oferta Black Friday.",
       "statusFreeUntil": "Gratis hasta el {date} · después, {price}/año",
       "statusFreeUntilCancelled": "Gratis hasta el {date} · no se renovará",
@@ -2610,7 +2610,7 @@
       "what": "<b>Qué incluye:</b> un {pct} de descuento en Pro y en Team, también en cada asiento adicional de Team. Measure sigue siendo gratis y Enterprise no cambia.",
       "amounts": "<b>Con la oferta:</b> Pro, {proMonthly} por asiento y mes o {proYearly} por asiento en la primera factura anual. Team, {teamMonthly} al mes o {teamYearly} el primer año, con {included} asientos incluidos; cada asiento adicional, {extraMonthly} al mes o {extraYearly} en la primera factura anual. En {currency}.",
       "duration": "<b>Cuánto dura:</b> el descuento dura {months, plural, one {un mes} other {# meses}} desde que te suscribes. Con pago mensual cubre {months, plural, one {la primera cuota} other {las # primeras cuotas}}; con pago anual, la cuota del primer año. Los asientos que añadas {months, plural, one {en ese mes} other {en esos # meses}} también llevan el descuento; los que añadas después se facturan, prorrateados, al precio normal. Después pagas el precio normal: en Pro, {proMonthly} por asiento y mes o {proYearly} por asiento y año; en Team, {teamMonthly} al mes o {teamYearly} al año, y {extraMonthly} al mes o {extraYearly} al año por cada asiento adicional.",
-      "until": "<b>Hasta cuándo:</b> vale para las suscripciones nuevas a Pro o Team que se contraten desde tu cuenta hasta el {until}, hora de Madrid ({utc} UTC). Desde ese momento la web y el pago vuelven solos a los precios normales. Quien se suscribió con la oferta conserva lo que le quede de {months, plural, one {su primer mes} other {sus # primeros meses}} o de su primer año.",
+      "until": "<b>Hasta cuándo:</b> vale para las suscripciones nuevas a Pro o Team que se contraten desde tu cuenta hasta el {until}, hora de Madrid ({utc} UTC). Desde ese momento la web y el pago vuelven solos a los precios normales. Quien se suscribió con la oferta conserva lo que le quede de {months, plural, one {su primer mes} other {sus # primeros meses}} o de su primer año. No se aplica a las suscripciones activadas a través de UnTwice for Startups.",
       "rules": "<b>No es retroactiva:</b> no cambia el precio de las suscripciones contratadas antes de la oferta. <b>No se acumula</b> con otros códigos de promoción: se aplica un solo descuento. Si traes un código propio que sea personal para tu cuenta, o que descuente al menos lo mismo durante al menos el mismo tiempo, se aplica el tuyo en lugar de la oferta; si no, esta oferta.",
       "scope": "El descuento se aplica a la cuota de la suscripción. El ajuste por los asientos usados de más en un mes ya cerrado (ver «Cómo se cuenta y se cobra un asiento») se factura al precio normal. <b>Precios finales para empresas: al pagar no se añade IVA.</b>"
     },
@@ -2975,7 +2975,7 @@
       "activity": "Actividad"
     },
     "d8": {
-      "before": "Hasta el 1 de enero de 2027 solo reciben el correo los dominios de prueba (el de la empresa y el del destinatario). Las invitaciones a otras empresas se guardan como programadas y no sale nada solo: desde el 1 de enero de 2027, pulsa «Enviar ahora las programadas» para mandarlas, {max} por pulsación.",
+      "before": "Antes de la fecha de apertura solo reciben el correo los dominios de prueba (el de la empresa y el del destinatario). Las invitaciones a otras empresas se guardan como programadas y no sale nada solo: desde la fecha de apertura, pulsa «Enviar ahora las programadas» para mandarlas, {max} por pulsación.",
       "testDomains": "Dominios de prueba: {domains}",
       "noTestDomains": "No hay dominios de prueba configurados.",
       "scheduled": "{count, plural, one {# invitación programada.} other {# invitaciones programadas.}}",
@@ -3007,7 +3007,7 @@
     "sending": "Enviando…",
     "result": {
       "sent": "Invitación enviada.",
-      "scheduled": "Guardada como programada. No sale sola: desde el 1 de enero de 2027, pulsa «Enviar ahora las programadas».",
+      "scheduled": "Guardada como programada. No sale sola: desde la fecha de apertura, pulsa «Enviar ahora las programadas».",
       "failed": "La invitación se ha guardado, pero el correo no ha salido. Usa Reenviar."
     },
     "errors": {
@@ -3027,7 +3027,7 @@
       "formato": "Se esperaba: correo, dominio, empresa.",
       "envio": "Creada, pero el correo no ha salido.",
       "sin_secreto": "Falta el secreto del programa: no se puede firmar ningún enlace.",
-      "antes_de_la_apertura": "No antes del 1 de enero de 2027.",
+      "antes_de_la_apertura": "No antes de la fecha de apertura.",
       "generic": "No ha funcionado. Vuelve a intentarlo."
     },
     "list": {
@@ -3171,7 +3171,7 @@
         "aprobar_auto": "Solicitud aprobada sola",
         "rechazar": "Solicitud rechazada",
         "invitar": "Invitación creada",
-        "programar": "Programada para el 1-1-2027",
+        "programar": "Programada",
         "enviar": "Correo enviado",
         "envio_fallido": "El correo falló",
         "reenviar": "Reenviada",

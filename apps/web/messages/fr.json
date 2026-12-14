@@ -939,7 +939,7 @@
       "offerCheckoutYearly": "S’abonner — {yearly}/siège la première année →",
       "offerCheckoutTeamMonthly": "S’abonner à Team — à partir de {monthly}/mois pendant {months, plural, one {# mois} other {# mois}} →",
       "offerCheckoutTeamYearly": "S’abonner à Team — à partir de {yearly} la première année →",
-      "offerNote": "<b>Black Friday :</b> −{pct} sur {months, plural, one {la première facture mensuelle} other {les # premières factures mensuelles}} ou sur la première facture annuelle ; ensuite, le prix normal. À souscrire jusqu’au {until}, heure de Madrid. Non cumulable avec d’autres codes. <terms>Conditions de l’offre</terms>",
+      "offerNote": "<b>Black Friday :</b> −{pct} sur {months, plural, one {la première facture mensuelle} other {les # premières factures mensuelles}} ou sur la première facture annuelle ; ensuite, le prix normal. À souscrire jusqu’au {until}, heure de Madrid. Non cumulable avec d’autres codes. Ne s’applique pas aux abonnements activés via UnTwice for Startups. <terms>Conditions de l’offre</terms>",
       "offerWithCode": "Les réductions ne se cumulent pas : si le code {codigo} est personnel pour votre compte, ou offre au moins la même réduction pendant au moins la même durée, c’est votre code qui sera appliqué au paiement ; sinon, l’offre Black Friday.",
       "statusFreeUntil": "Gratuit jusqu’au {date} · puis {price}/an",
       "statusFreeUntilCancelled": "Gratuit jusqu’au {date} · sans renouvellement",
@@ -2610,7 +2610,7 @@
       "what": "<b>Ce qu’elle comprend :</b> {pct} de réduction sur Pro et Team, y compris sur chaque siège supplémentaire de Team. Measure reste gratuit et Enterprise ne change pas.",
       "amounts": "<b>Avec l’offre :</b> Pro, {proMonthly} par siège et par mois ou {proYearly} par siège sur la première facture annuelle. Team, {teamMonthly} par mois ou {teamYearly} la première année, avec {included} sièges inclus ; chaque siège supplémentaire, {extraMonthly} par mois ou {extraYearly} sur la première facture annuelle. En {currency}.",
       "duration": "<b>Durée :</b> la réduction dure {months, plural, one {un mois} other {# mois}} à partir de la souscription. En paiement mensuel, elle couvre {months, plural, one {la première échéance} other {les # premières échéances}} ; en paiement annuel, l’échéance de la première année. Les sièges ajoutés {months, plural, one {pendant ce mois} other {pendant ces # mois}} bénéficient aussi de la réduction ; ceux ajoutés ensuite sont facturés, au prorata, au prix normal. Ensuite, vous payez le prix normal : pour Pro, {proMonthly} par siège et par mois ou {proYearly} par siège et par an ; pour Team, {teamMonthly} par mois ou {teamYearly} par an, plus {extraMonthly} par mois ou {extraYearly} par an pour chaque siège supplémentaire.",
-      "until": "<b>Jusqu’à quand :</b> elle vaut pour les nouveaux abonnements Pro ou Team souscrits depuis votre compte jusqu’au {until}, heure de Madrid ({utc} UTC). À partir de ce moment, le site et le paiement reviennent d’eux-mêmes aux prix normaux. Si vous vous êtes abonné avec l’offre, vous conservez ce qui reste {months, plural, one {de votre premier mois} other {de vos # premiers mois}} ou de votre première année.",
+      "until": "<b>Jusqu’à quand :</b> elle vaut pour les nouveaux abonnements Pro ou Team souscrits depuis votre compte jusqu’au {until}, heure de Madrid ({utc} UTC). À partir de ce moment, le site et le paiement reviennent d’eux-mêmes aux prix normaux. Si vous vous êtes abonné avec l’offre, vous conservez ce qui reste {months, plural, one {de votre premier mois} other {de vos # premiers mois}} ou de votre première année. L’offre ne s’applique pas aux abonnements activés via UnTwice for Startups.",
       "rules": "<b>Elle n’est pas rétroactive :</b> elle ne change pas le prix des abonnements souscrits avant l’offre. <b>Elle ne se cumule pas</b> avec d’autres codes promotionnels : une seule réduction s’applique. Si vous avez votre propre code, personnel pour votre compte ou qui offre au moins la même réduction pendant au moins la même durée, c’est le vôtre qui s’applique à la place de l’offre ; sinon, cette offre.",
       "scope": "La réduction s’applique à l’abonnement. L’ajustement pour les sièges utilisés en plus au cours d’un mois clôturé (voir « Comment un siège est compté et facturé ») est facturé au prix normal. <b>Prix finaux pour les entreprises : aucune TVA n’est ajoutée au paiement.</b>"
     },
@@ -2975,7 +2975,7 @@
       "activity": "Activité"
     },
     "d8": {
-      "before": "Jusqu’au 1er janvier 2027, seuls les domaines de test reçoivent l’e-mail (celui de l’entreprise et celui du destinataire). Les invitations aux autres entreprises sont enregistrées comme programmées et rien ne part tout seul : à partir du 1er janvier 2027, cliquez sur « Envoyer maintenant les programmées » pour les envoyer, {max} par clic.",
+      "before": "Avant la date d’ouverture, seuls les domaines de test reçoivent l’e-mail (celui de l’entreprise et celui du destinataire). Les invitations aux autres entreprises sont enregistrées comme programmées et rien ne part tout seul : à partir de la date d’ouverture, cliquez sur « Envoyer maintenant les programmées » pour les envoyer, {max} par clic.",
       "testDomains": "Domaines de test : {domains}",
       "noTestDomains": "Aucun domaine de test n’est configuré.",
       "scheduled": "{count, plural, one {# invitation programmée.} other {# invitations programmées.}}",
@@ -3007,7 +3007,7 @@
     "sending": "Envoi…",
     "result": {
       "sent": "Invitation envoyée.",
-      "scheduled": "Enregistrée comme programmée. Elle ne part pas toute seule : à partir du 1er janvier 2027, cliquez sur « Envoyer maintenant les programmées ».",
+      "scheduled": "Enregistrée comme programmée. Elle ne part pas toute seule : à partir de la date d’ouverture, cliquez sur « Envoyer maintenant les programmées ».",
       "failed": "L’invitation est enregistrée, mais l’e-mail n’est pas parti. Utilisez Renvoyer."
     },
     "errors": {
@@ -3027,7 +3027,7 @@
       "formato": "Attendu : e-mail, domaine, entreprise.",
       "envio": "Créée, mais l’e-mail n’est pas parti.",
       "sin_secreto": "Le secret du programme manque : aucun lien ne peut être signé.",
-      "antes_de_la_apertura": "Pas avant le 1er janvier 2027.",
+      "antes_de_la_apertura": "Pas avant la date d’ouverture.",
       "generic": "Cela n’a pas fonctionné. Réessayez."
     },
     "list": {
@@ -3171,7 +3171,7 @@
         "aprobar_auto": "Demande approuvée automatiquement",
         "rechazar": "Demande refusée",
         "invitar": "Invitation créée",
-        "programar": "Programmée pour le 1-1-2027",
+        "programar": "Programmée",
         "enviar": "E-mail envoyé",
         "envio_fallido": "Échec de l’e-mail",
         "reenviar": "Renvoyée",
