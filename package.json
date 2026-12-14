@@ -158,7 +158,9 @@
     "bench:bfcl": "tsx --env-file-if-exists=.env.bench benchmarks/publicados/bfcl/arnes.ts",
     "bench:gsm8k": "tsx --env-file-if-exists=.env.bench benchmarks/publicados/gsm8k/arnes.ts",
     "bench:xstest": "tsx --env-file-if-exists=.env.bench benchmarks/publicados/xstest/banco.ts",
-    "banco:semanal": "BVSALA_DEV_OPEN=1 tsx --env-file-if-exists=.env.bench benchmarks/banco-semanal/orquestador.ts"
+    "banco:semanal": "BVSALA_DEV_OPEN=1 tsx --env-file-if-exists=.env.bench benchmarks/banco-semanal/orquestador.ts",
+    "bateria:api-real": "tsx benchmarks/bateria-api-real/arnes.ts",
+    "bateria:api-real:fugas": "tsx benchmarks/bateria-api-real/prueba-de-fugas.ts"
   },
   "devDependencies": {
     "@ai-sdk/anthropic": "4.0.65",

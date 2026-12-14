@@ -1,0 +1,16 @@
+/**
+ * LAS TAREAS de Claude Code de la batería. Son las mismas de las pruebas de uso
+ * natural del 14-12-2026 (copiadas de sus guiones, no editadas allí), para que los
+ * costes y los resultados se puedan comparar con aquellas sesiones de suscripción.
+ */
+export const TAREA_CORTA =
+  "In the current directory, create fizz.js exporting a function fizzbuzz(n) that returns the classic FizzBuzz string for n, and test.js that checks fizzbuzz for 1, 3, 5, 15 and 98 with node:assert. Run `node test.js`. Reply with one line: PASS or FAIL, and the number of files you created.";
+
+export const TAREA_SUBAGENTES =
+  "Launch exactly 3 subagents in parallel, in a single message (three Agent tool calls at once). Each one works only inside the current directory: (1) writes slug.js exporting slugify(text) plus slug.test.js with node:assert and runs it with node; (2) writes roman.js exporting toRoman(n) for 1..3999 plus roman.test.js with node:assert and runs it with node; (3) writes median.js exporting median(numbers) plus median.test.js with node:assert and runs it with node. When the three have finished, reply with one line per subagent: its name, PASS or FAIL.";
+
+export const TAREA_MEDIA =
+  "Work only in the current directory, strictly one step at a time (one tool call per turn, no parallel tool calls, no subagents). Build a small dependency-free Node.js library with these 6 modules, each in its own file under lib/ with its own test file under test/ using node:assert: (1) slugify, (2) toRoman/fromRoman, (3) median/mean/mode, (4) a LRU cache class, (5) a CSV parser handling quoted fields, (6) a binary heap priority queue. For each module: write the module, then write its test, then run that test with `node test/<name>.test.js` and fix it until it passes, before moving to the next module. Then write NOTES.md of roughly 600 words explaining the design decisions. Reply at the end with one line per module (name: PASS or FAIL) and the total number of files.";
+
+export const TAREA_LARGA =
+  'Work only in the current directory, strictly one step at a time (one tool call per turn, no parallel tool calls, no subagents). Build a small dependency-free Node.js library called "kit" with these 12 modules, each in its own file under lib/ with its own test file under test/ using node:assert: (1) slugify, (2) toRoman/fromRoman, (3) median/mean/mode, (4) a LRU cache class, (5) deepEqual, (6) debounce with injectable timers, (7) a CSV parser handling quoted fields, (8) a semver compare, (9) chunk/zip/unique array helpers, (10) a tiny template renderer with {{name}} placeholders, (11) a binary heap priority queue, (12) a date formatter for YYYY-MM-DD and ISO week number. For each module: write the module, then write its test, then run that test with `node test/<name>.test.js` and fix it until it passes, before moving to the next module. After the 12 modules, write lib/index.js re-exporting everything, write test/all.js that runs every test file, run it with node, then write DESIGN.md of roughly 1500 words explaining each module\'s design decisions and edge cases, and finally read DESIGN.md back once to check it. Reply at the end with one line per module (name: PASS or FAIL) and the total number of files.';
