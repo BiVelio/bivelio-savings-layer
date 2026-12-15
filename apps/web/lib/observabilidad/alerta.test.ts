@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-import { alertar, MARCA, olvidarLimitesDeAlerta, VENTANA_DEL_LIMITE_MS } from "./alerta";
+import { alertar, MARCA, olvidarLimitesDeAlerta, TOPE_SIN_LIMITE, VENTANA_DEL_LIMITE_MS } from "./alerta";
 
 /**
  * El avisador. Las dos cosas que tiene que cumplir sin excepción:
@@ -164,7 +164,7 @@ describe("SIN INUNDAR: con `limite`, una por clave y por ventana (15-12-2026)", 
     expect(llamadas).toHaveLength(3);
   });
 
-  it("sin `limite`, todo como antes: cada alerta sale", async () => {
+  it("sin `limite`, dos iguales seguidas salen las dos: no se agrupa por asunto", async () => {
     process.env.RESEND_API_KEY = "re_de_prueba";
     delete process.env.BVSALA_ALERT_WEBHOOK;
     const llamadas = espiarFetch();
@@ -173,5 +173,96 @@ describe("SIN INUNDAR: con `limite`, una por clave y por ventana (15-12-2026)", 
     await alertar({ nivel: "critico", asunto: "x" });
 
     expect(llamadas).toHaveLength(2);
+  });
+});
+
+/**
+ * EL TOPE DE RESPALDO (APP-01, 15-12-2026). La alerta que alguien escriba mañana
+ * sin `limite` en una ruta pública no puede gastar el cupo de Resend, que es el
+ * de los correos de alta y de contraseña de tres productos. Y al revés: el tope
+ * no puede callar una alerta crítica DISTINTA.
+ */
+describe("el tope de respaldo: sin `limite` tampoco se inunda", () => {
+  const correos = (llamadas: { url: string; init: RequestInit }[]) =>
+    llamadas
+      .filter((l) => l.url.includes("resend"))
+      .map((l) => JSON.parse(String(l.init.body)) as { subject: string; html: string });
+
+  beforeEach(() => {
+    process.env.RESEND_API_KEY = "re_de_prueba";
+    delete process.env.BVSALA_ALERT_WEBHOOK;
+  });
+
+  it("⛔ 200 alertas iguales sin `limite`: se queda en el tope por asunto, el ÚLTIMO correo dice que hay más, y el registro sale las 200", async () => {
+    process.env.BVSALA_ALERT_WEBHOOK = "https://hooks.example.com/x";
+    const llamadas = espiarFetch();
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    for (let i = 0; i < 200; i++) await alertar({ nivel: "critico", asunto: "olvidé el límite", detalle: { i } });
+
+    const enviados = correos(llamadas);
+    expect(enviados).toHaveLength(TOPE_SIN_LIMITE.porAsunto);
+    // El otro canal, igual: el tope es de la alerta, no solo del correo.
+    expect(llamadas.filter((l) => l.url.includes("hooks"))).toHaveLength(TOPE_SIN_LIMITE.porAsunto);
+    expect(enviados.slice(0, -1).some((c) => /se retienen/.test(c.subject))).toBe(false);
+    expect(enviados.at(-1)!.subject).toMatch(/se retienen/);
+    expect(enviados.at(-1)!.html).toContain(MARCA);
+    const lineas = err.mock.calls.map((c) => String(c[0])).filter((l) => l.startsWith(MARCA));
+    expect(lineas).toHaveLength(200);
+    expect(lineas.filter((l) => l.includes("(retenida"))).toHaveLength(200 - TOPE_SIN_LIMITE.porAsunto);
+  });
+
+  it("⛔ dos críticas DISTINTAS con el mismo asunto (dos clientes que han pagado y no tienen licencia) salen las dos", async () => {
+    const llamadas = espiarFetch();
+
+    await alertar({ nivel: "critico", asunto: "pagó y no tiene licencia", detalle: { orgId: "org-a" } });
+    await alertar({ nivel: "critico", asunto: "pagó y no tiene licencia", detalle: { orgId: "org-b" } });
+
+    const enviados = correos(llamadas);
+    expect(enviados).toHaveLength(2);
+    expect(enviados[0]!.html).toContain("org-a");
+    expect(enviados[1]!.html).toContain("org-b");
+  });
+
+  it("⛔ una que inunda no calla a otra: con su asunto agotado, una crítica de OTRO asunto sigue saliendo", async () => {
+    const llamadas = espiarFetch();
+
+    for (let i = 0; i < 100; i++) await alertar({ nivel: "critico", asunto: "la ruidosa" });
+    await alertar({ nivel: "critico", asunto: "pagó y no tiene licencia", detalle: { orgId: "org-a" } });
+
+    expect(correos(llamadas).at(-1)!.subject).toContain("pagó y no tiene licencia");
+  });
+
+  it("⛔ un asunto que cambia cada vez tampoco lo salta: tope total, y el último lo dice", async () => {
+    const llamadas = espiarFetch();
+
+    for (let i = 0; i < 200; i++) await alertar({ nivel: "critico", asunto: `fallo número ${i}` });
+
+    const enviados = correos(llamadas);
+    expect(enviados).toHaveLength(TOPE_SIN_LIMITE.total);
+    expect(enviados.at(-1)!.subject).toMatch(/se retienen/);
+  });
+
+  it("los «aviso» no gastan el tope de las críticas, ni el tope calla a las que llevan `limite`", async () => {
+    process.env.BVSALA_ALERT_WEBHOOK = "https://hooks.example.com/x";
+    const llamadas = espiarFetch();
+
+    for (let i = 0; i < 100; i++) await alertar({ nivel: "aviso", asunto: `aviso ${i}` });
+    expect(llamadas).toHaveLength(TOPE_SIN_LIMITE.total);
+    for (let i = 0; i < 100; i++) await alertar({ nivel: "critico", asunto: `crítica ${i}` });
+    expect(correos(llamadas)).toHaveLength(TOPE_SIN_LIMITE.total);
+    await alertar({ nivel: "critico", asunto: "con límite propio", limite: { clave: "propia" } });
+    expect(correos(llamadas).at(-1)!.subject).toContain("con límite propio");
+  });
+
+  it("pasada la hora, vuelven a salir", async () => {
+    const llamadas = espiarFetch();
+    const ahora = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+
+    for (let i = 0; i < 50; i++) await alertar({ nivel: "critico", asunto: "x" });
+    expect(llamadas).toHaveLength(TOPE_SIN_LIMITE.porAsunto);
+    ahora.mockReturnValue(1_000_000 + TOPE_SIN_LIMITE.ventanaMs);
+    await alertar({ nivel: "critico", asunto: "x" });
+    expect(llamadas).toHaveLength(TOPE_SIN_LIMITE.porAsunto + 1);
   });
 });

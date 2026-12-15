@@ -117,10 +117,15 @@ descartar un cobro real es peor— y puede ser un evento NUESTRO con algo roto.
 
 ## 4 · «Webhook de Stripe con firma inválida»
 
-**Un correo suelto: ignóralo.** Internet escanea endpoints todo el día y una
-petición sin firma válida es eso.
+**Desde el 15-12-2026 llega UN correo cada seis horas, como mucho, por instancia**
+(y ninguno si la petición no trae cabecera de firma: eso no es Stripe, es un
+escaneo). Así que un correo suelto ya no se puede ignorar sin mirar: abre Stripe →
+**Developers → Webhooks** → el endpoint, y mira las entregas recientes.
 
-**Varios seguidos, o un goteo constante: es una emergencia.** Significa que
+**Si no hay entregas fallidas con 400, ignóralo:** alguien de fuera mandó una firma
+inventada.
+
+**Si las hay, es una emergencia.** Significa que
 `STRIPE_WEBHOOK_SECRET` no es el del endpoint —lo habitual es que se haya rotado
 en Stripe y no se haya redesplegado— y entonces **la tubería entera está muerta**:
 ningún checkout mina licencia, ninguna renovación re-emite, ninguna cancelación
@@ -361,6 +366,12 @@ Desde el 15-12-2026 esos sitios avisan, **con límite**: una alerta por clave y
 por 15 minutos en cada instancia (el registro sale siempre, con «(repetida …)»
 cuando no se manda). Si llegan varias a la vez, la causa es casi siempre la
 misma: el proyecto de Supabase no responde.
+
+Algunas tienen ventanas más largas: una hora las del uso, el checkout y el panel
+vacío, y seis la de la firma de Stripe. Las que no llevan límite propio tienen un tope de
+respaldo por instancia y hora: 10 con el mismo asunto y 30 en total. El último
+correo de cada tope termina en **«se retienen»**: puede haber más casos, y están en
+los registros de Vercel con la marca `[bv-sala:ALERTA]` y «(retenida …)».
 
 - **«Webhook de Stripe: la base no contesta, los eventos NO se procesan»**: se
   respondió 503 y Stripe reintentará ~3 días. Cuando la base vuelva, no hay

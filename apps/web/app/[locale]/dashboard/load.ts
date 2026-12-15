@@ -98,6 +98,8 @@ export const loadDashboard = cache(async (): Promise<DashboardData> => {
         nivel: "critico",
         asunto: "El panel de un cliente está VACÍO pero sus filas de uso existen (RLS)",
         detalle: { orgId, userId: user.id, filasReales: reales },
+        // Por organización: se comprueba en CADA carga del panel, y recargarlo no es un caso nuevo.
+        limite: { clave: `panel:vacio:${orgId}`, ventanaMs: 3_600_000 },
       });
     }
   } else if (usage.failed) {

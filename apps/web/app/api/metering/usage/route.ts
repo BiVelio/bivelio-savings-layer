@@ -269,7 +269,13 @@ export async function POST(req: Request): Promise<NextResponse> {
     await alertar({
       nivel: "critico",
       asunto: "El ingest de uso esta fallando: se estan perdiendo datos de facturacion",
-      detalle: { org: orgId, registros: records.length, motivo: error.message ?? String(error) },
+      detalle: { org: orgId, registros: records.length, codigo: error.code, motivo: error.message ?? String(error) },
+      // CON LÍMITE (APP-02, 15-12-2026): el SDK reintenta cada lote que recibe un
+      // 5xx, así que un fallo sostenido mandaba un correo por intento y por
+      // cliente. Por CÓDIGO de Postgres, no por organización: una avería de la
+      // base es la misma para todas, y el fallo de los datos de una (22003,
+      // 23514) no tapa el de la base (57014, 42883).
+      limite: { clave: `metering-usage:rpc:${error.code ?? "sin-codigo"}`, ventanaMs: 3_600_000 },
     });
     return NextResponse.json({ error: "ingest failed" }, { status: 500 });
   }

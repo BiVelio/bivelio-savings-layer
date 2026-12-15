@@ -130,6 +130,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       nivel: "aviso",
       asunto: "El ingest de la verificación A/B está fallando (no son datos de facturación)",
       detalle: { org: orgId, muestras: lote.samples.length, conteos: lote.counts.length, motivo: error.message ?? String(error) },
+      limite: { clave: `verificacion-ab:rpc:${error.code ?? "sin-codigo"}` },
     });
     return NextResponse.json({ error: "verification ingest failed" }, { status: 500 });
   }

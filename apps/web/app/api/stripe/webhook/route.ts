@@ -898,6 +898,8 @@ async function handleSubUpsert(
       nivel: "critico",
       asunto: "Cambio de suscripcion SIN org_id: ni asientos ni periodo se han aplicado",
       detalle: { subId: sub.id, status: sub.status, seats: f.quantity, eventId, esActualizacion: isUpdate },
+      // Por suscripción: su dueño puede cambiar de asientos en el portal cuantas veces quiera.
+      limite: { clave: `stripe-webhook:sub-sin-org:${sub.id}` },
     });
     return;
   }
@@ -1217,6 +1219,8 @@ async function handleComisionResuelta(
       nivel: "critico",
       asunto: "Cobro de la comisión FALLIDO",
       detalle: { orgId, periodo, invoiceId: invoice.id },
+      // Por factura: quien la paga puede reintentar con la misma tarjeta mala cuantas veces quiera.
+      limite: { clave: `stripe-webhook:comision-fallida:${invoice.id}` },
     });
   }
   await audit(admin, orgId, eventId, decision.auditKind, { periodo, invoiceId: invoice.id });
@@ -1238,6 +1242,8 @@ async function handleInvoicePaid(admin: Admin, stripe: Stripe, invoice: Stripe.I
       nivel: "critico",
       asunto: "Renovación cobrada SIN org_id: la licencia NO se ha re-emitido",
       detalle: { subId, invoiceId: invoice.id, eventId, billingReason: invoice.billing_reason },
+      // Por suscripción: el arreglo (ponerle su org_id) es uno, por muchas facturas que genere.
+      limite: { clave: `stripe-webhook:cobro-sin-org:${subId}` },
     });
     return;
   }
@@ -1415,8 +1421,17 @@ export async function POST(req: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Billing webhook isn't configured." }, { status: 501 });
   }
 
+  // SIN CABECERA DE FIRMA NO ES STRIPE (APP-01, 15-12-2026): Stripe la manda
+  // siempre, también con el secreto equivocado. Es un escaneo o alguien
+  // probando, no dice nada de nuestro secreto y no merece ni correo ni webhook:
+  // una línea y el mismo 400. Antes cada POST anónimo mandaba un correo crítico
+  // con el cupo de Resend de los correos de alta y de contraseña.
+  const sig = req.headers.get("stripe-signature")?.trim();
+  if (!sig) {
+    console.error("[stripe/webhook] signature verification failed: no stripe-signature header");
+    return NextResponse.json({ error: "invalid signature" }, { status: 400 });
+  }
   const body = await req.text(); // RAW body — required for signature verification
-  const sig = req.headers.get("stripe-signature") ?? "";
   const stripe = getStripe();
 
   let event: Stripe.Event;
@@ -1430,11 +1445,21 @@ export async function POST(req: Request): Promise<NextResponse> {
     // Stripe reintenta unos tres dias y despues DESHABILITA el endpoint; pasado
     // ese plazo los eventos se pierden para siempre. De ahi que se avise aunque
     // el caso benigno sea comun: el coste de callar es toda la cartera a la vez.
+    //
+    // CON LÍMITE, Y MÁS LARGO QUE LOS DE AL LADO (APP-01): una firma inventada la
+    // puede mandar cualquiera, todo el día. Con los 15 minutos de siempre serían
+    // 96 correos al día por instancia, del cupo que comparten los correos de alta;
+    // con seis horas, cuatro. El secreto mal puesto avisa a la primera igual, y
+    // vuelve a avisar varias veces dentro de los tres días que reintenta Stripe.
     console.error("[stripe/webhook] signature verification failed:", err);
     await alertar({
       nivel: "critico",
       asunto: "Webhook de Stripe con firma invalida: revisa STRIPE_WEBHOOK_SECRET",
-      detalle: { motivo: err instanceof Error ? err.message : String(err) },
+      detalle: {
+        motivo: err instanceof Error ? err.message : String(err),
+        comprobar: "Stripe → Webhooks → este endpoint: si hay entregas fallidas con 400, el secreto está mal; si no las hay, es alguien de fuera",
+      },
+      limite: { clave: "stripe-webhook:firma", ventanaMs: 6 * 3_600_000 },
     });
     return NextResponse.json({ error: "invalid signature" }, { status: 400 });
   }

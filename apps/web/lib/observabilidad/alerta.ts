@@ -36,6 +36,9 @@ export interface Alerta {
    * «(repetida …)» al final cuando no se manda por los canales. Por instancia
    * y en memoria a propósito: sin tabla ni dependencia nueva, y una instancia
    * nueva vuelve a avisar (mejor un correo de más que ninguno).
+   *
+   * PONLO SIEMPRE que la alerta la pueda provocar una petición de fuera. Si se
+   * olvida, queda el tope de respaldo (`TOPE_SIN_LIMITE`), que es una red.
    */
   limite?: { clave: string; ventanaMs?: number };
 }
@@ -46,7 +49,7 @@ export const MARCA = "[bv-sala:ALERTA]";
 /** La ventana del límite si quien llama no da otra. */
 export const VENTANA_DEL_LIMITE_MS = 15 * 60_000;
 
-/** Cuándo salió por los canales, por clave. Las claves las escribe el código: son pocas. */
+/** Cuándo salió por los canales, por clave. Las escribe el código; algunas llevan el id de una organización, una suscripción o una factura. */
 const ultimoEnvio = new Map<string, number>();
 
 /** ¿Toca mandarla por los canales? Si sí, apunta la hora. */
@@ -54,15 +57,64 @@ function tocaAvisar(limite: NonNullable<Alerta["limite"]>, ahora: number): boole
   const ventana = limite.ventanaMs ?? VENTANA_DEL_LIMITE_MS;
   const antes = ultimoEnvio.get(limite.clave);
   if (antes !== undefined && ahora - antes < ventana) return false;
-  // Un tope por si algún día una clave llevara algo variable: nunca crece sin fin.
+  // Un tope por las claves que llevan un id: nunca crece sin fin.
   if (ultimoEnvio.size >= 500) ultimoEnvio.clear();
   ultimoEnvio.set(limite.clave, ahora);
   return true;
 }
 
+/**
+ * EL TOPE DE RESPALDO (APP-01, auditoría del 15-12-2026) para las alertas SIN
+ * `limite`. Una sola que se olvidó de ponerlo, en una ruta pública, mandaba un
+ * correo por petición anónima, con el cupo de Resend de los correos de alta y de
+ * contraseña de tres productos. Por instancia y en memoria, como `limite`.
+ *
+ * DOS TOPES, porque no puede callar una crítica DISTINTA:
+ *  · 10 por ASUNTO y hora. El asunto no basta para decir «es la misma»: dos
+ *    clientes que han pagado y no tienen licencia comparten asunto, y salen los
+ *    dos. Pero sin este tope, la que inunda gastaría el total y callaría a las
+ *    demás.
+ *  · 30 en TOTAL por hora y por nivel, para la que lleve algo variable en el
+ *    asunto. Los `aviso` cuentan aparte: no pueden gastar el de las críticas.
+ *
+ * DE DÓNDE SALEN LOS NÚMEROS (leyendo a quien llama, no midiendo tráfico). Sin
+ * `limite` quedan las de los crons —una por pasada, y unas pocas una por
+ * organización— y las de eventos que firma Stripe, una por cliente: solo suenan
+ * cuando algo falla, y con la base o Stripe caídos son una o dos por cron. Más de
+ * diez iguales en una hora es UNA avería, no diez casos sueltos; y treinta dejan
+ * sitio a las demás aunque haya dos inundando a la vez.
+ *
+ * El último envío de cada tope LO DICE, y el registro sale siempre.
+ */
+export const TOPE_SIN_LIMITE = { porAsunto: 10, total: 30, ventanaMs: 60 * 60_000 } as const;
+
+/** Lo que ha salido sin `limite` en la hora en curso, por nivel. */
+const sinLimite = new Map<NivelDeAlerta, { desde: number; total: number; porAsunto: Map<string, number> }>();
+
+/** ¿Cabe en el tope de respaldo? Con `nota` si es la última que cabe. */
+function cabeSinLimite(nivel: NivelDeAlerta, asunto: string, ahora: number): { canales: boolean; nota?: string } {
+  let hora = sinLimite.get(nivel);
+  if (!hora || ahora - hora.desde >= TOPE_SIN_LIMITE.ventanaMs) {
+    hora = { desde: ahora, total: 0, porAsunto: new Map() };
+    sinLimite.set(nivel, hora);
+  }
+  const iguales = (hora.porAsunto.get(asunto) ?? 0) + 1;
+  if (hora.total >= TOPE_SIN_LIMITE.total || iguales > TOPE_SIN_LIMITE.porAsunto) return { canales: false };
+  hora.total += 1;
+  hora.porAsunto.set(asunto, iguales);
+  if (hora.total === TOPE_SIN_LIMITE.total) {
+    return { canales: true, nota: "tope de esta hora: las siguientes, de CUALQUIER asunto sin límite propio, se retienen" };
+  }
+  if (iguales === TOPE_SIN_LIMITE.porAsunto) {
+    return { canales: true, nota: "tope de esta hora: las siguientes con este asunto se retienen" };
+  }
+  return { canales: true };
+}
+
 /** Solo para las pruebas: olvida qué se ha mandado ya. */
 export function olvidarLimitesDeAlerta(): void {
   ultimoEnvio.clear();
+  sinLimite.clear();
 }
 
 /** Buzón por defecto. Decisión del dueño (2026-08-12). Ajustable por entorno. */
@@ -136,12 +188,21 @@ function escapar(s: string): string {
  * lo que estaba intentando avisar es peor que no tener avisador.
  */
 export async function alertar({ nivel, asunto, detalle, limite }: Alerta): Promise<void> {
-  const canales = !limite || tocaAvisar(limite, Date.now());
+  const { canales, nota } = limite
+    ? { canales: tocaAvisar(limite, Date.now()), nota: undefined }
+    : cabeSinLimite(nivel, asunto, Date.now());
   // El registro va SIEMPRE, haya webhook o no, y también la repetida: es la red de la red.
-  const linea = `${MARCA}[${nivel}] ${asunto}${canales ? "" : ` (repetida: ya avisada por correo/webhook en esta instancia; clave ${limite!.clave})`}`;
+  const callada = limite
+    ? `(repetida: ya avisada por correo/webhook en esta instancia; clave ${limite.clave})`
+    : "(retenida: tope por hora de las alertas sin límite propio en esta instancia)";
+  const linea = `${MARCA}[${nivel}] ${asunto}${canales ? "" : ` ${callada}`}`;
   if (nivel === "critico") console.error(linea, detalle ?? {});
   else console.warn(linea, detalle ?? {});
   if (!canales) return;
+  if (nota) {
+    asunto = `${asunto} — ${nota}`;
+    detalle = { ...detalle, retenidas: `Puede haber más: búscalas en los registros de Vercel por ${MARCA}` };
+  }
 
   // Los dos canales van EN PARALELO y ninguno puede tumbar al otro: si el webhook
   // está caído, el correo tiene que salir igual, y al revés. `allSettled` porque
