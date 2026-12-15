@@ -37,8 +37,8 @@ import { BlockList, isIP } from "node:net";
  * LO QUE NO CIERRA, y los textos públicos lo dicen: una página que manda una
  * clave inventada pasa si el CORS del proveedor acepta a cualquiera, que es como
  * venía vLLM hasta la 0.32 (CVE-2026-115917); con rebinding, un GET con ella, y
- * un POST si la página es https, el usuario le abrió su red local y el puerto del
- * gateway está cambiado (un contenedor); y
+ * un POST si la página es https, el usuario le abrió su red local y al gateway se
+ * llega por el reenvío de otro puerto; y
  * un navegador tan viejo que no manda `Origin` en un formulario (Internet
  * Explorer 11, Firefox anterior a la 70), igual que hasta la 1.2.10.
  *
@@ -102,25 +102,30 @@ export function procedenciaAjena(metodo: string | undefined, cabeceras: Incoming
   // HEAD ni gasta ni devuelve contenido, y Claude Code lo usa sin clave para ver si hay alguien.
   if (metodo === "HEAD") return null;
   const origen = cabeceras.origin || undefined;
+  const sitio = cabeceras["sec-fetch-site"] as string | undefined;
   const host = cabeceras.host ? leerUrl(`http://${cabeceras.host}`) : undefined;
   const hostAjeno = host !== undefined && hostPublico(host);
 
   let quien: string | null = null;
   if (origen !== undefined && paginaAjena(origen)) {
     quien = origen === "null" ? 'a web page without an address ("Origin: null")' : `the web page ${leerUrl(origen)?.origin ?? "in an unreadable Origin"}`;
-  } else if (origen === undefined && cabeceras["sec-fetch-site"] === "cross-site" && cabeceras["sec-fetch-dest"] !== "document") {
-    // (`document` sin Origin es el usuario siguiendo un enlace a su gateway: un GET que la otra página no puede leer.)
+  } else if (
+    origen === undefined && sitio === "cross-site" && cabeceras["sec-fetch-dest"] !== "document" && cabeceras["sec-fetch-mode"] !== "cors"
+  ) {
+    // (`document` sin Origin es el usuario siguiendo un enlace a su gateway: un GET que la otra página no puede leer.
+    // `cors` sin Origin es una ventana de Electron con `file://`: una web que pide con `cors` siempre manda su Origin.)
     quien = 'another web site ("Sec-Fetch-Site: cross-site")';
-  } else if (hostAjeno && origen === undefined && (metodo === "GET" || cabeceras["sec-fetch-site"] !== undefined)) {
-    // (Con un Origin que llega hasta aquí no es una web ajena: un editor, una app o una página de esta máquina.)
+  } else if (hostAjeno && origen === undefined && (metodo === "GET" || sitio?.startsWith("same-"))) {
+    // (Con un Origin que llega hasta aquí no es una web ajena: un editor, una app o una página de esta máquina. Y `none` sin
+    // Origin es el proceso principal de Electron: una página manda `same-origin`, `same-site` o `cross-site`.)
     quien = host === null ? "a client with an unreadable Host" : `a client that calls this gateway ${host.hostname}`;
   }
   if (quien === null) return null;
   // No basta con mirar si el Origin y el Host son el mismo nombre: con dos subdominios, la página está en
   // uno y el otro pasa a apuntar aquí con el permiso previo ya contestado por el atacante. Una página https
   // solo puede llamar por http a un nombre público si el usuario le dio en Chrome permiso para su red local, y
-  // entonces el Host trae el puerto de este gateway; el de un túnel, no. Un contenedor con el puerto cambiado
-  // (-p 9000:8402) es lo que queda fuera.
+  // entonces el Host trae el puerto de este gateway; el de un túnel, no. Lo que queda fuera es llegar por un
+  // reenvío de otro puerto (ssh -L, un contenedor).
   const rebinding =
     hostAjeno && origen !== undefined && paginaAjena(origen) &&
     (origen === "null" || /^http:/i.test(origen) || (puerto !== undefined && host?.port === String(puerto)));

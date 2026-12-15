@@ -247,12 +247,13 @@ with a warning that names it, and the flag keeps its default):
                          =1 also forwards requests without a provider key in their headers that
                          come from a web page on the internet or an HTML file opened from disk,
                          and keyless GETs that call the gateway by a public host name (a tunnel,
-                         Tailscale). Off by default: they get a 403. By a public host name, a web
-                         app served over plain http and an HTML file opened from disk need it even
-                         with a key. A page that sends any key, even an invented one, gets through
+                         Tailscale). Off by default: they get a 403. By a public host name, these
+                         need it even with a key: an HTML file opened from disk, a web app served
+                         over plain http, and any public web app if the address it calls ends in
+                         this gateway's own port number. A page that sends any key, even an invented one, gets through
                          if the provider's own CORS allows every site, as vLLM before 0.32 does.
                          Terminals, SDKs, editors, desktop apps, containers and pages served from
-                         this machine (localhost, an IP address, .local, .lan) do not need it.
+                         this machine (localhost, a private IP address, .local) do not need it.
   BVSALA_GATEWAY_COALESCE  =1 enables duplicate-request coalescing (experimental).
   BVSALA_GATEWAY_USAGE_INJECT
                          =1 adds stream_options.include_usage to streamed /v1/chat/completions

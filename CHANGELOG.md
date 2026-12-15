@@ -52,17 +52,21 @@ Upgrade if your server answers several users through the SDK, and pass
     every site, as vLLM before 0.32 does (upgrade it or set its `--allowed-origins`);
   - with DNS rebinding, a GET with an invented key, such as the model list, still goes
     through, and so does a POST if you let that https page into your local network and
-    the gateway runs in a container published on a different port number.
+    the gateway is reached through a different port number (a port forward);
+  - a HEAD request, and a link to the gateway that opens in a tab. Neither spends
+    anything or lets the page read the answer.
 
   Terminals, SDKs, editors, desktop apps, containers, pages served from your machine
-  under localhost, an IP address or a private name (`.local`, `.lan`), and tunnels and
-  reverse proxies that carry your provider key work as before, with these exceptions,
-  which now get a 403:
-  - an HTML file opened from disk without a key;
+  under localhost, a private IP address or a private name (`.local`, `.lan`), and
+  tunnels and reverse proxies that carry your provider key work as before, with these
+  exceptions, which now get a 403:
+  - without a key, an HTML file opened from disk in a browser, or shown by a desktop app
+    that sends `Origin: null` (a macOS web view does, Electron does not);
   - a GET without a key in its headers through a tunnel or Tailscale (the model list
     of Ollama, or of Gemini with `?key=`);
-  - through a public host name, and even with a key, an HTML file opened from disk and
-    a web app served over plain http or on the gateway's own port number.
+  - through a public host name, and even with a key, an HTML file opened from disk, a
+    web app served over plain http, and any public web app if the address it calls ends
+    in the gateway's own port number (publish it on another port, such as 443).
 
   `BVSALA_GATEWAY_ALLOW_ANY_ORIGIN=1` restores the previous behaviour.
 - **The API key no longer follows a redirect to another server.** `AnthropicProvider`,
