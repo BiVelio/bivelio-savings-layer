@@ -11,7 +11,8 @@ const { version } = JSON.parse(readFileSync("node_modules/@bivelio/savings-layer
 for (const orden of ["npx --no-install @bivelio/savings-layer", "npx --no-install bvsala", "bvsala"]) {
   await probar(`${orden} --version`, async () => {
     const { codigo, salida } = await ejecutar(`${orden} --version`);
-    assert.equal(salida.trim(), version);
+    // Una línea, no toda la salida: npm puede colar un aviso suyo por stderr.
+    assert.ok(salida.split(/\r?\n/).includes(version), salida);
     assert.equal(codigo, 0, salida);
     return version;
   });

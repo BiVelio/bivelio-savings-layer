@@ -37,4 +37,8 @@ m = anthropic.messages.create(model="claude-opus-5-5", max_tokens=64, messages=m
 assert m.content[0].text == "hola", m
 medido(m, 12 * 4e-6 + 3 * 20e-6)
 
-print(f"bvsala {bvsala.__version__} · Python {platform.python_version()} · OpenAI (con y sin streaming) y Anthropic, medidos")
+with anthropic.messages.stream(model="claude-opus-5-5", max_tokens=64, messages=mensajes) as s:
+    assert s.get_final_text() == "hola"
+medido(s, 12 * 4e-6 + 3 * 20e-6)
+
+print(f"bvsala {bvsala.__version__} · Python {platform.python_version()} · OpenAI y Anthropic, con y sin streaming, medidos")

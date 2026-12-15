@@ -90,7 +90,7 @@ jobs:
           node orden.mjs "npm i openai @anthropic-ai/sdk"
           if ($LASTEXITCODE -ne 0) { exit 1 }
           node orden.mjs "python -m pip install $python openai anthropic"
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+          if ($LASTEXITCODE -ne 0) { node gateway.mjs; exit 1 } # sin Python, al menos la parte de Node
           node gateway.mjs python
 
       # Windows PowerShell 5.1, no pwsh: solo ahí Add-Type sabe escribir un .exe.
@@ -101,8 +101,8 @@ jobs:
         run: |
           try {
             New-Item -ItemType Directory -Force con-exe, con-shim | Out-Null
-            Add-Type -TypeDefinition (Get-Content -Raw -Encoding UTF8 claude-simulado.cs) -OutputAssembly "$env:APP\con-exe\claude.exe" -OutputType ConsoleApplication
             Set-Content -Encoding Ascii con-shim\claude.cmd '@echo off'
+            Add-Type -TypeDefinition (Get-Content -Raw -Encoding UTF8 claude-simulado.cs) -OutputAssembly "$env:APP\con-exe\claude.exe" -OutputType ConsoleApplication
           } catch {
             Write-Output ("::error title=claude.exe simulado::" + ("$_" -replace '\r?\n', ' '))
             exit 1

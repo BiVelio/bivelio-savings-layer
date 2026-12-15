@@ -33,7 +33,7 @@ export function ejecutar(orden, { segundos = 90, env = process.env } = {}) {
     hijo.stdout.on("data", (d) => (salida += d));
     hijo.stderr.on("data", (d) => (salida += d));
     const reloj = setTimeout(() => {
-      mal(new Error(`${orden} no terminó en ${segundos} s. Lo que dijo:\n${salida}`));
+      mal(new Error(`${orden} no terminó en ${segundos} s. Lo último que dijo:\n${salida.slice(-2500)}`));
       pararArbol(hijo.pid);
     }, segundos * 1000);
     hijo.on("error", mal);
