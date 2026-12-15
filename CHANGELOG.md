@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.2.11 — unreleased — a warning when your Node lacks a security fix, and no more hangs when the coding tool cannot start
+
+### Security
+
+- **The gateway, the wrappers and `bvsala doctor` now tell you when your Node.js
+  is missing a security fix that matters for your API key.** Node 22.23.4, 24.22.1
+  and 26.12.1 (October 2026) fixed the handling of a compromised certificate
+  authority. On earlier releases of those lines, and on every Node 20, someone on
+  your network could pose as your AI provider or savings.bivelio.com and read the
+  API key that goes through the gateway. `bvsala gateway` and the wrappers
+  (`bvsala claude`, …) print one line on stderr with the version to install, and
+  `bvsala doctor` includes it in its report. On release lines that have ended (21,
+  23, 25) the notice only says that they no longer get security fixes. Nothing
+  stops working, nothing is printed on an up-to-date Node, and stdout,
+  `--version`, `--help`, `bvsala mcp` and importing the SDK are unchanged.
+  `BVSALA_SILENCE_NODE_WARNING=1` hides the notice.
+
+### Fixed
+
+- **`bvsala claude` and the other wrappers no longer hang when the installed tool
+  cannot run.** If the program was found but the system could not execute it
+  (damaged, or built for another processor), 1.2.9 and 1.2.10 stayed open forever,
+  and with `--version` they printed a Node stack trace. Now they say so in one
+  line and exit with code 127.
+
+### Changed
+
+- The docs now recommend Node 22.23.4, 24.22.1, 26.12.1 or newer in the same line.
+  Node 20.19 is still the minimum and still works.
+- `bvsala init` names the Node version to install when yours is too old.
+- The package is now built, tested and published with Node 24.24.0. Every pull
+  request still checks that the built package installs, imports and runs its
+  README example on Node 20.19.0.
+
+The Python client has no code changes. It is published as 1.2.11 with the rest
+because its README (the same page as on GitHub and npm) changes.
+
 ## 1.2.10 — 2026-12-15 — prices up to date with Google and OpenAI, retired Gemini Flash models no longer metered
 
 Prices checked again on each provider's official page on 2026-12-15 (catalogue

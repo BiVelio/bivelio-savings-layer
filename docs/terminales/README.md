@@ -146,7 +146,7 @@ detail instead, among others these lines:
 If the Node.js you run it on is missing the October 2026 fix for a compromised
 certificate authority (every Node 20, and 22, 24 and 26 before 22.23.4, 24.22.1
 and 26.12.1), or its line no longer gets security fixes, the gateway and the
-wrappers add one line on stderr and carry on (from the release after 1.2.10):
+wrappers add one line on stderr and carry on (from 1.2.11):
 
 ```
 [bvsala] WARNING: Node 24.22.0 lacks the October 2026 fix for a compromised certificate authority: someone on your network could pose as your AI provider or savings.bivelio.com and read the API key or login token you send. Install the latest Node 24 (24.22.1 or newer). BVSALA_SILENCE_NODE_WARNING=1 hides this notice.
