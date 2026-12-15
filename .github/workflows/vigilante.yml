@@ -331,17 +331,21 @@ jobs:
       # quiero aumentar los Actions ni costes derivados»). Mismo job: no añade
       # ejecuciones. Un sitemap que no se lee, o con menos de 40 páginas (hoy
       # tiene 74), también avisa: su silencio parecería «todo bien».
+      # Sin -L (una página que pasa a redirigir avisa); --retry-all-errors
+      # para que un corte pasajero no mande el correo (un 404 no es error de
+      # curl sin -f: no se reintenta ni se tapa); --compressed para gastar
+      # menos transferencia en Vercel; -g por si una URL trae [ ] o { }.
       - name: Todas las páginas del sitemap de untwice.com responden 200
         if: ${{ !cancelled() }}
         run: |
-          mapa=$(curl -s --max-time 20 --retry 2 https://untwice.com/sitemap.xml) || mapa=""
-          paginas=$(printf '%s' "$mapa" | grep -o '<loc>https://untwice.com/[^<]*</loc>' | sed -e 's/<loc>//' -e 's#</loc>##' | sort -u) || paginas=""
+          mapa=$(curl -s --compressed --max-time 20 --retry 2 --retry-all-errors https://untwice.com/sitemap.xml) || mapa=""
+          paginas=$(printf '%s' "$mapa" | grep -o '<loc>https://untwice.com/[^<]*</loc>' | sed -e 's/<loc>//' -e 's#</loc>##' -e 's/&amp;/\&/g' | sort -u) || paginas=""
           total=$(printf '%s\n' "$paginas" | grep -c '^https://untwice.com/') || total=0
           echo "páginas en el sitemap: $total"
           [ "$total" -ge 40 ] || { echo "::error::el sitemap de untwice.com no se lee o tiene $total páginas (se esperaban 40 o más)"; exit 1; }
           fallos=0
           for url in $paginas; do
-            codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 "$url") || codigo=000
+            codigo=$(curl -s -g --compressed -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 --retry-all-errors "$url") || codigo=000
             [ "$codigo" = "200" ] || { echo "::error::$url devolvió $codigo"; fallos=$((fallos + 1)); }
             sleep 0.2
           done

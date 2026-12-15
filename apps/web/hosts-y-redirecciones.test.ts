@@ -2269,12 +2269,17 @@ describe("el VIGILANTE (.github/workflows/vigilante.yml) vigila desde fuera lo m
     expect(paso).toBeDefined();
     const cuerpo = paso!.split("\n").filter((l) => !l.trim().startsWith("#")).join("\n");
     expect(cuerpo).toContain("https://untwice.com/sitemap.xml");
-    expect(cuerpo).toContain('[ "$total" -ge 40 ]');
-    expect(cuerpo).toContain('[ "$codigo" = "200" ]');
-    expect(cuerpo).toContain('[ "$fallos" -eq 0 ]');
-    // curl sin -L: una página que pasa a redirigir también avisa.
-    expect(cuerpo).not.toMatch(/curl[^\n]*\s-L\b|--location/);
-    expect(cuerpo).not.toMatch(/-X\s*POST|--data|\s-d\s/);
+    expect(cuerpo).toMatch(/\[ "\$total" -ge 40 \] \|\| \{ echo "::error::[^\n]*; exit 1; \}/);
+    expect(cuerpo).toContain('[ "$codigo" = "200" ] || { echo "::error::$url devolvió $codigo"; fallos=$((fallos + 1)); }');
+    expect(cuerpo).toContain("for url in $paginas; do");
+    // La última orden decide el resultado: nada detrás que lo tape.
+    const ordenes = cuerpo.split("\n").map((l) => l.trim()).filter(Boolean);
+    expect(ordenes.at(-1)).toBe('[ "$fallos" -eq 0 ]');
+    expect(cuerpo).not.toMatch(/\|\|\s*true|exit 0|\bhead\b/);
+    // curl sin seguir redirecciones (ni -L suelto ni dentro de -sL / -Ls): una página que pasa a redirigir también avisa.
+    expect(cuerpo).not.toMatch(/curl[^\n]*\s-[a-zA-Z]*L|--location/);
+    // Solo GET.
+    expect(cuerpo).not.toMatch(/-X\s*POST|--request|--data|--json|--form|--upload-file|\s-F\b|\s-d|\s-T\b/);
     // Un solo cron (el de cada 6 h): la vigilancia de untwice.com no añade ejecuciones.
     expect(YML.match(/^\s*- cron:/gm)).toHaveLength(1);
   });
