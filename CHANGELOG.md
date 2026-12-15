@@ -8,7 +8,7 @@ Upgrade if your server answers several users through the SDK, and pass
 ### Security
 
 - **The cache now recognizes personal questions that contain no possessive.** "How
-  much do I owe?", "¿Cuánto debo?", "¿Tengo facturas pendientes?" or "Which plan am
+  much do I owe?", "¿Cuánto debo?", "¿Qué tarifa pago?" or "Which plan am
   I on?" contain no "my", so without a `context.sessionId` two callers could receive
   the same cached answer, or share one call in flight. The policy now recognizes
   first-person questions about the caller's own situation in the twelve languages it
