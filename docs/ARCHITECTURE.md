@@ -89,8 +89,9 @@ answer. The `policy` engine gates every saving:
   `sessionId`, the policy keeps personal questions out of the exact cache and
   singleflight by their wording, in twelve languages (possessives, and the first
   person: "how much do I owe?", "which plan am I on?"). That is a word list: it will
-  miss some, so a server with several users has to pass both. The line between a
-  personal question and a how-to is written in `src/policy/primera-persona.ts`.
+  miss some, so a server with several users has to pass both. With a `sessionId` each
+  session has its own cache, also for generic questions. The line between a personal
+  question and a how-to is written in `src/policy/primera-persona.ts`.
 - Semantic cache is read-only, non-personalized, non-fresh, deterministic-enough
   **and** must pass metadata filters + a verifier + a freshness check + a
   contract-compatibility check. Its headline metric is hit *precision*, not hit

@@ -715,9 +715,10 @@ export interface ModelCascadeReport {
  *
  * A server with several users has to pass `tenantId` and `sessionId` on every
  * call: both are part of every cache key, so one person's answer is never given
- * to another. Without them, all callers share the same cached answers. The layer
- * then keeps out of the cache the requests that look personal ("my order", "how
- * much do I owe?"), but it recognizes them by their words, and some will pass.
+ * to another; each session then has its own cache, for generic questions too.
+ * Without them, all callers share the same cached answers. The layer then keeps
+ * out of the cache the requests that look personal ("my order", "how much do I
+ * owe?"), but it recognizes them by their words, and some will pass.
  */
 export interface RequestContext {
   /** Organization or customer account. Cached answers never cross it. */
