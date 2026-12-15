@@ -42,8 +42,38 @@ Upgrade if your server answers several users through the SDK, and pass
   `--version`, `--help`, `bvsala mcp` and importing the SDK are unchanged.
   `BVSALA_SILENCE_NODE_WARNING=1` hides the notice.
 
+- **Web pages can no longer use your gateway without a provider key.** A request that
+  comes from a page on the internet or from a page without an address (`Origin:
+  null`), or a browser request to the gateway under a public host name, gets a 403 and
+  is not forwarded unless it carries a provider key. A POST from a site that makes its
+  own name resolve to your machine (DNS rebinding) is refused even with a key. This
+  matters for providers that need no key, such as Ollama. What it does not stop: a
+  page that sends an invented key is forwarded if the provider's own CORS allows every
+  site, as vLLM before 0.32 does (upgrade it or set its `--allowed-origins`).
+  Terminals, SDKs, editors, desktop apps, containers, local pages, tunnels and reverse
+  proxies work as before. `BVSALA_GATEWAY_ALLOW_ANY_ORIGIN=1` restores the previous
+  behaviour.
+- **The API key no longer follows a redirect to another server.** `AnthropicProvider`,
+  `GoogleProvider` and `OpenAICompatibleProvider` (batches included) send the key and
+  your custom headers only to the server in `baseUrl`. Redirects within the same
+  server (trailing slash, http to https, Modal's 303 polling) work as before. If the
+  other server answers 401 or 403 because it did not get the key, the error says so
+  and what to change. In a browser, a call with a key that gets a redirect now fails
+  with a clear error, because the browser does not reveal the destination.
+- **The gateway limits the size of a request body.** Above 2200 MB it answers 413 in
+  the provider's error format and stops reading. The default is above the largest
+  single request Anthropic, OpenAI and Gemini document. `BVSALA_GATEWAY_MAX_BODY_MB`
+  changes it; `0` removes the limit.
+- **Windows: a coding tool that is not installed is no longer launched by its bare
+  name**, which Windows looks for in the current folder first. `bvsala <tool>` says it
+  could not be found and exits with 127.
+- **`bvsala skill --project` does not write through a symbolic link that leaves the
+  project.** It says where the link pointed and changes nothing.
+
 ### Fixed
 
+- A WebSocket upgrade to an unreadable path (`//`) no longer leaves the connection
+  open.
 - **`bvsala claude` and the other wrappers no longer hang when the installed tool
   cannot run.** If the program was found but the system could not execute it
   (damaged, or built for another processor), 1.2.9 and 1.2.10 stayed open forever,
