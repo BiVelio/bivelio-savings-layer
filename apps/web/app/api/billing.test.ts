@@ -46,6 +46,7 @@ const hashDe = (clave: string) => createHash("sha256").update(clave).digest("hex
 
 /** Petición de la vía de SESIÓN (sin cabecera de autorización). */
 const peticionSesion = () => new Request("https://savings.bivelio.com/api/license/current");
+const peticionPrueba = () => new Request("https://app.untwice.com/api/license/trial", { method: "POST" });
 /** Registra cada upsert para poder afirmar que la pertenencia SÍ se escribe. */
 const upserts: { tabla: string; fila: unknown }[] = [];
 /** Y cada update (la exención de comisión se escribe con uno). */
@@ -725,7 +726,7 @@ describe("POST /api/license/trial — el 402 dice el motivo, no una frase en ing
     sinAllowList();
     esc.suscripcionActiva = { id: "s1", org_id: ORG_DEL_CLIENTE, status: "incomplete" };
     const { POST } = await import("./license/trial/route.js");
-    const res = await POST();
+    const res = await POST(peticionPrueba());
     expect(res.status).toBe(402);
     const body = (await res.json()) as { code?: string; error?: string };
     expect(body.code).toBe("pago_en_curso");
@@ -737,7 +738,7 @@ describe("POST /api/license/trial — el 402 dice el motivo, no una frase en ing
     sinAllowList();
     esc.suscripcionActiva = null;
     const { POST } = await import("./license/trial/route.js");
-    const res = await POST();
+    const res = await POST(peticionPrueba());
     expect(res.status).toBe(402);
     expect(((await res.json()) as { code?: string }).code).toBe("sin_suscripcion");
   });
@@ -746,7 +747,7 @@ describe("POST /api/license/trial — el 402 dice el motivo, no una frase en ing
     sinAllowList();
     esc.errorSuscripcion = { message: "connection reset" };
     const { POST } = await import("./license/trial/route.js");
-    const res = await POST();
+    const res = await POST(peticionPrueba());
     expect(((await res.json()) as { code?: string }).code).toBe("pago_en_curso");
   });
 });

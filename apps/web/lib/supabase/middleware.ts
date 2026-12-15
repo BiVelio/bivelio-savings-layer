@@ -13,7 +13,7 @@ export async function updateSession(request: NextRequest) {
   if (!authConfigured) return response;
 
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    ...opcionesDeCookie(),
+    ...opcionesDeCookie(undefined, request.nextUrl.protocol === "https:"),
     cookies: {
       getAll() {
         return request.cookies.getAll();

@@ -2035,6 +2035,7 @@
     "yaAceptada": "Diese Einladung wurde bereits verwendet.",
     "otroCorreo": "Diese Einladung gilt für eine andere E-Mail-Adresse. Melde dich mit dem Konto an, an das sie gesendet wurde.",
     "yaEnOtra": "Du gehörst bereits zu einer anderen Organisation. Lass dich zuerst dort entfernen oder verwende ein anderes Konto.",
+    "sinVerificar": "Bestätige zuerst deine E-Mail-Adresse über den Link, den wir dir beim Erstellen des Kontos geschickt haben. Öffne danach diese Einladung erneut.",
     "invitadoA": "Du wurdest eingeladen, <b>{org}</b> beizutreten.",
     "creaTuClave": "Erstelle ein Passwort. Dein Konto wird mit dieser Adresse angelegt.",
     "tuCorreo": "Deine E-Mail",

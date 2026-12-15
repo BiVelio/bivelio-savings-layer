@@ -2035,6 +2035,7 @@
     "yaAceptada": "Esta invitación ya se ha usado.",
     "otroCorreo": "Esta invitación es para otra dirección de correo. Inicie sesión con la cuenta a la que se envió.",
     "yaEnOtra": "Ya pertenece a otra organización. Pida que le saquen de ella primero, o use otra cuenta.",
+    "sinVerificar": "Confirme primero su correo con el enlace que le enviamos al crear la cuenta. Después, vuelva a abrir esta invitación.",
     "invitadoA": "Le han invitado a unirse a <b>{org}</b>.",
     "creaTuClave": "Cree una contraseña para entrar. Su cuenta se crea con esta dirección.",
     "tuCorreo": "Su correo",

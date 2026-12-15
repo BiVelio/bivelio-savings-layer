@@ -64,6 +64,8 @@ vi.mock("@/lib/observabilidad/alerta", () => ({ alertar: async () => {} }));
 
 import { POST } from "./route";
 
+const peticion = () => new Request("https://app.untwice.com/api/license/measure", { method: "POST" });
+
 beforeEach(() => {
   process.env.LICENSE_PRIVATE_KEY = par.privateKey;
   tablas = { org_members: [], organizations: [], licenses: [], subscriptions: [], medir_altas: [] };
@@ -73,13 +75,13 @@ beforeEach(() => {
 describe("alta Medir sin tarjeta", () => {
   it("sin sesión → 401", async () => {
     usuario = null;
-    expect((await POST()).status).toBe(401);
+    expect((await POST(peticion())).status).toBe(401);
   });
 
   it("correo DESECHABLE → 403 disposable_email, y no se crea nada (tampoco con un subdominio)", async () => {
     for (const email of ["ana@mailinator.com", "Ana@X.Guerrillamail.com"]) {
       usuario!.email = email;
-      const res = await POST();
+      const res = await POST(peticion());
       expect(res.status).toBe(403);
       expect(await res.json()).toEqual({ code: "disposable_email" });
     }
@@ -90,7 +92,7 @@ describe("alta Medir sin tarjeta", () => {
 
   it("correo SIN verificar → 403 email_not_verified, y no se crea nada", async () => {
     usuario!.email_confirmed_at = null;
-    const res = await POST();
+    const res = await POST(peticion());
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({ code: "email_not_verified" });
     expect(tablas.licenses).toHaveLength(0);
@@ -98,7 +100,7 @@ describe("alta Medir sin tarjeta", () => {
   });
 
   it("alta → organización → licencia Medir firmada: plan measure, sin features, 5 asientos, que el SDK verifica", async () => {
-    const res = await POST();
+    const res = await POST(peticion());
     expect(res.status).toBe(200);
     const j = (await res.json()) as { token: string; plan: string; seats: number };
     expect(j.plan).toBe("measure");
@@ -117,8 +119,8 @@ describe("alta Medir sin tarjeta", () => {
   });
 
   it("reclamar dos veces devuelve la MISMA licencia (idempotente, sin segunda fila)", async () => {
-    const a = (await (await POST()).json()) as { token: string };
-    const b = (await (await POST()).json()) as { token: string };
+    const a = (await (await POST(peticion())).json()) as { token: string };
+    const b = (await (await POST(peticion())).json()) as { token: string };
     expect(b.token).toBe(a.token);
     expect(tablas.licenses).toHaveLength(1);
   });
@@ -126,7 +128,7 @@ describe("alta Medir sin tarjeta", () => {
   it("la cuenta que ya reclamó Medir para OTRA organización → 409 one_org_per_account", async () => {
     tablas.org_members.push({ org_id: ORG_NUEVA, user_id: USUARIO, role: "owner", created_at: "2026-09-01T00:00:00Z" });
     tablas.medir_altas.push({ user_id: USUARIO, org_id: OTRA_ORG, bloqueada: false });
-    const res = await POST();
+    const res = await POST(peticion());
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({ code: "one_org_per_account" });
     expect(tablas.licenses).toHaveLength(0);
@@ -135,7 +137,7 @@ describe("alta Medir sin tarjeta", () => {
   it("la organización que ya PAGA no recibe una Medir → 409 already_licensed", async () => {
     tablas.org_members.push({ org_id: ORG_NUEVA, user_id: USUARIO, role: "owner", created_at: "2026-09-01T00:00:00Z" });
     tablas.licenses.push({ org_id: ORG_NUEVA, plan: "pro", revoked: false, expires_at: "2099-01-01T00:00:00Z", grace_days: 14 });
-    const res = await POST();
+    const res = await POST(peticion());
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({ code: "already_licensed" });
   });
@@ -143,7 +145,7 @@ describe("alta Medir sin tarjeta", () => {
   it("una organización BLOQUEADA por el operador no se reactiva → 403 measure_blocked", async () => {
     tablas.org_members.push({ org_id: ORG_NUEVA, user_id: USUARIO, role: "owner", created_at: "2026-09-01T00:00:00Z" });
     tablas.medir_altas.push({ user_id: USUARIO, org_id: ORG_NUEVA, bloqueada: true });
-    const res = await POST();
+    const res = await POST(peticion());
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({ code: "measure_blocked" });
     expect(tablas.licenses).toHaveLength(0);
@@ -151,13 +153,13 @@ describe("alta Medir sin tarjeta", () => {
 
   it("un `member` no reclama la credencial de su organización → 403", async () => {
     tablas.org_members.push({ org_id: ORG_NUEVA, user_id: USUARIO, role: "member", created_at: "2026-09-01T00:00:00Z" });
-    expect((await POST()).status).toBe(403);
+    expect((await POST(peticion())).status).toBe(403);
   });
 
   it("sin clave de firma: 503 y ninguna licencia a medias", async () => {
     delete process.env.LICENSE_PRIVATE_KEY;
     delete process.env.LICENSE_PRIVATE_KEY_B64;
-    expect((await POST()).status).toBe(503);
+    expect((await POST(peticion())).status).toBe(503);
     expect(tablas.licenses).toHaveLength(0);
   });
 });

@@ -2035,6 +2035,7 @@
     "yaAceptada": "Aquesta invitació ja s'ha fet servir.",
     "otroCorreo": "Aquesta invitació és per a una altra adreça. Inicia la sessió amb el compte al qual es va enviar.",
     "yaEnOtra": "Ja pertanys a una altra organització. Demana que te'n treguin primer, o fes servir un altre compte.",
+    "sinVerificar": "Confirma primer la teva adreça amb l'enllaç que et vam enviar en crear el compte. Després, torna a obrir aquesta invitació.",
     "invitadoA": "T'han convidat a unir-te a <b>{org}</b>.",
     "creaTuClave": "Crea una contrasenya per entrar. El teu compte es crea amb aquesta adreça.",
     "tuCorreo": "El teu correu",

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { procedenciaDe } from "@/lib/api/origen";
+
 import { Conflicto, FalloDeBase } from "./datos";
 
 /**
@@ -31,14 +33,7 @@ export const noExiste = () => json({ error: "Not found." }, 404);
 export function peticionDeLaConsola(req: Request): boolean {
   const tipo = (req.headers.get("content-type") ?? "").split(";")[0]!.trim().toLowerCase();
   if (tipo !== "application/json") return false;
-  const sitio = req.headers.get("sec-fetch-site");
-  if (sitio !== null) return sitio === "same-origin";
-  const origen = req.headers.get("origin");
-  try {
-    return origen !== null && origen === new URL(req.url).origin;
-  } catch {
-    return false;
-  }
+  return procedenciaDe(req) === "propia";
 }
 
 /** El cuerpo JSON como objeto, o `null`. */

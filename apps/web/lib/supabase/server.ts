@@ -1,5 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import { SUPABASE_ANON_KEY, SUPABASE_URL, opcionesDeCookie } from "./env";
 
@@ -14,9 +14,11 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL, opcionesDeCookie } from "./env";
  */
 export async function createClient() {
   const cookieStore = await cookies();
+  // El protocolo con el que llegó la petición: lo pone Vercel y, en local, Next.js.
+  const porHttps = (await headers()).get("x-forwarded-proto")?.split(",")[0]?.trim() === "https";
   return createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    // Vacío salvo que NEXT_PUBLIC_BVSALA_COOKIE_SESION esté puesta (ver env.ts).
-    ...opcionesDeCookie(),
+    // El nombre, solo si NEXT_PUBLIC_BVSALA_COOKIE_SESION está puesta; `Secure`, por HTTPS (ver env.ts).
+    ...opcionesDeCookie(undefined, porHttps),
     cookies: {
       getAll() {
         return cookieStore.getAll();

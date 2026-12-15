@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { rechazoSiEsDeOtraWeb } from "@/lib/api/origen";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resolverOrgSiExiste } from "@/lib/org/resolver";
@@ -17,6 +18,9 @@ import { unirseAOrganizacion } from "@/lib/org/unirse";
  * pregunta «¿me lo pasas?»— mete en la organización a quien lo pille primero, y
  * según el rol se lleva la licencia firmada de la empresa.
  *
+ * Y EL CORREO, VERIFICADO (APP-08, auditoría del 15-12-2026): uno sin confirmar
+ * es solo lo que alguien escribió en el alta, no prueba que el buzón sea suyo.
+ *
  * Los errores se responden con un mensaje GENÉRICO y el motivo en un código
  * aparte. No se dice «esa invitación es de otra persona» ante un token inventado:
  * eso convertiría la ruta en un oráculo para averiguar qué direcciones tienen
@@ -26,6 +30,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request): Promise<NextResponse> {
+  const ajena = rechazoSiEsDeOtraWeb(req);
+  if (ajena) return ajena;
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -75,6 +82,18 @@ export async function POST(req: Request): Promise<NextResponse> {
     );
   }
   const inv = data as Invitacion;
+
+  // El mismo requisito que Medir y el vale. No deja fuera a nadie que haya
+  // llegado por un camino normal: `registrar` crea la cuenta ya verificada, el
+  // enlace de recuperación y el de acceso la verifican al abrirse, y con
+  // contraseña Supabase no da sesión a una cuenta sin confirmar. Con su correo
+  // (el de su sesión), la pantalla le ofrece salir y entrar otra vez.
+  if (!user.email_confirmed_at) {
+    return NextResponse.json(
+      { error: "Confirm your email address first.", code: "correo_sin_verificar", sesion: user.email ?? null },
+      { status: 403 },
+    );
+  }
 
   // ¿YA ESTÁ EN OTRA ORGANIZACIÓN? Se bloquea, y es una decisión, no una
   // limitación olvidada. Pertenecer a varias es la fase 9 (hace falta un selector
