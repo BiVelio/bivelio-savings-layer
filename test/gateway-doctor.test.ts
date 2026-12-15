@@ -427,6 +427,8 @@ describe("bvsala doctor — jamás contenido, solo rutas", () => {
       // fila retirada (conocida y hoy sin precio) también es IGNORADA.
       ["{ filaDeCatalogo }", "../src/pricing/catalogo.js"],
       ["{ VARIABLE_DE_PRECIOS, describirPrecio, leerFicheroDePrecios, type LecturaDePrecios }", "../src/pricing/precios-del-usuario.js"],
+      // SUM-02 · el aviso de un Node sin arreglos: mira el número de versión y una variable, nada del disco.
+      ["{ avisoDeNode }", "./node-sin-arreglo.js"],
       // 1.2.4 · las frases comunes del paquete: solo texto, y ese módulo no importa nada.
       // Verificación final de la 1.2.4: más la dependencia que trae la clave, partida con enLineas.
       // 1.2.4 · más la frase de la clave de servicio: Medir = sin clave; pago, como la 1.2.3.

@@ -33,7 +33,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24.24.0
       - name: Habilitar pnpm (desde packageManager)
         run: corepack enable
       - run: pnpm install --frozen-lockfile

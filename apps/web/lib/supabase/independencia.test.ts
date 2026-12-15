@@ -44,8 +44,8 @@ function cookieDeSesion(): string {
 
 /**
  * Un WebSocket de pega para el cliente de realtime. supabase-js 2.110.7 lo pide
- * AL CREAR el cliente, aunque nadie abra un canal, y Node 20 (el de la CI,
- * `ci.yml`) no tiene WebSocket global: sin esto `createServerClient` lanza
+ * AL CREAR el cliente, aunque nadie abra un canal, y Node 20 (que
+ * `engines` aún admite) no tiene WebSocket global: sin esto `createServerClient` lanza
  * «Node.js detected but native WebSocket not found». Aquí no se abre ningún
  * canal; si alguien lo intentara, que falle a la vista en vez de ir a la red.
  */

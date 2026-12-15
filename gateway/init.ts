@@ -9,6 +9,7 @@ import {
   enLineas,
   frasePalancasAdaptador,
 } from "./textos-publicos.js";
+import { NODE_RECOMENDADO } from "./node-sin-arreglo.js";
 import { dirname, join, posix } from "node:path";
 
 import {
@@ -412,7 +413,7 @@ export function planear(
 ): Resultado<Plan> {
   const [mayorNode = 0] = partes(entorno.node);
   if (mayorNode < 20) {
-    return { ok: false, mensaje: `Node ${entorno.node} is too old: @bivelio/savings-layer needs Node ≥ 20. Upgrade Node and run init again.` };
+    return { ok: false, mensaje: `Node ${entorno.node} is too old: @bivelio/savings-layer needs Node ≥ 20. Install ${NODE_RECOMENDADO} and run init again.` };
   }
   const avisos: string[] = [];
 

@@ -39,6 +39,8 @@ What it does not cover:
 | 2 | The npm package `@bivelio/savings-layer`, a license key (LICENSE sections 1 and 2) and your provider key. |
 | 3 | A checkout of the repository at `commit`, `pnpm install --frozen-lockfile`, and provider keys. Path 3 runs from source, where the development open mode (`BVSALA_DEV_OPEN=1`) is honoured; the published package does not honour it (see `src/pipeline/config.ts`). |
 
+Node 20 still works, but for paths 2 and 3 use Node 22.23.4, 24.22.1, 26.12.1 or a newer release of those lines: earlier ones, and every Node 20, can accept a false certificate and expose your provider key.
+
 ## 4. Variables for path 3
 
 Keep them in a gitignored file (`.env.bench`), never inline in a shell command or a script you share.

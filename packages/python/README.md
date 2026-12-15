@@ -96,6 +96,9 @@ npx @bivelio/savings-layer claude    # or meter Claude Code through the local ga
 On AI SDK 5, LangChain 0.3, Mastra < 1.68 or `@anthropic-ai/sdk` < 0.103, npm stops with
 `ERESOLVE`: add `--legacy-peer-deps` (the SDK and the gateway work there; that package's adapter does not).
 
+Use an up-to-date Node 22, 24 or 26. Node 20.19 is the minimum and still works, but every Node 20, and 22, 24 and 26
+before 22.23.4, 24.22.1 and 26.12.1, can accept a false certificate and let someone on your network read your API key.
+
 - **Free, with no key.** The open core is the whole savings layer, Apache-2.0. The SDK:
   install it and it saves where your traffic repeats (identical requests, or simultaneous
   ones when the first is not streamed) and, on Anthropic, where your system prompt is long
@@ -998,6 +1001,9 @@ export BVSALA_SEAT_ID=worker-03   # stable per replica; [A-Za-z0-9._:/-], max 12
 
 - **Node ≥ 20.19.** The package is **ESM‑only** (`"type": "module"`); from CommonJS,
   `require()` works on Node 20.19+ and 22.12+.
+- **Recommended: Node 22.23.4, 24.22.1, 26.12.1 or newer in the same line**, which carry the
+  [fix for a compromised certificate authority](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases).
+  Node 20 still works, but it no longer gets security fixes.
 - Framework adapters: `ai` 6 or 7, `@mastra/core` ≥ 1.68 < 2, `langchain` ≥ 1.1 < 2
   with `@langchain/core` ≥ 1.1 < 2, and `@anthropic-ai/sdk` ≥ 0.103 < 2 — optional
   peers, needed only for the adapter you import. `ai` 7 and `@mastra/core` declare
@@ -1077,8 +1083,11 @@ license management. BiVelio hosts no cache.
 ### Requirements
 
 - Python 3.10 or newer.
-- Node.js 20.19 or newer, for the gateway. No keys required: the gateway starts
-  in COMMUNITY mode; `BIVELIO_SERVICE_KEY` (optional) adds the cloud dashboard.
+- Node.js 20.19 or newer, for the gateway; 22.23.4, 24.22.1, 26.12.1 or a newer
+  release of those lines is recommended, because earlier ones and every Node 20
+  can accept a false certificate and expose your provider key. No keys required:
+  the gateway starts in COMMUNITY mode; `BIVELIO_SERVICE_KEY` (optional) adds the
+  cloud dashboard.
 
 ### Install
 

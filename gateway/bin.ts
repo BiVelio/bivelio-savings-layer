@@ -53,6 +53,7 @@ import {
   lineaDeCoalescencia,
 } from "./textos-publicos.js";
 import { leerEnrolamiento, planDeAnillo2, upstreamEsLaCaptura } from "./anillo2.js";
+import { VARIABLE_CALLAR_AVISO_DE_NODE, avisoDeNode } from "./node-sin-arreglo.js";
 import { flagDeUpstream, resolverUpstream } from "./upstream.js";
 import { connect } from "node:net";
 
@@ -310,6 +311,9 @@ with a warning that names it, and the flag keeps its default):
                          was metered), and the full startup detail, like --verbose. Each log
                          line starts with the UTC time and, for Claude Code, ends with the first
                          8 characters of its session id (and of the subagent's id).
+  ${VARIABLE_CALLAR_AVISO_DE_NODE}
+                         =1 hides the notice that the gateway, the wrappers and doctor show when the
+                         Node.js they run on is missing a security fix that matters for your API key.
   CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1  (Claude Code, API key only) your models in /model.
 
 The gateway is open core: it starts with no keys at all (COMMUNITY mode), free, with zero telemetry.
@@ -630,6 +634,12 @@ if (heredado.tipo === "impedimento") {
 }
 /** Lo que el usuario eligió como destino: la variable de bvsala o, sin ella, el base URL que ya tenía. */
 const upstreamDelUsuario = up.upstream ?? (heredado.tipo === "usar" ? heredado.upstream : undefined);
+
+// SUM-02 · un Node sin el arreglo de la autoridad de certificación comprometida:
+// una línea por stderr y se sigue igual. Aquí, con los errores de configuración
+// ya dichos y antes de la primera conexión que lleva una clave (la licencia).
+const avisoNode = avisoDeNode();
+if (avisoNode !== null) console.error(`[bvsala] WARNING: ${avisoNode}`);
 
 // ── LA LICENCIA (ahora OPCIONAL: open core) ───────────────────────────────
 // Antes del envoltorio, del anillo 2 y de cualquier lectura de fichero. Sin

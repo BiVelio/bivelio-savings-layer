@@ -4,7 +4,7 @@ Este runbook es la verja operativa de `@bivelio/persistence-postgres`. El paquet
 
 ## 1. Inventario y migración
 
-Requisitos: Node.js 20.19+, PostgreSQL con `pgvector`, `pg` 8.23.x y una versión compatible de `@bivelio/savings-layer`. Usa un rol de migración distinto del rol de la aplicación. El rol de la aplicación solo necesita lectura/escritura sobre las tablas de `bivelio_savings`.
+Requisitos: Node.js 20.19+ (en producción, 22.23.4, 24.22.1, 26.12.1 o una posterior de esas líneas: las anteriores y todo Node 20 pueden aceptar un certificado falso), PostgreSQL con `pgvector`, `pg` 8.23.x y una versión compatible de `@bivelio/savings-layer`. Usa un rol de migración distinto del rol de la aplicación. El rol de la aplicación solo necesita lectura/escritura sobre las tablas de `bivelio_savings`.
 
 1. Congela las versiones del SDK y del paquete y guarda los artefactos que vas a desplegar.
 2. Haz un backup y comprueba que `CREATE EXTENSION vector` está permitido en la base de destino.

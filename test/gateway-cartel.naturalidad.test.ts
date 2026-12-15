@@ -61,7 +61,9 @@ describe.skipIf(process.platform === "win32")("1.2.9 · el cartel de arranque, c
 
   it("⛔ `bvsala gateway` de fábrica: exactamente DOS líneas (dónde escucha; qué hace y cómo apuntar el terminal); sin jerga, y dice que con suscripción solo mide", async () => {
     caja = cajaLimpia();
-    const p = lanzar(["gateway", "--port", "0"], caja.env());
+    // Con un Node al día: sin el arreglo de seguridad hay además un aviso por
+    // stderr, y ese lo prueba test/node-sin-arreglo.test.ts.
+    const p = lanzar(["gateway", "--port", "0"], caja.env(caja.node("24.22.1")));
     try {
       await p.esperar(/point your terminal at it.*\n/);
       const lineas = (p.stdout() + p.stderr()).split("\n").filter((l) => l.trim() !== "");
