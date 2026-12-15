@@ -538,13 +538,39 @@ function lanzarSinGateway(terminal: typeof comando, args: string[]): Promise<nev
       process.exit(127);
     }
   }
-  const hijo = spawn(bin, args, { stdio: "inherit" });
-  hijo.on("error", (err) => {
-    console.error(`[bvsala ${terminal}] could not launch \`${bin}\`: ${String(err)}. Is it installed and on the PATH?`);
-    process.exit(127);
-  });
-  hijo.on("exit", (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
+  const hijo = lanzarTerminal(terminal, bin, bin, args, process.env, () => process.exit(127));
+  hijo?.on("exit", (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
   return new Promise<never>(() => {});
+}
+
+/**
+ * Lanza el terminal hijo. `spawn` falla de dos maneras: si no encuentra el
+ * binario, avisa por el evento `error`; si lo encuentra pero el sistema no sabe
+ * ejecutarlo (dañado, o de otra CPU: ENOEXEC, EFTYPE en Windows), LANZA en el
+ * acto. Eso último lo recogía la red de seguridad de la 1.2.9 y `bvsala claude`
+ * se quedaba colgado para siempre, con el gateway abierto y sin hijo. Las dos
+ * acaban igual: un mensaje y `salir` (exit 127). Devuelve null si no arrancó.
+ */
+function lanzarTerminal(
+  terminal: string,
+  bin: string,
+  ruta: string,
+  args: string[],
+  env: NodeJS.ProcessEnv,
+  salir: () => void,
+): ChildProcess | null {
+  const fallo = (err: unknown, pista: string): void => {
+    console.error(`[bvsala ${terminal}] could not launch \`${bin}\`: ${String(err)}. ${pista}`);
+    salir();
+  };
+  try {
+    const hijo = spawn(ruta, args, { stdio: "inherit", env });
+    hijo.on("error", (err) => fallo(err, "Is it installed and on the PATH?"));
+    return hijo;
+  } catch (err) {
+    fallo(err, "If the file is damaged or built for another CPU, reinstall it.");
+    return null;
+  }
 }
 if (esEnvoltorio && isChildInfoRequest(resto)) await lanzarSinGateway(comando, resto);
 
@@ -1004,13 +1030,11 @@ if (envoltorio && esEnvoltorio) {
     comando === "codex" && heredado.tipo === "usar"
       ? { ...final.env, OPENAI_BASE_URL: `http://127.0.0.1:${arranque.puerto}/v1` }
       : final.env;
-  const hijo = spawn(binAEjecutar, final.args, { stdio: "inherit", env: { ...process.env, ...envDelHijo } });
-  hijoDelEnvoltorio = hijo;
-  hijo.on("error", (err) => {
-    console.error(`[bvsala ${comando}] could not launch \`${final.bin}\`: ${String(err)}. Is it installed and on the PATH?`);
+  const hijo = lanzarTerminal(comando, final.bin, binAEjecutar, final.args, { ...process.env, ...envDelHijo }, () => {
     void arranque.cerrar().then(() => process.exit(127));
   });
-  hijo.on("exit", (code, signal) => {
+  hijoDelEnvoltorio = hijo;
+  hijo?.on("exit", (code, signal) => {
     // El terminal ya soltó la pantalla: es el momento de decir lo que el log
     // callado del envoltorio no pudo (tráfico degradado, degradacion.ts).
     imprimirResumenes();
