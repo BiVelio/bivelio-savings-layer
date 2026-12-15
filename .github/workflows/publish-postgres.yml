@@ -29,8 +29,8 @@ jobs:
           --health-timeout=5s
           --health-retries=12
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24.24.0 # la misma que ci.yml
       - run: corepack enable
@@ -38,7 +38,7 @@ jobs:
       - run: pnpm install --frozen-lockfile --dir apps/web
       - run: pnpm run build:all
       - run: pnpm run typecheck:all
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - run: 'python -m pip install --require-hashes --only-binary :all: -r packages/python/requirements-ci.txt'
@@ -91,7 +91,7 @@ jobs:
           VERSION="$(node -p "require('./packages/persistence-postgres/package.json').version")"
           H="$(node -e 'process.stdout.write(require("crypto").createHash("sha512").update(require("fs").readFileSync(process.argv[1])).digest("hex"))' "paquete/bivelio-persistence-postgres-$VERSION.tgz")"
           echo "sha512=$H" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: paquete-postgres
           path: paquete/
@@ -107,11 +107,11 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           sparse-checkout: benchmarks/banco-semanal/puerta.ts
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
       - name: El último banco semanal está verde, es de este commit y tiene 8 días o menos
@@ -133,11 +133,11 @@ jobs:
     outputs:
       publicado: ${{ steps.publicar.outputs.publicado }}
     steps:
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: paquete-postgres
           path: paquete
@@ -193,7 +193,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: paquete-postgres
           path: paquete
