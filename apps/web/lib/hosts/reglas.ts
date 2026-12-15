@@ -27,10 +27,12 @@ import { locales } from "@/i18n/config";
  *  1. EN app.untwice.com (siempre, pero solo en ese host): la portada lleva al
  *     acceso —o al panel, si el navegador trae una cookie de sesión—, y las
  *     páginas públicas (y /llms.txt y /llms-full.txt) llevan, con 307, a su
- *     gemela de untwice.com (la de la regla 3); si alguna volviera a esperar a
- *     su gemela, a la misma ruta de savings.bivelio.com. Las páginas de cuenta, la API y
- *     los ficheros se sirven. Ahí no hay portada: los enlaces «al inicio» de
- *     sus páginas salen al sitio público (`enlaceEnElHostDeCuentas`).
+ *     gemela de untwice.com (la de la regla 3); una guía que no está
+ *     publicada, al índice de guías de untwice.com en su idioma; si alguna
+ *     volviera a esperar a su gemela, a la misma ruta de savings.bivelio.com.
+ *     Las páginas de cuenta, la API y los ficheros se sirven. Ahí no hay
+ *     portada: los enlaces «al inicio» de sus páginas salen al sitio público
+ *     (`enlaceEnElHostDeCuentas`).
  *  2. LA FASE 3A, detrás de un interruptor APAGADO por defecto
  *     (`BVSALA_CUENTAS_EN_APP_UNTWICE=1`): en savings.bivelio.com y en la copia
  *     de Vercel, las páginas de cuenta y `/auth/callback` llevan a la misma ruta
@@ -177,7 +179,36 @@ const PUBLICAS_EXACTAS: ReadonlySet<string> = new Set([
   "paper",
   "migrate-to-0.5",
   "kit",
+  // Las cuatro de `SOLO_EN_EL_SITIO_PUBLICO` (abajo): la app no las tiene.
+  "startups",
+  "partners",
+  "repeat-check",
+  "legal",
 ]);
+
+/**
+ * LAS PÁGINAS PÚBLICAS QUE SOLO EXISTEN EN untwice.com (W3, auditoría del
+ * 15-12-2026). La app NO tiene página para ellas: hasta este cambio,
+ * `/{L}/startups`, `/{L}/partners`, `/{L}/repeat-check` y `/{L}/legal` daban
+ * el 404 de la app en savings.bivelio.com y en app.untwice.com, mientras
+ * /pricing y /kit llevaban a untwice.com. Ahora van a su gemela como las demás
+ * públicas (fila en `GEMELAS`): 308 de un día desde savings y su copia, 307
+ * desde app.untwice.com, con el mismo reparto de idiomas (en, es, ca y fr a la
+ * suya; los otros ocho, a la inglesa) y, sin idioma, a la gemela sin idioma,
+ * que elige el idioma allí.
+ *
+ * Comprobado con GET el 15-12-2026: /{en,es,ca,fr}/{startups,partners,
+ * repeat-check,legal}/ dan 200 en untwice.com; sin la barra final, 308 a la de
+ * barra (la forma de `servidaDe` de UnTwice: con barra, salvo un último
+ * segmento con extensión); y /startups/, /partners/, /repeat-check/ y /legal/
+ * sin idioma responden 307 a /es/… con `Accept-Language: es` y a /en/… con
+ * `Accept-Language: de`.
+ *
+ * La comparación es EXACTA: `startups/solicitar/<token>` (el formulario de una
+ * comunidad, de la app) y `/dashboard/startups` siguen siendo de cuenta, y
+ * `/{L}/startups/<otra-cosa>` no es ninguna página (el 404 propio).
+ */
+export const SOLO_EN_EL_SITIO_PUBLICO: ReadonlySet<string> = new Set(["startups", "partners", "repeat-check", "legal"]);
 
 /** Las imágenes que Next sirve por convención en cualquier carpeta de página. */
 const IMAGENES_DE_METADATOS: ReadonlySet<string> = new Set(["opengraph-image", "twitter-image"]);
@@ -253,7 +284,8 @@ function leerRuta(pathname: string): { idioma: string | null; resto: string[] | 
  * Los idiomas en que untwice.com tiene las gemelas de las páginas públicas.
  * Comprobado con GET el 11-12-2026: /{en,es,ca,fr}/ y sus how-it-works/,
  * benchmarks/, guides/, las 7 guías, paper/, kit/, pricing/, privacy/ y
- * migrate-to-0.5 dan 200 (las guías, desde UnTwice #17); /de/ da 404.
+ * migrate-to-0.5 dan 200 (las guías, desde UnTwice #17); /de/ da 404. El
+ * 15-12-2026, también sus startups/, partners/, repeat-check/ y legal/ (W3).
  * Los otros ocho idiomas de la app (de, id, it, nl, pl, pt, tr, vi) van a la
  * inglesa (plan §3.3).
  */
@@ -289,6 +321,11 @@ const GEMELAS: ReadonlyMap<string, string> = new Map([
   ["paper", "paper/"],
   ["migrate-to-0.5", "migrate-to-0.5"],
   ["kit", "kit/"],
+  // Las que solo existen en untwice.com (`SOLO_EN_EL_SITIO_PUBLICO`, W3).
+  ["startups", "startups/"],
+  ["partners", "partners/"],
+  ["repeat-check", "repeat-check/"],
+  ["legal", "legal/"],
 ]);
 
 /*
@@ -369,7 +406,9 @@ export const FICHEROS_CON_GEMELA: ReadonlySet<string> = new Set(["/llms.txt", "/
 /**
  * Las guías publicadas (app/[locale]/guides/lista.ts, la única lista). Solo
  * ellas se mudan: `/{L}/guides/{otra-cosa}` es el 404 de savings y se queda
- * ahí, en vez de mandarlo con un 308 de un día a un 404 de untwice.com.
+ * ahí, en vez de mandarlo con un 308 de un día a un 404 de untwice.com. En
+ * app.untwice.com, que no tiene guías, va con 307 al índice de guías de
+ * untwice.com (`indiceDeGuiasParaUnaGuiaSinGemela`).
  */
 const GUIAS_PUBLICADAS: ReadonlySet<string> = new Set(GUIAS.map((g) => g.slug));
 
@@ -486,6 +525,28 @@ export function gemelaEnElSitioPublico(pathname: string, search: string, esperan
   return fila === null || esperan.has(fila.pagina) ? null : fila.gemela + search;
 }
 
+/**
+ * EN app.untwice.com, UNA GUÍA QUE NO ESTÁ PUBLICADA (`/{L}/guides/<otra-cosa>`,
+ * app-H10, auditoría del 15-12-2026): el índice de guías de untwice.com en su
+ * idioma (la gemela de `/{L}/guides`: en, es, ca y fr a la suya, los demás a la
+ * inglesa; sin idioma, el índice sin idioma, que elige el idioma allí), con la
+ * consulta. Hasta este cambio iba con 307 a la misma ruta de
+ * savings.bivelio.com, que da su 404: un salto a un dominio que se retira para
+ * acabar en nada (GET, 15-12-2026: /es/guides/no-existe y
+ * /es/guides/primeros-pasos). Así lo hace también untwice.com con su guía no
+ * publicada (/guias/primeros-pasos/ → /{L}/guides/).
+ *
+ * `null` si la ruta no es una guía sin gemela (cualquier otra pública tiene
+ * fila en `GEMELAS`) o si el índice volviera a esperar a su gemela: entonces,
+ * lo de siempre (la misma ruta de savings). En savings.bivelio.com y su copia
+ * no cambia nada: la guía que no existe es su 404, sin el 308 de un día.
+ */
+function indiceDeGuiasParaUnaGuiaSinGemela(pathname: string, idioma: string | null, search: string, esperan: { has(pagina: string): boolean }): string | null {
+  const resto = leerRuta(pathname).resto;
+  if (resto === null || resto.length !== 2 || resto[0] !== "guides" || filaDeLaMudanza(pathname) !== null) return null;
+  return gemelaEnElSitioPublico(idioma ? `/${idioma}/guides` : "/guides", search, esperan);
+}
+
 /** El idioma de la gemela: el mismo si untwice.com lo tiene; si no, o sin idioma, el inglés. */
 function idiomaDeLaGemela(idioma: string | null | undefined): string {
   return idioma && IDIOMAS_DE_LAS_GEMELAS.includes(idioma) ? idioma : "en";
@@ -593,13 +654,17 @@ export function decidir({
     }
     // Las públicas, a donde vivan: las que se han mudado (fase 4: desde el
     // 11-12-2026, todas, /pricing y /privacy incluidas), directas a su gemela
-    // de untwice.com (sin pasar por savings: un salto). Lo que no tiene gemela
-    // (una guía que no está publicada) y lo que volviera a esperarla
-    // (`ESPERAN_A_SU_GEMELA`, hoy vacía), a la misma ruta de savings, como
-    // desde la fase 1. Con 307 en los dos casos (plan §3.2): este host no se
-    // indexa y nada se guarda.
+    // de untwice.com (sin pasar por savings: un salto). Una guía que no está
+    // publicada, al índice de guías (`indiceDeGuiasParaUnaGuiaSinGemela`). Lo
+    // que volviera a esperar a su gemela (`ESPERAN_A_SU_GEMELA`, hoy vacía), a
+    // la misma ruta de savings, como desde la fase 1. Con 307 en todos los
+    // casos (plan §3.2): este host no se indexa y nada se guarda.
     if (clase === "publica") {
-      return { tipo: "redirigir", destino: gemelaEnElSitioPublico(pathname, search, esperan) ?? `https://${HOST_SAVINGS}${pathname}${search}` };
+      const destino =
+        gemelaEnElSitioPublico(pathname, search, esperan) ??
+        indiceDeGuiasParaUnaGuiaSinGemela(pathname, idioma, search, esperan) ??
+        `https://${HOST_SAVINGS}${pathname}${search}`;
+      return { tipo: "redirigir", destino };
     }
     // /llms.txt y /llms-full.txt, igual y también con 307: a los de
     // untwice.com (si volvieran a esperar a su gemela, a los de savings).

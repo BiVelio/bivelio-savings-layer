@@ -25,6 +25,11 @@ on:
 jobs:
   vigilar:
     runs-on: ubuntu-latest
+    # Lo mínimo: los curl no usan el token. Solo el último paso lo usa, para
+    # reactivar este mismo workflow (`actions: write`; ver ese paso). Al
+    # declararlo, el resto de permisos del GITHUB_TOKEN queda en `none`.
+    permissions:
+      actions: write
     steps:
       # EL ORDEN DE LOS PASOS, Y POR QUÉ CADA UNO CORRE AUNQUE FALLE OTRO
       # (11-12-2026).
@@ -82,7 +87,16 @@ jobs:
       # de la migración, §2 A y B): una redirección pierde la clave por el
       # camino y, a las 72 h, el producto del cliente deja de funcionar. Se
       # exige el código de siempre Y que no haya ningún destino.
-      - name: La API de licencias, las revocaciones y la sonda de firma no redirigen
+      #
+      # Desde el 15-12-2026 (app-H11 y V4), TODA la «API que no se mueve
+      # nunca» (MAPA.md de UnTwice): también /api/org/entitlements (401 sin
+      # credencial) y /api/metering/verification (405 a un GET), que estaban en
+      # la lista y nadie miraba; el webhook de Stripe y el envío de los correos
+      # de acceso (405 a un GET: solo aceptan POST); y lo que enlazan los
+      # correos ya enviados (los dos logos de /correo/) y las páginas de
+      # benchmarks de untwice.com (un informe de /benchmarks/data/). Todo con
+      # GET: ningún POST nuevo.
+      - name: La API de licencias, las revocaciones, la sonda de firma y el resto de lo que no se mueve no redirigen
         if: ${{ !cancelled() }}
         run: |
           fallos=0
@@ -91,9 +105,16 @@ jobs:
             echo "$1: «$lectura» (se espera «$2 », sin destino)"
             [ "$lectura" = "$2 " ] || { echo "::error::https://savings.bivelio.com$1 devolvió «$lectura»; se esperaba $2 sin redirección"; fallos=1; }
           }
-          sin_redireccion /api/license/current   401
-          sin_redireccion /licenses/revocations  200
-          sin_redireccion /api/health/signing    200
+          sin_redireccion /api/license/current       401
+          sin_redireccion /licenses/revocations      200
+          sin_redireccion /api/health/signing        200
+          sin_redireccion /api/org/entitlements      401
+          sin_redireccion /api/metering/verification 405
+          sin_redireccion /api/stripe/webhook        405
+          sin_redireccion /api/auth/correo           405
+          sin_redireccion /correo/untwice-logo.png   200
+          sin_redireccion /correo/logo-savings.png   200
+          sin_redireccion /benchmarks/data/2026-09-28/gsm8k-0431.json 200
           exit $fallos
 
       # Que los candados sigan cerrados. Un 200 aquí significaría que el ingest
@@ -114,6 +135,7 @@ jobs:
           comprobar "cron de cierre"     https://savings.bivelio.com/api/cron/cierre-extractos   GET  401
           comprobar "cron de facturación" https://savings.bivelio.com/api/cron/facturar-extractos GET  401
           comprobar "cron de retención"  https://savings.bivelio.com/api/cron/retencion          GET  401
+          comprobar "cron de asientos"   https://savings.bivelio.com/api/cron/cobrar-asientos    GET  401
           exit $fallos
 
       # ─── La mudanza a untwice.com ─────────────────────────────────────────
@@ -214,6 +236,16 @@ jobs:
       #    (`elige_idioma`) tiene que pasar ANTES de fusionar el cambio de
       #    savings que manda ahí; la de savings (`salto_de_un_dia`), después
       #    de desplegarlo.
+      #  - LAS CUATRO QUE SOLO EXISTEN EN untwice.com (W3, 15-12-2026):
+      #    /startups, /partners, /repeat-check y /legal. La app no tiene esas
+      #    páginas; hasta ese día daban su 404 en savings y en app.untwice.com.
+      #    Una fila `mudada` por página (en, es, uno de los ocho que van a la
+      #    inglesa, y fr), y las cuatro también desde app.untwice.com
+      #    (`desde_app`).
+      #  - `desde_app RUTA GEMELA`: en https://app.untwice.com, EXACTAMENTE
+      #    307 hacia GEMELA (ese host no guarda nada: no hay caducidad que
+      #    mirar), y GEMELA en 200. Incluye una guía que no existe, que va al
+      #    índice de guías en su idioma (app-H10; antes, a un 404 de savings).
       - name: Una muestra de la fase 4 va a su gemela EXACTA de untwice.com (y la gemela responde), o se sirve en savings mientras la espera
         if: ${{ !cancelled() }}
         run: |
@@ -237,6 +269,13 @@ jobs:
           mudanza() { salto_de_un_dia "$1" "$2"; responde "$2"; }
           mudada() { mudanza "https://savings.bivelio.com$1" "$2"; }
           mudada_en_la_copia() { mudanza "https://bivelio-savings-web.vercel.app$1" "$2"; }
+          # desde_app RUTA GEMELA: en app.untwice.com, EXACTAMENTE 307 hacia GEMELA, y GEMELA en 200.
+          desde_app() {
+            lectura=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 --retry 2 "https://app.untwice.com$1") || lectura="000"
+            echo "app.untwice.com$1: $lectura"
+            [ "$lectura" = "307 $2" ] || { echo "::error::https://app.untwice.com$1 devolvió «$lectura»; se esperaba 307 hacia $2"; fallos=1; }
+            responde "$2"
+          }
           # elige_idioma GEMELA: GEMELA, sin idioma en untwice.com, elige el idioma: con Accept-Language: es,
           # 307 hacia la española (GEMELA con es/ delante de la cola), que responde 200.
           elige_idioma() {
@@ -265,6 +304,10 @@ jobs:
           mudada /es/pricing                          https://untwice.com/es/pricing/
           mudada /it/privacy                          https://untwice.com/en/privacy/
           mudada /llms.txt                            https://untwice.com/llms.txt
+          mudada /en/startups                         https://untwice.com/en/startups/
+          mudada /es/partners                         https://untwice.com/es/partners/
+          mudada /pt/repeat-check                     https://untwice.com/en/repeat-check/
+          mudada /fr/legal                            https://untwice.com/fr/legal/
           mudada_en_la_copia /es                      https://untwice.com/es/
           sin_idioma /how-it-works                    https://untwice.com/how-it-works/
           sin_idioma /benchmarks                      https://untwice.com/benchmarks/
@@ -272,4 +315,76 @@ jobs:
           sin_idioma /migrate-to-0.5                  https://untwice.com/migrate-to-0.5
           sin_idioma /pricing                         https://untwice.com/pricing/
           sin_idioma /privacy                         https://untwice.com/privacy/
+          desde_app /es/startups                      https://untwice.com/es/startups/
+          desde_app /ca/partners                      https://untwice.com/ca/partners/
+          desde_app /en/repeat-check                  https://untwice.com/en/repeat-check/
+          desde_app /de/legal                         https://untwice.com/en/legal/
+          desde_app /es/guides/no-existe              https://untwice.com/es/guides/
           exit $fallos
+
+      # ─── Todo untwice.com (V3, 15-12-2026) ────────────────────────────────
+      #
+      # Cada página del sitemap de untwice.com responde 200, sin redirección:
+      # si un despliegue, el dominio o la configuración de Vercel rompen una
+      # página, llega el correo. Va aquí y no en el repo de UnTwice porque ese
+      # es privado y sus minutos cuestan (decisión del CEO del 15-12-2026: «no
+      # quiero aumentar los Actions ni costes derivados»). Mismo job: no añade
+      # ejecuciones. Un sitemap que no se lee, o con menos de 40 páginas (hoy
+      # tiene 74), también avisa: su silencio parecería «todo bien».
+      # Sin -L (una página que pasa a redirigir avisa); --retry-all-errors
+      # para que un corte pasajero no mande el correo (un 404 no es error de
+      # curl sin -f: no se reintenta ni se tapa); --compressed para gastar
+      # menos transferencia en Vercel; -g por si una URL trae [ ] o { }.
+      - name: Todas las páginas del sitemap de untwice.com responden 200
+        if: ${{ !cancelled() }}
+        run: |
+          mapa=$(curl -s --compressed --max-time 20 --retry 2 --retry-all-errors https://untwice.com/sitemap.xml) || mapa=""
+          paginas=$(printf '%s' "$mapa" | grep -o '<loc>https://untwice.com/[^<]*</loc>' | sed -e 's/<loc>//' -e 's#</loc>##' -e 's/&amp;/\&/g' | sort -u) || paginas=""
+          total=$(printf '%s\n' "$paginas" | grep -c '^https://untwice.com/') || total=0
+          echo "páginas en el sitemap: $total"
+          [ "$total" -ge 40 ] || { echo "::error::el sitemap de untwice.com no se lee o tiene $total páginas (se esperaban 40 o más)"; exit 1; }
+          fallos=0
+          for url in $paginas; do
+            codigo=$(curl -s -g --compressed -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 --retry-all-errors "$url") || codigo=000
+            [ "$codigo" = "200" ] || { echo "::error::$url devolvió $codigo"; fallos=$((fallos + 1)); }
+            sleep 0.2
+          done
+          echo "páginas que no responden 200: $fallos de $total"
+          [ "$fallos" -eq 0 ]
+
+      # MANTENERLO ENCENDIDO (I10, 15-12-2026). El repo es PÚBLICO, y en un repo
+      # público GitHub DESACTIVA los workflows programados tras 60 días sin
+      # actividad en el repo (documentación de GitHub, «Disable and enable
+      # workflows»). Este es la única vigilancia de fuera de la API de
+      # licencias: con un mantenimiento mínimo (sin commits) dejaría de correr
+      # en silencio, y su silencio parecería «todo bien».
+      #
+      # El 1 y el 15 de cada mes (UTC), y al lanzarlo a mano, se reactiva a sí
+      # mismo con la API (`gh workflow enable`), que pide `actions: write`
+      # (arriba, el único permiso del trabajo). Dos veces al mes deja margen
+      # aunque GitHub se salte alguna ejecución programada. Es el método «por
+      # API» de la acción comunitaria keepalive-workflow. INFERIDO, NO
+      # COMPROBADO: GitHub no documenta que reactivar un workflow ya activo
+      # reinicie el contador de los 60 días, y aquí nunca han pasado 60 días
+      # sin commits. Solo se reactiva ESTE workflow: reactivar otros desharía
+      # un apagado hecho a propósito. Si la llamada falla tres veces, el
+      # trabajo acaba en rojo y llega el correo, como con cualquier otro fallo.
+      - name: El vigilante sigue encendido (el 1 y el 15 de cada mes se reactiva a sí mismo; repo público)
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dia=$(date -u +%d)
+          if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] && [ "$dia" != "01" ] && [ "$dia" != "15" ]; then
+            echo "Hoy es día $dia: se reactiva el 1 y el 15 de cada mes, o al lanzarlo a mano."
+            exit 0
+          fi
+          for intento in 1 2 3; do
+            if gh workflow enable vigilante.yml --repo "$GITHUB_REPOSITORY"; then
+              echo "vigilante.yml reactivado (intento $intento)."
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::No se pudo reactivar vigilante.yml: en un repo público y sin commits, GitHub lo apagaría a los 60 días."
+          exit 1

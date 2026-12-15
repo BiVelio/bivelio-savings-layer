@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 
+import { soloAcepta } from "@/lib/api/respuestas";
 import { loadPrivateKey, signCompact } from "@/lib/license/sign";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -19,6 +20,11 @@ import { alertar } from "@/lib/observabilidad/alerta";
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+// Lo que no es POST (un navegador, curl, un GET por error): 405 con `Allow` y un
+// cuerpo JSON, no el 405 vacío de Next.js (app-H8, lib/api/respuestas.ts).
+const { noPermitido, opciones } = soloAcepta("POST");
+export { noPermitido as GET, noPermitido as PUT, noPermitido as PATCH, noPermitido as DELETE, opciones as OPTIONS };
 
 const LICENSE_HEADER = { alg: "EdDSA", typ: "BVL", v: 1 } as const;
 const ISSUE_DAYS = 90; // internal/pilot window; revoke early via /api/license/revoke

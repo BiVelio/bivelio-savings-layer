@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { soloAcepta } from "@/lib/api/respuestas";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
 import { resolverOrgDelUsuario } from "@/lib/org/resolver";
@@ -42,6 +43,11 @@ import { alertar } from "@/lib/observabilidad/alerta";
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+// Lo que no es POST (un navegador, curl, un GET por error): 405 con `Allow` y un
+// cuerpo JSON, no el 405 vacío de Next.js (app-H8, lib/api/respuestas.ts).
+const { noPermitido, opciones } = soloAcepta("POST");
+export { noPermitido as GET, noPermitido as PUT, noPermitido as PATCH, noPermitido as DELETE, opciones as OPTIONS };
 
 const SIN_CACHE = { "Cache-Control": "no-store" } as const;
 const json = (cuerpo: unknown, status: number) => NextResponse.json(cuerpo, { status, headers: SIN_CACHE });

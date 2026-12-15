@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { after, NextResponse } from "next/server";
 
+import { soloAcepta } from "@/lib/api/respuestas";
 import {
   degradarReferencias,
   leerInterruptorReferenciaComoEstimado,
@@ -32,6 +33,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+// Lo que no es POST (un navegador, curl, un GET por error): 405 con `Allow` y un
+// cuerpo JSON, no el 405 vacío de Next.js (app-H8, lib/api/respuestas.ts).
+const { noPermitido, opciones } = soloAcepta("POST");
+export { noPermitido as GET, noPermitido as PUT, noPermitido as PATCH, noPermitido as DELETE, opciones as OPTIONS };
 
 function bearer(authorization: string | null): string | null {
   if (!authorization || !authorization.startsWith("Bearer ")) return null;
