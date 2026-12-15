@@ -101,7 +101,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20.19.5
+          node-version: 24.24.0 # la misma que ci.yml
       - name: Enable pnpm (from packageManager)
         run: corepack enable
       - run: pnpm install --frozen-lockfile
@@ -302,7 +302,7 @@ jobs:
       publicado: ${{ steps.publicar.outputs.publicado }}
     steps:
       # Node 24 para el trusted publishing (Node >= 22.14.0). El build y los
-      # tests siguen en Node 20, en el trabajo de arriba, como ci.yml.
+      # tests van en el trabajo de arriba, con la misma versión que ci.yml.
       - uses: actions/setup-node@v4
         with:
           node-version: 24

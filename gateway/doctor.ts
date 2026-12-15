@@ -4,6 +4,7 @@ import { delimiter, join } from "node:path";
 
 import { filaDeCatalogo } from "../src/pricing/catalogo.js";
 import { VARIABLE_DE_PRECIOS, describirPrecio, leerFicheroDePrecios, type LecturaDePrecios } from "../src/pricing/precios-del-usuario.js";
+import { avisoDeNode } from "./node-sin-arreglo.js";
 import { FRASE_CLAVE_DE_SERVICIO_Y_PALANCAS, FRASE_DEPENDENCIA_GATEWAY, FRASE_PALANCAS_GATEWAY, GUIA_CLAUDE_CODE_A_MANO, GUIA_INDICE, GUIA_PRECIOS_A_MANO, LO_QUE_ANADE_LA_NUBE, enLineas } from "./textos-publicos.js";
 
 /**
@@ -53,6 +54,8 @@ export interface OpcionesDoctor {
   sondear?: (origen: string) => Promise<ResultadoDeSonda>;
   /** Lector del fichero de precios; por defecto `leerFicheroDePrecios`. */
   leerPrecios?: (ruta: string) => LecturaDePrecios;
+  /** La versión de Node a juzgar; por defecto la que ejecuta el doctor. */
+  node?: string;
 }
 
 /** Lo que contestó un origen local: un gateway bvsala, otra cosa, o nadie. */
@@ -168,6 +171,13 @@ export function diagnosticoDePrecios(env: NodeJS.ProcessEnv, leer: (ruta: string
   if (l.modelos.size === 0 && l.errores.length === 0) lineas.push("  (no models in it)");
   lineas.push("  Exact model ids only; read once per gateway run (restart it after editing); nothing is downloaded or sent.", "");
   return lineas;
+}
+
+/** Las líneas del doctor sobre un Node sin arreglos de seguridad (vacío si está al día). */
+export function diagnosticoDeNode(version: string, env: NodeJS.ProcessEnv): string[] {
+  const aviso = avisoDeNode(version, env);
+  if (aviso === null) return [];
+  return [...enLineas(`⚠ ${aviso}`, 112).map((l, i) => (i === 0 ? l : `  ${l}`)), ""];
 }
 
 interface Contexto {
@@ -625,6 +635,7 @@ export async function doctor(puerto: number, opts: OpcionesDoctor = {}): Promise
   const detectados: string[] = [];
   // Lo que puede dejar al usuario sin terminal va ARRIBA, antes de las recetas.
   const delEntorno = [
+    ...diagnosticoDeNode(opts.node ?? process.versions.node, env),
     ...(await diagnosticoDeBaseUrl(env, opts.sondear ?? ((o) => sondearGateway(o)))),
     ...diagnosticoDePrecios(env, opts.leerPrecios ?? leerFicheroDePrecios),
   ];

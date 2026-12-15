@@ -143,6 +143,18 @@ detail instead, among others these lines:
 [bvsala gateway] savings levers (community mode: free, no key needed): cache TTL tuning is the only one ON by default and it only acts on Anthropic API-key traffic that asks for the 1-hour cache - on a Claude or ChatGPT subscription the default lever changes nothing and this run only measures · BVSALA_GATEWAY_ELISION=0 turns it off · opt-in: BVSALA_GATEWAY_SIBLING_MODEL=1, BVSALA_GATEWAY_EFFORT=low|medium · context elision dials OFF (BVSALA_GATEWAY_DIALES_ELISION=1 turns them on)
 ```
 
+If the Node.js you run it on is missing the October 2026 fix for a compromised
+certificate authority (every Node 20, and 22, 24 and 26 before 22.23.4, 24.22.1
+and 26.12.1), or its line no longer gets security fixes, the gateway and the
+wrappers add one line on stderr and carry on (from the release after 1.2.10):
+
+```
+[bvsala] WARNING: Node 24.22.0 lacks the October 2026 fix for a compromised certificate authority: someone on your network could pose as your AI provider or savings.bivelio.com and read the API key or login token you send. Install the latest Node 24 (24.22.1 or newer). BVSALA_SILENCE_NODE_WARNING=1 hides this notice.
+```
+
+The fix is to update Node; `bvsala doctor` reports the same, and
+`BVSALA_SILENCE_NODE_WARNING=1` hides it in both.
+
 With `BIVELIO_SERVICE_KEY` the license is collected automatically (a `license:
 PRO, active until …` line) and the last line reads `metering: ON`. If something
 does not start (it exits with code 1), the message says exactly what is missing:

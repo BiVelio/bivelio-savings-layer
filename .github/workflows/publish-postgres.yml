@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20.19.5
+          node-version: 24.24.0 # la misma que ci.yml
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm install --frozen-lockfile --dir apps/web

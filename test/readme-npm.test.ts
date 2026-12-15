@@ -30,9 +30,10 @@ const readme = leer("README.md");
 const REPO = "https://github.com/BiVelio/bivelio-savings-layer/blob/main/";
 /** Lo que el registro de npm conserva del README. */
 const CORTE_DE_NPM = 65_536;
-// 62 000 bytes leaves room for the UnTwice presentation block (08-12-2026) and stays well under npm's
-// 65 536-character cut, which is what this ceiling protects.
-const TECHO = 62_000;
+// 63 000 bytes leaves room for the UnTwice presentation block (08-12-2026) and the patched-Node
+// recommendation (15-12-2026), and stays well under npm's 65 536-character cut, which is what this
+// ceiling protects.
+const TECHO = 63_000;
 
 /** Ancla de un título, como la genera GitHub: minúsculas, sin puntuación, espacios a guiones. */
 function ancla(titulo: string): string {

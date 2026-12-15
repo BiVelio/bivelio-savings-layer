@@ -24,6 +24,8 @@ const completo = llmsFull(readme);
 /** Las versiones x.y.z de un texto (no las IP: ni detrás de un punto ni delante de «.dígito»). */
 const versiones = (t: string) => [...t.matchAll(/(?<![\d.])\d+\.\d+\.\d+(?!\.?\d)/g)].map((m) => m[0]);
 const mayor = (a: string, b: string) => compararVersiones(a, b) > 0;
+/** Las versiones de NODE que el README recomienda (gateway/node-sin-arreglo.ts): no son nuestras. */
+const DE_NODE = new Set(["22.23.4", "24.22.1", "26.12.1"]);
 
 describe("llms.txt (formato de llmstxt.org)", () => {
   it("H1 con el nombre, un resumen en cita y secciones de enlaces", () => {
@@ -271,7 +273,7 @@ describe("llms-full.txt sale del README", () => {
     // mientras npm sirve la 1.2.3): un párrafo que nombra una versión que npm no
     // tiene describe algo que quien instala no recibe. VERSION_EN_NPM se sube a
     // mano cuando la versión nueva es `latest`; hasta entonces, este test falla.
-    const encima = (t: string) => versiones(t).filter((v) => mayor(v, VERSION_EN_NPM));
+    const encima = (t: string) => versiones(t).filter((v) => !DE_NODE.has(v) && mayor(v, VERSION_EN_NPM));
     expect(versiones(completo).length).toBeGreaterThan(0); // el README nombra versiones (la 1.2.3, al menos)
     expect(encima(completo)).toEqual([]);
     expect(encima(indice)).toEqual([]);
