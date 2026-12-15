@@ -42,6 +42,67 @@ const USAGE_NUMBER_FIELDS = [
   "baselineOutputTokens", "actualOutputTokens", "providerCachedInputTokens",
   "baselineCost", "actualCost", "netSavings",
 ] as const;
+
+/**
+ * LO QUE LA BASE ADMITE, CAMPO A CAMPO (APP-02, auditoría del 15-12-2026).
+ *
+ * La RPC (0037) convierte los recuentos con `::bigint`, que LANZA con `0.5`, y
+ * suma el dinero en `numeric(14,6)`, que no pasa de 99.999.999,99 por
+ * organización y día. «Finito y no negativo» dejaba pasar las dos cosas: un 500,
+ * una alerta crítica, y el cliente reencolando ese lote al frente para siempre
+ * (el emisor publicado reintenta los 5xx y descarta los 4xx). Y un 400 tira el
+ * lote ENTERO, hasta 50 registros buenos: solo se rechaza lo que ningún cliente
+ * publicado manda.
+ *
+ *  · `avoidedLlm`, `actualLlm`: un decimal es un 400. En el SDK y en el gateway
+ *    son contadores que suben de uno en uno; `0.5` no sale de ellos.
+ *  · Los siete de TOKENS: se REDONDEAN. El SDK admite un tokenizador propio
+ *    (`TokenizerRegistry.register`) y nadie le obliga a devolver enteros —
+ *    `text.length / 4` es el ejemplo de manual—, y el uso que declara un
+ *    proveedor compatible con OpenAI viaja tal cual. Medio token no es dinero:
+ *    las columnas de dinero van aparte y no se tocan.
+ *  · `at`: se trunca al milisegundo. El reloj del SDK es inyectable (`now`) y
+ *    uno hecho con `performance.now()` trae decimales.
+ *  · El dinero lleva decimales por definición: solo tiene máximo.
+ *
+ * LOS MÁXIMOS, por petición, muy por encima de cualquier petición real: mil
+ * millones de tokens (los contextos más largos son de unos pocos millones) y diez
+ * millones de dinero. Tan alto a propósito: el SDK deja poner los precios en otra
+ * moneda, y en una de poco valor una petición larga pasa de 100.000 de buena fe.
+ * No evita que muchas peticiones enormes desborden la suma del día; eso lo frena
+ * el `limite` de la alerta.
+ */
+const USAGE_CALL_FIELDS: ReadonlySet<string> = new Set(["avoidedLlm", "actualLlm"]);
+const USAGE_COST_FIELDS: ReadonlySet<string> = new Set(["baselineCost", "actualCost"]);
+export const MAX_TOKENS_POR_PETICION = 1_000_000_000;
+export const MAX_DINERO_POR_PETICION = 10_000_000;
+/** El SDK llega a 4 (sondeo, modelo barato, modelo fuerte y reparación); el resto es margen. */
+export const MAX_LLAMADAS_POR_PETICION = 10;
+/**
+ * El CHECK `usage_daily_calls_add_up` (0011) exige, sumado el día,
+ * `avoided_llm + actual_llm <= 2 * requests`, y Postgres lo comprueba sobre la fila
+ * propuesta, antes del ON CONFLICT: con más de 2 saltaba siempre y el lote entero
+ * era un 500, aunque el SDK puede hacer 3 o 4 de buena fe. RECORTE, no rechazo:
+ * registro a registro por debajo de 2, la suma no puede pasarse nunca. Se pierde el recuento de la tercera y la cuarta llamada;
+ * sus tokens y su coste van en sus propias columnas.
+ */
+const MAX_LLAMADAS_GUARDADAS = 2;
+
+/** El valor de un recuento o de un importe tal como lo admite la base, o un 400. */
+function comoLoAdmiteLaBase(f: string, num: number): number {
+  const llamadas = USAGE_CALL_FIELDS.has(f);
+  if (llamadas && !Number.isInteger(num)) {
+    throw new UsageValidationError(`field "${f}" must be a whole number, got ${num}`);
+  }
+  const max =
+    f === "avoidedLlm" ? 1
+    : llamadas ? MAX_LLAMADAS_POR_PETICION
+    : USAGE_COST_FIELDS.has(f) ? MAX_DINERO_POR_PETICION
+    : MAX_TOKENS_POR_PETICION;
+  if (num > max) throw new UsageValidationError(`field "${f}" is out of range (${num}); the maximum per request is ${max}`);
+  return USAGE_COST_FIELDS.has(f) ? num : Math.round(num);
+}
+
 // orgId is server-derived (never trusted from the body). seatId is the machine
 // identity; ci flags CI/ephemeral seats (excluded from billable seats).
 /** Valores admitidos en `basis` (espejo de CostBasis del SDK). "shadow" es el
@@ -234,7 +295,7 @@ export function parseUsageRecord(
   }
   rec["cacheResult"] = input["cacheResult"];
   for (const f of USAGE_NUMBER_FIELDS) {
-    const num = input[f];
+    let num = input[f];
     if (typeof num !== "number" || !Number.isFinite(num)) {
       throw new UsageValidationError(`field "${f}" must be a finite number`);
     }
@@ -251,6 +312,7 @@ export function parseUsageRecord(
             `suggests seconds instead of milliseconds.`,
         );
       }
+      num = Math.floor(num);
     } else if (f === "netSavings") {
       // Es una proporción y SÍ puede ser negativa: una petición puede salir más
       // cara que la ingenua. Se acota para que un signo o una unidad mal puestos
@@ -261,9 +323,12 @@ export function parseUsageRecord(
     } else if (num < 0) {
       // El resto son recuentos y dólares: nunca negativos.
       throw new UsageValidationError(`field "${f}" must be >= 0, got ${num}`);
+    } else {
+      num = comoLoAdmiteLaBase(f, num);
     }
     rec[f] = num;
   }
+  rec["actualLlm"] = Math.min(rec["actualLlm"] as number, MAX_LLAMADAS_GUARDADAS - (rec["avoidedLlm"] as number));
   if (input["eliminatedInputFloorCost"] !== undefined) {
     const v = input["eliminatedInputFloorCost"];
     // Tipo y signo SÍ se rechazan: un payload malformado es un bug del emisor.
@@ -404,6 +469,10 @@ export function parseUsageRecords(input: unknown, authorizedOrgId: string): Usag
   const recortes: Recorte[] = [];
   const referencia: DescartesDeReferencia = { degradados: 0, camposDescartados: 0 };
   const out = arr.map((r) => parseUsageRecord(r, authorizedOrgId, recortes, referencia));
+  const ajustados = out.filter((r, i) => USAGE_NUMBER_FIELDS.some((f) => r[f] !== (arr[i] as UsageRecord)[f])).length;
+  if (ajustados > 0) {
+    console.warn("[metering/usage] recuentos ajustados a lo que admite la base", { registros: arr.length, ajustados });
+  }
   if (recortes.length > 0) {
     console.warn("[metering/usage] eliminatedInputFloorCost recortado", {
       registros: arr.length,

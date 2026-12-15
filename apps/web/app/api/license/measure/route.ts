@@ -159,6 +159,7 @@ export async function POST(): Promise<NextResponse> {
       nivel: "aviso",
       asunto: "No se pudo emitir una licencia Medir (alta sin tarjeta)",
       detalle: { motivo: err instanceof Error ? err.message : String(err) },
+      limite: { clave: "licencia-medir:alta" },
     });
     return json({ error: "Could not issue the Measure license." }, 503);
   }

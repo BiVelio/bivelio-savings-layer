@@ -3,6 +3,9 @@ import { describe, it, expect } from "vitest";
 import { createSavingsLayer } from "../src/pipeline/create.js";
 import type { Provider, ProviderRequest, ProviderResponse } from "../src/providers/types.js";
 import type { SavingsRequest, SavingsReport } from "../src/contracts/types.js";
+import { UsageEmitter } from "../src/metering/emitter.js";
+import { TokenizerRegistry } from "../src/tokenizer/registry.js";
+import { parseUsageRecords, UsageValidationError } from "../apps/web/lib/metering/usage.js";
 
 /**
  * PUENTE ESQUEMA ↔ RUNTIME. Este fichero existe porque su ausencia costó cara:
@@ -203,5 +206,74 @@ describe("esquema vs SDK — los totales de tokens de 0015", () => {
       (await roto.generate(conContrato())).report,
     ];
     expect(sinNegativos(acumularTokens(reports))).toBe(true);
+  });
+});
+
+/**
+ * LOS DECIMALES QUE EL SDK MANDA DE BUENA FE (APP-02, 15-12-2026). La RPC
+ * convierte los recuentos con `::bigint`, que lanza con un decimal: el lote entero
+ * era un 500 y el emisor lo reencolaba para siempre. Un 400 tampoco vale —tira los
+ * registros buenos del lote—, así que la ingesta redondea. Aquí se ve por qué hace
+ * falta: es el SDK de verdad, con dos opciones públicas (`tokenizer` y `now`).
+ */
+describe("esquema vs SDK — recuentos enteros en la ingesta", () => {
+  it("un tokenizador propio que devuelve decimales y un reloj con fracción: el SDK los manda, y la ingesta los guarda enteros", async () => {
+    const cuerpos: string[] = [];
+    const capa = createSavingsLayer({
+      provider: new Normal(),
+      costModels: MODELOS,
+      tokenizer: new TokenizerRegistry({ id: "caracteres-entre-4", exact: false, count: (t) => t.length / 4 }),
+      now: () => Date.now() + 0.25,
+      serviceAccountKey: "bvk_de_mentira",
+      meteringUrl: "https://ingest.example.com/api/metering/usage",
+      meteringFetch: (async (_url: string, init: RequestInit) => {
+        cuerpos.push(String(init.body));
+        return { ok: true, status: 202 } as Response;
+      }) as unknown as typeof fetch,
+      metering: { seatId: "asiento-1", maxBatch: 2 },
+    });
+    const req: SavingsRequest = { model: "openai/gpt-4o-mini", messages: [{ role: "user", content: "explica qué es un monad, anda" }] };
+    await capa.generate(req);
+    expect((await capa.generate(req)).report.cache.result).toBe("exact"); // evitada: su baseline lo cuenta el tokenizador
+    await new Promise((r) => setTimeout(r, 0));
+
+    const enviados = cuerpos.flatMap((c) => JSON.parse(c) as Record<string, number>[]);
+    expect(enviados).toHaveLength(2);
+    expect(enviados.some((r) => !Number.isInteger(r["baselineInputTokens"]))).toBe(true);
+    expect(enviados.every((r) => !Number.isInteger(r["at"]))).toBe(true);
+
+    const guardados = parseUsageRecords(enviados, "org");
+    guardados.forEach((g, i) => {
+      for (const [campo, valor] of Object.entries(g)) {
+        if (/Tokens$|Llm$|^at$/.test(campo)) expect(Number.isInteger(valor), `${campo}=${String(valor)}`).toBe(true);
+      }
+      expect(g["baselineCost"]).toBe(enviados[i]!["baselineCost"]);
+      expect(g["actualCost"]).toBe(enviados[i]!["actualCost"]);
+    });
+  });
+
+  it("lo que la ingesta rechaza (400) el emisor lo descarta: ni bucle, ni tapón para lo que viene detrás", async () => {
+    const aceptados: string[] = [];
+    const emisor = new UsageEmitter({
+      url: "https://ingest.example.com/api/metering/usage",
+      serviceAccountKey: "bvk_de_mentira",
+      maxBatch: 1,
+      silenceWarnings: true,
+      fetchImpl: (async (_url: string, init: RequestInit) => {
+        try {
+          aceptados.push(...parseUsageRecords(JSON.parse(String(init.body)), "org").map((r) => r.requestId));
+          return { ok: true, status: 202 } as Response;
+        } catch (err) {
+          expect(err).toBeInstanceOf(UsageValidationError);
+          return { ok: false, status: 400 } as Response;
+        }
+      }) as unknown as typeof fetch,
+    });
+    const bueno = (await createSavingsLayer({ provider: new Normal(), costModels: MODELOS }).generate(conContrato())).report;
+    emisor.record({ ...bueno, requestId: "imposible", calls: { ...bueno.calls, avoidedLlm: 0.5 } });
+    emisor.record({ ...bueno, requestId: "el-siguiente" });
+    await emisor.stopAndDrain();
+    expect(aceptados).toEqual(["el-siguiente"]);
+    expect(emisor.stats()).toEqual({ sent: 1, requeued: 0, discarded: 1, dropped: 0 });
   });
 });

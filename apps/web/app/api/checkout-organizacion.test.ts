@@ -532,6 +532,23 @@ describe("POST /api/stripe/checkout — si Stripe no abre la sesión, alguien se
     const res = await POST(peticion());
     expect(res.status).toBe(502);
     expect(alertas.some((a) => a.nivel === "critico" && /Checkout/.test(a.asunto))).toBe(true);
+    // Con límite POR ORGANIZACIÓN (APP-01): repetir el botón no manda otro correo; otro cliente, sí.
+    expect(alertas[0]).toMatchObject({ limite: { clave: expect.stringMatching(/^checkout:sesion:[0-9a-f-]{36}$/) } });
+  });
+});
+
+describe("POST /api/stripe/checkout — el idioma de las URL de vuelta (APP-02)", () => {
+  it("⛔ solo entra uno de la app; cualquier otro texto cae en el de respaldo, y sin idioma, español como siempre", async () => {
+    const { POST } = await import("./stripe/checkout/route");
+    const vuelta = async (cuerpo: Record<string, unknown>) => {
+      expect((await POST(peticion(cuerpo))).status).toBe(200);
+      return [sesion!.success_url, sesion!.cancel_url].map((u) => new URL(String(u)).pathname);
+    };
+    for (const raro of ["%zz", "a b", "../x", "", "xx", "ES"]) {
+      expect(await vuelta({ locale: raro }), JSON.stringify(raro)).toEqual(["/en/dashboard/account", "/en/dashboard/account"]);
+    }
+    expect(await vuelta({ locale: "ca" })).toEqual(["/ca/dashboard/account", "/ca/dashboard/account"]);
+    expect(await vuelta({})).toEqual(["/es/dashboard/account", "/es/dashboard/account"]);
   });
 });
 

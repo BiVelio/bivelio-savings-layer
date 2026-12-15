@@ -34,7 +34,7 @@ import {
   verificarVale,
   type ContenidoDelVale,
 } from "@/lib/billing/startups";
-import { locales } from "@/i18n/config";
+import { defaultLocale, locales, type Locale } from "@/i18n/config";
 import { esCorreoDesechable } from "@/lib/license/medir";
 import { resolverOrgDelUsuario } from "@/lib/org/resolver";
 import { puede, NO_AUTORIZADO } from "@/lib/org/permisos";
@@ -85,7 +85,7 @@ export async function POST(req: Request): Promise<NextResponse> {
   let plan: PlanDePago = PLAN_POR_DEFECTO;
   let planPedido: string | null = null;
   let seats = 1;
-  let locale = "es";
+  let locale: Locale = "es";
   // Código de promoción PRE-APLICADO (enlace de los probadores, 2026-09-12).
   // Tecleado en la página de Stripe, un código puede rechazarse; puesto aquí,
   // el descuento ya viene en la sesión y el probador solo ve el total a 0 €.
@@ -117,7 +117,10 @@ export async function POST(req: Request): Promise<NextResponse> {
     // tope un `seats: 1e9` crea una sesión de Checkout por un importe absurdo —
     // que si alguien completa, es un cobro REAL que hay que reembolsar a mano.
     if (body.seats != null) seats = normalizarAsientos(body.seats);
-    if (typeof body.locale === "string" && body.locale.length <= 5) locale = body.locale;
+    // El idioma, uno de la app o el de respaldo. Va en las URL de vuelta: con un
+    // texto cualquiera la vuelta era un 404, y si Stripe rechazara esa URL (no
+    // comprobado) serían un 502 y una alerta crítica por petición (APP-02).
+    if (typeof body.locale === "string") locale = locales.find((l) => l === body.locale) ?? defaultLocale;
   } catch {
     /* no body — use defaults */
   }
@@ -395,6 +398,8 @@ export async function POST(req: Request): Promise<NextResponse> {
         nivel: "critico",
         asunto: "checkout: Stripe tiene una suscripción viva que nuestra tabla no conoce",
         detalle: { org_id: orgId, user_id: user.id, customer: id, subscription: viva.id, status: viva.status },
+        // Por suscripción: quien pulsa «comprar» diez veces es UN caso; otro cliente en lo mismo es otro.
+        limite: { clave: `checkout:sub-desconocida:${viva.id}`, ventanaMs: 3_600_000 },
       });
       return NextResponse.json(
         {
@@ -579,6 +584,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       // otra cuenta), aquí se ve. El checkout falla CERRADO: no se cobra el
       // precio normal a quien la web le anunciaba el de la oferta.
       detalle: { orgId, seats, period, oferta: conLaOferta, motivo: err instanceof Error ? err.message : String(err) },
+      limite: { clave: `checkout:sesion:${orgId}`, ventanaMs: 3_600_000 },
     });
     return NextResponse.json({ error: "Could not start checkout." }, { status: 502 });
   }
@@ -716,7 +722,7 @@ async function checkoutDelVale(a: {
   email: string;
   customer: string | undefined;
   origin: string;
-  locale: string;
+  locale: Locale;
 }): Promise<NextResponse> {
   const stripe = getStripe();
   const rastro = { orgId: a.orgId, vale_id: a.vale.i, socio: a.vale.p, dominio: a.vale.d };
@@ -729,6 +735,7 @@ async function checkoutDelVale(a: {
           nivel: "aviso",
           asunto: "UnTwice for Startups: vale ya usado, dominio u organización repetidos, no se activa",
           detalle: { ...rastro, suscripcion: encontradas.data[0]!.id },
+          limite: { clave: `checkout:vale-usado:${a.orgId}`, ventanaMs: 3_600_000 },
         });
         return NextResponse.json(
           {
@@ -744,10 +751,9 @@ async function checkoutDelVale(a: {
     return NextResponse.json({ error: "Could not verify your activation link. Try again in a moment." }, { status: 503 });
   }
 
-  // El idioma, uno de la app: el cuerpo admite cualquier texto de hasta 5
-  // caracteres, y aquí va en las URL de vuelta (y, con ellas, en los parámetros
-  // que la clave de idempotencia compara).
-  const idioma = (locales as readonly string[]).includes(a.locale) ? a.locale : "en";
+  // Ya es uno de la app (lo comprueba POST): va en las URL de vuelta y, con
+  // ellas, en los parámetros que la clave de idempotencia compara.
+  const idioma = a.locale;
   try {
     const params = parametrosDeLaSesion({
       vale: a.vale,
@@ -780,6 +786,7 @@ async function checkoutDelVale(a: {
         nivel: "aviso",
         asunto: "UnTwice for Startups: ya hay una activación en curso para este dominio, no se abre otra sesión",
         detalle: rastro,
+        limite: { clave: `checkout:vale-en-curso:${a.orgId}`, ventanaMs: 3_600_000 },
       });
       return NextResponse.json(
         {
@@ -795,6 +802,7 @@ async function checkoutDelVale(a: {
       nivel: "critico",
       asunto: "No se pudo crear la sesión de Checkout del año gratis: una empresa no ha podido activarlo",
       detalle: { ...rastro, motivo: err instanceof Error ? err.message : String(err) },
+      limite: { clave: `checkout:sesion-vale:${a.orgId}`, ventanaMs: 3_600_000 },
     });
     return NextResponse.json({ error: "Could not start checkout." }, { status: 502 });
   }

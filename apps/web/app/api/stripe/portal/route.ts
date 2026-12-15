@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { defaultLocale, locales, type Locale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resolverOrgSiExiste } from "@/lib/org/resolver";
@@ -38,10 +39,11 @@ export async function POST(req: Request): Promise<NextResponse> {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
 
-  let locale = "es";
+  let locale: Locale = "es";
   try {
     const body = (await req.json()) as { locale?: string };
-    if (typeof body.locale === "string" && body.locale.length <= 5) locale = body.locale;
+    // Uno de la app o el de respaldo, como en el checkout: va en la URL de vuelta.
+    if (typeof body.locale === "string") locale = locales.find((l) => l === body.locale) ?? defaultLocale;
   } catch {
     /* no body — default locale */
   }
