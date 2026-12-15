@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, it, expect } from "vitest";
 
 import { RETIRADAS } from "../scripts/contraste-catalogo.js";
-import { PRECIOS_AL_DIA, precioDeListaPropio } from "../src/pricing/catalogo.js";
+import { PRECIOS_AL_DIA, precioDeListaPropio, sinPrecioDeCatalogo } from "../src/pricing/catalogo.js";
 import { salidaNoRepetible } from "../src/pricing/razonamiento.js";
 import { GUIAS_DEL_README } from "./helpers/guias-del-readme.js";
 
@@ -36,7 +36,9 @@ const MODELOS_QUE_SERVIMOS: Readonly<Record<string, string>> = {
   "gpt-4.1": "benchmarks/ab-live.ts",
   "gpt-4.1-mini": "benchmarks/ab-live.ts",
   "claude-sonnet-4-5": "benchmarks (README, scenarios, ab-live, arneses, verja-de-calidad)",
-  "gemini-3.5-flash": "benchmarks/sdk/sonda.ts",
+  // La sonda del SDK pedía gemini-3.5-flash hasta la versión 2026-12-15 del
+  // catálogo; Google lo retiró y enruta sus peticiones a 3.6 Flash, sin precio.
+  "gemini-3.6-flash": "benchmarks/sdk/sonda.ts (el modelo por defecto)",
   "gpt-5-mini": "benchmarks/latencia-gateways (la prueba de fidelidad con Flex: modelo con fila Flex oficial)",
   // Lo que nombra la ayuda del gateway (`bvsala gateway --help`): el hermano y el esfuerzo por turno.
   "claude-fable-5": "gateway/bin.ts (palanca C, el modelo que se pide)",
@@ -78,6 +80,9 @@ const MODELOS_RETIRADOS: Readonly<Record<string, string>> = {
   "gemini-3.7-flash":
     "benchmarks (scenarios: el turno de agente de Gemini; transporte: el incidente del 2026-08-24). Sin precio desde el " +
     "2027-01-01: Google lo retiró de AI Studio y no publica a qué precio factura sus peticiones (versión 2026-12-15 del catálogo)",
+  "gemini-3.5-flash":
+    "benchmarks/sdk/sonda.ts (su modelo por defecto hasta la versión 2026-12-15 del catálogo). Sin precio desde el " +
+    "2026-10-08: Google lo enruta a gemini-3.6-flash desde entonces (notas de versión de ese día) y no publica a qué precio",
 };
 
 /** Lo que el barrido encuentra y NO es un id de modelo, con el porqué. */
@@ -167,7 +172,18 @@ describe("los modelos que servimos tienen fila vigente", () => {
       const r = RETIRADAS.find((x) => x.clave === m);
       expect(r, `${m}: sin entrada en RETIRADAS (scripts/contraste-catalogo.ts) no es una retirada, es un hueco`).toBeDefined();
       expect(precioDeListaPropio(m, Date.parse(`${r!.desde}T00:00:00Z`)), m).toBeUndefined();
+      // Y el catálogo lo sigue CONOCIENDO, sin precio desde ese día: no es «fuera del catálogo».
+      expect(sinPrecioDeCatalogo(m, Date.parse(`${r!.desde}T12:00:00Z`)), m).toEqual({ clave: m, desde: r!.desde });
     }
+  });
+
+  it("⛔ gemini-3.5-flash, retirado ANTES de la versión del catálogo: el día del catálogo ya no tiene precio (hasta la 2026-12-14 lo tenía)", () => {
+    // La sonda lo pedía por defecto, y la versión 2026-12-14 lo tarifaba a $1.50
+    // / $9 / $0.15 sin fin, dos meses después de que Google lo enrutara a 3.6
+    // Flash (notas de versión del 2026-10-08) sin decir a qué precio.
+    expect(precioDeListaPropio("gemini-3.5-flash", diaDelCatalogo)).toBeUndefined();
+    expect(precioDeListaPropio("gemini-3.5-flash", Date.parse("2026-10-07T12:00:00Z"))).toBeDefined();
+    expect(MODELOS_RETIRADOS["gemini-3.5-flash"]).toBeDefined();
   });
 
   it("y cada uno tiene decidido si su salida se puede repetir (su fila está clasificada)", () => {

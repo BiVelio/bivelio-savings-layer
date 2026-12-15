@@ -27,7 +27,8 @@
  *   BVSALA_SONDA_BASE_URL   endpoint compatible con OpenAI. Para Gemini:
  *                           https://generativelanguage.googleapis.com/v1beta/openai
  *   BVSALA_SONDA_API_KEY    la clave de ese proveedor
- *   BVSALA_SONDA_MODEL      p. ej. gemini-3.5-flash
+ *   BVSALA_SONDA_MODEL      p. ej. gemini-3.6-flash (hasta la versión 2026-12-15
+ *                           del catálogo, gemini-3.5-flash: Google lo retiró)
  *   BIVELIO_SERVICE_KEY     la clave de servicio de la org (la que ya usa el gateway)
  *   BVSALA_SONDA_METERING   opcional; por defecto https://savings.bivelio.com
  */
@@ -37,7 +38,7 @@ import { BV_SALA_VERSION } from "../../src/version.js";
 const seco = process.argv.includes("--seco");
 const baseUrl = process.env.BVSALA_SONDA_BASE_URL;
 const apiKey = process.env.BVSALA_SONDA_API_KEY;
-const model = process.env.BVSALA_SONDA_MODEL ?? "gemini-3.5-flash";
+const model = process.env.BVSALA_SONDA_MODEL ?? "gemini-3.6-flash";
 const serviceAccountKey = process.env.BIVELIO_SERVICE_KEY;
 const licenseServerUrl = process.env.BVSALA_SONDA_METERING ?? "https://savings.bivelio.com";
 

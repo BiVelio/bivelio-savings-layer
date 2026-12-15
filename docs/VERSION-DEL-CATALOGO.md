@@ -37,6 +37,10 @@ petición o lo que acredita de ella:
 
 - `CATALOGO`, fila a fila, con sus tramos (vigencia y precios ya anunciados).
 - `SIN_FILA_PROPIA`: un veto quita el precio a un id que heredaba el de su pariente.
+- Desde el 2026-12-15, las claves retiradas (`CLAVES_RETIRADAS`, hoy
+  `gemini-3.5-flash`) con sus tramos: ya no son fila de `CATALOGO`, pero valoran
+  las peticiones de sus días y, desde el último, hacen del id uno «conocido sin
+  precio» que el fichero de precios del usuario no tarifa.
 - Las primas de escritura de caché: las dos constantes y la prima que reciben,
   evaluada, cada fila del catálogo y de las tarifas de tier.
 - `TARIFAS_DE_TIER` entera, con `fuente`, `consultado`, `vigenteDesde` y
@@ -52,8 +56,10 @@ petición o lo que acredita de ella:
 emparejador de ids (es código, viaja con la versión del paquete y lo fijan sus
 propios tests) y los `costModels` del cliente. Tampoco `REVISADAS` ni
 `RETIRADAS` del contraste semanal (`scripts/contraste-catalogo.ts`): no cambian
-el precio de nada. Lo que deja una fila sin precio desde un día (como
-`gemini-3.7-flash` desde el 2027-01-01) es su vigencia, y esa sí entra.
+el precio de nada. Tampoco `ENRUTADOS`: comprueba que una fila sea la de otro
+modelo, pero la fila es la que entra. Lo que deja una fila sin precio desde un
+día (como `gemini-3.7-flash` desde el 2027-01-01) es su vigencia, y esa sí
+entra; y lo que deja sin precio a una clave retirada, sus tramos, también.
 
 ## Qué hacer cuando la verja falla
 

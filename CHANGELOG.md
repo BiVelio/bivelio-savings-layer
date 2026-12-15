@@ -50,6 +50,39 @@ next to each figure in `src/pricing/catalogo.ts` and `src/pricing/tarifas-de-tie
   and suggested that file, which would not have metered anything. **To keep
   metering it, request `gemini-3.8-flash`**, where Google routes it anyway (the
   same goes for `pnpm ab`: its Gemini scenario now asks for `gemini-3.8-flash`).
+- **`gemini-2.5-pro` is priced as `gemini-3.8-flash` from 2026-12-01: $0.75 /
+  $3.75 / $0.075 per 1M until 2026-12-31 and $1.50 / $7.50 / $0.15 from
+  2027-01-01; Flex is half of each.** Google's deprecations page says "API
+  requests to `gemini-2.5-pro` automatically route to the replacement model,
+  `gemini-3.8-flash`, at Gemini 3.8 Flash rates", "Effective December 1, 2026".
+  Until this version the row kept $1.25 / $10 / $0.125, so December traffic was
+  priced 5/3 of the invoice on input and cache reads and 8/3 on output, in both
+  the baseline and the actual cost. Requests up to 2026-11-30 keep the old price.
+  Gemini 3.8 Flash publishes no long-context tier, so from 2026-12-01 the >200K
+  Flex tier of 2.5 Pro no longer applies.
+- **`gemini-2.5-flash` Flex reads the cache at $0.02 per 1M from 2026-12-01**,
+  Gemini 3.5 Flash-Lite's Flex rate: Google routes it "at Gemini 3.5 Flash-Lite
+  rates" from that day. Its standard row already matched 3.5 Flash-Lite and does
+  not change.
+- **`gemini-3.5-flash` has had no price since 2026-10-08** and leaves the
+  public catalogue. Google's release notes of October 8, 2026 say
+  "`gemini-3.5-flash` is deprecated and has been replaced by `gemini-3.6-flash`
+  … API requests to `gemini-3.5-flash` are automatically routed to
+  `gemini-3.6-flash`", and no official page gives a price for those requests.
+  The deprecations page gives no date, so the date is the one in those release
+  notes. Until this version it was priced at $1.50 / $9.00 / $0.15 with no end.
+  The catalogue still knows the model: its requests are forwarded `not metered`
+  in the gateway (`has no list price in the catalog since 2026-10-08`) and
+  priced at the illustrative default as `estimated` in the SDK, and
+  `BVSALA_PRICES_FILE` does not price it, exactly as for `gemini-3.7-flash` from
+  2027-01-01. **To keep metering it, request `gemini-3.6-flash`.** The SDK probe
+  (`benchmarks/sdk/sonda.ts`) now defaults to `gemini-3.6-flash`. The same
+  October 8 release note also retires `gemini-3.7-flash` ("`gemini-3.7-flash`
+  is deprecated and has been replaced by `gemini-3.8-flash` … API requests to
+  `gemini-3.7-flash` are automatically routed to `gemini-3.8-flash`"), which
+  this catalogue still prices until 2026-12-31 and retires from 2027-01-01.
+  That date is pending a decision: retire it from 2026-10-08 too, or record why
+  it keeps its price until 2026-12-31.
 - **DeepSeek cache hits are priced at the peak rate, like the rest of the row**:
   $0.006 per 1M for `deepseek-flash` and $0.044 for `deepseek-v4-pro` (both rows
   used $0.003). Input and output are unchanged. The `bvsala doctor` recipe and
@@ -64,6 +97,11 @@ next to each figure in `src/pricing/catalogo.ts` and `src/pricing/tarifas-de-tie
   row left without a price on purpose (a retired model, like `gemini-3.7-flash`)
   is recorded with the official page, the date and the literal quote, is listed
   apart and does not turn the check red; any other row that runs out still does.
+  A model the provider bills at another model's rates (`gemini-2.5-pro` and
+  `gemini-2.5-flash` since 2026-12-01, `gemini-4-argon` at `gemini-4-carbon`
+  rates since 2026-12-15) is recorded the same way, and from that day the check
+  goes red if any of its rows, standard or tier, is not the other model's row.
+  `gemini-4-argon`'s rows already were `gemini-4-carbon`'s and do not change.
 
 ### Fixed
 

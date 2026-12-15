@@ -7,6 +7,7 @@ import {
   HUELLAS_DEL_CATALOGO,
   PRECIOS_AL_DIA,
   SIN_FILA_PROPIA,
+  clavesRetiradas,
   tramoPorLongitud,
   tramosDePrecio,
 } from "../src/pricing/catalogo.js";
@@ -40,6 +41,10 @@ import { TARIFAS_DE_TIER, TARIFAS_DE_TIER_ANTERIORES } from "../src/pricing/tari
  *     siguen saliendo iguales.
  *   · SIN_FILA_PROPIA: un veto quita el precio a un id que antes heredaba el de
  *     su pariente. Mismo CATALOGO, otra factura.
+ *   · Las claves RETIRADAS (`clavesRetiradas`, desde el 2026-12-15), con sus
+ *     tramos: valoran las peticiones de sus días y, desde el último, hacen del
+ *     id uno «conocido sin precio» (el fichero de precios del usuario no lo
+ *     tarifa). Entran solo si hay alguna, como `porLongitud`.
  *   · Las primas de escritura de caché: las dos constantes y el resultado de las
  *     tres funciones para cada fila de CATALOGO y de las tarifas de tier. Se
  *     evalúan en vez de leer el código: lo que importa es qué prima recibe cada
@@ -102,6 +107,8 @@ function contenidoVersionado(): unknown {
       return conTramo.length > 0 ? Object.fromEntries(conTramo.map((k) => [k, tramoPorLongitud(k)])) : undefined;
     })(),
     sinFilaPropia: [...SIN_FILA_PROPIA].sort(),
+    // Ausente mientras no haya ninguna (como `porLongitud`).
+    retiradas: clavesRetiradas().length > 0 ? Object.fromEntries(clavesRetiradas().map((k) => [k, tramosDePrecio(k)])) : undefined,
     primas: {
       escrituraCache: PRIMA_ESCRITURA_CACHE,
       escrituraCache1h: PRIMA_ESCRITURA_CACHE_1H,
@@ -184,7 +191,7 @@ describe("⛔ la versión del catálogo cambia cada vez que cambia su contenido"
     expect(canonico({ a: [1, 2] })).not.toBe(canonico({ a: [2, 1] }));
   });
 
-  it("la huella SÍ ve lo que dice ver: una cifra, una fila, un veto, una prima de tier", () => {
+  it("la huella SÍ ve lo que dice ver: una cifra, una fila, un veto, una prima de tier, una clave retirada", () => {
     // Sobre la forma ya normalizada (Set y RegExp convertidos), que sí se clona por JSON.
     const base = normalizar(contenidoVersionado()) as Record<string, any>;
     const h = (c: unknown) => createHash("sha256").update(canonico(c)).digest("hex");
@@ -200,7 +207,13 @@ describe("⛔ la versión del catálogo cambia cada vez que cambia su contenido"
     veto.sinFilaPropia.push("gpt-9-otro");
     const tier = clon();
     tier.tarifasDeTier.openai.flex["gpt-5"].outputPer1k = 0;
+    // gemini-3.5-flash (versión 2026-12-15): retirada desde el 2026-10-08.
+    expect(Object.keys(base.retiradas)).toEqual(["gemini-3.5-flash"]);
+    const retiradaOtroDia = clon();
+    retiradaOtroDia.retiradas["gemini-3.5-flash"][0].vigenteHasta = "2027-01-01";
+    const sinRetirada = clon();
+    delete sinRetirada.retiradas;
 
-    for (const [nombre, c] of Object.entries({ cifra, fila, veto, tier })) expect(h(c), nombre).not.toBe(actual);
+    for (const [nombre, c] of Object.entries({ cifra, fila, veto, tier, retiradaOtroDia, sinRetirada })) expect(h(c), nombre).not.toBe(actual);
   });
 });

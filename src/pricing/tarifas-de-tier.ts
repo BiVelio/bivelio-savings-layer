@@ -14,13 +14,20 @@ import { primaDeEscritura } from "./primas.js";
 // cifra correcta solo si el tier cobra EXACTAMENTE la mitad de CADA componente, y
 // las páginas oficiales dicen que no siempre:
 //
-//   · Gemini 2.5 Pro, 2.5 Flash y 3.1 Pro Preview cobran la LECTURA DE CACHÉ en
-//     Flex al MISMO precio que en estándar («Same as Standard» en la tabla de
-//     Batch/Flex de 3.1 Pro). El factor plano acreditaba la mitad de un
-//     componente que no se descuenta.
-//   · gemini-3.5-flash (0,08 frente a 0,075), gemini-3.5-flash-lite (0,02 frente
-//     a 0,015), gpt-5.4 (0,13 frente a 0,125) y o4-mini (0,138 frente a
-//     0,1375) cobran la lectura cacheada de Flex POR ENCIMA de la mitad.
+//   · gemini-3.1-pro-preview, gemini-3-flash-preview y gemini-2.5-flash-lite
+//     cobran la LECTURA DE CACHÉ en Flex al MISMO precio que en estándar («Same
+//     as Standard» en la tabla de Batch/Flex de 3.1 Pro). El factor plano
+//     acreditaba la mitad de un componente que no se descuenta. Hasta el
+//     2026-11-30, también gemini-2.5-pro y gemini-2.5-flash; desde el 2026-12-01
+//     Google los factura a las tarifas de 3.8 Flash y de 3.5 Flash-Lite (ver
+//     catalogo.ts), y su caché Flex es la mitad de la estándar en 2.5 Pro y
+//     algo más en 2.5 Flash (el punto siguiente).
+//   · gemini-3.5-flash-lite (0,02 frente a 0,015), gpt-5.4 (0,13 frente a
+//     0,125), o4-mini (0,138 frente a 0,1375) y, desde el 2026-12-01,
+//     gemini-2.5-flash (0,02 frente a 0,015: la de 3.5 Flash-Lite) cobran la
+//     lectura cacheada de Flex POR ENCIMA de la mitad. (También
+//     gemini-3.5-flash, 0,08 frente a 0,075, hasta que salió del catálogo en la
+//     versión 2026-12-15.)
 //
 // Las dos cosas sobre-acreditaban, y la segunda en el tráfico donde la caché de
 // OpenAI es automática, o sea el caso normal. Con la tabla, el ahorro es el MISMO
@@ -87,11 +94,14 @@ import { primaDeEscritura } from "./primas.js";
 //     que la caché en lote «is priced the same as for non-batch mode traffic» y
 //     la tabla de precios pone la caché de lote de 3.5 Flash a la mitad. Cuando
 //     se tabule, gana la que da la diferencia MENOR.
-//   · El audio de gemini-2.5-flash cuesta más que el texto ($1.00 estándar,
-//     $0.50 Flex; lectura cacheada $0.1 en los dos). El endpoint compatible con
-//     OpenAI no desglosa los tokens de audio, así que todo se tarifa a la tarifa
-//     de texto: la diferencia de texto (0,15) es MENOR que la de audio (0,50),
-//     así que el error va del lado corto, nunca del largo.
+//   · El audio de gemini-2.5-flash costaba más que el texto ($1.00 estándar,
+//     $0.50 Flex; lectura cacheada $0.1 en los dos) hasta el 2026-11-30. El
+//     endpoint compatible con OpenAI no desglosa los tokens de audio, así que
+//     todo se tarifa a la tarifa de texto: la diferencia de texto (0,15) es
+//     MENOR que la de audio (0,50), así que el error va del lado corto, nunca
+//     del largo. Desde el 2026-12-01 va a las tarifas de 3.5 Flash-Lite, cuyo
+//     audio cuesta lo mismo que el texto («$0.30 (text / image / video /
+//     audio)» en estándar, «$0.15 (…)» en Flex).
 //   · Las subidas del 10 % de residencia de datos y FedRAMP de OpenAI son
 //     endpoints distintos de `api.openai.com`: una petición a ellos no atestigua
 //     origen oficial y nunca sale `measured` (ver `origenOficial` en el
@@ -176,7 +186,13 @@ export interface TarifaDeTier extends TarifaPlana {
 // pestaña «Flex» de gemini-3.8-flash y gemini-3.6-flash: su fila de 2026
 // caducaba el 31-dic sin relevo; la de 2027 lleva `vigenteDesde` 2027-01-01.
 // La de gemini-3.7-flash, que la página ya no lista, se queda sin relevo a
-// propósito: retirado desde el 2027-01-01.)
+// propósito: retirado desde el 2027-01-01. Y, el mismo día, las filas Flex de
+// los dos modelos que Google enruta a otro «at <destino> rates» desde el
+// 2026-12-01 (página de retiradas, releída ese día): gemini-2.5-pro pasa a la
+// de gemini-3.8-flash (las de diciembre y 2027) y gemini-2.5-flash lee la
+// caché a la de gemini-3.5-flash-lite ($0.02); sus filas de antes, hasta el
+// 30-nov, a TARIFAS_DE_TIER_ANTERIORES. La de gemini-3.5-flash sale con su
+// fila estándar: retirado desde el 2026-10-08, ver catalogo.ts.)
 export const TARIFAS_DE_TIER_AL_DIA = "2026-12-15";
 
 const OPENAI = "https://developers.openai.com/api/docs/pricing";
@@ -578,8 +594,8 @@ export const TARIFAS_DE_TIER: Readonly<
         inputPer1k: 0.000375, outputPer1k: 0.001875, cachedInputPer1k: 0.0000375,
         vigenteHasta: "2026-12-31",
       }),
-      // gemini-3.5-flash: $0.75 / $4.50 / $0.08
-      "gemini-3.5-flash": go({ inputPer1k: 0.00075, outputPer1k: 0.0045, cachedInputPer1k: 0.00008 }),
+      // (gemini-3.5-flash, $0.75 / $4.50 / $0.08, salió con su fila estándar
+      // en la versión 2026-12-15: retirado desde el 2026-10-08, ver catalogo.ts.)
       // gemini-3.5-flash-lite: $0.15 / $1.25 / $0.02
       "gemini-3.5-flash-lite": go({ inputPer1k: 0.00015, outputPer1k: 0.00125, cachedInputPer1k: 0.00002 }),
       // gemini-3.1-pro-preview: $1.00 / $6.00 / $0.20 («Same as Standard»), prompts
@@ -591,17 +607,29 @@ export const TARIFAS_DE_TIER: Readonly<
           tier: { inputPer1k: 0.002, outputPer1k: 0.009, cachedInputPer1k: 0.0004 },
         },
       }),
-      // gemini-2.5-pro: $0.625 / $5.00 / $0.125, prompts <= 200k · > 200k:
-      // $1.25 / $7.50 / $0.25. Estándar > 200k: $2.50 / $15.00 / $0.25.
-      "gemini-2.5-pro": go({
-        inputPer1k: 0.000625, outputPer1k: 0.005, cachedInputPer1k: 0.000125,
-        largo: {
-          estandar: { inputPer1k: 0.0025, outputPer1k: 0.015, cachedInputPer1k: 0.00025 },
-          tier: { inputPer1k: 0.00125, outputPer1k: 0.0075, cachedInputPer1k: 0.00025 },
-        },
-      }),
-      // gemini-2.5-flash: $0.15 / $1.25 / $0.03 (texto/imagen/vídeo)
-      "gemini-2.5-flash": go({ inputPer1k: 0.00015, outputPer1k: 0.00125, cachedInputPer1k: 0.00003 }),
+      // gemini-2.5-pro, desde el 2027-01-01: la Flex de gemini-3.8-flash, cifra
+      // a cifra ($0.75 / $3.75 / $0.075, ver la de 3.8 más abajo). Google lo
+      // enruta a 3.8 Flash «at Gemini 3.8 Flash rates» desde el 2026-12-01
+      // (https://ai.google.dev/gemini-api/docs/deprecations, releída el
+      // 2026-12-15; catalogo.ts, fila de gemini-2.5-pro). La de diciembre
+      // ($0.375 / $1.875 / $0.0375) y la suya de antes, hasta el 30-nov, en
+      // TARIFAS_DE_TIER_ANTERIORES. 3.8 Flash no publica tramo de contexto
+      // largo: la fila no lleva `largo` (la de noviembre sí).
+      "gemini-2.5-pro": {
+        ...go({ inputPer1k: 0.00075, outputPer1k: 0.00375, cachedInputPer1k: 0.000075, vigenteDesde: "2027-01-01" }),
+        consultado: "2026-12-15",
+      },
+      // gemini-2.5-flash, desde el 2026-12-01: la Flex de gemini-3.5-flash-lite
+      // ($0.15 / $1.25 / $0.02, la de arriba), porque Google lo enruta a 3.5
+      // Flash-Lite «at Gemini 3.5 Flash-Lite rates» desde ese día (página de
+      // retiradas, releída el 2026-12-15). Entrada y salida ya coincidían; la
+      // caché baja de $0.03 a $0.02 (la pestaña «Flex» de 3.5 Flash-Lite, el
+      // mismo día: «$0.15 (text / image / video / audio)», «$1.25», «$0.02»).
+      // La de antes, hasta el 30-nov, en TARIFAS_DE_TIER_ANTERIORES.
+      "gemini-2.5-flash": {
+        ...go({ inputPer1k: 0.00015, outputPer1k: 0.00125, cachedInputPer1k: 0.00002, vigenteDesde: "2026-12-01" }),
+        consultado: "2026-12-15",
+      },
       // gemini-2.5-flash-lite: $0.05 (texto/imagen/vídeo; audio $0.15) / $0.20 /
       // $0.01 (texto; audio $0.03). La caché de Flex cuesta lo MISMO que en
       // estándar ($0.01): no se descuenta. Leído el 2026-11-19, cuando la fila
@@ -729,6 +757,16 @@ export const TARIFAS_DE_TIER_ANTERIORES: Readonly<
     // gemini-3.8-flash y gemini-3.6-flash: $0.375 / $1.875 / $0.0375 «through
     // December 31, 2026» (pestaña «Flex», leída el 2026-09-27 y releída el
     // 2026-12-15, sin cambios). Su relevo de 2027, en TARIFAS_DE_TIER.
+    // gemini-2.5-pro: dos filas. La suya, $0.625 / $5.00 / $0.125 (prompts <=
+    // 200k · > 200k: $1.25 / $7.50 / $0.25; estándar > 200k: $2.50 / $15.00 /
+    // $0.25), leída el 2026-09-27, hasta el 2026-11-30; y desde el 2026-12-01
+    // hasta el 2026-12-31, la Flex de 2026 de gemini-3.8-flash ($0.375 /
+    // $1.875 / $0.0375, la de arriba), porque desde ese día Google lo enruta a
+    // 3.8 Flash «at Gemini 3.8 Flash rates». Su relevo de 2027, en
+    // TARIFAS_DE_TIER.
+    // gemini-2.5-flash: $0.15 / $1.25 / $0.03 (texto/imagen/vídeo), leída el
+    // 2026-09-27, hasta el 2026-11-30. Su relevo (la caché a $0.02), en
+    // TARIFAS_DE_TIER.
     flex: {
       "gemini-4-carbon": [
         {
@@ -747,6 +785,26 @@ export const TARIFAS_DE_TIER_ANTERIORES: Readonly<
       ],
       "gemini-3.6-flash": [
         go({ inputPer1k: 0.000375, outputPer1k: 0.001875, cachedInputPer1k: 0.0000375, vigenteHasta: "2026-12-31" }),
+      ],
+      "gemini-2.5-pro": [
+        go({
+          inputPer1k: 0.000625, outputPer1k: 0.005, cachedInputPer1k: 0.000125,
+          largo: {
+            estandar: { inputPer1k: 0.0025, outputPer1k: 0.015, cachedInputPer1k: 0.00025 },
+            tier: { inputPer1k: 0.00125, outputPer1k: 0.0075, cachedInputPer1k: 0.00025 },
+          },
+          vigenteHasta: "2026-11-30",
+        }),
+        {
+          ...go({
+            inputPer1k: 0.000375, outputPer1k: 0.001875, cachedInputPer1k: 0.0000375,
+            vigenteDesde: "2026-12-01", vigenteHasta: "2026-12-31",
+          }),
+          consultado: "2026-12-15",
+        },
+      ],
+      "gemini-2.5-flash": [
+        go({ inputPer1k: 0.00015, outputPer1k: 0.00125, cachedInputPer1k: 0.00003, vigenteHasta: "2026-11-30" }),
       ],
     },
   },
@@ -797,15 +855,20 @@ export function filaDeTierDelDia(
  *   · una anterior tiene que tener fila actual que la releve, `vigenteHasta`, y
  *     acabar ANTES del `vigenteDesde` de esa fila;
  *   · una fila actual con `vigenteDesde` tiene que tener anterior que acabe el
- *     día justo antes (sin hueco: un día sin fila no acreditaría nada).
+ *     día justo antes (sin hueco: un día sin fila no acreditaría nada);
+ *   · y entre las anteriores, lo mismo (desde la versión 2026-12-15 una clave
+ *     puede tener dos, como gemini-2.5-pro: la suya hasta el 30-nov y la de
+ *     diciembre): una anterior con `vigenteDesde` tiene que tener otra que
+ *     acabe el día justo antes, y ninguna se solapa con otra.
+ * `tablas`, las de verdad salvo en un test (filas SINTÉTICAS).
  */
-export function vigenciasDeTierIncoherentes(): string[] {
+export function vigenciasDeTierIncoherentes(tablas: TablasDeTier = TABLAS_DE_TIER): string[] {
   const malas: string[] = [];
   const diaAntes = (dia: string): string => new Date(Date.parse(`${dia}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
-  for (const [origen, porTier] of Object.entries(TARIFAS_DE_TIER_ANTERIORES)) {
+  for (const [origen, porTier] of Object.entries(tablas.anteriores)) {
     for (const [tier, porClave] of Object.entries(porTier ?? {})) {
       for (const [clave, anteriores] of Object.entries(porClave)) {
-        const actual = TARIFAS_DE_TIER[origen as OrigenDeTarifa]?.[tier]?.[clave];
+        const actual = tablas.actuales[origen as OrigenDeTarifa]?.[tier]?.[clave];
         const id = `${origen}/${tier}/${clave}`;
         if (!actual) malas.push(`${id}: tiene filas anteriores pero ninguna actual que las releve`);
         else if (actual.vigenteDesde === undefined) malas.push(`${id}: la fila actual no dice desde cuándo rige (vigenteDesde)`);
@@ -814,15 +877,31 @@ export function vigenciasDeTierIncoherentes(): string[] {
           else if (actual?.vigenteDesde !== undefined && a.vigenteHasta >= actual.vigenteDesde) {
             malas.push(`${id}: una fila anterior (hasta ${a.vigenteHasta}) se solapa con la actual (desde ${actual.vigenteDesde})`);
           }
+          if (a.vigenteDesde !== undefined && a.vigenteHasta !== undefined && a.vigenteDesde > a.vigenteHasta) {
+            malas.push(`${id}: una fila anterior empieza (${a.vigenteDesde}) después de acabar (${a.vigenteHasta})`);
+          }
+          if (a.vigenteDesde !== undefined && !anteriores.some((b) => b !== a && b.vigenteHasta === diaAntes(a.vigenteDesde!))) {
+            malas.push(`${id}: una fila anterior rige desde ${a.vigenteDesde} y ninguna otra anterior acaba el día antes`);
+          }
+          for (const b of anteriores) {
+            if (b === a) continue;
+            const desdeA = a.vigenteDesde ?? "";
+            const desdeB = b.vigenteDesde ?? "";
+            const hastaA = a.vigenteHasta ?? "9999-12-31";
+            const hastaB = b.vigenteHasta ?? "9999-12-31";
+            if (desdeA <= hastaB && desdeB <= hastaA && desdeA <= desdeB) {
+              malas.push(`${id}: dos filas anteriores se solapan (${desdeA || "siempre"}…${hastaA} y ${desdeB || "siempre"}…${hastaB})`);
+            }
+          }
         }
       }
     }
   }
-  for (const [origen, porTier] of Object.entries(TARIFAS_DE_TIER)) {
-    for (const [tier, porClave] of Object.entries(porTier)) {
+  for (const [origen, porTier] of Object.entries(tablas.actuales)) {
+    for (const [tier, porClave] of Object.entries(porTier ?? {})) {
       for (const [clave, f] of Object.entries(porClave)) {
         if (f.vigenteDesde === undefined) continue;
-        const anteriores = TARIFAS_DE_TIER_ANTERIORES[origen as OrigenDeTarifa]?.[tier]?.[clave] ?? [];
+        const anteriores = tablas.anteriores[origen as OrigenDeTarifa]?.[tier]?.[clave] ?? [];
         if (!anteriores.some((a) => a.vigenteHasta === diaAntes(f.vigenteDesde!))) {
           malas.push(`${origen}/${tier}/${clave}: rige desde ${f.vigenteDesde} y ninguna fila anterior acaba el día antes`);
         }

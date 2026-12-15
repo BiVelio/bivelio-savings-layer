@@ -138,7 +138,8 @@ export const RAZONA_POR_FILA: Readonly<Record<string, boolean>> = {
   "gemini-3.6-flash": true,
   "gemini-3.1-flash-lite": true,
   "gemini-3-flash-preview": true,
-  "gemini-3.5-flash": true,
+  // (gemini-3.5-flash salió del catálogo en la versión 2026-12-15, y con él su
+  // clasificación: retirado por Google desde el 2026-10-08, ver catalogo.ts.)
   "gemini-3.5-flash-lite": true,
   "gemini-3.1-pro-preview": true,
   "gemini-2.5-pro": true,

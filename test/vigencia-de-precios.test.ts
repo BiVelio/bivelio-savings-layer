@@ -5,6 +5,7 @@ import { describe, it, expect } from "vitest";
 import {
   CATALOGO,
   PRECIOS_AL_DIA,
+  clavesRetiradas,
   diaUtc,
   precioDeLista,
   precioDeListaPropio,
@@ -58,7 +59,7 @@ describe("la vigencia del catálogo", () => {
   });
 
   it("una fila sin vigencia rige sin límite conocido, en cualquier fecha", () => {
-    for (const m of ["gpt-4o-mini", "claude-opus-5-5", "gpt-6-luna", "gemini-3.5-flash"]) {
+    for (const m of ["gpt-4o-mini", "claude-opus-5-5", "gpt-6-luna", "gemini-3.5-flash-lite"]) {
       expect(precioDeLista(m, 0), m).toBe(CATALOGO[m]);
       expect(precioDeLista(m, Date.parse("2100-01-01T00:00:00Z")), m).toBe(CATALOGO[m]);
     }
@@ -82,8 +83,8 @@ describe("la vigencia del catálogo", () => {
     // el fichero: un precio futuro por encima del techo lo pondría rojo HOY, antes
     // de que llegue su fecha.
     //
-    // Contar, no «contiene»: 0.00015 es también la lectura de la fila
-    // gemini-3.5-flash, así que un `toContain` pasaría aunque la regex no viera
+    // Contar, no «contiene»: 0.00015 es también la lectura de gemini-3.5-flash
+    // (clave retirada), así que un `toContain` pasaría aunque la regex no viera
     // ningún tramo. Se compara el MULTICONJUNTO que lee la regex de los techos
     // (la misma expresión que techo-precio-lectura.test.ts) con el de TODOS los
     // tramos —filas de CATALOGO y anunciados—, campo a campo: cada precio del
@@ -92,7 +93,10 @@ describe("la vigencia del catálogo", () => {
     const src = readFileSync(new URL("../src/pricing/catalogo.ts", import.meta.url), "utf8");
     // «Anunciados» = todo tramo que no es la fila: los futuros y, desde la
     // versión 2026-12-14, los que ya no rigen (Gemini 4 de noviembre).
-    const anunciados = Object.keys(CATALOGO).flatMap((k) => tramosDePrecio(k).filter((t) => t.precio !== CATALOGO[k]));
+    // Y las claves RETIRADAS (desde la versión 2026-12-15, gemini-3.5-flash):
+    // sus tramos vencidos también son precios del fichero.
+    const claves = [...Object.keys(CATALOGO), ...clavesRetiradas()];
+    const anunciados = claves.flatMap((k) => tramosDePrecio(k).filter((t) => t.precio !== CATALOGO[k]));
     expect(anunciados.length, "hay tramos anunciados que comprobar").toBeGreaterThan(0);
     // Y los tramos POR LONGITUD (Haiku 5.5, más de 100.000 tokens de prompt):
     // también son precios del fichero y los techos también los ven.
@@ -100,7 +104,7 @@ describe("la vigencia del catálogo", () => {
     expect(porLongitud.length, "hay tramos por longitud que comprobar").toBeGreaterThan(0);
     for (const campo of ["cachedInputPer1k", "outputPer1k", "inputPer1k"] as const) {
       const leidos = [...src.matchAll(new RegExp(`\\b${campo}:\\s*([0-9.]+)`, "g"))].map((m) => Number(m[1]));
-      const esperados = [...Object.keys(CATALOGO).flatMap((k) => tramosDePrecio(k)).map((t) => t.precio), ...porLongitud]
+      const esperados = [...claves.flatMap((k) => tramosDePrecio(k)).map((t) => t.precio), ...porLongitud]
         .map((precio) => precio[campo])
         .filter((v): v is number => v !== undefined);
       const orden = (xs: number[]) => [...xs].sort((a, b) => a - b);

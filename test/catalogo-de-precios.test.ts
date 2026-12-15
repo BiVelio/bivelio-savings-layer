@@ -39,7 +39,15 @@ describe("el lookup", () => {
     expect(precioDeLista("gpt-4o-2024-08-06")).toEqual(CATALOGO["gpt-4o"]);
     expect(precioDeLista("claude-haiku-4-5-20251001")).toEqual(CATALOGO["claude-haiku-4-5"]);
     expect(precioDeLista("claude-sonnet-4-5-20250929")).toEqual(CATALOGO["claude-sonnet-4"]);
-    expect(precioDeLista("gemini-3.5-flash-preview-0715")).toEqual(CATALOGO["gemini-3.5-flash"]);
+    expect(precioDeLista("gemini-3.8-flash-preview-0715", Date.parse(`${PRECIOS_AL_DIA}T12:00:00Z`))).toEqual(CATALOGO["gemini-3.8-flash"]);
+    // Una instantánea de un modelo RETIRADO sigue siendo suya, sin precio: no
+    // hereda la fila de nadie (gemini-3.5-flash, sin precio desde el 2026-10-08).
+    expect(precioDeLista("gemini-3.5-flash-preview-0715", Date.parse(`${PRECIOS_AL_DIA}T12:00:00Z`))).toBeUndefined();
+    expect(precioDeLista("gemini-3.5-flash-preview-0715", Date.parse("2026-10-07T12:00:00Z"))).toEqual({
+      inputPer1k: 0.0015,
+      outputPer1k: 0.009,
+      cachedInputPer1k: 0.00015,
+    });
   });
 
   it("`claude-opus-4` no se traga a la generación 4.5+, que cuesta un TERCIO", () => {
@@ -69,8 +77,15 @@ describe("el lookup", () => {
   it("`gemini-3.5-flash` no se traga a `gemini-3.5-flash-lite`, que cuesta cinco veces menos", () => {
     // Mismo peligro que gpt-4/gpt-4o: la clave corta es prefijo de la larga y
     // solo el orden por longitud impide tarifar el lite a precio del grande.
+    // Desde la versión 2026-12-15 la corta es una clave RETIRADA (sin precio
+    // desde el 2026-10-08), y sigue sin tragarse a la larga: ni su precio de
+    // antes ni su «sin precio» de ahora.
+    const antes = Date.parse("2026-10-07T12:00:00Z");
+    expect(precioDeLista("gemini-3.5-flash-lite", antes)).toEqual(CATALOGO["gemini-3.5-flash-lite"]);
+    expect(precioDeLista("gemini-3.5-flash-lite", antes)).not.toEqual(precioDeLista("gemini-3.5-flash", antes));
     expect(precioDeLista("gemini-3.5-flash-lite")).toEqual(CATALOGO["gemini-3.5-flash-lite"]);
-    expect(precioDeLista("gemini-3.5-flash-lite")).not.toEqual(CATALOGO["gemini-3.5-flash"]);
+    expect(claveDeCatalogo("gemini-3.5-flash-lite")).toBe("gemini-3.5-flash-lite");
+    expect(claveDeCatalogo("gemini-3.5-flash")).toBe("gemini-3.5-flash");
   });
 
   it("`gpt-4` no se traga a `gpt-4o`, que cuesta doce veces menos", () => {
