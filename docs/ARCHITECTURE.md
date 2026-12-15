@@ -85,6 +85,13 @@ answer. The `policy` engine gates every saving:
   result answers, `isError`), locale, sampling, knowledge epoch, freshness
   bucket, and safety policy version. A hash of the user text is **not** a safe
   key.
+- `context.tenantId` and `context.sessionId` are what isolates people. Without a
+  `sessionId`, the policy keeps personal questions out of the exact cache and
+  singleflight by their wording, in twelve languages (possessives, and the first
+  person: "how much do I owe?", "which plan am I on?"). That is a word list: it will
+  miss some, so a server with several users has to pass both. With a `sessionId` each
+  session has its own cache, also for generic questions. The line between a personal
+  question and a how-to is written in `src/policy/primera-persona.ts`.
 - Semantic cache is read-only, non-personalized, non-fresh, deterministic-enough
   **and** must pass metadata filters + a verifier + a freshness check + a
   contract-compatibility check. Its headline metric is hit *precision*, not hit

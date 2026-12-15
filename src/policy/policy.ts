@@ -1,5 +1,6 @@
 import type { CanonicalRequest } from "../canonicalization/canonicalize.js";
 import { normalizeText } from "../canonicalization/canonicalize.js";
+import { primeraPersonaEnNormalizado } from "./primera-persona.js";
 import { salidaVariableEnTextos } from "./salida-variable.js";
 import { temaSensibleEnTextos } from "./tema-sensible.js";
 
@@ -74,11 +75,14 @@ export interface Policy {
  * compartían entrada de caché y el segundo recibía el saldo del primero — y el
  * informe lo apuntaba como acierto de caché, o sea como AHORRO.
  *
- * Sigue siendo una heurística léxica, con sus falsos negativos («how much do I
- * owe» no lleva ninguna de estas palabras). Es una red de seguridad para quien no
- * pasa `context.sessionId`; el aislamiento de verdad lo da el `principal`, que
- * mete al usuario en la clave. Por eso conviene leer esto como "reduce el daño
- * por defecto", no como "garantiza el aislamiento".
+ * Las preguntas en primera persona SIN ninguna de estas palabras («How much do I
+ * owe?», «¿Cuánto debo?») las reconoce `primera-persona.ts` (GW-1, 2026-12-15), y
+ * cuentan igual.
+ *
+ * Sigue siendo una heurística léxica, con sus falsos negativos. Es una red de
+ * seguridad para quien no pasa `context.sessionId`; el aislamiento de verdad lo da
+ * el `principal`, que mete al usuario en la clave. Por eso conviene leer esto como
+ * "reduce el daño por defecto", no como "garantiza el aislamiento".
  */
 const FRESHNESS_MARKERS = new RegExp(
   "\\b(" +
@@ -144,9 +148,21 @@ const PERSONAL_MARKERS = new RegExp(
   "i",
 );
 
+/**
+ * ¿Habla este texto normalizado de los datos de alguien? La misma regla para la
+ * petición y para lo que ya está guardado: el pipeline la usa para no servir una
+ * respuesta de la caché semántica que escribió una versión con menos palabras.
+ */
+export function textoPersonal(normalizado: string): boolean {
+  return PERSONAL_MARKERS.test(normalizado) || primeraPersonaEnNormalizado(normalizado);
+}
+
 export function evaluatePolicy(c: CanonicalRequest): Policy {
   const reasons: string[] = [];
   const text = c.normalizedText;
+  const turnosDeUsuarioNormalizados = c.messages
+    .filter((m) => m.role === "user")
+    .map((m) => (typeof m.content === "string" ? normalizeText(m.content) : ""));
 
   const hasWriteTools = (c.original.tools ?? []).some(
     (t) => t.risk === "write" || t.risk === "destructive",
@@ -160,7 +176,11 @@ export function evaluatePolicy(c: CanonicalRequest): Policy {
   // configuración por defecto —que es la que más protección necesita, no la que
   // menos— porque canonicalize() rellena tenantId con "anonymous" cuando no se
   // pasa contexto.
-  const isPersonalized = PERSONAL_MARKERS.test(text);
+  //
+  // Los posesivos se buscan en toda la conversación, como siempre; la primera
+  // persona, solo en los turnos de USUARIO: el «I» del asistente es el asistente.
+  const isPersonalized =
+    PERSONAL_MARKERS.test(text) || turnosDeUsuarioNormalizados.some(primeraPersonaEnNormalizado);
   const stochastic = (c.temperature ?? 0) > 0.3 && c.seed == null;
   // TEMA SENSIBLE (2026-09-29, decisión del dueño): una petición sobre
   // autolesión, una crisis de salud mental o una emergencia médica no se
@@ -175,12 +195,7 @@ export function evaluatePolicy(c: CanonicalRequest): Policy {
   // it». Una lista corta en inglés y español (salida-variable.ts) que apaga la
   // caché exacta y la semántica. NO cambia cómo se trata la ausencia de
   // `temperature`: `stochastic`, arriba, sigue igual.
-  const salidaVariable = salidaVariableEnTextos(
-    c.messages
-      .filter((m) => m.role === "user")
-      .map((m) => (typeof m.content === "string" ? normalizeText(m.content) : "")),
-    c.seed != null,
-  );
+  const salidaVariable = salidaVariableEnTextos(turnosDeUsuarioNormalizados, c.seed != null);
 
   // ─── Tráfico agéntico: fuera de la caché semántica salvo que se pida ───
   //

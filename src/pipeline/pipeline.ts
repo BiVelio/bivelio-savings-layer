@@ -91,7 +91,7 @@ import {
   verificarRespuesta,
   type FuerzaDelVerificador,
 } from "../constraints/verificador-de-cascada.js";
-import { evaluatePolicy } from "../policy/policy.js";
+import { evaluatePolicy, textoPersonal } from "../policy/policy.js";
 import { SavingsLedger, type CostModel } from "../tokenizer/accounting.js";
 import { validateAgainstSchema } from "../constraints/validate.js";
 import { tokensDeLaMayorRespuesta } from "../constraints/techo-de-salida.js";
@@ -2731,7 +2731,22 @@ export class SavingsPipeline {
           { skipReason: "text_refusal", rule: reglaSemantica },
         );
       }
-      const hit = reglaSemantica === null ? consulta.hit : null;
+      // Y LO MISMO CON UNA RESPUESTA PERSONAL SIN DUEÑO. Hoy no se guarda ninguna,
+      // pero en un almacén persistente pueden quedar las que escribió una versión
+      // que no reconocía la pregunta («How much do I owe?», GW-1), y el filtro por
+      // principal no las separa: nadie es igual a nadie. En la caché exacta no hace
+      // falta, porque a esa entrada solo se llega con su mismo texto y la política
+      // ya lo aparta; aquí se llega con uno PARECIDO.
+      const sinDuenio =
+        consulta.hit != null && consulta.hit.record.principal == null && textoPersonal(consulta.hit.record.query);
+      if (sinDuenio) {
+        trace.record(
+          "semantic-cache",
+          "ignored: the stored answer belongs to a personal question with no owner (no context.sessionId); it is not replayed",
+          { skipReason: "personal_without_owner" },
+        );
+      }
+      const hit = reglaSemantica === null && !sinDuenio ? consulta.hit : null;
       sondaSemantica = consulta.probe;
       if (hit) {
         // Measured avoided-output baseline (the cached answer is the real output).

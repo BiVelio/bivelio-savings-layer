@@ -88,6 +88,8 @@ await exactCache.close();
 
 No pases `pool` y `connectionString` a la vez. `poolConfig` solo se admite cuando el store crea el pool.
 
+**Varios usuarios.** El almacén es común a todos los usuarios de todas las instancias: pasa `context: { tenantId, sessionId }` en cada petición, que entran en la identidad de cada entrada. Sin ellos, la capa solo aparta las preguntas que reconoce como personales por sus palabras, y alguna se le puede escapar.
+
 ## Caché exacta y breakpoints
 
 Las decisiones TTL usan `clock_timestamp()` de PostgreSQL. Una entrada sigue válida cuando el reloj es igual a `expires_at_ms` y caduca cuando es mayor. En la exacta, `ttlMs: undefined` significa sin caducidad; `get()` elimina entradas caducadas y `purgeExpired()` permite una limpieza explícita.

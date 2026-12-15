@@ -90,6 +90,12 @@ deletion controls as the original data. Breakpoints contain fingerprints,
 timestamps and counters, never prompt text. Constraint learning stores only a
 hash of tenant, scope, provider, served model and contract.
 
+A shared store serves every user of every instance. Pass
+`context: { tenantId, sessionId }` on every request: both are part of each entry's
+identity, so each session has its own cache, also for generic questions. Without them
+the layer only keeps out the questions it recognizes as personal by their words, and it
+can miss some.
+
 **Not on npm yet** (release candidate).
 
 The breakpoint adapter uses revisions and compare-and-set. Semantic calibration

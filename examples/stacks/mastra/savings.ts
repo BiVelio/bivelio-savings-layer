@@ -3,6 +3,9 @@
 import { Agent } from "@mastra/core/agent";
 import { savingsProcessor } from "@bivelio/savings-layer/mastra";
 
+// Several users? Say whose request each one is, or they all share one cache. The layer keeps
+// out of it the questions that look personal, but it goes by their words and can miss some:
+//   savingsProcessor({ ..., context: ({ requestContext }) => ({ tenantId, sessionId }) })
 export const bivelio = savingsProcessor({
   // OPEN CORE: no license needed. With no BiVelio keys set, the layer runs free and sends nothing
   // to BiVelio. UnTwice Cloud (optional): set BIVELIO_LICENSE_KEY and BIVELIO_SERVICE_KEY and usage
