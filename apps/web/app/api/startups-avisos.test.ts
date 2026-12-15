@@ -65,14 +65,33 @@ const { estado, alertas } = vi.hoisted(() => ({
     fallarBusqueda: false,
     busquedas: 0,
     otrasLlamadas: [] as string[],
+    /** Lo que se apunta en `billing_audit` (el latido, 15-12-2026), y si la base lo rechaza. */
+    latidos: [] as Record<string, unknown>[],
+    fallarLatido: false,
   },
-  alertas: [] as { nivel: string; asunto: string; detalle?: Record<string, unknown> }[],
+  alertas: [] as { nivel: string; asunto: string; detalle?: Record<string, unknown>; limite?: { clave: string } }[],
 }));
 
 vi.mock("@/lib/observabilidad/alerta", () => ({
   alertar: async (a: { nivel: string; asunto: string; detalle?: Record<string, unknown> }) => {
     alertas.push(a);
   },
+}));
+
+// La base: solo el latido en `billing_audit` (lib/observabilidad/latido.ts). Cualquier otra tabla, fallo.
+vi.mock("@/lib/supabase/admin", () => ({
+  createAdminClient: () => ({
+    from: (tabla: string) => {
+      if (tabla !== "billing_audit") throw new Error(`tabla inesperada: ${tabla}`);
+      return {
+        insert: async (fila: Record<string, unknown>) => {
+          if (estado.fallarLatido) return { error: { code: "08006", message: "connection failure" } };
+          estado.latidos.push(fila);
+          return { error: null };
+        },
+      };
+    },
+  }),
 }));
 
 vi.mock("@/lib/stripe/client", () => ({
@@ -158,6 +177,8 @@ beforeEach(() => {
   estado.fallarBusqueda = false;
   estado.busquedas = 0;
   estado.otrasLlamadas = [];
+  estado.latidos = [];
+  estado.fallarLatido = false;
   alertas.length = 0;
   entregados = [];
   clavesVistas = new Map();
@@ -444,5 +465,56 @@ describe("encendido y autorizado: la pasada", () => {
     expect(todo).not.toContain("ana@acme.io");
     expect(todo).not.toContain("bo@beta.dev");
     expect(todo).not.toMatch(/@/);
+  });
+});
+
+describe("NADA EN SILENCIO (15-12-2026): el latido de cada pasada y los avisos apagados con el programa", () => {
+  it("⛔ una pasada completa apunta UN latido en billing_audit: sin org, con su `kind`, y solo el día y recuentos (ni un correo ni un id)", async () => {
+    const r = await llamar();
+    expect(r.status).toBe(200);
+    expect(estado.latidos).toHaveLength(1);
+    const latido = estado.latidos[0]!;
+    expect(latido).toMatchObject({ org_id: null, kind: "latido_startups_avisos", event_id: "latido_startups_avisos_2027-12-05" });
+    expect(latido.detail).toEqual({ dia: "2027-12-05", enviados: 2, yaEnviados: 0 });
+    expect(JSON.stringify(latido)).not.toMatch(/@|sub_|cus_/);
+    expect(alertas).toEqual([]);
+  });
+
+  it("en seco, o parcial (207), NO late: el vigilante tiene que ver que hoy no hubo pasada completa", async () => {
+    expect((await llamar({ consulta: "?seco=1" })).status).toBe(200);
+    fallarResendPara = "sub_7_en";
+    expect((await llamar()).status).toBe(207);
+    expect(estado.latidos).toEqual([]);
+  });
+
+  it("si el latido no se guarda, la respuesta no cambia (los avisos ya salieron), pero se registra y se avisa", async () => {
+    estado.fallarLatido = true;
+    const r = await llamar();
+    expect(r.status).toBe(200);
+    expect(entregados).toHaveLength(2);
+    expect(alertas).toHaveLength(1);
+    expect(alertas[0]).toMatchObject({ nivel: "aviso", limite: { clave: "startups-avisos:latido" } });
+    expect(registro.some((l) => l.includes("[startups/avisos] no se pudo apuntar el latido"))).toBe(true);
+  });
+
+  it("⛔ APAGADOS con el programa aprovisionado: el 404 de siempre, pero con una alerta crítica (con límite: la URL es pública)", async () => {
+    vi.stubEnv("BVSALA_STARTUPS_AVISOS", "");
+    vi.stubEnv("BVSALA_STARTUPS", "1");
+    const r = await llamar();
+    expect(r.status).toBe(404);
+    expect(r.cuerpo).toEqual({ error: "Not found." });
+    expect(estado.busquedas).toBe(0);
+    expect(alertas).toHaveLength(1);
+    expect(alertas[0]!.nivel).toBe("critico");
+    expect(alertas[0]!.asunto).toContain("APAGADOS con el programa aprovisionado");
+    expect(alertas[0]!.limite?.clave).toBe("startups-avisos:apagados");
+  });
+
+  it("apagados y SIN programa: el no-op de siempre, sin alerta", async () => {
+    vi.stubEnv("BVSALA_STARTUPS_AVISOS", "");
+    vi.stubEnv("BVSALA_STARTUPS", "");
+    vi.stubEnv("STRIPE_PORTAL_CONFIGURATION_ID_STARTUPS", "");
+    expect((await llamar()).status).toBe(404);
+    expect(alertas).toEqual([]);
   });
 });

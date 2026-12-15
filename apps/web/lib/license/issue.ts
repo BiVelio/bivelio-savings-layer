@@ -300,11 +300,20 @@ export async function revokeAllLicenses(
     tambienLasDe?: string | null;
   } = {},
 ): Promise<string[]> {
-  const { data } = await admin
+  // EL ERROR SE MIRA (15-12-2026). supabase-js no lanza: devuelve `{ data:
+  // null, error }`, también ante un fallo de red. Leyendo solo `data`, una
+  // lectura fallida era «ninguna licencia viva»: no se revocaba nada, la
+  // cancelación se auditaba como hecha y el webhook respondía 200, así que
+  // Stripe no reintentaba nunca y las licencias de pago seguían vivas. Ahora
+  // lanza: el webhook responde 503 con alerta crítica y Stripe reintenta.
+  const { data, error } = await admin
     .from("licenses")
     .select("id, plan, subscription_id")
     .eq("org_id", orgId)
     .eq("revoked", false);
+  if (error) {
+    throw new Error(`revokeAllLicenses: no se pudieron leer las licencias vivas (${error.code ?? "sin código"}): ${error.message}`);
+  }
   const { soloEstas, tambienLasDe } = opts;
   const ids = ((data as { id?: string; plan?: string | null; subscription_id?: string | null }[] | null) ?? [])
     .filter(

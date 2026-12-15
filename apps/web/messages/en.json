@@ -902,6 +902,8 @@
       "statusPastDue": "Payment failed",
       "statusIncomplete": "Payment processing",
       "statusPending": "Activation in progress",
+      "readFailedStatus": "Couldn't be read",
+      "readFailedBody": "We couldn't read your plan just now. It may be a temporary fault: reload the page in a few minutes. Until then we don't offer any payment, so that you don't pay twice. If it stays like this, write to support@bivelio.com.",
       "statusNone": "No paid subscription",
       "seatsTitle": "Seats",
       "seatUnit": "Machines or service identities",
@@ -1365,6 +1367,7 @@
       "notVerified": "Confirm your email address first, then open the link again.",
       "unavailable": "Activation isn't available right now. Write to support@bivelio.com.",
       "cancelled": "Your free Team year isn't active yet. To activate it, open the link from your email again.",
+      "closed": "This activation link is no longer active. Write to support@bivelio.com.",
       "error": "Something went wrong. Try again.",
       "links": {
         "metaTitle": "UnTwice for Startups · UnTwice",
@@ -3199,6 +3202,7 @@
     "done": "Thanks. If your request is approved, your personal activation link will arrive at {email}. If you hear nothing, write to support@bivelio.com.",
     "terms": "One free year per company. See our <privacy>privacy policy</privacy>.",
     "renewal": "To activate it, you add a debit or credit card that verifies your company; today you pay {today}. After 12 months, the Team yearly plan renews automatically at its published price unless you cancel before. We'll remind you {first} and {last} days before. You can cancel free of charge from “Manage plan” up to the day before the charge. Once the second year has been charged, it isn't refunded.",
+    "unavailable": "We can't open this form right now. Try again in a few minutes; if it stays like this, write to support@bivelio.com.",
     "errors": {
       "empresa": "Enter your company name.",
       "dominio": "Enter your company website, such as example.com.",

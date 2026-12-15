@@ -138,6 +138,39 @@ jobs:
           comprobar "cron de asientos"   https://savings.bivelio.com/api/cron/cobrar-asientos    GET  401
           exit $fallos
 
+      # LOS AVISOS DE LA RENOVACIÓN DEL AÑO GRATIS (15-12-2026). La app promete
+      # avisar 30 y 7 días antes; los manda un cron diario de Vercel con un
+      # interruptor (BVSALA_STARTUPS_AVISOS). Si el interruptor está apagado
+      # con el programa aprovisionado, o el cron deja de correr, no sale NINGÚN
+      # error: el cron recibe un 404, o no corre. /api/health/config lo dice
+      # (solo booleanos y las horas desde la última pasada completa, su latido
+      # en billing_audit) y responde 503 con el motivo si algo no cuadra. Este
+      # correo de GitHub no depende de Resend, que es justo por donde sale la
+      # alerta crítica de la propia app.
+      #
+      # LA GRACIA DEL PRIMER DESPLIEGUE, CON FECHA FIJA. El primer latido lo
+      # escribe la primera pasada completa del cron de las 09:00 UTC después de
+      # desplegar; hasta entonces la sonda dice `avisos_sin_registro` y, sin
+      # esto, el vigilante pasaría en rojo hasta ~24 h (un correo cada 6 h).
+      # Hasta el 23-12-2026 (UTC, incluido) ese motivo, y SOLO ese, es un aviso
+      # amarillo; desde el 24-12 vuelve a ser rojo, sin tocar nada: un cron que
+      # no ha corrido nunca después de una semana es el fallo que se busca.
+      # Los demás motivos fallan siempre (`avisos_apagados_con_el_programa`
+      # incluido: la app promete un aviso que no saldrá).
+      - name: Los avisos de la renovación del año gratis están encendidos y su cron ha corrido en las últimas 26 h
+        if: ${{ !cancelled() }}
+        run: |
+          cuerpo=$(curl -s --max-time 20 --retry 2 https://savings.bivelio.com/api/health/config) || cuerpo=""
+          echo "config: $cuerpo"
+          if echo "$cuerpo" | grep -q '"ok":true'; then exit 0; fi
+          hoy=$(date -u +%Y%m%d)
+          if echo "$cuerpo" | grep -q '"motivo":"avisos_sin_registro"' && [ "$hoy" -le 20261223 ]; then
+            echo "::warning::/api/health/config: aún no hay ningún latido de los avisos (avisos_sin_registro). Lo escribe la primera pasada del cron de las 09:00 UTC después de desplegar; hasta el 23-12-2026 es un aviso, después falla."
+            exit 0
+          fi
+          echo "::error::/api/health/config no está ok: «$cuerpo». El motivo va dentro: avisos_apagados_con_el_programa, avisos_sin_registro, avisos_sin_pasada_reciente o lectura_fallida"
+          exit 1
+
       # ─── La mudanza a untwice.com ─────────────────────────────────────────
       #
       # Las cuentas viven en app.untwice.com desde el 10-12-2026, y los correos

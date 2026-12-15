@@ -97,7 +97,10 @@ export default async function OverviewPage({
   const conComision =
     ctx.medir === "solo-medir" && lector && orgId ? await comisionLlegaA(lector, orgId, desdeDeLaTarjeta(usage, new Date())) : false;
   const readErrors = [
-    orgFallo ? "org" : null,
+    // `ctx.lecturaFallida` (15-12-2026): la organización se resolvió pero una
+    // lectura de su contexto (plan, suscripción, licencias) falló de verdad.
+    // Sin esto, la portada callaba y enseñaba un «sin plan» falso.
+    orgFallo || ctx.lecturaFallida ? "org" : null,
     usageFailed ? "usage" : null,
     porModeloFailed ? "models" : null,
     sesiones.failed ? "sessions" : null,

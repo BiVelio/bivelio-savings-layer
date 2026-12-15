@@ -902,6 +902,8 @@
       "statusPastDue": "Betaling mislukt",
       "statusIncomplete": "Betaling in behandeling",
       "statusPending": "Activering bezig",
+      "readFailedStatus": "Kon niet worden gelezen",
+      "readFailedBody": "We konden je abonnement nu niet lezen. Dat kan een tijdelijke storing zijn: laad de pagina over een paar minuten opnieuw. Tot dan bieden we geen betaling aan, zodat je niet dubbel betaalt. Blijft het zo, mail dan naar support@bivelio.com.",
       "statusNone": "Geen betaald abonnement",
       "seatsTitle": "Seats",
       "seatUnit": "Machines of service-identiteiten",
@@ -1365,6 +1367,7 @@
       "notVerified": "Bevestig eerst je e-mailadres en open de link daarna opnieuw.",
       "unavailable": "Activeren kan op dit moment niet. Mail naar support@bivelio.com.",
       "cancelled": "Je gratis Team-jaar is nog niet actief. Open de link uit de e-mail opnieuw om het te activeren.",
+      "closed": "Deze activatielink is niet meer actief. Mail naar support@bivelio.com.",
       "error": "Er is iets misgegaan. Probeer het opnieuw.",
       "links": {
         "metaTitle": "UnTwice for Startups · UnTwice",
@@ -3199,6 +3202,7 @@
     "done": "Bedankt. Als je aanvraag wordt goedgekeurd, komt je persoonlijke activatielink naar {email}. Hoor je niets, mail dan naar support@bivelio.com.",
     "terms": "Eén gratis jaar per bedrijf. <privacy>Privacybeleid</privacy>.",
     "renewal": "Om het te activeren, voeg je een debit- of creditcard toe waarmee we je bedrijf verifiëren; vandaag betaal je {today}. Na 12 maanden wordt het jaarabonnement Team automatisch verlengd tegen de gepubliceerde prijs, tenzij je eerder opzegt. We herinneren je er {first} en {last} dagen van tevoren aan. Je kunt kosteloos opzeggen via ‘Abonnement beheren’ tot de dag vóór de afschrijving. Is het tweede jaar eenmaal afgeschreven, dan wordt het niet terugbetaald.",
+    "unavailable": "We kunnen dit formulier nu niet openen. Probeer het over een paar minuten opnieuw; blijft het zo, mail dan naar support@bivelio.com.",
     "errors": {
       "empresa": "Vul de naam van je bedrijf in.",
       "dominio": "Vul de website van je bedrijf in, zoals example.com.",

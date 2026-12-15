@@ -8,7 +8,17 @@ import { billingFullyConfigured } from "@/lib/stripe/env";
 import { portalSinCambioDePrecio } from "@/lib/billing/oferta";
 import { configuracionDelPortalStartups, enElAnoGratis, programaAprovisionado } from "@/lib/billing/startups";
 import { puede, NO_AUTORIZADO } from "@/lib/org/permisos";
+import { alertar } from "@/lib/observabilidad/alerta";
 import type Stripe from "stripe";
+
+/**
+ * LO QUE EL PANEL TRADUCE (15-12-2026). Un fallo pasajero —la base o Stripe no
+ * contestan— lleva `code: "reintentar"`, y el panel enseña «Algo salió mal —
+ * inténtalo de nuevo.» en su idioma (dashboard/components/errores-de-facturacion.ts).
+ * Antes enseñaba `error` tal cual: inglés en los doce idiomas. El texto en
+ * inglés se queda para quien llame a la ruta a mano.
+ */
+const REINTENTAR = "reintentar" as const;
 
 /**
  * Open the Stripe Billing Portal so the customer can change seats, update the
@@ -36,23 +46,45 @@ export async function POST(req: Request): Promise<NextResponse> {
     /* no body — default locale */
   }
 
-  const admin = createAdminClient();
-  // El cliente de Stripe cuelga de la ORGANIZACIÓN, no del usuario. Con `user.id`
-  // aquí, cualquier miembro que no sea el fundador recibía un 409 «no hay nada que
-  // gestionar» mientras el 409 del checkout le decía que usara «Gestionar plan»:
-  // sin poder comprar y sin poder gestionar.
-  const org = await resolverOrgSiExiste(admin, user.id);
+  // LA BASE CAÍDA NO ES «NO HAY SUSCRIPCIÓN» (15-12-2026). La lectura de
+  // `stripe_customer_id` miraba solo `data` (supabase-js no lanza), así que un
+  // fallo de la base respondía 409 «No subscription to manage yet.» a quien SÍ
+  // paga — justo cuando venía a arreglar la tarjeta. Y `resolverOrgSiExiste`
+  // lanza, sin `catch`: un 500 sin alerta. Ahora: 503 «reintenta» y alerta.
+  const baseCaida = async (motivo: string) => {
+    console.error("[stripe/portal] la base no contestó:", motivo);
+    await alertar({
+      nivel: "critico",
+      asunto: "Portal de facturación: la base no contesta, los clientes no pueden gestionar su plan ni su tarjeta",
+      detalle: { ruta: "/api/stripe/portal", motivo },
+      limite: { clave: "stripe-portal:base" },
+    });
+    return NextResponse.json({ error: "Could not open the billing portal. Try again in a moment.", code: REINTENTAR }, { status: 503 });
+  };
+  let admin: ReturnType<typeof createAdminClient>;
+  let org: Awaited<ReturnType<typeof resolverOrgSiExiste>>;
+  try {
+    admin = createAdminClient();
+    // El cliente de Stripe cuelga de la ORGANIZACIÓN, no del usuario. Con `user.id`
+    // aquí, cualquier miembro que no sea el fundador recibía un 409 «no hay nada que
+    // gestionar» mientras el 409 del checkout le decía que usara «Gestionar plan»:
+    // sin poder comprar y sin poder gestionar.
+    org = await resolverOrgSiExiste(admin, user.id);
+  } catch (err) {
+    return baseCaida(err instanceof Error ? err.message : String((err as { message?: unknown })?.message ?? err));
+  }
   if (!org) return NextResponse.json({ error: "No subscription to manage yet." }, { status: 409 });
   // El portal de Stripe cancela la suscripción, cambia la tarjeta y mueve los
   // asientos. No es una pantalla de consulta.
   if (!puede(org.role, "gestionar_facturacion")) {
     return NextResponse.json({ error: NO_AUTORIZADO }, { status: 403 });
   }
-  const { data } = await admin
+  const { data, error } = await admin
     .from("organizations")
     .select("stripe_customer_id")
     .eq("id", org.orgId)
     .maybeSingle();
+  if (error) return baseCaida(`organizations (${error.code ?? "sin código"}): ${error.message}`);
   const customer = (data as { stripe_customer_id?: string | null } | null)?.stripe_customer_id;
   if (!customer) {
     return NextResponse.json({ error: "No subscription to manage yet." }, { status: 409 });
@@ -110,7 +142,7 @@ export async function POST(req: Request): Promise<NextResponse> {
         if (configuracionStartups) configuration = configuracionStartups;
         else if (configuracionOferta && !mirarStartups) configuration = configuracionOferta;
         else {
-          return NextResponse.json({ error: "Could not open the billing portal. Try again in a moment." }, { status: 503 });
+          return NextResponse.json({ error: "Could not open the billing portal. Try again in a moment.", code: REINTENTAR }, { status: 503 });
         }
       }
       if (subs) {
@@ -146,6 +178,6 @@ export async function POST(req: Request): Promise<NextResponse> {
     return NextResponse.json({ url: session.url });
   } catch (err) {
     console.error("[stripe/portal] create session failed:", err);
-    return NextResponse.json({ error: "Could not open the billing portal." }, { status: 502 });
+    return NextResponse.json({ error: "Could not open the billing portal.", code: REINTENTAR }, { status: 502 });
   }
 }

@@ -902,6 +902,8 @@
       "statusPastDue": "Cobro fallido",
       "statusIncomplete": "Pago en proceso",
       "statusPending": "Activación en curso",
+      "readFailedStatus": "No se ha podido leer",
+      "readFailedBody": "No hemos podido leer tu plan ahora mismo. Puede ser un fallo pasajero: recarga la página en unos minutos. Mientras tanto no te ofrecemos pagar, para que no pagues dos veces. Si sigue igual, escríbenos a support@bivelio.com.",
       "statusNone": "Sin suscripción de pago",
       "seatsTitle": "Asientos",
       "seatUnit": "Máquinas o identidades de servicio",
@@ -1365,6 +1367,7 @@
       "notVerified": "Primero confirma tu dirección de correo y después vuelve a abrir el enlace.",
       "unavailable": "Ahora mismo no se puede activar. Escríbenos a support@bivelio.com.",
       "cancelled": "Tu año gratis de Team todavía no está activo. Para activarlo, vuelve a abrir el enlace del correo.",
+      "closed": "Este enlace de activación ya no está activo. Escríbenos a support@bivelio.com.",
       "error": "Algo salió mal. Inténtalo de nuevo.",
       "links": {
         "metaTitle": "UnTwice for Startups · UnTwice",
@@ -3199,6 +3202,7 @@
     "done": "Gracias. Si tu solicitud se aprueba, tu enlace personal de activación llegará a {email}. Si no recibes nada, escríbenos a support@bivelio.com.",
     "terms": "Un año gratis por empresa. <privacy>Política de privacidad</privacy>.",
     "renewal": "Para activarlo, añades una tarjeta de débito o de crédito que verifica tu empresa; hoy pagas {today}. A los 12 meses, el plan Team anual se renueva automáticamente a su precio publicado, salvo que lo canceles antes. Te lo recordaremos {first} y {last} días antes. Puedes cancelarlo gratis desde «Gestionar plan» hasta el día antes del cobro. Una vez cobrado, el segundo año no se reembolsa.",
+    "unavailable": "Ahora no podemos abrir este formulario. Vuelve a intentarlo en unos minutos; si sigue igual, escríbenos a support@bivelio.com.",
     "errors": {
       "empresa": "Escribe el nombre de tu empresa.",
       "dominio": "Escribe la web de tu empresa, como example.com.",

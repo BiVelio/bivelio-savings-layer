@@ -13,6 +13,7 @@ import {
   startupsEncendido,
 } from "@/lib/billing/startups";
 import { idDelVale, valeAnuladoEnLaConsola } from "@/lib/startups/anulacion";
+import { alertar } from "@/lib/observabilidad/alerta";
 import { loadDashboard } from "../load";
 import { AccountPlanStrip } from "../components/AccountPlanStrip";
 import { BillingStateBanner } from "../components/BillingStateBanner";
@@ -38,7 +39,13 @@ export default async function AccountPage({
   }>;
 }) {
   const t = await getTranslations("dashboard");
-  const { user, ctx, asientos } = await loadDashboard();
+  const { user, ctx, asientos, orgFallo } = await loadDashboard();
+  // NO SE HA PODIDO LEER EL PLAN (15-12-2026): la organización no se resolvió
+  // (`orgFallo`) o una de las lecturas del contexto falló de verdad
+  // (`ctx.lecturaFallida`, dashboard/data.ts). Antes las dos se pintaban como
+  // «sin plan», con los botones de compra a la vista de quien ya paga. Ahora la
+  // tarjeta lo dice y no ofrece pagar.
+  const planIlegible = orgFallo || ctx.lecturaFallida === true;
   // `checkout.session.create` manda a esta página con `?checkout=success` o
   // `?checkout=cancelled` desde el principio, y hasta ahora no lo leía nadie.
   const { checkout, period, vale, programa } = await searchParams;
@@ -52,15 +59,19 @@ export default async function AccountPage({
   // Ha pagado y el webhook aún no ha aterrizado: NO se le vuelven a ofrecer los
   // botones de compra, que es como se acababa pagando dos veces.
   const activacionPendiente = resultado === "success" && !activo;
-  // UNTWICE FOR STARTUPS (lib/billing/startups.ts). Con el programa APAGADO esta
-  // página ni mira `?vale=`: nada cambia. Encendido, el enlace personal enseña
-  // el botón de activar (o por qué no se puede) y el vale sale de la barra de
-  // direcciones al montar la tarjeta. Quien vuelve de Stripe sin activar
-  // (`?checkout=cancelled&programa=startups`, sin el vale) recibe la pista de
-  // volver a abrir el enlace del correo.
+  // UNTWICE FOR STARTUPS (lib/billing/startups.ts). Encendido, el enlace
+  // personal enseña el botón de activar (o por qué no se puede) y el vale sale
+  // de la barra de direcciones al montar la tarjeta. Quien vuelve de Stripe sin
+  // activar (`?checkout=cancelled&programa=startups`, sin el vale) recibe la
+  // pista de volver a abrir el enlace del correo. Con el programa APAGADO y un
+  // `?vale=` en la URL (15-12-2026): «este enlace ya no está activo;
+  // escríbenos» (`cerrado`), en vez de no decir nada — antes la página lo
+  // ignoraba y quien abría su enlace no veía ni el botón ni el porqué.
   let startups: { estado: EstadoDeLaTarjeta; vale: string | null } | null = null;
-  if (startupsEncendido()) {
-    const valeCrudo = Array.isArray(vale) ? vale[0] : vale;
+  const valeCrudo = Array.isArray(vale) ? vale[0] : vale;
+  if (!startupsEncendido()) {
+    if (typeof valeCrudo === "string") startups = { estado: "cerrado", vale: null };
+  } else {
     if (typeof valeCrudo === "string") {
       let estado = estadoDelValeEnCuenta({
         vale: valeCrudo,
@@ -72,6 +83,8 @@ export default async function AccountPage({
         // organización todavía, la crea la activación con él de propietario.
         esPropietario: ctx.role == null || ctx.role === "owner",
       });
+      // Sin poder leer el plan, no se sabe si ya tiene uno: no se ofrece activar.
+      if (estado === "listo" && planIlegible) estado = "no_disponible";
       // Un vale de la consola de startups que ya no es el vigente de su
       // invitación (reenviado o revocado): no se ofrece un botón que el
       // checkout rechazaría. Los vales de los enlaces a mano ni lo miran.
@@ -79,8 +92,19 @@ export default async function AccountPage({
         const valeId = idDelVale(valeCrudo);
         try {
           if (valeId && (await valeAnuladoEnLaConsola(valeId))) estado = "anulado";
-        } catch {
+        } catch (err) {
+          // NO SE TRAGA (15-12-2026): la persona ve «ahora mismo no se puede
+          // activar», y el operador ahora también se entera. Sin el vale ni el
+          // correo en el registro: solo qué falló.
           estado = "no_disponible";
+          const motivo = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+          console.error("[cuenta/startups] no se pudo comprobar el vale en la consola:", motivo);
+          await alertar({
+            nivel: "critico",
+            asunto: "UnTwice for Startups: la Cuenta no pudo comprobar un vale (la base no contesta); nadie puede activar su año gratis",
+            detalle: { pagina: "/dashboard/account", motivo },
+            limite: { clave: "cuenta:vale-consola" },
+          });
         }
       }
       startups = { estado, vale: estado === "listo" ? valeCrudo : null };
@@ -141,6 +165,7 @@ export default async function AccountPage({
         ocultarCompra={activacionPendiente}
         sinBotonesDeCompra={startups?.estado === "listo"}
         periodo={periodo}
+        lecturaFallida={planIlegible}
       />
       {/* El equipo tiene página propia desde el 22-09 (/dashboard/team, en la
           pestaña de arriba y en el raíl): aquí se queda lo que se paga. */}

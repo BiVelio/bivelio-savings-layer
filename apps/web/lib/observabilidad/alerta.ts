@@ -26,10 +26,44 @@ export interface Alerta {
   asunto: string;
   /** Datos para diagnosticar. NUNCA metas aquí un secreto ni un token. */
   detalle?: Record<string, unknown>;
+  /**
+   * SIN INUNDAR (15-12-2026). Para los fallos que llegan en ráfaga: la base
+   * caída hace fallar CADA petición, y Stripe reintenta cada evento; sin
+   * límite, cada uno mandaría su correo y el que importa se perdería entre
+   * cien iguales. Con `limite`, el correo y el webhook salen como mucho UNA
+   * vez por `clave` y por ventana (`ventanaMs`, 15 min por defecto) EN ESTA
+   * INSTANCIA; el registro con la MARCA sale SIEMPRE, cada vez, con
+   * «(repetida …)» al final cuando no se manda por los canales. Por instancia
+   * y en memoria a propósito: sin tabla ni dependencia nueva, y una instancia
+   * nueva vuelve a avisar (mejor un correo de más que ninguno).
+   */
+  limite?: { clave: string; ventanaMs?: number };
 }
 
 /** Prefijo estable y buscable. No lo cambies: puede haber alertas atadas a él. */
 export const MARCA = "[bv-sala:ALERTA]";
+
+/** La ventana del límite si quien llama no da otra. */
+export const VENTANA_DEL_LIMITE_MS = 15 * 60_000;
+
+/** Cuándo salió por los canales, por clave. Las claves las escribe el código: son pocas. */
+const ultimoEnvio = new Map<string, number>();
+
+/** ¿Toca mandarla por los canales? Si sí, apunta la hora. */
+function tocaAvisar(limite: NonNullable<Alerta["limite"]>, ahora: number): boolean {
+  const ventana = limite.ventanaMs ?? VENTANA_DEL_LIMITE_MS;
+  const antes = ultimoEnvio.get(limite.clave);
+  if (antes !== undefined && ahora - antes < ventana) return false;
+  // Un tope por si algún día una clave llevara algo variable: nunca crece sin fin.
+  if (ultimoEnvio.size >= 500) ultimoEnvio.clear();
+  ultimoEnvio.set(limite.clave, ahora);
+  return true;
+}
+
+/** Solo para las pruebas: olvida qué se ha mandado ya. */
+export function olvidarLimitesDeAlerta(): void {
+  ultimoEnvio.clear();
+}
 
 /** Buzón por defecto. Decisión del dueño (2026-08-12). Ajustable por entorno. */
 const DESTINO_POR_DEFECTO = "support@bivelio.com";
@@ -101,11 +135,13 @@ function escapar(s: string): string {
  * llama desde caminos que ya están gestionando un fallo, y un avisador que rompe
  * lo que estaba intentando avisar es peor que no tener avisador.
  */
-export async function alertar({ nivel, asunto, detalle }: Alerta): Promise<void> {
-  // El registro va SIEMPRE, haya webhook o no: es la red de la red.
-  const linea = `${MARCA}[${nivel}] ${asunto}`;
+export async function alertar({ nivel, asunto, detalle, limite }: Alerta): Promise<void> {
+  const canales = !limite || tocaAvisar(limite, Date.now());
+  // El registro va SIEMPRE, haya webhook o no, y también la repetida: es la red de la red.
+  const linea = `${MARCA}[${nivel}] ${asunto}${canales ? "" : ` (repetida: ya avisada por correo/webhook en esta instancia; clave ${limite!.clave})`}`;
   if (nivel === "critico") console.error(linea, detalle ?? {});
   else console.warn(linea, detalle ?? {});
+  if (!canales) return;
 
   // Los dos canales van EN PARALELO y ninguno puede tumbar al otro: si el webhook
   // está caído, el correo tiene que salir igual, y al revés. `allSettled` porque

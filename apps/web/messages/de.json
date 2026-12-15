@@ -902,6 +902,8 @@
       "statusPastDue": "Zahlung fehlgeschlagen",
       "statusIncomplete": "Zahlung in Bearbeitung",
       "statusPending": "Aktivierung läuft",
+      "readFailedStatus": "Konnte nicht gelesen werden",
+      "readFailedBody": "Wir konnten deinen Plan gerade nicht lesen. Das kann ein vorübergehender Fehler sein: Lade die Seite in ein paar Minuten neu. Bis dahin bieten wir keine Zahlung an, damit du nicht doppelt zahlst. Wenn es so bleibt, schreib an support@bivelio.com.",
       "statusNone": "Kein bezahltes Abo",
       "seatsTitle": "Seats",
       "seatUnit": "Maschinen oder Dienstidentitäten",
@@ -1365,6 +1367,7 @@
       "notVerified": "Bestätige zuerst deine E-Mail-Adresse und öffne den Link dann noch einmal.",
       "unavailable": "Die Aktivierung ist gerade nicht verfügbar. Schreib an support@bivelio.com.",
       "cancelled": "Dein kostenloses Team-Jahr ist noch nicht aktiv. Öffne zum Aktivieren den Link aus der E-Mail noch einmal.",
+      "closed": "Dieser Aktivierungslink ist nicht mehr aktiv. Schreib an support@bivelio.com.",
       "error": "Etwas ist schiefgelaufen. Versuche es erneut.",
       "links": {
         "metaTitle": "UnTwice for Startups · UnTwice",
@@ -3199,6 +3202,7 @@
     "done": "Danke. Wenn deine Anfrage genehmigt wird, kommt dein persönlicher Aktivierungslink an {email}. Wenn du nichts hörst, schreib an support@bivelio.com.",
     "terms": "Ein kostenloses Jahr pro Unternehmen. <privacy>Datenschutzerklärung</privacy>.",
     "renewal": "Zum Aktivieren gibst du eine Debit- oder Kreditkarte an, mit der wir dein Unternehmen verifizieren; heute zahlst du {today}. Nach 12 Monaten verlängert sich der Team-Jahresplan automatisch zum veröffentlichten Preis, außer du kündigst vorher. Wir erinnern dich {first} und {last} Tage vorher daran. Du kannst bis zum Tag vor der Abbuchung kostenlos unter „Plan verwalten“ kündigen. Ist das zweite Jahr einmal abgebucht, wird es nicht erstattet.",
+    "unavailable": "Wir können dieses Formular gerade nicht öffnen. Versuch es in ein paar Minuten noch einmal; wenn es so bleibt, schreib an support@bivelio.com.",
     "errors": {
       "empresa": "Gib den Namen deines Unternehmens ein.",
       "dominio": "Gib die Website deines Unternehmens ein, z. B. example.com.",

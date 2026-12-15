@@ -902,6 +902,8 @@
       "statusPastDue": "Ödeme alınamadı",
       "statusIncomplete": "Ödeme işleniyor",
       "statusPending": "Etkinleştirme sürüyor",
+      "readFailedStatus": "Okunamadı",
+      "readFailedBody": "Planınızı şu anda okuyamadık. Geçici bir arıza olabilir: sayfayı birkaç dakika sonra yenileyin. O zamana kadar, iki kez ödeme yapmamanız için ödeme sunmuyoruz. Böyle devam ederse support@bivelio.com adresine yazın.",
       "statusNone": "Ücretli abonelik yok",
       "seatsTitle": "Koltuklar",
       "seatUnit": "Makineler veya hizmet kimlikleri",
@@ -1365,6 +1367,7 @@
       "notVerified": "Önce e-posta adresinizi doğrulayın, ardından bağlantıyı yeniden açın.",
       "unavailable": "Etkinleştirme şu anda kullanılamıyor. support@bivelio.com adresine yazın.",
       "cancelled": "Ücretsiz Team yılınız henüz etkin değil. Etkinleştirmek için e-postadaki bağlantıyı yeniden açın.",
+      "closed": "Bu etkinleştirme bağlantısı artık etkin değil. support@bivelio.com adresine yazın.",
       "error": "Bir şeyler ters gitti. Tekrar deneyin.",
       "links": {
         "metaTitle": "UnTwice for Startups · UnTwice",
@@ -3199,6 +3202,7 @@
     "done": "Teşekkürler. Başvurunuz onaylanırsa kişisel etkinleştirme bağlantınız {email} adresine gelir. Bir haber alamazsanız support@bivelio.com adresine yazın.",
     "terms": "Şirket başına bir ücretsiz yıl. <privacy>Gizlilik politikası</privacy>.",
     "renewal": "Etkinleştirmek için şirketinizi doğrulayan bir banka kartı ya da kredi kartı eklersiniz; bugün {today} ödersiniz. 12 ay sonra yıllık Team planı, yayımlanan fiyatıyla otomatik olarak yenilenir; daha önce iptal etmezseniz ücret bu karttan alınır. Size {first} ve {last} gün önce hatırlatacağız. «Planı yönet» bölümünden, ücretin alınmasından bir gün öncesine kadar ücretsiz iptal edebilirsiniz. İkinci yılın ücreti alındıktan sonra iade edilmez.",
+    "unavailable": "Bu formu şu anda açamıyoruz. Birkaç dakika sonra tekrar deneyin; böyle devam ederse support@bivelio.com adresine yazın.",
     "errors": {
       "empresa": "Şirketinizin adını girin.",
       "dominio": "Şirketinizin web sitesini girin, örneğin example.com.",

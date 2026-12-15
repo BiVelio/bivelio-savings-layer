@@ -7,6 +7,7 @@ import { agregarAsientos, type FilaAsiento } from "@/lib/version/asientos";
 import { DIA_MS, type AsientoVisto } from "@/lib/version/aviso-version";
 import { esColumnaInexistente, esTablaInexistente } from "@/lib/supabase/esquema-pendiente";
 import { ESTADOS_CON_PLAN } from "@/lib/billing/plan-de-la-org";
+import { alertar } from "@/lib/observabilidad/alerta";
 
 /**
  * Server data layer for the dashboard. Every query is best-effort: the bound
@@ -144,6 +145,26 @@ export interface OrgContext {
    * sin tarjeta. Opcional: los contextos construidos a mano (tests) no la llevan.
    */
   medir?: EstadoMedir;
+  /**
+   * ALGUNA DE LAS CUATRO LECTURAS FALLÓ DE VERDAD (15-12-2026): la base no
+   * contestó o rechazó la consulta, y no por un esquema pendiente (tabla o
+   * columna que aún no existe, que sigue siendo AUSENCIA medida). supabase-js
+   * no lanza: devuelve `{ data: null, error }`, y leyendo solo `data` un fallo
+   * de la base se pintaba como «sin plan» —con los botones de compra a la
+   * vista de quien ya paga— y sin dejar rastro. Con esto, la Cuenta dice «no
+   * hemos podido leer tu plan» en vez de ofrecer pagar otra vez. Opcional: los
+   * contextos construidos a mano (tests) no lo llevan.
+   */
+  lecturaFallida?: boolean;
+}
+
+/**
+ * ¿Es este error un fallo REAL de lectura, o el esquema que aún no existe?
+ * Lo segundo (tabla o columna inexistente: el despliegue adelanta a la
+ * migración) es ausencia, no un fallo: se degrada como siempre.
+ */
+function esFalloDeLectura(error: { code?: string; message?: string }): boolean {
+  return !esTablaInexistente(error) && !esColumnaInexistente(error);
 }
 
 /**
@@ -223,6 +244,13 @@ export async function getOrgContext(
   type Licencia = { expires_at?: string; grace_days?: number; revoked?: boolean; plan?: string | null };
   type ClaveDeServicio = { key_prefix?: string; last_used_at?: string | null } | null;
 
+  // Lo que falló de verdad, por tabla: sin datos de la fila ni del usuario.
+  const fallos: { tabla: string; codigo: string | null; motivo: string }[] = [];
+  const fallo = (tabla: string, error: { code?: string; message?: string } | unknown) => {
+    const e = (error ?? {}) as { code?: string; message?: string };
+    fallos.push({ tabla, codigo: e.code ?? null, motivo: error instanceof Error ? error.message : (e.message ?? String(error)) });
+  };
+
   const [membresia, suscripcion, licencias, claveDeServicio] = await Promise.all([
     // Organización vía tabla de membresía. LOS DOS FILTROS, y el segundo faltaba:
     // `.eq("org_id", …)` a secas devuelve una fila ARBITRARIA de la organización
@@ -233,16 +261,18 @@ export async function getOrgContext(
     // una mentira en pantalla.
     (async (): Promise<Membresia> => {
       try {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .schema("bvsala")
           .from("org_members")
           .select("role, organizations(name, plan)")
           .eq("org_id", orgId)
           .eq("user_id", userId)
           .maybeSingle();
-        return data as Membresia;
-      } catch {
-        return null; /* schema absent — honest fallback */
+        if (error && esFalloDeLectura(error)) fallo("org_members", error);
+        return error ? null : (data as Membresia); /* schema absent — honest fallback */
+      } catch (err) {
+        fallo("org_members", err);
+        return null;
       }
     })(),
     // Asientos y estado de cobro. Los tres campos de estado se LEÍAN y se tiraban:
@@ -255,16 +285,19 @@ export async function getOrgContext(
     // `order` Postgres devolvía una cualquiera.
     (async (): Promise<Suscripcion> => {
       try {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .schema("bvsala")
           .from("subscriptions")
           .select("seats, status, current_period_end, past_due_since, price_id, cancel_at_period_end, created_at")
           .eq("org_id", orgId)
           .order("created_at", { ascending: false })
           .limit(FILAS_DE_SUSCRIPCION);
+        if (error && esFalloDeLectura(error)) fallo("subscriptions", error);
+        if (error) return null; /* no subscription table */
         return suscripcionQueManda((data ?? []) as NonNullable<Suscripcion>[]);
-      } catch {
-        return null; /* no subscription table */
+      } catch (err) {
+        fallo("subscriptions", err);
+        return null;
       }
     })(),
     // Licencia real. Este bloque NO existía: `ctx.license` se declaraba, se
@@ -277,34 +310,53 @@ export async function getOrgContext(
     // `elegirLicencia`, que prefiere una viva a una revocada vieja.
     (async (): Promise<Licencia[]> => {
       try {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .schema("bvsala")
           .from("licenses")
           .select("expires_at, grace_days, revoked, plan")
           .eq("org_id", orgId)
           .order("expires_at", { ascending: false })
           .limit(5);
+        if (error && esFalloDeLectura(error)) fallo("licenses", error);
+        if (error) return []; /* sin tabla de licencias: null significa AUSENCIA medida */
         return (data ?? []) as Licencia[];
-      } catch {
-        return []; /* sin tabla de licencias: null significa AUSENCIA medida */
+      } catch (err) {
+        fallo("licenses", err);
+        return [];
       }
     })(),
     // Solo el PREFIJO de la clave de servicio: la clave en claro nunca se guarda.
     (async (): Promise<ClaveDeServicio> => {
       try {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .schema("bvsala")
           .from("service_accounts")
           .select("key_prefix, last_used_at")
           .eq("org_id", orgId)
           .limit(1)
           .maybeSingle();
-        return data as ClaveDeServicio;
-      } catch {
-        return null; /* no service_accounts table */
+        if (error && esFalloDeLectura(error)) fallo("service_accounts", error);
+        return error ? null : (data as ClaveDeServicio); /* no service_accounts table */
+      } catch (err) {
+        fallo("service_accounts", err);
+        return null;
       }
     })(),
   ]);
+
+  if (fallos.length > 0) {
+    // Se REGISTRA y se avisa (sin correo: «aviso»; con límite, porque una base
+    // caída hace fallar todas las cargas del panel a la vez). Sin el usuario
+    // ni datos de la fila: la organización por su id y qué tabla falló.
+    ctx.lecturaFallida = true;
+    console.error("[dashboard] no se pudo leer el contexto de la organización:", { orgId, fallos });
+    await alertar({
+      nivel: "aviso",
+      asunto: `Panel: no se pudo leer el contexto de la organización (${fallos.map((f) => f.tabla).join(", ")}); la Cuenta dice «no hemos podido leer tu plan»`,
+      detalle: { orgId, fallos },
+      limite: { clave: "panel:contexto-de-la-org" },
+    });
+  }
 
   if (membresia?.organizations?.name) {
     ctx.org = { name: membresia.organizations.name, plan: (membresia.organizations.plan ?? "free").toLowerCase() };
@@ -874,7 +926,9 @@ export async function activationSteps(
   const usageReadable = !read.usageFailed && !read.usageHidden;
   const raw: Array<[string, string, boolean, boolean]> = [
     ["Account created", t("overview.steps.accountCreated"), hasUser, true],
-    ["License active", t("overview.steps.licenseActive"), credentialsAndLicense, true],
+    // Con una lectura del contexto fallida (`lecturaFallida`) no se sabe si hay
+    // licencia: «no disponible», no un «te falta la licencia» falso.
+    ["License active", t("overview.steps.licenseActive"), credentialsAndLicense, ctx.lecturaFallida !== true],
     ["SDK or gateway installed", t("overview.steps.sdkInstalled"), installed, usageReadable],
     ["First real request", t("overview.steps.firstRequest"), firstRequest, usageReadable],
     ["Report ready", t("overview.steps.reportReady"), reporting, usageReadable],

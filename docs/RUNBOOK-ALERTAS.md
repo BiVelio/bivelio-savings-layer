@@ -340,7 +340,75 @@ con `?periodo=` del mes que tocaba.
   de Resend). Sin ellos nadie nuevo puede entrar: revisar la clave en Vercel
   o el plan de Resend. Los envíos fallidos por red son `aviso` y se
   reintentan solos desde el cliente.
+- **«auth/correo: Resend devolvió 401 / 403 / 422 / 5xx»** (crítica desde el
+  15-12-2026; antes era `aviso` y no mandaba correo): 401 o 403, la
+  `RESEND_API_KEY` está revocada o sin permiso; 422, Resend rechaza el
+  remitente o el dominio; 5xx, Resend está caído. En los cuatro casos nadie de
+  GPOS, Privacy ni Savings recibe su correo de acceso. **Ojo:** esta alerta
+  sale TAMBIÉN por Resend, así que con la clave rota no llega por correo; queda
+  el registro con la marca `[bv-sala:ALERTA]` en los logs de Vercel. Revisar la
+  clave (por existencia) y el estado de Resend.
 - **«La purga de usage_ingest_seen está fallando»**: la tabla de idempotencia
   del ingest vuelve a crecer sin tope. No hay urgencia de horas; mirar el
   `motivo` (permisos o timeout) y relanzar `cron/retencion` (`?seco=1`
   enseña cuántas filas borraría).
+
+### 6.8 · Base caída y crons que no corren (añadido 2026-12-15)
+
+supabase-js no lanza ante un fallo: devuelve `{ data: null, error }`. Donde el
+código leía solo `data`, «la base no contesta» se convertía en «no hay fila».
+Desde el 15-12-2026 esos sitios avisan, **con límite**: una alerta por clave y
+por 15 minutos en cada instancia (el registro sale siempre, con «(repetida …)»
+cuando no se manda). Si llegan varias a la vez, la causa es casi siempre la
+misma: el proyecto de Supabase no responde.
+
+- **«Webhook de Stripe: la base no contesta, los eventos NO se procesan»**: se
+  respondió 503 y Stripe reintentará ~3 días. Cuando la base vuelva, no hay
+  que hacer nada; si Stripe ya se rindió, reenviar los eventos (no están
+  registrados como procesados).
+- **«Webhook de Stripe SIN configurar»**: faltan `STRIPE_SECRET_KEY` o
+  `STRIPE_WEBHOOK_SECRET` en Production (comprobar por existencia y
+  redesplegar). No se procesa ningún evento.
+- **«Webhook de Stripe: evento procesado pero sin apuntar en stripe_events»**
+  (aviso): no hay nada roto; una reentrega lo reprocesaría (los manejadores
+  son idempotentes).
+- **«El webhook de Stripe falló al procesar invoice.payment_failed»** con
+  `motivo` «lectura de subscriptions» o «escritura de past_due»: antes era un
+  200 mudo y el impago no se sellaba. Stripe reintentará. Esta alerta lleva
+  límite por tipo de evento: con la base fallando a medias llega una por tipo
+  y ventana, no una por evento y reintento.
+- **«cron <nombre> no ha corrido: no se pudo crear el cliente de la base»** y
+  **«cron facturar-extractos / cobrar-asientos no ha corrido: STRIPE_SECRET_KEY
+  sin definir»**: como la § 6.1, con la variable que dice el asunto.
+- **«Portal de facturación: la base no contesta»**: la ruta responde 503 con
+  `code: "reintentar"` y el panel enseña «Algo salió mal — inténtalo de
+  nuevo.» en el idioma de la página, en vez del 409 «no hay suscripción».
+- **«Panel: no se pudo leer el contexto de la organización»** (aviso): la
+  Cuenta dice «no hemos podido leer tu plan» y no ofrece pagar.
+- **«UnTwice for Startups: la Cuenta no pudo comprobar un vale»** y **«el
+  formulario de solicitud no abre»**: la persona ve «ahora no se puede» (no un
+  404); nadie puede activar ni pedir su año gratis mientras dure.
+- **«Avisos de renovación de UnTwice for Startups APAGADOS con el programa
+  aprovisionado»**: `BVSALA_STARTUPS_AVISOS` no es «1» y la app promete avisar
+  30 y 7 días antes. Decidir si se encienden; mientras tanto, el vigilante
+  también estará en rojo (abajo).
+
+**La sonda `/api/health/config`** (solo booleanos, las horas desde la última
+pasada y un motivo; sin secretos) dice si los avisos de la renovación van a
+salir: `avisos_apagados_con_el_programa`, `avisos_sin_registro` (no hay
+ninguna pasada completa apuntada), `avisos_sin_pasada_reciente` (más de 26 h) o
+`lectura_fallida`. Cada pasada completa de `/api/startups/avisos` apunta su
+latido en `bvsala.billing_audit` (`kind = latido_startups_avisos`, `org_id`
+nulo, solo el día y recuentos). El vigilante de GitHub la exige cada 6 h: su
+correo NO depende de Resend. Para quitar el rojo tras arreglar la causa,
+relanzar el cron de los avisos (Vercel → Cron Jobs → Run, o el `curl` con el
+Bearer de la § 6.1 a `/api/startups/avisos`).
+
+Hasta el 23-12-2026 (UTC, incluido), `avisos_sin_registro` es en el vigilante
+un aviso amarillo y no un fallo: el primer latido lo escribe la primera pasada
+del cron de las 09:00 UTC después de desplegar. Desde el 24-12 vuelve a ser
+rojo solo, sin tocar nada. Los demás motivos son rojos siempre.
+
+La alerta «cron … no ha corrido: CRON_SECRET sin definir» (§ 6.1) lleva límite
+desde el 15-12-2026: va antes de la autenticación, y sin él cada GET anónimo
+(el del vigilante incluido) mandaba su correo.

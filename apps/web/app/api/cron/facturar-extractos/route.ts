@@ -121,11 +121,30 @@ function periodoAnterior(ahora: Date): string {
 export async function GET(req: Request): Promise<NextResponse> {
   if (!process.env.CRON_SECRET) {
     // FALLO CERRADO, PERO NO SILENCIOSO (2026-09-12).
-    await alertar({ nivel: "critico", asunto: "cron facturar-extractos no ha corrido: CRON_SECRET sin definir", detalle: { ruta: "/api/cron/facturar-extractos" } });
+    // Con límite (15-12-2026): este aviso va ANTES de la autenticación, así que
+    // sin CRON_SECRET cualquier GET anónimo —también el del vigilante— mandaría su
+    // correo crítico. Una vez por ventana basta; el registro sale siempre.
+    await alertar({
+      nivel: "critico",
+      asunto: "cron facturar-extractos no ha corrido: CRON_SECRET sin definir",
+      detalle: { ruta: "/api/cron/facturar-extractos" },
+      limite: { clave: "cron-facturar-extractos:sin-secreto" },
+    });
     return NextResponse.json({ error: "Cron isn't configured (CRON_SECRET unset)." }, { status: 501 });
   }
   if (!autorizado(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  if (!billingConfigured) return NextResponse.json({ error: "Stripe isn't configured (STRIPE_SECRET_KEY unset)." }, { status: 501 });
+  if (!billingConfigured) {
+    // FALLO CERRADO, PERO NO MUDO (15-12-2026): con el Bearer bueno y sin Stripe,
+    // los extractos del mes NO se facturan. Solo pasa en un despliegue mal
+    // configurado (los crons solo corren en producción).
+    await alertar({
+      nivel: "critico",
+      asunto: "cron facturar-extractos no ha corrido: STRIPE_SECRET_KEY sin definir",
+      detalle: { ruta: "/api/cron/facturar-extractos" },
+      limite: { clave: "cron-facturar-extractos:sin-stripe" },
+    });
+    return NextResponse.json({ error: "Stripe isn't configured (STRIPE_SECRET_KEY unset)." }, { status: 501 });
+  }
 
   const supabase = createAdminClient();
   const stripe = getStripe();

@@ -37,6 +37,7 @@ export async function AccountPlanStrip({
   codigo = null,
   periodo = null,
   sinBotonesDeCompra = false,
+  lecturaFallida = false,
 }: {
   email: string;
   ctx: OrgContext;
@@ -52,6 +53,13 @@ export async function AccountPlanStrip({
    * activar, no pagar); con plan activo, el portal sigue como siempre.
    */
   sinBotonesDeCompra?: boolean;
+  /**
+   * NO SE HA PODIDO LEER EL PLAN (15-12-2026): la base no contestó al resolver
+   * la organización o al leer su contexto. No es «sin plan»: la tarjeta lo
+   * dice, sin nombre de plan, y NO ofrece pagar (a quien ya paga se le
+   * ofrecería pagar otra vez). Recargar lo arregla si era pasajero.
+   */
+  lecturaFallida?: boolean;
 }) {
   const t = await getTranslations("dashboard");
   // El precio se formatea en SERVIDOR y baja como cadena a los botones, que son de
@@ -84,7 +92,9 @@ export async function AccountPlanStrip({
   // ya muerta), «Plan de pago», y el detalle queda en el portal de
   // facturación. «Enterprise» sí es un valor propio, puesto a mano.
   const nombre = planConNombre(ctx, preciosSinComision());
-  const planLabel = isActive
+  const planLabel = lecturaFallida
+    ? "—"
+    : isActive
     ? plan === "enterprise"
       ? "Enterprise"
       : nombre === "team"
@@ -120,7 +130,9 @@ export async function AccountPlanStrip({
   // cobrará nada, en vez de seguir anunciando la cuota: si no, la empresa no
   // tiene forma de ver que su cancelación ha funcionado.
   const anoCancelado = finDelAnoGratis !== null && ctx.subscription?.cancelAtPeriodEnd === true;
-  const estado: { texto: string; tono: "ok" | "warn" | "danger" | "neutro" } = ocultarCompra
+  const estado: { texto: string; tono: "ok" | "warn" | "danger" | "neutro" } = lecturaFallida
+    ? { texto: t("accountPlanStrip.readFailedStatus"), tono: "warn" }
+    : ocultarCompra
     ? { texto: t("accountPlanStrip.statusPending"), tono: "warn" }
     : estadoSub === "past_due"
       ? { texto: t("accountPlanStrip.statusPastDue"), tono: "danger" }
@@ -270,7 +282,11 @@ export async function AccountPlanStrip({
 
         {/* LA ACCIÓN, SEGÚN EL CONTEXTO. Con la activación pendiente NO hay
             botones de compra: es la regla contra el doble cobro, y se dice. */}
-        {ocultarCompra ? (
+        {lecturaFallida ? (
+          <Notice tono="warn" role="status">
+            {t("accountPlanStrip.readFailedBody")}
+          </Notice>
+        ) : ocultarCompra ? (
           <Notice tono="warn" role="status" titulo={t("accountPlanStrip.pendingTitle")}>
             {t("accountPlanStrip.pendingBody")}
           </Notice>

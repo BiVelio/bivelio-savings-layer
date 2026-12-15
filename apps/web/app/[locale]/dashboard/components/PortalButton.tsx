@@ -5,6 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { Spinner } from "@/vendor/affectui/spinner-clean";
 
+import { claveDelErrorDeFacturacion } from "./errores-de-facturacion";
+
 /**
  * Botón al portal de facturación de Stripe, suelto (sin los CTA de compra).
  *
@@ -29,13 +31,12 @@ export function PortalButton({ label }: { label: string }) {
       });
       const json = (await res.json().catch(() => ({}))) as { url?: string; error?: string; code?: string };
       if (!res.ok || !json.url) {
-        // El único `code` del portal: el año gratis de UnTwice for Startups sin
-        // su configuración propia, que se gestiona con soporte.
-        setErr(
-          json.code === "portal_startups_soporte"
-            ? t("accountPlanStrip.errPortalStartups")
-            : json.error || t("accountPlanStrip.checkoutError"),
-        );
+        // Los `code` del portal: el año gratis de UnTwice for Startups sin su
+        // configuración propia (se gestiona con soporte) y, desde el
+        // 15-12-2026, `reintentar` (la base o Stripe no contestan). Se traducen
+        // (errores-de-facturacion.ts): antes el 503 salía en inglés en los 12 idiomas.
+        const clave = claveDelErrorDeFacturacion(json.code);
+        setErr(clave ? t(clave) : json.error || t("accountPlanStrip.checkoutError"));
         setCargando(false);
         return;
       }

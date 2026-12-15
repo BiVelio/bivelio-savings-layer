@@ -9,7 +9,9 @@ import { Spinner } from "@/vendor/affectui/spinner-clean";
 
 /**
  * EstadoDelValeEnCuenta (lib/billing/startups.ts) más `cancelado`: vuelve de
- * Stripe sin haber activado (la URL de cancelación no lleva el vale).
+ * Stripe sin haber activado (la URL de cancelación no lleva el vale); y
+ * `cerrado`: trae un vale con el programa apagado (BVSALA_STARTUPS), así que
+ * ese enlace ya no activa nada (15-12-2026).
  */
 export type EstadoDeLaTarjeta =
   | "listo"
@@ -21,7 +23,8 @@ export type EstadoDeLaTarjeta =
   | "ya_suscrito"
   | "solo_propietario"
   | "no_disponible"
-  | "cancelado";
+  | "cancelado"
+  | "cerrado";
 
 /** El mensaje de cada estado que no es «listo» (claves de `dashboard`). */
 export const MENSAJE_DEL_ESTADO: Record<Exclude<EstadoDeLaTarjeta, "listo">, string> = {
@@ -34,6 +37,7 @@ export const MENSAJE_DEL_ESTADO: Record<Exclude<EstadoDeLaTarjeta, "listo">, str
   solo_propietario: "startups.ownerOnly",
   no_disponible: "startups.unavailable",
   cancelado: "startups.cancelled",
+  cerrado: "startups.closed",
 };
 
 /** Los `code` del checkout del vale, traducidos (claves de `dashboard`). */

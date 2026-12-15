@@ -10,21 +10,7 @@ import { Badge } from "@/vendor/affectui/badge-clean";
 import { NumberInput } from "@/vendor/affectui/number-input";
 import { Spinner } from "@/vendor/affectui/spinner-clean";
 
-/**
- * Los 409 del checkout traen un `code`; el texto en inglés que los acompaña es
- * el respaldo para quien llame a la ruta a mano. Aquí se traduce: es la
- * pantalla exacta que ve quien intenta pagar dos veces, en doce idiomas.
- */
-const ERRORES_DEL_CHECKOUT: Record<string, string> = {
-  codigo_invalido: "accountPlanStrip.errCodigoInvalido",
-  ya_suscrito: "accountPlanStrip.errYaSuscrito",
-  pago_en_curso: "accountPlanStrip.errPagoEnCurso",
-  suscripcion_en_stripe: "accountPlanStrip.errSuscripcionEnStripe",
-  plan_cerrado: "accountPlanStrip.errPlanCerrado",
-  // El portal, durante el año gratis de UnTwice for Startups, sin su
-  // configuración propia: los cambios pasan por soporte (api/stripe/portal).
-  portal_startups_soporte: "accountPlanStrip.errPortalStartups",
-};
+import { claveDelErrorDeFacturacion } from "./errores-de-facturacion";
 
 /** Enteros sin separador de millares: el mismo texto en Node y en el navegador (hidratación). */
 const FORMATO_ASIENTOS: Intl.NumberFormatOptions = { useGrouping: false, maximumFractionDigits: 0 };
@@ -136,7 +122,9 @@ export function BillingButtons({
       });
       const json = (await res.json().catch(() => ({}))) as { url?: string; error?: string; code?: string };
       if (!res.ok || !json.url) {
-        const clave = json.code ? ERRORES_DEL_CHECKOUT[json.code] : undefined;
+        // Los 409 del checkout y los fallos pasajeros del portal traen un `code`:
+        // se traducen (errores-de-facturacion.ts) en vez de enseñar el inglés.
+        const clave = claveDelErrorDeFacturacion(json.code);
         setErr(clave ? t(clave) : json.error || t("accountPlanStrip.checkoutError"));
         setLoading(null);
         return;
