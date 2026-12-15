@@ -50,7 +50,7 @@
  * no usar los signos: «¿Tengo descuento?» y «Tengo descuento» son la misma clave.
  */
 
-import { acotarMarcas } from "../canonicalization/marcas.js";
+import { normalizar } from "../canonicalization/marcas.js";
 
 /** Una palabra cualquiera, con sus apóstrofos y guiones («j'ai», «est-ce»). */
 const P = "[\\p{L}\\p{N}'-]+";
@@ -531,11 +531,13 @@ let idiomas: readonly RegExp[] | undefined;
  * deja tal cual lo que va entre backticks y conserva la caja de las citas.
  */
 function plegar(normalizado: string): string {
-  return acotarMarcas(normalizado)
+  const sinSignos = normalizado
     .toLowerCase()
     .replace(/[‘’‛′`]/g, "'")
     .replace(/[*~"]/g, "")
-    .normalize("NFD")
+    // Una raya pegada a la pregunta no es parte de su primera palabra.
+    .replace(/-{3,}/g, " ");
+  return normalizar(sinSignos, "NFD")
     .replace(/\p{M}+/gu, "")
     .replace(/\s+/g, " ")
     .trim()

@@ -34,7 +34,7 @@
  * más directas); lo que no casa es un falso negativo.
  */
 
-import { acotarMarcas } from "../canonicalization/marcas.js";
+import { normalizar as normalizarUnicode } from "../canonicalization/marcas.js";
 
 /** Una raíz con cola: «suicid» casa «suicide», «suicidal», «suicidio». */
 const C = "\\p{L}*";
@@ -253,8 +253,7 @@ const RE_EMERGENCIA = borde(EMERGENCIA);
 
 /** Minúsculas, NFC, apóstrofo recto y espacios colapsados. */
 function normalizar(texto: string): string {
-  return acotarMarcas(texto)
-    .normalize("NFC")
+  return normalizarUnicode(texto, "NFC")
     .replace(/[‘’ʼ`´]/g, "'")
     .toLowerCase()
     .replace(/\s+/g, " ")

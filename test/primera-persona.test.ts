@@ -1636,6 +1636,10 @@ describe("GW-1 · el coste de mirarlo crece en línea con el texto", () => {
     ["barras sin fin", "can i cancel at any time " + "a/".repeat(100_000) + " what's left"],
     ["marcas apiladas", "a" + "\u0316\u0301".repeat(50_000)],
     ["marcas apiladas en código", "`a" + "\u0316\u0301".repeat(50_000) + "`"],
+    // Un signo que se borra ANTES de normalizar volvía a juntar las rachas cortadas.
+    ["marcas con un asterisco cada treinta", "a" + ("\u0316\u0301".repeat(15) + "*").repeat(3_300)],
+    ["marcas con comillas, en código", "`a" + ("\u0316\u0301".repeat(15) + '"').repeat(3_300) + "`"],
+    ["marcas con una raya", "a" + ("\u0316\u0301".repeat(15) + "~---").repeat(3_000)],
     ["kana de media anchura entre marcas", "a" + "\uFF9E\u0316\u0301".repeat(33_000)],
   ])("%s: menos de 1,5 s", (_, texto) => {
     const t0 = performance.now();

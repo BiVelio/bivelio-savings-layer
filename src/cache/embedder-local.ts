@@ -26,7 +26,7 @@
  * This one exists so that the feature is worth something with zero setup.
  */
 
-import { acotarMarcas } from "../canonicalization/marcas.js";
+import { normalizar } from "../canonicalization/marcas.js";
 
 /** Vector width. Small on purpose: cosine over 256 dims is a few microseconds,
  *  and collisions are absorbed by the precision guard that runs underneath. */
@@ -47,9 +47,7 @@ function hash(texto: string): number {
 /** Lowercase, strip punctuation, split. Unicode-aware so accented and
  *  non-Latin text tokenizes instead of collapsing into one blob. */
 function tokenizar(texto: string): string[] {
-  return acotarMarcas(texto)
-    .toLowerCase()
-    .normalize("NFKC")
+  return normalizar(texto.toLowerCase(), "NFKC")
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);
 }
