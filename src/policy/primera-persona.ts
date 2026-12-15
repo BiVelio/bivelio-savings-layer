@@ -65,10 +65,12 @@ const MEDIO =
   "cash|efectivo|metalico|efectiu|especes|contanti|dinheiro|bar|tunai|tien mat|che(?:ck|que)|boleto)";
 /**
  * Detrás de «puedo cancelar» o «puedo pagar»: la respuesta es la política de la
- * casa, no la cuenta de quien pregunta, salvo que otra cosa en la frase lo diga.
+ * casa, no la cuenta de quien pregunta, salvo que otra cosa lo diga en las doce
+ * palabras siguientes. Doce y no «hasta el final»: aquí ya no quedan puntos, y
+ * mirar hasta el final en cada «can I cancel» cuesta el cuadrado del texto.
  */
 const COMUN =
-  `(?!(?![^.?!]* (?:lo que (?:me|nos)|lo pendiente|el que em|quello che mi|o que me|what's left|what i|permanencia|fidelidade|permanenza|vincolo)\\b)(?:(?: ${P}){0,3} (?:at any (?:time|moment|point)|any ?time|whenever|en cualquier momento|cuando quiera|en qualsevol moment|quan vulgui|` +
+  `(?!(?!(?: ${P}){0,12} (?:lo que (?:me|nos|falta|queda|debo|debemos)|lo pendiente|el que (?:em|falta|queda)|quello che (?:mi|manca|resta)|o que (?:me|falta|resta)|ce qui reste|what's left|what i|el resto|la resta|il resto|o resto|o restante|le reste|(?:den|de) rest|reszte|the (?:rest|remaining|outstanding|balance|amount)|la deuda|el deute|il debito|a divida|(?:die|de) schuld|la dette|permanencia|fidelidade|permanenza|vincolo)\\b)(?:(?: ${P}){0,3} (?:at any (?:time|moment|point)|any ?time|whenever|en cualquier momento|cuando quiera|en qualsevol moment|quan vulgui|` +
   "a tout moment|n'importe quand|quand je (?:veux|voudrai)|jederzeit|in qualsiasi momento|quando voglio|(?:a|em) qualquer (?:momento|altura|hora)|quando (?:eu )?quiser|" +
   "op (?:elk|ieder)(?: gewenst)? moment|altijd(?= (?:opzeggen|annuleren))|w (?:dowolnym momencie|kazdej chwili)|kiedy chce|kapan (?:saja|pun)|bat (?:cu|ky|ki) (?:luc|khi) nao)(?![\\p{L}\\p{N}_])" +
   `| (?:bar|cash|contant|karta|gotowka|przelewem|blikiem|paypalem|tunai|bang the)\\b` +
@@ -76,8 +78,8 @@ const COMUN =
 /** Un fallo del programa: « a 404», « un error de red». No lo son «charged in error», «un cobro erróneo» ni «a payment error». */
 const AVERIA =
   `(?: (?!(?:in|by|por|per|par|durch|door|charged|billed|paid|payment|billing|refund|invoice|pago|cobro|factura) )${P}){0,2} ` +
-  "(?:(?:\\p{L}*error(?:e?s|[ei])?|erreurs?|erros?)(?![\\p{L}\\p{N}_])|[\\p{N}-]*\\p{L}*fehler(?!haft)\\p{L}*|[\\p{N}-]*fout(?!ie)\\p{L}*|b[lł](?:ad|ed(?!n))\\p{L}*|(?:excepti|excepc|excec|eccez)(?!\\p{L}*n[ae]l)\\p{L}+|timeouts?|fault|undefined|null|nan|cors|" +
-  "(?<= (?:an?|un|une|um|ein\\p{L}*|een) )[45]\\p{N}\\p{N}(?! ?(?:eur|dol|usd|pound|[€$£]|(?:charge|fee|fine|bill|payment)s?\\b)))";
+  "(?:(?:\\p{L}*error(?:e?s|[ei])?|erreurs?|erros?)(?![\\p{L}\\p{N}_]| (?:de|di|del|nel|no|en|dans)(?: (?:la|el|le|il|mon|mi))? ?(?:cobr|carg|factur|fattur|fatur|pag|prelev|addebit|paiement))|[\\p{N}-]*\\p{L}*fehler(?!haft|\\p{L}* (?:in|bei|auf) (?:der|einer|meiner|die|dem) (?:abrechnung|rechnung|abbuchung|zahlung))\\p{L}*|[\\p{N}-]*fout(?!ie)\\p{L}*|b[lł](?:ad|ed(?!n))\\p{L}*|(?:excepti|excepc|excec|eccez)(?!\\p{L}*n[ae]l)\\p{L}+|timeouts?|fault|undefined|null|nan|cors|" +
+  "(?<= (?:an?|un|une|um|ein\\p{L}*|een) )[45]\\p{N}\\p{N}(?! ?(?:eur|dol|usd|pound|[€$£]|(?:\\p{L}*charge|fee|fine|bill|payment|penalty|deduction|refund|tax|invoice)s?\\b)))";
 /** «Why am I getting a 404?» es de cualquiera; «did I get an error in the exam?», sin el porqué, no. */
 const fallo = (por: string, verbo = ""): string => `(?!(?<=${por})${verbo}${AVERIA})`;
 
@@ -108,6 +110,7 @@ const EN = [
   // 2. Poder o deber, solo sobre la cuenta.
   `(?<!\\b(?:how|where) )(?:can|can't|could|should|shouldn't|may|must|might|would) i${EN_ADV} ${EN_CUENTA}\\b${COMUN}`,
   `(?<!\\b(?:how|where) )do i${EN_ADV} (?:need|have) to ${EN_CUENTA}\\b${COMUN}`,
+  "(?<!\\b(?:how|where) )(?:can|could|may) i withdraw (?:\\p{N}|all|some|money|cash|funds|the)",
   `(?<!\\b(?:how|where) )(?:can|could|may) i${EN_ADV} (?:see|view|check|access|download|get|have)(?: (?:the|all|any|those|past|last|previous|old|paid|unpaid)){0,3} ${EN_COSAS}\\b`,
   `(?:anything|what|whether|how much) i (?:need|have) to ${EN_CUENTA}\\b`,
   // 1 bis. La pregunta metida en otra frase: «tell me how much I owe», «the plan I'm on».
@@ -358,7 +361,7 @@ const ROMANCES = [
   `${ROM_TENGO} (?:el |la |il |l'|o |a )${ROM_CONTRATO}(?! d[aeio]l? )\\b`,
   // «¿Tengo una deuda?», «¿tengo contrato?», «¿tengo permanencia?»; no «tengo un plan de pruebas» ni «una deuda técnica».
   `${ROM_TENGO} (?:(?:un[ao]?|uma?|algu[nm]\\p{L}*) )?(?:(?:deudas?|deutes?|debit[oi]|dividas?)(?! t[ei]cni)|permanencia|fidelidade|permanenza|penali[tz]\\p{L}+)\\b`,
-  `${ROM_TENGO} (?:contrato|contracte|contratto|un contra\\p{L}+ (?:acti[vu]|attiv|ativ|vig)\\p{L}*|(?:plan|pla|piano|plano|tarifa|tariffa) (?:premium|pro|basic\\p{L}*|gratuit\\p{L}*|plana|team))(?! d[aeio]l? )\\b`,
+  `${ROM_TENGO} (?:contrato|contracte|contratto|un contra\\p{L}+ (?:acti[vu]|attiv|ativ|vig|en vig)\\p{L}*|contra(?:to|cte|tto) d[ei] (?:perman|fidel)\\p{L}+|un (?:contracte|contratto|vincolo)$|(?:plan|pla|piano|plano|tarifa|tariffa) (?:premium|pro|basic\\p{L}*|gratuit\\p{L}*|plana|team))(?! d[aeio]l? )\\b`,
   // «¿Qué tarifa pago?», «la tarifa que pago»; no «qué servicios de pago hay».
   `(?:que|cual(?:es)?|quin(?:a|s|es)?|che|qua(?:l|le|li|is))(?: (?:es|son|e|sono|sao))? ${ROM_TARIFA}(?: (?!(?:de|del|di|do|da|al|a|con|amb|com|por|per|sin|un|es|e|tiene|te|tem|ha) )${P})? ${ROM_PAGO}\\b`,
   `${ROM_TARIFA} (?:que|che)(?: (?:ya|ja|no|non|nao|eu)){0,2} ${ROM_PAGO}\\b|${ROM_CONTRATO} (?:que|che) (?:eu )?${ROM_TENGO}\\b|(?:lo|el|quello|o) (?:que|che) (?:eu )?(?:pago|gasto|gano|guanyo|cobro|spendo|guadagno|ganho)\\b`,

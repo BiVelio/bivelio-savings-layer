@@ -30,6 +30,11 @@ interface Frases {
 const TABLA: Record<string, Frases> = {
   en: {
     personales: [
+      "Can I pay with PayPal the outstanding amount?",
+      "Can I pay by card the rest?",
+      "Can I withdraw 500 in cash?",
+      "Why did I get a 450 surcharge?",
+      "Why did I get a 500 penalty?",
       "Why am I getting an erroneous charge?",
       "Why am I getting a payment error?",
       "Why did I get a 450 charge?",
@@ -107,6 +112,8 @@ const TABLA: Record<string, Frases> = {
       "Did I get a warning?",
     ],
     genericas: [
+      "Can I pay with PayPal in the app?",
+      "Why am I getting a 502 bad gateway?",
       "Why am I getting a fetch error?",
       "Why am I getting errors on deploy?",
       "Why am I getting a 503 from the API?",
@@ -169,6 +176,12 @@ const TABLA: Record<string, Frases> = {
   },
   es: {
     personales: [
+      "¿Puedo pagar con tarjeta el resto?",
+      "¿Puedo pagar con Bizum lo que falta?",
+      "¿Puedo pagar con tarjeta la deuda?",
+      "¿Por qué recibo un error de cobro?",
+      "¿Tengo contrato de permanencia?",
+      "¿Tengo un contrato en vigor?",
       "¿Por qué recibo un cobro erróneo?",
       "¿Por qué estoy recibiendo un cargo erróneo?",
       "¿Tengo una deuda?",
@@ -256,6 +269,8 @@ const TABLA: Record<string, Frases> = {
       "¿Qué me falta por pagar?",
     ],
     genericas: [
+      "¿Por qué recibo un error de conexión?",
+      "¿Puedo pagar con tarjeta en la tienda?",
       "¿Por qué recibo un error de red?",
       "¿Por qué recibo errores al compilar?",
       "Tengo un plan de pruebas, ¿cómo lo ordeno?",
@@ -324,6 +339,7 @@ const TABLA: Record<string, Frases> = {
   },
   ca: {
     personales: [
+      "Tinc un contracte?",
       "Tinc un deute?",
       "Tinc contracte?",
       "Tinc permanència?",
@@ -433,6 +449,7 @@ const TABLA: Record<string, Frases> = {
   },
   fr: {
     personales: [
+      "Pourquoi ai-je une erreur de prélèvement ?",
       "Pourquoi ai-je un prélèvement erroné ?",
       "Combien je dois ?",
       "COMBIEN JE DOIS ?",
@@ -493,6 +510,7 @@ const TABLA: Record<string, Frases> = {
       "Ai-je fait une erreur dans la déclaration ?",
     ],
     genericas: [
+      "Pourquoi ai-je une erreur de syntaxe ?",
       "Pourquoi ai-je une erreur 404 ?",
       "Pourquoi ai-je des erreurs de compilation ?",
       "Quel forfait est le moins cher ?",
@@ -544,6 +562,7 @@ const TABLA: Record<string, Frases> = {
   },
   de: {
     personales: [
+      "Warum habe ich einen Fehler in der Abrechnung?",
       "Warum habe ich eine fehlerhafte Abbuchung?",
       "Wie viel schulde ich?",
       "WIE VIEL SCHULDE ICH?",
@@ -600,6 +619,7 @@ const TABLA: Record<string, Frases> = {
       "Kann ich jederzeit kündigen oder bin ich gebunden?",
     ],
     genericas: [
+      "Warum bekomme ich einen Fehler in der Konsole?",
       "Warum bekomme ich einen Fehler beim Build?",
       "Warum bekomme ich eine Fehlermeldung?",
       "Welcher Tarif ist am günstigsten?",
@@ -649,6 +669,7 @@ const TABLA: Record<string, Frases> = {
   },
   it: {
     personales: [
+      "Ho un vincolo?",
       "Perché ricevo un addebito erroneo?",
       "Ho un debito?",
       "Ho un contratto attivo?",
@@ -1576,6 +1597,11 @@ describe("GW-1 · el coste de mirarlo crece en línea con el texto", () => {
     ["tarifa que ", "relativos a medias en español"],
     ["ho x y ", "«ho» sin nada pendiente, en italiano"],
     ["the any x y z ", "relativos a medias en inglés"],
+    // Lo que mira más allá de la regla: aquí «hasta el final» costaba 18 s con 512 KB.
+    ["can i cancel at any time ", "lo de cualquiera, en inglés"],
+    ["puedo pagar con paypal ", "lo de cualquiera, en español"],
+    ["kann ich jederzeit ", "lo de cualquiera, en alemán"],
+    ["why am i getting an error ", "el fallo técnico"],
   ])("%j repetido hasta 200.000 caracteres tarda menos de 1,5 s (%s)", (trozo) => {
     const texto = trozo.repeat(Math.ceil(200_000 / trozo.length));
     const t0 = performance.now();
