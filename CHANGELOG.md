@@ -121,8 +121,8 @@ models already in the catalogue and the cache behaviour are untouched.
 
 The Python client has no code changes. It is published as 1.2.9 with the rest,
 and its README (the same page as on GitHub and npm) now recommends the npm
-package's `bvsala claude` wrapper and says `ENABLE_TOOL_SEARCH` only matters before
-Claude Code v2.1.304. Until 2026-12-15 this entry said it stayed at 1.2.8, which
+package's `bvsala claude` wrapper and says that only Claude Code before v2.1.304
+turns tool search off behind a proxy. Until 2026-12-15 this entry said it stayed at 1.2.8, which
 was wrong: PyPI has served 1.2.9 since 2026-12-14.
 
 ## 1.2.8 — 2026-12-12 — package pages
