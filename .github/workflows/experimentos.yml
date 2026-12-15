@@ -25,7 +25,6 @@ jobs:
     timeout-minutes: 30
     env:
       BVSALA_DEV_OPEN: "1"
-      BVSALA_DEMO_ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       BVSALA_DEMO_ANTHROPIC_BASE_URL: https://api.anthropic.com/v1
     steps:
       - uses: actions/checkout@v4
@@ -37,6 +36,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build:all
       - name: A/B del reorden de prefijo (en vivo)
+        env:
+          BVSALA_DEMO_ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: pnpm exec tsx benchmarks/experimentos/cache-prefix-vivo.ts
       - uses: actions/upload-artifact@v4
         with:
@@ -51,7 +52,6 @@ jobs:
     timeout-minutes: 30
     env:
       BVSALA_DEV_OPEN: "1"
-      BVSALA_DEMO_OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       BVSALA_DEMO_OPENAI_BASE_URL: https://api.openai.com/v1
     steps:
       - uses: actions/checkout@v4
@@ -63,6 +63,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build:all
       - name: Curva ρ (en vivo)
+        env:
+          BVSALA_DEMO_OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: pnpm exec tsx benchmarks/experimentos/rho-vivo.ts
       - uses: actions/upload-artifact@v4
         with:
@@ -77,7 +79,6 @@ jobs:
     timeout-minutes: 30
     env:
       BVSALA_DEV_OPEN: "1"
-      BVSALA_DEMO_ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       BVSALA_DEMO_ANTHROPIC_BASE_URL: https://api.anthropic.com/v1
     steps:
       - uses: actions/checkout@v4
@@ -89,6 +90,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build:all
       - name: Factorial dedup × cache_control (en vivo)
+        env:
+          BVSALA_DEMO_ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: pnpm exec tsx benchmarks/experimentos/factorial-vivo.ts
       - uses: actions/upload-artifact@v4
         with:
@@ -103,7 +106,6 @@ jobs:
     timeout-minutes: 30
     env:
       BVSALA_DEV_OPEN: "1"
-      BVSALA_DEMO_ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       BVSALA_DEMO_ANTHROPIC_BASE_URL: https://api.anthropic.com/v1
     steps:
       - uses: actions/checkout@v4
@@ -115,6 +117,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build:all
       - name: No-inferioridad de la cascada (en vivo)
+        env:
+          BVSALA_DEMO_ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: pnpm exec tsx benchmarks/experimentos/no-inferioridad-vivo.ts
       - uses: actions/upload-artifact@v4
         with:

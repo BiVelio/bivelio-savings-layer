@@ -93,8 +93,9 @@ describe("publish-pypi.yml publica con trusted publishing", () => {
 
   it("el trabajo que publica no hace checkout ni instala nada: solo dos acciones", () => {
     expect(publicar).not.toMatch(/actions\/checkout|pip install|\bpip\b|setup-python|npm|pnpm|uv /);
-    const acciones = [...publicar.matchAll(/uses: ([^\s@]+)@(\S+)/g)].map((m) => `${m[1]}@${m[2]}`);
-    expect(acciones.sort()).toEqual(["actions/download-artifact@v4", "pypa/gh-action-pypi-publish@release/v1"]);
+    // Fijadas por commit: lo comprueba test/cadena-de-suministro.test.ts.
+    const acciones = [...publicar.matchAll(/uses: ([^\s@]+)@/g)].map((m) => m[1]);
+    expect(acciones.sort()).toEqual(["actions/download-artifact", "pypa/gh-action-pypi-publish"]);
   });
 
   it("atado al entorno `pypi` que se configura en pypi.org", () => {

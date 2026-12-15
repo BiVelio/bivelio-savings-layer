@@ -52,7 +52,9 @@ Tres trabajos, cada uno con el mínimo permiso (`permissions: {}` por defecto):
    comprueba `bvsala.__version__`. Su salida es el sha256 del conjunto.
 3. **`publicar`** (`id-token: write`, environment `pypi`): no hace checkout ni
    instala nada. Comprueba que los archivos tienen el sha256 que `construir` dejó
-   en su salida y los sube con `pypa/gh-action-pypi-publish@release/v1`.
+   en su salida y los sube con `pypa/gh-action-pypi-publish`, fijada por el SHA
+   de su commit como todas las acciones de los workflows que publican (cómo se
+   suben: `docs/PUBLISHING.md`).
    **Atestaciones PEP 740 solo si el repositorio es público**: se firman con
    Sigstore, cuyo registro de transparencia es público y lleva la identidad del
    workflow; con el repositorio privado eso expondría su nombre y su estructura.
