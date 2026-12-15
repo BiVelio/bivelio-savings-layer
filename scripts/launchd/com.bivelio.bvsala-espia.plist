@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  PLANTILLA del LaunchAgent que vigila el espía del anillo 2 (I+D de la casa;
+  no va en el paquete). No se carga tal cual: scripts/launchd/instalar.sh
+  sustituye los marcadores (entre arrobas dobles) y la deja en
+  ~/Library/LaunchAgents/.
+
+  - KeepAlive: si el espía muere, launchd lo relanza solo.
+  - ThrottleInterval 10: como mucho un arranque cada 10 s (sin bucle loco).
+  - Umask 63 (= 077 octal): lo que cree el proceso nace 600/700.
+  - El programa es una COPIA estable (~/.bvsala/espia/), no el árbol de
+    trabajo compartido, que cambia de rama.
+  - BVSALA_ESPIA_ESPERA_PUERTO=1: si el puerto lo ocupa un espía suelto, espera
+    a que quede libre en vez de salir y rearrancar.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>@@LABEL@@</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>@@NODE@@</string>
+    <string>@@ESPIA@@</string>
+    <string>@@PUERTO@@</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>@@DIR_ESPIA@@</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key>
+    <string>@@HOME@@</string>
+    <key>PATH</key>
+    <string>/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>BVSALA_ESPIA_ESPERA_PUERTO</key>
+    <string>1</string>
+    <!-- @@ENTORNO_EXTRA@@ (instalar.sh cambia esta línea entera; así la plantilla también pasa plutil -lint) -->
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>ExitTimeOut</key>
+  <integer>5</integer>
+  <key>Umask</key>
+  <integer>63</integer>
+  <key>ProcessType</key>
+  <string>Interactive</string>
+  <key>StandardOutPath</key>
+  <string>@@LOG@@</string>
+  <key>StandardErrorPath</key>
+  <string>@@LOG@@</string>
+</dict>
+</plist>
