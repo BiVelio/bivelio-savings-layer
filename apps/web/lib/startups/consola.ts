@@ -327,10 +327,14 @@ export function decidirEnvio(dominio: string, email: string, ahoraMs: number, en
 /**
  * Un texto escrito por alguien, listo para guardar: sin controles ni
  * invisibles (incluidos los de dirección), con los espacios juntos y cortado.
+ *
+ * Se recorta también ANTES de normalizar: llega de un formulario público, y con
+ * miles de marcas sobre una letra `normalize` cuesta el cuadrado del texto.
  */
 export function limpiarTexto(crudo: unknown, max: number): string {
   if (typeof crudo !== "string") return "";
   const limpio = crudo
+    .slice(0, 4 * max + 1_000)
     .normalize("NFKC")
     .replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202f\u2060-\u2069\ufeff]/g, " ")
     .replace(/\s+/g, " ")

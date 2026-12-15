@@ -186,6 +186,9 @@ describe("el asunto no lo elige quien invita (W3: la ruta no es un repetidor de 
       expect(nombreParaCorreo(nombre)).toBe(nombre);
     }
     expect(Array.from(nombreParaCorreo("x".repeat(80))).length).toBe(60);
+    const t0 = performance.now();
+    nombreParaCorreo("a" + "\u0316\u0301".repeat(250_000));
+    expect(performance.now() - t0).toBeLessThan(2_000);
     expect(nombreParaCorreo("   ")).toBe("BiVelio");
   });
 });
