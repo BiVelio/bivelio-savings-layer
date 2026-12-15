@@ -73,6 +73,21 @@ describe("GET / — a qué idioma se manda al visitante", () => {
     expect(await destino({ "accept-language": "es-ES" }, "/pricing?plan=pro")).toBe("/es/pricing?plan=pro");
   });
 
+  it("⛔ una cabecera larguísima se corta antes de que next-intl la lea (GHSA-xg96-vg5r-gpm6), y los primeros idiomas siguen contando", async () => {
+    // Etiquetas distintas e inexistentes, hasta 14 KB: lo que mandaría un atacante.
+    const relleno = Array.from({ length: 2000 }, (_, i) => `q${String.fromCharCode(97 + (i % 26), 97 + (Math.floor(i / 26) % 26))}-${100 + (i % 900)}`).join(",");
+    expect(relleno.length).toBeGreaterThan(14_000);
+    expect(await destino({ "accept-language": `es-ES,es;q=0.9,${relleno}` })).toBe("/es");
+    // Sin ninguna coma no hay por dónde cortar: como si no hubiera cabecera.
+    expect(await destino({ "accept-language": "e".repeat(14_000) })).toBe("/en");
+    // Y a la página le llega ya cortada (next-intl reenvía las cabeceras que ve).
+    const res = await pedir({ "accept-language": `es-ES,es;q=0.9,${relleno}` }, "/en/login");
+    const reenviada = res.headers.get("x-middleware-request-accept-language")!;
+    expect(reenviada.startsWith("es-ES,es;q=0.9,")).toBe(true);
+    expect(reenviada.length).toBeLessThanOrEqual(500);
+    expect(reenviada.split(",").every((t) => /^(es-ES|es;q=0\.9|q[a-z]{2}-\d{3})$/.test(t))).toBe(true);
+  });
+
   it("una URL que ya trae idioma no se toca: /es sigue siendo /es para todo el mundo", async () => {
     for (const ruta of ["/es", "/es/pricing", "/en", "/vi/how-it-works"]) {
       const res = await pedir({ "accept-language": "ja" }, ruta);

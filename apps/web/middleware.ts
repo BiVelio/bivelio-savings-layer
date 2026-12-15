@@ -12,6 +12,26 @@ import { COOKIE_DE_SESION } from "./lib/supabase/env";
 // bundle — not a problem here).
 const intl = createMiddleware(routing);
 
+// TOPE DEL `Accept-Language` (GHSA-xg96-vg5r-gpm6). next-intl compara cada
+// idioma de la cabecera con los nuestros en TODA petición sin la cookie
+// NEXT_LOCALE, también en las rutas que ya traen idioma, y cualquiera puede
+// mandarla sin cuenta. Con next-intl 4.13.2, 14 KB de cabecera ocupaban el
+// servidor 4 s o más (medido en local); la versión arreglada lo deja en decenas
+// de ms, pero sigue creciendo con el largo. Por eso se corta antes de que la
+// lea. Nuestros doce idiomas, con región y `q`, caben en unos 140 caracteres, y los
+// preferidos van primero: lo que se pierde es la cola.
+const TOPE_DE_ACCEPT_LANGUAGE = 500;
+
+function conIdiomasAcotados(peticion: NextRequest): NextRequest {
+  const pedidos = peticion.headers.get("accept-language");
+  if (pedidos && pedidos.length > TOPE_DE_ACCEPT_LANGUAGE) {
+    const corte = pedidos.slice(0, TOPE_DE_ACCEPT_LANGUAGE);
+    // Por la última coma, para no dejar una etiqueta a medias (sin comas, nada).
+    peticion.headers.set("accept-language", corte.slice(0, Math.max(0, corte.lastIndexOf(","))));
+  }
+  return peticion;
+}
+
 // La guardia del panel no ve la URL pedida: se la damos en una cabecera de
 // petición (lib/auth/destino.ts), que next-intl reenvía a la página. Así, sin
 // sesión, el usuario vuelve tras el acceso a la URL exacta —con su consulta— y
@@ -67,7 +87,7 @@ export default function middleware(request: NextRequest) {
   // `/%6Clms.txt` acabarían en [locale] con un 500; con next-intl, en la 404.
   if (FICHEROS_CON_GEMELA.has(pathname)) return NextResponse.next();
 
-  const respuesta = intl(conDestino(request));
+  const respuesta = intl(conIdiomasAcotados(conDestino(request)));
   if (decision.tipo === "portada-de-app-sin-idioma") {
     // `/` en app.untwice.com: next-intl ya ha elegido idioma (cookie, cabecera
     // o respaldo) y manda a `/<idioma>`. Se le añade el acceso o el panel, en
