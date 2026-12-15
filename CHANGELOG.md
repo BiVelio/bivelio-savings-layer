@@ -1,13 +1,13 @@
 # Changelog
 
-## 1.2.11 — unreleased — personal questions are never shared without a session, and a warning when your Node lacks a security fix
+## 1.2.11 — unreleased — the cache recognizes many more personal questions, and a warning when your Node lacks a security fix
 
 Upgrade if your server answers several users through the SDK, and pass
 `context: { tenantId, sessionId }` on every call.
 
 ### Security
 
-- **Personal questions without a possessive no longer share a cached answer.** "How
+- **The cache now recognizes personal questions that contain no possessive.** "How
   much do I owe?", "¿Cuánto debo?", "¿Tengo facturas pendientes?" or "Which plan am
   I on?" contain no "my", so without a `context.sessionId` two callers could receive
   the same cached answer, or share one call in flight. The policy now recognizes
