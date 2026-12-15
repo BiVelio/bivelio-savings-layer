@@ -167,7 +167,10 @@ describe("la tirada entera en seco", () => {
       const ENE_04 = Date.parse("2027-01-04T12:00:00Z");
       expect(precioDe("gemini-3.8-flash", DIC_15)).toEqual({ inputPer1k: 0.00075, outputPer1k: 0.00375, cachedInputPer1k: 0.000075 });
       expect(precioDe("google/gemini-3.8-flash", ENE_04)).toEqual({ inputPer1k: 0.0015, outputPer1k: 0.0075, cachedInputPer1k: 0.00015 });
-      expect(() => precioDe("gemini-3.7-flash", ENE_04)).toThrow("sin precio de catálogo para gemini-3.7-flash el 2027-01-04");
+      // gemini-3.7-flash, retirado desde el 2026-10-08, ya no es fila de CATALOGO
+      // (CLAVES_RETIRADAS, como 3.5): ni ese día ni hoy se presupuesta.
+      expect(() => precioDe("gemini-3.7-flash", ENE_04)).toThrow("sin fila de catálogo para gemini-3.7-flash");
+      expect(() => precioDe("gemini-3.7-flash", DIC_15)).toThrow("sin fila de catálogo para gemini-3.7-flash");
       expect(() => precioDe("modelo-inexistente-9", ENE_04)).toThrow("sin fila de catálogo para modelo-inexistente-9");
       // Sin `at`, el día de hoy (el del reloj).
       vi.useFakeTimers({ toFake: ["Date"] });

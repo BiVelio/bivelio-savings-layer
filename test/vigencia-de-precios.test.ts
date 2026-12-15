@@ -29,7 +29,7 @@ import { createSavingsLayer } from "../src/pipeline/create.js";
  * Flash pasan de $0.75 / $3.75 / $0.075 a $1.50 / $7.50 / $0.15 por millón «starting
  * January 1, 2027». Sin fechas, el 1 de enero el catálogo seguiría tarifando a
  * la mitad y ningún `actual` cuadraría con la factura. (Releída el 2026-12-15,
- * la página ya no lista 3.7 Flash: retirado desde el 1-ene, sin precio.)
+ * la página ya no lista 3.7 Flash: retirado desde el 2026-10-08, sin precio.)
  */
 
 const DIC_31 = Date.parse("2026-12-31T23:59:59.999Z");
@@ -43,7 +43,7 @@ describe("la vigencia del catálogo", () => {
   });
 
   it("Gemini 3.6/3.8 Flash: el precio de hoy hasta el 31-dic incluido, el doble desde el 1-ene-2027", () => {
-    // gemini-3.7-flash ya no: retirado desde el 1-ene (test/gemini-3-7-flash-retirado.test.ts).
+    // gemini-3.7-flash ya no: retirado desde el 2026-10-08 (test/gemini-3-7-flash-retirado.test.ts).
     for (const m of ["gemini-3.6-flash", "gemini-3.8-flash"]) {
       expect(precioDeLista(m, DIC_31), m).toBe(CATALOGO[m]);
       expect(CATALOGO[m], m).toEqual({ inputPer1k: 0.00075, outputPer1k: 0.00375, cachedInputPer1k: 0.000075 });

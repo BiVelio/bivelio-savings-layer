@@ -323,10 +323,11 @@ describe("V2 (15-12-2026) · verde = sin cambios, rojo = hay algo que mirar, sin
       expect(c, dia).not.toContain("gemini-4-argon/flex");
     }
     // Y hoy, ninguna que no cubra una retirada: el catálogo de este día tiene
-    // precio para todo lo que lista. La única sin precio es la de una clave
-    // retirada (gemini-3.5-flash, desde el 2026-10-08), y su retirada la cubre.
+    // precio para todo lo que lista. Las únicas sin precio son las de las claves
+    // retiradas (gemini-3.5-flash y gemini-3.7-flash, desde el 2026-10-08), y
+    // sus retiradas las cubren.
     expect(filasCaducadas("2026-12-15").filter((f) => !retiradaQueLaCubre(f))).toEqual([]);
-    expect(filasCaducadas("2026-12-15").map((f) => `${f.clave}/${f.tramo}`)).toEqual(["gemini-3.5-flash/estandar"]);
+    expect(filasCaducadas("2026-12-15").map((f) => `${f.clave}/${f.tramo}`)).toEqual(["gemini-3.5-flash/estandar", "gemini-3.7-flash/estandar"]);
   });
 
   it("cada día se compara la fila de ESE día: noviembre con la promocional de gpt-5.6-sol, diciembre con la de lista", () => {
@@ -367,7 +368,7 @@ describe("V2 (15-12-2026) · verde = sin cambios, rojo = hay algo que mirar, sin
 
 describe("RETIRADAS (15-12-2026) · sin precio a propósito no es un olvido, y no tapa nada más", () => {
   // Lo que LiteLLM (main del 2026-12-15) publica para gemini-3.7-flash: el
-  // precio de 2026, en estándar y en Flex.
+  // precio de 2026, en estándar y en Flex. Nosotros ya no tenemos ninguno.
   const de2026 = (): Record<string, unknown> => ({
     litellm_provider: "gemini",
     input_cost_per_token: 7.5e-7,
@@ -379,10 +380,11 @@ describe("RETIRADAS (15-12-2026) · sin precio a propósito no es un olvido, y n
   });
   const T: TablaLiteLLM = { "gemini/gemini-3.7-flash": de2026() };
   const ids = (l: { clave: string; tramo: string }[]) => l.map((f) => `${f.clave}/${f.tramo}`).sort();
-  const DE_37 = ["gemini-3.7-flash/estandar", "gemini-3.7-flash/flex"];
-  // Y gemini-3.5-flash, retirado desde el 2026-10-08 (versión 2026-12-15): solo
-  // su estándar, porque su fila Flex salió con ella del catálogo.
+  // gemini-3.5-flash y gemini-3.7-flash, retirados desde el 2026-10-08 (versión
+  // 2026-12-15, la misma entrada de las notas de versión): solo su estándar,
+  // porque su fila Flex salió con ella del catálogo.
   const DE_35 = ["gemini-3.5-flash/estandar"];
+  const DE_37 = ["gemini-3.7-flash/estandar"];
   const SIN_37 = RETIRADAS.filter((r) => r.clave !== "gemini-3.7-flash");
   const sintetica = (f: Partial<TarifaDeTier>): TarifaDeTier => ({
     inputPer1k: 0.001,
@@ -391,8 +393,8 @@ describe("RETIRADAS (15-12-2026) · sin precio a propósito no es un olvido, y n
     consultado: "2026-12-15",
     ...f,
   });
-  // Filas INVENTADAS que se quedan sin precio cerca de la retirada de 3.7: una
-  // de otra clave el MISMO día, y una de la MISMA clave (otro tier) otro día.
+  // Filas INVENTADAS que se quedan sin precio después de la retirada de 3.7: una
+  // de otra clave, y una de la MISMA clave (otro tier) otro día.
   const INVENTADAS: TablasDeTier = {
     actuales: {
       google: {
@@ -403,87 +405,77 @@ describe("RETIRADAS (15-12-2026) · sin precio a propósito no es un olvido, y n
     anteriores: {},
   };
 
-  it("⛔ el 21-12 y el 28-12, gemini-3.7-flash no está «por caducar»: su retirada está registrada y sale aparte, en verde", () => {
-    for (const dia of ["2026-12-21", "2026-12-28"]) {
-      const inf = contrastar(T, { dia });
-      // Sin el registro estas dos filas serían rojo; con él, no.
-      expect(ids(filasQueCaducan(dia)).filter((i) => i.startsWith("gemini-3.7-flash/")), dia).toEqual(DE_37);
-      expect(ids(inf.porCaducar), dia).toEqual([]);
-      expect(ids(inf.caducadas), dia).toEqual([]);
-      expect(ids(inf.retiradas), dia).toEqual([...DE_35, ...DE_37]);
-      for (const r of inf.retiradas.filter((x) => x.clave === "gemini-3.7-flash")) {
-        expect(r.hasta, dia).toBe("2026-12-31");
-        expect(r.retirada.desde, dia).toBe("2027-01-01");
+  it("⛔ gemini-3.5-flash y gemini-3.7-flash: sin precio desde el 2026-10-08 y retirada anotada; sin la anotación, ROJO cada lunes", () => {
+    for (const [clave, de] of [["gemini-3.5-flash", DE_35], ["gemini-3.7-flash", DE_37]] as const) {
+      for (const dia of ["2026-12-15", "2026-12-21", "2026-12-28", "2027-01-04", "2027-01-18"]) {
+        const inf = contrastar(T, { dia });
+        const suya = inf.retiradas.filter((r) => r.clave === clave);
+        expect(ids(suya), `${clave} ${dia}`).toEqual(de);
+        expect(suya[0]!.hasta, `${clave} ${dia}`).toBe("2026-10-07");
+        expect(suya[0]!.retirada.desde, `${clave} ${dia}`).toBe("2026-10-08");
+        expect(inf.filas.filter((f) => f.clave === clave), `${clave} ${dia}`).toEqual([]);
+        expect(ids(inf.retiradas), dia).toEqual([...DE_35, ...DE_37]);
+        expect(inf.resumen.retiradas, dia).toBe(2);
+        expect(inf.resumen.alarmas, dia).toBe(0);
+        expect(ids([...inf.caducadas, ...inf.porCaducar]), dia).toEqual([]);
+        expect(hayQueMirar(inf), dia).toBe(false);
+        const sinLaSuya = contrastar(T, { dia, retiradas: RETIRADAS.filter((r) => r.clave !== clave) });
+        expect(ids(sinLaSuya.caducadas), `${clave} ${dia}`).toEqual(de);
+        expect(hayQueMirar(sinLaSuya), `${clave} ${dia}`).toBe(true);
       }
-      expect(inf.resumen.retiradas, dia).toBe(3);
-      expect(inf.resumen.alarmas, dia).toBe(0);
-      expect(hayQueMirar(inf), dia).toBe(false);
-      const texto = informeEnTexto(inf, "fixture");
-      expect(texto, dia).toContain("Retiradas a propósito");
-      expect(texto, dia).toContain("✓ gemini-3.7-flash [flex]: último día con precio 2026-12-31, sin precio desde 2027-01-01");
-      expect(texto, dia).toContain("is no longer available in Google AI Studio");
-      expect(texto, dia).not.toContain("⛔ gemini-3.7-flash");
+      // El día antes de la retirada aún tenía precio, y se comparaba; ese día ya
+      // sale como retirada próxima (verde), y tres semanas antes, todavía no.
+      const antes = contrastar({}, { dia: "2026-10-07" });
+      expect(antes.filas.some((f) => f.clave === clave && f.tramo === "estandar"), clave).toBe(true);
+      expect(ids(antes.retiradas.filter((r) => r.clave === clave)), clave).toEqual(de);
+      expect(ids(antes.porCaducar), clave).not.toContain(`${clave}/estandar`);
+      expect(contrastar({}, { dia: "2026-09-16" }).retiradas.filter((r) => r.clave === clave), clave).toEqual([]);
     }
+    const texto = informeEnTexto(contrastar(T, { dia: "2026-12-21" }), "fixture");
+    expect(texto).toContain("Retiradas a propósito");
+    expect(texto).toContain("✓ gemini-3.7-flash [estandar]: último día con precio 2026-10-07, sin precio desde 2026-10-08");
+    expect(texto).toContain("is no longer available to select in Google AI Studio");
+    expect(texto).not.toContain("⛔ gemini-3.7-flash");
   });
 
-  it("⛔ en 2027 (4-1 y después), ni alarma ni caducada: no tiene precio que comparar con LiteLLM y su retirada lo dice", () => {
-    for (const dia of ["2027-01-01", "2027-01-04", "2027-06-07"]) {
+  it("⛔ LiteLLM sigue publicando el precio de 2026 de 3.7 (estándar y Flex): no es alarma, nosotros no tenemos ninguno que comparar", () => {
+    for (const dia of ["2026-12-15", "2027-01-01", "2027-01-04", "2027-06-07"]) {
       const inf = contrastar(T, { dia });
       expect(inf.filas.filter((f) => f.clave === "gemini-3.7-flash"), dia).toEqual([]);
       expect(inf.resumen.alarmas, dia).toBe(0);
       expect(ids(inf.caducadas), dia).toEqual([]);
-      expect(ids(inf.retiradas), dia).toEqual([...DE_35, ...DE_37]);
       expect(hayQueMirar(inf), dia).toBe(false);
     }
   });
 
   it("⛔ sin el registro, la misma retirada SÍ avisa: lo que la calla es la retirada anotada, no la fecha", () => {
-    const dic = contrastar(T, { dia: "2026-12-21", retiradas: SIN_37 });
-    expect(ids(dic.porCaducar)).toEqual(DE_37);
-    expect(ids(dic.caducadas)).toEqual([]);
-    expect(hayQueMirar(dic)).toBe(true);
-    const ene = contrastar(T, { dia: "2027-01-04", retiradas: SIN_37 });
-    expect(ids(ene.caducadas)).toEqual(DE_37);
-    expect(hayQueMirar(ene)).toBe(true);
+    // Las dos semanas antes del 8-oct, por caducar; después, caducada.
+    const sep = contrastar(T, { dia: "2026-09-28", retiradas: SIN_37 });
+    expect(ids(sep.porCaducar)).toEqual(DE_37);
+    expect(hayQueMirar(sep)).toBe(true);
+    for (const dia of ["2026-12-21", "2027-01-04"]) {
+      const inf = contrastar(T, { dia, retiradas: SIN_37 });
+      expect(ids(inf.caducadas), dia).toEqual(DE_37);
+      expect(ids(inf.porCaducar), dia).toEqual([]);
+      expect(hayQueMirar(inf), dia).toBe(true);
+    }
     // Sin ninguna, también gemini-3.5-flash.
     expect(ids(contrastar(T, { dia: "2027-01-04", retiradas: [] }).caducadas)).toEqual([...DE_35, ...DE_37]);
   });
 
-  it("⛔ gemini-3.5-flash (versión 2026-12-15): sin precio desde el 2026-10-08 y retirada anotada; sin la anotación, ROJO cada lunes", () => {
-    for (const dia of ["2026-12-15", "2026-12-21", "2026-12-28", "2027-01-04"]) {
-      const inf = contrastar(T, { dia });
-      const suya = inf.retiradas.filter((r) => r.clave === "gemini-3.5-flash");
-      expect(ids(suya), dia).toEqual(DE_35);
-      expect(suya[0]!.hasta, dia).toBe("2026-10-07");
-      expect(suya[0]!.retirada.desde, dia).toBe("2026-10-08");
-      expect(inf.filas.filter((f) => f.clave === "gemini-3.5-flash"), dia).toEqual([]);
-      const sinLaSuya = contrastar(T, { dia, retiradas: RETIRADAS.filter((r) => r.clave !== "gemini-3.5-flash") });
-      expect(ids(sinLaSuya.caducadas), dia).toEqual(DE_35);
-      expect(hayQueMirar(sinLaSuya), dia).toBe(true);
-    }
-    // El día antes de la retirada aún tenía precio, y se comparaba; ese día ya
-    // sale como retirada próxima (verde), y tres semanas antes, todavía no.
-    const antes = contrastar({}, { dia: "2026-10-07" });
-    expect(antes.filas.some((f) => f.clave === "gemini-3.5-flash" && f.tramo === "estandar")).toBe(true);
-    expect(ids(antes.retiradas.filter((r) => r.clave === "gemini-3.5-flash"))).toEqual(DE_35);
-    expect(ids(antes.porCaducar)).not.toContain("gemini-3.5-flash/estandar");
-    expect(contrastar({}, { dia: "2026-09-16" }).retiradas.filter((r) => r.clave === "gemini-3.5-flash")).toEqual([]);
-  });
-
-  it("⛔ con filas INVENTADAS: otra fila que acaba el mismo día, u otra de la misma clave que acaba otro día, siguen en rojo", () => {
+  it("⛔ con filas INVENTADAS: otra fila que acaba otro día, de otra clave o de la misma, siguen en rojo", () => {
     const dic = contrastar(T, { dia: "2026-12-21", tablasDeTier: INVENTADAS });
-    // La de otra clave que acaba el mismo 31-12, y la de la misma clave que
-    // acaba el 24-12 (no el 31): las dos por caducar, rojo.
+    // La de otra clave que acaba el 31-12, y la de la misma clave que acaba el
+    // 24-12 (no el 7-10): las dos por caducar, rojo.
     expect(ids(dic.porCaducar)).toEqual(["gemini-3.7-flash/batch", "inventada-dic/flex"]);
     expect(retiradaQueLaCubre({ clave: "gemini-3.7-flash", origen: "google", tramo: "batch", hasta: "2026-12-24" })).toBeUndefined();
     expect(hayQueMirar(dic)).toBe(true);
-    // Y solo la estándar de 3.7, que sí acaba el 31-12, queda como retirada
-    // (con la de 3.5, que nada tiene que ver).
-    expect(ids(dic.retiradas)).toEqual([...DE_35, "gemini-3.7-flash/estandar"]);
+    // Y solo las estándar de 3.5 y 3.7, que sí acaban el 7-10, quedan como retiradas.
+    expect(ids(dic.retiradas)).toEqual([...DE_35, ...DE_37]);
 
     const ene = contrastar(T, { dia: "2027-01-04", tablasDeTier: INVENTADAS });
     expect(ids(ene.caducadas)).toEqual(["gemini-3.7-flash/batch", "inventada-dic/flex"]);
-    expect(ids(ene.retiradas)).toEqual([...DE_35, "gemini-3.7-flash/estandar"]);
+    expect(ids(ene.retiradas)).toEqual([...DE_35, ...DE_37]);
     expect(hayQueMirar(ene)).toBe(true);
     const texto = informeEnTexto(ene, "vacía");
     expect(texto).toContain("⛔ inventada-dic [flex]: último día con precio 2026-12-31");
@@ -496,42 +488,30 @@ describe("RETIRADAS (15-12-2026) · sin precio a propósito no es un olvido, y n
     const inf = contrastar(T, { dia: "2026-12-21", tablasDeTier: INVENTADAS, retiradas: [deLaInventada] });
     expect(ids(inf.retiradas)).toEqual(["inventada-dic/flex"]);
     // Sin la de 3.7 en el registro, su estándar vuelve a ser rojo.
-    expect(ids(inf.porCaducar)).toContain("gemini-3.7-flash/estandar");
+    expect(ids(inf.caducadas)).toContain("gemini-3.7-flash/estandar");
     const otraFecha = contrastar(T, { dia: "2026-12-21", tablasDeTier: INVENTADAS, retiradas: [{ ...deLaInventada, desde: "2027-02-01" }] });
     expect(ids(otraFecha.porCaducar)).toContain("inventada-dic/flex");
     expect(otraFecha.retiradas).toEqual([]);
   });
 
-  it("⛔ gemini-3.5-flash y gemini-3.7-flash: un anuncio (notas de versión del 8-oct), dos fechas; mientras sea así, el código y el CHANGELOG lo dicen PENDIENTE", () => {
-    // Revisión del 15-12: la misma entrada «October 8, 2026» de
-    // https://ai.google.dev/gemini-api/docs/changelog retira los dos. 3.5 sale
-    // desde ese día; 3.7 conserva precio hasta el 31-12. Esa diferencia la
-    // decide el CEO, y hasta entonces no puede quedar callada.
+  it("⛔ gemini-3.5-flash y gemini-3.7-flash: un anuncio (notas de versión del 8-oct), UNA fecha, y nada queda «pendiente»", () => {
+    // Decisión del CEO del 15-12-2026: la misma regla para los dos. Antes, 3.7
+    // conservaba precio hasta el 31-12 y el código lo decía PENDIENTE.
     const r35 = RETIRADAS.find((r) => r.clave === "gemini-3.5-flash")!;
     const r37 = RETIRADAS.find((r) => r.clave === "gemini-3.7-flash")!;
-    expect(r35.desde).toBe("2026-10-08");
-    expect(r35.fuente).toBe("https://ai.google.dev/gemini-api/docs/changelog");
-    if (r37.desde === r35.desde) return; // decidido: retirados el mismo día
-    expect(r37.desde).toBe("2027-01-01");
-    expect(r35.nota).toMatch(/PENDIENTE: la misma entrada del «October 8, 2026» retira gemini-3\.7-flash/);
-    expect(r37.nota).toMatch(/PENDIENTE[\s\S]*«October 8, 2026», en la misma entrada que gemini-3\.5-flash/);
-    const catalogo = readFileSync(new URL("../src/pricing/catalogo.ts", import.meta.url), "utf8");
-    const de35 = catalogo.slice(catalogo.indexOf("// `gemini-3.5-flash` ya NO tiene fila"), catalogo.indexOf('"gemini-3.1-pro-preview":'));
-    const plano35 = de35.replace(/\n\s*\/\/\s?/g, " ");
-    expect(plano35).toContain("PENDIENTE: esa MISMA entrada del «October 8, 2026» retira también gemini-3.7-flash");
-    expect(plano35).toContain(
-      "«`gemini-3.7-flash` is deprecated and has been replaced by `gemini-3.8-flash`. It is no longer available to select in " +
-        "Google AI Studio, and API requests to `gemini-3.7-flash` are automatically routed to `gemini-3.8-flash`.»",
+    for (const r of [r35, r37]) {
+      expect(r.desde, r.clave).toBe("2026-10-08");
+      expect(r.fuente, r.clave).toBe("https://ai.google.dev/gemini-api/docs/changelog");
+      expect(r.nota, r.clave).not.toMatch(/PENDIENTE/);
+    }
+    expect(r37.cita).toBe(
+      "`gemini-3.7-flash` is deprecated and has been replaced by `gemini-3.8-flash`. It is no longer available to select in " +
+        "Google AI Studio, and API requests to `gemini-3.7-flash` are automatically routed to `gemini-3.8-flash`.",
     );
-    expect(plano35).toContain("pendiente de decisión del CEO");
-    const de37 = catalogo.slice(catalogo.indexOf("// gemini-3.7-flash: la misma lectura del 2026-09-27"), catalogo.indexOf('"gemini-3.7-flash": { vigenteHasta'));
-    expect(de37.replace(/\n\s*\/\/\s?/g, " ")).toContain("PENDIENTE (revisión del 15-12)");
-    const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
-    const i = changelog.indexOf("- **`gemini-3.5-flash` has had no price since 2026-10-08**");
-    const entrada = changelog.slice(i, changelog.indexOf("\n- **", i + 1)).replace(/\s+/g, " ");
-    expect(i).toBeGreaterThan(0);
-    expect(entrada).toContain("The same October 8 release note also retires `gemini-3.7-flash`");
-    expect(entrada).toContain("That date is pending a decision");
+    for (const f of ["../src/pricing/catalogo.ts", "../scripts/contraste-catalogo.ts", "../src/pricing/tarifas-de-tier.ts", "../CHANGELOG.md"]) {
+      const texto = readFileSync(new URL(f, import.meta.url), "utf8");
+      expect(texto, f).not.toMatch(/PENDIENTE|pendiente de decisi[oó]n|pending (a )?decision/i);
+    }
   });
 
   it("⛔ y al revés: cada clave retirada del catálogo tiene su retirada anotada, con la fecha en que se quedó sin precio", () => {
@@ -744,23 +724,38 @@ describe("ENRUTADOS (15-12-2026) · un modelo facturado «at <destino> rates» t
   });
 
   it("⛔ gemini-4-argon: desde el 15-12, si la fila de gemini-4-carbon cambia y la suya no, ROJO; antes de ese día, no se mira", () => {
+    // La fila Flex de carbon que rige cada día: la de diciembre (anterior,
+    // hasta el 11-ene) y la de CATALOGO desde el 12-ene (con la escritura a
+    // 1,25×). Se cambian todas: el enrutado tiene que verlo en las dos.
+    const mas50 = (f: TarifaDeTier): TarifaDeTier => ({ ...f, outputPer1k: f.outputPer1k * 1.5 });
     const flexCarbon = TARIFAS_DE_TIER.google.flex!["gemini-4-carbon"]!;
+    const anteriores = TARIFAS_DE_TIER_ANTERIORES.google!.flex!["gemini-4-carbon"]!;
     const carbonCambiada: TablasDeTier = {
       actuales: {
         ...TARIFAS_DE_TIER,
-        google: { ...TARIFAS_DE_TIER.google, flex: { ...TARIFAS_DE_TIER.google.flex, "gemini-4-carbon": { ...flexCarbon, outputPer1k: flexCarbon.outputPer1k * 1.5 } } },
+        google: { ...TARIFAS_DE_TIER.google, flex: { ...TARIFAS_DE_TIER.google.flex, "gemini-4-carbon": mas50(flexCarbon) } },
       },
-      anteriores: TARIFAS_DE_TIER_ANTERIORES,
+      anteriores: {
+        ...TARIFAS_DE_TIER_ANTERIORES,
+        google: {
+          ...TARIFAS_DE_TIER_ANTERIORES.google,
+          flex: { ...TARIFAS_DE_TIER_ANTERIORES.google!.flex, "gemini-4-carbon": anteriores.map(mas50) },
+        },
+      },
     };
-    const dia15 = contrastar({}, { dia: "2026-12-15", tablasDeTier: carbonCambiada });
-    expect(dia15.desalineados.map(id)).toEqual(["gemini-4-argon/flex/salida"]);
-    expect(hayQueMirar(dia15)).toBe(true);
-    expect(informeEnTexto(dia15, "fixture")).toContain("⛔ gemini-4-argon [flex] salida: nuestro $10/1M · gemini-4-carbon $15/1M");
+    for (const dia of ["2026-12-15", "2027-01-11", "2027-01-12"]) {
+      const inf = contrastar({}, { dia, tablasDeTier: carbonCambiada });
+      expect(inf.desalineados.map(id), dia).toEqual(["gemini-4-argon/flex/salida"]);
+      expect(hayQueMirar(inf), dia).toBe(true);
+      expect(informeEnTexto(inf, "fixture"), dia).toContain("⛔ gemini-4-argon [flex] salida: nuestro $10/1M · gemini-4-carbon $15/1M");
+    }
     expect(contrastar({}, { dia: "2026-12-14", tablasDeTier: carbonCambiada }).desalineados).toEqual([]);
-    // Con las tablas de verdad, verde y comprobado.
-    const hoy = contrastar({}, { dia: "2026-12-15" });
-    expect(hoy.desalineados).toEqual([]);
-    expect(informeEnTexto(hoy, "fixture")).toContain("✓ gemini-4-argon → gemini-4-carbon desde 2026-12-15");
+    // Con las tablas de verdad, verde y comprobado, antes y después del 12-ene.
+    for (const dia of ["2026-12-15", "2027-01-11", "2027-01-12", "2027-01-18"]) {
+      const inf = contrastar({}, { dia });
+      expect(inf.desalineados, dia).toEqual([]);
+      expect(informeEnTexto(inf, "fixture"), dia).toContain("✓ gemini-4-argon → gemini-4-carbon desde 2026-12-15");
+    }
   });
 
   it("⛔ con las filas de ANTES de esta versión, ROJO desde el 1-dic: así se habría visto gemini-2.5-pro el primer lunes", () => {

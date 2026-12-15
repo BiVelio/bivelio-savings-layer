@@ -1253,7 +1253,7 @@ export const scenarios: Scenario[] = [
     // (https://ai.google.dev/gemini-api/docs/deprecations, leída ese día: «the
     // endpoint is not shutting down and automatically routes API requests to
     // `gemini-3.8-flash`»), así que el modelo que contesta es el mismo; y el
-    // catálogo deja a 3.7 sin precio desde el 2027-01-01 (retirado: su página de
+    // catálogo deja a 3.7 sin precio desde el 2026-10-08 (retirado: su página de
     // precios ya no lo publica), con lo que una tirada con 3.7 saldría
     // `listPriceKnown: false` y la verja de publicación la rechazaría. El 10 %
     // de lectura se mantiene: $0.075 frente a $0.75 en 2026 y $0.15 frente a

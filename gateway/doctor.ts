@@ -151,7 +151,7 @@ export function diagnosticoDePrecios(env: NodeJS.ProcessEnv, leer: (ruta: string
   const lineas = [`${VARIABLE_DE_PRECIOS}=${ruta}: prices set by you, for models the built-in catalogue does not have.`];
   for (const [id, e] of l.modelos) {
     // Tres casos, no dos: un id que el catálogo conoce pero que hoy no tiene
-    // precio (una fila retirada, como gemini-3.7-flash desde el 2027-01-01)
+    // precio (una fila retirada, como gemini-3.7-flash desde el 2026-10-08)
     // tampoco se tarifa con la cifra del fichero. Decir «your figure» ahí
     // prometía una medición que no llega.
     const fila = filaDeCatalogo(id);

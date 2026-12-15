@@ -293,7 +293,7 @@ export function describirPrecio(e: EntradaDePrecio): string {
  *
  * @param tieneFila si el catálogo ya tarifa ese id (`true` o `"con-precio"`), si
  *   lo CONOCE pero hoy no tiene precio (`"sin-precio"`: una fila retirada, como
- *   gemini-3.7-flash desde el 2027-01-01; el fichero tampoco lo tarifa, porque
+ *   gemini-3.7-flash desde el 2026-10-08; el fichero tampoco lo tarifa, porque
  *   `precioDeLista` solo lo mira para un id sin clave) o si no lo conoce
  *   (`false`). Lo pasa quien llama (`filaDeCatalogo` del catálogo) para que este
  *   módulo no dependa del catálogo (el catálogo depende de él).

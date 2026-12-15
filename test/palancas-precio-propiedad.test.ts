@@ -181,7 +181,7 @@ function diferenciaReal(
   ahora: number = AHORA,
 ): { unidades: bigint; sinPrecio: boolean; sinDesglose: boolean } {
   const std = estandar(modelo, ahora);
-  const prima = primaDeEscritura(modelo);
+  const prima = primaDeEscritura(modelo, ahora);
   const lecturas = u.cachedInputTokens !== undefined;
   const escrituras = prima <= 1 || u.cacheWriteInputTokens !== undefined;
   const entrada = u.inputTokens;
@@ -294,7 +294,7 @@ describe("P1 · con un contador sin desglose, NINGÚN reparto real deja el impor
   // azar, y los dos extremos—, el importe no puede pasar de la diferencia que
   // traería la factura con ESE reparto.
   it.each(filas.map((f) => [nombre(f), f] as const))("%s", (_n, f) => {
-    const prima = primaDeEscritura(f.modelo);
+    const prima = primaDeEscritura(f.modelo, f.ahora);
     for (let semilla = 1; semilla <= SEMILLAS; semilla++) {
       const r = azar(semilla * 6007 + f.modelo.length);
       const entrada = 1024 + Math.floor(r() * 300_000);
@@ -335,7 +335,7 @@ describe("P1 · con un contador sin desglose, NINGÚN reparto real deja el impor
 describe("P1 · con precio del cliente siempre es `estimated`, y nunca pasa ni de SU diferencia ni de la publicada", () => {
   it.each(filas.map((f) => [nombre(f), f] as const))("%s", (_n, f) => {
     const std = estandar(f.modelo, f.ahora);
-    const prima = primaDeEscritura(f.modelo);
+    const prima = primaDeEscritura(f.modelo, f.ahora);
     let topadas = 0;
     for (let semilla = 1; semilla <= SEMILLAS; semilla++) {
       const r = azar(semilla * 104729 + 3);
@@ -432,7 +432,7 @@ function estandarDe(modelo: string, ahora: number = AHORA): Required<TarifaPlana
   return {
     inputPer1k: s.inputPer1k,
     cachedInputPer1k: s.cachedInputPer1k ?? s.inputPer1k,
-    cacheWritePer1k: s.inputPer1k * primaDeEscritura(modelo),
+    cacheWritePer1k: s.inputPer1k * primaDeEscritura(modelo, ahora),
     outputPer1k: s.outputPer1k,
   };
 }
@@ -475,8 +475,9 @@ describe("P4 · coherencia de cada fila, y tarifar a tarifa corta solo puede que
     if (f.fila.cachedInputPer1k !== undefined) expect(f.fila.cachedInputPer1k).toBeLessThanOrEqual(f.fila.inputPer1k);
     if (f.fila.cacheWritePer1k !== undefined) expect(f.fila.cacheWritePer1k).toBeGreaterThanOrEqual(f.fila.inputPer1k);
     // Una escritura con precio publicado solo existe donde hay prima: sin prima
-    // se tarifa como entrada normal.
-    if (f.fila.cacheWritePer1k !== undefined) expect(primaDeEscritura(f.modelo)).toBeGreaterThan(1);
+    // se tarifa como entrada normal. La prima del DÍA de la fila: la de Gemini 4
+    // empieza el 2027-01-12, el mismo día que su escritura de Flex.
+    if (f.fila.cacheWritePer1k !== undefined) expect(primaDeEscritura(f.modelo, f.ahora)).toBeGreaterThan(1);
 
     if (!f.fila.largo) return;
     const { estandar: el, tier: tl } = f.fila.largo;

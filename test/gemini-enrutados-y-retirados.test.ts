@@ -38,7 +38,8 @@ import { testLicense } from "./helpers/test-license.js";
  *     baja de $0.03 a $0.02 desde el 1-dic.
  *   · gemini-3.5-flash: enrutado a gemini-3.6-flash SIN precio desde el
  *     2026-10-08 (notas de versión de ese día). Sale de CATALOGO y el catálogo
- *     lo sigue conociendo, sin precio, como a 3.7 desde el 1-ene-2027.
+ *     lo sigue conociendo, sin precio, como a 3.7 desde el mismo día (la misma
+ *     entrada de las notas de versión; test/gemini-3-7-flash-retirado.test.ts).
  * Proveedores e ingesta simulados en 127.0.0.1; nada sale a Internet.
  */
 
@@ -155,7 +156,7 @@ const avisosCon = (texto: string): number => warn.mock.calls.filter((c) => Strin
 describe("gemini-3.5-flash: retirado desde el 2026-10-08, conocido sin precio", () => {
   it("ya no es fila de CATALOGO; es una clave retirada con su precio de antes hasta el 2026-10-07", () => {
     expect("gemini-3.5-flash" in CATALOGO).toBe(false);
-    expect(clavesRetiradas()).toEqual(["gemini-3.5-flash"]);
+    expect(clavesRetiradas()).toEqual(["gemini-3.5-flash", "gemini-3.7-flash"]);
     expect(tramosDePrecio("gemini-3.5-flash")).toEqual([{ vigenteHasta: "2026-10-08", precio: FLASH35_DE_ANTES }]);
     for (const m of ["gemini-3.5-flash", "google/gemini-3.5-flash", "gemini-3.5-flash-preview-0715"]) {
       expect(precioDeLista(m, OCT_07), m).toEqual(FLASH35_DE_ANTES);

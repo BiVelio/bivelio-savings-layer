@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } fr
 import { valorarTierServido } from "../src/economics/tier-diferido.js";
 import {
   CATALOGO,
+  clavesRetiradas,
   filaDeCatalogo,
   precioDeLista,
   precioDeListaPropio,
@@ -26,31 +27,37 @@ import { arrancarGateway, type GatewayArrancado } from "../gateway/servidor.js";
 import { testLicense } from "./helpers/test-license.js";
 
 /**
- * GEMINI-3.7-FLASH, RETIRADO DEL CATÁLOGO DESDE EL 2027-01-01 (versión
- * 2026-12-15).
+ * GEMINI-3.7-FLASH, RETIRADO DEL CATÁLOGO DESDE EL 2026-10-08 (versión
+ * 2026-12-15), con la misma regla que gemini-3.5-flash.
  *
- * Google ya no lo lista en su página de precios, y la de retiradas
- * (https://ai.google.dev/gemini-api/docs/deprecations, leída el 2026-12-15)
- * dice que «is no longer available in Google AI Studio; the endpoint is not
- * shutting down and automatically routes API requests to `gemini-3.8-flash`»,
- * sin precio. Decisión: no se tarifa con el precio de 3.8 (sería una
- * inferencia). Sus precios de 2026 valen hasta el 31-12; desde el 1-ene no tiene
- * ninguno, ni en estándar ni en Flex, y lo que pasa entonces es lo de cualquier
- * modelo sin precio, que aquí se fija para él:
+ * Las notas de versión de Google (https://ai.google.dev/gemini-api/docs/changelog,
+ * leídas el 2026-12-15), entrada «October 8, 2026», lo retiran en el mismo
+ * anuncio que 3.5 Flash: «`gemini-3.7-flash` is deprecated and has been
+ * replaced by `gemini-3.8-flash`. It is no longer available to select in
+ * Google AI Studio, and API requests to `gemini-3.7-flash` are automatically
+ * routed to `gemini-3.8-flash`.» La página de precios ya no lo lista (las copias
+ * de archive.org del 2026-10-08 y del 2026-10-09 lo corroboran), y la de
+ * retiradas no dice a qué precio se facturan sus peticiones. Decisión: no se
+ * tarifa con el precio de 3.8 (sería una inferencia). Su precio de 2026 vale
+ * hasta el 2026-10-07; desde el 2026-10-08 no tiene ninguno, ni en estándar ni
+ * en Flex, y lo que pasa entonces es lo de cualquier modelo sin precio, que
+ * aquí se fija para él:
  *   · nada se rompe: la petición se reenvía y se contesta igual;
  *   · se dice UNA vez por modelo (consola), no en cada petición;
  *   · no se cobra: ningún dólar `measured`, ningún ahorro acreditado.
  * Y lo que se le dice al usuario es verdad: no está «fuera del catálogo» (el
  * catálogo lo conoce y dice «sin precio»), y un precio puesto a mano en
  * BVSALA_PRICES_FILE NO lo tarifa (`precioDeLista` solo mira el fichero para un
- * id sin clave). Hasta el 15-12-2026 el gateway le aconsejaba ese fichero, el
- * arranque lo contaba como «priced by you» y el doctor como «your figure», y
- * seguía sin medirse.
+ * id sin clave). Hasta la revisión del 15-12-2026 esta misma versión lo retiraba
+ * el 2027-01-01 y le dejaba su precio de 2026 hasta el 31-12: un anuncio, dos
+ * fechas.
  * Proveedores e ingesta simulados en 127.0.0.1; nada sale a Internet.
  */
 
+const OCT_07 = Date.parse("2026-10-07T23:59:59Z");
+const OCT_08 = Date.parse("2026-10-08T00:00:00Z");
+const DIC_15 = Date.parse("2026-12-15T12:00:00Z");
 const DIC_31 = Date.parse("2026-12-31T12:00:00Z");
-const ENE_01 = Date.parse("2027-01-01T00:00:00Z");
 const ENE_04 = Date.parse("2027-01-04T12:00:00Z");
 const DE_2026 = { inputPer1k: 0.00075, outputPer1k: 0.00375, cachedInputPer1k: 0.000075 };
 
@@ -84,48 +91,48 @@ function preciosAMano(modelos: Record<string, { inputPerMTok: number; outputPerM
 const A_MANO_37 = { "gemini-3.7-flash": { inputPerMTok: 1.5, outputPerMTok: 7.5 }, "modelo-nuevo-9": { inputPerMTok: 1, outputPerMTok: 2 } };
 const avisosCon = (texto: string): number => warn.mock.calls.filter((c) => String(c[0]).includes(texto)).length;
 
-describe("el catálogo: precio de 2026 hasta el 31-12 incluido, ninguno desde el 1-ene-2027", () => {
-  it("estándar: la fila de 2026 hasta el 31-dic y sin tramo detrás (antes de la versión 2026-12-15, el doble de la lectura del 27-09)", () => {
-    expect(CATALOGO["gemini-3.7-flash"]).toEqual(DE_2026);
-    expect(tramosDePrecio("gemini-3.7-flash")).toEqual([{ vigenteHasta: "2027-01-01", precio: CATALOGO["gemini-3.7-flash"] }]);
+describe("el catálogo: precio de 2026 hasta el 2026-10-07 incluido, ninguno desde el 2026-10-08", () => {
+  it("estándar: ya no es fila de CATALOGO; es una clave retirada con su precio de 2026 hasta el 2026-10-07", () => {
+    expect("gemini-3.7-flash" in CATALOGO).toBe(false);
+    expect(clavesRetiradas()).toContain("gemini-3.7-flash");
+    expect(tramosDePrecio("gemini-3.7-flash")).toEqual([{ vigenteHasta: "2026-10-08", precio: DE_2026 }]);
     for (const m of ["gemini-3.7-flash", "google/gemini-3.7-flash", "gemini-3.7-flash-latest"]) {
-      expect(precioDeLista(m, DIC_31), m).toBe(CATALOGO["gemini-3.7-flash"]);
-      expect(precioDeLista(m, ENE_01), m).toBeUndefined();
-      expect(precioDeLista(m, ENE_04), m).toBeUndefined();
+      expect(precioDeLista(m, OCT_07), m).toEqual(DE_2026);
+      // ⛔ Hasta la revisión del 15-12-2026, el 2026-12-31 aún tenía precio.
+      for (const at of [OCT_08, DIC_15, DIC_31, ENE_04]) expect(precioDeLista(m, at), m).toBeUndefined();
     }
-    expect(precioDeListaPropio("gemini-3.7-flash", DIC_31)).toBe(CATALOGO["gemini-3.7-flash"]);
-    expect(precioDeListaPropio("gemini-3.7-flash", ENE_01)).toBeUndefined();
-    expect(tienePrecioDeCatalogo("gemini-3.7-flash", ENE_04)).toBe(false);
+    expect(precioDeListaPropio("gemini-3.7-flash", OCT_07)).toEqual(DE_2026);
+    expect(precioDeListaPropio("gemini-3.7-flash", OCT_08)).toBeUndefined();
+    expect(tienePrecioDeCatalogo("gemini-3.7-flash", DIC_15)).toBe(false);
   });
 
   it("NO hereda el precio de gemini-3.8-flash, aunque Google enrute allí sus peticiones", () => {
-    expect(precioDeLista("gemini-3.8-flash", ENE_04)).toBeDefined();
-    expect(precioDeLista("gemini-3.7-flash", ENE_04)).toBeUndefined();
-  });
-
-  it("el catálogo lo CONOCE sin precio desde el 1-ene (no «fuera del catálogo»), y sabe desde cuándo", () => {
-    for (const m of ["gemini-3.7-flash", "google/gemini-3.7-flash", "gemini-3.7-flash-latest"]) {
-      expect(sinPrecioDeCatalogo(m, DIC_31), m).toBeUndefined();
-      expect(sinPrecioDeCatalogo(m, ENE_01), m).toEqual({ clave: "gemini-3.7-flash", desde: "2027-01-01" });
-      expect(sinPrecioDeCatalogo(m, ENE_04), m).toEqual({ clave: "gemini-3.7-flash", desde: "2027-01-01" });
-      expect(filaDeCatalogo(m, DIC_31), m).toBe("con-precio");
-      expect(filaDeCatalogo(m, ENE_04), m).toBe("sin-precio");
+    for (const at of [DIC_15, ENE_04]) {
+      expect(precioDeLista("gemini-3.8-flash", at)).toBeDefined();
+      expect(precioDeLista("gemini-3.7-flash", at)).toBeUndefined();
     }
-    // Los de control: un modelo con precio en 2027 y uno que el catálogo no conoce.
-    expect(sinPrecioDeCatalogo("gemini-3.8-flash", ENE_04)).toBeUndefined();
-    expect(filaDeCatalogo("gemini-3.8-flash", ENE_04)).toBe("con-precio");
-    expect(sinPrecioDeCatalogo("modelo-nuevo-9", ENE_04)).toBeUndefined();
-    expect(filaDeCatalogo("modelo-nuevo-9", ENE_04)).toBe(false);
   });
 
-  it("Flex: la fila de 2026 acredita el 31-12; desde el 1-ene no hay tarifa de tier ni ahorro que acreditar", () => {
-    expect(tarifaDeTier("google", "flex", "gemini-3.7-flash", DIC_31)).toBeDefined();
-    expect(tarifaDeTier("google", "flex", "gemini-3.7-flash", ENE_01)).toBeUndefined();
+  it("el catálogo lo CONOCE sin precio desde el 2026-10-08 (no «fuera del catálogo»), y sabe desde cuándo", () => {
+    for (const m of ["gemini-3.7-flash", "google/gemini-3.7-flash", "gemini-3.7-flash-latest"]) {
+      expect(sinPrecioDeCatalogo(m, OCT_07), m).toBeUndefined();
+      for (const at of [OCT_08, DIC_15, ENE_04]) expect(sinPrecioDeCatalogo(m, at), m).toEqual({ clave: "gemini-3.7-flash", desde: "2026-10-08" });
+      expect(filaDeCatalogo(m, OCT_07), m).toBe("con-precio");
+      expect(filaDeCatalogo(m, DIC_15), m).toBe("sin-precio");
+    }
+    // Los de control: un modelo con precio hoy y uno que el catálogo no conoce.
+    expect(sinPrecioDeCatalogo("gemini-3.8-flash", DIC_15)).toBeUndefined();
+    expect(filaDeCatalogo("gemini-3.8-flash", DIC_15)).toBe("con-precio");
+    expect(sinPrecioDeCatalogo("modelo-nuevo-9", DIC_15)).toBeUndefined();
+    expect(filaDeCatalogo("modelo-nuevo-9", DIC_15)).toBe(false);
+  });
+
+  it("Flex: su fila salió con la estándar (como la de 3.5): ningún día hay tarifa de tier ni ahorro que acreditar", () => {
+    for (const at of [OCT_07, OCT_08, DIC_15, ENE_04]) expect(tarifaDeTier("google", "flex", "gemini-3.7-flash", at)).toBeUndefined();
     const uso = { inputTokens: 10_000, outputTokens: 1_000, cachedInputTokens: 0 };
     const entrada = { modelo: "gemini-3.7-flash", uso, tierServido: "flex", origen: "google" as const, tierLeidoDe: "cuerpo" as const };
-    const dic = valorarTierServido({ ...entrada, ahoraMs: DIC_31 });
-    expect(dic.ok).toBe(true);
-    expect(valorarTierServido({ ...entrada, ahoraMs: ENE_04 })).toEqual({ ok: false, motivo: "no-standard-price" });
+    expect(valorarTierServido({ ...entrada, ahoraMs: OCT_07 })).toEqual({ ok: false, motivo: "no-tier-price" });
+    expect(valorarTierServido({ ...entrada, ahoraMs: DIC_15 })).toEqual({ ok: false, motivo: "no-standard-price" });
   });
 });
 
@@ -136,17 +143,19 @@ describe("BVSALA_PRICES_FILE no lo tarifa, y el arranque y el doctor lo dicen as
     vi.setSystemTime(ms);
   };
 
-  it("el 4-1-2027: precioDeLista sigue sin precio aunque el fichero le ponga uno", () => {
+  it("el 15-12-2026 (y el 4-1-2027): precioDeLista sigue sin precio aunque el fichero le ponga uno", () => {
     preciosAMano(A_MANO_37);
-    expect(precioDeLista("gemini-3.7-flash", ENE_04)).toBeUndefined();
-    expect(costeMedido("gemini-3.7-flash", { input_tokens: 1_000, output_tokens: 100 }, ENE_04)).toBeNull();
+    for (const at of [DIC_15, ENE_04]) {
+      expect(precioDeLista("gemini-3.7-flash", at)).toBeUndefined();
+      expect(costeMedido("gemini-3.7-flash", { input_tokens: 1_000, output_tokens: 100 }, at)).toBeNull();
+    }
     // El control: el modelo que el catálogo no conoce sí se tarifa con el fichero.
-    expect(precioDeLista("modelo-nuevo-9", ENE_04)).toEqual({ inputPer1k: 0.001, outputPer1k: 0.002 });
+    expect(precioDeLista("modelo-nuevo-9", DIC_15)).toEqual({ inputPer1k: 0.001, outputPer1k: 0.002 });
   });
 
   it("el arranque (bin.ts): 3.7 sale IGNORADO y no cuenta como «priced by you»", () => {
     const ruta = preciosAMano(A_MANO_37);
-    relojEn(ENE_04);
+    relojEn(DIC_15);
     const lineas = avisosDePreciosDelUsuario((id) => filaDeCatalogo(id));
     expect(lineas[0]).toBe(
       `[bvsala] BVSALA_PRICES_FILE=${ruta}: 1 model(s) priced by you (modelo-nuevo-9). ` +
@@ -163,17 +172,17 @@ describe("BVSALA_PRICES_FILE no lo tarifa, y el arranque y el doctor lo dicen as
     expect(bin).toContain("avisosDePreciosDelUsuario((id) => filaDeCatalogo(id))");
   });
 
-  it("el 31-12-2026, con su precio de 2026, el catálogo gana como con cualquier fila", () => {
+  it("el 7-10-2026, con su precio de 2026, el catálogo gana como con cualquier fila", () => {
     preciosAMano(A_MANO_37);
-    relojEn(DIC_31);
+    relojEn(OCT_07);
     expect(avisosDePreciosDelUsuario((id) => filaDeCatalogo(id)).join("\n")).toContain(
       '"gemini-3.7-flash" is ignored: the built-in catalogue already prices that model, and the catalogue wins.',
     );
   });
 
-  it("bvsala doctor, el 4-1-2027: IGNORED, no «your figure»", () => {
+  it("bvsala doctor, el 15-12-2026: IGNORED, no «your figure»", () => {
     const ruta = preciosAMano(A_MANO_37);
-    relojEn(ENE_04);
+    relojEn(DIC_15);
     const texto = diagnosticoDePrecios({ BVSALA_PRICES_FILE: ruta }, leerFicheroDePrecios).join("\n");
     expect(texto).toContain(
       "· gemini-3.7-flash: IGNORED - the catalogue knows this model but has no published price for it in force today; " +
@@ -184,7 +193,7 @@ describe("BVSALA_PRICES_FILE no lo tarifa, y el arranque y el doctor lo dicen as
   });
 });
 
-describe("SDK: desde el 1-ene, precio ilustrativo `estimated`, dicho una vez", () => {
+describe("SDK: desde el 2026-10-08, precio ilustrativo `estimated`, dicho una vez", () => {
   function capa(ahora: number) {
     let llamadas = 0;
     const fetchImpl = (async (_url: unknown, init?: { body?: unknown }) => {
@@ -208,8 +217,8 @@ describe("SDK: desde el 1-ene, precio ilustrativo `estimated`, dicho una vez", (
   }
   const pregunta = (texto: string) => ({ model: "google/gemini-3.7-flash", messages: [{ role: "user" as const, content: texto }] });
 
-  it("el 4-1-2027: las dos peticiones se sirven, ninguna sale `measured` y el aviso sale UNA vez", async () => {
-    const { layer, llamadas } = capa(ENE_04);
+  it("el 15-12-2026: las dos peticiones se sirven, ninguna sale `measured` y el aviso sale UNA vez", async () => {
+    const { layer, llamadas } = capa(DIC_15);
     const a = await layer.generate(pregunta("Primera pregunta."));
     const b = await layer.generate(pregunta("Segunda pregunta, distinta."));
     expect(llamadas()).toBe(2);
@@ -221,8 +230,8 @@ describe("SDK: desde el 1-ene, precio ilustrativo `estimated`, dicho una vez", (
     expect(avisosCon('no cost model configured for "google/gemini-3.7-flash"')).toBe(1);
   });
 
-  it("el 31-12-2026: su precio de 2026, `measured` y sin aviso", async () => {
-    const { layer } = capa(DIC_31);
+  it("el 7-10-2026: su precio de 2026, `measured` y sin aviso", async () => {
+    const { layer } = capa(OCT_07);
     const r = await layer.generate(pregunta("Una pregunta."));
     expect(r.report.cost.basis).toBe("measured");
     expect(r.report.cost.actual).toBeCloseTo((1_000 / 1000) * 0.00075 + (100 / 1000) * 0.00375, 12);
@@ -230,7 +239,7 @@ describe("SDK: desde el 1-ene, precio ilustrativo `estimated`, dicho una vez", (
   });
 });
 
-describe("gateway: desde el 1-ene, «not metered», 0 registros y el aviso una vez", () => {
+describe("gateway: desde el 2026-10-08, «not metered», 0 registros y el aviso una vez", () => {
   let recursos: (Server | GatewayArrancado)[] = [];
   afterEach(async () => {
     for (const r of recursos) {
@@ -305,8 +314,8 @@ describe("gateway: desde el 1-ene, «not metered», 0 registros y el aviso una v
     vi.setSystemTime(ms);
   };
 
-  it("el 4-1-2027: las respuestas llegan intactas, 0 registros, una línea por petición y UN aviso", async () => {
-    relojEn(ENE_04);
+  it("el 15-12-2026: las respuestas llegan intactas, 0 registros, una línea por petición y UN aviso", async () => {
+    relojEn(DIC_15);
     const g = await montar();
     for (let i = 0; i < 2; i++) {
       const r = await g.pedir();
@@ -315,7 +324,7 @@ describe("gateway: desde el 1-ene, «not metered», 0 registros y el aviso una v
     }
     expect(g.respondidas()).toBe(2);
     expect(await g.registros(0)).toEqual([]);
-    const noMedidas = g.lineas.filter((l) => l.includes('not metered: model "gemini-3.7-flash" has no list price in the catalog since 2027-01-01'));
+    const noMedidas = g.lineas.filter((l) => l.includes('not metered: model "gemini-3.7-flash" has no list price in the catalog since 2026-10-08'));
     expect(noMedidas).toHaveLength(2);
     // Lo que se le dice es lo que pasa: el fichero de precios no aplica a un
     // modelo del catálogo, así que no se le aconseja.
@@ -325,31 +334,31 @@ describe("gateway: desde el 1-ene, «not metered», 0 registros y el aviso una v
     }
     expect(
       avisosCon(
-        '[bvsala gateway] model "gemini-3.7-flash" has no published list price in the catalog since 2027-01-01 ' +
+        '[bvsala gateway] model "gemini-3.7-flash" has no published list price in the catalog since 2026-10-08 ' +
           "(its last price ended and none was published after it); its usage is forwarded but not metered, " +
           "and BVSALA_PRICES_FILE does not apply to a catalogue model.",
       ),
     ).toBe(1);
     expect(avisosCon("is not in the price catalog")).toBe(0);
     // El medidor, directo: sin precio no hay coste que poner.
-    expect(costeMedido("gemini-3.7-flash", { input_tokens: 1_000, output_tokens: 100 }, ENE_04)).toBeNull();
+    expect(costeMedido("gemini-3.7-flash", { input_tokens: 1_000, output_tokens: 100 }, DIC_15)).toBeNull();
   });
 
-  it("el 4-1-2027 con BVSALA_PRICES_FILE poniéndole precio: sigue «not metered», 0 registros, y no se usa la cifra", async () => {
+  it("el 15-12-2026 con BVSALA_PRICES_FILE poniéndole precio: sigue «not metered», 0 registros, y no se usa la cifra", async () => {
     preciosAMano(A_MANO_37);
-    relojEn(ENE_04);
+    relojEn(DIC_15);
     const g = await montar();
     expect((await g.pedir()).status).toBe(200);
     expect(await g.registros(0)).toEqual([]);
     const linea = g.lineas.find((l) => l.includes("not metered"))!;
-    expect(linea).toContain('model "gemini-3.7-flash" has no list price in the catalog since 2027-01-01');
+    expect(linea).toContain('model "gemini-3.7-flash" has no list price in the catalog since 2026-10-08');
     expect(linea).toContain("BVSALA_PRICES_FILE does not apply to it");
     expect(g.lineas.join("\n")).not.toContain("priced by you");
     expect(avisosCon("the price YOU set")).toBe(0);
   });
 
-  it("el 31-12-2026: su precio de 2026, un registro `measured` y ningún aviso", async () => {
-    relojEn(DIC_31);
+  it("el 7-10-2026: su precio de 2026, un registro `measured` y ningún aviso", async () => {
+    relojEn(OCT_07);
     const g = await montar();
     expect((await g.pedir()).status).toBe(200);
     const regs = await g.registros(1);

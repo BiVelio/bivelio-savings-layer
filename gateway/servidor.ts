@@ -1514,7 +1514,7 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
       // Dos casos que no se arreglan igual. Un id que el catálogo NO conoce
       // (un modelo nuevo) se puede tarifar a mano con BVSALA_PRICES_FILE. Uno
       // que SÍ conoce pero que ese día no tiene precio (una fila retirada, como
-      // gemini-3.7-flash desde el 2027-01-01) no: `precioDeLista` solo mira el
+      // gemini-3.7-flash desde el 2026-10-08) no: `precioDeLista` solo mira el
       // fichero para un id sin clave. Hasta el 15-12-2026 los dos decían «is not
       // in the price catalog» y «set a price with BVSALA_PRICES_FILE», y en el
       // segundo ese consejo no medía nada.

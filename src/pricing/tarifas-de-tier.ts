@@ -185,14 +185,17 @@ export interface TarifaDeTier extends TarifaPlana {
 // TARIFAS_DE_TIER_ANTERIORES. Las demás conservan el suyo. El mismo día, la
 // pestaña «Flex» de gemini-3.8-flash y gemini-3.6-flash: su fila de 2026
 // caducaba el 31-dic sin relevo; la de 2027 lleva `vigenteDesde` 2027-01-01.
-// La de gemini-3.7-flash, que la página ya no lista, se queda sin relevo a
-// propósito: retirado desde el 2027-01-01. Y, el mismo día, las filas Flex de
+// Y, el mismo día, las filas Flex de
 // los dos modelos que Google enruta a otro «at <destino> rates» desde el
 // 2026-12-01 (página de retiradas, releída ese día): gemini-2.5-pro pasa a la
 // de gemini-3.8-flash (las de diciembre y 2027) y gemini-2.5-flash lee la
 // caché a la de gemini-3.5-flash-lite ($0.02); sus filas de antes, hasta el
-// 30-nov, a TARIFAS_DE_TIER_ANTERIORES. La de gemini-3.5-flash sale con su
-// fila estándar: retirado desde el 2026-10-08, ver catalogo.ts.)
+// 30-nov, a TARIFAS_DE_TIER_ANTERIORES. Las de gemini-3.5-flash y
+// gemini-3.7-flash salen con su fila estándar: retirados desde el 2026-10-08,
+// ver catalogo.ts. Y la pestaña «Flex» de los cuatro Gemini 4 (Carbon, Argon,
+// Neon, Hydrogen): sin cambios hasta el 2027-01-11; desde el 2027-01-12 su
+// fila lleva la escritura de caché a 1,25× la entrada Flex, y la de antes pasa
+// a TARIFAS_DE_TIER_ANTERIORES.)
 export const TARIFAS_DE_TIER_AL_DIA = "2026-12-15";
 
 const OPENAI = "https://developers.openai.com/api/docs/pricing";
@@ -577,25 +580,12 @@ export const TARIFAS_DE_TIER: Readonly<
     // (texto/imagen/vídeo), salida (con thinking), caché de contexto. Leído
     // 2026-09-27 en https://ai.google.dev/gemini-api/docs/pricing
     flex: {
-      // gemini-3.7-flash: $0.375 / $1.875 / $0.0375 «through December 31, 2026»;
-      // desde el 1-ene-2027 la página publicaba (2026-09-27) el doble en
-      // estándar y en Flex. SIN RELEVO a propósito: releída el 2026-12-15, la
-      // página de precios ya no lista gemini-3.7-flash, y la de retiradas
-      // (https://ai.google.dev/gemini-api/docs/deprecations, el mismo día) dice
-      // «`gemini-3.7-flash` is no longer available in Google AI Studio; the
-      // endpoint is not shutting down and automatically routes API requests to
-      // `gemini-3.8-flash`», sin decir a qué precio. Decisión de la versión
-      // 2026-12-15 del catálogo: RETIRADO desde el 2027-01-01, en estándar
-      // (su fila de CATALOGO acaba el 31-dic sin tramo detrás) y aquí. Desde
-      // ese día su Flex no acredita nada: sin fila estándar no hay contra qué
-      // restar. El contraste semanal no lo trata como un olvido: la retirada
-      // está en RETIRADAS (scripts/contraste-catalogo.ts), con su fuente.
-      "gemini-3.7-flash": go({
-        inputPer1k: 0.000375, outputPer1k: 0.001875, cachedInputPer1k: 0.0000375,
-        vigenteHasta: "2026-12-31",
-      }),
-      // (gemini-3.5-flash, $0.75 / $4.50 / $0.08, salió con su fila estándar
-      // en la versión 2026-12-15: retirado desde el 2026-10-08, ver catalogo.ts.)
+      // (gemini-3.7-flash, $0.375 / $1.875 / $0.0375, y gemini-3.5-flash,
+      // $0.75 / $4.50 / $0.08, salieron con su fila estándar en la versión
+      // 2026-12-15: los dos retirados desde el 2026-10-08, el día de las notas
+      // de versión de Google que los dan enrutados a otro modelo sin precio;
+      // ver catalogo.ts. Sin fila estándar no hay contra qué restar: su Flex
+      // no acredita nada.)
       // gemini-3.5-flash-lite: $0.15 / $1.25 / $0.02
       "gemini-3.5-flash-lite": go({ inputPer1k: 0.00015, outputPer1k: 0.00125, cachedInputPer1k: 0.00002 }),
       // gemini-3.1-pro-preview: $1.00 / $6.00 / $0.20 («Same as Standard»), prompts
@@ -672,27 +662,48 @@ export const TARIFAS_DE_TIER: Readonly<
       // LA FAMILIA GEMINI 4 (A2-5), leída el 2026-11-19 en la pestaña «Flex»
       // de cada modelo, columna «Paid Tier». Todo a la mitad del estándar, caché
       // incluida.
-      // gemini-4-carbon y gemini-4-argon, desde el 2026-12-01: $2.00 / $10.00 /
-      // $0.10, el doble que en noviembre (esa fila, en
-      // TARIFAS_DE_TIER_ANTERIORES), como su fila estándar. Releída el
-      // 2026-12-15 (https://ai.google.dev/gemini-api/docs/pricing, que redirige
-      // a https://aistudio.google.com/docs/pricing), pestaña «Flex» de cada uno,
-      // columna «Paid Tier, per 1M tokens in USD»: «Input price … $2.00»,
-      // «Output price (including thinking tokens) … $10.00», «Context caching
-      // price … $0.10». Argon está retirado desde el 2026-12-15 y sus
-      // peticiones van a Carbon «at Gemini 4 Carbon rates»: la misma fila.
+      // DESDE EL 2027-01-12, CON ESCRITURA DE CACHÉ: la página de precios
+      // (https://ai.google.dev/gemini-api/docs/pricing, que redirige a
+      // https://aistudio.google.com/docs/pricing), releída el 2026-12-15, dice
+      // «Starting January 12, 2027, cache writes on all Gemini 4 models cost
+      // 1.25x your service tier's base input rate», y la guía de caché
+      // (https://ai.google.dev/gemini-api/docs/caching, el mismo día): «Tokens
+      // written to the cache are billed at 1.25x your service tier's base input
+      // rate». En Flex, 1,25 × la entrada Flex: Carbon y Argon $2.50, Neon
+      // $1.875 e Hydrogen $0.9375 por 1M. La pestaña «Flex» no publica esa
+      // columna: sale de esa frase y se escribe como número, como la escritura
+      // de lote de Anthropic. Entrada, salida y lectura no cambian («Cache read
+      // pricing: Cached reads remain at a 95% discount»). Las filas de antes,
+      // hasta el 2027-01-11 y sin escritura (no tenía recargo: «Cache writes have
+      // no surcharge today»), en TARIFAS_DE_TIER_ANTERIORES. La estándar sale
+      // de primas.ts (ESCRITURA_DE_CACHE_GEMINI_4_DESDE).
+      // gemini-4-carbon y gemini-4-argon: $2.00 / $10.00 / $0.10 desde el
+      // 2026-12-01, el doble que en noviembre, como su fila estándar. Releída el
+      // 2026-12-15, pestaña «Flex» de cada uno, columna «Paid Tier, per 1M
+      // tokens in USD»: «Input price … $2.00», «Output price (including thinking
+      // tokens) … $10.00», «Context caching price … $0.10». Argon está retirado
+      // desde el 2026-12-15 y sus peticiones van a Carbon «at Gemini 4 Carbon
+      // rates»: la misma fila.
       "gemini-4-carbon": {
-        ...go({ inputPer1k: 0.002, outputPer1k: 0.01, cachedInputPer1k: 0.0001, vigenteDesde: "2026-12-01" }),
+        ...go({ inputPer1k: 0.002, outputPer1k: 0.01, cachedInputPer1k: 0.0001, cacheWritePer1k: 0.0025, vigenteDesde: "2027-01-12" }),
         consultado: "2026-12-15",
       },
       "gemini-4-argon": {
-        ...go({ inputPer1k: 0.002, outputPer1k: 0.01, cachedInputPer1k: 0.0001, vigenteDesde: "2026-12-01" }),
+        ...go({ inputPer1k: 0.002, outputPer1k: 0.01, cachedInputPer1k: 0.0001, cacheWritePer1k: 0.0025, vigenteDesde: "2027-01-12" }),
         consultado: "2026-12-15",
       },
-      // gemini-4-neon: $1.50 / $7.50 / $0.075
-      "gemini-4-neon": { ...go({ inputPer1k: 0.0015, outputPer1k: 0.0075, cachedInputPer1k: 0.000075 }), consultado: "2026-11-19" },
-      // gemini-4-hydrogen: $0.75 / $3.75 / $0.0375
-      "gemini-4-hydrogen": { ...go({ inputPer1k: 0.00075, outputPer1k: 0.00375, cachedInputPer1k: 0.0000375 }), consultado: "2026-11-19" },
+      // gemini-4-neon: $1.50 / $7.50 / $0.075 (releída el 2026-12-15, sin
+      // cambios); escritura $1.875 desde el 2027-01-12.
+      "gemini-4-neon": {
+        ...go({ inputPer1k: 0.0015, outputPer1k: 0.0075, cachedInputPer1k: 0.000075, cacheWritePer1k: 0.001875, vigenteDesde: "2027-01-12" }),
+        consultado: "2026-12-15",
+      },
+      // gemini-4-hydrogen: $0.75 / $3.75 / $0.0375 (releída el 2026-12-15, sin
+      // cambios); escritura $0.9375 desde el 2027-01-12.
+      "gemini-4-hydrogen": {
+        ...go({ inputPer1k: 0.00075, outputPer1k: 0.00375, cachedInputPer1k: 0.0000375, cacheWritePer1k: 0.0009375, vigenteDesde: "2027-01-12" }),
+        consultado: "2026-12-15",
+      },
     },
   },
   // Los proveedores chinos no publican tiers comparables (flex/batch) hoy:
@@ -753,7 +764,13 @@ export const TARIFAS_DE_TIER_ANTERIORES: Readonly<
   },
   google: {
     // gemini-4-carbon y gemini-4-argon: $1.00 / $5.00 / $0.05 «through November
-    // 30, 2026» (pestaña «Flex», leída el 2026-11-19).
+    // 30, 2026» (pestaña «Flex», leída el 2026-11-19), y $2.00 / $10.00 / $0.10
+    // del 2026-12-01 al 2027-01-11 (releída el 2026-12-15), sin escritura de
+    // caché aparte: hasta el 2027-01-12 Gemini no la cobra.
+    // gemini-4-neon ($1.50 / $7.50 / $0.075) y gemini-4-hydrogen ($0.75 /
+    // $3.75 / $0.0375), leídas el 2026-11-19, hasta el 2027-01-11, sin
+    // escritura aparte por lo mismo. Su relevo, con la escritura a 1,25× la
+    // entrada Flex, en TARIFAS_DE_TIER.
     // gemini-3.8-flash y gemini-3.6-flash: $0.375 / $1.875 / $0.0375 «through
     // December 31, 2026» (pestaña «Flex», leída el 2026-09-27 y releída el
     // 2026-12-15, sin cambios). Su relevo de 2027, en TARIFAS_DE_TIER.
@@ -773,12 +790,26 @@ export const TARIFAS_DE_TIER_ANTERIORES: Readonly<
           ...go({ inputPer1k: 0.001, outputPer1k: 0.005, cachedInputPer1k: 0.00005, vigenteHasta: "2026-11-30" }),
           consultado: "2026-11-19",
         },
+        {
+          ...go({ inputPer1k: 0.002, outputPer1k: 0.01, cachedInputPer1k: 0.0001, vigenteDesde: "2026-12-01", vigenteHasta: "2027-01-11" }),
+          consultado: "2026-12-15",
+        },
       ],
       "gemini-4-argon": [
         {
           ...go({ inputPer1k: 0.001, outputPer1k: 0.005, cachedInputPer1k: 0.00005, vigenteHasta: "2026-11-30" }),
           consultado: "2026-11-19",
         },
+        {
+          ...go({ inputPer1k: 0.002, outputPer1k: 0.01, cachedInputPer1k: 0.0001, vigenteDesde: "2026-12-01", vigenteHasta: "2027-01-11" }),
+          consultado: "2026-12-15",
+        },
+      ],
+      "gemini-4-neon": [
+        { ...go({ inputPer1k: 0.0015, outputPer1k: 0.0075, cachedInputPer1k: 0.000075, vigenteHasta: "2027-01-11" }), consultado: "2026-11-19" },
+      ],
+      "gemini-4-hydrogen": [
+        { ...go({ inputPer1k: 0.00075, outputPer1k: 0.00375, cachedInputPer1k: 0.0000375, vigenteHasta: "2027-01-11" }), consultado: "2026-11-19" },
       ],
       "gemini-3.8-flash": [
         go({ inputPer1k: 0.000375, outputPer1k: 0.001875, cachedInputPer1k: 0.0000375, vigenteHasta: "2026-12-31" }),
@@ -969,11 +1000,12 @@ export function tarifaDeTier(
 /**
  * La tarifa ESTÁNDAR de un modelo, por componente: la fila propia de CATALOGO, y
  * la escritura de caché a `entrada · primaDeEscritura` (el único domicilio de la
- * prima). `undefined` sin fila propia. `ahoraMs`: el día del precio (por
- * defecto, hoy), el mismo que se pasa a {@link tarifaDeTier}.
+ * prima, también por fecha). `undefined` sin fila propia. `ahoraMs`: el día del
+ * precio y de la prima (por defecto, hoy), el mismo que se pasa a
+ * {@link tarifaDeTier}.
  */
 export function tarifaEstandar(model: string, ahoraMs?: number): (CostModel & { cacheWritePer1k: number }) | undefined {
   const fila = precioDeListaPropio(model, ahoraMs);
   if (!fila) return undefined;
-  return { ...fila, cacheWritePer1k: fila.inputPer1k * primaDeEscritura(idDesnudo(model)) };
+  return { ...fila, cacheWritePer1k: fila.inputPer1k * primaDeEscritura(idDesnudo(model), ahoraMs) };
 }

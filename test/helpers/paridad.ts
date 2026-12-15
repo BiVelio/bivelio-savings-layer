@@ -254,7 +254,7 @@ export interface FilaDePrecio {
   propio: boolean;
 }
 
-function filaDe(modelo: string, at: number): FilaDePrecio | null {
+export function filaDe(modelo: string, at: number): FilaDePrecio | null {
   const lista = precioDeLista(modelo, at);
   const clave = claveDeCatalogo(modelo);
   if (!lista || clave === undefined) return null;
@@ -263,8 +263,11 @@ function filaDe(modelo: string, at: number): FilaDePrecio | null {
     inputPer1k: lista.inputPer1k,
     cachedInputPer1k: lista.cachedInputPer1k ?? null,
     outputPer1k: lista.outputPer1k,
-    prima5m: primaDeEscritura(modelo),
-    prima1h: primaDeEscritura1h(modelo),
+    // La prima del MISMO día que la fila (`at`), no la del reloj: desde que una
+    // prima puede empezar un día (Gemini 4, 2027-01-12), sin `at` los vectores
+    // dependerían del día en que se regeneran.
+    prima5m: primaDeEscritura(modelo, at),
+    prima1h: primaDeEscritura1h(modelo, at),
     propio: precioDeListaPropio(modelo, at) !== undefined,
   };
 }

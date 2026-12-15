@@ -213,8 +213,12 @@ describe("la tabla de tarifas por tier", () => {
       expect(noviembre.vigenteHasta, m).toBe("2026-11-30");
       expect(noviembre.inputPer1k, m).toBeCloseTo(0.001, 12);
       const diciembre = tarifaDeTier("google", "flex", m, Date.parse("2026-12-01T00:00:01Z"))!;
-      expect(diciembre, m).toBe(TARIFAS_DE_TIER.google.flex![m]);
+      // Desde la revisión del 15-12, la de diciembre rige hasta el 2027-01-11:
+      // el 12-ene la releva la misma con escritura de caché (test aparte).
+      expect(diciembre, m).toBe(TARIFAS_DE_TIER_ANTERIORES.google!.flex![m]![1]);
       expect(diciembre.vigenteDesde, m).toBe("2026-12-01");
+      expect(diciembre.vigenteHasta, m).toBe("2027-01-11");
+      expect(diciembre.cacheWritePer1k, m).toBeUndefined();
       expect(diciembre.consultado, m).toBe("2026-12-15");
       const s = precioDeListaPropio(m, Date.parse("2026-12-15T12:00:00Z"))!;
       expect(diciembre.inputPer1k, m).toBeCloseTo(s.inputPer1k / 2, 12);

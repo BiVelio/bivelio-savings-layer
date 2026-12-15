@@ -636,14 +636,16 @@ export interface RegistroMedido {
  * servido): un solo sitio con la aritmética, imposible que diverjan.
  *
  * `model` solo decide la prima de escritura (Anthropic 1,25×; OpenAI 1,25× de
- * gpt-5.6 en adelante —familia gpt-6 incluida— y 1× antes; Gemini 1×).
+ * gpt-5.6 en adelante —familia gpt-6 incluida— y 1× antes; Gemini 1×, salvo
+ * Gemini 4 desde el 2027-01-12, 1,25×), y `at`, el día de esa prima (por
+ * defecto, ahora): el mismo instante con el que se buscó `precio`.
  */
-export function costeDeTokens(precio: CostModel, tokens: RegistroMedido["tokens"], model: string): number {
+export function costeDeTokens(precio: CostModel, tokens: RegistroMedido["tokens"], model: string, at?: number): number {
   const porCacheLeida = precio.cachedInputPer1k ?? precio.inputPer1k;
   return (
     (tokens.entrada / 1_000) * precio.inputPer1k +
     (tokens.cacheLeida / 1_000) * porCacheLeida +
-    ((tokens.cacheEscrita - tokens.cacheEscrita1h) / 1_000) * precio.inputPer1k * primaDeEscritura(model) +
+    ((tokens.cacheEscrita - tokens.cacheEscrita1h) / 1_000) * precio.inputPer1k * primaDeEscritura(model, at) +
     (tokens.cacheEscrita1h / 1_000) * precio.inputPer1k * PRIMA_ESCRITURA_CACHE_1H +
     (tokens.salida / 1_000) * precio.outputPer1k
   );
@@ -687,7 +689,7 @@ export function costeMedido(model: string, uso: UsoSse, at?: number): RegistroMe
   // una petición larga se medía cinco veces por debajo de la factura.
   const precio = precioDeLista(model, instante, tokensDelPrompt(uso));
   if (!precio) return null;
-  return { costeUsd: costeDeTokens(precio, tokens, model), precio, tokens, instante };
+  return { costeUsd: costeDeTokens(precio, tokens, model, instante), precio, tokens, instante };
 }
 
 /**
@@ -1585,7 +1587,7 @@ export function ahorroDeHermano(hermano: CambioDeModelo, medido: RegistroMedido)
     medido.tokens.entrada + medido.tokens.cacheLeida + medido.tokens.cacheEscrita,
   );
   if (precioSolicitado === undefined) return 0;
-  return Math.max(0, costeDeTokens(precioSolicitado, medido.tokens, hermano.solicitado) - medido.costeUsd);
+  return Math.max(0, costeDeTokens(precioSolicitado, medido.tokens, hermano.solicitado, medido.instante) - medido.costeUsd);
 }
 
 function construirInforme(
@@ -1716,12 +1718,17 @@ function construirInforme(
   // respalde: ni gemela (no viajó), ni suscripción, ni upstream no oficial, ni
   // negativa no cobrada.
   const nativo = acreditaPalancas
-    ? ahorroNativo(model, medido.precio, {
-        leidos: medido.tokens.cacheLeida,
-        escritos: medido.tokens.cacheEscrita,
-        escritos1h: medido.tokens.cacheEscrita1h,
-        contadorCompleto: true,
-      })
+    ? ahorroNativo(
+        model,
+        medido.precio,
+        {
+          leidos: medido.tokens.cacheLeida,
+          escritos: medido.tokens.cacheEscrita,
+          escritos1h: medido.tokens.cacheEscrita1h,
+          contadorCompleto: true,
+        },
+        medido.instante,
+      )
     : undefined;
   const informe = {
     requestId,

@@ -79,7 +79,8 @@ const MODELOS_QUE_SERVIMOS: Readonly<Record<string, string>> = {
 const MODELOS_RETIRADOS: Readonly<Record<string, string>> = {
   "gemini-3.7-flash":
     "benchmarks (scenarios: el turno de agente de Gemini; transporte: el incidente del 2026-08-24). Sin precio desde el " +
-    "2027-01-01: Google lo retiró de AI Studio y no publica a qué precio factura sus peticiones (versión 2026-12-15 del catálogo)",
+    "2026-10-08: Google lo enruta a gemini-3.8-flash desde entonces (notas de versión de ese día, las mismas que retiran " +
+    "gemini-3.5-flash) y no publica a qué precio (versión 2026-12-15 del catálogo)",
   "gemini-3.5-flash":
     "benchmarks/sdk/sonda.ts (su modelo por defecto hasta la versión 2026-12-15 del catálogo). Sin precio desde el " +
     "2026-10-08: Google lo enruta a gemini-3.6-flash desde entonces (notas de versión de ese día) y no publica a qué precio",

@@ -308,7 +308,7 @@ export function valorarTierServido(e: EntradaDeValoracion): ValoracionDelTier {
   // desglosar se tarifa a la MENOR diferencia por token que podría haber tenido
   // —un suelo, sea cual sea el reparto real— y la cifra deja de ser `measured`.
   const entrada = Math.max(0, u.inputTokens);
-  const prima = primaDeEscritura(idDesnudo(e.modelo));
+  const prima = primaDeEscritura(idDesnudo(e.modelo), e.ahoraMs);
   const lecturasConocidas = u.cachedInputTokens != null;
   // Sin prima, escribir la caché ES entrada normal («No additional cache-write
   // charge»): no hay componente aparte que tarifar, ni nada que desglosar.

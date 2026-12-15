@@ -29,8 +29,8 @@ describe("el lookup", () => {
     expect(precioDeLista("openai/gpt-4o-mini")).toEqual(CATALOGO["gpt-4o-mini"]);
     expect(precioDeLista("anthropic/claude-haiku-4-5")).toEqual(CATALOGO["claude-haiku-4-5"]);
     // Con la fecha del catálogo: desde el 2027-01-01 rige su tramo anunciado
-    // (test/vigencia-de-precios.test.ts). Era gemini-3.7-flash, que desde esa
-    // fecha no tiene precio (retirado: test/gemini-3-7-flash-retirado.test.ts).
+    // (test/vigencia-de-precios.test.ts). Era gemini-3.7-flash, que no tiene
+    // precio desde el 2026-10-08 (retirado: test/gemini-3-7-flash-retirado.test.ts).
     expect(precioDeLista("google/gemini-3.8-flash", Date.parse(`${PRECIOS_AL_DIA}T12:00:00Z`))).toEqual(CATALOGO["gemini-3.8-flash"]);
   });
 

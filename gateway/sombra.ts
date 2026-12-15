@@ -392,8 +392,8 @@ export function preciosPara(model: string, at?: number, tokensDelPrompt?: number
   return {
     inputPer1k: precio.inputPer1k,
     lecturaPer1k: precio.cachedInputPer1k ?? precio.inputPer1k,
-    escrituraPer1k: precio.inputPer1k * primaDeEscritura(model),
-    escritura1hPer1k: precio.inputPer1k * primaDeEscritura1h(model),
+    escrituraPer1k: precio.inputPer1k * primaDeEscritura(model, at),
+    escritura1hPer1k: precio.inputPer1k * primaDeEscritura1h(model, at),
   };
 }
 

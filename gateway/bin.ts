@@ -833,7 +833,7 @@ if (cartelCorto) {
 // fila. Por stderr: son cifras del usuario, no precios verificados, y un
 // fichero ilegible es un aviso. Sin la variable no imprime nada.
 // Un id que el catálogo conoce pero que hoy no tiene precio (una fila retirada,
-// como gemini-3.7-flash desde el 2027-01-01) sale como IGNORADO, no como «priced
+// como gemini-3.7-flash desde el 2026-10-08) sale como IGNORADO, no como «priced
 // by you»: `precioDeLista` no mira el fichero para un id con clave.
 for (const l of avisosDePreciosDelUsuario((id) => filaDeCatalogo(id))) console.error(l);
 if (verboso && timeoutUpstream.ms !== TIMEOUT_UPSTREAM_POR_DEFECTO_MS) {

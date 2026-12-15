@@ -328,7 +328,7 @@ describe("las palancas opt-in de la 0.3.0 se ejercitan de verdad", () => {
   it("cada modelo que nombra un escenario tiene precio de lista PROPIO hoy y pasado el 1-ene-2027", () => {
     // Sin él, la tirada sale `listPriceKnown: false` y la verja de publicación
     // (benchmarks/publish-guard.ts) la rechaza. El escenario de Gemini pedía
-    // gemini-3.7-flash, que no tiene precio desde el 2027-01-01 (retirado del
+    // gemini-3.7-flash, que no tiene precio desde el 2026-10-08 (retirado del
     // catálogo: test/gemini-3-7-flash-retirado.test.ts).
     for (const dia of ["2026-12-15", "2027-01-04"]) {
       const at = Date.parse(`${dia}T12:00:00Z`);

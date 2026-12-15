@@ -132,12 +132,12 @@ export function filasPropias(dia: string, tablas: TablasDeTier = TABLAS_DE_TIER)
     const precio: PrecioComparable = {
       entrada: p.inputPer1k,
       salida: p.outputPer1k,
-      escritura: p.inputPer1k * primaDeEscritura(clave),
+      escritura: p.inputPer1k * primaDeEscritura(clave, instante),
     };
     if (p.cachedInputPer1k !== undefined) precio.lectura = p.cachedInputPer1k;
     // El TTL de 1 h solo existe en Anthropic (primas.ts): en los demás la función
     // devuelve la prima normal y no hay nada nuevo que comparar.
-    if (origen === "anthropic") precio.escritura1h = p.inputPer1k * primaDeEscritura1h(clave);
+    if (origen === "anthropic") precio.escritura1h = p.inputPer1k * primaDeEscritura1h(clave, instante);
     out.push({ clave, origen, tramo: "estandar", precio, deDonde: `src/pricing/catalogo.ts (PRECIOS_AL_DIA ${PRECIOS_AL_DIA}) + primas.ts` });
   }
   for (const { origen, tier, tramo, clave } of clavesDeTier(tablas)) {
@@ -415,8 +415,9 @@ export interface Informe {
 /**
  * ¿Dicen lo mismo nuestra escritura de caché estándar y la de LiteLLM, aunque
  * los números difieran? Solo en un caso: el proveedor NO cobra recargo por
- * escribir (prima 1 en primas.ts: DeepSeek, Qwen, GLM, Gemini, OpenAI antes de
- * la 5.6) y LiteLLM lo anota como 0. Nosotros tarifamos esa escritura como
+ * escribir ese día (prima 1 en primas.ts: DeepSeek, Qwen, GLM, Gemini salvo
+ * Gemini 4 desde el 2027-01-12, OpenAI antes de la 5.6) y LiteLLM lo anota
+ * como 0. Nosotros tarifamos esa escritura como
  * entrada normal (entrada × 1), que es lo que factura el proveedor: el token
  * escrito es un fallo de caché más. LiteLLM pone 0 porque no hay escritura
  * aparte que cobrar. Comparar las dos cifras era una alarma que ninguna página
@@ -424,8 +425,13 @@ export interface Informe {
  * Cualquier otro valor de LiteLLM sí se compara: si un proveedor empieza a
  * cobrar la escritura, la alarma salta.
  */
-function sinRecargoDeEscrituraEnLosDos(propia: FilaPropia, campo: Campo, suyo: number): boolean {
-  return campo === "escritura" && propia.tramo === "estandar" && primaDeEscritura(propia.clave) === 1 && suyo === 0;
+function sinRecargoDeEscrituraEnLosDos(propia: FilaPropia, campo: Campo, suyo: number, dia: string): boolean {
+  return campo === "escritura" && propia.tramo === "estandar" && primaDeEscritura(propia.clave, mediodia(dia)) === 1 && suyo === 0;
+}
+
+/** El mediodía UTC de un día AAAA-MM-DD: el instante con el que se tarifa ese día (como `filasPropias`). */
+function mediodia(dia: string): number {
+  return Date.parse(`${dia}T12:00:00Z`);
 }
 
 export function contrastar(
@@ -458,7 +464,7 @@ export function contrastar(
       const s = suyo[campo];
       if (n === undefined && s === undefined) continue;
       if (n !== undefined && s !== undefined) {
-        if (iguales(n, s) || sinRecargoDeEscrituraEnLosDos(propia, campo, s)) continue;
+        if (iguales(n, s) || sinRecargoDeEscrituraEnLosDos(propia, campo, s, opts.dia)) continue;
         const revision = revisadas.find(
           (r) =>
             r.clave === propia.clave &&
@@ -470,8 +476,9 @@ export function contrastar(
         diferencias.push({ campo, tipo: "difiere", nuestro: n, suyo: s, ...(revision ? { revision } : {}) });
       } else if (n !== undefined) {
         // Nuestra escritura a 5 min sale SIEMPRE (entrada × prima); que LiteLLM no
-        // la publique donde la prima es 1 (OpenAI antes de 5.6, Gemini) no dice nada.
-        if (campo === "escritura" && propia.tramo === "estandar" && primaDeEscritura(propia.clave) === 1) continue;
+        // la publique donde la prima es 1 ese día (OpenAI antes de 5.6, Gemini
+        // salvo Gemini 4 desde el 2027-01-12) no dice nada.
+        if (campo === "escritura" && propia.tramo === "estandar" && primaDeEscritura(propia.clave, mediodia(opts.dia)) === 1) continue;
         diferencias.push({ campo, tipo: "solo-nuestro", nuestro: n });
       } else {
         diferencias.push({ campo, tipo: "solo-suyo", suyo: s });
@@ -765,7 +772,7 @@ function gemini25ProEnrutado(): Revision[] {
  *
  * gemini-3.7-flash NO está aquí: la página de precios ya no lo lista, así que
  * no tiene precio de 2027 que revisar. Desde la versión 2026-12-15 del catálogo
- * no tiene ninguno desde el 1-ene: está en RETIRADAS, más abajo.
+ * no tiene ninguno desde el 2026-10-08: está en RETIRADAS, más abajo.
  */
 function geminiFlash2027(clave: string): Revision[] {
   const fuente = "https://ai.google.dev/gemini-api/docs/pricing";
@@ -820,22 +827,23 @@ export interface Retirada {
 export const RETIRADAS: readonly Retirada[] = [
   {
     clave: "gemini-3.7-flash",
-    desde: "2027-01-01",
-    fuente: "https://ai.google.dev/gemini-api/docs/deprecations",
+    desde: "2026-10-08",
+    fuente: "https://ai.google.dev/gemini-api/docs/changelog",
     consultado: "2026-12-15",
     cita:
-      "`gemini-3.8-flash` (`gemini-3.7-flash` is no longer available in Google AI Studio; the endpoint is not shutting " +
-      "down and automatically routes API requests to `gemini-3.8-flash`)",
+      "`gemini-3.7-flash` is deprecated and has been replaced by `gemini-3.8-flash`. It is no longer available to " +
+      "select in Google AI Studio, and API requests to `gemini-3.7-flash` are automatically routed to `gemini-3.8-flash`.",
     nota:
-      "tabla «Gemini 3 models», fila `gemini-3.7-flash`, columna «Recommended replacement» (la página redirige a " +
-      "https://aistudio.google.com/docs/deprecations). Ni esa página ni la de precios " +
-      "(https://ai.google.dev/gemini-api/docs/pricing, el mismo día), que ya no lista gemini-3.7-flash, dicen a qué " +
-      "precio se facturan sus peticiones desde el 2027-01-01. Su precio de 2026 rige hasta el 2026-12-31 (estándar y " +
-      "Flex); el de 2027 que la página daba el 2026-09-27 no se puede reconfirmar, y tarifarlo con el de " +
-      "gemini-3.8-flash sería una inferencia, no una fuente. Desde el 1-ene su tráfico va «not metered». PENDIENTE " +
-      "(revisión del 15-12): las notas de versión (https://ai.google.dev/gemini-api/docs/changelog) lo retiran el " +
-      "«October 8, 2026», en la misma entrada que gemini-3.5-flash, retirado aquí desde ese día; si esta fecha pasa al " +
-      "2026-10-08 lo decide el CEO.",
+      "entrada «October 8, 2026» de las notas de versión, la MISMA que retira gemini-3.5-flash, y donde la página de " +
+      "retiradas dice que se anuncian («Deprecation announcements are made on the Release notes page»). La de " +
+      "retiradas (https://ai.google.dev/gemini-api/docs/deprecations, el mismo día) lo da enrutado a gemini-3.8-flash, " +
+      "sin fecha («Shutdown date» N/A) y sin precio, y la de precios ya no lo lista; dos copias de la de precios en " +
+      "archive.org (2026-10-08 17:54 UTC, «Last updated 2026-10-07 UTC», aún lo lista, «$0.75 through December 31, " +
+      "2026. $1.50 starting January 1, 2027.»; 2026-10-09 22:33 UTC, «Last updated 2026-10-09 UTC», ya no) lo " +
+      "corroboran. Desde la versión 2026-12-15 del catálogo no es fila de CATALOGO: su precio de antes ($0.75 / $3.75 / " +
+      "$0.075, estándar; Flex, la mitad, ya sin fila) rige hasta el 2026-10-07 y desde el 2026-10-08 su tráfico va «not " +
+      "metered». Tarifarlo con el de gemini-3.8-flash sería una inferencia, no una fuente. Hasta la revisión del 15-12 " +
+      "esta versión lo retiraba el 2027-01-01; decisión del CEO del 15-12-2026: la misma regla que 3.5.",
   },
   {
     clave: "gemini-3.5-flash",
@@ -853,8 +861,7 @@ export const RETIRADAS: readonly Retirada[] = [
       "(2026-10-08 17:54 UTC, «Last updated 2026-10-07 UTC», aún lo lista; 2026-10-09 22:33 UTC, «Last updated " +
       "2026-10-09 UTC», ya no) lo corroboran. Desde la versión 2026-12-15 del catálogo no es fila de CATALOGO: su " +
       "precio de antes ($1.50 / $9.00 / $0.15) rige hasta el 2026-10-07 y desde el 2026-10-08 su tráfico va «not metered». " +
-      "PENDIENTE: la misma entrada del «October 8, 2026» retira gemini-3.7-flash, que aquí se retira el 2027-01-01 " +
-      "(ver catalogo.ts); esa fecha la decide el CEO.",
+      "La misma entrada retira gemini-3.7-flash, con la misma fecha (ver su retirada).",
   },
 ];
 

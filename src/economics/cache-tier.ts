@@ -117,6 +117,18 @@ export function tramoAnthropicDelModelo(desnudo: string): CacheTier {
 // documentado varía por modelo (1024 en los flash); se usa 1024 por la misma
 // razón que en las otras dos familias: el valor bajo protege una caché que
 // podría existir, y ese es el error barato.
+//
+// LÍMITE CONOCIDO (versión 2026-12-15 del catálogo): `tramoDeCache` da este
+// tramo a TODO `gemini-*` y `google/*`, Gemini 4 incluido. Lo usan las
+// DECISIONES (la política de compresión, el marcado de caché, `costeEsperado` y
+// el coste de exploración de prefix-cache-gate.ts), no lo que se mide ni se
+// factura, que sale de la fila del catálogo y de pricing/primas.ts. Para
+// Gemini 4 el tramo se queda corto en dos sitios: la lectura real es 0,05× (la
+// fila de CATALOGO), no 0,1×, y desde el 2027-01-12 la escritura es 1,25×
+// (ESCRITURA_DE_CACHE_GEMINI_4_DESDE en pricing/primas.ts), no 1×. Con él,
+// desde ese día una decisión que rompe un prefijo estable de Gemini 4
+// infravalora lo que cuesta reescribirlo. Pendiente: un tramo propio de
+// Gemini 4 con escritura = primaDeEscritura(modelo, ahora) y lectura 0,05.
 export const GOOGLE_CACHE_TIER: CacheTier = {
   minimumCacheTokens: 1024,
   cacheReadMultiplier: 0.1,

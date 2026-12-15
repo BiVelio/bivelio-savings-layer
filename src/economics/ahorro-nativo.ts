@@ -58,12 +58,15 @@ function redondear(n: number): number {
 
 /**
  * El bloque `nativeSavings` de una llamada que corrió, o `undefined` si el
- * proveedor no leyó ni escribió nada de su caché.
+ * proveedor no leyó ni escribió nada de su caché. `at`: el instante de la
+ * llamada, que decide la prima de escritura (primas.ts, por fecha); por
+ * defecto, ahora.
  */
 export function ahorroNativo(
   modelo: string,
   precio: CostModel,
   c: ContadorDeCacheNativa,
+  at?: Date | number,
 ): NativeSavingsReport | undefined {
   const leidos = Math.max(0, c.leidos);
   const escritos = Math.max(0, c.escritos);
@@ -75,8 +78,8 @@ export function ahorroNativo(
   // que este bloque lee: familia "unknown" (el bloque no se acredita como suyo).
   const provider: NativeSavingsReport["provider"] =
     familia === "anthropic" || familia === "openai" || familia === "google" ? familia : "unknown";
-  const mult = primaDeEscritura(modelo);
-  const mult1h = primaDeEscritura1h(modelo);
+  const mult = primaDeEscritura(modelo, at);
+  const mult1h = primaDeEscritura1h(modelo, at);
   const lectura = precio.cachedInputPer1k;
   // Sin contador completo o sin tarifa de lectura no hay nada que afirmar: el
   // bloque sale con los conteos y los dólares a 0, como `unmeasured` en `cost`.

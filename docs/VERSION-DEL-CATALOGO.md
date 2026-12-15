@@ -38,11 +38,16 @@ petición o lo que acredita de ella:
 - `CATALOGO`, fila a fila, con sus tramos (vigencia y precios ya anunciados).
 - `SIN_FILA_PROPIA`: un veto quita el precio a un id que heredaba el de su pariente.
 - Desde el 2026-12-15, las claves retiradas (`CLAVES_RETIRADAS`, hoy
-  `gemini-3.5-flash`) con sus tramos: ya no son fila de `CATALOGO`, pero valoran
-  las peticiones de sus días y, desde el último, hacen del id uno «conocido sin
-  precio» que el fichero de precios del usuario no tarifa.
+  `gemini-3.5-flash` y `gemini-3.7-flash`) con sus tramos: ya no son fila de
+  `CATALOGO`, pero valoran las peticiones de sus días y, desde el último, hacen
+  del id uno «conocido sin precio» que el fichero de precios del usuario no
+  tarifa.
 - Las primas de escritura de caché: las dos constantes y la prima que reciben,
-  evaluada, cada fila del catálogo y de las tarifas de tier.
+  evaluada, cada fila del catálogo y de las tarifas de tier. Desde el
+  2026-12-15 una prima puede empezar un día (la escritura de Gemini 4, desde el
+  2027-01-12): se evalúa el día del catálogo y cada día en que cambia alguna
+  (`DIAS_DE_CAMBIO_DE_PRIMA` en `src/pricing/primas.ts`), nunca con el reloj de
+  quien corre el test.
 - `TARIFAS_DE_TIER` entera, con `fuente`, `consultado`, `vigenteDesde` y
   `vigenteHasta` (su `consultado` sale como `pricesCheckedOn`), y desde el
   2026-12-15 `TARIFAS_DE_TIER_ANTERIORES`: la fila de tier que una nueva relevó
@@ -58,8 +63,9 @@ propios tests) y los `costModels` del cliente. Tampoco `REVISADAS` ni
 `RETIRADAS` del contraste semanal (`scripts/contraste-catalogo.ts`): no cambian
 el precio de nada. Tampoco `ENRUTADOS`: comprueba que una fila sea la de otro
 modelo, pero la fila es la que entra. Lo que deja una fila sin precio desde un
-día (como `gemini-3.7-flash` desde el 2027-01-01) es su vigencia, y esa sí
-entra; y lo que deja sin precio a una clave retirada, sus tramos, también.
+día es su vigencia, y esa sí entra; y lo que deja sin precio a una clave
+retirada (como `gemini-3.5-flash` y `gemini-3.7-flash` desde el 2026-10-08),
+sus tramos, también.
 
 ## Qué hacer cuando la verja falla
 

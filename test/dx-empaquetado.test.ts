@@ -67,8 +67,12 @@ describe("el paquete publicado", () => {
     // del ahorro nativo (0032) cupieron; el 2026-11-19 el bundle medía 449,3 KB
     // y las filas de precio de A2-5 (gpt-5.1, gpt-6.1, gpt-6.2 y Gemini 4, con
     // sus filas Flex/Batch: +3,7 KB) lo dejaron en ~453 KB. El techo sube a
-    // 470 KB: sigue muy lejos de lo que mediría sin minificar.
-    expect(src.length).toBeLessThan(470_000);
+    // 470 KB: sigue muy lejos de lo que mediría sin minificar. El 2026-12-15,
+    // la 1.2.10 (versión 2026-12-15 del catálogo: tramos fechados de
+    // gpt-5.6-sol y Gemini, claves retiradas, enrutados, primas con fecha y las
+    // filas Flex de Gemini 4 con escritura) lo deja en ~470,3 KB: el techo sube
+    // a 480 KB, todavía a más de 250 KB del bundle sin minificar.
+    expect(src.length).toBeLessThan(480_000);
   });
 });
 

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   CATALOGO,
@@ -12,6 +12,7 @@ import {
   tramosDePrecio,
 } from "../src/pricing/catalogo.js";
 import {
+  DIAS_DE_CAMBIO_DE_PRIMA,
   PRIMA_ESCRITURA_CACHE,
   PRIMA_ESCRITURA_CACHE_1H,
   primaDeEscritura,
@@ -48,7 +49,11 @@ import { TARIFAS_DE_TIER, TARIFAS_DE_TIER_ANTERIORES } from "../src/pricing/tari
  *   · Las primas de escritura de caché: las dos constantes y el resultado de las
  *     tres funciones para cada fila de CATALOGO y de las tarifas de tier. Se
  *     evalúan en vez de leer el código: lo que importa es qué prima recibe cada
- *     modelo, no cómo está escrito el `if`.
+ *     modelo, no cómo está escrito el `if`. Desde el 2026-12-15 una prima puede
+ *     empezar un día (Gemini 4, desde el 2027-01-12): se evalúan el día
+ *     PRECIOS_AL_DIA y cada día de DIAS_DE_CAMBIO_DE_PRIMA (`cambios`), nunca
+ *     con el reloj de quien corre el test, que haría de la huella una función
+ *     de la fecha.
  *   · TARIFAS_DE_TIER entera, con `fuente`, `consultado`, `vigenteDesde` y
  *     `vigenteHasta`: son las cifras del ahorro de Flex/Batch/Priority y su
  *     `consultado` viaja a la salida como `pricesCheckedOn`. Y, desde el
@@ -112,12 +117,12 @@ function contenidoVersionado(): unknown {
     primas: {
       escrituraCache: PRIMA_ESCRITURA_CACHE,
       escrituraCache1h: PRIMA_ESCRITURA_CACHE_1H,
-      porModelo: Object.fromEntries(
-        idsConPrima.map((m) => [
-          m,
-          { escritura: primaDeEscritura(m), automatica: primaDeEscrituraAutomatica(m), unaHora: primaDeEscritura1h(m) },
-        ]),
-      ),
+      porModelo: primasDelDia(idsConPrima, PRECIOS_AL_DIA),
+      // Ausente mientras no haya ningún cambio con fecha (como `porLongitud`).
+      cambios:
+        DIAS_DE_CAMBIO_DE_PRIMA.length > 0
+          ? Object.fromEntries(DIAS_DE_CAMBIO_DE_PRIMA.map((d) => [d, primasDelDia(idsConPrima, d)]))
+          : undefined,
     },
     tarifasDeTier: TARIFAS_DE_TIER,
     // Ausente mientras no haya ninguna (como `porLongitud`): las huellas de las
@@ -129,6 +134,17 @@ function contenidoVersionado(): unknown {
       patronesDeNombre: NOMBRE_DE_RAZONAMIENTO,
     },
   };
+}
+
+/** La prima de cada id el día `dia` (AAAA-MM-DD), al mediodía UTC. */
+function primasDelDia(ids: readonly string[], dia: string): Record<string, unknown> {
+  const at = Date.parse(`${dia}T12:00:00Z`);
+  return Object.fromEntries(
+    ids.map((m) => [
+      m,
+      { escritura: primaDeEscritura(m, at), automatica: primaDeEscrituraAutomatica(m, at), unaHora: primaDeEscritura1h(m, at) },
+    ]),
+  );
 }
 
 function huella(): string {
@@ -207,13 +223,35 @@ describe("⛔ la versión del catálogo cambia cada vez que cambia su contenido"
     veto.sinFilaPropia.push("gpt-9-otro");
     const tier = clon();
     tier.tarifasDeTier.openai.flex["gpt-5"].outputPer1k = 0;
-    // gemini-3.5-flash (versión 2026-12-15): retirada desde el 2026-10-08.
-    expect(Object.keys(base.retiradas)).toEqual(["gemini-3.5-flash"]);
+    // gemini-3.5-flash y gemini-3.7-flash (versión 2026-12-15): retiradas desde el 2026-10-08.
+    expect(Object.keys(base.retiradas)).toEqual(["gemini-3.5-flash", "gemini-3.7-flash"]);
     const retiradaOtroDia = clon();
-    retiradaOtroDia.retiradas["gemini-3.5-flash"][0].vigenteHasta = "2027-01-01";
+    retiradaOtroDia.retiradas["gemini-3.7-flash"][0].vigenteHasta = "2027-01-01";
     const sinRetirada = clon();
     delete sinRetirada.retiradas;
+    // La prima con fecha (Gemini 4 desde el 2027-01-12): en `cambios`, no en la del día del catálogo.
+    expect(base.primas.porModelo["gemini-4-carbon"].escritura).toBe(1);
+    expect(base.primas.cambios["2027-01-12"]["gemini-4-carbon"]).toEqual({ escritura: 1.25, automatica: 1.25, unaHora: 1.25 });
+    const primaOtroDia = clon();
+    primaOtroDia.primas.cambios = { "2027-01-13": primaOtroDia.primas.cambios["2027-01-12"] };
+    const sinCambioDePrima = clon();
+    sinCambioDePrima.primas.cambios["2027-01-12"]["gemini-4-carbon"].escritura = 1;
 
-    for (const [nombre, c] of Object.entries({ cifra, fila, veto, tier, retiradaOtroDia, sinRetirada })) expect(h(c), nombre).not.toBe(actual);
+    for (const [nombre, c] of Object.entries({ cifra, fila, veto, tier, retiradaOtroDia, sinRetirada, primaOtroDia, sinCambioDePrima })) {
+      expect(h(c), nombre).not.toBe(actual);
+    }
+  });
+
+  it("la huella NO depende del reloj: la prima con fecha se evalúa en días fijos", () => {
+    const antes = huella();
+    // El 2027-01-13, con la prima de Gemini 4 ya en vigor «hoy».
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.parse("2027-01-13T12:00:00Z"));
+    try {
+      expect(primaDeEscritura("gemini-4-carbon")).toBe(1.25);
+      expect(huella()).toBe(antes);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -916,10 +916,14 @@ describe("valorarGemelaPorReferencia — el suelo, o nada", () => {
   /**
    * El suelo frente al coste real en TODO el catálogo, el día `dia` (fijado: no
    * el del reloj). Con el reloj real este bucle reventaba el 2027-01-01: desde
-   * ese día gemini-3.7-flash no tiene precio (retirado a propósito), `costeMedido`
-   * da null y el `!` lo pasaba a `valorarGemelaPorReferencia` como si lo tuviera.
-   * Una clave sin precio ese día solo se salta si es una RETIRADA registrada
+   * ese día gemini-3.7-flash no tenía precio (retirado a propósito, entonces aún
+   * fila de CATALOGO), `costeMedido` daba null y el `!` lo pasaba a
+   * `valorarGemelaPorReferencia` como si lo tuviera. Una clave sin precio ese
+   * día solo se salta si es una RETIRADA registrada
    * (scripts/contraste-catalogo.ts), y se dice: cualquier otra es un fallo.
+   * Desde la revisión del 15-12-2026, 3.7 está retirado desde el 2026-10-08 y
+   * ya no es fila de CATALOGO (CLAVES_RETIRADAS, como 3.5): el bucle no lo ve
+   * ningún día, y la verja sigue para la próxima fila que caduque.
    */
   function sueloEnTodoElCatalogo(dia: string): string[] {
     const at = Date.parse(`${dia}T12:00:00Z`);
@@ -946,8 +950,9 @@ describe("valorarGemelaPorReferencia — el suelo, o nada", () => {
   it("el suelo nunca excede el coste real de la primaria, en ningún modelo del catálogo con lectura documentada", () => {
     // El día de la versión del catálogo: todas sus filas rigen ese día.
     expect(sueloEnTodoElCatalogo(PRECIOS_AL_DIA)).toEqual([]);
-    // Y pasado el 1-ene-2027: solo se salta la retirada, y se sabe cuál.
-    expect(sueloEnTodoElCatalogo("2027-01-04")).toEqual(["gemini-3.7-flash"]);
+    // Y pasado el 1-ene-2027, con los tramos de 2027 de 3.8 y 3.6 Flash.
+    expect(sueloEnTodoElCatalogo("2027-01-04")).toEqual([]);
+    expect(sueloEnTodoElCatalogo("2027-01-13")).toEqual([]);
   });
 
   describe("con el reloj en el 2027-01-04 (lo que verá la CI ese día)", () => {
@@ -957,8 +962,8 @@ describe("valorarGemelaPorReferencia — el suelo, o nada", () => {
       vi.useFakeTimers({ toFake: ["Date"] });
       vi.setSystemTime(Date.parse("2027-01-04T12:00:00Z"));
       expect(sueloEnTodoElCatalogo(PRECIOS_AL_DIA)).toEqual([]);
-      expect(sueloEnTodoElCatalogo("2027-01-04")).toEqual(["gemini-3.7-flash"]);
-      // Lo que el bucle de antes hacía con el reloj real: sin fecha, 3.7 da null ese día.
+      expect(sueloEnTodoElCatalogo("2027-01-04")).toEqual([]);
+      // Sin fecha, 3.7 da null ese día (y desde el 2026-10-08).
       expect(costeMedido("gemini-3.7-flash", uso)).toBeNull();
     });
   });
