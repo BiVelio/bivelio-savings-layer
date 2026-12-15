@@ -559,16 +559,21 @@ function lanzarTerminal(
   env: NodeJS.ProcessEnv,
   salir: () => void,
 ): ChildProcess | null {
-  const fallo = (err: unknown, pista: string): void => {
-    console.error(`[bvsala ${terminal}] could not launch \`${bin}\`: ${String(err)}. ${pista}`);
+  const fallo = (cual: string, err: unknown, pista: string): void => {
+    console.error(`[bvsala ${terminal}] could not launch \`${cual}\`: ${String(err)}.${pista}`);
     salir();
   };
   try {
     const hijo = spawn(ruta, args, { stdio: "inherit", env });
-    hijo.on("error", (err) => fallo(err, "Is it installed and on the PATH?"));
+    hijo.on("error", (err) => fallo(bin, err, " Is it installed and on the PATH?"));
     return hijo;
   } catch (err) {
-    fallo(err, "If the file is damaged or built for another CPU, reinstall it.");
+    // Estos errores no traen la ruta: en Windows se dice cuál de los .exe es. Y la
+    // pista, solo si el problema es el fichero (no con E2BIG, ETXTBSY o EPERM);
+    // -86 es «Bad CPU type» en macOS, que Node no tiene con nombre.
+    const { code, errno } = err as NodeJS.ErrnoException;
+    const esElFichero = ["ENOEXEC", "EFTYPE", "ELOOP"].includes(code ?? "") || errno === -86;
+    fallo(ruta, err, esElFichero ? " The file may be damaged or built for another CPU: reinstall it." : "");
     return null;
   }
 }

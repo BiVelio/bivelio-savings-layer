@@ -27,7 +27,7 @@ describe.skipIf(process.platform === "win32")("un terminal instalado que no se p
       });
       const { code } = await Promise.race([p.salida, colgado]);
       expect(p.stderr()).toContain(`[bvsala ${args[0]}] could not launch \`${args[0]}\`: Error: spawn `);
-      expect(p.stderr()).toContain("If the file is damaged or built for another CPU, reinstall it.");
+      expect(p.stderr()).toContain("The file may be damaged or built for another CPU: reinstall it.");
       expect(p.stderr()).not.toContain("internal error caught");
       expect(p.stderr()).not.toMatch(/\n\s+at /); // sin traza de Node
       expect(code).toBe(127);
