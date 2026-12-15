@@ -1,9 +1,34 @@
 # Changelog
 
-## 1.2.11 — unreleased — a warning when your Node lacks a security fix, and no more hangs when the coding tool cannot start
+## 1.2.11 — unreleased — personal questions are never shared without a session, and a warning when your Node lacks a security fix
+
+Upgrade if your server answers several users through the SDK, and pass
+`context: { tenantId, sessionId }` on every call.
 
 ### Security
 
+- **Personal questions without a possessive no longer share a cached answer.** "How
+  much do I owe?", "¿Cuánto debo?", "¿Tengo facturas pendientes?" or "Which plan am
+  I on?" contain no "my", so without a `context.sessionId` two callers could receive
+  the same cached answer, or share one call in flight. The policy now recognizes
+  first-person questions about the caller's own situation in the twelve languages it
+  already covered, and treats them exactly like "my": without a `sessionId` they skip
+  the exact cache and in-flight deduplication, and they never use the semantic cache
+  or SDK elision. Questions with the same answer for everyone ("How do I reset a
+  password?", "Can I pay with PayPal?", "Why am I getting a 404?") are still cached.
+- **Answers stored by earlier versions.** The exact-cache key does not change, so the
+  rest of your cache stays valid. Entries that 1.2.10 or earlier stored for a question
+  now recognized as personal are no longer read, and expire with their TTL (24 hours
+  by default). The semantic cache ignores a stored answer to a personal question that
+  has no owner (`skipReason: "personal_without_owner"` in the trace). During a rolling
+  deploy, processes still on the old version keep reading and writing those entries
+  until they are upgraded.
+- **Detection goes by words and cannot be complete.** A server with several users must
+  pass `context: { tenantId, sessionId }` on every call. The README, the types, the
+  four framework adapters, the persistence guide and the code `bvsala init` writes now
+  say so where you copy it, and that each session then has its own cache. In the
+  gateway, which has no cache, the docs explain what to do before turning on
+  `BVSALA_GATEWAY_COALESCE=1` for several users behind one API key.
 - **The gateway, the wrappers and `bvsala doctor` now tell you when your Node.js
   is missing a security fix that matters for your API key.** Node 22.23.4, 24.22.1
   and 26.12.1 (October 2026) fixed the handling of a compromised certificate
@@ -27,6 +52,10 @@
 
 ### Changed
 
+- Some first-person questions that used to hit the cache without a `sessionId` now go
+  to your provider. On 63,796 public prompts, the share allowed into the exact cache
+  went from 81.4 % to about 81.1 %. Support traffic written in the first person will
+  notice it more; passing `sessionId` brings the cache back, per session.
 - The docs now recommend Node 22.23.4, 24.22.1, 26.12.1 or newer in the same line.
   Node 20.19 is still the minimum and still works.
 - `bvsala init` names the Node version to install when yours is too old.
