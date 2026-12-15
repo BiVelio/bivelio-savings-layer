@@ -10,7 +10,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { release, tmpdir, version as nombreDelSistema } from "node:os";
-import { delimiter, join, resolve } from "node:path";
+import { delimiter, dirname, join, resolve } from "node:path";
 
 // Fijado a un commit: lo que se ejecuta es lo que se revisó.
 const ORIGEN = "https://raw.githubusercontent.com/BiVelio/bivelio-savings-layer/f4e190920e01b76758370740803a110fd0f3eb92/scripts/instalacion-limpia/";
@@ -29,8 +29,11 @@ const env = {};
 for (const [nombre, valor] of Object.entries(process.env)) {
   if (!/^(BIVELIO|BVSALA|ANTHROPIC|OPENAI|CLAUDE|npm_config)_/i.test(nombre) && nombre.toUpperCase() !== "PATH") env[nombre] = valor;
 }
+// La carpeta de Node se queda siempre: con nvm, npm y un claude global viven ahí mismo.
+const deNode = dirname(process.execPath);
 const sinClaude = (dir) => dir && !["claude", "claude.exe", "claude.cmd"].some((f) => existsSync(join(dir, f)));
-env.PATH = [EN_WINDOWS ? global_ : join(global_, "bin"), ...(process.env.PATH ?? "").split(delimiter).filter(sinClaude)].join(delimiter);
+const delUsuario = (process.env.PATH ?? "").split(delimiter).filter(sinClaude);
+env.PATH = [EN_WINDOWS ? global_ : join(global_, "bin"), ...delUsuario, deNode].join(delimiter);
 env.npm_config_prefix = global_;
 env.PYTHONUTF8 = "1";
 
