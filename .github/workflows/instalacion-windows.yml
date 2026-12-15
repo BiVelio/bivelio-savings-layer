@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Versión publicada en npm y PyPI (latest o x.y.z)"
+        description: "Versión publicada en npm y PyPI: latest o x.y.z (1.2.8 o posterior)"
         default: latest
         type: string
 
@@ -47,12 +47,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Una carpeta vacía, fuera del repo
         run: |
+          if ($env:VERSION -notmatch '^(latest|\d+\.\d+\.\d+)$') { Write-Output "::error::version tiene que ser latest o x.y.z"; exit 1 }
           $app = Join-Path $env:RUNNER_TEMP 'Juan Pérez\mi app'
           New-Item -ItemType Directory -Force $app | Out-Null
           Copy-Item "$env:GITHUB_WORKSPACE\scripts\instalacion-limpia\*" $app
@@ -60,55 +61,61 @@ jobs:
 
       - name: npm init
         working-directory: ${{ env.APP }}
-        run: npm init -y
+        run: node orden.mjs "npm init -y"
       - name: npm i @bivelio/savings-layer
+        id: instalar
         working-directory: ${{ env.APP }}
-        run: npm i "@bivelio/savings-layer@$env:VERSION"
+        run: node orden.mjs "npm i @bivelio/savings-layer@$env:VERSION"
+
+      # De aquí en adelante cada prueba corre aunque falle la anterior: un run
+      # dice todo lo que va mal, no solo lo primero.
       - name: El SDK (ejemplo del README y caché)
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
         working-directory: ${{ env.APP }}
         run: node sdk.mjs
 
-      - name: npm i typescript
-        working-directory: ${{ env.APP }}
-        run: npm i -D typescript @types/node
       - name: El ejemplo compila en TypeScript estricto
-        working-directory: ${{ env.APP }}
-        run: npx --no-install tsc --noEmit --strict --module nodenext --target es2022 --types node ejemplo.mts
-
-      - name: npm i openai @anthropic-ai/sdk
-        working-directory: ${{ env.APP }}
-        run: npm i openai @anthropic-ai/sdk
-      - name: pip install bivelio-savings-layer
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
         working-directory: ${{ env.APP }}
         run: |
-          $paquete = if ($env:VERSION -eq 'latest') { 'bivelio-savings-layer' } else { "bivelio-savings-layer==$env:VERSION" }
-          python -m pip install --quiet $paquete openai anthropic
+          node orden.mjs "npm i -D typescript @types/node"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          node orden.mjs "npx --no-install tsc --noEmit --strict --module nodenext --target es2022 --types node ejemplo.mts"
+
       - name: El gateway, con los SDK oficiales de Node y Python
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
         working-directory: ${{ env.APP }}
-        run: node gateway.mjs python
+        run: |
+          $python = if ($env:VERSION -eq 'latest') { 'bivelio-savings-layer' } else { "bivelio-savings-layer==$env:VERSION" }
+          node orden.mjs "npm i openai @anthropic-ai/sdk"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          node orden.mjs "python -m pip install $python openai anthropic"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          node gateway.mjs python
 
       # Windows PowerShell 5.1, no pwsh: solo ahí Add-Type sabe escribir un .exe.
       - name: Un claude.exe simulado y un claude.cmd
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
         working-directory: ${{ env.APP }}
         shell: powershell
         run: |
-          New-Item -ItemType Directory -Force con-exe, con-shim | Out-Null
-          Add-Type -TypeDefinition (Get-Content -Raw -Encoding UTF8 claude-simulado.cs) -OutputAssembly "$env:APP\con-exe\claude.exe" -OutputType ConsoleApplication
-          Set-Content -Encoding Ascii con-shim\claude.cmd '@echo off'
-      - name: bvsala claude
+          try {
+            New-Item -ItemType Directory -Force con-exe, con-shim | Out-Null
+            Add-Type -TypeDefinition (Get-Content -Raw -Encoding UTF8 claude-simulado.cs) -OutputAssembly "$env:APP\con-exe\claude.exe" -OutputType ConsoleApplication
+            Set-Content -Encoding Ascii con-shim\claude.cmd '@echo off'
+          } catch {
+            Write-Output ("::error title=claude.exe simulado::" + ("$_" -replace '\r?\n', ' '))
+            exit 1
+          }
+      - name: bvsala claude y bvsala doctor
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
         working-directory: ${{ env.APP }}
         run: node agente.mjs
 
-      - name: bvsala doctor
+      - name: La CLI por sus tres vías, y bvsala init
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
         working-directory: ${{ env.APP }}
-        run: npx --no-install bvsala doctor
-      - name: bvsala init
-        working-directory: ${{ env.APP }}
-        run: npx --no-install bvsala init
-
-      # La otra vía que documenta docs/terminales/README.md para Windows, y en cmd.
-      - name: npm i -g @bivelio/savings-layer
-        run: npm i -g "@bivelio/savings-layer@$env:VERSION"
-      - name: bvsala, instalado global, desde cmd
-        shell: cmd
-        run: bvsala --version
+        run: |
+          node orden.mjs "npm i -g @bivelio/savings-layer@$env:VERSION"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          node cli.mjs

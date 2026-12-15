@@ -2,17 +2,49 @@
 //
 // EL RESULTADO SALE COMO ANOTACIÓN (`::notice` / `::error`), no solo en el log:
 // así el veredicto de cada paso se lee en la página del run sin abrir los logs.
+import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 
 const enUnaLinea = (texto) => String(texto).replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+// En el TÍTULO, el runner corta además por las comas y los dos puntos.
+const enTitulo = (texto) => enUnaLinea(texto).replace(/:/g, "%3A").replace(/,/g, "%2C");
 
 export async function probar(titulo, fn) {
   try {
-    console.log(`::notice title=${titulo}::${enUnaLinea((await fn()) ?? "bien")}`);
+    console.log(`::notice title=${enTitulo(titulo)}::${enUnaLinea((await fn()) ?? "bien")}`);
   } catch (err) {
-    console.log(`::error title=${titulo}::${enUnaLinea(err?.stack ?? err).slice(0, 3500)}`);
+    console.log(`::error title=${enTitulo(titulo)}::${enUnaLinea(String(err?.stack ?? err).slice(0, 3000))}`);
     process.exitCode = 1;
   }
+}
+
+/**
+ * Ejecuta una orden y devuelve { codigo, salida } (stdout y stderr juntos). Si no
+ * termina a tiempo, falla CON lo que llevara dicho: un cuelgue que solo mata el
+ * límite del trabajo no deja ninguna pista.
+ *
+ * Con texto, pasa por el intérprete (en Windows `npx` es npx.cmd: es lo que
+ * teclea la gente). Con una lista, se lanza el ejecutable tal cual.
+ */
+export function ejecutar(orden, { segundos = 90, env = process.env } = {}) {
+  return new Promise((ok, mal) => {
+    const hijo = Array.isArray(orden) ? spawn(orden[0], orden.slice(1), { env }) : spawn(orden, { shell: true, env });
+    let salida = "";
+    hijo.stdout.on("data", (d) => (salida += d));
+    hijo.stderr.on("data", (d) => (salida += d));
+    const reloj = setTimeout(() => {
+      mal(new Error(`${orden} no terminó en ${segundos} s. Lo que dijo:\n${salida}`));
+      pararArbol(hijo.pid);
+    }, segundos * 1000);
+    hijo.on("error", mal);
+    hijo.on("close", (codigo) => (clearTimeout(reloj), ok({ codigo, salida })));
+  });
+}
+
+/** Con `shell: true` el proceso directo es el intérprete: en Windows hay que parar el árbol. */
+export function pararArbol(pid) {
+  if (process.platform === "win32") spawn("taskkill", ["/pid", String(pid), "/T", "/F"]);
+  else process.kill(pid, "SIGTERM");
 }
 
 const USO_OPENAI = { prompt_tokens: 12, completion_tokens: 3, total_tokens: 15 };

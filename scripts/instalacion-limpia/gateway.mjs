@@ -2,11 +2,11 @@
 // oficiales de OpenAI y Anthropic por delante, en Node y (si se pasa el
 // ejecutable: `node gateway.mjs python`) en Python.
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
-import { arrancarProveedor, probar } from "./comun.mjs";
+import { arrancarProveedor, ejecutar, pararArbol, probar } from "./comun.mjs";
 
 const PUERTO = 18402;
 const GATEWAY = `http://127.0.0.1:${PUERTO}`;
@@ -58,9 +58,12 @@ try {
       assert.equal(data.choices[0].message.content, "hola");
       casi(await costeDe(response), 12 * 0.15e-6 + 3 * 0.6e-6);
       let texto = "";
-      const stream = await openai.chat.completions.create({ ...CHAT, stream: true, stream_options: { include_usage: true } });
-      for await (const c of stream) texto += c.choices[0]?.delta.content ?? "";
+      const enStream = await openai.chat.completions
+        .create({ ...CHAT, stream: true, stream_options: { include_usage: true } })
+        .withResponse();
+      for await (const c of enStream.data) texto += c.choices[0]?.delta.content ?? "";
       assert.equal(texto, "hola");
+      casi(await costeDe(enStream.response), 12 * 0.15e-6 + 3 * 0.6e-6);
       return "con y sin streaming, medido al precio de lista";
     });
 
@@ -68,7 +71,9 @@ try {
       const { data, response } = await anthropic.messages.create(MENSAJE).withResponse();
       assert.equal(data.content[0].text, "hola");
       casi(await costeDe(response), 12 * 4e-6 + 3 * 20e-6);
-      assert.equal(await anthropic.messages.stream(MENSAJE).finalText(), "hola");
+      const enStream = anthropic.messages.stream(MENSAJE);
+      assert.equal(await enStream.finalText(), "hola");
+      casi(await costeDe((await enStream.withResponse()).response), 12 * 4e-6 + 3 * 20e-6);
       return "con y sin streaming, medido al precio de lista";
     });
 
@@ -77,19 +82,13 @@ try {
       await probar("SDK de Python por el gateway", async () => {
         // Asíncrono a propósito: el proveedor falso vive en ESTE proceso, y un
         // spawnSync lo dejaría sin contestar hasta que Python se rindiera.
-        const hijo = spawn(python, ["gateway.py", GATEWAY]);
-        let salida = "";
-        hijo.stdout.on("data", (d) => (salida += d));
-        hijo.stderr.on("data", (d) => (salida += d));
-        const codigo = await new Promise((ok, mal) => (hijo.on("close", ok), hijo.on("error", mal)));
+        const { codigo, salida } = await ejecutar([python, "gateway.py", GATEWAY]);
         assert.equal(codigo, 0, salida);
         return salida.trim();
       });
     }
   }
 } finally {
-  // Con `shell: true` el proceso directo es el intérprete: hay que parar el árbol.
-  if (EN_WINDOWS) spawnSync("taskkill", ["/pid", String(gateway.pid), "/T", "/F"]);
-  else process.kill(-gateway.pid, "SIGTERM");
+  pararArbol(EN_WINDOWS ? gateway.pid : -gateway.pid);
   proveedor.cerrar();
 }

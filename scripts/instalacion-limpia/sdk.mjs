@@ -16,7 +16,7 @@ await probar("Ejemplo del README", () => {
   assert.ok(ejemplo, "el README publicado ya no trae el ejemplo de «2 + 2 * 3»");
   writeFileSync("ejemplo.mts", ejemplo); // lo compila después el paso de TypeScript
   writeFileSync("ejemplo.mjs", ejemplo);
-  const salida = execFileSync(process.execPath, ["ejemplo.mjs"], { encoding: "utf8" });
+  const salida = execFileSync(process.execPath, ["ejemplo.mjs"], { encoding: "utf8", timeout: 60_000 });
   assert.deepEqual(salida.trim().split(/\r?\n/), ["8", "1", "estimated"]);
   return `@bivelio/savings-layer ${version} · node ${process.version} · ${process.platform} ${process.arch} · ${process.cwd()}`;
 });

@@ -3,13 +3,11 @@
 // argumentos recibió. Sin claves. Lo compila Add-Type (C# 5, Windows PowerShell).
 using System;
 using System.Net;
-using System.Text;
 
 public static class ClaudeSimulado
 {
     public static int Main(string[] args)
     {
-        Console.OutputEncoding = new UTF8Encoding(false);
         using (var web = new WebClient())
         {
             web.Headers["content-type"] = "application/json";
@@ -19,7 +17,7 @@ public static class ClaudeSimulado
             var cuerpo = "{\"model\":\"claude-opus-5-5\",\"max_tokens\":9,\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]}";
             var respuesta = web.UploadString(url, cuerpo);
             var texto = respuesta.Contains("\"text\":\"hola\"") ? "hola" : respuesta;
-            Console.WriteLine("claude simulado: [" + string.Join("][", args) + "] → " + texto);
+            Console.WriteLine("claude simulado: [" + string.Join("][", args) + "] -> " + texto);
         }
         return 0;
     }
