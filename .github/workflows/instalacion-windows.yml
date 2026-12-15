@@ -1,0 +1,114 @@
+name: instalacion-windows
+
+# ¿SE INSTALA Y FUNCIONA EN WINDOWS lo que hay PUBLICADO? Los tests corren en
+# Linux y la rama de Windows de la CLI (gateway/envoltorios.ts) solo tenía pruebas
+# con un PATH inventado. Esto hace lo que haría un developer nuevo: carpeta vacía,
+# `npm i` y `pip install` desde los registros públicos (no desde este repo), el
+# ejemplo del README tal cual, TypeScript, el gateway con los SDK oficiales y
+# `bvsala claude`. La carpeta lleva un espacio y una tilde, como la de muchos
+# usuarios de Windows.
+#
+# SOLO A MANO (decisión del CEO, 15-12-2026): sin cron ni disparo en push o PR.
+# Sin claves y sin gasto: el proveedor es falso y vive en el propio runner.
+# Para mirar un run no hacen falta los logs: cada prueba deja su anotación.
+#
+#   gh workflow run instalacion-windows.yml -f version=latest
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión publicada en npm y PyPI (latest o x.y.z)"
+        default: latest
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["20", "24"]
+    env:
+      VERSION: ${{ inputs.version }}
+      PYTHONUTF8: "1"
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Una carpeta vacía, fuera del repo
+        run: |
+          $app = Join-Path $env:RUNNER_TEMP 'Juan Pérez\mi app'
+          New-Item -ItemType Directory -Force $app | Out-Null
+          Copy-Item "$env:GITHUB_WORKSPACE\scripts\instalacion-limpia\*" $app
+          "APP=$app" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: npm init
+        working-directory: ${{ env.APP }}
+        run: npm init -y
+      - name: npm i @bivelio/savings-layer
+        working-directory: ${{ env.APP }}
+        run: npm i "@bivelio/savings-layer@$env:VERSION"
+      - name: El SDK (ejemplo del README y caché)
+        working-directory: ${{ env.APP }}
+        run: node sdk.mjs
+
+      - name: npm i typescript
+        working-directory: ${{ env.APP }}
+        run: npm i -D typescript @types/node
+      - name: El ejemplo compila en TypeScript estricto
+        working-directory: ${{ env.APP }}
+        run: npx --no-install tsc --noEmit --strict --module nodenext --target es2022 --types node ejemplo.mts
+
+      - name: npm i openai @anthropic-ai/sdk
+        working-directory: ${{ env.APP }}
+        run: npm i openai @anthropic-ai/sdk
+      - name: pip install bivelio-savings-layer
+        working-directory: ${{ env.APP }}
+        run: |
+          $paquete = if ($env:VERSION -eq 'latest') { 'bivelio-savings-layer' } else { "bivelio-savings-layer==$env:VERSION" }
+          python -m pip install --quiet $paquete openai anthropic
+      - name: El gateway, con los SDK oficiales de Node y Python
+        working-directory: ${{ env.APP }}
+        run: node gateway.mjs python
+
+      # Windows PowerShell 5.1, no pwsh: solo ahí Add-Type sabe escribir un .exe.
+      - name: Un claude.exe simulado y un claude.cmd
+        working-directory: ${{ env.APP }}
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force con-exe, con-shim | Out-Null
+          Add-Type -TypeDefinition (Get-Content -Raw -Encoding UTF8 claude-simulado.cs) -OutputAssembly "$env:APP\con-exe\claude.exe" -OutputType ConsoleApplication
+          Set-Content -Encoding Ascii con-shim\claude.cmd '@echo off'
+      - name: bvsala claude
+        working-directory: ${{ env.APP }}
+        run: node agente.mjs
+
+      - name: bvsala doctor
+        working-directory: ${{ env.APP }}
+        run: npx --no-install bvsala doctor
+      - name: bvsala init
+        working-directory: ${{ env.APP }}
+        run: npx --no-install bvsala init
+
+      # La otra vía que documenta docs/terminales/README.md para Windows, y en cmd.
+      - name: npm i -g @bivelio/savings-layer
+        run: npm i -g "@bivelio/savings-layer@$env:VERSION"
+      - name: bvsala, instalado global, desde cmd
+        shell: cmd
+        run: bvsala --version
