@@ -58,6 +58,11 @@ describe("guiaDelTour", () => {
     expect(guia(ctx({ plan: "free", status: "incomplete", medir: "solo-medir" }))).toEqual({ guia: "base", modalidad: null });
     expect(guia(ctx({ plan: "free", medir: "de-pago" }))).toEqual({ guia: "base", modalidad: null });
     expect(guia(ctx({ plan: "platino" }))).toEqual({ guia: "base", modalidad: null });
+    // ⛔ La organización se resolvió pero su contexto se leyó a medias
+    // (`lecturaFallida`, 15-12-2026): ni «sin plan» (la membresía no llegó) ni
+    // un plan que quizá no es el suyo.
+    expect(guia(ctx({ lecturaFallida: true }))).toEqual({ guia: "base", modalidad: null });
+    expect(guia(ctx({ plan: "free", lecturaFallida: true }))).toEqual({ guia: "base", modalidad: null });
   });
 });
 

@@ -902,6 +902,8 @@
       "statusPastDue": "Cobrament fallit",
       "statusIncomplete": "Pagament en curs",
       "statusPending": "Activació en curs",
+      "readFailedStatus": "No s’ha pogut llegir",
+      "readFailedBody": "Ara mateix no hem pogut llegir el teu pla. Pot ser una fallada passatgera: torna a carregar la pàgina d’aquí a uns minuts. Mentrestant no t’oferim pagar, perquè no paguis dues vegades. Si continua igual, escriu-nos a support@bivelio.com.",
       "statusNone": "Sense subscripció de pagament",
       "seatsTitle": "Seients",
       "seatUnit": "Màquines o identitats de servei",
@@ -1365,6 +1367,7 @@
       "notVerified": "Primer confirma la teva adreça de correu i després torna a obrir l’enllaç.",
       "unavailable": "Ara mateix no es pot activar. Escriu-nos a support@bivelio.com.",
       "cancelled": "El teu any gratuït de Team encara no és actiu. Per activar-lo, torna a obrir l’enllaç del correu.",
+      "closed": "Aquest enllaç d’activació ja no està actiu. Escriu-nos a support@bivelio.com.",
       "error": "Alguna cosa ha anat malament. Torna-ho a provar.",
       "links": {
         "metaTitle": "UnTwice for Startups · UnTwice",
@@ -3199,6 +3202,7 @@
     "done": "Gràcies. Si la teva sol·licitud s’aprova, el teu enllaç personal d’activació arribarà a {email}. Si no reps res, escriu-nos a support@bivelio.com.",
     "terms": "Un any gratuït per empresa. <privacy>Política de privadesa</privacy>.",
     "renewal": "Per activar-lo, afegeixes una targeta de dèbit o de crèdit que verifica la teva empresa; avui pagues {today}. Al cap de 12 mesos, el pla Team anual es renova automàticament al seu preu publicat, tret que el cancel·lis abans. T’ho recordarem {first} i {last} dies abans. Pots cancel·lar-lo gratis des de «Gestiona el pla» fins al dia abans del cobrament. Un cop cobrat, el segon any no es reemborsa.",
+    "unavailable": "Ara no podem obrir aquest formulari. Torna-ho a provar d’aquí a uns minuts; si continua igual, escriu-nos a support@bivelio.com.",
     "errors": {
       "empresa": "Escriu el nom de la teva empresa.",
       "dominio": "Escriu la web de la teva empresa, com example.com.",

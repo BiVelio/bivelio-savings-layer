@@ -902,6 +902,8 @@
       "statusPastDue": "Płatność nieudana",
       "statusIncomplete": "Płatność w toku",
       "statusPending": "Aktywacja w toku",
+      "readFailedStatus": "Nie udało się odczytać",
+      "readFailedBody": "Nie udało się teraz odczytać Twojego planu. To może być chwilowa awaria: odśwież stronę za kilka minut. Do tego czasu nie proponujemy płatności, aby uniknąć podwójnej płatności. Jeśli tak zostanie, napisz na support@bivelio.com.",
       "statusNone": "Brak płatnej subskrypcji",
       "seatsTitle": "Stanowiska",
       "seatUnit": "Maszyny lub tożsamości usługowe",
@@ -1365,6 +1367,7 @@
       "notVerified": "Najpierw potwierdź swój adres e-mail, a potem otwórz link ponownie.",
       "unavailable": "Aktywacja jest teraz niedostępna. Napisz na support@bivelio.com.",
       "cancelled": "Twój darmowy rok Team nie jest jeszcze aktywny. Aby go aktywować, otwórz ponownie link z e-maila.",
+      "closed": "Ten link aktywacyjny nie jest już aktywny. Napisz na support@bivelio.com.",
       "error": "Coś poszło nie tak. Spróbuj ponownie.",
       "links": {
         "metaTitle": "UnTwice for Startups · UnTwice",
@@ -3199,6 +3202,7 @@
     "done": "Dziękujemy. Jeśli Twój wniosek zostanie zatwierdzony, osobisty link aktywacyjny przyjdzie na adres {email}. Jeśli nie dostaniesz odpowiedzi, napisz na support@bivelio.com.",
     "terms": "Jeden darmowy rok na firmę. <privacy>Polityka prywatności</privacy>.",
     "renewal": "Aby go aktywować, podajesz kartę debetową lub kredytową, która weryfikuje Twoją firmę; dziś płacisz {today}. Po 12 miesiącach roczny plan Team odnowi się automatycznie po opublikowanej cenie, chyba że wcześniej anulujesz plan. Przypomnimy Ci o tym {first} i {last} dni wcześniej. Możesz bezpłatnie anulować plan w „Zarządzaj planem” do dnia poprzedzającego pobranie opłaty. Opłata za drugi rok, raz pobrana, nie podlega zwrotowi.",
+    "unavailable": "Nie możemy teraz otworzyć tego formularza. Spróbuj ponownie za kilka minut; jeśli tak zostanie, napisz na support@bivelio.com.",
     "errors": {
       "empresa": "Wpisz nazwę swojej firmy.",
       "dominio": "Wpisz stronę swojej firmy, np. example.com.",

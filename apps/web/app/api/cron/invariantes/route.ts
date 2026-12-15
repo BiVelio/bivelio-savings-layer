@@ -40,7 +40,15 @@ export async function GET(req: Request): Promise<NextResponse> {
   if (!process.env.CRON_SECRET) {
     // FALLO CERRADO, PERO NO SILENCIOSO: sin esto el cron respondía 501 y nadie se
     // enteraba salvo mirando el panel de Vercel (2026-09-12).
-    await alertar({ nivel: "critico", asunto: "cron invariantes no ha corrido: CRON_SECRET sin definir", detalle: { ruta: "/api/cron/invariantes" } });
+    // Con límite (15-12-2026): este aviso va ANTES de la autenticación, así que
+    // sin CRON_SECRET cualquier GET anónimo —también el del vigilante— mandaría su
+    // correo crítico. Una vez por ventana basta; el registro sale siempre.
+    await alertar({
+      nivel: "critico",
+      asunto: "cron invariantes no ha corrido: CRON_SECRET sin definir",
+      detalle: { ruta: "/api/cron/invariantes" },
+      limite: { clave: "cron-invariantes:sin-secreto" },
+    });
     return NextResponse.json({ error: "Cron isn't configured (CRON_SECRET unset)." }, { status: 501 });
   }
   if (!autorizado(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -48,7 +56,17 @@ export async function GET(req: Request): Promise<NextResponse> {
   let admin;
   try {
     admin = createAdminClient();
-  } catch {
+  } catch (err) {
+    // NO SE TRAGA (15-12-2026): sin cliente de la base el cron no ha hecho nada,
+    // y el 503 solo lo veía quien mirara el panel de Vercel.
+    const motivo = err instanceof Error ? err.message : String(err);
+    console.error("[cron/invariantes] sin cliente de la base:", motivo);
+    await alertar({
+      nivel: "critico",
+      asunto: "cron invariantes no ha corrido: no se pudo crear el cliente de la base",
+      detalle: { ruta: "/api/cron/invariantes", motivo },
+      limite: { clave: "cron-invariantes:base" },
+    });
     return NextResponse.json({ error: "store unavailable" }, { status: 503 });
   }
 

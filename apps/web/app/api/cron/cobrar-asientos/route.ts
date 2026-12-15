@@ -154,7 +154,15 @@ function motivoDeError(err: unknown): string {
 
 export async function GET(req: Request): Promise<NextResponse> {
   if (!process.env.CRON_SECRET) {
-    await alertar({ nivel: "critico", asunto: "cron cobrar-asientos no ha corrido: CRON_SECRET sin definir", detalle: { ruta: "/api/cron/cobrar-asientos" } });
+    // Con límite (15-12-2026): este aviso va ANTES de la autenticación, así que
+    // sin CRON_SECRET cualquier GET anónimo —también el del vigilante— mandaría su
+    // correo crítico. Una vez por ventana basta; el registro sale siempre.
+    await alertar({
+      nivel: "critico",
+      asunto: "cron cobrar-asientos no ha corrido: CRON_SECRET sin definir",
+      detalle: { ruta: "/api/cron/cobrar-asientos" },
+      limite: { clave: "cron-cobrar-asientos:sin-secreto" },
+    });
     return NextResponse.json({ error: "Cron isn't configured (CRON_SECRET unset)." }, { status: 501 });
   }
   if (!autorizado(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -164,6 +172,14 @@ export async function GET(req: Request): Promise<NextResponse> {
   const periodo = pedido && /^\d{4}-\d{2}$/.test(pedido) ? pedido : periodoAnterior(new Date());
   const modo = modoDeCobro(process.env.BVSALA_COBRO_ASIENTOS, params.get("seco") === "1");
   if (modo === "vivo" && !billingConfigured) {
+    // FALLO CERRADO, PERO NO MUDO (15-12-2026): en `vivo` y sin Stripe, los
+    // asientos del mes NO se cobran.
+    await alertar({
+      nivel: "critico",
+      asunto: "cron cobrar-asientos no ha corrido: STRIPE_SECRET_KEY sin definir (modo vivo)",
+      detalle: { ruta: "/api/cron/cobrar-asientos", periodo },
+      limite: { clave: "cron-cobrar-asientos:sin-stripe" },
+    });
     return NextResponse.json({ error: "Stripe isn't configured (STRIPE_SECRET_KEY unset)." }, { status: 501 });
   }
   const desde = `${periodo}-01`;

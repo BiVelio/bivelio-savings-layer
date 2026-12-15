@@ -54,6 +54,18 @@ const iso = (unix: number | null | undefined): string | null =>
 
 const nowUnix = () => Math.floor(Date.now() / 1000);
 
+/**
+ * Un error de PostgREST convertido en un `Error` de verdad, para LANZARLO
+ * (15-12-2026). supabase-js no lanza: devuelve `{ data: null, error }`, también
+ * ante un fallo de red, y leer solo `data` convertía «la base no contesta» en
+ * «no hay fila» — un `return` mudo y un 200 que Stripe no reintenta. Lanzado,
+ * el `catch` del POST responde 503 con alerta crítica y Stripe reintenta. El
+ * mensaje lleva la operación y el código, nunca datos de la fila.
+ */
+function falloDeLaBase(op: string, error: { code?: string | null; message?: string | null }): Error {
+  return new Error(`${op}: la base no contestó (${error.code ?? "sin código"}): ${error.message ?? ""}`);
+}
+
 /** Facts the DB rows + license need. current_period_* live on the subscription
  *  ITEM in recent Stripe API versions, not the subscription top-level. */
 function subFacts(sub: Stripe.Subscription) {
@@ -1292,11 +1304,14 @@ async function handleInvoiceFailed(admin: Admin, invoice: Stripe.Invoice, eventI
   // `past_due_since` se sellaba aquí y no se leía en ningún sitio, así que una
   // org en impago conservaba "pro" indefinidamente y el panel se lo pintaba con
   // toda normalidad. Los días de gracia salen de `lib/billing/gracia.ts`.
-  const { data } = await admin
+  // `error` SE MIRA: sin esto, la base caída era «no hay fila» y el impago se
+  // perdía con un 200 (el `return` de abajo). Ahora lanza → 503 → Stripe reintenta.
+  const { data, error: errLectura } = await admin
     .from("subscriptions")
     .select("id, org_id, status, last_event_at, past_due_since")
     .eq("stripe_subscription_id", subId)
     .maybeSingle();
+  if (errLectura) throw falloDeLaBase("invoice.payment_failed: lectura de subscriptions", errLectura);
   const row = data as {
     id?: string;
     org_id?: string;
@@ -1319,7 +1334,7 @@ async function handleInvoiceFailed(admin: Admin, invoice: Stripe.Invoice, eventI
     });
     return;
   }
-  const { data: escrito } = await admin
+  const { data: escrito, error: errEscritura } = await admin
     .from("subscriptions")
     .update({
       status: "past_due",
@@ -1331,6 +1346,9 @@ async function handleInvoiceFailed(admin: Admin, invoice: Stripe.Invoice, eventI
     .neq("status", "canceled")
     .or(condicionEscritura(iso(eventCreated)!))
     .select("id");
+  // Un UPDATE que FALLA no es una «carrera» perdida: sin esto se auditaba como
+  // `invoice_failed_ignorado` y el impago no se sellaba nunca. Lanza → 503.
+  if (errEscritura) throw falloDeLaBase("invoice.payment_failed: escritura de past_due", errEscritura);
   const aplicado = ((escrito ?? []) as { id?: string }[]).length > 0;
   await audit(admin, row.org_id ?? null, eventId, aplicado ? "invoice_failed" : "invoice_failed_ignorado", {
     subId,
@@ -1384,6 +1402,16 @@ async function atribuirEvento(stripe: Stripe, event: Stripe.Event): Promise<Atri
 
 export async function POST(req: Request): Promise<NextResponse> {
   if (!STRIPE_SECRET_KEY || !STRIPE_WEBHOOK_SECRET) {
+    // FALLO CERRADO, PERO NO MUDO (15-12-2026). Sin las dos claves no se procesa
+    // NINGÚN evento: ni altas, ni renovaciones, ni cancelaciones. Stripe
+    // reintenta ~3 días y después deshabilita el endpoint. Con límite: la URL es
+    // pública y cualquiera puede llamarla.
+    await alertar({
+      nivel: "critico",
+      asunto: "Webhook de Stripe SIN configurar (STRIPE_SECRET_KEY o STRIPE_WEBHOOK_SECRET): no se procesa ningún evento",
+      detalle: { ruta: "/api/stripe/webhook", falta: !STRIPE_SECRET_KEY ? "STRIPE_SECRET_KEY" : "STRIPE_WEBHOOK_SECRET" },
+      limite: { clave: "stripe-webhook:sin-configurar" },
+    });
     return NextResponse.json({ error: "Billing webhook isn't configured." }, { status: 501 });
   }
 
@@ -1411,23 +1439,38 @@ export async function POST(req: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "invalid signature" }, { status: 400 });
   }
 
-  const admin = createAdminClient();
-
   // Idempotency (at-least-once): skip an event we've already fully recorded, so a
   // normal Stripe redelivery is a no-op. We record AFTER the handler succeeds (see
   // below) so a crash/timeout mid-handler leaves NO record → Stripe retries →
   // reprocess. Dropping a paid checkout would be far worse than the alternative:
   // a rare CONCURRENT duplicate may process twice → at most two valid licenses,
   // and revokeAllLicenses ledgers both on cancel, so the duplicate is benign.
+  //
+  // DENTRO DEL `try`, Y CON `error` (15-12-2026). `createAdminClient()` estaba
+  // fuera: sin la clave de servicio lanzaba y salía un 500 sin alerta. Y la
+  // lectura miraba solo `data`: supabase-js no lanza, así que con la base caída
+  // el evento seguía adelante sin saber si ya se había procesado, y el `catch`
+  // de abajo no saltaba nunca. Ahora los dos caen aquí: 503 (Stripe reintenta)
+  // y alerta crítica, con límite porque en una caída llegan en ráfaga.
+  let admin: Admin;
   try {
-    const { data: seen } = await admin
+    admin = createAdminClient();
+    const { data: seen, error: errVisto } = await admin
       .from("stripe_events")
       .select("id")
       .eq("id", event.id)
       .maybeSingle();
+    if (errVisto) throw falloDeLaBase("stripe_events: comprobación de duplicados", errVisto);
     if (seen) return NextResponse.json({ received: true, duplicate: true });
   } catch (err) {
-    console.error("[stripe/webhook] idempotency check failed:", err);
+    const motivo = err instanceof Error ? err.message : String(err);
+    console.error("[stripe/webhook] idempotency check failed:", motivo);
+    await alertar({
+      nivel: "critico",
+      asunto: "Webhook de Stripe: la base no contesta, los eventos NO se procesan (Stripe reintentará)",
+      detalle: { eventId: event.id, tipo: event.type, motivo },
+      limite: { clave: "stripe-webhook:base" },
+    });
     return NextResponse.json({ error: "store unavailable" }, { status: 503 });
   }
 
@@ -1507,20 +1550,41 @@ export async function POST(req: Request): Promise<NextResponse> {
     // Stripe reintenta ~3 días y luego DESHABILITA el endpoint; hasta hoy este
     // 503 solo dejaba una línea en el log. Un manejador que falla es un cobro
     // sin licencia, una renovación sin token o una cancelación sin revocar.
+    //
+    // CON LÍMITE, POR TIPO DE EVENTO (15-12-2026). Desde que la base caída
+    // también llega aquí (revokeAllLicenses y handleInvoiceFailed lanzan), una
+    // base que falla a medias —la lectura de duplicados pasa y la siguiente
+    // no— haría que CADA evento y CADA reintento de Stripe mandara su correo
+    // crítico. Una vez por tipo y ventana basta: el registro de arriba sale
+    // siempre, y un tipo distinto que falle avisa por su cuenta.
     await alertar({
       nivel: "critico",
       asunto: `El webhook de Stripe falló al procesar ${event.type}`,
       detalle: { eventId: event.id, tipo: event.type, motivo: err instanceof Error ? err.message : String(err) },
+      limite: { clave: `stripe-webhook:handler:${event.type}` },
     });
     return NextResponse.json({ error: "handler failed" }, { status: 503 });
   }
 
   // Record ONLY after success: a failed/crashed handler stays unrecorded and is
   // retried by Stripe; a normal redelivery is deduped by the check above.
+  // El evento YA se procesó: el 200 se mantiene pase lo que pase aquí. Un
+  // duplicado concurrente (23505) es benigno (dup licenses are revoked on
+  // cancel). Cualquier otro error se registra y avisa: sin la fila, una
+  // reentrega lo reprocesaría (los handlers son idempotentes, así que no rompe
+  // nada, pero no se traga en silencio).
   try {
-    await admin.from("stripe_events").insert({ id: event.id, type: event.type });
-  } catch {
-    /* concurrent duplicate raced us — benign (dup licenses are revoked on cancel) */
+    const { error: errApunte } = await admin.from("stripe_events").insert({ id: event.id, type: event.type });
+    if (errApunte && errApunte.code !== "23505") throw falloDeLaBase("stripe_events: apunte del evento", errApunte);
+  } catch (err) {
+    const motivo = err instanceof Error ? err.message : String(err);
+    console.error("[stripe/webhook] no se pudo apuntar el evento procesado:", motivo);
+    await alertar({
+      nivel: "aviso",
+      asunto: "Webhook de Stripe: evento procesado pero sin apuntar en stripe_events (una reentrega lo reprocesará)",
+      detalle: { eventId: event.id, tipo: event.type, motivo },
+      limite: { clave: "stripe-webhook:apunte" },
+    });
   }
   return NextResponse.json({ received: true });
 }

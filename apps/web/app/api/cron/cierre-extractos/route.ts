@@ -80,7 +80,15 @@ const COLUMNAS_EXTRACTO_REFERENCIA = ["requests_referencia", "base_referencia_us
 export async function GET(req: Request): Promise<NextResponse> {
   if (!process.env.CRON_SECRET) {
     // FALLO CERRADO, PERO NO SILENCIOSO (2026-09-12).
-    await alertar({ nivel: "critico", asunto: "cron cierre-extractos no ha corrido: CRON_SECRET sin definir", detalle: { ruta: "/api/cron/cierre-extractos" } });
+    // Con límite (15-12-2026): este aviso va ANTES de la autenticación, así que
+    // sin CRON_SECRET cualquier GET anónimo —también el del vigilante— mandaría su
+    // correo crítico. Una vez por ventana basta; el registro sale siempre.
+    await alertar({
+      nivel: "critico",
+      asunto: "cron cierre-extractos no ha corrido: CRON_SECRET sin definir",
+      detalle: { ruta: "/api/cron/cierre-extractos" },
+      limite: { clave: "cron-cierre-extractos:sin-secreto" },
+    });
     return NextResponse.json({ error: "Cron isn't configured (CRON_SECRET unset)." }, { status: 501 });
   }
   if (!autorizado(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });

@@ -902,6 +902,8 @@
       "statusPastDue": "Thanh toán thất bại",
       "statusIncomplete": "Đang xử lý thanh toán",
       "statusPending": "Đang kích hoạt",
+      "readFailedStatus": "Không đọc được",
+      "readFailedBody": "Hiện chúng tôi không đọc được gói của bạn. Có thể đây là lỗi tạm thời: hãy tải lại trang sau vài phút. Trong lúc đó chúng tôi không đề nghị thanh toán, để bạn không trả tiền hai lần. Nếu vẫn như vậy, hãy viết cho support@bivelio.com.",
       "statusNone": "Chưa có gói trả phí",
       "seatsTitle": "Ghế",
       "seatUnit": "Máy hoặc danh tính dịch vụ",
@@ -1365,6 +1367,7 @@
       "notVerified": "Hãy xác nhận địa chỉ email của bạn trước, rồi mở lại liên kết.",
       "unavailable": "Hiện không thể kích hoạt. Hãy viết cho support@bivelio.com.",
       "cancelled": "Năm Team miễn phí của bạn chưa được kích hoạt. Để kích hoạt, hãy mở lại liên kết trong email.",
+      "closed": "Liên kết kích hoạt này không còn hiệu lực. Hãy viết cho support@bivelio.com.",
       "error": "Đã xảy ra lỗi. Vui lòng thử lại.",
       "links": {
         "metaTitle": "UnTwice for Startups · UnTwice",
@@ -3199,6 +3202,7 @@
     "done": "Cảm ơn bạn. Nếu yêu cầu được duyệt, liên kết kích hoạt cá nhân sẽ được gửi tới {email}. Nếu bạn không nhận được gì, hãy viết cho support@bivelio.com.",
     "terms": "Mỗi công ty một năm miễn phí. <privacy>Chính sách quyền riêng tư</privacy>.",
     "renewal": "Để kích hoạt, bạn thêm một thẻ ghi nợ hoặc thẻ tín dụng để xác minh công ty; hôm nay bạn trả {today}. Sau 12 tháng, gói Team theo năm sẽ tự động gia hạn theo giá đã công bố, trừ khi bạn huỷ trước. Chúng tôi sẽ nhắc bạn {first} ngày và {last} ngày trước đó. Bạn có thể huỷ miễn phí trong «Quản lý gói» chậm nhất một ngày trước ngày trừ tiền. Sau khi đã trừ tiền cho năm thứ hai, khoản này sẽ không được hoàn lại.",
+    "unavailable": "Hiện chúng tôi không mở được biểu mẫu này. Hãy thử lại sau vài phút; nếu vẫn như vậy, hãy viết cho support@bivelio.com.",
     "errors": {
       "empresa": "Hãy nhập tên công ty của bạn.",
       "dominio": "Hãy nhập trang web công ty, ví dụ example.com.",

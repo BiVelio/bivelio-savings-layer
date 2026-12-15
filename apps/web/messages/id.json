@@ -902,6 +902,8 @@
       "statusPastDue": "Pembayaran gagal",
       "statusIncomplete": "Pembayaran diproses",
       "statusPending": "Aktivasi sedang berlangsung",
+      "readFailedStatus": "Tidak dapat dibaca",
+      "readFailedBody": "Kami tidak dapat membaca paket Anda saat ini. Ini mungkin gangguan sementara: muat ulang halaman dalam beberapa menit. Sementara itu kami tidak menawarkan pembayaran, agar Anda tidak membayar dua kali. Jika tetap begini, tulis ke support@bivelio.com.",
       "statusNone": "Tidak ada langganan berbayar",
       "seatsTitle": "Kursi",
       "seatUnit": "Mesin atau identitas layanan",
@@ -1365,6 +1367,7 @@
       "notVerified": "Konfirmasi alamat email Anda terlebih dahulu, lalu buka tautan itu lagi.",
       "unavailable": "Aktivasi sedang tidak tersedia. Tulis ke support@bivelio.com.",
       "cancelled": "Tahun gratis Team Anda belum aktif. Untuk mengaktifkannya, buka lagi tautan dari email.",
+      "closed": "Tautan aktivasi ini sudah tidak aktif. Tulis ke support@bivelio.com.",
       "error": "Terjadi kesalahan. Silakan coba lagi.",
       "links": {
         "metaTitle": "UnTwice for Startups · UnTwice",
@@ -3199,6 +3202,7 @@
     "done": "Terima kasih. Jika permintaan Anda disetujui, tautan aktivasi pribadi Anda akan dikirim ke {email}. Jika Anda tidak menerima kabar, tulis ke support@bivelio.com.",
     "terms": "Satu tahun gratis per perusahaan. <privacy>Kebijakan privasi</privacy>.",
     "renewal": "Untuk mengaktifkannya, Anda menambahkan kartu debit atau kartu kredit untuk memverifikasi perusahaan Anda; hari ini Anda membayar {today}. Setelah 12 bulan, paket Team tahunan diperpanjang otomatis dengan harga yang dipublikasikan, kecuali Anda membatalkannya sebelumnya. Kami akan mengingatkan Anda {first} dan {last} hari sebelumnya. Anda dapat membatalkannya secara gratis dari «Kelola paket» hingga sehari sebelum penagihan. Setelah tahun kedua ditagih, biayanya tidak dikembalikan.",
+    "unavailable": "Kami tidak dapat membuka formulir ini sekarang. Coba lagi dalam beberapa menit; jika tetap begini, tulis ke support@bivelio.com.",
     "errors": {
       "empresa": "Masukkan nama perusahaan Anda.",
       "dominio": "Masukkan situs web perusahaan Anda, misalnya example.com.",

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-import { alertar, MARCA } from "./alerta";
+import { alertar, MARCA, olvidarLimitesDeAlerta, VENTANA_DEL_LIMITE_MS } from "./alerta";
 
 /**
  * El avisador. Las dos cosas que tiene que cumplir sin excepción:
@@ -24,6 +24,7 @@ function espiarFetch() {
 }
 
 beforeEach(() => {
+  olvidarLimitesDeAlerta();
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
@@ -127,5 +128,50 @@ describe("el avisador nunca rompe a quien lo llama", () => {
 
     expect(err).toHaveBeenCalled();
     expect(String(err.mock.calls[0]?.[0])).toContain(MARCA);
+  });
+});
+
+describe("SIN INUNDAR: con `limite`, una por clave y por ventana (15-12-2026)", () => {
+  it("⛔ la base caída en ráfaga: diez fallos iguales, UN correo; el registro sale las diez veces", async () => {
+    process.env.RESEND_API_KEY = "re_de_prueba";
+    delete process.env.BVSALA_ALERT_WEBHOOK;
+    const llamadas = espiarFetch();
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    for (let i = 0; i < 10; i++) {
+      await alertar({ nivel: "critico", asunto: "store caído", limite: { clave: "webhook:store" } });
+    }
+
+    expect(llamadas).toHaveLength(1);
+    const lineas = err.mock.calls.map((c) => String(c[0])).filter((l) => l.startsWith(MARCA));
+    expect(lineas).toHaveLength(10);
+    expect(lineas.filter((l) => l.includes("(repetida"))).toHaveLength(9);
+  });
+
+  it("claves distintas no se tapan entre sí, y pasada la ventana vuelve a salir", async () => {
+    process.env.RESEND_API_KEY = "re_de_prueba";
+    delete process.env.BVSALA_ALERT_WEBHOOK;
+    const llamadas = espiarFetch();
+    const ahora = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+
+    await alertar({ nivel: "critico", asunto: "a", limite: { clave: "a" } });
+    await alertar({ nivel: "critico", asunto: "b", limite: { clave: "b" } });
+    await alertar({ nivel: "critico", asunto: "a", limite: { clave: "a" } });
+    expect(llamadas).toHaveLength(2);
+
+    ahora.mockReturnValue(1_000_000 + VENTANA_DEL_LIMITE_MS);
+    await alertar({ nivel: "critico", asunto: "a", limite: { clave: "a" } });
+    expect(llamadas).toHaveLength(3);
+  });
+
+  it("sin `limite`, todo como antes: cada alerta sale", async () => {
+    process.env.RESEND_API_KEY = "re_de_prueba";
+    delete process.env.BVSALA_ALERT_WEBHOOK;
+    const llamadas = espiarFetch();
+
+    await alertar({ nivel: "critico", asunto: "x" });
+    await alertar({ nivel: "critico", asunto: "x" });
+
+    expect(llamadas).toHaveLength(2);
   });
 });

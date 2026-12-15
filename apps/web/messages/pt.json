@@ -902,6 +902,8 @@
       "statusPastDue": "Cobrança falhada",
       "statusIncomplete": "Pagamento em processamento",
       "statusPending": "Ativação em curso",
+      "readFailedStatus": "Não foi possível ler",
+      "readFailedBody": "Não conseguimos ler o teu plano neste momento. Pode ser uma falha passageira: recarrega a página dentro de alguns minutos. Até lá não te propomos nenhum pagamento, para não pagares duas vezes. Se continuar assim, escreve para support@bivelio.com.",
       "statusNone": "Sem subscrição paga",
       "seatsTitle": "Lugares",
       "seatUnit": "Máquinas ou identidades de serviço",
@@ -1365,6 +1367,7 @@
       "notVerified": "Confirma primeiro o teu endereço de email e depois volta a abrir o link.",
       "unavailable": "De momento não é possível ativar. Escreve para support@bivelio.com.",
       "cancelled": "O teu ano grátis de Team ainda não está ativo. Para o ativares, volta a abrir o link do email.",
+      "closed": "Este link de ativação já não está ativo. Escreve para support@bivelio.com.",
       "error": "Algo correu mal. Tenta novamente.",
       "links": {
         "metaTitle": "UnTwice for Startups · UnTwice",
@@ -3199,6 +3202,7 @@
     "done": "Obrigado. Se o teu pedido for aprovado, o teu link pessoal de ativação chega a {email}. Se não receberes nada, escreve para support@bivelio.com.",
     "terms": "Um ano grátis por empresa. <privacy>Política de privacidade</privacy>.",
     "renewal": "Para o ativares, adicionas um cartão de débito ou de crédito que verifica a tua empresa; hoje pagas {today}. Ao fim de 12 meses, o plano Team anual renova-se automaticamente ao preço publicado, a não ser que o canceles antes. Vamos lembrar-te {first} e {last} dias antes. Podes cancelar gratuitamente em «Gerir plano» até à véspera da cobrança. Depois de cobrado, o segundo ano não é reembolsado.",
+    "unavailable": "Neste momento não conseguimos abrir este formulário. Tenta outra vez dentro de alguns minutos; se continuar assim, escreve para support@bivelio.com.",
     "errors": {
       "empresa": "Escreve o nome da tua empresa.",
       "dominio": "Escreve o site da tua empresa, como example.com.",

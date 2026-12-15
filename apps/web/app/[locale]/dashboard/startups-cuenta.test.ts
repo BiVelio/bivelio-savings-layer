@@ -196,11 +196,13 @@ afterEach(() => {
 });
 
 describe("la página de Cuenta con ?vale=", () => {
-  it("⛔ con el programa APAGADO, ni tarjeta ni cambio: los botones de pago, como siempre", async () => {
+  it("⛔ con el programa APAGADO: la tarjeta dice que el enlace ya no está activo (`cerrado`, sin el vale), y los botones de pago, como siempre", async () => {
+    // Hasta el 15-12-2026 la página ignoraba `?vale=` con el programa apagado:
+    // quien abría su enlace no veía ni el botón ni el porqué (app-H6).
     vi.stubEnv("BVSALA_STARTUPS_SECRETO", SECRETO);
     usar("en");
     const { tarjeta, tira } = await pagina({ vale: valeDe() });
-    expect(tarjeta).toBeNull();
+    expect(tarjeta).toMatchObject({ estado: "cerrado", vale: null });
     expect(tira.sinBotonesDeCompra).toBe(false);
   });
 

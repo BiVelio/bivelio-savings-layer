@@ -2234,7 +2234,7 @@ describe("el VIGILANTE (.github/workflows/vigilante.yml) vigila desde fuera lo m
     }));
   };
 
-  it("el orden: lo crítico (firma, revocaciones, (c) y candados) va ANTES que lo de untwice.com ((d), (a) y (b)), y cada paso salvo el primero corre aunque falle otro (`if: ${{ !cancelled() }}`); ninguno lleva continue-on-error, así que si falla cualquiera el trabajo acaba en rojo y sale el correo", () => {
+  it("el orden: lo crítico (firma, revocaciones, (c), candados y los avisos de la renovación) va ANTES que lo de untwice.com ((d), (a) y (b)), y cada paso salvo el primero corre aunque falle otro (`if: ${{ !cancelled() }}`); ninguno lleva continue-on-error, así que si falla cualquiera el trabajo acaba en rojo y sale el correo", () => {
     const lista = pasos();
     const nombres = lista.map((p) => p.nombre);
     expect(nombres).toEqual([
@@ -2242,6 +2242,7 @@ describe("el VIGILANTE (.github/workflows/vigilante.yml) vigila desde fuera lo m
       "La lista de revocaciones se sirve firmada",
       "La API de licencias, las revocaciones, la sonda de firma y el resto de lo que no se mueve no redirigen",
       "Los candados siguen cerrados",
+      "Los avisos de la renovación del año gratis están encendidos y su cron ha corrido en las últimas 26 h",
       "app.untwice.com y las imágenes de los correos responden",
       "El acceso de savings va a app.untwice.com (307 de /es/login a app.untwice.com/es/login)",
       "La portada de savings se ha mudado (308 a untwice.com/es/) y untwice.com/es/ responde",
@@ -2254,7 +2255,7 @@ describe("el VIGILANTE (.github/workflows/vigilante.yml) vigila desde fuera lo m
       expect(i, prefijo).toBeGreaterThanOrEqual(0);
       return i;
     };
-    const criticos = ["La pareja de claves de firma", "La lista de revocaciones", "La API de licencias", "Los candados"].map(donde);
+    const criticos = ["La pareja de claves de firma", "La lista de revocaciones", "La API de licencias", "Los candados", "Los avisos de la renovación"].map(donde);
     const deUntwice = ["app.untwice.com y las imágenes", "El acceso de savings", "La portada de savings", "Una muestra de la fase 4"].map(donde);
     expect(Math.max(...criticos)).toBeLessThan(Math.min(...deUntwice));
     expect(lista[0]!.si).toBeNull();

@@ -50,7 +50,15 @@ function autorizado(req: Request): boolean {
 
 export async function GET(req: Request): Promise<NextResponse> {
   if (!process.env.CRON_SECRET) {
-    await alertar({ nivel: "critico", asunto: "cron retencion no ha corrido: CRON_SECRET sin definir", detalle: { ruta: "/api/cron/retencion" } });
+    // Con límite (15-12-2026): este aviso va ANTES de la autenticación, así que
+    // sin CRON_SECRET cualquier GET anónimo —también el del vigilante— mandaría su
+    // correo crítico. Una vez por ventana basta; el registro sale siempre.
+    await alertar({
+      nivel: "critico",
+      asunto: "cron retencion no ha corrido: CRON_SECRET sin definir",
+      detalle: { ruta: "/api/cron/retencion" },
+      limite: { clave: "cron-retencion:sin-secreto" },
+    });
     return NextResponse.json({ error: "Cron isn't configured (CRON_SECRET unset)." }, { status: 501 });
   }
   if (!autorizado(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });

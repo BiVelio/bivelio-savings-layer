@@ -181,10 +181,20 @@ export async function POST(req: Request): Promise<NextResponse> {
       // 2 correos/hora dejó registros sin correo EN SILENCIO): un fallo de
       // envío es un cliente que no puede entrar — alerta, no solo log. Un 429
       // de Resend además huele a tope de plan: la alerta lo dice.
+      //
+      // CUALQUIER RESPUESTA DE ERROR DE RESEND ES CRÍTICA (15-12-2026), no solo
+      // el 429: un 401/403 es la clave revocada o sin permiso, un 422 el
+      // remitente o el dominio rotos, un 5xx Resend caído — en todos, NADIE de
+      // GPOS, Privacy ni Savings recibe su correo de acceso. Antes eran «aviso»,
+      // que no manda correo. Con límite por código: en una caída fallan todos
+      // los envíos a la vez. OJO: la alerta crítica TAMBIÉN sale por Resend
+      // (lib/observabilidad/alerta.ts); con la clave rota no llega, y por eso
+      // el registro con la MARCA sale siempre.
       await alertar({
-        nivel: r.status === 429 ? "critico" : "aviso",
-        asunto: `auth/correo: Resend devolvió ${r.status} (${accion})${r.status === 429 ? " — ¿tope del plan de Resend?" : ""}`,
+        nivel: "critico",
+        asunto: `auth/correo: Resend devolvió ${r.status} (${accion})${motivoDeResend(r.status)}`,
         detalle: { accion, producto, idioma, status: r.status },
+        limite: { clave: `auth-correo:${r.status}` },
       });
     } else {
       console.error("[auth/correo] envío falló:", r.error instanceof Error ? r.error.name : r.error);
@@ -222,16 +232,29 @@ export async function POST(req: Request): Promise<NextResponse> {
   );
   for (const q of queFallo) console.error(`[auth/correo] no salió ${q} (${producto}/${idioma})`);
   const conTope = fallidos.some((f) => "status" in f && f.status === 429);
+  // Crítica si Resend RESPONDIÓ con error (cualquier código, como arriba); un
+  // corte de red o un timeout solo, aviso: suele ser pasajero y el usuario reintenta.
+  const codigos = fallidos.flatMap((f) => ("status" in f ? [f.status] : []));
   await alertar({
-    nivel: conTope ? "critico" : "aviso",
+    nivel: codigos.length > 0 ? "critico" : "aviso",
     asunto: `auth/correo: el cambio de correo no salió entero — falló ${queFallo.join(" y ")}${conTope ? " — ¿tope del plan de Resend?" : ""}`,
     detalle: { accion, producto, idioma, fallidos, enviados },
+    ...(codigos.length > 0 ? { limite: { clave: `auth-correo:${[...new Set(codigos)].sort().join(",")}` } } : {}),
   });
   return NextResponse.json({ error: "Could not send the email." }, { status: 500 });
 }
 
 /** Lo que devuelve un envío a Resend: bien, un estado HTTP de error, o la red caída. */
 type Resultado = { ok: true } | { ok: false; status: number } | { ok: false; error: unknown };
+
+/** Lo que probablemente significa cada código de Resend, para quien lee la alerta. */
+function motivoDeResend(status: number): string {
+  if (status === 429) return " — ¿tope del plan de Resend?";
+  if (status === 401 || status === 403) return " — ¿RESEND_API_KEY revocada o sin permiso? Nadie recibe su correo de acceso";
+  if (status === 422) return " — ¿remitente o dominio rechazados por Resend?";
+  if (status >= 500) return " — ¿Resend caído?";
+  return "";
+}
 
 /** Lo que se registra de un error: su nombre (TypeError, TimeoutError…), nunca su contenido entero. */
 function nombreDelError(err: unknown): string {

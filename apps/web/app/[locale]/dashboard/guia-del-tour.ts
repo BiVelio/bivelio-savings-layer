@@ -13,7 +13,8 @@ import { planConNombre } from "./plan-de-pago";
  * dice la pantalla.
  *
  *   · `base`: sin sesión (un despliegue sin autenticación, en local), la
- *     organización NO se pudo leer, o el cobro sigue en curso (`incomplete`:
+ *     organización NO se pudo leer (`orgFallo`) o se leyó a medias
+ *     (`ctx.lecturaFallida`), o el cobro sigue en curso (`incomplete`:
  *     un adeudo SEPA tarda días). Una lectura fallida no es «el gratuito», y
  *     decir «Gratis» a quien acaba de pagar es contradecirse con el aviso de
  *     cobro: la guía no nombra ningún plan.
@@ -36,7 +37,9 @@ export function guiaDelTour(
   precios: PreciosConfigurados,
 ): { guia: PlanDelTour; modalidad: ModalidadDePago | null } {
   const BASE = { guia: "base" as const, modalidad: null };
-  if (!e.conSesion || e.orgFallo) return BASE;
+  // `ctx.lecturaFallida` (15-12-2026): la organización se resolvió, pero una
+  // lectura de su contexto falló; sin ella, la guía caía en «sin plan».
+  if (!e.conSesion || e.orgFallo || e.ctx.lecturaFallida) return BASE;
   const { ctx } = e;
   if (!ctx.org) return { guia: "sinPlan", modalidad: null };
   const plan = ctx.org.plan;

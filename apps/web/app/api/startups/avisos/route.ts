@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 
+import { programaAprovisionado } from "@/lib/billing/startups";
 import { resumenDelFallo } from "@/lib/billing/startups-historial";
 import { enviarCorreoDeStartups } from "@/lib/correo/startups";
 import { alertar } from "@/lib/observabilidad/alerta";
+import { apuntarLatido } from "@/lib/observabilidad/latido";
 import {
   AVISOS,
   avisosEncendidos,
@@ -15,6 +17,7 @@ import {
 import { json, noExiste } from "@/lib/startups/rutas";
 import { getStripe } from "@/lib/stripe/client";
 import { billingConfigured } from "@/lib/stripe/env";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
  * GET /api/startups/avisos — LOS AVISOS DE LA RENOVACIÓN DEL AÑO GRATIS (30 y 7
@@ -38,6 +41,13 @@ import { billingConfigured } from "@/lib/stripe/env";
  * cambiar el código: una alerta crítica con los ids de las que SE COBRARÁN sin
  * el aviso (sin correo, sin cliente, se facturará sin tarjeta), y una de aviso
  * con las de un precio que no es Team anual.
+ *
+ * NADA EN SILENCIO (15-12-2026). Apagados con el programa APROVISIONADO (puede
+ * haber años gratis activos), la llamada diaria sigue recibiendo su 404, pero
+ * ahora con una alerta crítica (una al día por instancia): la app promete esos
+ * avisos y no van a salir. Y cada pasada COMPLETA (no en seco) apunta su
+ * latido (lib/observabilidad/latido.ts), que /api/health/config enseña y el
+ * vigilante de GitHub exige: si el cron deja de correr, se ve.
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,7 +58,19 @@ let avisadoSinSecreto = false;
 export async function GET(req: Request): Promise<NextResponse> {
   // El plazo de la pasada cuenta desde aquí (lectura de Stripe incluida): maxDuration corta a los 300 s.
   const inicio = Date.now();
-  if (!avisosEncendidos()) return noExiste();
+  if (!avisosEncendidos()) {
+    if (programaAprovisionado()) {
+      await alertar({
+        nivel: "critico",
+        asunto:
+          "Avisos de renovación de UnTwice for Startups APAGADOS con el programa aprovisionado: la app promete avisar 30 y 7 días antes y no sale ninguno (BVSALA_STARTUPS_AVISOS)",
+        detalle: { ruta: AVISOS.ruta },
+        // La URL es pública y el cron la llama a diario: una al día por instancia basta.
+        limite: { clave: "startups-avisos:apagados", ventanaMs: 24 * 3_600_000 },
+      });
+    }
+    return noExiste();
+  }
   if (!haySecretoDelCron()) {
     if (!avisadoSinSecreto) {
       avisadoSinSecreto = true;
@@ -127,6 +149,28 @@ export async function GET(req: Request): Promise<NextResponse> {
     });
   }
   const parcial = fallos.length > 0 || pendientes.length > 0 || !resumen.completo;
+  // EL LATIDO: solo una pasada de verdad (no en seco) y completa. Una parcial ya
+  // tiene su alerta y su relanzamiento; si nadie la relanza, la falta de latido
+  // lo dirá. Que no se guarde NO cambia la respuesta (los avisos ya salieron):
+  // se registra y se avisa, y el vigilante verá el latido atrasado.
+  if (!seco && !parcial) {
+    try {
+      await apuntarLatido(createAdminClient(), "startups_avisos", {
+        dia: resumen.dia,
+        enviados: resumen.enviados,
+        yaEnviados: resumen.yaEnviados,
+      });
+    } catch (err) {
+      const motivo = err instanceof Error ? err.message : String(err);
+      console.error("[startups/avisos] no se pudo apuntar el latido:", motivo);
+      await alertar({
+        nivel: "aviso",
+        asunto: "Avisos de renovación de UnTwice for Startups: la pasada fue bien pero su latido no se guardó (/api/health/config la verá atrasada)",
+        detalle: { ruta: AVISOS.ruta, dia: resumen.dia, motivo },
+        limite: { clave: "startups-avisos:latido" },
+      });
+    }
+  }
   return json(resumen, parcial ? 207 : 200);
 }
 

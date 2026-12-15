@@ -1,6 +1,8 @@
 import { createHmac } from "node:crypto";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
+import { olvidarLimitesDeAlerta } from "@/lib/observabilidad/alerta";
+
 /**
  * LA RUTA DEL HOOK DE PUNTA A PUNTA: firma → producto/idioma → Resend.
  *
@@ -52,6 +54,8 @@ const CARGA = JSON.stringify({
 });
 
 beforeEach(() => {
+  // El límite de las alertas (una por clave y ventana) vive en el módulo: cada prueba empieza de cero.
+  olvidarLimitesDeAlerta();
   resendLlamadas = [];
   resendCabeceras = [];
   resendFalla = false;
@@ -408,27 +412,31 @@ describe("POST /api/auth/correo — cambio de correo (email_change)", () => {
   });
 
   it.each([
-    ["falla la nueva", (i: number) => (i === 0 ? 422 : undefined), ["nuevo"]],
-    ["falla la actual", (i: number) => (i === 1 ? 500 : undefined), ["actual"]],
-    ["fallan las dos", (i: number) => (i <= 1 ? 500 : undefined), ["nuevo", "actual"]],
-    ["se cae la red en la actual", (i: number) => (i === 1 ? new TypeError("fetch failed") : undefined), ["actual"]],
-  ] as const)("⛔ %s: se intentan LAS DOS, 500, y la alerta dice qué mitad falló", async (_caso, falla, mitades) => {
+    // Desde el 15-12-2026, una RESPUESTA de error de Resend (cualquier código) es crítica; un corte de red, aviso.
+    ["falla la nueva", (i: number) => (i === 0 ? 422 : undefined), ["nuevo"], "critico"],
+    ["falla la actual", (i: number) => (i === 1 ? 500 : undefined), ["actual"], "critico"],
+    ["fallan las dos", (i: number) => (i <= 1 ? 500 : undefined), ["nuevo", "actual"], "critico"],
+    ["se cae la red en la actual", (i: number) => (i === 1 ? new TypeError("fetch failed") : undefined), ["actual"], "aviso"],
+  ] as const)("⛔ %s: se intentan LAS DOS, 500, y la alerta dice qué mitad falló", async (_caso, falla, mitades, nivel) => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
     respuestaDe = falla;
     const { POST } = await import("./auth/correo/route");
     const res = await POST(peticion(cambio(SHIELD, true)));
     expect(res.status).toBe(500);
-    expect(resendLlamadas.map((c) => c.to)).toEqual([[NUEVA], [ACTUAL]]);
+    // Las dos al usuario; con una crítica, la alerta a soporte va por el mismo fetch, detrás.
+    expect(resendLlamadas.filter((c) => !c.to.includes("support@bivelio.com")).map((c) => c.to)).toEqual([[NUEVA], [ACTUAL]]);
 
-    const alertas = aviso.mock.calls.map((a) => String(a[0])).filter((l) => l.startsWith("[bv-sala:ALERTA]"));
+    const espia = nivel === "critico" ? error : aviso;
+    const alertas = espia.mock.calls.map((a) => String(a[0])).filter((l) => l.startsWith("[bv-sala:ALERTA]"));
     expect(alertas).toHaveLength(1);
+    expect(alertas[0]).toContain(`[bv-sala:ALERTA][${nivel}]`);
     expect(alertas[0]).toContain("el cambio de correo no salió entero");
     for (const papel of ["nuevo", "actual"] as const) {
       if ((mitades as readonly string[]).includes(papel)) expect(alertas[0]).toContain(`email_change/${papel}`);
       else expect(alertas[0]).not.toContain(`email_change/${papel}`);
     }
-    const detalle = aviso.mock.calls.find((a) => String(a[0]).startsWith("[bv-sala:ALERTA]"))![1] as {
+    const detalle = espia.mock.calls.find((a) => String(a[0]).startsWith("[bv-sala:ALERTA]"))![1] as {
       fallidos: { papel: string }[];
       enviados: string[];
     };
@@ -445,9 +453,11 @@ describe("POST /api/auth/correo — cambio de correo (email_change)", () => {
 
     resendFalla = true;
     expect((await POST(peticion(CARGA))).status).toBe(500);
-    expect(resendLlamadas).toHaveLength(1);
+    // Un solo intento al usuario; la segunda llamada es la alerta CRÍTICA a soporte (15-12-2026: un 500 de Resend ya no es «aviso»).
+    expect(resendLlamadas.filter((c) => !c.to.includes("support@bivelio.com"))).toHaveLength(1);
+    expect(resendLlamadas.filter((c) => c.to.includes("support@bivelio.com"))).toHaveLength(1);
     expect(error).toHaveBeenCalledWith("[auth/correo] Resend devolvió 500 para signup (savings/de)");
-    expect(aviso).toHaveBeenCalledWith("[bv-sala:ALERTA][aviso] auth/correo: Resend devolvió 500 (signup)", {
+    expect(error).toHaveBeenCalledWith("[bv-sala:ALERTA][critico] auth/correo: Resend devolvió 500 (signup) — ¿Resend caído?", {
       accion: "signup",
       producto: "savings",
       idioma: "de",
