@@ -483,10 +483,34 @@ const VI = [
  * que CIERRA palabra se cambia por su equivalente. La que abre un lookbehind
  * («(?<!\bhow »)» va siempre ante una palabra ASCII y se queda.
  */
-const IDIOMAS: readonly RegExp[] = [EN, ES, CA, FR, DE, IT, PT, ROMANCES, NL, PL, TR, ID, VI].map(
-  (formas) =>
-    new RegExp(`(?<![\\p{L}\\p{N}_])(?:${formas.join("|").replace(/(?<!\(\?<!)\\b/g, "(?![\\p{L}\\p{N}_])")})`, "u"),
+const FUENTES: readonly string[] = [EN, ES, CA, FR, DE, IT, PT, ROMANCES, NL, PL, TR, ID, VI].map(
+  (formas) => `(?<![\\p{L}\\p{N}_])(?:${formas.join("|").replace(/(?<!\(\?<!)\\b/g, "(?![\\p{L}\\p{N}_])")})`,
 );
+/** Las letras no ASCII que alguna expresión nombra («ł», «đ»…): las únicas que hay que distinguir. */
+const PROPIAS = [...new Set(FUENTES.join("").match(/[^\P{L}a-zA-Z]/gu))].join("");
+const OTRA_LETRA = new RegExp(`(?![${PROPIAS}])[^\\P{L}a-z]`, "gu");
+const OTRA_CIFRA = /[^\P{N}0-9]/gu;
+
+/**
+ * Cada `\p{L}` de las expresiones se compila como una tabla de cientos de
+ * tramos, y hay más de ochocientos: las dos primeras peticiones de un proceso
+ * gastaban 1 s de CPU. Aquí se cambian por «a-z, las propias y ª», y `plegar`
+ * deja en «ª» cualquier otra letra y en «²» cualquier otra cifra, que son a su
+ * vez letra y cifra: el veredicto es el mismo y compilar cuesta seis veces menos.
+ */
+function sinTablasUnicode(fuente: string): string {
+  const clases = { L: `a-z${PROPIAS}ª`, N: "0-9²" };
+  let enClase = false;
+  return fuente.replace(/\\p\{([LN])\}|\\.|[[\]]/g, (trozo, cual?: "L" | "N") => {
+    if (cual) return enClase ? clases[cual] : `[${clases[cual]}]`;
+    if (trozo === "[") enClase = true;
+    else if (trozo === "]") enClase = false;
+    return trozo;
+  });
+}
+
+/** Se construyen con la primera petición, no al importar: `bvsala --version` no las usa. */
+let idiomas: readonly RegExp[] | undefined;
 
 /**
  * El pliegue de la comparación, sobre texto ya pasado por `normalizeText`: este
@@ -500,11 +524,14 @@ function plegar(normalizado: string): string {
     .normalize("NFD")
     .replace(/\p{M}+/gu, "")
     .replace(/\s+/g, " ")
-    .trim();
+    .trim()
+    .replace(OTRA_LETRA, "ª")
+    .replace(OTRA_CIFRA, "²");
 }
 
 /** ¿Pregunta este texto, ya pasado por `normalizeText`, por lo propio de quien escribe? */
 export function primeraPersonaEnNormalizado(normalizado: string): boolean {
   const texto = plegar(normalizado);
-  return IDIOMAS.some((idioma) => idioma.test(texto));
+  idiomas ??= FUENTES.map((fuente) => new RegExp(sinTablasUnicode(fuente)));
+  return idiomas.some((idioma) => idioma.test(texto));
 }
