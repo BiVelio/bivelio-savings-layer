@@ -26,7 +26,7 @@ Upgrade if your server answers several users through the SDK, and pass
 - **Detection goes by words and cannot be complete.** A server with several users must
   pass `context: { tenantId, sessionId }` on every call. The README, the types, the
   four framework adapters, the persistence guide and the code `bvsala init` writes now
-  say so where you copy it, and that each session then has its own cache. In the
+  say so where you copy it. Each session then has its own cache. In the
   gateway, which has no cache, the docs explain what to do before turning on
   `BVSALA_GATEWAY_COALESCE=1` for several users behind one API key.
 - **The gateway, the wrappers and `bvsala doctor` now tell you when your Node.js
@@ -47,16 +47,24 @@ Upgrade if your server answers several users through the SDK, and pass
   null`) gets a 403 and is not forwarded unless it carries a provider key in its
   headers. This matters for providers that need no key, such as Ollama. A POST from a
   site that makes its own name resolve to your machine (DNS rebinding) is refused even
-  with a key. Two things it does not stop: a page that sends an invented key is
-  forwarded if the provider's own CORS allows every site, as vLLM before 0.32 does
-  (upgrade it or set its `--allowed-origins`), and with DNS rebinding a GET with an
-  invented key, such as the model list, still goes through.
-  Terminals, SDKs, editors, desktop apps, containers, pages served from your machine,
-  and tunnels and reverse proxies that carry your provider key work as before. What you
-  may notice: an HTML file opened from disk without a key, and a GET without a key in
-  its headers through a tunnel or Tailscale (the model list of Ollama, or of Gemini
-  with `?key=`), now get a 403. `BVSALA_GATEWAY_ALLOW_ANY_ORIGIN=1` restores the
-  previous behaviour.
+  with a key. What it does not stop:
+  - a page that sends an invented key is forwarded if the provider's own CORS allows
+    every site, as vLLM before 0.32 does (upgrade it or set its `--allowed-origins`);
+  - with DNS rebinding, a GET with an invented key, such as the model list, still goes
+    through, and so does a POST if you let that https page into your local network and
+    the gateway runs in a container published on a different port number.
+
+  Terminals, SDKs, editors, desktop apps, containers, pages served from your machine
+  under localhost, an IP address or a private name (`.local`, `.lan`), and tunnels and
+  reverse proxies that carry your provider key work as before, with these exceptions,
+  which now get a 403:
+  - an HTML file opened from disk without a key;
+  - a GET without a key in its headers through a tunnel or Tailscale (the model list
+    of Ollama, or of Gemini with `?key=`);
+  - through a public host name, and even with a key, an HTML file opened from disk and
+    a web app served over plain http or on the gateway's own port number.
+
+  `BVSALA_GATEWAY_ALLOW_ANY_ORIGIN=1` restores the previous behaviour.
 - **The API key no longer follows a redirect to another server.** `AnthropicProvider`,
   `GoogleProvider` and `OpenAICompatibleProvider` (batches included) send the key and
   your custom headers only to the server in `baseUrl`. Redirects within the same
@@ -76,6 +84,9 @@ Upgrade if your server answers several users through the SDK, and pass
 
 ### Fixed
 
+- **A text with thousands of combining accents stacked on one letter no longer stalls
+  the process.** In 1.2.10, 50,000 characters took several seconds of CPU before the
+  request left. This matters if your users write free text.
 - A WebSocket upgrade to an unreadable path (`//`) no longer leaves the connection
   open.
 - **`bvsala claude` and the other wrappers no longer hang when the installed tool
@@ -92,8 +103,9 @@ Upgrade if your server answers several users through the SDK, and pass
   notice it more, and so will first-person texts you send to classify, summarise or
   translate ("Classify this ticket: I was charged twice"). Passing a `sessionId` (one
   fixed value for a whole batch is enough) brings the cache back, per session.
-- The first two requests of a process spend more CPU than in 1.2.10, about 0.2 s more
-  on our test machine, while those rules are compiled. Later requests do not.
+- The first requests of a process spend more CPU than in 1.2.10 while those rules are
+  compiled: about 0.2 to 0.3 s in total on our test machine, and about 0.1 s more the
+  first time a text has a symbol such as € or an emoji.
 - The docs now recommend Node 22.23.4, 24.22.1, 26.12.1 or newer in the same line.
   Node 20.19 is still the minimum and still works.
 - `bvsala init` names the Node version to install when yours is too old.

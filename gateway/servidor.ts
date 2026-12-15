@@ -1758,7 +1758,7 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
     // ── GW-2 · UNA WEB AJENA NO USA ESTE GATEWAY (procedencia.ts) ────────────
     // Las rutas locales ya miran su Host; estas son las que gastan. Antes de leer
     // el cuerpo, y sin cabeceras CORS: la página tampoco puede leer el motivo.
-    const ajena = opts.cualquierOrigen === true ? null : procedenciaAjena(req.method, req.headers);
+    const ajena = opts.cualquierOrigen === true ? null : procedenciaAjena(req.method, req.headers, req.socket.localPort);
     if (ajena !== null) {
       req.resume();
       const ruta = rutaDe(req.url);

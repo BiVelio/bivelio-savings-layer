@@ -74,6 +74,7 @@ describe("una web ajena recibe un 403 y nada llega al proveedor", () => {
     // Con rebinding el navegador cree estar en casa y no pide permiso: la clave puede ser inventada.
     ["rebinding con una clave inventada", { ...CLAVE, host: "evil.example:8402", origin: "http://evil.example:8402" }],
     ["rebinding con dos subdominios: la página en uno, el gateway en el otro", { ...CLAVE, host: "b.evil.example:8402", origin: "http://a.evil.example:8402" }],
+    ["lo mismo con puntos finales y mayúsculas", { ...CLAVE, host: "B.evil.example.:8402", origin: "HTTP://a.evil.example" }],
     ["rebinding con una clave inventada y el Origin callado", { ...CLAVE, host: "evil.example:8402", origin: "null" }],
   ])("⛔ %s", async (_, cabeceras, metodo) => {
     const gw = await montar();
@@ -97,6 +98,13 @@ describe("una web ajena recibe un 403 y nada llega al proveedor", () => {
     const gemini = JSON.parse((await pedir(gw.puerto, cabeceras, "POST", "/v1beta/models/gemini-3.8-flash:generateContent")).cuerpo) as unknown;
     expect(gemini).toMatchObject({ error: { code: 403, status: "PERMISSION_DENIED" } });
     expect(log.some((l) => l.includes("→ 403") && l.includes("https://evil.example") && l.includes("BVSALA_GATEWAY_ALLOW_ANY_ORIGIN=1"))).toBe(true);
+  });
+
+  it("⛔ rebinding desde una página https a la que el usuario abrió su red local: el Host trae el puerto del gateway", async () => {
+    const gw = await montar();
+    const r = await pedir(gw.puerto, { ...CLAVE, host: `b.evil.example:${gw.puerto}`, origin: "https://a.evil.example" });
+    expect(r.status).toBe(403);
+    expect(recibidas).toEqual([]);
   });
 
   it("BVSALA_GATEWAY_ALLOW_ANY_ORIGIN=1 lo permite todo, como hasta la 1.2.10", async () => {
@@ -142,6 +150,13 @@ describe("quien usa el gateway hoy no nota nada: todo esto sigue llegando al pro
     ["escribir la dirección en el navegador", { "sec-fetch-site": "none", "sec-fetch-mode": "navigate" }, "GET"],
     ["seguir un enlace al gateway desde otra web", { "sec-fetch-site": "cross-site", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document" }, "GET"],
     // Una web donde el usuario puso su clave, y un HTML suelto abierto del disco.
+    // Sin clave por un nombre público (Ollama por Tailscale): ninguno de estos Origin puede ser de una web ajena.
+    ["Obsidian por Tailscale, sin clave", { host: "mac.tail1.ts.net", origin: "app://obsidian.md", "sec-fetch-site": "cross-site" }],
+    ["un webview de VS Code por Tailscale, sin clave", { host: "mac.tail1.ts.net", origin: "vscode-webview://abc" }],
+    ["una extensión por Tailscale, sin clave", { host: "mac.tail1.ts.net", origin: "chrome-extension://abc", "sec-fetch-site": "none" }],
+    ["una página de localhost por Tailscale, sin clave", { host: "mac.tail1.ts.net", origin: "http://localhost:3000", "sec-fetch-site": "cross-site" }],
+    ["una web de casa en .home, sin clave", { origin: "http://nas.home:3000" }],
+    ["una web de la oficina en .corp, sin clave", { origin: "http://ia.corp:3000" }],
     ["una web https con la clave del usuario, por un túnel", { ...CLAVE, host: "abc123.ngrok-free.app", origin: "https://chat.example", "sec-fetch-site": "cross-site" }],
     ["una web local con la clave del usuario, por un túnel", { ...CLAVE, host: "abc123.ngrok-free.app", origin: "http://localhost:3000", "sec-fetch-site": "cross-site" }],
     ["una web pública con la clave del usuario", { ...CLAVE, origin: "https://chat.example", "sec-fetch-site": "cross-site" }],

@@ -29,13 +29,16 @@ import { BlockList, isIP } from "node:net";
  *     navegador pregunta antes (OPTIONS) al proveedor, que decide con su propio
  *     CORS. La excepción es el rebinding, donde el navegador cree estar en casa
  *     y no pregunta: ahí la clave no vale como prueba;
- *   · un cliente que no es un navegador y llega por un nombre público sin clave
- *     en las cabeceras (Ollama por Tailscale, Gemini con `?key=`): un navegador
- *     manda siempre `Origin` en lo que no es un GET.
+ *   · un cliente que no es un navegador, o un editor, una app o una página de
+ *     esta máquina, que llega por un nombre público sin clave en las cabeceras
+ *     (Ollama por Tailscale, Gemini con `?key=`): un navegador manda siempre
+ *     `Origin` en lo que no es un GET, y el suyo no es el de una web ajena.
  *
  * LO QUE NO CIERRA, y los textos públicos lo dicen: una página que manda una
  * clave inventada pasa si el CORS del proveedor acepta a cualquiera, que es como
- * venía vLLM hasta la 0.32 (CVE-2026-115917); con rebinding, un GET con ella; y
+ * venía vLLM hasta la 0.32 (CVE-2026-115917); con rebinding, un GET con ella, y
+ * un POST si la página es https, el usuario le abrió su red local y el puerto del
+ * gateway está cambiado (un contenedor); y
  * un navegador tan viejo que no manda `Origin` en un formulario (Internet
  * Explorer 11, Firefox anterior a la 70), igual que hasta la 1.2.10.
  *
@@ -68,7 +71,7 @@ function leerUrl(texto: string): URL | null {
 /** Un nombre que el DNS público no resuelve: sin puntos, o bajo un dominio que solo existe en redes propias. */
 function nombrePrivado(nombre: string): boolean {
   const n = nombre.replace(/\.$/, "");
-  return !n.includes(".") || /\.(localhost|local|test|internal|lan|home\.arpa)$/.test(n);
+  return !n.includes(".") || /\.(localhost|localdomain|local|test|internal|private|intranet|corp|home|lan|home\.arpa)$/.test(n);
 }
 
 /** ¿Es `Host` un dominio público? Una IP no lo es: el rebinding necesita un nombre. */
@@ -95,7 +98,7 @@ function traeClave(metodo: string | undefined, cabeceras: IncomingHttpHeaders): 
 }
 
 /** De dónde viene una petición que no se debe reenviar, para decirlo; null si se puede. */
-export function procedenciaAjena(metodo: string | undefined, cabeceras: IncomingHttpHeaders): string | null {
+export function procedenciaAjena(metodo: string | undefined, cabeceras: IncomingHttpHeaders, puerto?: number): string | null {
   // HEAD ni gasta ni devuelve contenido, y Claude Code lo usa sin clave para ver si hay alguien.
   if (metodo === "HEAD") return null;
   const origen = cabeceras.origin || undefined;
@@ -108,13 +111,18 @@ export function procedenciaAjena(metodo: string | undefined, cabeceras: Incoming
   } else if (origen === undefined && cabeceras["sec-fetch-site"] === "cross-site" && cabeceras["sec-fetch-dest"] !== "document") {
     // (`document` sin Origin es el usuario siguiendo un enlace a su gateway: un GET que la otra página no puede leer.)
     quien = 'another web site ("Sec-Fetch-Site: cross-site")';
-  } else if (hostAjeno && (origen !== undefined || metodo === "GET" || cabeceras["sec-fetch-site"] !== undefined)) {
+  } else if (hostAjeno && origen === undefined && (metodo === "GET" || cabeceras["sec-fetch-site"] !== undefined)) {
+    // (Con un Origin que llega hasta aquí no es una web ajena: un editor, una app o una página de esta máquina.)
     quien = host === null ? "a client with an unreadable Host" : `a client that calls this gateway ${host.hostname}`;
   }
   if (quien === null) return null;
   // No basta con mirar si el Origin y el Host son el mismo nombre: con dos subdominios, la página está en
   // uno y el otro pasa a apuntar aquí con el permiso previo ya contestado por el atacante. Una página https
-  // no puede llamar por http a un nombre público, así que un túnel con web https y clave sigue pasando.
-  const rebinding = hostAjeno && origen !== undefined && paginaAjena(origen) && (origen === "null" || /^http:/i.test(origen));
+  // solo puede llamar por http a un nombre público si el usuario le dio en Chrome permiso para su red local, y
+  // entonces el Host trae el puerto de este gateway; el de un túnel, no. Un contenedor con el puerto cambiado
+  // (-p 9000:8402) es lo que queda fuera.
+  const rebinding =
+    hostAjeno && origen !== undefined && paginaAjena(origen) &&
+    (origen === "null" || /^http:/i.test(origen) || (puerto !== undefined && host?.port === String(puerto)));
   return !rebinding && traeClave(metodo, cabeceras) ? null : quien;
 }
