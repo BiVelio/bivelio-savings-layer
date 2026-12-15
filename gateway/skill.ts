@@ -90,7 +90,16 @@ function raizDelProyecto(o: OpcionesInstalarSkill): string {
  */
 function escribirSkill(o: OpcionesInstalarSkill, destino: string, contenido: string, mensaje: string): ResultadoInstalarSkill {
   if (o.proyecto) {
-    const real = o.fs.real(destino);
+    let real: string;
+    try {
+      real = o.fs.real(destino);
+    } catch {
+      return {
+        ok: false,
+        destino,
+        mensaje: `[bvsala skill] not writing ${destino}: its symbolic links go round in circles. Nothing was changed. Replace the link with a real file or folder and run this again.`,
+      };
+    }
     const dentro = relative(o.fs.real(raizDelProyecto(o)), real);
     if (dentro === ".." || dentro.startsWith(`..${sep}`) || isAbsolute(dentro)) {
       return {

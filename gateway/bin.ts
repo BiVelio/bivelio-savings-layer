@@ -244,12 +244,13 @@ with a warning that names it, and the flag keeps its default):
                          ${TOPE_DE_CUERPO_POR_DEFECTO_MB}, above the largest single request of Anthropic, OpenAI and Gemini; 0
                          removes the limit. A larger one gets a 413 and is not read any further.
   ${VARIABLE_CUALQUIER_ORIGEN}
-                         =1 also forwards requests that come from a web page on the internet, or
-                         that call the gateway by a public host name, without a provider key. Off
-                         by default: they get a 403. A page that sends any key, even an invented
-                         one, gets through if the provider's own CORS allows every site, as vLLM
-                         before 0.32 does. Terminals, SDKs, editors, desktop apps, containers and
-                         pages on this machine do not need it.
+                         =1 also forwards requests without a provider key in their headers that
+                         come from a web page on the internet or an HTML file opened from disk,
+                         and keyless GETs that call the gateway by a public host name (a tunnel,
+                         Tailscale). Off by default: they get a 403. A page that sends any key,
+                         even an invented one, gets through if the provider's own CORS allows
+                         every site, as vLLM before 0.32 does. Terminals, SDKs, editors, desktop
+                         apps, containers and pages served from this machine do not need it.
   BVSALA_GATEWAY_COALESCE  =1 enables duplicate-request coalescing (experimental).
   BVSALA_GATEWAY_USAGE_INJECT
                          =1 adds stream_options.include_usage to streamed /v1/chat/completions

@@ -73,6 +73,7 @@ describe("una web ajena recibe un 403 y nada llega al proveedor", () => {
     ["el permiso previo (OPTIONS) de una web que no trae clave", { origin: "https://evil.example", "access-control-request-headers": "content-type" }, "OPTIONS"],
     // Con rebinding el navegador cree estar en casa y no pide permiso: la clave puede ser inventada.
     ["rebinding con una clave inventada", { ...CLAVE, host: "evil.example:8402", origin: "http://evil.example:8402" }],
+    ["rebinding con dos subdominios: la página en uno, el gateway en el otro", { ...CLAVE, host: "b.evil.example:8402", origin: "http://a.evil.example:8402" }],
     ["rebinding con una clave inventada y el Origin callado", { ...CLAVE, host: "evil.example:8402", origin: "null" }],
   ])("⛔ %s", async (_, cabeceras, metodo) => {
     const gw = await montar();
@@ -141,6 +142,8 @@ describe("quien usa el gateway hoy no nota nada: todo esto sigue llegando al pro
     ["escribir la dirección en el navegador", { "sec-fetch-site": "none", "sec-fetch-mode": "navigate" }, "GET"],
     ["seguir un enlace al gateway desde otra web", { "sec-fetch-site": "cross-site", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document" }, "GET"],
     // Una web donde el usuario puso su clave, y un HTML suelto abierto del disco.
+    ["una web https con la clave del usuario, por un túnel", { ...CLAVE, host: "abc123.ngrok-free.app", origin: "https://chat.example", "sec-fetch-site": "cross-site" }],
+    ["una web local con la clave del usuario, por un túnel", { ...CLAVE, host: "abc123.ngrok-free.app", origin: "http://localhost:3000", "sec-fetch-site": "cross-site" }],
     ["una web pública con la clave del usuario", { ...CLAVE, origin: "https://chat.example", "sec-fetch-site": "cross-site" }],
     ["su permiso previo", { origin: "https://chat.example", "access-control-request-headers": "authorization,content-type" }, "OPTIONS"],
     ["un HTML del disco con la clave del usuario", { "x-goog-api-key": "clave-inventada", origin: "null", "sec-fetch-site": "cross-site" }],

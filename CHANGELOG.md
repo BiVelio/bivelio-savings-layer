@@ -44,15 +44,19 @@ Upgrade if your server answers several users through the SDK, and pass
 
 - **Web pages can no longer use your gateway without a provider key.** A request that
   comes from a page on the internet or from a page without an address (`Origin:
-  null`), or a browser request to the gateway under a public host name, gets a 403 and
-  is not forwarded unless it carries a provider key. A POST from a site that makes its
-  own name resolve to your machine (DNS rebinding) is refused even with a key. This
-  matters for providers that need no key, such as Ollama. What it does not stop: a
-  page that sends an invented key is forwarded if the provider's own CORS allows every
-  site, as vLLM before 0.32 does (upgrade it or set its `--allowed-origins`).
-  Terminals, SDKs, editors, desktop apps, containers, local pages, tunnels and reverse
-  proxies work as before. `BVSALA_GATEWAY_ALLOW_ANY_ORIGIN=1` restores the previous
-  behaviour.
+  null`) gets a 403 and is not forwarded unless it carries a provider key in its
+  headers. This matters for providers that need no key, such as Ollama. A POST from a
+  site that makes its own name resolve to your machine (DNS rebinding) is refused even
+  with a key. Two things it does not stop: a page that sends an invented key is
+  forwarded if the provider's own CORS allows every site, as vLLM before 0.32 does
+  (upgrade it or set its `--allowed-origins`), and with DNS rebinding a GET with an
+  invented key, such as the model list, still goes through.
+  Terminals, SDKs, editors, desktop apps, containers, pages served from your machine,
+  and tunnels and reverse proxies that carry your provider key work as before. What you
+  may notice: an HTML file opened from disk without a key, and a GET without a key in
+  its headers through a tunnel or Tailscale (the model list of Ollama, or of Gemini
+  with `?key=`), now get a 403. `BVSALA_GATEWAY_ALLOW_ANY_ORIGIN=1` restores the
+  previous behaviour.
 - **The API key no longer follows a redirect to another server.** `AnthropicProvider`,
   `GoogleProvider` and `OpenAICompatibleProvider` (batches included) send the key and
   your custom headers only to the server in `baseUrl`. Redirects within the same
@@ -85,11 +89,15 @@ Upgrade if your server answers several users through the SDK, and pass
 - Some first-person questions that used to hit the cache without a `sessionId` now go
   to your provider. On 63,796 public prompts, the share allowed into the exact cache
   went from 81.4 % to about 81.1 %. Support traffic written in the first person will
-  notice it more; passing `sessionId` brings the cache back, per session.
+  notice it more, and so will first-person texts you send to classify, summarise or
+  translate ("Classify this ticket: I was charged twice"). Passing a `sessionId` (one
+  fixed value for a whole batch is enough) brings the cache back, per session.
+- The first two requests of a process spend more CPU than in 1.2.10, about 0.2 s more
+  on our test machine, while those rules are compiled. Later requests do not.
 - The docs now recommend Node 22.23.4, 24.22.1, 26.12.1 or newer in the same line.
   Node 20.19 is still the minimum and still works.
 - `bvsala init` names the Node version to install when yours is too old.
-- The package is now built, tested and published with Node 24.24.0. Every pull
+- The package is now built and tested with Node 24.24.0. Every pull
   request still checks that the built package installs, imports and runs its
   README example on Node 20.19.0.
 

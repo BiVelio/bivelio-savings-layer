@@ -35,7 +35,9 @@ import { BlockList, isIP } from "node:net";
  *
  * LO QUE NO CIERRA, y los textos públicos lo dicen: una página que manda una
  * clave inventada pasa si el CORS del proveedor acepta a cualquiera, que es como
- * venía vLLM hasta la 0.32 (CVE-2026-115917); y con rebinding, un GET con ella.
+ * venía vLLM hasta la 0.32 (CVE-2026-115917); con rebinding, un GET con ella; y
+ * un navegador tan viejo que no manda `Origin` en un formulario (Internet
+ * Explorer 11, Firefox anterior a la 70), igual que hasta la 1.2.10.
  *
  * Para lo que quede, VARIABLE_CUALQUIER_ORIGEN.
  */
@@ -110,6 +112,9 @@ export function procedenciaAjena(metodo: string | undefined, cabeceras: Incoming
     quien = host === null ? "a client with an unreadable Host" : `a client that calls this gateway ${host.hostname}`;
   }
   if (quien === null) return null;
-  const rebinding = hostAjeno && (origen === "null" || (host !== null && origen === `http://${host.host}`));
+  // No basta con mirar si el Origin y el Host son el mismo nombre: con dos subdominios, la página está en
+  // uno y el otro pasa a apuntar aquí con el permiso previo ya contestado por el atacante. Una página https
+  // no puede llamar por http a un nombre público, así que un túnel con web https y clave sigue pasando.
+  const rebinding = hostAjeno && origen !== undefined && paginaAjena(origen) && (origen === "null" || /^http:/i.test(origen));
   return !rebinding && traeClave(metodo, cabeceras) ? null : quien;
 }

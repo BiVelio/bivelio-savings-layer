@@ -44,6 +44,14 @@ describe.skipIf(process.platform === "win32")("bvsala skill --project y los enla
     expect(r.texto).toContain(`it goes through a symbolic link that leaves this project, to ${join(fuera, "suyo.txt")}`);
   });
 
+  it("⛔ un enlace que da vueltas sobre sí mismo: una frase, no un volcado de error", async () => {
+    symlinkSync("AGENTS.md", join(repo, "AGENTS.md"));
+    const r = await skill(["--codex", "--project"]);
+    expect(r.code).toBe(1);
+    expect(r.texto).toContain("its symbolic links go round in circles");
+    expect(r.texto).not.toMatch(/\n\s+at /);
+  });
+
   it("⛔ un enlace roto tampoco crea el fichero al otro lado", async () => {
     symlinkSync(join(fuera, "nuevo.txt"), join(repo, "AGENTS.md"));
     const r = await skill(["--codex", "--project"]);
