@@ -4,6 +4,9 @@ import { wrapLanguageModel } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { savingsMiddleware } from "@bivelio/savings-layer/ai-sdk";
 
+// Several users? Say whose request each one is, or they all share one cache. The layer keeps
+// out of it the questions that look personal, but it goes by their words and can miss some:
+//   generateText({ ..., providerOptions: { bivelio: { context: { tenantId, sessionId } } } })
 export const savings = savingsMiddleware({
   // OPEN CORE: no license needed. With no BiVelio keys set, the layer runs free and sends nothing
   // to BiVelio. UnTwice Cloud (optional): set BIVELIO_LICENSE_KEY and BIVELIO_SERVICE_KEY and usage

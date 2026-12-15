@@ -3,6 +3,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { anthropicSavings } from "@bivelio/savings-layer/anthropic-sdk";
 
+// Several users? Say whose request each one is, or they all share one cache. The layer keeps
+// out of it the questions that look personal, but it goes by their words and can miss some:
+//   anthropicSavings({ ..., context: ({ body, requestOptions }) => ({ tenantId, sessionId }) })
 export const claudeSavings = anthropicSavings({
   // OPEN CORE: no license needed. With no BiVelio keys set, the layer runs free and sends nothing
   // to BiVelio. UnTwice Cloud (optional): set BIVELIO_LICENSE_KEY and BIVELIO_SERVICE_KEY and usage

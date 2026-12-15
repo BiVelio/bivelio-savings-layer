@@ -2,6 +2,9 @@
 // request. The exact cache lives in this instance, so do not create one per request.
 import { AnthropicProvider, createSavingsLayer } from "@bivelio/savings-layer";
 
+// Several users? Say whose request each one is, or they all share one cache. The layer keeps
+// out of it the questions that look personal, but it goes by their words and can miss some:
+//   layer.generate({ ..., context: { tenantId, sessionId } })
 // Your provider. LLM traffic goes straight to it: the layer is not a proxy.
 export const layer = createSavingsLayer({
   provider: new AnthropicProvider({ apiKey: process.env.ANTHROPIC_API_KEY }),

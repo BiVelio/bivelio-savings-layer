@@ -2,6 +2,9 @@ import express from "express";
 import { OpenAICompatibleProvider, createSavingsLayer } from "@bivelio/savings-layer";
 
 // Created once, at startup, not inside the handler: the exact cache lives in this instance.
+// Several users? Say whose request each one is, or they all share one cache. The layer keeps
+// out of it the questions that look personal, but it goes by their words and can miss some:
+//   layer.generate({ ..., context: { tenantId, sessionId } })
 const layer = createSavingsLayer({
   provider: new OpenAICompatibleProvider({ baseUrl: "https://api.openai.com/v1", apiKey: process.env.OPENAI_API_KEY }),
   // OPEN CORE: no license needed. With no BiVelio keys set, the layer runs free and sends nothing

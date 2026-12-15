@@ -304,7 +304,11 @@ What the file can and cannot do:
 With `BVSALA_GATEWAY_COALESCE=1` (off by default), a read-inference request
 (`messages`, `chat/completions`, `responses` or `embeddings`) identical to
 another one still in flight does not travel: it receives the replica. Batches,
-administration and unknown routes always run separately. The line carries
+administration and unknown routes always run separately. Identical means the same
+path, body and credentials: the gateway does not look at what the question says. If
+several users reach it through one API key, leave this off, or put each user's opaque
+id in the body (`user` or `safety_identifier` on OpenAI, `metadata.user_id` on
+Anthropic), so that two people's requests are never identical. The line carries
 `· COALESCED (call avoided)`. It is followed by `· by reference: floor $… (cache
 read price, …)` when it is valued with the counter of the request that did
 travel —at the cache-read price, without premiums and with the output only if

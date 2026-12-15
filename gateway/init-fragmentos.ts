@@ -95,6 +95,28 @@ const OPCIONES = [
   "serviceAccountKey: process.env.BIVELIO_SERVICE_KEY || undefined,",
 ];
 
+/**
+ * GW-1 (2026-12-15) · quien copia esto suele estar montando un servidor con varios
+ * usuarios, y sin contexto todos comparten caché: lo que la capa aparta por su
+ * cuenta es solo lo que SUENA personal. Va como comentario porque de dónde sale la
+ * sesión solo lo sabe su código; y no va en la comprobación, que no tiene usuarios.
+ */
+const CONTEXTO_POR_USUARIO: Readonly<Record<Capa, string>> = {
+  "ai-sdk": "generateText({ ..., providerOptions: { bivelio: { context: { tenantId, sessionId } } } })",
+  mastra: "savingsProcessor({ ..., context: ({ requestContext }) => ({ tenantId, sessionId }) })",
+  langchain: "savingsAgentMiddleware({ ..., context: (request) => ({ tenantId, sessionId }) })",
+  "anthropic-sdk": "anthropicSavings({ ..., context: ({ body, requestOptions }) => ({ tenantId, sessionId }) })",
+  sdk: "layer.generate({ ..., context: { tenantId, sessionId } })",
+};
+
+function avisoDeVariosUsuarios(capa: Capa): string[] {
+  return [
+    "// Several users? Say whose request each one is, or they all share one cache. The layer keeps",
+    "// out of it the questions that look personal, but it goes by their words and can miss some:",
+    `//   ${CONTEXTO_POR_USUARIO[capa]}`,
+  ];
+}
+
 /** Lo que la comprobación añade a las opciones de un adaptador para ver su informe. */
 const AL_INFORMAR = [
   "onReport: (report) => {",
@@ -551,6 +573,7 @@ export function cableado(capa: Capa, proveedor: Proveedor, extra: readonly strin
     "// request. The exact cache lives in this instance, so do not create one per request.",
     ...r.imports,
     "",
+    ...avisoDeVariosUsuarios(capa),
     ...r.construir(extra, true),
     "",
   ].join("\n");
@@ -742,6 +765,7 @@ export function usoExpress(capa: Capa, proveedor: Proveedor, extra: readonly str
     ...unirImports([...r.imports, ...r.importsDeUso]),
     "",
     "// Created once, at startup, not inside the handler: the exact cache lives in this instance.",
+    ...avisoDeVariosUsuarios(capa),
     ...r.construir(extra, false),
     "",
     "const app = express();",
