@@ -1,3 +1,5 @@
+import { join } from "node:path";
+
 import { describe, it, expect } from "vitest";
 
 import {
@@ -111,6 +113,31 @@ describe("resolverBinarioWindows — .exe directo; el shim .cmd de npm se detect
   it("PATH vacío o binario ausente → no-encontrado", () => {
     expect(resolverBinarioWindows("claude", { path: "", existe: () => true }).tipo).toBe("no-encontrado");
     expect(resolverBinarioWindows("claude", { path: "C:\\x;C:\\y", existe: () => false }).tipo).toBe("no-encontrado");
+  });
+
+  // GW-8 · «no-encontrado» ya no sigue con el nombre a secas: lo que así encontraba Windows hay que encontrarlo aquí.
+  it("una carpeta del PATH entre comillas vale, también con `;` dentro, como en Windows", () => {
+    const path = `C:\\x;"C:\\Archivos de programa\\a;b";'C:\\otra'`;
+    for (const carpeta of ["a;b", "otra"]) {
+      const r = resolverBinarioWindows("claude", { path, existe: (ruta) => ruta.endsWith(join(carpeta, "claude.exe")) });
+      expect(r.tipo, carpeta).toBe("exe");
+      expect((r as { ruta: string }).ruta).not.toMatch(/["']/);
+    }
+  });
+
+  it.each([";C:\\x", ";C:\\x;C:\\y", ";;C:\\x", "C:\\y;;C:\\x;", ';"C:\\x"'])("⛔ un PATH con `;` de más no pierde ninguna carpeta: %s", (path) => {
+    const r = resolverBinarioWindows("claude", { path, existe: (ruta) => ruta === join("C:\\x", "claude.exe") });
+    expect(r).toEqual({ tipo: "exe", ruta: join("C:\\x", "claude.exe") });
+  });
+
+  it("un alias de la Microsoft Store (existsSync dice que no; lstat, que sí) vale, pero detrás de un .exe y de un shim", () => {
+    const esAlias = existeDe(["WindowsApps/codex.exe"]);
+    const path = "C:\\WindowsApps;C:\\npm";
+    const solo = resolverBinarioWindows("codex", { path, existe: () => false, esAlias });
+    expect(solo.tipo === "exe" && solo.ruta.endsWith("codex.exe")).toBe(true);
+    const conExe = resolverBinarioWindows("codex", { path, existe: existeDe(["npm/codex.exe"]), esAlias });
+    expect(conExe.tipo === "exe" && conExe.ruta.includes("npm")).toBe(true);
+    expect(resolverBinarioWindows("codex", { path, existe: existeDe(["npm/codex.cmd"]), esAlias }).tipo).toBe("solo-shim");
   });
 });
 

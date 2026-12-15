@@ -13,8 +13,11 @@ import {
   arrancarGateway,
   instalarRedDeSeguridad,
   leerTimeoutDeUpstream,
+  leerTopeDeCuerpo,
   TIMEOUT_UPSTREAM_POR_DEFECTO_MS,
+  TOPE_DE_CUERPO_POR_DEFECTO_MB,
   VARIABLE_TIMEOUT_UPSTREAM,
+  VARIABLE_TOPE_DE_CUERPO,
   type GatewayArrancado,
 } from "./servidor.js";
 import { resumenDeDegradaciones } from "./degradacion.js";
@@ -31,6 +34,7 @@ import {
   envoltorioDe,
   esTerminalConEnvoltorio,
   impedimentoDeEnvoltorio,
+  mensajeDeTerminalAusente,
   modoAuthCodex,
   resolverBinarioWindows,
   TERMINALES_CON_ENVOLTORIO,
@@ -54,6 +58,7 @@ import {
 } from "./textos-publicos.js";
 import { leerEnrolamiento, planDeAnillo2, upstreamEsLaCaptura } from "./anillo2.js";
 import { VARIABLE_CALLAR_AVISO_DE_NODE, avisoDeNode } from "./node-sin-arreglo.js";
+import { VARIABLE_CUALQUIER_ORIGEN } from "./procedencia.js";
 import { flagDeUpstream, resolverUpstream } from "./upstream.js";
 import { connect } from "node:net";
 
@@ -76,7 +81,7 @@ function puertoEscucha(puerto: number, msTope = 300): Promise<boolean> {
 }
 import { doctor } from "./doctor.js";
 import { conFicheros, detectar, escribirConPermiso, jsonDelPlan, leerArgumentosDeInit, planear, textoDelPlan } from "./init.js";
-import { instalarAgentsMd, instalarSkill } from "./skill.js";
+import { destinoReal, instalarAgentsMd, instalarSkill } from "./skill.js";
 import { soportaZstd } from "./medidor.js";
 import { BV_SALA_VERSION } from "../src/index.js";
 import { EMBEDDED_PUBLIC_KEY } from "../src/license/index.js";
@@ -181,7 +186,8 @@ Commands:
                          With --codex, the same discipline as a marked block in AGENTS.md
                          (~/.codex; with --project, ./AGENTS.md) — Codex has no skills and
                          AGENTS.md is always active. Its effect is measured by the gateway,
-                         not promised.
+                         not promised. --project does not write through a symbolic link that
+                         leaves the project.
   mcp [--gateway URL | --port N]
                          A read-only MCP server on stdio for your MCP client (Claude Code, Codex,
                          an IDE): the local gateway's status, cost per session and tool-output
@@ -233,6 +239,17 @@ with a warning that names it, and the flag keeps its default):
                          "upstream timed out after N s" (before 1.2.9 Node's 300 s applied and it
                          read "upstream unreachable"). A stream that keeps sending data, pings
                          included, is never cut by it.
+  ${VARIABLE_TOPE_DE_CUERPO}
+                         The largest request body the gateway accepts, in megabytes. Default
+                         ${TOPE_DE_CUERPO_POR_DEFECTO_MB}, above the largest single request of Anthropic, OpenAI and Gemini; 0
+                         removes the limit. A larger one gets a 413 and is not read any further.
+  ${VARIABLE_CUALQUIER_ORIGEN}
+                         =1 also forwards requests that come from a web page on the internet, or
+                         that call the gateway by a public host name, without a provider key. Off
+                         by default: they get a 403. A page that sends any key, even an invented
+                         one, gets through if the provider's own CORS allows every site, as vLLM
+                         before 0.32 does. Terminals, SDKs, editors, desktop apps, containers and
+                         pages on this machine do not need it.
   BVSALA_GATEWAY_COALESCE  =1 enables duplicate-request coalescing (experimental).
   BVSALA_GATEWAY_USAGE_INJECT
                          =1 adds stream_options.include_usage to streamed /v1/chat/completions
@@ -486,6 +503,7 @@ if (comando === "skill") {
       leer: (ruta: string) => readFileSync(ruta, "utf8"),
       escribir: (ruta: string, contenido: string) => writeFileSync(ruta, contenido),
       crearDir: (ruta: string) => mkdirSync(ruta, { recursive: true }),
+      real: destinoReal,
     },
   };
   // --codex: la misma disciplina como bloque marcado de AGENTS.md (Codex no
@@ -539,6 +557,9 @@ function lanzarSinGateway(terminal: typeof comando, args: string[]): Promise<nev
           "launch it safely with arguments (CVE-2024-27980). Install it with its native installer " +
           `(which leaves a ${bin}.exe on the PATH) or use the manual recipe in ${GUIA_WINDOWS}`,
       );
+      process.exit(127);
+    } else {
+      console.error(mensajeDeTerminalAusente(terminal, bin));
       process.exit(127);
     }
   }
@@ -610,6 +631,13 @@ if (!up.ok) {
 const timeoutUpstream = leerTimeoutDeUpstream(process.env[VARIABLE_TIMEOUT_UPSTREAM]);
 if (!timeoutUpstream.ok) {
   console.error(timeoutUpstream.error);
+  process.exit(1);
+}
+
+// Lo mismo con el tope del cuerpo de una petición (GW-4).
+const topeDeCuerpo = leerTopeDeCuerpo(process.env[VARIABLE_TOPE_DE_CUERPO]);
+if (!topeDeCuerpo.ok) {
+  console.error(topeDeCuerpo.error);
   process.exit(1);
 }
 
@@ -760,6 +788,8 @@ try {
     // situar un corte en el tiempo leyendo el log.
     horaEnElLog: true,
     upstreamTimeoutMs: timeoutUpstream.ms,
+    topeDeCuerpo: topeDeCuerpo.bytes,
+    cualquierOrigen: process.env[VARIABLE_CUALQUIER_ORIGEN] === "1",
     ...(encadenadoPorElAnillo2 ? { respaldoDeCaptura: { directo: directoSinEncadenar } } : {}),
     ...(process.env.BVSALA_GATEWAY_COALESCE === "1" ? { coalescer: true } : {}),
     // Opt-in: pedir el usage por los clientes de Chat Completions que no lo
@@ -1034,6 +1064,10 @@ if (envoltorio && esEnvoltorio) {
           "launch it safely with arguments (CVE-2024-27980). Install it with its native installer " +
           `(which leaves a ${final.bin}.exe on the PATH) or use the manual recipe in ${GUIA_WINDOWS}`,
       );
+      await arranque.cerrar();
+      process.exit(127);
+    } else {
+      console.error(mensajeDeTerminalAusente(comando, final.bin));
       await arranque.cerrar();
       process.exit(127);
     }

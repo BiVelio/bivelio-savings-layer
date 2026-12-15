@@ -233,6 +233,8 @@ other lines mean:
 | `[gateway] POST /v1/v1/messages → 404` | the base URL has one `/v1` **too many** for that terminal | remove the `/v1` |
 | `[gateway] POST /messages → 404` | the base URL is **missing** `/v1` (the SDK only appends `/messages`) | add the `/v1` |
 | `[gateway] POST /v1/messages → 402 (license expired)` | the license expired, was revoked or the org is blocked: NEW requests are refused (the ones in flight finished) | renew in Account, or unset the keys and relaunch, free; the terminal shows the reason |
+| `[gateway] POST /v1/messages → 403 (it comes from …; nothing was sent upstream; …)` | the request comes from a web page on the internet, or calls the gateway by a public host name, and carries no provider key in its headers. A page that sends any key, even an invented one, is forwarded if the provider's own CORS allows every site, as vLLM before 0.32 does: upgrade it or set its `--allowed-origins`. Terminals, SDKs, editors, desktop apps, containers, your local network and pages served from this machine pass as always, and so does a tunnel, a reverse proxy or a web app when the request carries your provider key | if it is yours, start the gateway with `BVSALA_GATEWAY_ALLOW_ANY_ORIGIN=1` |
+| `[gateway] POST /v1/messages → 413 (request body over 2200 MB; …)` | the request body is larger than the gateway holds in memory. The default is above the largest single request Anthropic, OpenAI and Gemini document (read on 2026-12-15) | `BVSALA_GATEWAY_MAX_BODY_MB`, in megabytes; `0` removes the limit |
 | nothing at all | the terminal is not pointed at the gateway (config not read, env overridden by config, another port) | check the pitfall in its guide |
 | `[gateway] GET / → 404 (the provider's answer: this gateway is running; …)` | you opened the gateway's root: it forwards `/` to the provider (Ollama answers "Ollama is running" there), and most providers answer it with an error: Anthropic and Gemini 404, OpenAI 421, DeepSeek 401. With any 4xx there the response carries an `x-bvsala-gateway` header saying so | nothing; the gateway's own status is at `/_bvsala/v1/status` |
 
@@ -373,7 +375,9 @@ And one hard condition: the terminal must be installed with its **native
 installer** (a `claude.exe` / `codex.exe` on the PATH — Claude Code, Codex, Goose
 and Qwen Code have one [V]). The `.cmd` shim that `npm i -g <terminal>` leaves
 cannot be launched safely with arguments (CVE-2024-27980) and `bvsala` refuses
-with a guide instead of failing with a mute ENOENT. opencode, Kilo and Copilot
+with a guide instead of failing with a mute ENOENT. A terminal that is not on the
+PATH is not launched either, not even when the current folder holds a file with
+its name: `could not launch …`, exit code 127. opencode, Kilo and Copilot
 CLI are also installed through npm: on Windows, use their native binary (GitHub
 releases, winget or scoop) **[I: not validated on Windows]**. Aider is installed
 with pip, which leaves an `aider.exe`.
