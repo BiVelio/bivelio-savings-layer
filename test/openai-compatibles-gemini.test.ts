@@ -1,11 +1,11 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { afterEach, describe, it, expect, beforeEach, vi } from "vitest";
 
 import { OpenAICompatibleProvider } from "../src/providers/openai-compatible.js";
 import { createSavingsLayer } from "../src/pipeline/create.js";
 import { InMemoryExactCache } from "../src/cache/exact.js";
 import { canonicalize } from "../src/canonicalization/canonicalize.js";
 import { buildExactKey, buildInflightKey } from "../src/canonicalization/keys.js";
-import { CATALOGO } from "../src/pricing/catalogo.js";
+import { CATALOGO, PRECIOS_AL_DIA } from "../src/pricing/catalogo.js";
 import { reiniciarAvisos } from "../src/util/warn-once.js";
 import { esParadaDeFiltro, normalizarParada } from "../src/providers/parada-de-filtro.js";
 import { salidaOculta } from "../src/providers/salida-oculta.js";
@@ -120,6 +120,19 @@ async function consumir(flujo: AsyncIterable<{ type: string }>): Promise<Savings
 }
 
 beforeEach(() => reiniciarAvisos());
+
+/**
+ * `CATALOGO[k]` es el precio del día PRECIOS_AL_DIA (la versión del catálogo), y
+ * la capa tarifa al día de la PETICIÓN. Los tests que comparan con la fila ponen
+ * el reloj (solo `Date`) en ese día: con el reloj real, desde el 2027-01-01
+ * gemini-3.8-flash cobra su tramo de 2027 y la comparación fallaba en todas las
+ * ramas sin que nada hubiera cambiado.
+ */
+function relojEnElDiaDelCatalogo(): void {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(Date.parse(`${PRECIOS_AL_DIA}T12:00:00Z`));
+}
+afterEach(() => vi.useRealTimers());
 
 // ── 1 · prompt_cache_key solo al API de OpenAI ─────────────────────────────
 
@@ -315,6 +328,7 @@ describe("2 · `content_filter: <motivo>` es una negativa", () => {
   });
 
   it("Google no documenta que no la cobre: se mide con su usage, como cualquier llamada", async () => {
+    relojEnElDiaDelCatalogo();
     const s = servidor(() => ({ json: NEGATIVA_GEMINI_JSON }));
     const r = await capa(new OpenAICompatibleProvider({ baseUrl: GEMINI, fetchImpl: s.fetchImpl })).generate(PETICION_GEMINI);
     const precio = CATALOGO["gemini-3.8-flash"]!;
@@ -369,6 +383,7 @@ describe("3 · la salida facturada incluye el pensamiento que solo está en `tot
   });
 
   it("el informe de la capa cobra el pensamiento a tarifa de salida", async () => {
+    relojEnElDiaDelCatalogo();
     const s = servidor(() => ok(USO_GEMINI));
     const r = await capa(new OpenAICompatibleProvider({ baseUrl: GEMINI, fetchImpl: s.fetchImpl })).generate(PETICION_GEMINI);
     const precio = CATALOGO["gemini-3.8-flash"]!;

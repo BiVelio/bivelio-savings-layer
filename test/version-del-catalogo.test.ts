@@ -18,7 +18,7 @@ import {
   primaDeEscrituraAutomatica,
 } from "../src/pricing/primas.js";
 import { IGNORA_TEMPERATURA, NOMBRE_DE_RAZONAMIENTO, RAZONA_POR_FILA } from "../src/pricing/razonamiento.js";
-import { TARIFAS_DE_TIER } from "../src/pricing/tarifas-de-tier.js";
+import { TARIFAS_DE_TIER, TARIFAS_DE_TIER_ANTERIORES } from "../src/pricing/tarifas-de-tier.js";
 
 /**
  * LA VERSIÓN DEL CATÁLOGO CAMBIA CADA VEZ QUE CAMBIA SU CONTENIDO.
@@ -44,9 +44,11 @@ import { TARIFAS_DE_TIER } from "../src/pricing/tarifas-de-tier.js";
  *     tres funciones para cada fila de CATALOGO y de las tarifas de tier. Se
  *     evalúan en vez de leer el código: lo que importa es qué prima recibe cada
  *     modelo, no cómo está escrito el `if`.
- *   · TARIFAS_DE_TIER entera, con `fuente`, `consultado` y `vigenteHasta`: son
- *     las cifras del ahorro de Flex/Batch/Priority y su `consultado` viaja a la
- *     salida como `pricesCheckedOn`.
+ *   · TARIFAS_DE_TIER entera, con `fuente`, `consultado`, `vigenteDesde` y
+ *     `vigenteHasta`: son las cifras del ahorro de Flex/Batch/Priority y su
+ *     `consultado` viaja a la salida como `pricesCheckedOn`. Y, desde el
+ *     2026-12-15, TARIFAS_DE_TIER_ANTERIORES: las filas de tier que una nueva
+ *     relevó siguen valorando las peticiones de sus días.
  *   · La clasificación de razonamiento (RAZONA_POR_FILA, IGNORA_TEMPERATURA y
  *     los patrones de nombre): decide si la salida de una repetición se
  *     acredita, o sea la base de la comisión por referencia.
@@ -111,6 +113,9 @@ function contenidoVersionado(): unknown {
       ),
     },
     tarifasDeTier: TARIFAS_DE_TIER,
+    // Ausente mientras no haya ninguna (como `porLongitud`): las huellas de las
+    // versiones que no las conocían siguen saliendo iguales.
+    tarifasDeTierAnteriores: Object.keys(TARIFAS_DE_TIER_ANTERIORES).length > 0 ? TARIFAS_DE_TIER_ANTERIORES : undefined,
     razonamiento: {
       porFila: RAZONA_POR_FILA,
       ignoraTemperatura: IGNORA_TEMPERATURA,

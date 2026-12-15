@@ -27,6 +27,16 @@ export interface OpcionesCanal {
   fetchImpl?: typeof fetch;
   log?: (linea: string) => void;
   /**
+   * Por dónde salen las líneas que el usuario NO puede perderse: las palancas
+   * apagadas por un canal caído con una licencia de pago (fail-closed), la clave
+   * que dejó de valer (401) y la vuelta tras cualquiera de las dos (dicha como
+   * es: {@link lineaDeVuelta}). En el gateway es su `warn` (stderr), que los
+   * envoltorios NO silencian:
+   * por `log` no se veían sin BVSALA_GATEWAY_LOG=1 (paquete-H3, 15-12-2026).
+   * Una vez por caída, nunca una por petición. Sin ella, van por `log`.
+   */
+  avisar?: (linea: string) => void;
+  /**
    * ¿Las palancas cuelgan ahora de esta lista? (1.2.4) Sí con una licencia de
    * PAGO, como en la 1.2.3; no con Medir, que las concede localmente como sin
    * claves. Solo elige la línea que se escribe cuando el canal se cierra. Sin
@@ -84,6 +94,7 @@ export class CanalDeEntitlements {
   private readonly ttlMs: number;
   private readonly fetchImpl: typeof fetch;
   private readonly log: (l: string) => void;
+  private readonly avisar: (l: string) => void;
   private readonly palancasDependen: () => boolean;
 
   private features = new Set<string>();
@@ -91,6 +102,8 @@ export class CanalDeEntitlements {
   private validoHasta = 0;
   private enVuelo: Promise<void> | null = null;
   private avisado = false;
+  /** El último cierre salió por `avisar`: la vuelta a la normalidad también se dice por ahí. */
+  private avisadoPorAviso = false;
 
   constructor(opts: OpcionesCanal) {
     this.url = opts.url;
@@ -98,6 +111,7 @@ export class CanalDeEntitlements {
     this.ttlMs = opts.ttlMs ?? TTL_POR_DEFECTO_MS;
     this.fetchImpl = opts.fetchImpl ?? fetch;
     this.log = opts.log ?? (() => {});
+    this.avisar = opts.avisar ?? this.log;
     this.palancasDependen = opts.palancasDependen ?? (() => true);
     // Primer refresco en el arranque, sin bloquear a nadie.
     void this.refrescar();
@@ -168,6 +182,14 @@ export class CanalDeEntitlements {
         ? Math.min(json.refreshAfterSeconds * 1000, this.ttlMs)
         : this.ttlMs;
       this.validoHasta = Date.now() + refresco;
+      if (this.avisadoPorAviso) {
+        // Quien leyó «disabled» por stderr tiene que leer también que volvió:
+        // si no, se queda creyendo que la sesión entera corre sin palancas.
+        // Pero «back to normal» solo si es verdad (lineaDeVuelta).
+        const vuelta = lineaDeVuelta(this.razonDeBloqueo, this.features.size, this.palancasDependen());
+        if (vuelta !== null) this.avisar(vuelta);
+        this.avisadoPorAviso = false;
+      }
       this.avisado = false;
     } catch (err) {
       this.cerrar(String(err));
@@ -187,12 +209,47 @@ export class CanalDeEntitlements {
     this.validoHasta = Date.now() + Math.min(60_000, this.ttlMs);
     if (!this.avisado) {
       this.avisado = true;
-      this.log(
+      // Por `avisar` (stderr, visible en los envoltorios) lo que cambia lo que
+      // el usuario obtiene o le pide hacer algo: las palancas apagadas con una
+      // licencia de pago, o la clave que ya no vale (401, `linea`). Con Medir y
+      // la nube caída no se pierde nada (las palancas se conceden aquí): esa
+      // línea sigue en `log`, sin pintar encima del terminal.
+      const importa = linea !== undefined || this.palancasDependen();
+      (importa ? this.avisar : this.log)(
         linea ??
           (this.palancasDependen()
             ? `[gateway] entitlements unavailable (${motivo}) — savings features disabled (fail-closed); traffic keeps flowing`
             : `[gateway] entitlements unavailable (${motivo}) — the organization status could not be refreshed; the free Measure license keeps the levers working and traffic keeps flowing`),
       );
+      this.avisadoPorAviso = importa;
     }
   }
+}
+
+/** La vuelta tras un cierre avisado: el canal respondió bien otra vez y todo vuelve a ser como antes. */
+export const LINEA_CANAL_DE_VUELTA =
+  "[gateway] entitlements available again (your organization's license channel answers): back to normal from the next request";
+
+/** La vuelta cuando el canal responde, pero la lista que trae no enciende ninguna palanca. */
+export const LINEA_CANAL_SIN_FEATURES =
+  "[gateway] entitlements available again (your organization's license channel answers), but it grants no savings features: the levers stay off; traffic keeps flowing";
+
+/**
+ * Qué decir cuando el canal vuelve a responder (un 200 con la forma buena)
+ * tras un cierre que se avisó por `avisar`. «back to normal» SOLO si lo es:
+ *
+ *   · `reason` presente (org bloqueada, licencia revocada o caducada): ninguna
+ *     línea aquí. Lo dice la transición de licencia del gateway, con su propia
+ *     línea y su 402, en la siguiente petición; decir «back to normal» antes
+ *     sería mentir.
+ *   · la lista llega vacía y las palancas cuelgan de ella (licencia de pago):
+ *     {@link LINEA_CANAL_SIN_FEATURES}, porque siguen apagadas.
+ *   · si no, {@link LINEA_CANAL_DE_VUELTA}. Con Medir las palancas no cuelgan
+ *     de la lista: una lista vacía tras un 401 es la normalidad (vuelve el
+ *     reporte).
+ */
+export function lineaDeVuelta(razonDeBloqueo: string | null, features: number, palancasDependen: boolean): string | null {
+  if (razonDeBloqueo !== null) return null;
+  if (features === 0 && palancasDependen) return LINEA_CANAL_SIN_FEATURES;
+  return LINEA_CANAL_DE_VUELTA;
 }

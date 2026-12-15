@@ -5,6 +5,7 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { normalizarBanderasDelGateway } from "./banderas.js";
 import { describirEstadoDeElision } from "./palanca.js";
 import { describirEstadoDeEsfuerzo } from "./esfuerzo.js";
 import { describirEstadoDeHermano } from "./hermano.js";
@@ -41,6 +42,7 @@ import {
   FRASE_DEPENDENCIA_GATEWAY,
   FRASE_LA_CLAVE_SOLO_ANADE_GATEWAY,
   FRASE_PALANCAS_GATEWAY,
+  GUIA_WINDOWS,
   LINEA_MODO_COMUNITARIO,
   LINEA_PALANCAS_SOLO_OBSERVAR,
   LINEA_SOMBRA_SIN_CLAVE,
@@ -77,7 +79,7 @@ import { instalarAgentsMd, instalarSkill } from "./skill.js";
 import { soportaZstd } from "./medidor.js";
 import { BV_SALA_VERSION } from "../src/index.js";
 import { EMBEDDED_PUBLIC_KEY } from "../src/license/index.js";
-import { tienePrecioDeCatalogo } from "../src/pricing/catalogo.js";
+import { filaDeCatalogo } from "../src/pricing/catalogo.js";
 import { avisosDePreciosDelUsuario } from "../src/pricing/precios-del-usuario.js";
 
 /**
@@ -209,7 +211,8 @@ Commands:
 
   The Spanish spellings --puerto, --proyecto and --forzar were removed in 0.5: they now
   fail with an error that names the English flag.
-Environment:
+Environment (on/off flags take 1/0, true/false, yes/no or on/off; any other value is ignored,
+with a warning that names it, and the flag keeps its default):
   BIVELIO_SERVICE_KEY    Service key (bvk_…): OPTIONAL. It only adds the cloud: it identifies your
                          organization, collects its license (renewed by itself) and sends usage
                          to your dashboard. With the free Measure license it switches no lever
@@ -347,6 +350,16 @@ const retirados = retiredNameErrors(esEnvoltorio ? [] : resto, process.env, {
 if (retirados.length > 0) {
   for (const error of retirados) console.error(error);
   process.exit(1);
+}
+// paquete-H2 · las banderas de sí o no (BVSALA_GATEWAY_OBSERVE_ONLY,
+// _ELISION, _COALESCE…) aceptan 1/0, true/false, yes/no y on/off, y quedan
+// en «1»/«0» para todo lo que las lee después. Un valor que no se entiende se
+// ignora (rige el de por defecto) y se dice aquí, una vez, por stderr: antes
+// `OBSERVE_ONLY=true` no observaba nada y `ELISION=off` no apagaba nada, sin
+// una palabra (gateway/banderas.ts). Solo donde se leen: el gateway y los
+// envoltorios, como la verja de nombres retirados de arriba.
+if (esEnvoltorio || comando === "gateway") {
+  for (const aviso of normalizarBanderasDelGateway(process.env)) console.error(aviso);
 }
 // A2-16 · un flag que `gateway` o `doctor` no conocen es un error, no un ajuste
 // por defecto en silencio (`--upsteam openai` arrancaba contra Anthropic).
@@ -520,7 +533,7 @@ function lanzarSinGateway(terminal: typeof comando, args: string[]): Promise<nev
       console.error(
         `[bvsala ${terminal}] \`${bin}\` is installed as an npm shim (${resuelto.ruta}) and Windows cannot ` +
           "launch it safely with arguments (CVE-2024-27980). Install it with its native installer " +
-          `(which leaves a ${bin}.exe on the PATH) or use the manual recipe in docs/terminales/.`,
+          `(which leaves a ${bin}.exe on the PATH) or use the manual recipe in ${GUIA_WINDOWS}`,
       );
       process.exit(127);
     }
@@ -819,7 +832,10 @@ if (cartelCorto) {
 // un fichero roto solo se veía al llegar la primera petición de un modelo sin
 // fila. Por stderr: son cifras del usuario, no precios verificados, y un
 // fichero ilegible es un aviso. Sin la variable no imprime nada.
-for (const l of avisosDePreciosDelUsuario((id) => tienePrecioDeCatalogo(id))) console.error(l);
+// Un id que el catálogo conoce pero que hoy no tiene precio (una fila retirada,
+// como gemini-3.7-flash desde el 2027-01-01) sale como IGNORADO, no como «priced
+// by you»: `precioDeLista` no mira el fichero para un id con clave.
+for (const l of avisosDePreciosDelUsuario((id) => filaDeCatalogo(id))) console.error(l);
 if (verboso && timeoutUpstream.ms !== TIMEOUT_UPSTREAM_POR_DEFECTO_MS) {
   salida(`[bvsala gateway] upstream timeout: ${timeoutUpstream.ms} ms (${VARIABLE_TIMEOUT_UPSTREAM}; default ${TIMEOUT_UPSTREAM_POR_DEFECTO_MS})`);
 }
@@ -975,7 +991,7 @@ if (envoltorio && esEnvoltorio) {
       console.error(
         `[bvsala ${comando}] \`${final.bin}\` is installed as an npm shim (${resuelto.ruta}) and Windows cannot ` +
           "launch it safely with arguments (CVE-2024-27980). Install it with its native installer " +
-          `(which leaves a ${final.bin}.exe on the PATH) or use the manual recipe in docs/terminales/.`,
+          `(which leaves a ${final.bin}.exe on the PATH) or use the manual recipe in ${GUIA_WINDOWS}`,
       );
       await arranque.cerrar();
       process.exit(127);

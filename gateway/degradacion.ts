@@ -34,6 +34,7 @@
 
 import type { UsoSse } from "./medidor.js";
 import { declaraHerramientaDeServidor, visitarMarcasDeCache } from "./tarifa.js";
+import { GUIA_GARANTIAS } from "./textos-publicos.js";
 
 export type TipoDeDegradacion = "cacheIgnorada" | "ttlAcortado" | "busquedaApagada";
 
@@ -236,6 +237,6 @@ export function resumenDeDegradaciones(c: Readonly<Record<TipoDeDegradacion, num
   if (partes.length === 0) return null;
   return (
     `[bvsala gateway] degraded traffic in this run: ${partes.join(" · ")}. ` +
-    'What each one means and what to do: "What the gateway guarantees" in docs/terminales/README.md of the package.'
+    `What each one means and what to do: ${GUIA_GARANTIAS}`
   );
 }

@@ -508,8 +508,8 @@ describe("arrancarGateway — passthrough que mide", () => {
     expect(reg["providerCachedInputTokens"]).toBe(600);
     expect(reg["actualInputTokens"]).toBe(1000);
     expect(reg["actualOutputTokens"]).toBe(50);
-    // gpt-5.6-sol: 0.4k a 0.004 + 0.6k a 0.0004 + 0.05k a 0.02
-    expect(reg["actualCost"]).toBeCloseTo(0.0016 + 0.00024 + 0.001, 10);
+    // gpt-5.6-sol desde el 2026-12-01: 0.4k a 0.005 + 0.6k a 0.0005 + 0.05k a 0.03
+    expect(reg["actualCost"]).toBeCloseTo(0.002 + 0.0003 + 0.0015, 10);
   });
 
   it("⛔ SSE SIN content-type en …/responses (el backend de ChatGPT lo sirve así) → se mide igual", async () => {

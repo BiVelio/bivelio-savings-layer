@@ -1,6 +1,6 @@
 import * as zlib from "node:zlib";
 import { brotliCompressSync, deflateSync, gzipSync } from "node:zlib";
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 
 import {
   ObservadorSse,
@@ -28,7 +28,8 @@ import {
   type HechosDeLaGemela,
 } from "../gateway/medidor.js";
 import type { HuellaDeLaPrimaria } from "../gateway/coalescencia.js";
-import { CATALOGO } from "../src/pricing/catalogo.js";
+import { CATALOGO, PRECIOS_AL_DIA, sinPrecioDeCatalogo } from "../src/pricing/catalogo.js";
+import { RETIRADAS } from "../scripts/contraste-catalogo.js";
 
 /** Un stream SSE como el del catálogo F0 (docs/PASARELA-F0.md). */
 function streamF0(): string {
@@ -186,8 +187,8 @@ describe("ObservadorResponses — el dialecto de Codex CLI, mapeado a UsoSse", (
     const o = new ObservadorResponses();
     o.observar(streamResponses({ input_tokens: 10_000, input_tokens_details: { cached_tokens: 6_000, cache_write_tokens: 1_000 }, output_tokens: 500 }));
     const m = costeMedido("gpt-5.6-sol", o.usage()!)!;
-    // gpt-5.6-sol: in 0.004, out 0.020, cacheIn 0.0004 (catálogo)
-    expect(m.costeUsd).toBeCloseTo(3 * 0.004 + 6 * 0.0004 + 1 * 0.004 * PRIMA_ESCRITURA_CACHE + 0.5 * 0.02, 10);
+    // gpt-5.6-sol desde el 2026-12-01: in 0.005, out 0.030, cacheIn 0.0005 (catálogo 2026-12-15)
+    expect(m.costeUsd).toBeCloseTo(3 * 0.005 + 6 * 0.0005 + 1 * 0.005 * PRIMA_ESCRITURA_CACHE + 0.5 * 0.03, 10);
     expect(m.tokens.cacheEscrita1h).toBe(0);
   });
 
@@ -912,14 +913,54 @@ describe("valorarGemelaPorReferencia — el suelo, o nada", () => {
     expect(noRazona.ok && noRazona.credit.creditedOutputTokens).toBeGreaterThan(0);
   });
 
-  it("el suelo nunca excede el coste real de la primaria, en ningún modelo del catálogo con lectura documentada", () => {
+  /**
+   * El suelo frente al coste real en TODO el catálogo, el día `dia` (fijado: no
+   * el del reloj). Con el reloj real este bucle reventaba el 2027-01-01: desde
+   * ese día gemini-3.7-flash no tiene precio (retirado a propósito), `costeMedido`
+   * da null y el `!` lo pasaba a `valorarGemelaPorReferencia` como si lo tuviera.
+   * Una clave sin precio ese día solo se salta si es una RETIRADA registrada
+   * (scripts/contraste-catalogo.ts), y se dice: cualquier otra es un fallo.
+   */
+  function sueloEnTodoElCatalogo(dia: string): string[] {
+    const at = Date.parse(`${dia}T12:00:00Z`);
+    const saltadas: string[] = [];
     for (const [modelo, p] of Object.entries(CATALOGO)) {
       if (p.cachedInputPer1k === undefined) continue;
-      const m = costeMedido(modelo, uso)!;
+      const m = costeMedido(modelo, uso, at);
+      if (m === null) {
+        const sin = sinPrecioDeCatalogo(modelo, at);
+        expect(
+          sin !== undefined && RETIRADAS.some((r) => r.clave === sin.clave && r.desde <= dia),
+          `${modelo} no tiene precio el ${dia} y no es una retirada registrada`,
+        ).toBe(true);
+        saltadas.push(modelo);
+        continue;
+      }
       const v = valorarGemelaPorReferencia(modelo, m, huellaIntacta, { temperature: 0 }, GEMELA);
-      expect(v.ok, modelo).toBe(true);
-      if (v.ok) expect(sueloDeReferencia(v.credit), modelo).toBeLessThanOrEqual(m.costeUsd);
+      expect(v.ok, `${modelo} el ${dia}`).toBe(true);
+      if (v.ok) expect(sueloDeReferencia(v.credit), `${modelo} el ${dia}`).toBeLessThanOrEqual(m.costeUsd);
     }
+    return saltadas;
+  }
+
+  it("el suelo nunca excede el coste real de la primaria, en ningún modelo del catálogo con lectura documentada", () => {
+    // El día de la versión del catálogo: todas sus filas rigen ese día.
+    expect(sueloEnTodoElCatalogo(PRECIOS_AL_DIA)).toEqual([]);
+    // Y pasado el 1-ene-2027: solo se salta la retirada, y se sabe cuál.
+    expect(sueloEnTodoElCatalogo("2027-01-04")).toEqual(["gemini-3.7-flash"]);
+  });
+
+  describe("con el reloj en el 2027-01-04 (lo que verá la CI ese día)", () => {
+    afterEach(() => vi.useRealTimers());
+
+    it("los bucles sobre todo el catálogo siguen en verde: no dependen del reloj", () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(Date.parse("2027-01-04T12:00:00Z"));
+      expect(sueloEnTodoElCatalogo(PRECIOS_AL_DIA)).toEqual([]);
+      expect(sueloEnTodoElCatalogo("2027-01-04")).toEqual(["gemini-3.7-flash"]);
+      // Lo que el bucle de antes hacía con el reloj real: sin fecha, 3.7 da null ese día.
+      expect(costeMedido("gemini-3.7-flash", uso)).toBeNull();
+    });
   });
 
   it("⛔ los motivos, en orden: sin huella, suscripción, upstream no oficial, palanca, primaria fallida, cliente ido", () => {

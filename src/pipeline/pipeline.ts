@@ -1,5 +1,6 @@
 import { randomId } from "../util/id.js";
 import { avisarUnaVez, yaSeAviso } from "../util/warn-once.js";
+import { valorDeBandera } from "../util/banderas.js";
 import { isBuiltInDemoProvider } from "../providers/demo-brand.js";
 import {
   atestadoDelCable,
@@ -2078,8 +2079,8 @@ export class SavingsPipeline {
   }
 
   /**
-   * Ungated mode: an explicit `devUnlicensed` flag or `BVSALA_DEV_OPEN=1` in the
-   * environment. For local dev, CI, benchmarks, and the free web demo only.
+   * Ungated mode: an explicit `devUnlicensed` flag or `BVSALA_DEV_OPEN=1` (or
+   * true/yes/on) in the environment. For local dev, CI, benchmarks, and the free web demo only.
    */
   private devOpen(): boolean {
     // Hard-disabled in the published npm build: a public, paid package must not
@@ -2098,8 +2099,22 @@ export class SavingsPipeline {
     if (soloDemo && !isBuiltInDemoProvider(this.config.provider)) return false;
 
     if (this.config.devUnlicensed === true) return true;
-    return typeof process !== "undefined" && process.env?.BVSALA_DEV_OPEN === "1";
+    // 1/0, true/false, yes/no, on/off (src/util/banderas.ts). Un valor que no se
+    // entiende no abre nada y se dice una vez (por el portero: `silenceWarnings`
+    // lo calla): antes `=true` se leía «no» sin una palabra.
+    // `entitled()` la pregunta por cada palanca de cada petición: se interpreta
+    // una vez por valor de la variable, no en cada llamada.
+    const crudo = typeof process !== "undefined" ? process.env?.BVSALA_DEV_OPEN : undefined;
+    const leido = this.devOpenLeido;
+    if (leido !== undefined && leido.crudo === crudo) return leido.valor;
+    const { valor, aviso } = valorDeBandera("BVSALA_DEV_OPEN", crudo, false);
+    if (aviso !== null) this.avisar("bandera-BVSALA_DEV_OPEN", aviso);
+    this.devOpenLeido = { crudo, valor };
+    return valor;
   }
+
+  /** La última lectura de BVSALA_DEV_OPEN (ver devOpen()). */
+  private devOpenLeido: { crudo: string | undefined; valor: boolean } | undefined;
 
   // El MISMO portero de generate() para las superficies que no pasan por él:
   // `layer.batches` (src/batch/lotes.ts). Sin esto, los lotes serían la puerta

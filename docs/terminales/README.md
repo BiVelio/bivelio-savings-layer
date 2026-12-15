@@ -222,6 +222,7 @@ other lines mean:
 | `[gateway] POST /messages → 404` | the base URL is **missing** `/v1` (the SDK only appends `/messages`) | add the `/v1` |
 | `[gateway] POST /v1/messages → 402 (license expired)` | the license expired, was revoked or the org is blocked: NEW requests are refused (the ones in flight finished) | renew in Account, or unset the keys and relaunch, free; the terminal shows the reason |
 | nothing at all | the terminal is not pointed at the gateway (config not read, env overridden by config, another port) | check the pitfall in its guide |
+| `[gateway] GET / → 404 (the provider's answer: this gateway is running; …)` | you opened the gateway's root: it forwards `/` to the provider (Ollama answers "Ollama is running" there), and most providers answer it with an error: Anthropic and Gemini 404, OpenAI 421, DeepSeek 401. With any 4xx there the response carries an `x-bvsala-gateway` header saying so | nothing; the gateway's own status is at `/_bvsala/v1/status` |
 
 Every request the gateway forwards **without metering** leaves its own line with
 `· not metered: <reason>`, and nothing is estimated in its place. The reasons,
@@ -231,6 +232,7 @@ exactly as they are printed today:
 |---|---|---|
 | `the provider cut the answer before its final usage` | the provider cut the answer halfway: the final counter never arrived. The gateway breaks the connection with the client (it does not close it as if it had ended well), so the terminal sees the cut and can retry | nothing; the terminal's retry is metered separately |
 | `model "…" has no list price in the catalog` | a model outside the price catalog, on purpose: a price that is present and wrong is worse than none (the console warns once per model) | it is forwarded without metering. To meter it before the next release, give its price yourself: [`BVSALA_PRICES_FILE`](#a-model-the-catalogue-does-not-have-yet) |
+| `model "…" has no list price in the catalog since <day>` | a model the catalog knows, whose last published price ended that day with none after it. Today only `gemini-3.7-flash`, from 2027-01-01: Google no longer publishes its price and routes its requests to `gemini-3.8-flash` (the console warns once per model) | it is forwarded without metering, and `BVSALA_PRICES_FILE` does not apply to it (that file only prices models the catalog does not know). To keep metering, request `gemini-3.8-flash`, where Google sends it anyway |
 | `could not read the model from the request body (content-encoding: …)` | the body could not be read: unreadable JSON or a compression this Node cannot open (zstd, the one Codex uses, needs Node ≥ 22.15) | upgrade Node |
 | `the request did not ask for usage (stream_options.include_usage)` | streamed Chat Completions without `include_usage`: the provider sends no counter | add `stream_options={"include_usage": True}` to the call, or start with `BVSALA_GATEWAY_USAGE_INJECT=1` |
 | `…; usage injection skips compressed request bodies` | injection is on, but it only adds the option to uncompressed bodies | ask for it in the call |
@@ -273,7 +275,9 @@ The model id is the one in the `not metered: model "…"` line.
 What the file can and cannot do:
 
 - **The built-in catalogue always wins.** An entry for a model the catalogue
-  already prices is ignored, and `bvsala doctor` says so.
+  already prices is ignored, and `bvsala doctor` says so. So is an entry for a
+  model the catalogue knows but no longer prices (`gemini-3.7-flash` from
+  2027-01-01): the file only prices models the catalogue does not know.
 - **Exact ids only.** `my-model` does not price `my-model-mini` or a dated
   snapshot of it: a neighbouring id is another model with another price.
 - **It is your figure, and the gateway says so.** The first time a model is

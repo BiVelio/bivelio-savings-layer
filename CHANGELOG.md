@@ -8,6 +8,92 @@
   its website and account links. The PyPI project links add X and LinkedIn too. npm
   and PyPI show this with the next release.
 
+### Prices (catalogue version 2026-12-15)
+
+Read today on each provider's official pricing page; the literal rows are quoted
+next to each figure in `src/pricing/catalogo.ts` and `src/pricing/tarifas-de-tier.ts`.
+
+- **`gpt-5.6-sol` costs $5 / $0.50 cached / $30 per 1M from 2026-12-01.** Its
+  promotional price ($4 / $0.40 / $20) ended on 2026-11-30 and the row kept it,
+  so December traffic was priced below the invoice. Requests up to 2026-11-30
+  keep the promotional price. Its Flex and Batch rows ($2.50 / $0.25 / $3.125
+  cache write / $15, and the long-context tier) now continue from 2026-12-01:
+  until now they expired on 2026-11-30 and those requests stopped being credited
+  without a word. The 2026-12-01 start is inferred, not quoted: on 2026-11-19
+  the page said "GPT-5.6 Sol's promotional pricing is available until November
+  30, 2026", and on 2026-12-15 it shows $5 with no promotion; no official page
+  says the day the new price began.
+- **`gemini-4-carbon` and `gemini-4-argon` Flex: $2.00 / $10.00 / $0.10 from
+  2026-12-01**, half of their December standard price. Same silent expiry as above.
+- **`gemini-3.8-flash` and `gemini-3.6-flash` Flex: $0.75 / $3.75 / $0.075 from
+  2027-01-01**, as their pricing page already states ("$0.375 through December
+  31, 2026. $0.75 starting January 1, 2027"). Their 2026 rows ended on 2026-12-31
+  with nothing after them, so Flex would have stopped being credited on New
+  Year's Day.
+- **`gemini-3.7-flash` is not metered from 2027-01-01.** Google no longer lists
+  it on its pricing page, and its deprecations page says "`gemini-3.7-flash` is
+  no longer available in Google AI Studio; the endpoint is not shutting down and
+  automatically routes API requests to `gemini-3.8-flash`", with no price. Its
+  2026 prices ($0.75 / $3.75 / $0.075 standard, half that in Flex) still price
+  requests up to 2026-12-31. From 2027-01-01 it has none, in standard or in
+  Flex: the gateway forwards its requests `not metered` (the console says so
+  once per model), the SDK prices them at the illustrative default as
+  `estimated`, and no saving is credited. It is not priced as
+  `gemini-3.8-flash`: routing is not a published price. Until this version the
+  catalogue doubled it on 2027-01-01, from a reading of the pricing page on
+  2026-09-27 that no live official page confirms. A price of your own in
+  `BVSALA_PRICES_FILE` does not meter it either: that file only prices models
+  the catalogue does not know. From 2027-01-01 the gateway's log line and
+  console warning say `has no list price in the catalog since 2027-01-01` and
+  that the file does not apply, and the start-up lines and `bvsala doctor` list
+  such an entry as ignored. Until now they called it "not in the price catalog"
+  and suggested that file, which would not have metered anything. **To keep
+  metering it, request `gemini-3.8-flash`**, where Google routes it anyway (the
+  same goes for `pnpm ab`: its Gemini scenario now asks for `gemini-3.8-flash`).
+- **DeepSeek cache hits are priced at the peak rate, like the rest of the row**:
+  $0.006 per 1M for `deepseek-flash` and $0.044 for `deepseek-v4-pro` (both rows
+  used $0.003). Input and output are unchanged. The `bvsala doctor` recipe and
+  the READMEs now give $0.003/1M as what it is, the off-peak price.
+- **The weekly price check is red only when there is something to look at.** It
+  no longer flags DeepSeek's cache write (no surcharge on either side, written as
+  0 by LiteLLM and as plain input by us), and it now also goes red when a row of
+  ours runs out of price with nothing after it, even if LiteLLM has nothing to say,
+  and 14 days before that happens, so the new row can go in on time. Differences
+  already checked against the official page can be dated: LiteLLM still has the
+  2026 Gemini Flash prices, and from 2027-01-01 that is no longer an alarm. A
+  row left without a price on purpose (a retired model, like `gemini-3.7-flash`)
+  is recorded with the official page, the date and the literal quote, is listed
+  apart and does not turn the check red; any other row that runs out still does.
+
+### Fixed
+
+- **On/off variables take `true`/`false`, `yes`/`no` and `on`/`off`** as well as
+  `1`/`0`, in any case: `BVSALA_GATEWAY_OBSERVE_ONLY`, `BVSALA_GATEWAY_ELISION`,
+  `BVSALA_GATEWAY_LOG`, `BVSALA_GATEWAY_COALESCE`, `BVSALA_GATEWAY_USAGE_INJECT`,
+  `BVSALA_GATEWAY_SHADOW`, `BVSALA_GATEWAY_SIBLING_MODEL`,
+  `BVSALA_GATEWAY_DIALES_ELISION`, and in the SDK `BVSALA_DEV_OPEN` and
+  `BVSALA_TRANSFORMADOR`. Until now only the exact text `1` (or `0`) counted:
+  `BVSALA_GATEWAY_OBSERVE_ONLY=true` left the levers acting and
+  `BVSALA_GATEWAY_ELISION=off` left them on, silently. Any other value is ignored
+  with one warning on stderr that names it and says which default applies.
+- **"Savings features disabled (fail-closed)" is shown in the wrappers.** With a
+  paid license, when the license channel cannot be reached (or the service key
+  stops being recognised) the line now goes to stderr once per outage, with a
+  second line when it comes back. Until now it only appeared with
+  `BVSALA_GATEWAY_LOG=1`. The second line says "back to normal" only when it is:
+  if the channel comes back reporting the organization as blocked, the license
+  line says so instead, and if it grants no features, the line says the levers
+  stay off.
+- **Messages that point to a guide carry its full GitHub link** (`bvsala doctor`,
+  the exit summary, the degraded-traffic warning, the Windows start-up hint),
+  instead of a `docs/terminales/…` path you could not open from the terminal.
+- **`GET /` on the gateway says it is alive when the provider answers with an
+  error.** The root is still forwarded (Ollama's "Ollama is running" arrives
+  untouched). Most providers answer it with a 4xx (Anthropic and Gemini 404,
+  OpenAI 421, DeepSeek 401); with any 4xx there, the response carries an
+  `x-bvsala-gateway` header and the log line says the gateway's status is at
+  `/_bvsala/v1/status`.
+
 ## 1.2.9 — 2026-12-14 — the gateway stops getting in the way: its own timeouts, clear errors, complete metering
 
 Fixes from two independent tests of the published 1.2.8 gateway in front of

@@ -2,7 +2,7 @@
  * La batería GSM8K sin red: el flujo, la extracción de la respuesta, las cuentas
  * y el arnés completo contra un proveedor falso. Nada aquí llama a un modelo.
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   caidaDeCapa,
@@ -296,6 +296,8 @@ describe("GSM8K: la capa y el arnés, sin red", () => {
 });
 
 describe("GSM8K gama alta (2026-09-29): topes, precios, Gemini y origen del ahorro, sin red", () => {
+  afterEach(() => vi.useRealTimers());
+
   it("la gama alta lleva 1,25 $ por modelo, OpenAI incluido; el resto no cambia", () => {
     for (const m of MODELOS_GAMA_ALTA) expect(topeDuroPara(m)).toBe(1.25);
     expect(topeDuroPara("openai/gpt-4o-mini")).toBe(0.8);
@@ -325,6 +327,11 @@ describe("GSM8K gama alta (2026-09-29): topes, precios, Gemini y origen del ahor
   });
 
   it("el pensamiento de Gemini que completion_tokens no cuenta se factura como salida", async () => {
+    // Las cifras de abajo son las de 2026 (0,75 / 3,75 $/M, hasta el 31-12): el
+    // reloj (solo `Date`) en un día de 2026. Con el real, desde el 2027-01-01 el
+    // banco cobra el tramo de 2027 de gemini-3.8-flash y este test fallaba.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.parse("2026-12-15T12:00:00Z"));
     const resp = (total: number) => ({
       text: "#### 72",
       usage: { inputTokens: 44, outputTokens: 56, cachedInputTokens: 0 },

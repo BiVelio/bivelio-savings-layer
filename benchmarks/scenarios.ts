@@ -1247,13 +1247,25 @@ export const scenarios: Scenario[] = [
     // Va en escenario propio y no como segunda familia del de OpenAI porque
     // `familia` es una verja, no una etiqueta: cada uno se salta y se declara
     // por separado, con su modelo y su motivo.
+    //
+    // El modelo es gemini-3.8-flash desde el 2026-12-15 (era gemini-3.7-flash).
+    // Google enruta las peticiones a 3.7 hacia 3.8
+    // (https://ai.google.dev/gemini-api/docs/deprecations, leída ese día: «the
+    // endpoint is not shutting down and automatically routes API requests to
+    // `gemini-3.8-flash`»), así que el modelo que contesta es el mismo; y el
+    // catálogo deja a 3.7 sin precio desde el 2027-01-01 (retirado: su página de
+    // precios ya no lo publica), con lo que una tirada con 3.7 saldría
+    // `listPriceKnown: false` y la verja de publicación la rechazaría. El 10 %
+    // de lectura se mantiene: $0.075 frente a $0.75 en 2026 y $0.15 frente a
+    // $1.50 desde el 1-ene (https://ai.google.dev/gemini-api/docs/pricing,
+    // 2026-12-15). Es el id del preset 2026 (`modelos.ts`).
     name: "Gemini stable-prefix agent turn",
     lever: "provider prefix cache (implicit caching over a stable system prefix)",
     ledger: "none",
     palanca: "providerPrefixCache",
     familia: "google",
     request: {
-      model: "google/gemini-3.7-flash",
+      model: "google/gemini-3.8-flash",
       messages: [
         { role: "system", content: politicaEstable },
         { role: "user", content: "El pedido 40218 llegó con una caja abollada. ¿Qué le respondo al cliente?" },

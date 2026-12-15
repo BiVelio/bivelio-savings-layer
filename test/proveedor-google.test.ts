@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { afterEach, describe, it, expect, beforeEach, vi } from "vitest";
 
 import { GoogleProvider } from "../src/providers/google.js";
 import {
@@ -11,7 +11,7 @@ import {
 import { atestadoDelCable, origenAtestiguado, origenDelProveedor } from "../src/providers/atestado-del-cable.js";
 import { createSavingsLayer } from "../src/pipeline/create.js";
 import { InMemoryExactCache } from "../src/cache/exact.js";
-import { CATALOGO } from "../src/pricing/catalogo.js";
+import { CATALOGO, PRECIOS_AL_DIA } from "../src/pricing/catalogo.js";
 import { reiniciarAvisos } from "../src/util/warn-once.js";
 import type { Provider, ProviderRequest, ProviderResponse, ProviderStreamEvent } from "../src/providers/types.js";
 import type { ChatMessage, SavingsRequest, SavingsResult, ToolDescriptor } from "../src/contracts/types.js";
@@ -221,6 +221,19 @@ const PETICION: ProviderRequest = {
 };
 
 beforeEach(() => reiniciarAvisos());
+
+/**
+ * `CATALOGO[k]` es el precio del día PRECIOS_AL_DIA (la versión del catálogo), y
+ * la capa tarifa al día de la PETICIÓN. Los tests que comparan con la fila ponen
+ * el reloj (solo `Date`) en ese día: con el reloj real, desde el 2027-01-01
+ * gemini-3.8-flash cobra su tramo de 2027 y la comparación fallaba en todas las
+ * ramas sin que nada hubiera cambiado.
+ */
+function relojEnElDiaDelCatalogo(): void {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(Date.parse(`${PRECIOS_AL_DIA}T12:00:00Z`));
+}
+afterEach(() => vi.useRealTimers());
 
 // ═══════════════════════════════════════════════════════════════════════════
 
@@ -829,6 +842,7 @@ describe("GoogleProvider · origen atestiguado (#363) y en la capa", () => {
   };
 
   it("⛔ una negativa (bloqueo del prompt) NO se cachea ni se acredita; la repetición vuelve a llamar", async () => {
+    relojEnElDiaDelCatalogo();
     const s = servidor(() => ({ json: PROMPT_BLOQUEADO }));
     const layer = capa(new GoogleProvider({ fetchImpl: s.fetchImpl }));
     const primera = await layer.generate(PREGUNTA);
@@ -876,6 +890,7 @@ describe("GoogleProvider · origen atestiguado (#363) y en la capa", () => {
   });
 
   it("una respuesta normal se mide con el pensamiento como salida, al precio del catálogo", async () => {
+    relojEnElDiaDelCatalogo();
     const s = servidor(() => ({ json: TEXTO_CON_PENSAMIENTO }));
     const r = await capa(new GoogleProvider({ fetchImpl: s.fetchImpl })).generate(PREGUNTA);
     const precio = CATALOGO["gemini-3.8-flash"]!;

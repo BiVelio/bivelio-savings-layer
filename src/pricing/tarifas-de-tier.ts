@@ -1,5 +1,5 @@
 import type { CostModel } from "../tokenizer/accounting.js";
-import { claveDeCatalogo, precioDeListaPropio } from "./catalogo.js";
+import { claveDeCatalogo, diaUtc, precioDeListaPropio } from "./catalogo.js";
 import { primaDeEscritura } from "./primas.js";
 
 // LAS TARIFAS DE CADA TIER DE PROCESAMIENTO, POR MODELO Y POR COMPONENTE.
@@ -104,11 +104,12 @@ import { primaDeEscritura } from "./primas.js";
 // largas (estándar y tier). No se usan para tarifar: sirven para PROBAR
 // (`test/palancas-precio-propiedad.test.ts`, P4) que la diferencia larga es,
 // componente a componente, mayor o igual que la corta. O sea que tarifar SIEMPRE
-// a tarifa corta —que es lo que se hace, porque el umbral de gpt-5.6 no está
-// publicado y no hay forma de saber de qué lado cayó una llamada— solo puede
-// quedarse corto. Umbrales publicados: «(<272K context length)» en gpt-5.4 y
-// gpt-5.5; «prompts <= 200k tokens» en los Pro de Gemini. En gpt-5.6 la página
-// tiene columnas largas y NO dice dónde empiezan.
+// a tarifa corta —que es lo que se hace— solo puede quedarse corto. Umbrales
+// publicados: «(<272K context length)» en gpt-5.4 y gpt-5.5; «prompts <= 200k
+// tokens» en los Pro de Gemini. En gpt-5.6 la página de precios tiene columnas
+// largas sin umbral; la del modelo (gpt-5.6-sol, leída el 2026-12-15) sí lo
+// dice: «Prompts with >272K input tokens are priced at 2x input and 1.5x
+// output for the full request».
 
 /** Origen oficial de un proveedor con tabla de tiers aquí. */
 export type OrigenDeTarifa = "openai" | "google" | "anthropic" | "deepseek" | "qwen" | "glm";
@@ -136,6 +137,13 @@ export interface TarifaDeTier extends TarifaPlana {
   /** YYYY-MM-DD: cuándo se leyó esa página. */
   consultado: string;
   /**
+   * YYYY-MM-DD inclusive: primer día en que rigen estas cifras. Solo lo lleva
+   * una fila que RELEVÓ a otra (la de antes vive en
+   * {@link TARIFAS_DE_TIER_ANTERIORES}, con su `vigenteHasta`). Sin él, la fila
+   * rige desde siempre.
+   */
+  vigenteDesde?: string;
+  /**
    * YYYY-MM-DD inclusive: último día en que la página garantiza estas cifras.
    * Pasado ese día la fila deja de existir para la valoración (no se acredita
    * nada) hasta que alguien vuelva a leer la página.
@@ -160,7 +168,16 @@ export interface TarifaDeTier extends TarifaPlana {
 // (2026-12-14: se leyó la tabla «Batch processing» de Anthropic SOLO para la
 // fila nueva de claude-haiku-5-5, que lleva ese `consultado`. Las demás
 // conservan el suyo.)
-export const TARIFAS_DE_TIER_AL_DIA = "2026-12-14";
+// (2026-12-15: se releyeron las tablas Flex y Batch de OpenAI para gpt-5.6-sol
+// y la pestaña «Flex» de Google para gemini-4-carbon y gemini-4-argon: sus
+// filas de noviembre caducaban el 30-nov sin relevo. Las de diciembre llevan
+// ese `consultado` y su `vigenteDesde`; las de noviembre pasan a
+// TARIFAS_DE_TIER_ANTERIORES. Las demás conservan el suyo. El mismo día, la
+// pestaña «Flex» de gemini-3.8-flash y gemini-3.6-flash: su fila de 2026
+// caducaba el 31-dic sin relevo; la de 2027 lleva `vigenteDesde` 2027-01-01.
+// La de gemini-3.7-flash, que la página ya no lista, se queda sin relevo a
+// propósito: retirado desde el 2027-01-01.)
+export const TARIFAS_DE_TIER_AL_DIA = "2026-12-15";
 
 const OPENAI = "https://developers.openai.com/api/docs/pricing";
 const GOOGLE = "https://ai.google.dev/gemini-api/docs/pricing";
@@ -236,21 +253,25 @@ export const TARIFAS_DE_TIER: Readonly<
           tier: { inputPer1k: 0.0002, cachedInputPer1k: 0.00002, cacheWritePer1k: 0.00025, outputPer1k: 0.0009 },
         },
       }),
-      // gpt-5.6-sol: 2.00 / 0.20 / 2.50 / 10.00 · largo 4.00 / 0.40 / 5.00 / 15.00.
-      // Estándar largo: 8.00 / 0.80 / 10.00 / 30.00. La página, releída el
-      // 2026-11-19 (antes decía «at least through November 21, 2026»): «GPT-5.6
-      // Sol's promotional pricing is available until November 30, 2026.» Pasado
-      // ese día no se sabe qué cobra, así que la fila caduca ahí.
+      // gpt-5.6-sol, desde el 2026-12-01 (la de noviembre, promocional, en
+      // TARIFAS_DE_TIER_ANTERIORES). El 1-dic es INFERIDO: el día después de
+      // «until November 30, 2026» (leído el 2026-11-19); ninguna página oficial
+      // dice cuándo empezó este precio (catalogo.ts, fila de gpt-5.6-sol).
+      // «Flex pricing data», leída el 2026-12-15:
+      // «| gpt-5.6-sol | $2.50 | $15.00 | $0.25 | $3.125 | $6.25 | $5.00 |
+      // $22.50 | $0.50 | $6.25 | $12.50 |» → 2.50 / 0.25 / 3.125 / 15.00 · largo
+      // 5.00 / 0.50 / 6.25 / 22.50. Estándar largo (tabla «Standard»): 10.00 /
+      // 1.00 / 12.50 / 45.00. La mitad exacta de la estándar en cada componente.
       "gpt-5.6-sol": {
         ...oa({
-          inputPer1k: 0.002, cachedInputPer1k: 0.0002, cacheWritePer1k: 0.0025, outputPer1k: 0.01,
+          inputPer1k: 0.0025, cachedInputPer1k: 0.00025, cacheWritePer1k: 0.003125, outputPer1k: 0.015,
           largo: {
-            estandar: { inputPer1k: 0.008, cachedInputPer1k: 0.0008, cacheWritePer1k: 0.01, outputPer1k: 0.03 },
-            tier: { inputPer1k: 0.004, cachedInputPer1k: 0.0004, cacheWritePer1k: 0.005, outputPer1k: 0.015 },
+            estandar: { inputPer1k: 0.01, cachedInputPer1k: 0.001, cacheWritePer1k: 0.0125, outputPer1k: 0.045 },
+            tier: { inputPer1k: 0.005, cachedInputPer1k: 0.0005, cacheWritePer1k: 0.00625, outputPer1k: 0.0225 },
           },
-          vigenteHasta: "2026-11-30",
+          vigenteDesde: "2026-12-01",
         }),
-        consultado: "2026-11-19",
+        consultado: "2026-12-15",
       },
       // gpt-5.6-terra: 1.00 / 0.10 / 1.25 / 6.00 · largo 2.00 / 0.20 / 2.50 / 9.00.
       // Estándar largo: 4.00 / 0.40 / 5.00 / 18.00.
@@ -400,19 +421,20 @@ export const TARIFAS_DE_TIER: Readonly<
         }),
         consultado: "2026-11-19",
       },
-      // gpt-5.6-sol: 2.00 / 0.20 / 2.50 / 10.00 · largo 4.00 / 0.40 / 5.00 / 15.00.
-      // Precio promocional «until November 30, 2026» (releído el 2026-11-19):
-      // caduca ahí.
+      // gpt-5.6-sol, desde el 2026-12-01, inferido como en Flex (la de
+      // noviembre en TARIFAS_DE_TIER_ANTERIORES). «Batch pricing data», leída el
+      // 2026-12-15: «| gpt-5.6-sol | $2.50 | $15.00 | $0.25 | $3.125 | $6.25 |
+      // $5.00 | $22.50 | $0.50 | $6.25 | $12.50 |», la misma fila que en Flex.
       "gpt-5.6-sol": {
         ...oa({
-          inputPer1k: 0.002, cachedInputPer1k: 0.0002, cacheWritePer1k: 0.0025, outputPer1k: 0.01,
+          inputPer1k: 0.0025, cachedInputPer1k: 0.00025, cacheWritePer1k: 0.003125, outputPer1k: 0.015,
           largo: {
-            estandar: { inputPer1k: 0.008, cachedInputPer1k: 0.0008, cacheWritePer1k: 0.01, outputPer1k: 0.03 },
-            tier: { inputPer1k: 0.004, cachedInputPer1k: 0.0004, cacheWritePer1k: 0.005, outputPer1k: 0.015 },
+            estandar: { inputPer1k: 0.01, cachedInputPer1k: 0.001, cacheWritePer1k: 0.0125, outputPer1k: 0.045 },
+            tier: { inputPer1k: 0.005, cachedInputPer1k: 0.0005, cacheWritePer1k: 0.00625, outputPer1k: 0.0225 },
           },
-          vigenteHasta: "2026-11-30",
+          vigenteDesde: "2026-12-01",
         }),
-        consultado: "2026-11-19",
+        consultado: "2026-12-15",
       },
       // gpt-5.6-terra: 1.00 / 0.10 / 1.25 / 6.00 · largo 2.00 / 0.20 / 2.50 / 9.00.
       "gpt-5.6-terra": oa({
@@ -540,7 +562,18 @@ export const TARIFAS_DE_TIER: Readonly<
     // 2026-09-27 en https://ai.google.dev/gemini-api/docs/pricing
     flex: {
       // gemini-3.7-flash: $0.375 / $1.875 / $0.0375 «through December 31, 2026»;
-      // desde el 1-ene-2027 la página publica el doble en estándar y en Flex.
+      // desde el 1-ene-2027 la página publicaba (2026-09-27) el doble en
+      // estándar y en Flex. SIN RELEVO a propósito: releída el 2026-12-15, la
+      // página de precios ya no lista gemini-3.7-flash, y la de retiradas
+      // (https://ai.google.dev/gemini-api/docs/deprecations, el mismo día) dice
+      // «`gemini-3.7-flash` is no longer available in Google AI Studio; the
+      // endpoint is not shutting down and automatically routes API requests to
+      // `gemini-3.8-flash`», sin decir a qué precio. Decisión de la versión
+      // 2026-12-15 del catálogo: RETIRADO desde el 2027-01-01, en estándar
+      // (su fila de CATALOGO acaba el 31-dic sin tramo detrás) y aquí. Desde
+      // ese día su Flex no acredita nada: sin fila estándar no hay contra qué
+      // restar. El contraste semanal no lo trata como un olvido: la retirada
+      // está en RETIRADAS (scripts/contraste-catalogo.ts), con su fuente.
       "gemini-3.7-flash": go({
         inputPer1k: 0.000375, outputPer1k: 0.001875, cachedInputPer1k: 0.0000375,
         vigenteHasta: "2026-12-31",
@@ -579,16 +612,27 @@ export const TARIFAS_DE_TIER: Readonly<
       },
       // LOS QUE #332 DEJÓ FUERA POR FALTA DE FILA ESTÁNDAR, que CATALOGO ya
       // tiene. Leídos el 2026-09-27 en el bloque «Flex» de cada modelo.
-      // gemini-3.8-flash y gemini-3.6-flash: $0.375 / $1.875 / $0.0375 «through
-      // December 31, 2026»; desde el 1-ene-2027, el doble (como 3.7).
-      "gemini-3.8-flash": go({
-        inputPer1k: 0.000375, outputPer1k: 0.001875, cachedInputPer1k: 0.0000375,
-        vigenteHasta: "2026-12-31",
-      }),
-      "gemini-3.6-flash": go({
-        inputPer1k: 0.000375, outputPer1k: 0.001875, cachedInputPer1k: 0.0000375,
-        vigenteHasta: "2026-12-31",
-      }),
+      // gemini-3.8-flash y gemini-3.6-flash, desde el 2027-01-01: $0.75 / $3.75
+      // / $0.075, el doble que en 2026 (esa fila, en TARIFAS_DE_TIER_ANTERIORES,
+      // hasta el 2026-12-31) y la mitad exacta de su estándar de 2027 ($1.50 /
+      // $7.50 / $0.15, TRAMOS_ANUNCIADOS en catalogo.ts). Releída el 2026-12-15
+      // (https://ai.google.dev/gemini-api/docs/pricing, que redirige a
+      // https://aistudio.google.com/docs/pricing), pestaña «Flex» de cada uno,
+      // columna «Paid Tier, per 1M tokens in USD»: «Input price … $0.375 through
+      // December 31, 2026. $0.75 starting January 1, 2027.», «Output price
+      // (including thinking tokens) … $1.875 through December 31, 2026. $3.75
+      // starting January 1, 2027.», «Context caching price … $0.0375 through
+      // December 31, 2026. $0.075 starting January 1, 2027.» Lo mismo en los
+      // dos modelos. Sin esta fila, desde el 1-ene el Flex de los dos dejaba de
+      // acreditar (como gpt-5.6-sol el 1-dic, V1).
+      "gemini-3.8-flash": {
+        ...go({ inputPer1k: 0.00075, outputPer1k: 0.00375, cachedInputPer1k: 0.000075, vigenteDesde: "2027-01-01" }),
+        consultado: "2026-12-15",
+      },
+      "gemini-3.6-flash": {
+        ...go({ inputPer1k: 0.00075, outputPer1k: 0.00375, cachedInputPer1k: 0.000075, vigenteDesde: "2027-01-01" }),
+        consultado: "2026-12-15",
+      },
       // gemini-3.1-flash-lite: $0.125 (texto/imagen/vídeo; audio $0.25) / $0.75 /
       // $0.0125 (texto; audio $0.025). Estándar: $0.25 (audio $0.50) / $1.50 /
       // $0.025 (audio $0.05). La diferencia del audio es MAYOR que la del texto:
@@ -600,16 +644,22 @@ export const TARIFAS_DE_TIER: Readonly<
       // LA FAMILIA GEMINI 4 (A2-5), leída el 2026-11-19 en la pestaña «Flex»
       // de cada modelo, columna «Paid Tier». Todo a la mitad del estándar, caché
       // incluida.
-      // gemini-4-carbon y gemini-4-argon: $1.00 / $5.00 / $0.05 «through
-      // November 30, 2026»; desde el 1-dic, el doble ($2.00 / $10.00 / $0.10),
-      // como su fila estándar: la de Flex caduca el 30-nov.
+      // gemini-4-carbon y gemini-4-argon, desde el 2026-12-01: $2.00 / $10.00 /
+      // $0.10, el doble que en noviembre (esa fila, en
+      // TARIFAS_DE_TIER_ANTERIORES), como su fila estándar. Releída el
+      // 2026-12-15 (https://ai.google.dev/gemini-api/docs/pricing, que redirige
+      // a https://aistudio.google.com/docs/pricing), pestaña «Flex» de cada uno,
+      // columna «Paid Tier, per 1M tokens in USD»: «Input price … $2.00»,
+      // «Output price (including thinking tokens) … $10.00», «Context caching
+      // price … $0.10». Argon está retirado desde el 2026-12-15 y sus
+      // peticiones van a Carbon «at Gemini 4 Carbon rates»: la misma fila.
       "gemini-4-carbon": {
-        ...go({ inputPer1k: 0.001, outputPer1k: 0.005, cachedInputPer1k: 0.00005, vigenteHasta: "2026-11-30" }),
-        consultado: "2026-11-19",
+        ...go({ inputPer1k: 0.002, outputPer1k: 0.01, cachedInputPer1k: 0.0001, vigenteDesde: "2026-12-01" }),
+        consultado: "2026-12-15",
       },
       "gemini-4-argon": {
-        ...go({ inputPer1k: 0.001, outputPer1k: 0.005, cachedInputPer1k: 0.00005, vigenteHasta: "2026-11-30" }),
-        consultado: "2026-11-19",
+        ...go({ inputPer1k: 0.002, outputPer1k: 0.01, cachedInputPer1k: 0.0001, vigenteDesde: "2026-12-01" }),
+        consultado: "2026-12-15",
       },
       // gemini-4-neon: $1.50 / $7.50 / $0.075
       "gemini-4-neon": { ...go({ inputPer1k: 0.0015, outputPer1k: 0.0075, cachedInputPer1k: 0.000075 }), consultado: "2026-11-19" },
@@ -623,6 +673,164 @@ export const TARIFAS_DE_TIER: Readonly<
   qwen: {},
   glm: {},
 };
+
+/**
+ * Las filas de tier que YA NO rigen, detrás de la fila de TARIFAS_DE_TIER que
+ * las relevó (la que lleva `vigenteDesde`). Como TRAMOS_ANTERIORES en
+ * catalogo.ts: subir la tabla pasado el día de un cambio de precio no cambia el
+ * de las peticiones de antes. Cada una con su `vigenteHasta` (inclusive) y la
+ * fuente y la fecha en que se leyó entonces. Hasta la versión 2026-12-14 no
+ * hizo falta ninguna: las filas que caducaban se quedaban sin relevo y dejaban
+ * de acreditar.
+ */
+export const TARIFAS_DE_TIER_ANTERIORES: Readonly<
+  Partial<Record<OrigenDeTarifa, Readonly<Record<string, Readonly<Record<string, readonly TarifaDeTier[]>>>>>>
+> = {
+  openai: {
+    // gpt-5.6-sol, precio PROMOCIONAL: 2.00 / 0.20 / 2.50 / 10.00 · largo 4.00 /
+    // 0.40 / 5.00 / 15.00; estándar largo 8.00 / 0.80 / 10.00 / 30.00. La
+    // página, releída el 2026-11-19 (antes decía «at least through November
+    // 21, 2026»): «GPT-5.6 Sol's promotional pricing is available until
+    // November 30, 2026.» Igual en Flex y en Batch.
+    flex: {
+      "gpt-5.6-sol": [
+        {
+          ...oa({
+            inputPer1k: 0.002, cachedInputPer1k: 0.0002, cacheWritePer1k: 0.0025, outputPer1k: 0.01,
+            largo: {
+              estandar: { inputPer1k: 0.008, cachedInputPer1k: 0.0008, cacheWritePer1k: 0.01, outputPer1k: 0.03 },
+              tier: { inputPer1k: 0.004, cachedInputPer1k: 0.0004, cacheWritePer1k: 0.005, outputPer1k: 0.015 },
+            },
+            vigenteHasta: "2026-11-30",
+          }),
+          consultado: "2026-11-19",
+        },
+      ],
+    },
+    batch: {
+      "gpt-5.6-sol": [
+        {
+          ...oa({
+            inputPer1k: 0.002, cachedInputPer1k: 0.0002, cacheWritePer1k: 0.0025, outputPer1k: 0.01,
+            largo: {
+              estandar: { inputPer1k: 0.008, cachedInputPer1k: 0.0008, cacheWritePer1k: 0.01, outputPer1k: 0.03 },
+              tier: { inputPer1k: 0.004, cachedInputPer1k: 0.0004, cacheWritePer1k: 0.005, outputPer1k: 0.015 },
+            },
+            vigenteHasta: "2026-11-30",
+          }),
+          consultado: "2026-11-19",
+        },
+      ],
+    },
+  },
+  google: {
+    // gemini-4-carbon y gemini-4-argon: $1.00 / $5.00 / $0.05 «through November
+    // 30, 2026» (pestaña «Flex», leída el 2026-11-19).
+    // gemini-3.8-flash y gemini-3.6-flash: $0.375 / $1.875 / $0.0375 «through
+    // December 31, 2026» (pestaña «Flex», leída el 2026-09-27 y releída el
+    // 2026-12-15, sin cambios). Su relevo de 2027, en TARIFAS_DE_TIER.
+    flex: {
+      "gemini-4-carbon": [
+        {
+          ...go({ inputPer1k: 0.001, outputPer1k: 0.005, cachedInputPer1k: 0.00005, vigenteHasta: "2026-11-30" }),
+          consultado: "2026-11-19",
+        },
+      ],
+      "gemini-4-argon": [
+        {
+          ...go({ inputPer1k: 0.001, outputPer1k: 0.005, cachedInputPer1k: 0.00005, vigenteHasta: "2026-11-30" }),
+          consultado: "2026-11-19",
+        },
+      ],
+      "gemini-3.8-flash": [
+        go({ inputPer1k: 0.000375, outputPer1k: 0.001875, cachedInputPer1k: 0.0000375, vigenteHasta: "2026-12-31" }),
+      ],
+      "gemini-3.6-flash": [
+        go({ inputPer1k: 0.000375, outputPer1k: 0.001875, cachedInputPer1k: 0.0000375, vigenteHasta: "2026-12-31" }),
+      ],
+    },
+  },
+};
+
+/** ¿Cubre la fila el día `dia` (AAAA-MM-DD, UTC)? Los dos extremos, incluidos. */
+function cubreElDia(f: TarifaDeTier, dia: string): boolean {
+  return (f.vigenteDesde === undefined || dia >= f.vigenteDesde) && (f.vigenteHasta === undefined || dia <= f.vigenteHasta);
+}
+
+/**
+ * Las dos tablas de tier juntas: las filas que rigen (o regirán, con
+ * `vigenteDesde`) y las que relevaron. {@link TABLAS_DE_TIER} son las de
+ * verdad; el contraste semanal acepta otras para probar su regla con filas
+ * SINTÉTICAS (un hueco de verdad en el catálogo no puede ser la fixture de un
+ * test: quien lo arregla tendría que reescribir el test).
+ */
+export interface TablasDeTier {
+  readonly actuales: Readonly<Partial<Record<OrigenDeTarifa, Readonly<Record<string, Readonly<Record<string, TarifaDeTier>>>>>>>;
+  readonly anteriores: typeof TARIFAS_DE_TIER_ANTERIORES;
+}
+
+/** Las tablas de tier de verdad. */
+export const TABLAS_DE_TIER: TablasDeTier = { actuales: TARIFAS_DE_TIER, anteriores: TARIFAS_DE_TIER_ANTERIORES };
+
+/**
+ * La fila de un tier para una CLAVE de catálogo el día `dia` (AAAA-MM-DD, UTC):
+ * la de TARIFAS_DE_TIER si la cubre, o la anterior que la cubra. `undefined` si
+ * ninguna: una fila caducada sin relevo, o un día anterior a la primera.
+ * No mira la fila estándar: eso lo hace {@link tarifaDeTier}. El contraste
+ * semanal la usa para comparar la fila de cada día.
+ */
+export function filaDeTierDelDia(
+  origen: OrigenDeTarifa,
+  tier: string,
+  clave: string,
+  dia: string,
+  tablas: TablasDeTier = TABLAS_DE_TIER,
+): TarifaDeTier | undefined {
+  const actual = tablas.actuales[origen]?.[tier]?.[clave];
+  if (actual && cubreElDia(actual, dia)) return actual;
+  return tablas.anteriores[origen]?.[tier]?.[clave]?.find((f) => cubreElDia(f, dia));
+}
+
+/**
+ * Las incoherencias de vigencia entre TARIFAS_DE_TIER y sus anteriores (vacío
+ * si no hay ninguna). La verja de `test/tarifas-de-tier.test.ts`:
+ *   · una anterior tiene que tener fila actual que la releve, `vigenteHasta`, y
+ *     acabar ANTES del `vigenteDesde` de esa fila;
+ *   · una fila actual con `vigenteDesde` tiene que tener anterior que acabe el
+ *     día justo antes (sin hueco: un día sin fila no acreditaría nada).
+ */
+export function vigenciasDeTierIncoherentes(): string[] {
+  const malas: string[] = [];
+  const diaAntes = (dia: string): string => new Date(Date.parse(`${dia}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+  for (const [origen, porTier] of Object.entries(TARIFAS_DE_TIER_ANTERIORES)) {
+    for (const [tier, porClave] of Object.entries(porTier ?? {})) {
+      for (const [clave, anteriores] of Object.entries(porClave)) {
+        const actual = TARIFAS_DE_TIER[origen as OrigenDeTarifa]?.[tier]?.[clave];
+        const id = `${origen}/${tier}/${clave}`;
+        if (!actual) malas.push(`${id}: tiene filas anteriores pero ninguna actual que las releve`);
+        else if (actual.vigenteDesde === undefined) malas.push(`${id}: la fila actual no dice desde cuándo rige (vigenteDesde)`);
+        for (const a of anteriores) {
+          if (a.vigenteHasta === undefined) malas.push(`${id}: una fila anterior sin vigenteHasta`);
+          else if (actual?.vigenteDesde !== undefined && a.vigenteHasta >= actual.vigenteDesde) {
+            malas.push(`${id}: una fila anterior (hasta ${a.vigenteHasta}) se solapa con la actual (desde ${actual.vigenteDesde})`);
+          }
+        }
+      }
+    }
+  }
+  for (const [origen, porTier] of Object.entries(TARIFAS_DE_TIER)) {
+    for (const [tier, porClave] of Object.entries(porTier)) {
+      for (const [clave, f] of Object.entries(porClave)) {
+        if (f.vigenteDesde === undefined) continue;
+        const anteriores = TARIFAS_DE_TIER_ANTERIORES[origen as OrigenDeTarifa]?.[tier]?.[clave] ?? [];
+        if (!anteriores.some((a) => a.vigenteHasta === diaAntes(f.vigenteDesde!))) {
+          malas.push(`${origen}/${tier}/${clave}: rige desde ${f.vigenteDesde} y ninguna fila anterior acaba el día antes`);
+        }
+      }
+    }
+  }
+  return malas;
+}
 
 /** El id sin prefijo de proveedor: `openai/gpt-5-mini` → `gpt-5-mini`. */
 export function idDesnudo(model: string): string {
@@ -655,18 +863,15 @@ export function familiaDeTarifa(model: string): OrigenDeTarifa | null {
   return null;
 }
 
-// «YYYY-MM-DD inclusive» → el último milisegundo UTC de ese día.
-function finDelDia(fecha: string): number {
-  return Date.parse(`${fecha}T23:59:59.999Z`);
-}
-
 /**
  * La fila del tier SERVIDO para un modelo, o `undefined`.
  *
  * `undefined` en cuatro casos, y los cuatro significan «no se acredita»: el
  * modelo no tiene fila propia en CATALOGO (un sufijo de letra, una versión que
  * no está, un id vetado), el origen no tiene tabla para ese tier, el modelo no
- * tiene fila en él, o la fila caducó (`vigenteHasta`).
+ * tiene fila en él, o la fila caducó (`vigenteHasta`) sin otra que la releve.
+ * La fila es la del DÍA de `ahoraMs` (UTC): la vigente, o la anterior que la
+ * cubra ({@link filaDeTierDelDia}).
  */
 export function tarifaDeTier(
   origen: OrigenDeTarifa,
@@ -679,11 +884,7 @@ export function tarifaDeTier(
   if (precioDeListaPropio(model, ahoraMs) === undefined) return undefined;
   const clave = claveDeCatalogo(model);
   if (clave === undefined) return undefined;
-  const porTier = TARIFAS_DE_TIER[origen]?.[tier];
-  const fila = porTier ? porTier[clave] : undefined;
-  if (!fila) return undefined;
-  if (fila.vigenteHasta && ahoraMs > finDelDia(fila.vigenteHasta)) return undefined;
-  return fila;
+  return filaDeTierDelDia(origen, tier, clave, diaUtc(ahoraMs));
 }
 
 /**

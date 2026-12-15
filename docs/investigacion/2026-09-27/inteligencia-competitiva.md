@@ -286,7 +286,7 @@ Consultadas el 27‑sep‑2026 salvo que se indique otra fecha. El cupo de búsq
 
 **Helicone**
 23. GitHub `Helicone/ai-gateway` (último push 21‑nov‑2025; 0.2.0‑beta.30 del 21‑jul‑2025; «P95 <10ms» en el README del binario): https://github.com/Helicone/ai-gateway [marketing en las cifras]
-24. «Helicone is joining Mintlify» (3‑mar‑2026): https://www.helicone.ai/blog/joining-mintlify
+24. «Helicone is joining Mintlify» (3‑mar‑2026): https://web.archive.org/web/20261003140627/https://www.helicone.ai/blog/joining-mintlify (copia de archive.org del 2026-10-03; el original, https://www.helicone.ai/blog/joining-mintlify, da HTTP 404: enlace muerto, comprobado 2026-12-15)
 25. Commits de seguridad en `Helicone/helicone` (#5801, 31‑ago; #5816, 16‑sep‑2026): https://github.com/Helicone/helicone/commits/main
 26. https://docs.helicone.ai/ai-gateway/config → HTTP 404 (27‑sep‑2026)
 

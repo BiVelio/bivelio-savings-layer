@@ -39,15 +39,21 @@ petición o lo que acredita de ella:
 - `SIN_FILA_PROPIA`: un veto quita el precio a un id que heredaba el de su pariente.
 - Las primas de escritura de caché: las dos constantes y la prima que reciben,
   evaluada, cada fila del catálogo y de las tarifas de tier.
-- `TARIFAS_DE_TIER` entera, con `fuente`, `consultado` y `vigenteHasta` (su
-  `consultado` sale como `pricesCheckedOn`).
+- `TARIFAS_DE_TIER` entera, con `fuente`, `consultado`, `vigenteDesde` y
+  `vigenteHasta` (su `consultado` sale como `pricesCheckedOn`), y desde el
+  2026-12-15 `TARIFAS_DE_TIER_ANTERIORES`: la fila de tier que una nueva relevó
+  sigue valorando las peticiones de sus días, como `TRAMOS_ANTERIORES` en el
+  catálogo.
 - La clasificación de razonamiento (`RAZONA_POR_FILA`, `IGNORA_TEMPERATURA` y
   los patrones de nombre): decide si la salida de una repetición se acredita.
 
 **No entra**, a propósito: las propias etiquetas de fecha (`PRECIOS_AL_DIA`,
 `TARIFAS_DE_TIER_AL_DIA`), los comentarios y el orden de las claves, el
 emparejador de ids (es código, viaja con la versión del paquete y lo fijan sus
-propios tests) y los `costModels` del cliente.
+propios tests) y los `costModels` del cliente. Tampoco `REVISADAS` ni
+`RETIRADAS` del contraste semanal (`scripts/contraste-catalogo.ts`): no cambian
+el precio de nada. Lo que deja una fila sin precio desde un día (como
+`gemini-3.7-flash` desde el 2027-01-01) es su vigencia, y esa sí entra.
 
 ## Qué hacer cuando la verja falla
 

@@ -1,9 +1,11 @@
 import { describe, it, expect } from "vitest";
 
-import { CATALOGO, precioDeListaPropio } from "../src/pricing/catalogo.js";
+import { CATALOGO, precioDeListaPropio, tramosDePrecio } from "../src/pricing/catalogo.js";
 import { primaDeEscritura } from "../src/pricing/primas.js";
 import {
   TARIFAS_DE_TIER,
+  TARIFAS_DE_TIER_ANTERIORES,
+  filaDeTierDelDia,
   type OrigenDeTarifa,
   type TarifaDeTier,
   type TarifaPlana,
@@ -36,29 +38,100 @@ function azar(semilla: number): () => number {
 }
 
 const SEMILLAS = 500;
-// Dentro de la vigencia de todas las filas (gpt-5.6-sol caduca el 2026-11-30).
-const AHORA = Date.parse("2026-09-27T12:00:00Z");
+// El día de las filas que no dicen desde cuándo rigen (dentro de la vigencia de
+// todas ellas), y el de lo que no depende de una fila.
+const DIA_DE_REFERENCIA = "2026-09-27";
+const AHORA = Date.parse(`${DIA_DE_REFERENCIA}T12:00:00Z`);
 
-const filas = Object.entries(TARIFAS_DE_TIER).flatMap(([origen, porTier]) =>
-  Object.entries(porTier).flatMap(([tier, porModelo]) =>
-    Object.entries(porModelo).map(([modelo, fila]) => ({
-      origen: origen as OrigenDeTarifa,
-      tier,
-      modelo,
-      fila,
-    })),
-  ),
-);
+const diaMas = (dia: string, n: number): string =>
+  new Date(Date.parse(`${dia}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
 /**
- * El precio ESTÁNDAR de un modelo el día de la prueba (`AHORA`). No es
- * `CATALOGO[modelo]`: esa es la fila vigente el día del catálogo, y un modelo
- * con el precio por tramos de fecha (gemini-4-carbon y gemini-4-argon, que el
- * 1-dic-2026 pasaron de $2/$10 a $4/$20) tenía otro el 27-sep. Una fila de tier
- * se compara con el estándar de SU día, que es lo que factura el proveedor.
+ * Los días en que se prueba una fila de tier: el primero que cubre (su
+ * `vigenteDesde`, o el de referencia), el último (`vigenteHasta`, si lo tiene)
+ * y, dentro, los dos lados de cada cambio de precio de su ESTÁNDAR. Así entran
+ * en las propiedades también las filas que relevaron a otra (gpt-5.6-sol y
+ * gemini-4-carbon/-argon desde el 1-dic-2026, gemini-3.8/3.6-flash desde el
+ * 1-ene-2027) y las que relevaron (TARIFAS_DE_TIER_ANTERIORES), cada una contra
+ * el estándar de sus días. Hasta la revisión del 15-12-2026 todo se probaba el
+ * 27-sep, y una fila con `vigenteDesde` no pasaba nunca por aquí.
  */
-function estandar(modelo: string) {
-  return precioDeListaPropio(modelo, new Date(AHORA))!;
+function diasDeLaFila(modelo: string, f: TarifaDeTier): string[] {
+  const desde = f.vigenteDesde ?? DIA_DE_REFERENCIA;
+  const hasta = f.vigenteHasta ?? "9999-12-31";
+  const dias = new Set<string>([desde]);
+  if (f.vigenteHasta !== undefined) dias.add(f.vigenteHasta);
+  for (const t of tramosDePrecio(modelo)) {
+    for (const cambio of [t.vigenteDesde, t.vigenteHasta]) {
+      if (cambio === undefined) continue;
+      for (const d of [diaMas(cambio, -1), cambio]) if (d >= desde && d <= hasta) dias.add(d);
+    }
+  }
+  return [...dias].sort();
+}
+
+// Cada fila de tier —la que rige y las que relevó— en cada uno de sus días.
+// `filaDeTierDelDia` tiene que devolver ESA fila ese día: es la que valora
+// `valorarTierServido`, y contra la que se compara.
+const filas = Object.entries(TARIFAS_DE_TIER).flatMap(([origen, porTier]) =>
+  Object.entries(porTier).flatMap(([tier, porModelo]) =>
+    Object.entries(porModelo).flatMap(([modelo, actual]) => {
+      const anteriores = TARIFAS_DE_TIER_ANTERIORES[origen as OrigenDeTarifa]?.[tier]?.[modelo] ?? [];
+      return [actual, ...anteriores].flatMap((fila) =>
+        diasDeLaFila(modelo, fila).map((dia) => ({
+          origen: origen as OrigenDeTarifa,
+          tier,
+          modelo,
+          fila,
+          dia,
+          ahora: Date.parse(`${dia}T12:00:00Z`),
+        })),
+      );
+    }),
+  ),
+);
+const nombre = (f: (typeof filas)[number]) => `${f.origen}/${f.tier}/${f.modelo} · ${f.dia}`;
+
+describe("las propiedades recorren TODAS las filas de tier, cada una en sus días", () => {
+  it("toda fila de TARIFAS_DE_TIER y de TARIFAS_DE_TIER_ANTERIORES entra, y la fila de cada día es la que rige ese día", () => {
+    const vistas = new Set(filas.map((f) => f.fila));
+    const todas: [string, TarifaDeTier][] = [
+      ...Object.entries(TARIFAS_DE_TIER).flatMap(([origen, porTier]) =>
+        Object.entries(porTier).flatMap(([tier, porModelo]) =>
+          Object.entries(porModelo).map(([modelo, f]) => [`${origen}/${tier}/${modelo}`, f] as [string, TarifaDeTier]),
+        ),
+      ),
+      ...Object.entries(TARIFAS_DE_TIER_ANTERIORES).flatMap(([origen, porTier]) =>
+        Object.entries(porTier ?? {}).flatMap(([tier, porModelo]) =>
+          Object.entries(porModelo).flatMap(([modelo, lista]) =>
+            lista.map((f) => [`${origen}/${tier}/${modelo}`, f] as [string, TarifaDeTier]),
+          ),
+        ),
+      ),
+    ];
+    expect(todas.length).toBeGreaterThan(filas.length / 10);
+    for (const [id, fila] of todas) {
+      expect(vistas.has(fila), `${id} (${fila.vigenteDesde ?? "…"} → ${fila.vigenteHasta ?? "…"})`).toBe(true);
+    }
+    for (const f of filas) expect(filaDeTierDelDia(f.origen, f.tier, f.modelo, f.dia), nombre(f)).toBe(f.fila);
+    // Las de diciembre y las de 2027, con su día de estreno (antes no entraban).
+    const dias = (m: string, tier: string) => filas.filter((f) => f.modelo === m && f.tier === tier).map((f) => f.dia);
+    expect(dias("gpt-5.6-sol", "flex")).toEqual(expect.arrayContaining(["2026-11-30", "2026-12-01"]));
+    expect(dias("gpt-5.6-sol", "batch")).toEqual(expect.arrayContaining(["2026-11-30", "2026-12-01"]));
+    expect(dias("gemini-4-carbon", "flex")).toEqual(expect.arrayContaining(["2026-11-30", "2026-12-01"]));
+    expect(dias("gemini-3.8-flash", "flex")).toEqual(expect.arrayContaining(["2026-12-31", "2027-01-01"]));
+  });
+});
+
+/**
+ * El precio ESTÁNDAR de un modelo el día `ahora`. No es `CATALOGO[modelo]`: esa
+ * es la fila vigente el día del catálogo, y un modelo con el precio por tramos
+ * de fecha (gemini-4-carbon y gemini-4-argon, que el 1-dic-2026 pasaron de
+ * $2/$10 a $4/$20) tenía otro el 27-sep. Una fila de tier se compara con el
+ * estándar de SU día, que es lo que factura el proveedor.
+ */
+function estandar(modelo: string, ahora: number = AHORA) {
+  return precioDeListaPropio(modelo, new Date(ahora))!;
 }
 
 /** Un precio por 1K en unidades enteras de 1e-9 USD. Falla si no es exacto. */
@@ -105,8 +178,9 @@ function diferenciaReal(
   modelo: string,
   fila: TarifaDeTier,
   u: Uso,
+  ahora: number = AHORA,
 ): { unidades: bigint; sinPrecio: boolean; sinDesglose: boolean } {
-  const std = estandar(modelo);
+  const std = estandar(modelo, ahora);
   const prima = primaDeEscritura(modelo);
   const lecturas = u.cachedInputTokens !== undefined;
   const escrituras = prima <= 1 || u.cacheWriteInputTokens !== undefined;
@@ -139,19 +213,32 @@ function diferenciaReal(
  * `escritos` escritos y el resto ordinario, todos conocidos. Es la factura de
  * una llamada cuyo contador sí lo hubiera desglosado.
  */
-function diferenciaDeUnReparto(modelo: string, fila: TarifaDeTier, entrada: number, cacheados: number, escritos: number, salida: number): bigint {
-  return diferenciaReal(modelo, fila, {
-    inputTokens: entrada,
-    outputTokens: salida,
-    cachedInputTokens: cacheados,
-    cacheWriteInputTokens: escritos,
-  }).unidades;
+function diferenciaDeUnReparto(
+  modelo: string,
+  fila: TarifaDeTier,
+  entrada: number,
+  cacheados: number,
+  escritos: number,
+  salida: number,
+  ahora: number = AHORA,
+): bigint {
+  return diferenciaReal(
+    modelo,
+    fila,
+    {
+      inputTokens: entrada,
+      outputTokens: salida,
+      cachedInputTokens: cacheados,
+      cacheWriteInputTokens: escritos,
+    },
+    ahora,
+  ).unidades;
 }
 
 // ── P1 ──────────────────────────────────────────────────────────────────────
 
 describe("P1 · el importe es la diferencia real de catálogo, redondeada hacia abajo", () => {
-  it.each(filas.map((f) => [`${f.origen}/${f.tier}/${f.modelo}`, f] as const))("%s", (_n, f) => {
+  it.each(filas.map((f) => [nombre(f), f] as const))("%s", (_n, f) => {
     for (let semilla = 1; semilla <= SEMILLAS; semilla++) {
       const r = azar(semilla * 7919 + f.modelo.length);
       const u = usoAleatorio(r);
@@ -170,7 +257,7 @@ describe("P1 · el importe es la diferencia real de catálogo, redondeada hacia 
         tierServido: f.tier,
         origen: atestiguado ? f.origen : null,
         tierLeidoDe: leidoDe,
-        ahoraMs: AHORA,
+        ahoraMs: f.ahora,
       });
       const ctx = `semilla ${semilla} · ${JSON.stringify(u)} · origen ${atestiguado} · ${leidoDe}`;
 
@@ -178,7 +265,7 @@ describe("P1 · el importe es la diferencia real de catálogo, redondeada hacia 
         expect(v, ctx).toEqual({ ok: false, motivo: "incomplete-usage" });
         continue;
       }
-      const real = diferenciaReal(f.modelo, f.fila, u);
+      const real = diferenciaReal(f.modelo, f.fila, u, f.ahora);
       if (real.unidades < 100n) {
         // Menos de 1e-10 de diferencia: nada que acreditar.
         expect(v.ok, ctx).toBe(false);
@@ -206,7 +293,7 @@ describe("P1 · con un contador sin desglose, NINGÚN reparto real deja el impor
   // leyó (o escribió) de su caché. Sean los que sean —se prueban repartos al
   // azar, y los dos extremos—, el importe no puede pasar de la diferencia que
   // traería la factura con ESE reparto.
-  it.each(filas.map((f) => [`${f.origen}/${f.tier}/${f.modelo}`, f] as const))("%s", (_n, f) => {
+  it.each(filas.map((f) => [nombre(f), f] as const))("%s", (_n, f) => {
     const prima = primaDeEscritura(f.modelo);
     for (let semilla = 1; semilla <= SEMILLAS; semilla++) {
       const r = azar(semilla * 6007 + f.modelo.length);
@@ -220,7 +307,7 @@ describe("P1 · con un contador sin desglose, NINGÚN reparto real deja el impor
         ...(callaLecturas ? {} : { cachedInputTokens: Math.floor(r() * (entrada + 1)) }),
         ...(callaEscrituras || prima <= 1 ? {} : { cacheWriteInputTokens: 0 }),
       };
-      const v = valorarTierServido({ modelo: f.modelo, uso: u, tierServido: f.tier, origen: f.origen, tierLeidoDe: "cuerpo", ahoraMs: AHORA });
+      const v = valorarTierServido({ modelo: f.modelo, uso: u, tierServido: f.tier, origen: f.origen, tierLeidoDe: "cuerpo", ahoraMs: f.ahora });
       const ctx = `semilla ${semilla} · ${JSON.stringify(u)}`;
       if (!v.ok) continue;
       if (callaLecturas || callaEscrituras) expect(v.basis, ctx).toBe("estimated");
@@ -238,7 +325,7 @@ describe("P1 · con un contador sin desglose, NINGÚN reparto real deja el impor
         repartos.push([c, w]);
       }
       for (const [c, w] of repartos) {
-        const real = diferenciaDeUnReparto(f.modelo, f.fila, entrada, cacheadosConocidos + c, w, salida);
+        const real = diferenciaDeUnReparto(f.modelo, f.fila, entrada, cacheadosConocidos + c, w, salida, f.ahora);
         expect(k <= real, `${ctx} · reparto lectura +${c} escritura ${w} · se pasa de la factura`).toBe(true);
       }
     }
@@ -246,8 +333,8 @@ describe("P1 · con un contador sin desglose, NINGÚN reparto real deja el impor
 });
 
 describe("P1 · con precio del cliente siempre es `estimated`, y nunca pasa ni de SU diferencia ni de la publicada", () => {
-  it.each(filas.map((f) => [`${f.origen}/${f.tier}/${f.modelo}`, f] as const))("%s", (_n, f) => {
-    const std = estandar(f.modelo);
+  it.each(filas.map((f) => [nombre(f), f] as const))("%s", (_n, f) => {
+    const std = estandar(f.modelo, f.ahora);
     const prima = primaDeEscritura(f.modelo);
     let topadas = 0;
     for (let semilla = 1; semilla <= SEMILLAS; semilla++) {
@@ -265,7 +352,7 @@ describe("P1 · con precio del cliente siempre es `estimated`, y nunca pasa ni d
         origen: f.origen,
         tierLeidoDe: "cuerpo",
         precioDelCliente: cliente,
-        ahoraMs: AHORA,
+        ahoraMs: f.ahora,
       });
       if (!v.ok) continue;
       expect(v.basis).toBe("estimated");
@@ -289,7 +376,7 @@ describe("P1 · con precio del cliente siempre es `estimated`, y nunca pasa ni d
         (escritos / 1000) * dEscritura +
         (u.outputTokens / 1000) * cliente.outputPer1k * (1 - ratio(f.fila.outputPer1k, std.outputPer1k));
       // La publicada, en enteros y sin pasar por el código que se prueba.
-      const publicada = Number(diferenciaReal(f.modelo, f.fila, u).unidades) / 1e12;
+      const publicada = Number(diferenciaReal(f.modelo, f.fila, u, f.ahora).unidades) / 1e12;
       if (suya > publicada) topadas++;
       const tope = Math.min(suya, publicada);
       // Aquí los precios no son decimales exactos: tolerancia relativa de coma flotante.
@@ -308,20 +395,20 @@ describe("P1 · con precio del cliente siempre es `estimated`, y nunca pasa ni d
 describe("P2 · sin fila propia, sin tier o con tier de tarifa estándar, nunca hay `measured`", () => {
   const uso = { inputTokens: 50_000, outputTokens: 4_000, cachedInputTokens: 10_000 };
 
-  it.each(filas.map((f) => [`${f.origen}/${f.tier}/${f.modelo}`, f] as const))("%s", (_n, f) => {
+  it.each(filas.map((f) => [nombre(f), f] as const))("%s", (_n, f) => {
     // Sufijo de letra y versión menor: OTRO modelo, sin fila propia → nada.
     for (const id of [`${f.modelo}-latest`, `${f.modelo}-preview`, `${f.modelo}-9`, `${f.modelo}.9`]) {
-      const v = valorarTierServido({ modelo: id, uso, tierServido: f.tier, origen: f.origen, tierLeidoDe: "cuerpo", ahoraMs: AHORA });
+      const v = valorarTierServido({ modelo: id, uso, tierServido: f.tier, origen: f.origen, tierLeidoDe: "cuerpo", ahoraMs: f.ahora });
       expect(v.ok, id).toBe(false);
     }
     // `vendor/` sin origen atestiguado: como mucho `estimated`.
     for (const vendor of ["openrouter", "vercel", "acme"]) {
-      const v = valorarTierServido({ modelo: `${vendor}/${f.modelo}`, uso, tierServido: f.tier, origen: null, tierLeidoDe: "cuerpo", ahoraMs: AHORA });
+      const v = valorarTierServido({ modelo: `${vendor}/${f.modelo}`, uso, tierServido: f.tier, origen: null, tierLeidoDe: "cuerpo", ahoraMs: f.ahora });
       if (v.ok) expect(v.basis).toBe("estimated");
     }
     // Tier ausente, desconocido o de tarifa estándar: ningún crédito.
     for (const tier of [undefined, "", "default", "auto", "priority", "fast", "scale", "standard", "turbo", "FLEX"]) {
-      const v = valorarTierServido({ modelo: f.modelo, uso, tierServido: tier, origen: f.origen, tierLeidoDe: "cuerpo", ahoraMs: AHORA });
+      const v = valorarTierServido({ modelo: f.modelo, uso, tierServido: tier, origen: f.origen, tierLeidoDe: "cuerpo", ahoraMs: f.ahora });
       expect(v.ok, String(tier)).toBe(false);
     }
   });
@@ -340,8 +427,8 @@ describe("P2 · sin fila propia, sin tier o con tier de tarifa estándar, nunca 
 
 const COMPONENTES = ["inputPer1k", "cachedInputPer1k", "cacheWritePer1k", "outputPer1k"] as const;
 
-function estandarDe(modelo: string): Required<TarifaPlana> {
-  const s = estandar(modelo);
+function estandarDe(modelo: string, ahora: number = AHORA): Required<TarifaPlana> {
+  const s = estandar(modelo, ahora);
   return {
     inputPer1k: s.inputPer1k,
     cachedInputPer1k: s.cachedInputPer1k ?? s.inputPer1k,
@@ -351,8 +438,8 @@ function estandarDe(modelo: string): Required<TarifaPlana> {
 }
 
 describe("P3 · la referencia sigue siendo suelo: el factor mínimo no supera ningún ratio publicado", () => {
-  it.each(filas.map((f) => [`${f.origen}/${f.tier}/${f.modelo}`, f] as const))("%s", (_n, f) => {
-    const pares: [TarifaPlana, Required<TarifaPlana>][] = [[f.fila, estandarDe(f.modelo)]];
+  it.each(filas.map((f) => [nombre(f), f] as const))("%s", (_n, f) => {
+    const pares: [TarifaPlana, Required<TarifaPlana>][] = [[f.fila, estandarDe(f.modelo, f.ahora)]];
     if (f.fila.largo) {
       const e = f.fila.largo.estandar;
       pares.push([
@@ -378,8 +465,8 @@ describe("P3 · la referencia sigue siendo suelo: el factor mínimo no supera ni
 // ── P4 ──────────────────────────────────────────────────────────────────────
 
 describe("P4 · coherencia de cada fila, y tarifar a tarifa corta solo puede quedarse corto", () => {
-  it.each(filas.map((f) => [`${f.origen}/${f.tier}/${f.modelo}`, f] as const))("%s", (_n, f) => {
-    const std = estandarDe(f.modelo);
+  it.each(filas.map((f) => [nombre(f), f] as const))("%s", (_n, f) => {
+    const std = estandarDe(f.modelo, f.ahora);
     for (const c of COMPONENTES) {
       const t = f.fila[c];
       if (t === undefined) continue;
@@ -414,9 +501,13 @@ describe("P5 · la prima evitada del modo explícito", () => {
       ...Object.keys(CATALOGO)
         .filter((m) => primaDeEscritura(m) > 1 && m.startsWith("gpt-"))
         .map((m) => ({ nombre: `estándar ${m}`, fila: { inputPer1k: estandarDe(m).inputPer1k, cacheWritePer1k: estandarDe(m).cacheWritePer1k } })),
-      ...filas
+      // Una vez por fila (en `filas` sale una vez por cada día en que se prueba).
+      ...[...new Map(filas.map((f) => [f.fila, f])).values()]
         .filter((f) => f.fila.cacheWritePer1k !== undefined)
-        .map((f) => ({ nombre: `${f.tier} ${f.modelo}`, fila: { inputPer1k: f.fila.inputPer1k, cacheWritePer1k: f.fila.cacheWritePer1k! } })),
+        .map((f) => ({
+          nombre: `${f.tier} ${f.modelo} (${f.fila.vigenteDesde ?? "…"} → ${f.fila.vigenteHasta ?? "…"})`,
+          fila: { inputPer1k: f.fila.inputPer1k, cacheWritePer1k: f.fila.cacheWritePer1k! },
+        })),
     ];
     expect(conEscritura.length).toBeGreaterThanOrEqual(6);
     for (const { nombre, fila } of conEscritura) {

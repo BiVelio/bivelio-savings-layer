@@ -22,6 +22,8 @@
  * el tráfico: solo lee el `cost` de un informe ya construido.
  */
 
+import { GUIA_INDICE, GUIA_LOG } from "./textos-publicos.js";
+
 /** Lo que el recuento lee del `cost` de un informe ya construido (SavingsReport.cost). */
 export interface CosteDeInforme {
   /** Lo que costó la petición a precio de lista, con el contador del proveedor. */
@@ -263,7 +265,7 @@ export function resumenDeMedicion(e: EstadoDeMedicion, quien: string, opciones?:
   if (e.recibidas === 0 && e.medidas === 0 && e.replicas === 0 && sinMedir === 0) {
     return (
       `${cabeza} no inference request went through the gateway. If the terminal did call a model, ` +
-      "those calls went straight to the provider and were not metered: check its guide in docs/terminales/."
+      `those calls went straight to the provider and were not metered: check its guide in ${GUIA_INDICE}`
     );
   }
   const dinero = fraseDeDinero(e, opciones);
@@ -280,6 +282,8 @@ export function resumenDeMedicion(e: EstadoDeMedicion, quien: string, opciones?:
   const porMotivo = motivos.map(([m, n]) => `${n} × ${m}`).join("; ");
   return (
     `${cabeza} ${medidas} · ${sinMedir} forwarded but NOT metered (nothing is estimated in their place): ${porMotivo}. ` +
-    `What each reason means and what to do: docs/terminales/README.md.${detalle}`
+    // La URL va sin punto detrás (un terminal lo pegaría al enlace): lo que
+    // sigue se separa con « ·», como el resto de la línea.
+    `What each reason means and what to do: ${GUIA_LOG}${detalle ? ` ·${detalle}` : ""}`
   );
 }

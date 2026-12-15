@@ -180,7 +180,9 @@ describe("bvsala doctor — la forma exacta del base URL por terminal", () => {
     expect(texto).toContain("BYOK rule");
     expect(texto).toContain("API key");
     expect(texto).toMatch(/OAuth of a Claude Pro\/Max subscription/);
-    expect(texto).toContain("docs/terminales/");
+    // paquete-H1 · la URL entera, no la ruta relativa que nadie podía abrir.
+    expect(texto).toContain("Per-terminal guides: https://github.com/BiVelio/bivelio-savings-layer/blob/main/docs/terminales/README.md#index");
+    expect(texto).not.toMatch(/(?<!https:\/\/github\.com\/BiVelio\/bivelio-savings-layer\/blob\/main\/)docs\/terminales/);
   });
 
   it("dice que el gateway arranca sin claves (modo Community) y que a la suscripción no se le acredita ahorro", async () => {
@@ -421,12 +423,16 @@ describe("bvsala doctor — jamás contenido, solo rutas", () => {
       // 1.2.9 · el fichero de precios puestos a mano (BVSALA_PRICES_FILE): es
       // configuración de bvsala, no de un terminal, y quien lo lee y lo valida
       // es su módulo, no este. De node:fs aquí sigue entrando solo existsSync.
-      ["{ tienePrecioDeCatalogo }", "../src/pricing/catalogo.js"],
+      // 15-12-2026 · `filaDeCatalogo` en vez de `tienePrecioDeCatalogo`: una
+      // fila retirada (conocida y hoy sin precio) también es IGNORADA.
+      ["{ filaDeCatalogo }", "../src/pricing/catalogo.js"],
       ["{ VARIABLE_DE_PRECIOS, describirPrecio, leerFicheroDePrecios, type LecturaDePrecios }", "../src/pricing/precios-del-usuario.js"],
       // 1.2.4 · las frases comunes del paquete: solo texto, y ese módulo no importa nada.
       // Verificación final de la 1.2.4: más la dependencia que trae la clave, partida con enLineas.
       // 1.2.4 · más la frase de la clave de servicio: Medir = sin clave; pago, como la 1.2.3.
-      ["{ FRASE_CLAVE_DE_SERVICIO_Y_PALANCAS, FRASE_DEPENDENCIA_GATEWAY, FRASE_PALANCAS_GATEWAY, LO_QUE_ANADE_LA_NUBE, enLineas }", "./textos-publicos.js"],
+      // 15-12-2026 (paquete-H1) · más las URL de las guías por terminal, que
+      // sustituyen a la ruta relativa «docs/terminales/…»: también solo texto.
+      ["{ FRASE_CLAVE_DE_SERVICIO_Y_PALANCAS, FRASE_DEPENDENCIA_GATEWAY, FRASE_PALANCAS_GATEWAY, GUIA_CLAUDE_CODE_A_MANO, GUIA_INDICE, GUIA_PRECIOS_A_MANO, LO_QUE_ANADE_LA_NUBE, enLineas }", "./textos-publicos.js"],
     ]);
     expect(fuente).not.toMatch(/node:child_process|node:fs\/promises/);
     const textos = readFileSync(fileURLToPath(new URL("../gateway/textos-publicos.ts", import.meta.url)), "utf8");
