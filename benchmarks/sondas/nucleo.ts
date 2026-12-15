@@ -17,6 +17,7 @@
 import {
   PRICE_CATALOG,
 } from "../../src/index.js";
+import { diaUtc, precioDeLista } from "../../src/pricing/catalogo.js";
 
 // ── Hosts ───────────────────────────────────────────────────────────────────
 
@@ -98,10 +99,19 @@ export interface Precio {
   cachedInputPer1k?: number;
 }
 
-export function precioDe(modelo: string): Precio {
+/**
+ * El precio de lista de una FILA del catálogo el día `at` (por defecto, el de la
+ * llamada): el mismo que usa la capa para `report.cost.actual`, que tarifa al
+ * día de la petición. Hasta el 15-12-2026 era la fila de `PRICE_CATALOG` sin
+ * fecha (el precio del día de la versión del catálogo): desde el 2027-01-01, con
+ * gemini-3.8-flash al doble, la sonda de Gemini comparaba el informe (2027) con
+ * el `usage` a precio de 2026 y salía «parcial» sin que nada fallara.
+ */
+export function precioDe(modelo: string, at: number = Date.now()): Precio {
   const m = modelo.includes("/") ? modelo.slice(modelo.lastIndexOf("/") + 1) : modelo;
-  const p = (PRICE_CATALOG as Record<string, Precio | undefined>)[m];
-  if (!p) throw new Error(`sin fila de catálogo para ${m}: no se puede presupuestar`);
+  if (!Object.hasOwn(PRICE_CATALOG, m)) throw new Error(`sin fila de catálogo para ${m}: no se puede presupuestar`);
+  const p = precioDeLista(m, at);
+  if (!p) throw new Error(`sin precio de catálogo para ${m} el ${diaUtc(at)}: no se puede presupuestar`);
   return p;
 }
 

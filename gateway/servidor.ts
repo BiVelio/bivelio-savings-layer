@@ -37,6 +37,7 @@ import {
   type UsoSse,
 } from "./medidor.js";
 import { VARIABLE_DE_PRECIOS, esPrecioDelUsuario } from "../src/pricing/precios-del-usuario.js";
+import { sinPrecioDeCatalogo } from "../src/pricing/catalogo.js";
 import { CarrilSombra } from "./sombra-vivo.js";
 import { CanalComunitario, CanalDeEntitlements, type FuenteDeEntitlements } from "./entitlements.js";
 import {
@@ -819,6 +820,32 @@ export function sufijoDeSesion(cabeceras: Record<string, string | string[] | und
   return (sesion !== undefined ? ` · session ${sesion.slice(0, 8)}` : "") + (agente !== undefined ? ` · agent ${agente.slice(0, 8)}` : "");
 }
 
+/**
+ * paquete-H7 · `GET /` (o `HEAD /`) se REENVÍA al proveedor como cualquier
+ * ruta: Ollama responde ahí «Ollama is running» y otros orígenes propios
+ * también tienen algo que decir, y eso no se toca. Pero los proveedores
+ * grandes responden a la raíz con un error, y quien prueba el gateway con un
+ * `curl http://127.0.0.1:8402/` cree que está roto. Leído el 2026-12-15 con el
+ * fetch de Node y sin clave: api.anthropic.com/ → 404 sin cuerpo,
+ * generativelanguage.googleapis.com/ → 404 sin cuerpo, api.openai.com/ → 421 y
+ * api.deepseek.com/ → 401. Así que la pista va con CUALQUIER 4xx del proveedor
+ * a la raíz —GET o HEAD, nada más—: la respuesta lleva esta cabecera, que dice
+ * que el gateway está vivo, que ese código es del proveedor y dónde está el
+ * estado; y la línea del log lo dice también. El cuerpo y el estado siguen
+ * siendo los del proveedor. Un 2xx o 3xx (Ollama) y un 5xx viajan sin ella.
+ */
+export const CABECERA_GATEWAY_VIVO = "x-bvsala-gateway";
+
+/** El valor de {@link CABECERA_GATEWAY_VIVO} para el código `estado` del proveedor. Solo ASCII: es una cabecera HTTP. */
+export function valorDeGatewayVivo(estado: number): string {
+  return `bvsala ${BV_SALA_VERSION} is running; this ${estado} comes from the provider; gateway status: GET /_bvsala/v1/status`;
+}
+
+/** ¿Es esta respuesta el error 4xx del proveedor a la raíz, donde el gateway añade su pista? */
+export function esRaizSinRespuesta(metodo: string | undefined, ruta: string, estado: number): boolean {
+  return estado >= 400 && estado <= 499 && ruta === "/" && (metodo === "GET" || metodo === "HEAD");
+}
+
 export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArrancado> {
   // ── OPEN CORE ─────────────────────────────────────────────────────────────
   // Sin licencia el gateway arranca en MODO COMUNITARIO: el ahorro local entero
@@ -1041,6 +1068,11 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
         ...(opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}),
         ...(opts.entitlementsTtlMs !== undefined ? { ttlMs: opts.entitlementsTtlMs } : {}),
         log,
+        // paquete-H3 · «savings features disabled (fail-closed)» y el 401 de una
+        // clave que ya no vale salen por `warn`, como las transiciones de
+        // licencia: por `log` no se veían en los envoltorios (log callado) sin
+        // BVSALA_GATEWAY_LOG=1. Una vez por caída.
+        avisar: warn,
         // Con Medir (o sin licencia) las palancas no cuelgan de la lista: la línea
         // de un canal cerrado no dice «savings features disabled».
         palancasDependen: () => !comunidad && !esMedir(),
@@ -1479,7 +1511,18 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
       // tira: viaja en el informe local (`usage`) y en la línea del log. Hasta
       // la 1.2.8 el recibo salía con `report: null` y sin un solo token.
       const t = tokensDeclarados(usoFinal);
-      anotar.noMedido(requestId, `model "${servido}" has no list price in the catalog`, {
+      // Dos casos que no se arreglan igual. Un id que el catálogo NO conoce
+      // (un modelo nuevo) se puede tarifar a mano con BVSALA_PRICES_FILE. Uno
+      // que SÍ conoce pero que ese día no tiene precio (una fila retirada, como
+      // gemini-3.7-flash desde el 2026-10-08) no: `precioDeLista` solo mira el
+      // fichero para un id sin clave. Hasta el 15-12-2026 los dos decían «is not
+      // in the price catalog» y «set a price with BVSALA_PRICES_FILE», y en el
+      // segundo ese consejo no medía nada.
+      const retirado = sinPrecioDeCatalogo(servido, inicioMs);
+      const motivo = retirado
+        ? `model "${servido}" has no list price in the catalog${retirado.desde ? ` since ${retirado.desde}` : ""}`
+        : `model "${servido}" has no list price in the catalog`;
+      anotar.noMedido(requestId, motivo, {
         model: servido,
         inputTokens: t.entrada,
         outputTokens: t.salida,
@@ -1487,14 +1530,20 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
         cacheCreationInputTokens: t.cacheEscrita,
       });
       log(
-        `${cabeza} · not metered: model "${servido}" has no list price in the catalog ` +
+        `${cabeza} · not metered: ${motivo} ` +
           `(provider usage kept: in ${t.entrada}, cache↑${t.cacheEscrita} cache↓${t.cacheLeida}, out ${t.salida}; ` +
-          `set a price with ${VARIABLE_DE_PRECIOS} to meter it)`,
+          (retirado
+            ? `a catalogue model without a published price: ${VARIABLE_DE_PRECIOS} does not apply to it)`
+            : `set a price with ${VARIABLE_DE_PRECIOS} to meter it)`),
       );
-      recuento.noMedida(`model "${servido}" has no list price in the catalog`);
+      recuento.noMedida(motivo);
       avisarUnaVez(
         `gateway-sin-precio:${servido}`,
-        `[bvsala gateway] model "${servido}" is not in the price catalog; its usage is forwarded but not metered.`,
+        retirado
+          ? `[bvsala gateway] model "${servido}" has no published list price in the catalog` +
+              `${retirado.desde ? ` since ${retirado.desde}` : ""} (its last price ended and none was published after it); ` +
+              `its usage is forwarded but not metered, and ${VARIABLE_DE_PRECIOS} does not apply to a catalogue model.`
+          : `[bvsala gateway] model "${servido}" is not in the price catalog; its usage is forwarded but not metered.`,
       );
     }
   };
@@ -2330,8 +2379,13 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
       const cabeceras = sinCabecerasDeSalto(Object.fromEntries(upstream.headers.entries()));
       for (const c of CABECERAS_TRANSPORTE) delete cabeceras[c];
       // `cabeceras` queda INTACTO (la réplica de una gemela lo reutiliza): el id
-      // de esta petición va solo en lo que se escribe a su cliente.
-      res.writeHead(upstream.status, conId(cabeceras));
+      // de esta petición va solo en lo que se escribe a su cliente. Igual la
+      // pista de la raíz (paquete-H7, `esRaizSinRespuesta`).
+      const raizSinRespuesta = esRaizSinRespuesta(req.method, url.pathname, upstream.status);
+      res.writeHead(
+        upstream.status,
+        conId(raizSinRespuesta ? { ...cabeceras, [CABECERA_GATEWAY_VIVO]: valorDeGatewayVivo(upstream.status) } : cabeceras),
+      );
       // 1.2.9 · las cabeceras salen YA, no con el primer byte del cuerpo: el
       // cliente ve el código HTTP en cuanto lo manda el proveedor. Sin esto, un
       // proveedor que tarda en mandar el primer trozo dejaba al cliente sin
@@ -2529,7 +2583,12 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
       } else {
         // Todo lo demás que no se mide se dice igual: errores
         // del proveedor, y también un SSE con estado de error.
-        log(`[gateway] ${req.method} ${url.pathname} → ${upstream.status}${esSse ? " (stream)" : ""}`);
+        log(
+          `[gateway] ${req.method} ${url.pathname} → ${upstream.status}${esSse ? " (stream)" : ""}` +
+            (raizSinRespuesta
+              ? " (the provider's answer: this gateway is running; its status is at /_bvsala/v1/status)"
+              : ""),
+        );
       }
     } catch (err) {
       // UN CORTE A MITAD DE STREAM YA NO TUMBA EL PROCESO. Antes, un reset del

@@ -149,7 +149,7 @@ npx @bivelio/savings-layer codex       # Codex CLI (OpenAI or ChatGPT auth)
 npx @bivelio/savings-layer qwen        # Qwen Code
 npx @bivelio/savings-layer aider       # Aider
 
-# Claude Code with DeepSeek's Anthropic-format endpoint (cache reads at $0.003/1M):
+# Claude Code with DeepSeek's Anthropic-format endpoint (cache reads from $0.003/1M off-peak):
 #   ANTHROPIC_BASE_URL=http://127.0.0.1:8402 ANTHROPIC_AUTH_TOKEN=<deepseek key> claude
 #   with: npx @bivelio/savings-layer gateway --upstream deepseek
 

@@ -5,8 +5,9 @@ DeepSeek publishes an endpoint compatible with the Anthropic protocol
 `/anthropic/v1/messages` automatically, so Claude Code talks to DeepSeek without
 touching its configuration **[V] in a test** (`test/gateway-gemini.test.ts`).
 
-Why it is worth it: DeepSeek's cache reads cost $0.003/1M and off-peak input
-$0.15/1M — the most aggressive cheap sibling for Claude traffic.
+Why it is worth it: `deepseek-flash` cache reads cost $0.006/1M at peak and
+$0.003/1M off-peak, and its off-peak input $0.15/1M — the most aggressive cheap
+sibling for Claude traffic.
 
 ## Recipe
 
@@ -30,6 +31,9 @@ claude
   [Anthropic API guide](https://api-docs.deepseek.com/guides/anthropic_api),
   read on 2026-11-22), so there is no cache-write premium to lower and no saving
   is credited on this traffic. DeepSeek caches on its own: its cache hits show
-  up as `cache↓` in the log line and are metered at $0.003/1M.
+  up as `cache↓` in the log line and are metered at the peak hit price, like
+  the rest of the row: $0.006/1M for `deepseek-flash` and $0.044/1M for
+  `deepseek-v4-pro` ([pricing page](https://api-docs.deepseek.com/quick_start/pricing),
+  read on 2026-12-15; up to catalogue 2026-12-14 both rows used $0.003/1M).
 - The quality of the model is your business: the gateway does not route by
   quality, it only meters what you send it.

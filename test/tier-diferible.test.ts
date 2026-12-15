@@ -308,6 +308,11 @@ class ProveedorConTier implements Provider {
 // Estándar 0,25 / 0,025 / 2,00 por 1M; Flex 0,125 / 0,0125 / 1,00 — página
 // oficial de precios de OpenAI, leída el 2026-09-27.
 const MODELO = "openai/gpt-5-mini";
+// Relojes para los casos Gemini 2.5, que Google factura a las tarifas de otro
+// modelo desde el 1-dic-2026 (src/pricing/catalogo.ts, su fila).
+const NOV_30 = Date.parse("2026-11-30T12:00:00Z");
+const DIC_15 = Date.parse("2026-12-15T12:00:00Z");
+const ENE_04 = Date.parse("2027-01-04T12:00:00Z");
 const OFICIAL = "https://api.openai.com/v1";
 const GEMINI = "https://generativelanguage.googleapis.com/v1beta/openai";
 
@@ -386,25 +391,53 @@ describe("el informe del tier diferible", () => {
     expect(report.deferred!.tierSaving!.amount).toBeCloseTo(0.000235, 12);
   });
 
-  it("⛔ REGRESIÓN: en gemini-2.5-pro la lectura cacheada de Flex cuesta lo MISMO y aporta 0", async () => {
+  it("⛔ REGRESIÓN: en gemini-2.5-pro la lectura cacheada de Flex cuesta lo MISMO y aporta 0 (precios hasta el 30-11-2026)", async () => {
     // La página de precios de Gemini: caché de contexto $0.125 en estándar Y en
     // Flex. El factor plano de 0,5 acreditaba la mitad también de ese
     // componente. 200 ordinarios, 800 cacheados, 200 de salida, por 1M:
     //   estándar 200·1,25 + 800·0,125 + 200·10 = 2350
     //   flex     200·0,625 + 800·0,125 + 200·5  = 1225  → 1125, no 1175.
+    // Con el reloj en noviembre: desde el 1-dic gemini-2.5-pro va al precio de
+    // gemini-3.8-flash, cuya caché Flex es la mitad (el caso de abajo).
     const s = servidor(
       respuestaOpenAI({
         service_tier: "flex",
         usage: { prompt_tokens: 1000, completion_tokens: 200, prompt_tokens_details: { cached_tokens: 800 } },
       }),
     );
-    const { report } = await capa(adaptador(GEMINI, s.fetchImpl)).generate(peticion(true, "gemini-2.5-pro"));
+    const { report } = await capa(adaptador(GEMINI, s.fetchImpl), { now: () => NOV_30 }).generate(peticion(true, "gemini-2.5-pro"));
     expect(report.deferred!.credited).toBe(true);
     expect(report.deferred!.tierSaving!.amount).toBeCloseTo(0.001125, 12);
     expect(report.deferred!.tierSaving!.amount).toBeLessThan(0.00235 * 0.5);
     expect(report.deferred!.tierSaving!.basis).toBe("measured");
     expect(report.deferred!.discountRate).toBeGreaterThan(0.5);
     expect(report.deferred!.latency).toMatch(/1–15 min target/);
+  });
+
+  it("⛔ desde el 1-dic-2026, gemini-2.5-pro acredita en Flex lo MISMO que gemini-3.8-flash: Google lo factura a sus tarifas", async () => {
+    // «API requests to `gemini-2.5-pro` automatically route to … `gemini-3.8-flash`,
+    // at Gemini 3.8 Flash rates», «Effective December 1, 2026» (página de
+    // retiradas, releída el 2026-12-15). La misma petición, por 1M:
+    //   estándar 200·0,75 + 800·0,075 + 200·3,75 = 960
+    //   flex     200·0,375 + 800·0,0375 + 200·1,875 = 480  → 480.
+    // Hasta la versión 2026-12-14 del catálogo esto salía 1125, con su precio de antes.
+    const pedir = async (modelo: string, ahora: number) => {
+      const s = servidor(
+        respuestaOpenAI({
+          service_tier: "flex",
+          usage: { prompt_tokens: 1000, completion_tokens: 200, prompt_tokens_details: { cached_tokens: 800 } },
+        }),
+      );
+      return (await capa(adaptador(GEMINI, s.fetchImpl), { now: () => ahora }).generate(peticion(true, modelo))).report;
+    };
+    for (const [ahora, esperado] of [[DIC_15, 0.00048], [ENE_04, 0.00096]] as const) {
+      const pro = await pedir("gemini-2.5-pro", ahora);
+      const flash = await pedir("gemini-3.8-flash", ahora);
+      expect(pro.deferred!.credited).toBe(true);
+      expect(pro.deferred!.tierSaving!.amount).toBeCloseTo(esperado, 12);
+      expect(pro.deferred!.tierSaving!.amount).toBeCloseTo(flash.deferred!.tierSaving!.amount, 12);
+      expect(pro.deferred!.tierSaving!.basis).toBe("measured");
+    }
   });
 
   it("la cabecera de Gemini se lee en su host oficial, y solo da `estimated`", async () => {
@@ -466,22 +499,34 @@ describe("el informe del tier diferible", () => {
   it("⛔ REGRESIÓN: un contador sin `cached_tokens` no convierte la caché implícita en ahorro `measured`", async () => {
     // La caché de Gemini 2.5 es implícita y la guía de compatibilidad con OpenAI
     // no dice que el contador traiga `prompt_tokens_details.cached_tokens`. En
-    // gemini-2.5-flash la lectura cacheada cuesta 0,03 por 1M en estándar Y en
-    // Flex (diferencia 0) y la entrada normal 0,30 frente a 0,15. Con 90 000 de
-    // estos 100 000 tokens servidos de la caché, la factura trae una diferencia
-    // de 10 000·0,15 + 1000·1,25 = 2750 por 1M; tratar el hueco como «0
-    // cacheados» acreditaba 100 000·0,15 + 1000·1,25 = 16 250, `measured`. Sin
-    // desglose, la entrada va al suelo (aquí 0) y la cifra es `estimated`.
-    const s = servidor(
-      respuestaOpenAI({ service_tier: "flex", usage: { prompt_tokens: 100_000, completion_tokens: 1000 } }),
-    );
-    const { report } = await capa(adaptador(GEMINI, s.fetchImpl)).generate(peticion(true, "gemini-2.5-flash"));
-    expect(report.deferred!.credited).toBe(true);
+    // gemini-2.5-flash, hasta el 30-11-2026, la lectura cacheada costaba 0,03
+    // por 1M en estándar Y en Flex (diferencia 0) y la entrada normal 0,30
+    // frente a 0,15. Con 90 000 de estos 100 000 tokens servidos de la caché,
+    // la factura trae una diferencia de 10 000·0,15 + 1000·1,25 = 2750 por 1M;
+    // tratar el hueco como «0 cacheados» acreditaba 100 000·0,15 + 1000·1,25 =
+    // 16 250, `measured`. Sin desglose, la entrada va al suelo (aquí 0) y la
+    // cifra es `estimated`.
+    const pedir = async (ahora: number) => {
+      const s = servidor(
+        respuestaOpenAI({ service_tier: "flex", usage: { prompt_tokens: 100_000, completion_tokens: 1000 } }),
+      );
+      return (await capa(adaptador(GEMINI, s.fetchImpl), { now: () => ahora }).generate(peticion(true, "gemini-2.5-flash"))).report;
+    };
+    const nov = await pedir(NOV_30);
+    expect(nov.deferred!.credited).toBe(true);
     // Redondeado HACIA ABAJO a 1e-10: 0,0012499999 en coma flotante.
-    expect(report.deferred!.tierSaving!.amount).toBeCloseTo(0.00125, 9);
-    expect(report.deferred!.tierSaving!.amount).toBeLessThanOrEqual(0.00275);
-    expect(report.deferred!.tierSaving!.basis).toBe("estimated");
-    expect(report.deferred!.tierSaving!.basisReason).toMatch(/did not say how many input tokens were read from/);
+    expect(nov.deferred!.tierSaving!.amount).toBeCloseTo(0.00125, 9);
+    expect(nov.deferred!.tierSaving!.amount).toBeLessThanOrEqual(0.00275);
+    expect(nov.deferred!.tierSaving!.basis).toBe("estimated");
+    expect(nov.deferred!.tierSaving!.basisReason).toMatch(/did not say how many input tokens were read from/);
+    // Desde el 1-dic, a las tarifas de 3.5 Flash-Lite («at Gemini 3.5 Flash-Lite
+    // rates»): su caché Flex es 0,02, así que el suelo de la entrada es 0,01 por
+    // 1M: 100 000·0,01 + 1000·1,25 = 2250. Sigue por debajo de la diferencia
+    // de la factura (10 000·0,15 + 90 000·0,01 + 1000·1,25 = 3650).
+    const dic = await pedir(DIC_15);
+    expect(dic.deferred!.tierSaving!.amount).toBeCloseTo(0.00225, 9);
+    expect(dic.deferred!.tierSaving!.amount).toBeLessThanOrEqual(0.00365);
+    expect(dic.deferred!.tierSaving!.basis).toBe("estimated");
   });
 
   it("⛔ con `costModels` por ENCIMA del catálogo, el importe no pasa de la diferencia publicada", async () => {

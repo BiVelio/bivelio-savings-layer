@@ -70,13 +70,82 @@ import { precioDelUsuario } from "./precios-del-usuario.js";
 //     $0.20, ya anunciado y tarifado así desde el 1-dic; releído hoy) y el de
 //     noviembre queda como tramo anterior (TRAMOS_ANTERIORES). Ninguna
 //     petición cambia de precio: ni las de antes del 1-dic ni las de después.
+//   · 2026-12-15 — gpt-5.6-sol sube a $5 / $0.50 / $30 desde el 2026-12-01
+//     (acabó su precio promocional el 30-nov; la fila de $4 / $0.40 / $20 se
+//     quedó sin tocar y tarifaba diciembre por debajo de la factura: V1 de la
+//     auditoría del 15-12). La FECHA del corte es INFERIDA, no citada: el
+//     2026-11-19 la página decía «GPT-5.6 Sol's promotional pricing is
+//     available until November 30, 2026» y el 2026-12-15 da $5 sin promoción;
+//     ninguna página oficial dice que el $5 empezara el 1-dic (ver la fila).
+//     La fila es el precio nuevo y el promocional queda
+//     como tramo anterior; sus filas Flex y Batch, igual ($2.50 / $0.25 /
+//     $3.125 / $15 desde el 1-dic, con la de noviembre en
+//     TARIFAS_DE_TIER_ANTERIORES, que entra en la huella desde hoy). Las filas
+//     Flex de gemini-4-carbon y gemini-4-argon, que caducaban el 30-nov sin
+//     relevo, reciben el de diciembre ($2.00 / $10.00 / $0.10). Y la lectura
+//     de caché de deepseek-flash y deepseek-v4-pro pasa a su precio de PUNTA
+//     ($0.006 y $0.044), como el resto de su fila: la página ya no la publica
+//     igual en las dos franjas (V2). Y las filas Flex de gemini-3.8-flash y
+//     gemini-3.6-flash, que caducaban el 31-dic sin relevo, reciben la de 2027
+//     ($0.75 / $3.75 / $0.075 desde el 2027-01-01, publicada ya en su página;
+//     la de 2026 pasa a TARIFAS_DE_TIER_ANTERIORES). Y gemini-3.7-flash y
+//     gemini-3.5-flash SALEN de CATALOGO, a propósito (abajo).
+//     Sin haber salido aún, la misma versión corrige (revisión del 15-12) dos
+//     filas Gemini que ya estaban mal antes de ella, con la misma regla:
+//     · gemini-2.5-pro desde el 2026-12-01 al precio de gemini-3.8-flash
+//       ($0.75 / $3.75 / $0.075 en 2026 y $1.50 / $7.50 / $0.15 desde el
+//       2027-01-01; Flex, la mitad): la página de retiradas dice «API requests
+//       to `gemini-2.5-pro` automatically route to the replacement model,
+//       `gemini-3.8-flash`, at Gemini 3.8 Flash rates» y «Effective December
+//       1, 2026». La fila de $1.25 / $10 / $0.125 queda como tramo anterior,
+//       hasta el 30-nov: noviembre no cambia. Diciembre se tarifaba un 67 % de
+//       más en entrada y caché y un 167 % de más en salida.
+//     · gemini-3.5-flash y gemini-3.7-flash SALEN del catálogo: la página de
+//       precios ya no los lista, y la de retiradas dice que sus peticiones van
+//       a gemini-3.6-flash y gemini-3.8-flash, sin precio. Retirados los dos
+//       desde el 2026-10-08, el día de la nota oficial de Google que los
+//       anuncia ya enrutados, en la misma entrada (la página de retiradas no da
+//       fecha). Como ese día es anterior a esta versión, las filas no pueden
+//       quedarse en CATALOGO (que enseña lo que se cobra el día
+//       PRECIOS_AL_DIA): pasan a CLAVES_RETIRADAS, que el catálogo sigue
+//       conociendo sin precio, con su retirada anotada en RETIRADAS
+//       (scripts/contraste-catalogo.ts), y sus filas Flex salen con ellas.
+//       Desde ese día su tráfico no se tarifa («not metered» en el gateway;
+//       precio ilustrativo, `estimated`, en el SDK) y no acredita nada. Un
+//       precio puesto a mano (BVSALA_PRICES_FILE) tampoco lo tarifa: ese
+//       fichero solo vale para ids SIN clave, y el gateway, el arranque y el
+//       doctor lo dicen así (`sinPrecioDeCatalogo`, `filaDeCatalogo`). No se
+//       tarifan con el precio de 3.6 y 3.8 Flash: sería una inferencia («el
+//       enrutado implica el precio»), no una fuente. Para seguir midiendo, se
+//       pide el modelo adonde Google los enruta. Hasta la revisión del 15-12
+//       esta misma versión retiraba gemini-3.7-flash el 2027-01-01 y le dejaba
+//       su precio de 2026 hasta el 31-dic: un anuncio, dos fechas. Decisión
+//       del CEO del 15-12-2026 (regla «no se inventan cifras»): la misma
+//       regla que 3.5, desde el 2026-10-08. Ver el comentario en su
+//       sitio, entre las filas Gemini.
+//     Y la ESCRITURA DE CACHÉ de Gemini 4 desde el 2027-01-12: Google la cobra
+//     a 1,25× la entrada del tier servido («Starting January 12, 2027, cache
+//     writes on all Gemini 4 models cost 1.25x your service tier's base input
+//     rate», página de precios y notas de versión del «December 11, 2026»,
+//     leídas el 2026-12-15). La prima estándar sale de primas.ts, que desde
+//     esta versión toma la fecha (ESCRITURA_DE_CACHE_GEMINI_4_DESDE, y en la
+//     huella `cambiosDePrima`); las filas Flex de Carbon, Argon, Neon e
+//     Hydrogen llevan `cacheWritePer1k` desde ese día. Antes del 12-ene nada
+//     cambia.
+//     Y gemini-2.5-flash, que Google enruta a gemini-3.5-flash-lite «at Gemini
+//     3.5 Flash-Lite rates» desde el 2026-12-01: su fila estándar ya coincidía
+//     y no cambia; su fila Flex lee la caché a $0.02 desde ese día (la de 3.5
+//     Flash-Lite), no a $0.03. Y gemini-4-argon, que Google enruta a
+//     gemini-4-carbon «at Gemini 4 Carbon rates» desde el 2026-12-15: sus
+//     filas ya eran las de Carbon y no cambian; queda registrado, como los
+//     otros dos, en ENRUTADOS (scripts/contraste-catalogo.ts).
 
 /**
  * Version of this price catalogue: the UTC day its content last changed (rows,
  * announced price steps, cache-write premiums, tier rates). Two computations
  * citing the same version were priced with the same content.
  */
-export const PRECIOS_AL_DIA = "2026-12-14";
+export const PRECIOS_AL_DIA = "2026-12-15";
 
 /**
  * Huella sha256 del contenido de cada versión desde que existe la regla, en
@@ -90,6 +159,7 @@ export const HUELLAS_DEL_CATALOGO: Readonly<Record<string, string>> = {
   "2026-11-03": "e14ffe5559e35c21f2bbb5d4e42639dc2b80cb262cdb2bd6fd27efdc475ee6d8",
   "2026-11-19": "60e7d0dfbc851948a585c78ab47556f0e848d7ce97ddb07bacd9cfa00d2fab8f",
   "2026-12-14": "fd74406284bdd33901c49d522008c5f09b87a8adbe6c99a1de8f085310ef2d7c",
+  "2026-12-15": "e49b2f37a0cc64a07f6c5759419de68197744cd3365c86c18b1b786d12e50177",
 };
 
 /**
@@ -159,22 +229,42 @@ export const CATALOGO: Readonly<Record<string, CostModel>> = {
   "gpt-5.4-nano":       { inputPer1k: 0.0002,   outputPer1k: 0.00125,  cachedInputPer1k: 0.00002   },
   "gpt-5.5":            { inputPer1k: 0.005,    outputPer1k: 0.03,     cachedInputPer1k: 0.0005    },
   "gpt-5.6-luna":       { inputPer1k: 0.0002,   outputPer1k: 0.0012,   cachedInputPer1k: 0.00002   },
-  // sol: la pasarela servía $2/$10 y la página oficial de OpenAI dice $4/$20 —
-  // el vigía cazó el 2x en su segunda corrida (2026-08-24) y manda la oficial.
-  "gpt-5.6-sol":        { inputPer1k: 0.004,    outputPer1k: 0.02,     cachedInputPer1k: 0.0004    },
+  // sol: el precio que rige desde el 2026-12-01, cuando acabó el promocional
+  // ($4 / $0.40 / $20, ahora en TRAMOS_ANTERIORES). OJO, la fecha del corte es
+  // una INFERENCIA, no una cita: la página decía el 2026-11-19 «GPT-5.6 Sol's
+  // promotional pricing is available until November 30, 2026» y el 2026-12-15
+  // da $5 sin promoción, pero ni la página de precios, ni la del modelo, ni el
+  // changelog (releídos el 2026-12-15) dicen que el $5 empezara el 1-dic. Se
+  // toma el día siguiente al fin anunciado de la promoción. Leído el 2026-12-15 en la
+  // página OFICIAL de precios de OpenAI (https://developers.openai.com/api/docs/pricing,
+  // versión `.md` descargada tal cual), tabla «Standard pricing data»: «|
+  // gpt-5.6-sol | $5.00 | $30.00 | $0.50 | $6.25 | $12.50 | $10.00 | $45.00 |
+  // $1.00 | $12.50 | $25.00 |» (entrada, salida, entrada cacheada, escritura de
+  // 30 min y de 12 h del contexto corto, y lo mismo del largo). La del modelo
+  // (https://developers.openai.com/api/docs/models/gpt-5.6-sol, el mismo día)
+  // dice lo mismo: «Input | $5», «Cached input | $0.5», «Cache writes |
+  // $6.25», «Output | $30». La escritura de 30 min (1,25×) la pone
+  // `primaDeEscritura`; la de 12 h (2,5×) y el contexto largo («Prompts with
+  // >272K input tokens are priced at 2x input and 1.5x output for the full
+  // request») quedan fuera de la fila, como en gpt-6: tarifarlos al corto
+  // infra-mide los dos lados por igual. Es también el precio de ANTES de la
+  // promoción: el changelog oficial (https://developers.openai.com/api/docs/changelog,
+  // «Aug 21») dice «GPT-5.6 Sol now costs $4 per million input tokens and $20
+  // per million output tokens, representing 20% lower input pricing and 33%
+  // lower output pricing». Ese tramo previo (del 2026-07-09 al 2026-08-20) no
+  // se modela: ninguna petición de entonces se valora hoy, y la fila de
+  // entonces tarifaría ese tráfico al promocional, por debajo, nunca por encima.
+  // Hasta la versión 2026-12-14 esta fila decía $4 / $20 / $0.40 y tarifaba
+  // diciembre un 20 % corto de entrada y un 33 % corto de salida (V1 de la
+  // auditoría del 15-12).
+  "gpt-5.6-sol":        { inputPer1k: 0.005,    outputPer1k: 0.03,     cachedInputPer1k: 0.0005    },
   "gpt-5.6-terra":      { inputPer1k: 0.002,    outputPer1k: 0.012,    cachedInputPer1k: 0.0002    },
   // (Revisadas el 2026-09-27 contra la tabla «Standard» oficial: 5.6-luna
-  // $0.20 / $0.02 / $1.20, 5.6-terra $2 / $0.20 / $12, 5.6-sol $4 / $0.40 /
-  // $20. El precio de 5.6-sol es PROMOCIONAL. El 2026-09-27 la página decía
-  // «at least through November 21, 2026»; releída el 2026-11-19 dice «GPT-5.6
-  // Sol's promotional pricing is available until November 30, 2026», sin
-  // anunciar el siguiente. Sus filas Flex y Batch caducan ahí (TARIFAS_DE_TIER).
-  // Esta fila estándar NO lleva fin todavía, a propósito: ponérselo arma para el
-  // 1-dic la alarma ⏰ de test/modelos-que-servimos.test.ts y otras cinco
-  // pruebas que la tarifan con el reloj real. ANTES del 1-dic hay que releer la
-  // página y poner aquí el tramo nuevo o el fin (VIGENCIA_DE_FILA). Si OpenAI
-  // sube el precio y nadie lo hace, el gasto sale por debajo de la factura y el
-  // ahorro en dólares también: el lado corto.)
+  // $0.20 / $0.02 / $1.20, 5.6-terra $2 / $0.20 / $12. Releídas el 2026-12-15
+  // en la misma tabla, sin cambios: «| gpt-5.6-terra | $2.00 | $12.00 | $0.20
+  // |…» y «| gpt-5.6-luna | $0.20 | $1.20 | $0.02 |…». El precio promocional
+  // de 5.6-sol —«at least through November 21, 2026» el 2026-09-27, «until
+  // November 30, 2026» el 2026-11-19— ya no figura en la página.)
 
   // La familia gpt-6. Verificada el 2026-09-27 contra la página OFICIAL de
   // precios de OpenAI (https://developers.openai.com/api/docs/pricing, tabla
@@ -382,23 +472,116 @@ export const CATALOGO: Readonly<Record<string, CostModel>> = {
   // Revisado el 2026-09-27 contra la página OFICIAL de precios de Gemini
   // (https://ai.google.dev/gemini-api/docs/pricing, tier de pago «Standard»,
   // USD por 1M, precio de texto): las filas de abajo coinciden, y la página
-  // ANUNCIA que 3.6, 3.7 y 3.8 Flash doblan su precio el 2027-01-01 («$0.75
+  // ANUNCIABA que 3.6, 3.7 y 3.8 Flash doblan su precio el 2027-01-01 («$0.75
   // through December 31, 2026. $1.50 starting January 1, 2027»; salida $3.75 →
-  // $7.50; caché $0.075 → $0.15). Esas tres filas llevan su `vigenteHasta` en
+  // $7.50; caché $0.075 → $0.15). 3.8 y 3.6 llevan su `vigenteHasta` en
   // VIGENCIA_DE_FILA y el tramo nuevo en TRAMOS_ANUNCIADOS, más abajo: cada
   // petición se tarifa con el precio de SU fecha.
   //   · 3.8 Flash y 3.6 Flash: $0.75 / $3.75 / $0.075 hasta el 2026-12-31.
   //   · 3.1 Flash-Lite: $0.25 / $1.50 / $0.025 (texto; el audio va aparte).
   //   · 3 Flash Preview: $0.50 / $3.00 / $0.05 (texto; el audio va aparte).
+  //   · 2.5 Pro: desde el 2026-12-01, el precio de 3.8 Flash (ver su fila).
+  //   · 3.5 Flash y 3.7 Flash: ya no tienen fila (ver el comentario tras 3.5
+  //     Flash-Lite).
   "gemini-3.8-flash":       { inputPer1k: 0.00075, outputPer1k: 0.00375, cachedInputPer1k: 0.000075 },
-  "gemini-3.7-flash":       { inputPer1k: 0.00075, outputPer1k: 0.00375, cachedInputPer1k: 0.000075 },
   "gemini-3.6-flash":       { inputPer1k: 0.00075, outputPer1k: 0.00375, cachedInputPer1k: 0.000075 },
   "gemini-3.1-flash-lite":  { inputPer1k: 0.00025, outputPer1k: 0.0015,  cachedInputPer1k: 0.000025 },
   "gemini-3-flash-preview": { inputPer1k: 0.0005,  outputPer1k: 0.003,   cachedInputPer1k: 0.00005  },
-  "gemini-3.5-flash":       { inputPer1k: 0.0015,  outputPer1k: 0.009,   cachedInputPer1k: 0.00015  },
   "gemini-3.5-flash-lite":  { inputPer1k: 0.0003,  outputPer1k: 0.0025,  cachedInputPer1k: 0.00003  },
+  // `gemini-3.5-flash` y `gemini-3.7-flash` ya NO tienen fila (versión
+  // 2026-12-15). Hasta entonces llevaban $1.50 / $9.00 / $0.15 (3.5) y $0.75 /
+  // $3.75 / $0.075 «through December 31, 2026» (3.7), leídos el 2026-09-27.
+  // Retirados del catálogo desde el 2026-10-08, a propósito, los dos:
+  //   · https://ai.google.dev/gemini-api/docs/pricing (redirige a
+  //     https://aistudio.google.com/docs/pricing), releída el 2026-12-15, ya no
+  //     los lista (sí 3.5 Flash-Lite, que es otro modelo).
+  //   · https://ai.google.dev/gemini-api/docs/deprecations, releída el
+  //     2026-12-15, tabla «Gemini 3 models»: fila `gemini-3.5-flash`,
+  //     «Shutdown date» «N/A», «Recommended replacement» «`gemini-3.6-flash`
+  //     (`gemini-3.5-flash` is no longer available in Google AI Studio; the
+  //     endpoint is not shutting down and automatically routes API requests to
+  //     `gemini-3.6-flash`)»; fila `gemini-3.7-flash`, «Release date» «August
+  //     13, 2026», «Shutdown date» «N/A», «Recommended replacement»
+  //     «`gemini-3.8-flash` (`gemini-3.7-flash` is no longer available in
+  //     Google AI Studio; the endpoint is not shutting down and automatically
+  //     routes API requests to `gemini-3.8-flash`)». Sin precio y sin fecha.
+  //   · La fecha sale de las notas de versión oficiales, donde esa misma página
+  //     dice que se anuncian las retiradas («Deprecation announcements are made
+  //     on the Release notes page»): https://ai.google.dev/gemini-api/docs/changelog,
+  //     releída el 2026-12-15, entrada «October 8, 2026», que retira los dos
+  //     en el mismo anuncio: «`gemini-3.7-flash` is deprecated and has been
+  //     replaced by `gemini-3.8-flash`. It is no longer available to select in
+  //     Google AI Studio, and API requests to `gemini-3.7-flash` are
+  //     automatically routed to `gemini-3.8-flash`.» y «`gemini-3.5-flash` is
+  //     deprecated and has been replaced by `gemini-3.6-flash`. It is no longer
+  //     available to select in Google AI Studio, and API requests to
+  //     `gemini-3.5-flash` are automatically routed to `gemini-3.6-flash`.» Lo
+  //     corroboran dos copias de la página de precios en archive.org: la del
+  //     2026-10-08 a las 17:54 UTC («Last updated 2026-10-07 UTC») aún lista
+  //     Gemini 3.5 Flash y Gemini 3.7 Flash (este, «$0.75 through December 31,
+  //     2026. $1.50 starting January 1, 2027.»); la del 2026-10-09 a las 22:33
+  //     UTC («Last updated 2026-10-09 UTC») ya no lista ninguno (releídas el
+  //     2026-12-15).
+  // Ninguna página dice a qué precio se facturan desde entonces sus peticiones
+  // (3.6 Flash cuesta la mitad que 3.5 en entrada y menos de la mitad en
+  // salida, y 3.8 Flash lo mismo que 3.7 en 2026, pero «el enrutado implica el
+  // precio» sería una inferencia, no una fuente). Desde el 2026-10-08 sus
+  // filas tarifaban un precio que ninguna página dice que se cobre. Como ese
+  // día es anterior a esta versión, las filas no pueden quedarse en CATALOGO
+  // con su fin detrás (CATALOGO enseña lo que se cobra el día PRECIOS_AL_DIA;
+  // `vigenciasIncoherentes()`): salen de aquí, y con ellas sus filas Flex, y su
+  // precio de antes pasa a CLAVES_RETIRADAS (más abajo), hasta el 2026-10-07.
+  // El catálogo los sigue CONOCIENDO, sin precio desde el 2026-10-08: su
+  // tráfico se reenvía sin precio («not metered» en el gateway; precio
+  // ilustrativo, `estimated`, en el SDK), no acredita nada, y un precio del
+  // usuario en BVSALA_PRICES_FILE no lo tarifa. La retirada queda anotada, con
+  // su fuente, en RETIRADAS (scripts/contraste-catalogo.ts). Sus ids con
+  // sufijo (`gemini-3.5-flash-preview-0715`, `gemini-3.7-flash-latest`) siguen
+  // siendo suyos, sin precio: no heredan la fila de nadie (3.5 Flash-Lite es
+  // otra clave, más larga). Hasta la revisión del 15-12, esta versión retiraba
+  // gemini-3.7-flash el 2027-01-01 y le dejaba precio hasta el 31-12: un
+  // anuncio, dos fechas. Decisión del CEO del 15-12-2026 (regla «no se
+  // inventan cifras», coherencia): la misma regla que 3.5, desde el
+  // 2026-10-08.
   "gemini-3.1-pro-preview": { inputPer1k: 0.002,   outputPer1k: 0.012,   cachedInputPer1k: 0.0002   },
-  "gemini-2.5-pro":         { inputPer1k: 0.00125, outputPer1k: 0.01,    cachedInputPer1k: 0.000125 },
+  // Gemini 2.5 Pro (`gemini-2.5-pro`): desde el 2026-12-01 se factura al
+  // precio de Gemini 3.8 Flash. La página de precios ya no lo lista; la de
+  // retiradas (https://ai.google.dev/gemini-api/docs/deprecations, que
+  // redirige a https://aistudio.google.com/docs/deprecations), releída el
+  // 2026-12-15, dice en «Gemini 2.5 Pro models»: «`gemini-2.5-pro` is
+  // deprecated and is no longer available to select in Google AI Studio. API
+  // requests to `gemini-2.5-pro` automatically route to the replacement model,
+  // `gemini-3.8-flash`, at Gemini 3.8 Flash rates», y en su tabla, «Shutdown
+  // date» «December 1, 2026» y «Effective December 1, 2026, the endpoint
+  // automatically routes API requests to `gemini-3.8-flash`». Las notas de
+  // versión (https://ai.google.dev/gemini-api/docs/changelog, «December 1,
+  // 2026») dicen lo mismo: «Effective December 1, 2026, API requests to
+  // `gemini-2.5-pro` automatically route to `gemini-3.8-flash` at Gemini 3.8
+  // Flash rates». Así que esta fila es la de gemini-3.8-flash, cifra a cifra,
+  // con sus mismos tramos: $0.75 / $3.75 / $0.075 hasta el 2026-12-31 y $1.50
+  // / $7.50 / $0.15 desde el 2027-01-01 (TRAMOS_ANUNCIADOS; la página de
+  // precios, misma fecha, «$0.75 through December 31, 2026. $1.50 starting
+  // January 1, 2027.»). 3.8 Flash no publica tramo de contexto largo: el de
+  // 2.5 Pro (más de 200K) desaparece con él. El precio de antes ($1.25 / $10 /
+  // $0.125, prompts de hasta 200K, leído el 2026-09-27) rige hasta el
+  // 2026-11-30 en TRAMOS_ANTERIORES: una petición de noviembre no cambia.
+  // Hasta la versión 2026-12-14 esta fila decía $1.25 / $10 / $0.125 sin fin
+  // y tarifaba diciembre 5/3 de la factura en entrada y caché y 8/3 en salida.
+  // El contraste semanal comprueba que la fila siga siendo la de su destino
+  // (ENRUTADOS en scripts/contraste-catalogo.ts).
+  "gemini-2.5-pro":         { inputPer1k: 0.00075, outputPer1k: 0.00375, cachedInputPer1k: 0.000075 },
+  // Gemini 2.5 Flash (`gemini-2.5-flash`): desde el 2026-12-01 se factura al
+  // precio de Gemini 3.5 Flash-Lite, y esta fila ya era ese precio, así que no
+  // cambia. Releídas el 2026-12-15: la página de retiradas
+  // (https://ai.google.dev/gemini-api/docs/deprecations), «Gemini 2.5 Flash
+  // models»: «API requests to `gemini-2.5-flash` automatically route to the
+  // replacement model, `gemini-3.5-flash-lite`, at Gemini 3.5 Flash-Lite
+  // rates», con «Effective December 1, 2026» en su tabla; y la de precios,
+  // bloque «Standard» de 3.5 Flash-Lite, columna «Paid Tier»: «$0.30 (text /
+  // image / video / audio)», «$2.50», «$0.03». Lo que sí cambia es su fila
+  // Flex (lectura de caché $0.02 desde el 1-dic, la de 3.5 Flash-Lite: ver
+  // tarifas-de-tier.ts) y el audio, que deja de costar más que el texto.
+  // ENRUTADOS en el contraste semanal lo comprueba.
   "gemini-2.5-flash":       { inputPer1k: 0.0003,  outputPer1k: 0.0025,  cachedInputPer1k: 0.00003  },
   // Gemini 2.5 Flash-Lite (`gemini-2.5-flash-lite`, estable). Verificado el
   // 2026-11-19 contra la página OFICIAL de precios de Gemini
@@ -437,11 +620,26 @@ export const CATALOGO: Readonly<Record<string, CostModel>> = {
   // DeepSeek (https://api-docs.deepseek.com/quick_start/pricing, consultada el
   // 2026-11-03) publica tarifa POR FRANJA HORARIA: off-peak $0.15/$0.60 y peak
   // el doble ($0.30/$1.20 para deepseek-flash; $0.66/$1.98 y $1.32/$3.96 para
-  // deepseek-v4-pro), con peak de 01:00 a 10:00 UTC entre semana. La fila se
+  // deepseek-v4-pro), con peak entre semana (releído el 2026-12-15: «Peak hours
+  // are 01:00 - 04:00 and 06:00 - 10:00 UTC, Monday through Friday, excluding
+  // Chinese public holidays»; hasta la versión 2026-12-14 este comentario decía
+  // «de 01:00 a 10:00», sin el hueco de 04:00 a 06:00). La fila se
   // tarifa al PEAK a propósito: la cifra que sale del catálogo nunca puede
   // acreditar un ahorro de más; en off-peak el informe infra-acredita (el
-  // comentario de la línea lo dice). El hit de caché ($0.003/1M) no cambia por
-  // franja.
+  // comentario de la línea lo dice).
+  //
+  // El HIT de caché también va por franja desde que se releyó la página el
+  // 2026-12-15 (versión `.md` tal cual, tabla «Model Details», fila
+  // «PRICING(2)»): «1M INPUT TOKENS / (CACHE HIT) | OFF-PEAK | $0.003 | $0.022»
+  // y «… | PEAK | $0.006 | $0.044» (deepseek-flash | deepseek-v4-pro), con la
+  // nota (2) «Off-peak rates are half of the peak rates. Peak hours are 01:00 -
+  // 04:00 and 06:00 - 10:00 UTC, Monday through Friday, excluding Chinese
+  // public holidays». La fila lleva el de PUNTA, como su entrada y su salida.
+  // Hasta la versión 2026-12-14 las dos llevaban $0.003: el fuera de punta de
+  // flash y menos de la séptima parte del de v4-pro (el contraste semanal lo
+  // tenía en rojo, V2). Entrada y salida, releídas el mismo día, sin cambios.
+  // `deepseek-flash` lo sirve ahora DeepSeek-V4.1-Flash-1214 «billed at the
+  // Flash price».
   //
   // Qwen / Model Studio (https://www.alibabacloud.com/help/en/model-studio/model-pricing,
   // consultada el 2026-11-03): la caché explícita factura la escritura a 1,25×
@@ -457,8 +655,8 @@ export const CATALOGO: Readonly<Record<string, CostModel>> = {
   // pudieron leer de la página oficial en la revisión del 2026-11-03, y una
   // fila con el precio equivocado es peor que ninguna (ver el aviso de arriba).
   // El tráfico de esos modelos se reenvía y se dice «not metered».
-  "deepseek-flash":  { inputPer1k: 0.0003,  outputPer1k: 0.0012, cachedInputPer1k: 0.000003 }, // peak; off-peak half
-  "deepseek-v4-pro": { inputPer1k: 0.00132, outputPer1k: 0.00396, cachedInputPer1k: 0.000003 }, // peak; off-peak half
+  "deepseek-flash":  { inputPer1k: 0.0003,  outputPer1k: 0.0012, cachedInputPer1k: 0.000006 }, // peak; off-peak half
+  "deepseek-v4-pro": { inputPer1k: 0.00132, outputPer1k: 0.00396, cachedInputPer1k: 0.000044 }, // peak; off-peak half
   "qwen3.8-max":     { inputPer1k: 0.002,   outputPer1k: 0.006,   cachedInputPer1k: 0.0002 },
   "qwen3.8-flash":   { inputPer1k: 0.00015, outputPer1k: 0.00047, cachedInputPer1k: 0.000015 },
   "qwen3.7-flash":   { inputPer1k: 0.00003, outputPer1k: 0.00013, cachedInputPer1k: 0.000003 },
@@ -473,7 +671,7 @@ export const CATALOGO: Readonly<Record<string, CostModel>> = {
 // ═══════════════════════════════════════════════════════════════════════════
 //
 // Un precio no es de un modelo: es de un modelo EN UNA FECHA. Google ya ha
-// anunciado que Gemini 3.6/3.7/3.8 Flash doblan su precio el 2027-01-01; sin
+// anunciado que Gemini 3.6 y 3.8 Flash doblan su precio el 2027-01-01; sin
 // fechas, el 1 de enero el catálogo seguiría tarifando a la mitad —baseline y
 // real a la vez— y ninguna cifra del informe cuadraría con la factura. Y el día
 // que se actualizara la fila, las peticiones de diciembre que aún estuvieran
@@ -519,11 +717,26 @@ const VIGENCIA_DE_FILA: Readonly<Record<string, { readonly vigenteDesde?: string
   // fila es el precio de diciembre; el de noviembre, en TRAMOS_ANTERIORES.
   "gemini-4-carbon": { vigenteDesde: "2026-12-01" },
   "gemini-4-argon": { vigenteDesde: "2026-12-01" },
+  // https://developers.openai.com/api/docs/pricing (consultada el 2026-11-19):
+  // «GPT-5.6 Sol's promotional pricing is available until November 30, 2026».
+  // Releída el 2026-12-15: $5.00 / $0.50 / $30.00, sin promoción. La fila es el
+  // precio de diciembre; el promocional, en TRAMOS_ANTERIORES. El 2026-12-01
+  // es INFERIDO (el día después del fin anunciado de la promoción): ninguna
+  // página oficial dice cuándo empezó el $5.
+  "gpt-5.6-sol": { vigenteDesde: "2026-12-01" },
   // https://ai.google.dev/gemini-api/docs/pricing (consultada el 2026-09-27):
   // «$0.75 through December 31, 2026. $1.50 starting January 1, 2027».
   "gemini-3.8-flash": { vigenteHasta: "2027-01-01" },
-  "gemini-3.7-flash": { vigenteHasta: "2027-01-01" },
   "gemini-3.6-flash": { vigenteHasta: "2027-01-01" },
+  // gemini-2.5-pro: el precio de gemini-3.8-flash desde el 2026-12-01 («Effective
+  // December 1, 2026», https://ai.google.dev/gemini-api/docs/deprecations,
+  // releída el 2026-12-15; ver su fila), con los mismos tramos que 3.8 Flash:
+  // la fila hasta el 2026-12-31, el de 2027 en TRAMOS_ANUNCIADOS y el suyo de
+  // antes, hasta el 30-nov, en TRAMOS_ANTERIORES.
+  "gemini-2.5-pro": { vigenteDesde: "2026-12-01", vigenteHasta: "2027-01-01" },
+  // (gemini-3.7-flash ya no está aquí: retirado desde el 2026-10-08, en
+  // CLAVES_RETIRADAS, como gemini-3.5-flash; ver el comentario entre las filas
+  // Gemini de CATALOGO.)
 };
 
 /**
@@ -536,13 +749,20 @@ const TRAMOS_ANUNCIADOS: Readonly<Record<string, readonly TramoDePrecio[]>> = {
   // https://ai.google.dev/gemini-api/docs/pricing (consultada el 2026-09-27),
   // tier de pago «Standard», USD por 1M, «starting January 1, 2027»: entrada
   // $1.50, salida $7.50, caché $0.15 — el doble exacto de hoy en las tres.
+  // Releída el 2026-12-15 (redirige a https://aistudio.google.com/docs/pricing):
+  // 3.8 y 3.6 Flash dicen lo mismo («$1.50 starting January 1, 2027», «$7.50
+  // …», «$0.15 …»). gemini-3.7-flash ya NO figura en la página: su tramo de
+  // 2027, que salía de la lectura del 2026-09-27, se quitó en la versión
+  // 2026-12-15 (retirado desde el 2026-10-08; ver CLAVES_RETIRADAS).
   "gemini-3.8-flash": [
     { vigenteDesde: "2027-01-01", precio: { inputPer1k: 0.0015, outputPer1k: 0.0075, cachedInputPer1k: 0.00015 } },
   ],
-  "gemini-3.7-flash": [
+  "gemini-3.6-flash": [
     { vigenteDesde: "2027-01-01", precio: { inputPer1k: 0.0015, outputPer1k: 0.0075, cachedInputPer1k: 0.00015 } },
   ],
-  "gemini-3.6-flash": [
+  // gemini-2.5-pro va «at Gemini 3.8 Flash rates» desde el 2026-12-01 (ver su
+  // fila): en 2027, el de 3.8 Flash de arriba, cifra a cifra.
+  "gemini-2.5-pro": [
     { vigenteDesde: "2027-01-01", precio: { inputPer1k: 0.0015, outputPer1k: 0.0075, cachedInputPer1k: 0.00015 } },
   ],
 };
@@ -567,21 +787,83 @@ const TRAMOS_ANTERIORES: Readonly<Record<string, readonly TramoDePrecio[]>> = {
   "gemini-4-argon": [
     { vigenteHasta: "2026-12-01", precio: { inputPer1k: 0.002, outputPer1k: 0.01, cachedInputPer1k: 0.0001 } },
   ],
+  // https://developers.openai.com/api/docs/pricing (consultada el 2026-09-27 y
+  // el 2026-11-19), tabla «Standard», USD por 1M: entrada $4, entrada cacheada
+  // $0.40, salida $20 — el precio PROMOCIONAL, «until November 30, 2026». Era
+  // la fila de CATALOGO hasta la versión 2026-12-14.
+  "gpt-5.6-sol": [
+    { vigenteHasta: "2026-12-01", precio: { inputPer1k: 0.004, outputPer1k: 0.02, cachedInputPer1k: 0.0004 } },
+  ],
+  // https://ai.google.dev/gemini-api/docs/pricing (consultada el 2026-09-27),
+  // tier de pago «Standard», prompts de hasta 200K, USD por 1M: entrada $1.25,
+  // salida $10.00, caché $0.125. Era la fila de CATALOGO hasta la versión
+  // 2026-12-14; rige hasta el 2026-11-30, el día antes de que Google empezara a
+  // enrutar gemini-2.5-pro a gemini-3.8-flash a su precio («Effective December
+  // 1, 2026»).
+  "gemini-2.5-pro": [
+    { vigenteHasta: "2026-12-01", precio: { inputPer1k: 0.00125, outputPer1k: 0.01, cachedInputPer1k: 0.000125 } },
+  ],
 };
+
+/**
+ * Claves que YA NO son fila de CATALOGO porque el proveedor retiró el modelo
+ * ANTES de la versión del catálogo, pero que el catálogo sigue CONOCIENDO: sus
+ * tramos, todos vencidos, valoran las peticiones de sus días, y desde el
+ * primer día sin precio el id es «conocido sin precio»
+ * (`sinPrecioDeCatalogo`), y no «fuera del catálogo». La diferencia importa
+ * por dos cosas: el aviso dice desde cuándo, y un precio puesto a mano en
+ * `BVSALA_PRICES_FILE` NO lo tarifa (el catálogo gana siempre, también cuando
+ * dice «no hay precio»).
+ *
+ * Un modelo retirado DESPUÉS de la versión se queda en CATALOGO con su
+ * `vigenteHasta` hasta que una versión posterior lo pase aquí. Interno: la
+ * tabla pública sigue siendo CATALOGO. La verja
+ * (`vigenciasIncoherentes`) exige que ninguna tenga precio el día del
+ * catálogo y que su retirada esté anotada en RETIRADAS del contraste semanal
+ * (eso, test/contraste-catalogo.test.ts).
+ */
+const CLAVES_RETIRADAS: Readonly<Record<string, readonly TramoDePrecio[]>> = {
+  // https://ai.google.dev/gemini-api/docs/pricing (consultada el 2026-09-27),
+  // tier de pago «Standard», USD por 1M: entrada $1.50, salida $9.00, caché
+  // $0.15. Era fila de CATALOGO hasta la versión 2026-12-14. Rige hasta el
+  // 2026-10-07: desde el 2026-10-08 Google enruta sus peticiones a
+  // gemini-3.6-flash sin decir a qué precio (ver el comentario entre las filas
+  // Gemini de CATALOGO, con las citas).
+  "gemini-3.5-flash": [
+    { vigenteHasta: "2026-10-08", precio: { inputPer1k: 0.0015, outputPer1k: 0.009, cachedInputPer1k: 0.00015 } },
+  ],
+  // https://ai.google.dev/gemini-api/docs/pricing (consultada el 2026-09-27),
+  // tier de pago «Standard», USD por 1M: entrada $0.75, salida $3.75, caché
+  // $0.075 («through December 31, 2026»). Era fila de CATALOGO hasta la versión
+  // 2026-12-14. Rige hasta el 2026-10-07: desde el 2026-10-08 Google enruta sus
+  // peticiones a gemini-3.8-flash sin decir a qué precio (la misma entrada de
+  // las notas de versión que retira gemini-3.5-flash; ver el comentario entre
+  // las filas Gemini de CATALOGO, con las citas).
+  "gemini-3.7-flash": [
+    { vigenteHasta: "2026-10-08", precio: { inputPer1k: 0.00075, outputPer1k: 0.00375, cachedInputPer1k: 0.000075 } },
+  ],
+};
+
+/** Las claves retiradas que el catálogo sigue conociendo, sin precio desde su último tramo. Interno: tests, contraste y huella. */
+export function clavesRetiradas(): readonly string[] {
+  return Object.keys(CLAVES_RETIRADAS).sort();
+}
 
 /**
  * Los tramos de cada clave, en orden: los que ya no rigen, la fila de CATALOGO
  * —el MISMO objeto, para que `precioDeLista(k)` siga siendo `CATALOGO[k]`
- * mientras rija— con su vigencia, y detrás los anunciados.
+ * mientras rija— con su vigencia, y detrás los anunciados. Y los de las claves
+ * retiradas, que solo tienen tramos vencidos.
  */
-const TRAMOS: Readonly<Record<string, readonly TramoDePrecio[]>> = Object.fromEntries(
-  Object.keys(CATALOGO).map((k) => [
+const TRAMOS: Readonly<Record<string, readonly TramoDePrecio[]>> = Object.fromEntries([
+  ...Object.keys(CATALOGO).map((k) => [
     k,
     [...(TRAMOS_ANTERIORES[k] ?? []), { ...VIGENCIA_DE_FILA[k], precio: CATALOGO[k]! }, ...(TRAMOS_ANUNCIADOS[k] ?? [])] as const,
   ]),
-);
+  ...Object.entries(CLAVES_RETIRADAS),
+]);
 
-/** Los tramos de una clave de catálogo (vacío si no es clave). Interno: para tests y diagnósticos. */
+/** Los tramos de una clave de catálogo, también de una retirada (vacío si no es clave). Interno: para tests y diagnósticos. */
 export function tramosDePrecio(clave: string): readonly TramoDePrecio[] {
   return TRAMOS[clave] ?? [];
 }
@@ -709,6 +991,16 @@ export function vigenciasIncoherentes(): string[] {
   // pública estaría enseñando un precio que ese día no se cobraba.
   for (const k of Object.keys(CATALOGO)) {
     if (precioEnDia(k, PRECIOS_AL_DIA) !== CATALOGO[k]) malas.push(`${k}: la fila de CATALOGO no rige el ${PRECIOS_AL_DIA}`);
+  }
+  // Y una clave retirada no tiene precio ese día (si lo tuviera, sería fila de
+  // CATALOGO), ni es a la vez fila, veto o tramo por longitud.
+  for (const [k, tramos] of Object.entries(CLAVES_RETIRADAS)) {
+    if (k in CATALOGO) malas.push(`${k}: retirada y fila de CATALOGO a la vez`);
+    if (SIN_FILA_PROPIA.includes(k)) malas.push(`${k}: retirada y vetada (SIN_FILA_PROPIA) a la vez`);
+    if (k in TRAMOS_POR_LONGITUD) malas.push(`${k}: retirada con tramo por longitud`);
+    if (tramos.length === 0) malas.push(`${k}: retirada sin ningún tramo`);
+    if (tramos.at(-1)?.vigenteHasta === undefined) malas.push(`${k}: retirada sin fin (vigenteHasta) en su último tramo`);
+    if (precioEnDia(k, PRECIOS_AL_DIA) !== undefined) malas.push(`${k}: retirada pero con precio el ${PRECIOS_AL_DIA}`);
   }
   return malas;
 }
@@ -874,8 +1166,15 @@ export const SIN_FILA_PROPIA: readonly string[] = [
   "gemini-3.1-flash-lite-image",
 ];
 
-/** El catálogo con las ids vetadas a null: lo que de verdad consulta la búsqueda. */
+/**
+ * El catálogo con las ids vetadas a null: lo que de verdad consulta la
+ * búsqueda. Las claves retiradas también están, con su último precio: la
+ * búsqueda solo mira si la clave existe (el precio sale de sus tramos, y
+ * vencidos no dan ninguno), y así un id retirado y sus instantáneas siguen
+ * siendo «conocidos sin precio» y no heredan la fila de un pariente.
+ */
 const TABLA_DE_BUSQUEDA: Readonly<Record<string, CostModel | null>> = {
+  ...Object.fromEntries(Object.entries(CLAVES_RETIRADAS).map(([k, tramos]) => [k, tramos.at(-1)!.precio])),
   ...CATALOGO,
   ...Object.fromEntries(SIN_FILA_PROPIA.map((k) => [k, null])),
 };
@@ -924,6 +1223,42 @@ export function precioDeLista(model: string, at?: Date | number, tokensDelPrompt
 export function tienePrecioDeCatalogo(model: string, at?: Date | number): boolean {
   const clave = claveDeCatalogo(model);
   return clave !== undefined && precioEnDia(clave, diaUtc(at)) !== undefined;
+}
+
+/**
+ * Un id que el catálogo CONOCE (tiene clave, suya o heredada) pero que ese día
+ * no tiene ningún precio: una fila caducada sin tramo detrás, o una clave
+ * retirada (CLAVES_RETIRADAS), como gemini-3.5-flash y gemini-3.7-flash desde
+ * el 2026-10-08. Devuelve la clave y, si lo hay, el día UTC desde el que no
+ * tiene precio (el `vigenteHasta` del último tramo ya vencido). `undefined` si
+ * el id no tiene clave, o si la tiene y ese día tiene precio.
+ *
+ * Existe para decir la verdad sobre ese tráfico: no está «fuera del catálogo»,
+ * y un precio puesto a mano (`BVSALA_PRICES_FILE`) NO lo tarifa, porque
+ * `precioDeLista` solo mira el fichero del usuario para un id SIN clave (el
+ * catálogo gana siempre, también cuando lo que dice es «no hay precio»).
+ */
+export function sinPrecioDeCatalogo(model: string, at?: Date | number): { clave: string; desde?: string } | undefined {
+  const clave = claveDeCatalogo(model);
+  if (clave === undefined) return undefined;
+  const dia = diaUtc(at);
+  if (precioEnDia(clave, dia) !== undefined) return undefined;
+  let desde: string | undefined;
+  for (const t of TRAMOS[clave] ?? []) {
+    if (t.vigenteHasta !== undefined && t.vigenteHasta <= dia && (desde === undefined || t.vigenteHasta > desde)) desde = t.vigenteHasta;
+  }
+  return desde !== undefined ? { clave, desde } : { clave };
+}
+
+/**
+ * Qué dice el catálogo de un id ESE día, para clasificar una entrada del fichero
+ * de precios del usuario: `"con-precio"` (lo tarifa el catálogo), `"sin-precio"`
+ * (lo conoce pero no tiene precio ese día: el fichero tampoco lo tarifa) o
+ * `false` (no lo conoce: el fichero sí lo tarifa).
+ */
+export function filaDeCatalogo(model: string, at?: Date | number): "con-precio" | "sin-precio" | false {
+  if (tienePrecioDeCatalogo(model, at)) return "con-precio";
+  return sinPrecioDeCatalogo(model, at) !== undefined ? "sin-precio" : false;
 }
 
 /** Catálogo de identidad: cada clave apuntando a sí misma (y las vetadas a null). Se calcula UNA vez. */

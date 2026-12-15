@@ -339,9 +339,9 @@ describe("1.2.9 · un modelo sin precio no pierde los tokens, y el resumen no me
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-describe("1.2.9 · el servidor MCP no llama «viejo» a este gateway", () => {
+describe("1.2.9+ · el servidor MCP no llama «viejo» a este gateway", () => {
   it("⛔ la versión que declara este build es de las que cuentan todo el tráfico en el resumen", () => {
-    expect(BV_SALA_VERSION).toBe("1.2.9");
+    expect(BV_SALA_VERSION).toBe("1.2.10");
     expect(resumenCuentaTodo(BV_SALA_VERSION)).toBe(true);
     expect(resumenCuentaTodo("1.2.8")).toBe(false);
   });

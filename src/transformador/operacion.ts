@@ -12,6 +12,7 @@ import {
 } from "./contrato.js";
 import { Cortacircuitos, type EstadoCortacircuitos } from "./guardas.js";
 import type { MetricasTransformador } from "./metricas.js";
+import { avisoDeBanderaNoReconocida, leerBandera } from "../util/banderas.js";
 
 /**
  * LA OPERACIÓN DEL TRANSFORMADOR (D09): interruptor por proyecto, versión
@@ -72,7 +73,7 @@ const RE_PROYECTO = /^[A-Za-z0-9._:-]{1,128}$/;
  * CERRADO: cualquier valor que no se entiende deja el transformador APAGADO
  * (passthrough) y lo dice en `avisos`. Nunca lanza.
  *
- *   BVSALA_TRANSFORMADOR                    on | off (por defecto off)
+ *   BVSALA_TRANSFORMADOR                    on | off, o 1/0, true/false, yes/no (por defecto off)
  *   BVSALA_TRANSFORMADOR_VERSION            id de la versión activa
  *   BVSALA_TRANSFORMADOR_RETIRADAS          ids separados por comas
  *   BVSALA_TRANSFORMADOR_PROYECTOS_APAGADOS ids de proyecto separados por comas
@@ -87,12 +88,14 @@ export function configDesdeEntorno(env: Readonly<Record<string, string | undefin
     return { config: CONFIG_APAGADA, avisos };
   };
   try {
-    const interruptor = (env["BVSALA_TRANSFORMADOR"] ?? "").trim().toLowerCase();
-    if (interruptor === "" || interruptor === "off" || interruptor === "0" || interruptor === "false") {
+    // La misma lectura que las demás banderas de sí o no (src/util/banderas.ts):
+    // 1/0, true/false, yes/no, on/off; lo demás se ignora con aviso.
+    const interruptor = leerBandera(env["BVSALA_TRANSFORMADOR"]);
+    if (interruptor.tipo === "sin-poner" || interruptor.tipo === "no") {
       return { config: CONFIG_APAGADA, avisos };
     }
-    if (interruptor !== "on" && interruptor !== "1" && interruptor !== "true") {
-      return apagada("BVSALA_TRANSFORMADOR con un valor no reconocido: transformador apagado");
+    if (interruptor.tipo === "no-reconocido") {
+      return apagada(avisoDeBanderaNoReconocida("BVSALA_TRANSFORMADOR", interruptor.valor, false));
     }
     const version = (env["BVSALA_TRANSFORMADOR_VERSION"] ?? "").trim();
     if (!RE_VERSION.test(version)) {

@@ -411,6 +411,7 @@ describe("el bloqueo del control plane (canal de entitlements)", () => {
     const recibidas: Recibida[] = [];
     const upstream = await upstreamRapido(recibidas);
     const lineas: string[] = [];
+    const avisos: string[] = [];
     const g = await gateway({
       upstream: `http://127.0.0.1:${upstream}`,
       serviceAccountKey: "bvk_test",
@@ -418,6 +419,7 @@ describe("el bloqueo del control plane (canal de entitlements)", () => {
       entitlementsTtlMs: 50,
       license: testLicense(),
       log: (l) => lineas.push(l),
+      warn: (l) => avisos.push(l),
       ...extra,
     });
     // El refresco del arranque tiene que ASENTAR sin bloqueo antes de que el test
@@ -425,7 +427,7 @@ describe("el bloqueo del control plane (canal de entitlements)", () => {
     // que las peticiones (de cualquier ruta) disparan el refresco por TTL.
     await esperar(() => plataforma.rutas.includes("GET /api/org/entitlements"));
     await dormir(30);
-    return { plataforma, g, recibidas, lineas };
+    return { plataforma, g, recibidas, lineas, avisos };
   }
   const estadoDe = async (r: Promise<Response>) => {
     const res = await r;
@@ -471,13 +473,16 @@ describe("el bloqueo del control plane (canal de entitlements)", () => {
   });
 
   it("L12 · canal con 401 (clave borrada con el proceso vivo): una línea con el arreglo y se sigue sirviendo", async () => {
-    const { plataforma, g, lineas } = await conCanal();
+    const { plataforma, g, lineas, avisos } = await conCanal();
     plataforma.entitlements = { features: [], estado: 401 };
     for (let i = 0; i < 4; i++) {
       await dormir(60);
       expect(await estadoDe(pedir(g.puerto))).toBe(200);
     }
-    expect(lineas.filter((l) => l.includes("no longer recognised"))).toHaveLength(1);
+    // paquete-H3 (15-12-2026) · por `warn`, que los envoltorios no callan, y no
+    // por `log`, que sin BVSALA_GATEWAY_LOG=1 no se ve: una vez, no por refresco.
+    expect(avisos.filter((l) => l.includes("no longer recognised"))).toHaveLength(1);
+    expect(lineas.filter((l) => l.includes("no longer recognised"))).toHaveLength(0);
     expect(g.licenseStatus()).toBe("active");
   });
 

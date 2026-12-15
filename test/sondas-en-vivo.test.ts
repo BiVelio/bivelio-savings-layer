@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   CATALOGO_DEL_BUCLE,
@@ -19,6 +19,7 @@ import {
   hostPermitido,
   leerUso,
   limpiarSecretos,
+  precioDe,
   Presupuesto,
   PresupuestoAgotado,
   resumirCuerpo,
@@ -157,6 +158,36 @@ describe("la tirada entera en seco", () => {
     expect(json).not.toContain(secreto);
     expect(readFileSync(rutas.md, "utf8")).toContain("| bucle |");
   }, 60_000);
+
+  describe("con el reloj en el 2027-01-04 (gemini-3.8-flash ya al doble)", () => {
+    afterEach(() => vi.useRealTimers());
+
+    it("la sonda tarifa el `usage` al día de la llamada, como la capa; una fila sin precio ese día no se presupuesta", () => {
+      const DIC_15 = Date.parse("2026-12-15T12:00:00Z");
+      const ENE_04 = Date.parse("2027-01-04T12:00:00Z");
+      expect(precioDe("gemini-3.8-flash", DIC_15)).toEqual({ inputPer1k: 0.00075, outputPer1k: 0.00375, cachedInputPer1k: 0.000075 });
+      expect(precioDe("google/gemini-3.8-flash", ENE_04)).toEqual({ inputPer1k: 0.0015, outputPer1k: 0.0075, cachedInputPer1k: 0.00015 });
+      // gemini-3.7-flash, retirado desde el 2026-10-08, ya no es fila de CATALOGO
+      // (CLAVES_RETIRADAS, como 3.5): ni ese día ni hoy se presupuesta.
+      expect(() => precioDe("gemini-3.7-flash", ENE_04)).toThrow("sin fila de catálogo para gemini-3.7-flash");
+      expect(() => precioDe("gemini-3.7-flash", DIC_15)).toThrow("sin fila de catálogo para gemini-3.7-flash");
+      expect(() => precioDe("modelo-inexistente-9", ENE_04)).toThrow("sin fila de catálogo para modelo-inexistente-9");
+      // Sin `at`, el día de hoy (el del reloj).
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(ENE_04);
+      expect(precioDe("gemini-3.8-flash")).toEqual(precioDe("gemini-3.8-flash", ENE_04));
+    });
+
+    it("las cinco sondas siguen confirmando: el informe de la capa y el `usage` se tarifan el mismo día", async () => {
+      // Hasta el 15-12-2026 la sonda tarifaba el `usage` con la fila de la
+      // versión del catálogo (2026) y la capa con la del día (2027): la de
+      // Gemini salía «parcial» con todo funcionando.
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(Date.parse("2027-01-04T12:00:00Z"));
+      const t = await correrSondas({ vivo: false, solo: [...SONDAS], caducidad: false, salida: "", callado: true });
+      for (const s of t.sondas) expect({ sonda: s.sonda, veredicto: s.veredicto, error: s.error }).toEqual({ sonda: s.sonda, veredicto: "confirma", error: undefined });
+    }, 60_000);
+  });
 
   it("una tirada parcial sustituye solo sus sondas", () => {
     const base = (sondas: string[], gasto: number): Tirada => ({

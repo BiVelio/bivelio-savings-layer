@@ -446,8 +446,8 @@ export function tarifarIntento(model: string, uso: AttemptUsage, at?: number | D
   const pIn = aEnteroExacto(lista.inputPer1k, 1e9);
   const pCache = aEnteroExacto(lista.cachedInputPer1k ?? lista.inputPer1k, 1e9);
   const pOut = aEnteroExacto(lista.outputPer1k, 1e9);
-  const prima5m = aEnteroExacto(primaDeEscritura(model), 100);
-  const prima1h = aEnteroExacto(primaDeEscritura1h(model), 100);
+  const prima5m = aEnteroExacto(primaDeEscritura(model, instante), 100);
+  const prima1h = aEnteroExacto(primaDeEscritura1h(model, instante), 100);
   if (pIn === undefined || pCache === undefined || pOut === undefined || prima5m === undefined || prima1h === undefined) {
     return {
       state: "uncertain",

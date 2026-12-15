@@ -63,6 +63,7 @@ import {
   contieneSecreto,
   crearRed,
   limpiarSecretos,
+  precioDe,
   Presupuesto,
   PresupuestoAgotado,
   TOPE_TOTAL_USD,
@@ -658,7 +659,11 @@ async function sondaGemini(ctx: Contexto): Promise<Omit<ResultadoDeSonda, "gasto
       const u = sumaUso(ls);
       const sinPensamiento = ls.reduce((s, l) => s + (l.uso?.salidaSinPensamiento ?? l.uso?.salida ?? 0), 0);
       const pensamiento = ls.reduce((s, l) => s + (l.uso?.razonamiento ?? 0), 0);
-      costes.push({ informe: r.report.cost.actual, usage: u.costeUsd, usageSinPensamiento: red4(u.costeUsd - ((pensamiento / 1000) * 0.00375)) });
+      costes.push({
+        informe: r.report.cost.actual,
+        usage: u.costeUsd,
+        usageSinPensamiento: red4(u.costeUsd - (pensamiento / 1000) * precioDe(MODELO_GEMINI).outputPer1k),
+      });
       pasos.push({
         pregunta: mensajes.filter((m) => m.role === "user").length,
         paso,

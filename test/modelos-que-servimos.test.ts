@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, it, expect } from "vitest";
 
-import { PRECIOS_AL_DIA, precioDeListaPropio } from "../src/pricing/catalogo.js";
+import { RETIRADAS } from "../scripts/contraste-catalogo.js";
+import { PRECIOS_AL_DIA, precioDeListaPropio, sinPrecioDeCatalogo } from "../src/pricing/catalogo.js";
 import { salidaNoRepetible } from "../src/pricing/razonamiento.js";
 import { GUIAS_DEL_README } from "./helpers/guias-del-readme.js";
 
@@ -35,8 +36,9 @@ const MODELOS_QUE_SERVIMOS: Readonly<Record<string, string>> = {
   "gpt-4.1": "benchmarks/ab-live.ts",
   "gpt-4.1-mini": "benchmarks/ab-live.ts",
   "claude-sonnet-4-5": "benchmarks (README, scenarios, ab-live, arneses, verja-de-calidad)",
-  "gemini-3.7-flash": "benchmarks (scenarios, ab-live, transporte)",
-  "gemini-3.5-flash": "benchmarks/sdk/sonda.ts",
+  // La sonda del SDK pedía gemini-3.5-flash hasta la versión 2026-12-15 del
+  // catálogo; Google lo retiró y enruta sus peticiones a 3.6 Flash, sin precio.
+  "gemini-3.6-flash": "benchmarks/sdk/sonda.ts (el modelo por defecto)",
   "gpt-5-mini": "benchmarks/latencia-gateways (la prueba de fidelidad con Flex: modelo con fila Flex oficial)",
   // Lo que nombra la ayuda del gateway (`bvsala gateway --help`): el hermano y el esfuerzo por turno.
   "claude-fable-5": "gateway/bin.ts (palanca C, el modelo que se pide)",
@@ -65,6 +67,23 @@ const MODELOS_QUE_SERVIMOS: Readonly<Record<string, string>> = {
   // salían `estimated` por falta de fila. El dueño decidió dársela.
   "claude-fable-5-2": "Fable vigente de Anthropic desde el 2026-11-09 (N5)",
   "gemini-2.5-flash-lite": "Gemini 2.5 Flash-Lite estable (N5)",
+};
+
+/**
+ * Ids que los sitios siguen nombrando pero que el catálogo RETIRÓ a propósito:
+ * desde su fecha no tienen precio, y eso no es un olvido (el ⏰ de abajo no los
+ * mira). Cada uno tiene que estar en RETIRADAS (scripts/contraste-catalogo.ts),
+ * con su fuente oficial, su fecha y la cita literal: sin eso no hay retirada,
+ * hay un hueco.
+ */
+const MODELOS_RETIRADOS: Readonly<Record<string, string>> = {
+  "gemini-3.7-flash":
+    "benchmarks (scenarios: el turno de agente de Gemini; transporte: el incidente del 2026-08-24). Sin precio desde el " +
+    "2026-10-08: Google lo enruta a gemini-3.8-flash desde entonces (notas de versión de ese día, las mismas que retiran " +
+    "gemini-3.5-flash) y no publica a qué precio (versión 2026-12-15 del catálogo)",
+  "gemini-3.5-flash":
+    "benchmarks/sdk/sonda.ts (su modelo por defecto hasta la versión 2026-12-15 del catálogo). Sin precio desde el " +
+    "2026-10-08: Google lo enruta a gemini-3.6-flash desde entonces (notas de versión de ese día) y no publica a qué precio",
 };
 
 /** Lo que el barrido encuentra y NO es un id de modelo, con el porqué. */
@@ -137,6 +156,37 @@ describe("los modelos que servimos tienen fila vigente", () => {
     ).toEqual([]);
   });
 
+  it("el primer lunes de 2027 (2027-01-04), cada modelo servido sigue con precio: solo pierde el suyo lo RETIRADO a propósito", () => {
+    // El 1-ene-2027 acaban las filas de 2026 de Gemini 3.x Flash. 3.6 y 3.8
+    // tienen su tramo de 2027; 3.7 se retiró sin él (versión 2026-12-15). Si un
+    // modelo retirado se quedara en la lista de servidos, el ⏰ de arriba se
+    // pondría rojo en todas las ramas ese día: aquí se ve hoy.
+    const lunes = Date.parse("2027-01-04T12:00:00Z");
+    const sinPrecio = Object.keys(MODELOS_QUE_SERVIMOS).filter((m) => precioDeListaPropio(m, lunes) === undefined);
+    expect(sinPrecio, "modelos servidos sin precio el 2027-01-04").toEqual([]);
+    for (const m of Object.keys(MODELOS_RETIRADOS)) expect(precioDeListaPropio(m, lunes), m).toBeUndefined();
+  });
+
+  it("cada modelo retirado lo está de verdad: con su retirada registrada, fuera de la lista de servidos y sin precio desde su fecha", () => {
+    for (const m of Object.keys(MODELOS_RETIRADOS)) {
+      expect(m in MODELOS_QUE_SERVIMOS, `${m} no puede estar servido y retirado a la vez`).toBe(false);
+      const r = RETIRADAS.find((x) => x.clave === m);
+      expect(r, `${m}: sin entrada en RETIRADAS (scripts/contraste-catalogo.ts) no es una retirada, es un hueco`).toBeDefined();
+      expect(precioDeListaPropio(m, Date.parse(`${r!.desde}T00:00:00Z`)), m).toBeUndefined();
+      // Y el catálogo lo sigue CONOCIENDO, sin precio desde ese día: no es «fuera del catálogo».
+      expect(sinPrecioDeCatalogo(m, Date.parse(`${r!.desde}T12:00:00Z`)), m).toEqual({ clave: m, desde: r!.desde });
+    }
+  });
+
+  it("⛔ gemini-3.5-flash, retirado ANTES de la versión del catálogo: el día del catálogo ya no tiene precio (hasta la 2026-12-14 lo tenía)", () => {
+    // La sonda lo pedía por defecto, y la versión 2026-12-14 lo tarifaba a $1.50
+    // / $9 / $0.15 sin fin, dos meses después de que Google lo enrutara a 3.6
+    // Flash (notas de versión del 2026-10-08) sin decir a qué precio.
+    expect(precioDeListaPropio("gemini-3.5-flash", diaDelCatalogo)).toBeUndefined();
+    expect(precioDeListaPropio("gemini-3.5-flash", Date.parse("2026-10-07T12:00:00Z"))).toBeDefined();
+    expect(MODELOS_RETIRADOS["gemini-3.5-flash"]).toBeDefined();
+  });
+
   it("y cada uno tiene decidido si su salida se puede repetir (su fila está clasificada)", () => {
     for (const m of Object.keys(MODELOS_QUE_SERVIMOS)) expect(salidaNoRepetible(m), m).not.toBe("unclassified-model");
   });
@@ -145,7 +195,9 @@ describe("los modelos que servimos tienen fila vigente", () => {
     const sinDeclarar: string[] = [];
     for (const f of sitios()) {
       for (const id of new Set(idsDeModelo(readFileSync(join(RAIZ, f), "utf8")))) {
-        if (!(id in MODELOS_QUE_SERVIMOS) && !(id in NO_SON_MODELOS) && !(id in MENCIONADOS_NO_SERVIDOS)) sinDeclarar.push(`${f}: ${id}`);
+        if (!(id in MODELOS_QUE_SERVIMOS) && !(id in MODELOS_RETIRADOS) && !(id in NO_SON_MODELOS) && !(id in MENCIONADOS_NO_SERVIDOS)) {
+          sinDeclarar.push(`${f}: ${id}`);
+        }
       }
     }
     expect(sinDeclarar, "declara estos modelos en MODELOS_QUE_SERVIMOS (y dales fila en el catálogo)").toEqual([]);

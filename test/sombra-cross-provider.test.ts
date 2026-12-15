@@ -46,8 +46,9 @@ describe("sombraCrossProvider", () => {
       servidoUsd: 0.005,
     })!;
     const flash = r.alternativas.find((a) => a.model === "deepseek-flash")!;
-    // 1000×0.30/1M + 3000×0.003/1M + 100×1.20/1M = 0.0003 + 0.000009 + 0.00012.
-    expect(flash.listPriceUsd).toBeCloseTo(0.000429, 8);
+    // 1000×0.30/1M + 3000×0.006/1M + 100×1.20/1M = 0.0003 + 0.000018 + 0.00012 (la lectura
+    // de deepseek-flash al precio peak desde el catálogo 2026-12-15; antes, 0.003/1M).
+    expect(flash.listPriceUsd).toBeCloseTo(0.000438, 8);
   });
 
   it("sin coste servido no hay denominador: null", () => {

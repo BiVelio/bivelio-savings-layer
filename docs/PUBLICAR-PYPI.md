@@ -175,6 +175,14 @@ md="$(mktemp -d)" && python -m venv "$md/venv"
 1. Subir `__version__` en `packages/python/src/bvsala/__init__.py` y fusionar.
 2. `gh release create py-vX.Y.Z --target main --latest=false --title "Python X.Y.Z" --notes "…"`.
 
+Si sale a la vez que una versión de npm con el mismo número (como la 1.2.9 y la
+1.2.10), la de Python va **después** de que npm sirva la suya, y sobre el mismo
+commit: `--target "$SHA"` (el que certificó el banco, ver «To release» en
+`docs/PUBLISHING.md`), no `--target main`. La de npm puede esperar horas al banco
+semanal; la de PyPI no lo espera. Con la 1.2.9 se cortaron las dos a la vez: PyPI
+la sirvió el 2026-12-14 a las 19:48 UTC y npm el 2026-12-15 a las 08:37 UTC
+(`upload_time` de PyPI y `time` del registro de npm).
+
 ## Probarlo en local sin publicar
 
 ```bash

@@ -291,11 +291,15 @@ export function describirPrecio(e: EntradaDePrecio): string {
  * dichos: `precioDelUsuario` no los repite con la primera petición. El aviso por
  * MODELO («metering it at the price YOU set») sí sale la primera vez que se usa.
  *
- * @param tieneFila si el catálogo ya tarifa ese id; lo pasa quien llama para
- *   que este módulo no dependa del catálogo (el catálogo depende de él).
+ * @param tieneFila si el catálogo ya tarifa ese id (`true` o `"con-precio"`), si
+ *   lo CONOCE pero hoy no tiene precio (`"sin-precio"`: una fila retirada, como
+ *   gemini-3.7-flash desde el 2026-10-08; el fichero tampoco lo tarifa, porque
+ *   `precioDeLista` solo lo mira para un id sin clave) o si no lo conoce
+ *   (`false`). Lo pasa quien llama (`filaDeCatalogo` del catálogo) para que este
+ *   módulo no dependa del catálogo (el catálogo depende de él).
  */
 export function avisosDePreciosDelUsuario(
-  tieneFila: (model: string) => boolean = () => false,
+  tieneFila: (model: string) => boolean | "con-precio" | "sin-precio" = () => false,
   env: Entorno = entornoDelProceso(),
 ): string[] {
   const l = lecturaDePreciosDelUsuario(env);
@@ -307,15 +311,22 @@ export function avisosDePreciosDelUsuario(
     lineas.push(`[bvsala] ${VARIABLE_DE_PRECIOS}=${l.ruta}: ${l.errores[0]}. No hand-set price is in use.`);
     return lineas;
   }
-  const usados = [...l.modelos.keys()].filter((id) => !tieneFila(id));
-  const tapados = [...l.modelos.keys()].filter((id) => tieneFila(id));
+  const fila = new Map([...l.modelos.keys()].map((id) => [id, tieneFila(id)] as const));
+  const usados = [...fila].filter(([, f]) => f === false).map(([id]) => id);
   lineas.push(
     `[bvsala] ${VARIABLE_DE_PRECIOS}=${l.ruta}: ${usados.length} model(s) priced by you` +
       (usados.length > 0 ? ` (${usados.join(", ")})` : "") +
       ". These are your figures, not verified list prices; the gateway says so when it uses one.",
   );
-  for (const id of tapados) {
-    lineas.push(`[bvsala] ${VARIABLE_DE_PRECIOS}: "${id}" is ignored: the built-in catalogue already prices that model, and the catalogue wins.`);
+  for (const [id, f] of fila) {
+    if (f === false) continue;
+    lineas.push(
+      f === "sin-precio"
+        ? `[bvsala] ${VARIABLE_DE_PRECIOS}: "${id}" is ignored: the built-in catalogue knows that model but has no published price ` +
+            "for it in force today, and a hand-set price only applies to models the catalogue does not know. " +
+            "Its requests are forwarded but not metered."
+        : `[bvsala] ${VARIABLE_DE_PRECIOS}: "${id}" is ignored: the built-in catalogue already prices that model, and the catalogue wins.`,
+    );
   }
   for (const e of l.errores) lineas.push(`[bvsala] ${VARIABLE_DE_PRECIOS}: rejected · ${e}`);
   return lineas;

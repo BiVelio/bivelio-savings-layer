@@ -1,12 +1,162 @@
 # Changelog
 
-## Unreleased
+## 1.2.10 — 2026-12-15 — prices up to date with Google and OpenAI, retired Gemini Flash models no longer metered
 
-- **UnTwice on X and LinkedIn.** The README (the page GitHub, npm and PyPI show)
-  adds UnTwice on X, [@UnTwiceDev](https://x.com/UnTwiceDev), and on LinkedIn,
-  [linkedin.com/company/untwice](https://www.linkedin.com/company/untwice), next to
-  its website and account links. The PyPI project links add X and LinkedIn too. npm
-  and PyPI show this with the next release.
+Prices checked again on each provider's official page on 2026-12-15 (catalogue
+version 2026-12-15). Some December traffic on Gemini and `gpt-5.6-sol` was priced
+above or below the invoice, and a few rows would have stopped crediting savings
+on 2027-01-01. Upgrade if you use Gemini or OpenAI models through UnTwice. Your
+code needs no changes.
+
+What you will notice:
+
+- `gemini-3.5-flash` and `gemini-3.7-flash` requests are forwarded as before but
+  are no longer metered: Google retired both on 2026-10-08 and publishes no price
+  for them. Request `gemini-3.6-flash` and `gemini-3.8-flash` instead, where
+  Google sends them anyway.
+- Gemini 4 cache writes are priced at 1.25× the input rate from 2027-01-12, as
+  Google announced, wherever the provider reports them. Nothing changes before
+  that day.
+- On/off variables accept `true`/`false`, `yes`/`no` and `on`/`off`, not only
+  `1`/`0`.
+
+### Prices (catalogue version 2026-12-15)
+
+Read today on each provider's official pricing page; the literal rows are quoted
+next to each figure in `src/pricing/catalogo.ts`, `src/pricing/tarifas-de-tier.ts`
+and `src/pricing/primas.ts`.
+
+- **`gpt-5.6-sol` costs $5 / $0.50 cached / $30 per 1M from 2026-12-01.** Its
+  promotional price ($4 / $0.40 / $20) ended on 2026-11-30 and the row kept it,
+  so December traffic was priced below the invoice. Requests up to 2026-11-30
+  keep the promotional price. Its Flex and Batch rows ($2.50 / $0.25 / $3.125
+  cache write / $15, and the long-context tier) now continue from 2026-12-01:
+  until now they expired on 2026-11-30 and those requests stopped being credited
+  without a word. The 2026-12-01 start is inferred, not quoted: on 2026-11-19
+  the page said "GPT-5.6 Sol's promotional pricing is available until November
+  30, 2026", and on 2026-12-15 it shows $5 with no promotion; no official page
+  says the day the new price began.
+- **`gemini-4-carbon` and `gemini-4-argon` Flex: $2.00 / $10.00 / $0.10 from
+  2026-12-01**, half of their December standard price. Same silent expiry as above.
+- **`gemini-3.8-flash` and `gemini-3.6-flash` Flex: $0.75 / $3.75 / $0.075 from
+  2027-01-01**, as their pricing page already states ("$0.375 through December
+  31, 2026. $0.75 starting January 1, 2027"). Their 2026 rows ended on 2026-12-31
+  with nothing after them, so Flex would have stopped being credited on New
+  Year's Day.
+- **`gemini-2.5-pro` is priced as `gemini-3.8-flash` from 2026-12-01: $0.75 /
+  $3.75 / $0.075 per 1M until 2026-12-31 and $1.50 / $7.50 / $0.15 from
+  2027-01-01; Flex is half of each.** Google's deprecations page says "API
+  requests to `gemini-2.5-pro` automatically route to the replacement model,
+  `gemini-3.8-flash`, at Gemini 3.8 Flash rates", "Effective December 1, 2026".
+  Until this version the row kept $1.25 / $10 / $0.125, so December traffic was
+  priced 5/3 of the invoice on input and cache reads and 8/3 on output, in both
+  the baseline and the actual cost. Requests up to 2026-11-30 keep the old price.
+  Gemini 3.8 Flash publishes no long-context tier, so from 2026-12-01 the >200K
+  Flex tier of 2.5 Pro no longer applies.
+- **`gemini-2.5-flash` Flex reads the cache at $0.02 per 1M from 2026-12-01**,
+  Gemini 3.5 Flash-Lite's Flex rate: Google routes it "at Gemini 3.5 Flash-Lite
+  rates" from that day. Its standard row already matched 3.5 Flash-Lite and does
+  not change.
+- **`gemini-3.5-flash` and `gemini-3.7-flash` have had no price since
+  2026-10-08.** Google's release notes of October 8, 2026 retire both:
+  "`gemini-3.5-flash` is deprecated and has been replaced by `gemini-3.6-flash`
+  … API requests to `gemini-3.5-flash` are automatically routed to
+  `gemini-3.6-flash`", and "`gemini-3.7-flash` is deprecated and has been
+  replaced by `gemini-3.8-flash`. It is no longer available to select in Google
+  AI Studio, and API requests to `gemini-3.7-flash` are automatically routed to
+  `gemini-3.8-flash`". The pricing page no longer lists either model, and no
+  official page gives a price for those requests; routing is not a published
+  price, so they are not priced as the model Google sends them to. Until this
+  version `gemini-3.5-flash` was priced at $1.50 / $9.00 / $0.15 with no end,
+  and `gemini-3.7-flash` at $0.75 / $3.75 / $0.075 and twice that from
+  2027-01-01, from a reading of the pricing page on 2026-09-27 that no live
+  official page confirms. Standard requests up to 2026-10-07 keep those prices;
+  their Flex rows are removed for every day, so no Flex saving is credited for
+  them. From 2026-10-08 the gateway forwards their requests `not metered`, with
+  a log line and a console warning (once per model) that say `has no list price
+  in the catalog since 2026-10-08`; the SDK prices them at the illustrative
+  default as `estimated`, and no saving is credited. `BVSALA_PRICES_FILE` does
+  not meter them either, because it only prices models the catalogue does not
+  know: the start-up lines and `bvsala doctor` now list such an entry as
+  ignored, where until now they called the model "not in the price catalog" and
+  suggested that file. **To keep metering, request `gemini-3.6-flash` instead of
+  3.5 and `gemini-3.8-flash` instead of 3.7.**
+- **Gemini 4 cache writes: the details.** Google's pricing page and its release
+  notes of December 11, 2026: "Starting January 12, 2027, cache writes on all
+  Gemini 4 models cost 1.25x your service tier's base input rate." From that
+  day a write costs $5.00 per 1M on `gemini-4-carbon` and `gemini-4-argon`,
+  $3.75 on `gemini-4-neon` and $1.875 on `gemini-4-hydrogen` in standard, and
+  half of each in Flex. Gemini 3 and earlier do not change, and neither does
+  Batch (Google's context caching page: "Batch jobs are not part of this
+  change"). Google writes the cache whether or not anyone marks it, so, as with
+  the GPT-5.6+ surcharge, the baseline and the actual cost rise alike and the
+  saving of a standard request does not move; in Flex, each reported write saves
+  1.25× the difference between the standard and the Flex input. Gemini's own API
+  reports cached reads but no cache writes, so on that API writes are still
+  measured at the input rate, below the invoice, and from 2027-01-12 a Gemini 4
+  Flex saving whose writes are not reported is marked `estimated`. Known limit:
+  the compression and cache-marking decisions still assume that Gemini writes at
+  1× and reads at 0.1× (Gemini 4 reads at 0.05×); no measured or billed figure
+  depends on that.
+- **DeepSeek cache hits are priced at the peak rate, like the rest of the row**:
+  $0.006 per 1M for `deepseek-flash` and $0.044 for `deepseek-v4-pro` (both rows
+  used $0.003). Input and output are unchanged. The `bvsala doctor` recipe and
+  the READMEs now give $0.003/1M as what it is, the off-peak price.
+
+### Fixed
+
+- **On/off variables take `true`/`false`, `yes`/`no` and `on`/`off`** as well as
+  `1`/`0`, in any case: `BVSALA_GATEWAY_OBSERVE_ONLY`, `BVSALA_GATEWAY_ELISION`,
+  `BVSALA_GATEWAY_LOG`, `BVSALA_GATEWAY_COALESCE`, `BVSALA_GATEWAY_USAGE_INJECT`,
+  `BVSALA_GATEWAY_SHADOW`, `BVSALA_GATEWAY_SIBLING_MODEL`,
+  `BVSALA_GATEWAY_DIALES_ELISION`, and in the SDK `BVSALA_DEV_OPEN` and
+  `BVSALA_TRANSFORMADOR`. Until now only the exact text `1` (or `0`) counted:
+  `BVSALA_GATEWAY_OBSERVE_ONLY=true` left the levers acting and
+  `BVSALA_GATEWAY_ELISION=off` left them on, silently. Any other value is ignored
+  with one warning on stderr that names it and says which default applies.
+- **"Savings features disabled (fail-closed)" is shown in the wrappers.** With a
+  paid license, when the license channel cannot be reached (or the service key
+  stops being recognised) the line now goes to stderr once per outage, with a
+  second line when it comes back. Until now it only appeared with
+  `BVSALA_GATEWAY_LOG=1`. The second line says "back to normal" only when it is:
+  if the channel comes back reporting the organization as blocked, the license
+  line says so instead, and if it grants no features, the line says the levers
+  stay off.
+- **Messages that point to a guide carry its full GitHub link** (`bvsala doctor`,
+  the exit summary, the degraded-traffic warning, the Windows start-up hint),
+  instead of a `docs/terminales/…` path you could not open from the terminal.
+- **`GET /` on the gateway says it is alive when the provider answers with an
+  error.** The root is still forwarded (Ollama's "Ollama is running" arrives
+  untouched). Most providers answer it with a 4xx (Anthropic and Gemini 404,
+  OpenAI 421, DeepSeek 401); with any 4xx there, the response carries an
+  `x-bvsala-gateway` header and the log line says the gateway's status is at
+  `/_bvsala/v1/status`.
+
+### Documentation
+
+- The `baseUrl` option of `AnthropicProvider` now says that it keeps the `/v1`
+  path (the default is `https://api.anthropic.com/v1`; a local `bvsala` gateway
+  is `http://127.0.0.1:8402/v1`), because the provider appends `/messages`.
+
+### Repository (not in the npm or PyPI package)
+
+- **The weekly price check against LiteLLM is red only when there is something
+  to look at.** It no longer flags DeepSeek's cache write (no surcharge on either
+  side), and it goes red when one of our rows runs out with nothing after it,
+  and 14 days before, so the new row can go in on time. Differences already
+  checked against the official page can be dated (LiteLLM still has the 2026
+  Gemini Flash prices). A model left without a price on purpose
+  (`gemini-3.5-flash`, `gemini-3.7-flash`) or billed at another model's rates
+  (`gemini-2.5-pro` and `gemini-2.5-flash` since 2026-12-01, `gemini-4-argon` at
+  `gemini-4-carbon` rates since 2026-12-15) is recorded with the official page,
+  the date and the literal quote; for the second kind, the check goes red if any
+  of its rows is not the other model's row.
+- The SDK probe (`benchmarks/sdk/sonda.ts`) defaults to `gemini-3.6-flash`, and
+  the Gemini scenario of `pnpm ab` asks for `gemini-3.8-flash`.
+
+The Python client has no code changes. It is published as 1.2.10 with the rest
+because its README (the same page as on GitHub and npm) changes: the DeepSeek
+cache-read price, as above.
 
 ## 1.2.9 — 2026-12-14 — the gateway stops getting in the way: its own timeouts, clear errors, complete metering
 
@@ -118,6 +268,12 @@ models already in the catalogue and the cache behaviour are untouched.
 - `docs/terminales/README.md`: the banner block shows the short banner and the
   `--verbose` one; the `BVSALA_PRICES_FILE` section says that a hand-set price
   never credits a saving.
+- **UnTwice on X and LinkedIn.** The README (the page GitHub, npm and PyPI show)
+  adds UnTwice on X, [@UnTwiceDev](https://x.com/UnTwiceDev), and on LinkedIn,
+  [linkedin.com/company/untwice](https://www.linkedin.com/company/untwice), next to
+  its website and account links. The PyPI project links add X and LinkedIn too.
+  (Listed under "Unreleased" until 2026-12-15, but npm and PyPI have shown it
+  since 1.2.9.)
 
 The Python client has no code changes. It is published as 1.2.9 with the rest,
 and its README (the same page as on GitHub and npm) now recommends the npm

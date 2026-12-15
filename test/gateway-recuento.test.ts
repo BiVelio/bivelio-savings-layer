@@ -32,7 +32,8 @@ describe("resumenDeMedicion — la línea de salida", () => {
   it("nada pasó por el gateway: lo dice, y dice dónde mirar", () => {
     const l = resumenDeMedicion(new RecuentoDeMedicion().estado(), "copilot");
     expect(l).toContain("[bvsala copilot] metering in this run: no inference request went through the gateway");
-    expect(l).toContain("docs/terminales/");
+    // paquete-H1 · la URL entera de las guías, no la ruta relativa.
+    expect(l).toContain("https://github.com/BiVelio/bivelio-savings-layer/blob/main/docs/terminales/README.md#index");
   });
 
   it("todo medido: la cuenta, el gasto a precio de lista, por qué no hubo ahorro y dónde está el detalle", () => {
@@ -233,7 +234,9 @@ describe("resumenDeMedicion — la línea de salida", () => {
     expect(l).toContain("1 request(s) metered");
     expect(l).toContain("spent $0.2500 at list price");
     expect(l).toContain("3 forwarded but NOT metered (nothing is estimated in their place)");
-    expect(l).toMatch(/docs\/terminales\/README\.md\. Per-request detail: /);
+    expect(l).toContain(
+      "What each reason means and what to do: https://github.com/BiVelio/bivelio-savings-layer/blob/main/docs/terminales/README.md#2--checking-that-it-meters-the-gateway-log · Per-request detail: ",
+    );
     expect(l.indexOf("2 × the request did not ask for usage")).toBeLessThan(l.indexOf('1 × model "x"'));
   });
 

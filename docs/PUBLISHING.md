@@ -29,7 +29,21 @@ there with `EOTP`, because the token required a second factor that CI cannot pro
 other two (v0.2.0) failed earlier, in Tests and Typecheck (`gh run list --workflow
 publish.yml`, checked 2026-09-27).
 
-To release: bump `version` in `package.json`, merge, and cut a GitHub Release `vX.Y.Z`.
+To release: bump `version` in `package.json`, merge, and cut a GitHub Release `vX.Y.Z`
+**on the commit the live bench certified**. `publicar` only runs when the last complete
+live run of `banco-semanal.yml` on `main` is green, at most 8 days old and for that same
+commit (`docs/BANCO-SEMANAL.md`, "La puerta de publicación"); a Release cut before it leaves `verificar` green and
+`publicar` failed (that is what happened with 1.2.9). So, after merging:
+
+```bash
+SHA=$(gh api repos/BiVelio/bivelio-savings-layer/commits/main --jq .sha)
+gh workflow run banco-semanal.yml --repo BiVelio/bivelio-savings-layer --ref main -f modo=vivo   # spends up to $50
+# wait until that run is `success` and its headSha is $SHA, then:
+gh release create vX.Y.Z --repo BiVelio/bivelio-savings-layer --target "$SHA" --title "…" --notes "…"
+```
+
+`--target "$SHA"`, not `--target main`: if something else is merged in between, the
+Release must still point at the commit the bench certified.
 (Releases tagged `py-v*` belong to the Python client and are published to PyPI by
 `publish-pypi.yml`; `publish.yml` skips them. See `docs/PUBLICAR-PYPI.md`.)
 The workflow runs three jobs, each with the minimum permission:

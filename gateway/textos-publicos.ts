@@ -233,3 +233,33 @@ export function enLineas(texto: string, ancho: number, sangria = ""): string[] {
   if (actual !== "") lineas.push(sangria + actual);
   return lineas;
 }
+
+// ── paquete-H1 · las guías por terminal, con su URL entera ─────────────────
+//
+// Los mensajes que mandan a una guía decían «docs/terminales/README.md», una
+// ruta relativa: la carpeta va dentro del paquete de npm, pero no en el
+// directorio de quien lee el mensaje, que no sabe dónde buscarla (auditoría del
+// 15-12-2026). Ahora llevan la URL de GitHub, con el ancla de la sección.
+// `test/guias-con-url.test.ts` falla si un texto del gateway o del SDK vuelve a
+// citar `docs/terminales` sin esta URL delante, o si un ancla no existe.
+
+/** Donde viven las guías por terminal en el repositorio público. */
+export const URL_GUIAS_DE_TERMINALES = "https://github.com/BiVelio/bivelio-savings-layer/blob/main/docs/terminales/";
+
+/** La URL de una guía (`README.md`, `claude-code.md`…) y, si se da, de una sección suya (su ancla de GitHub). */
+export function urlDeGuia(fichero: string, ancla?: string): string {
+  return `${URL_GUIAS_DE_TERMINALES}${fichero}${ancla === undefined ? "" : `#${ancla}`}`;
+}
+
+/** El índice de guías, una por terminal. */
+export const GUIA_INDICE = urlDeGuia("README.md", "index");
+/** Qué significa cada línea del log y cada motivo de «not metered». */
+export const GUIA_LOG = urlDeGuia("README.md", "2--checking-that-it-meters-the-gateway-log");
+/** El fichero de precios puestos a mano (BVSALA_PRICES_FILE). */
+export const GUIA_PRECIOS_A_MANO = urlDeGuia("README.md", "a-model-the-catalogue-does-not-have-yet");
+/** «What the gateway guarantees»: el tráfico degradado y qué hacer. */
+export const GUIA_GARANTIAS = urlDeGuia("README.md", "what-the-gateway-guarantees-it-forwards-what-your-client-sends");
+/** Windows: la receta a mano cuando el terminal solo está como shim de npm. */
+export const GUIA_WINDOWS = urlDeGuia("README.md", "3--windows");
+/** Claude Code a mano, con la función de shell que solo apunta al gateway mientras responde. */
+export const GUIA_CLAUDE_CODE_A_MANO = urlDeGuia("claude-code.md", "manual-anthropic_base_url");

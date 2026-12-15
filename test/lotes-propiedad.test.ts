@@ -3,9 +3,14 @@ import { describe, it, expect } from "vitest";
 import { AnthropicProvider } from "../src/providers/anthropic.js";
 import { OpenAICompatibleProvider } from "../src/providers/openai-compatible.js";
 import { createSavingsLayer } from "../src/pipeline/create.js";
-import { CATALOGO } from "../src/pricing/catalogo.js";
+import { diaUtc, precioDeListaPropio } from "../src/pricing/catalogo.js";
 import { primaDeEscritura } from "../src/pricing/primas.js";
-import { TARIFAS_DE_TIER, type TarifaDeTier } from "../src/pricing/tarifas-de-tier.js";
+import {
+  TARIFAS_DE_TIER,
+  TARIFAS_DE_TIER_ANTERIORES,
+  filaDeTierDelDia,
+  type TarifaDeTier,
+} from "../src/pricing/tarifas-de-tier.js";
 import type { BatchRequest } from "../src/contracts/batch.js";
 
 /**
@@ -14,8 +19,8 @@ import type { BatchRequest } from "../src/contracts/batch.js";
  * `palancas-precio-propiedad.test.ts` prueba la cuenta (`valorarTierServido`)
  * fila a fila. Esto prueba el CAMINO ENTERO de `layer.batches`: el JSONL que
  * devuelve el proveedor, la lectura del adaptador, el tier que se lee (o no) y
- * la suma del resumen. La cota se calcula aquí directamente de CATALOGO y de la
- * tabla de lote, en ARITMÉTICA ENTERA (precios en 1e-9 USD por 1K tokens,
+ * la suma del resumen. La cota se calcula aquí directamente de la fila estándar
+ * y de la de lote DEL DÍA de la prueba, en ARITMÉTICA ENTERA (precios en 1e-9 USD por 1K tokens,
  * importes en 1e-12 USD), sin pasar por el código que se prueba.
  */
 
@@ -46,7 +51,9 @@ interface Contador {
 
 /** La diferencia real en 1e-12 USD; la entrada sin desglosar, al MENOR componente posible. */
 function diferenciaReal(modelo: string, fila: TarifaDeTier, u: Contador): bigint {
-  const std = CATALOGO[modelo]!;
+  // La estándar del día de la prueba, no la de CATALOGO: gpt-5.6-sol tenía el
+  // 19-nov su precio promocional (tramo anterior), y su lote se resta contra él.
+  const std = precioDeListaPropio(modelo, AHORA)!;
   const prima = primaDeEscritura(modelo);
   const conoceLecturas = u.lecturas !== undefined;
   const conoceEscrituras = prima <= 1 || u.escrituras !== undefined;
@@ -79,6 +86,17 @@ const POR_LOTE = 40;
 // el día siguiente a una caducidad lo prueba el bloque «P6 · caducidad», abajo.
 const AHORA = Date.parse("2026-11-19T12:00:00Z");
 
+/**
+ * Las filas de lote que rigen el día `AHORA`: la de TARIFAS_DE_TIER o, si esa
+ * empezó después (gpt-5.6-sol desde el 1-dic), la anterior que lo cubre.
+ */
+function filasDelDia(origen: "anthropic" | "openai"): [string, TarifaDeTier][] {
+  return Object.keys(TARIFAS_DE_TIER[origen].batch ?? {}).flatMap((modelo) => {
+    const f = filaDeTierDelDia(origen, "batch", modelo, diaUtc(AHORA));
+    return f ? [[modelo, f] as [string, TarifaDeTier]] : [];
+  });
+}
+
 interface Fixture {
   lineas: unknown[];
   estadoDelLote: string;
@@ -106,7 +124,7 @@ function servidor(base: string, fx: Fixture, protocolo: "anthropic" | "openai") 
 }
 
 describe("P6 · Anthropic: el lote entero nunca acredita más que la suma de las diferencias reales", () => {
-  const filas = Object.entries(TARIFAS_DE_TIER.anthropic.batch!);
+  const filas = filasDelDia("anthropic");
 
   it.each(Array.from({ length: SEMILLAS }, (_, i) => i + 1))("semilla %i", async (semilla) => {
     const r = azar(semilla * 2654435761);
@@ -183,7 +201,7 @@ describe("P6 · Anthropic: el lote entero nunca acredita más que la suma de las
 });
 
 describe("P6 · OpenAI: lo mismo por el registro de lote, con modelos sin lectura cacheada publicada", () => {
-  const filas = Object.entries(TARIFAS_DE_TIER.openai.batch!);
+  const filas = filasDelDia("openai");
 
   it.each(Array.from({ length: SEMILLAS }, (_, i) => i + 1))("semilla %i", async (semilla) => {
     const r = azar(semilla * 40503 + 17);
@@ -258,15 +276,21 @@ describe("P6 · OpenAI: lo mismo por el registro de lote, con modelos sin lectur
   });
 });
 
-describe("P6 · caducidad: una fila de lote caducada no acredita nada y el lote sale entero", () => {
-  // Cada fila de lote con `vigenteHasta`, con el reloj en su último día y en el
-  // siguiente. El último día acredita; el siguiente, nada (la fila de lote ya
-  // no vale ese día), y el resultado sale igual, sin lanzar.
-  const conFin = (["openai", "anthropic"] as const).flatMap((origen) =>
-    Object.entries(TARIFAS_DE_TIER[origen].batch ?? {})
+describe("P6 · caducidad: el día después de su fin, una fila de lote acredita con la que la relevó o no acredita nada, y el lote sale entero", () => {
+  // Cada fila de lote con `vigenteHasta` —las vigentes y las que ya relevó otra
+  // (TARIFAS_DE_TIER_ANTERIORES)—, con el reloj en su último día y en el
+  // siguiente. El último día acredita con ELLA; el siguiente, con la que la
+  // relevó si la hay (gpt-5.6-sol el 1-dic-2026: hasta la versión 2026-12-14
+  // ese día no acreditaba nada, V1) o nada si no, y el resultado sale igual,
+  // sin lanzar.
+  const conFin = (["openai", "anthropic"] as const).flatMap((origen) => [
+    ...Object.entries(TARIFAS_DE_TIER[origen].batch ?? {})
       .filter(([, f]) => f.vigenteHasta !== undefined)
       .map(([modelo, f]) => [`${origen}/${modelo} (hasta ${f.vigenteHasta})`, origen, modelo, f.vigenteHasta!] as const),
-  );
+    ...Object.entries(TARIFAS_DE_TIER_ANTERIORES[origen]?.batch ?? {}).flatMap(([modelo, lista]) =>
+      lista.map((f) => [`${origen}/${modelo} (anterior, hasta ${f.vigenteHasta})`, origen, modelo, f.vigenteHasta!] as const),
+    ),
+  ]);
 
   it("hay filas de lote con fecha de fin que probar", () => {
     expect(conFin.length).toBeGreaterThan(0);
@@ -315,14 +339,30 @@ describe("P6 · caducidad: una fila de lote caducada no acredita nada y el lote 
       return layer.batches.results(job);
     };
 
+    // 100K de entrada y 10K de salida, sin caché: la diferencia de las dos
+    // filas de ese día, en entrada y en salida.
+    const esperado = (ahora: number, f: TarifaDeTier): number => {
+      const s = precioDeListaPropio(modelo, ahora)!;
+      return 100 * (s.inputPer1k - f.inputPer1k) + 10 * (s.outputPer1k - f.outputPer1k);
+    };
+
     const dentro = await corre(ultimoDia);
+    const filaDelUltimo = filaDeTierDelDia(origen, "batch", modelo, diaUtc(ultimoDia))!;
+    expect(filaDelUltimo.vigenteHasta).toBe(hasta);
     expect(dentro.items).toHaveLength(1);
     expect(dentro.items[0]!.tierSaving?.amount, "el último día de la vigencia acredita").toBeGreaterThan(0);
+    expect(dentro.items[0]!.tierSaving!.amount, "con la fila de ese día").toBeCloseTo(esperado(ultimoDia, filaDelUltimo), 8);
 
     const fuera = await corre(diaSiguiente);
     expect(fuera.items).toHaveLength(1);
     expect(fuera.items[0]!.customId).toBe("r0");
-    expect(fuera.items[0]!.tierSaving, "el día siguiente no acredita nada").toBeUndefined();
-    expect(fuera.summary.tierSaving).toBe(0);
+    const relevo = filaDeTierDelDia(origen, "batch", modelo, diaUtc(diaSiguiente));
+    if (relevo === undefined) {
+      expect(fuera.items[0]!.tierSaving, "sin relevo, el día siguiente no acredita nada").toBeUndefined();
+      expect(fuera.summary.tierSaving).toBe(0);
+    } else {
+      expect(relevo, "el relevo es otra fila").not.toBe(filaDelUltimo);
+      expect(fuera.items[0]!.tierSaving!.amount, "con la fila que la relevó").toBeCloseTo(esperado(diaSiguiente, relevo), 8);
+    }
   });
 });

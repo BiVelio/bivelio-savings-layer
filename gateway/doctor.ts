@@ -2,9 +2,9 @@ import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 
-import { tienePrecioDeCatalogo } from "../src/pricing/catalogo.js";
+import { filaDeCatalogo } from "../src/pricing/catalogo.js";
 import { VARIABLE_DE_PRECIOS, describirPrecio, leerFicheroDePrecios, type LecturaDePrecios } from "../src/pricing/precios-del-usuario.js";
-import { FRASE_CLAVE_DE_SERVICIO_Y_PALANCAS, FRASE_DEPENDENCIA_GATEWAY, FRASE_PALANCAS_GATEWAY, LO_QUE_ANADE_LA_NUBE, enLineas } from "./textos-publicos.js";
+import { FRASE_CLAVE_DE_SERVICIO_Y_PALANCAS, FRASE_DEPENDENCIA_GATEWAY, FRASE_PALANCAS_GATEWAY, GUIA_CLAUDE_CODE_A_MANO, GUIA_INDICE, GUIA_PRECIOS_A_MANO, LO_QUE_ANADE_LA_NUBE, enLineas } from "./textos-publicos.js";
 
 /**
  * `bvsala doctor`: detecta qué terminales de codificación hay en la máquina e
@@ -126,7 +126,7 @@ export async function diagnosticoDeBaseUrl(
       "  fix: unset ANTHROPIC_BASE_URL   (and start sessions with `bvsala claude`: it starts and stops its own gateway)",
       `  or start the gateway that URL expects: bvsala gateway --port ${u.port || "80"}`,
       "  If the variable comes back in every new terminal, it is exported in your shell profile or in the `env` block of",
-      "  Claude Code's settings.json: remove it there, or use the guarded snippet in docs/terminales/claude-code.md.",
+      `  Claude Code's settings.json: remove it there, or use the guarded snippet in ${GUIA_CLAUDE_CODE_A_MANO}`,
     );
   }
   if (/\/v1\/?$/.test(u.pathname)) {
@@ -144,16 +144,24 @@ export function diagnosticoDePrecios(env: NodeJS.ProcessEnv, leer: (ruta: string
   if (!l.leido) {
     return [
       `⚠ ${VARIABLE_DE_PRECIOS}=${ruta}: ${l.errores[0]}. No hand-set price is in use.`,
-      "  format: docs/terminales/README.md, \"A model the catalogue does not have yet\".",
+      `  format: ${GUIA_PRECIOS_A_MANO}`,
       "",
     ];
   }
   const lineas = [`${VARIABLE_DE_PRECIOS}=${ruta}: prices set by you, for models the built-in catalogue does not have.`];
   for (const [id, e] of l.modelos) {
+    // Tres casos, no dos: un id que el catálogo conoce pero que hoy no tiene
+    // precio (una fila retirada, como gemini-3.7-flash desde el 2026-10-08)
+    // tampoco se tarifa con la cifra del fichero. Decir «your figure» ahí
+    // prometía una medición que no llega.
+    const fila = filaDeCatalogo(id);
     lineas.push(
-      tienePrecioDeCatalogo(id)
+      fila === "con-precio"
         ? `  · ${id}: IGNORED - the catalogue already prices this model, and the catalogue wins.`
-        : `  · ${id}: ${describirPrecio(e)}   (your figure, not a verified list price; the gateway says so when it uses it)`,
+        : fila === "sin-precio"
+          ? `  · ${id}: IGNORED - the catalogue knows this model but has no published price for it in force today; ` +
+            "a hand-set price only applies to models the catalogue does not know, so its requests stay not metered."
+          : `  · ${id}: ${describirPrecio(e)}   (your figure, not a verified list price; the gateway says so when it uses it)`,
     );
   }
   for (const e of l.errores) lineas.push(`  ⚠ rejected · ${e}`);
@@ -498,8 +506,9 @@ const TERMINALES: readonly Terminal[] = [
     receta: ({ base, puerto }) => [
       `start: bvsala gateway --upstream deepseek --port ${puerto}   (the gateway rewrites /v1/messages to DeepSeek's /anthropic endpoint)`,
       `env:   ANTHROPIC_BASE_URL=${base}   ANTHROPIC_AUTH_TOKEN="$DEEPSEEK_API_KEY"   ANTHROPIC_MODEL=deepseek-flash`,
-      "Why: DeepSeek cache reads cost $0.003/1M and off-peak input $0.15/1M — the cheapest sibling for Claude traffic,",
-      "served in Anthropic's own protocol. Metered for models with a list price in the catalog.",
+      "Why: deepseek-flash cache reads cost $0.003/1M off-peak ($0.006 at peak) and off-peak input $0.15/1M — the cheapest",
+      "sibling for Claude traffic, served in Anthropic's own protocol. Metered (at the peak price) for models with a list",
+      "price in the catalog.",
     ],
   },
   {
@@ -667,7 +676,7 @@ export async function doctor(puerto: number, opts: OpcionesDoctor = {}): Promise
     "Any language through the gateway: it measures every request whose usage it can read (Anthropic Messages, OpenAI Chat",
     "Completions and Responses) for models with a list price, and its log line says when one is not metered. The saving",
     "levers of the SDK (npm) are TypeScript; the gateway's own levers apply to Anthropic /v1/messages, free and with no key.",
-    "Per-terminal detail: docs/terminales/<terminal>.md",
+    `Per-terminal guides: ${GUIA_INDICE}`,
   );
 
   return { texto: lineas.join("\n"), detectados };

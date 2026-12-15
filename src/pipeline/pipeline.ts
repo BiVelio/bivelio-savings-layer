@@ -1,5 +1,6 @@
 import { randomId } from "../util/id.js";
 import { avisarUnaVez, yaSeAviso } from "../util/warn-once.js";
+import { valorDeBandera } from "../util/banderas.js";
 import { isBuiltInDemoProvider } from "../providers/demo-brand.js";
 import {
   atestadoDelCable,
@@ -1454,7 +1455,7 @@ export class SavingsPipeline {
 
     // ANTHROPIC (y cualquier tramo declarado con prima de escritura y puntos).
     const tokens = { S: S > 0 ? tokensHasta(S) : 0, H: H > S ? tokensHasta(H) : 0, T: tokensHasta(T) };
-    const unaHora = primaDeEscritura1h(modeloServido);
+    const unaHora = primaDeEscritura1h(modeloServido, ahora);
     const c = decidirColocacion({
       estadistica,
       tramo: tier,
@@ -2078,8 +2079,8 @@ export class SavingsPipeline {
   }
 
   /**
-   * Ungated mode: an explicit `devUnlicensed` flag or `BVSALA_DEV_OPEN=1` in the
-   * environment. For local dev, CI, benchmarks, and the free web demo only.
+   * Ungated mode: an explicit `devUnlicensed` flag or `BVSALA_DEV_OPEN=1` (or
+   * true/yes/on) in the environment. For local dev, CI, benchmarks, and the free web demo only.
    */
   private devOpen(): boolean {
     // Hard-disabled in the published npm build: a public, paid package must not
@@ -2098,8 +2099,22 @@ export class SavingsPipeline {
     if (soloDemo && !isBuiltInDemoProvider(this.config.provider)) return false;
 
     if (this.config.devUnlicensed === true) return true;
-    return typeof process !== "undefined" && process.env?.BVSALA_DEV_OPEN === "1";
+    // 1/0, true/false, yes/no, on/off (src/util/banderas.ts). Un valor que no se
+    // entiende no abre nada y se dice una vez (por el portero: `silenceWarnings`
+    // lo calla): antes `=true` se leía «no» sin una palabra.
+    // `entitled()` la pregunta por cada palanca de cada petición: se interpreta
+    // una vez por valor de la variable, no en cada llamada.
+    const crudo = typeof process !== "undefined" ? process.env?.BVSALA_DEV_OPEN : undefined;
+    const leido = this.devOpenLeido;
+    if (leido !== undefined && leido.crudo === crudo) return leido.valor;
+    const { valor, aviso } = valorDeBandera("BVSALA_DEV_OPEN", crudo, false);
+    if (aviso !== null) this.avisar("bandera-BVSALA_DEV_OPEN", aviso);
+    this.devOpenLeido = { crudo, valor };
+    return valor;
   }
+
+  /** La última lectura de BVSALA_DEV_OPEN (ver devOpen()). */
+  private devOpenLeido: { crudo: string | undefined; valor: boolean } | undefined;
 
   // El MISMO portero de generate() para las superficies que no pasan por él:
   // `layer.batches` (src/batch/lotes.ts). Sin esto, los lotes serían la puerta
@@ -3881,7 +3896,7 @@ export class SavingsPipeline {
           response.unbilledRefusal === true
             ? { inputPer1k: 0, outputPer1k: 0, cachedInputPer1k: 0 }
             : (cascada.precioBarato ?? costModel),
-          marcado.marcar && marcado.cacheWriteMultiplier > 1 ? 1 : primaDeEscrituraAutomatica(cascada.modeloServido),
+          marcado.marcar && marcado.cacheWriteMultiplier > 1 ? 1 : primaDeEscrituraAutomatica(cascada.modeloServido, instantePrecio),
         );
         ledger.actualLlm += 1;
         // Sin `promptCacheKey`: el prefijo que se midió es el del modelo barato, y
@@ -4059,7 +4074,7 @@ export class SavingsPipeline {
     // la marca (un tramo declarado con escritura > 1 sobre un modelo de OpenAI):
     // dos veces la misma escritura sería inventar coste. Con escalada, la
     // llamada servida es la del fuerte, que viaja sin marca.
-    const primaDelProveedor = primaDeEscrituraAutomatica(modeloServido);
+    const primaDelProveedor = primaDeEscrituraAutomatica(modeloServido, instantePrecio);
     const primaYaCargada = !escalo && marcado.marcar && marcado.cacheWriteMultiplier > 1;
     if (
       primaDelProveedor > 1 &&
@@ -4113,7 +4128,7 @@ export class SavingsPipeline {
         cascada.precioBarato ?? costModel,
       );
       if (unaHora > 0) {
-        ledger.cacheWritePremium(unaHora, primaDeEscritura1h(cascada.modeloServido), cascada.precioBarato ?? costModel);
+        ledger.cacheWritePremium(unaHora, primaDeEscritura1h(cascada.modeloServido, instantePrecio), cascada.precioBarato ?? costModel);
       }
       // LA VERJA Y LA TRAZA LEEN DE LA MISMA VARIABLE, no de dos expresiones
       // equivalentes. Con dos, una mutación de la que alimenta a la VERJA —la que
@@ -4177,7 +4192,7 @@ export class SavingsPipeline {
         ledger.cascadeAttempt(
           respuestaBarata.usage,
           cascada.precioBarato,
-          primaDeEscrituraAutomatica(cascada.candidato),
+          primaDeEscrituraAutomatica(cascada.candidato, instantePrecio),
         );
         const textoBarato = expandirDelCodebook(respuestaBarata.text);
         const veredicto = verificarRespuesta({
@@ -6025,15 +6040,20 @@ export class SavingsPipeline {
     // que corrió y sirvió algo que se cobró.
     const nativo =
       ledger.avoidedLlm === 0 && ledger.actualLlm > 0 && !ledger.servedUnbilledRefusal
-        ? ahorroNativo(cascada?.servedModel ?? request.model, costModel, {
-            leidos: Math.max(0, ledger.providerCachedInput - ledger.unbilledCachedInput),
-            escritos: ledger.nativeCacheWriteInput,
-            escritos1h: ledger.nativeCacheWrite1hInput,
-            ...(ledger.nativeCacheMarkedByLayer !== null
-              ? { marcadoPorLaCapa: ledger.nativeCacheMarkedByLayer }
-              : {}),
-            contadorCompleto: ledger.callsWithoutUsage === 0,
-          })
+        ? ahorroNativo(
+            cascada?.servedModel ?? request.model,
+            costModel,
+            {
+              leidos: Math.max(0, ledger.providerCachedInput - ledger.unbilledCachedInput),
+              escritos: ledger.nativeCacheWriteInput,
+              escritos1h: ledger.nativeCacheWrite1hInput,
+              ...(ledger.nativeCacheMarkedByLayer !== null
+                ? { marcadoPorLaCapa: ledger.nativeCacheMarkedByLayer }
+                : {}),
+              contadorCompleto: ledger.callsWithoutUsage === 0,
+            },
+            this.now(),
+          )
         : undefined;
     const total = trace.elapsed();
     // UNA RESPUESTA SERVIDA POR UN MODELO MÁS BARATO DEL QUE SE PIDIÓ. Es lo que
@@ -6277,7 +6297,7 @@ export class SavingsPipeline {
     }
     // La prima de escritura que el proveedor cobra por su cuenta (OpenAI
     // GPT-5.6+): a los dos lados, como en el camino optimizado.
-    const primaDelProveedor = primaDeEscrituraAutomatica(request.model);
+    const primaDelProveedor = primaDeEscrituraAutomatica(request.model, this.now());
     if (primaDelProveedor > 1 && response.unbilledRefusal !== true && (response.usage.cacheWriteInputTokens ?? 0) > 0) {
       ledger.providerCacheWritePremium(response.usage.cacheWriteInputTokens ?? 0, primaDelProveedor, costModel);
     }

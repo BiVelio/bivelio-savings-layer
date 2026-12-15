@@ -295,17 +295,20 @@ export function valorarTierServido(e: EntradaDeValoracion): ValoracionDelTier {
   // entrada leyó de su caché (`cached_tokens`) —o, en un modelo con prima, cuántos
   // escribió (`cache_write_tokens`)—, esos tokens están DENTRO de la entrada y no
   // se sabe a qué tarifa se facturaron. Tratarlos como entrada normal
-  // sobre-acredita justo donde la caché es automática: en gemini-2.5-flash la
-  // lectura cacheada cuesta lo mismo en Flex que en estándar (diferencia 0) y la
-  // entrada normal la mitad (diferencia 0,15/1M), así que una llamada con el 90 %
-  // de su prompt en la caché implícita se acreditaba diez veces lo que trae la
-  // factura, y encima `measured`. Los dos campos son opcionales en el tipo
-  // oficial (openai-node, CompletionUsage) y la guía de compatibilidad de Gemini
-  // no dice que los rellene. Así que la entrada sin desglosar se tarifa a la
-  // MENOR diferencia por token que podría haber tenido —un suelo, sea cual sea
-  // el reparto real— y la cifra deja de ser `measured`.
+  // sobre-acredita justo donde la caché es automática: en gemini-2.5-flash, hasta
+  // el 2026-11-30, la lectura cacheada costaba lo mismo en Flex que en estándar
+  // (diferencia 0) y la entrada normal la mitad (diferencia 0,15/1M), así que
+  // una llamada con el 90 % de su prompt en la caché implícita se acreditaba
+  // diez veces lo que trae la factura, y encima `measured`. Desde el 2026-12-01
+  // (a las tarifas de 3.5 Flash-Lite) la lectura cuesta 0,03 en estándar frente
+  // a 0,02 en Flex (diferencia 0,01/1M), y la entrada de esa misma llamada se
+  // acreditaría 6,25 veces lo que trae la factura. Los dos campos son
+  // opcionales en el tipo oficial (openai-node, CompletionUsage) y la guía de
+  // compatibilidad de Gemini no dice que los rellene. Así que la entrada sin
+  // desglosar se tarifa a la MENOR diferencia por token que podría haber tenido
+  // —un suelo, sea cual sea el reparto real— y la cifra deja de ser `measured`.
   const entrada = Math.max(0, u.inputTokens);
-  const prima = primaDeEscritura(idDesnudo(e.modelo));
+  const prima = primaDeEscritura(idDesnudo(e.modelo), e.ahoraMs);
   const lecturasConocidas = u.cachedInputTokens != null;
   // Sin prima, escribir la caché ES entrada normal («No additional cache-write
   // charge»): no hay componente aparte que tarifar, ni nada que desglosar.
