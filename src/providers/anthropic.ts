@@ -62,7 +62,11 @@ import type {
 
 export interface AnthropicOptions {
   apiKey?: string;
-  /** Defaults to the public API. Override for a gateway or a proxy. */
+  /**
+   * Defaults to the public API, `https://api.anthropic.com/v1`. Override for a
+   * gateway or a proxy, keeping the `/v1` path: the provider appends `/messages`
+   * (a local `bvsala` gateway is `http://127.0.0.1:8402/v1`).
+   */
   baseUrl?: string;
   /**
    * Strip the `provider/` prefix from model ids before sending

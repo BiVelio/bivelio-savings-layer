@@ -119,7 +119,10 @@ models already in the catalogue and the cache behaviour are untouched.
   `--verbose` one; the `BVSALA_PRICES_FILE` section says that a hand-set price
   never credits a saving.
 
-The Python client is unchanged and stays at 1.2.8.
+The Python client has no code changes. It is published as 1.2.9 with the rest,
+and its README now recommends the `bvsala claude` wrapper (a gateway that is off
+leaves Claude Code retrying for minutes). Until 15-12-2026 this entry said it
+stayed at 1.2.8, which was wrong: PyPI has served 1.2.9 since 14-12-2026.
 
 ## 1.2.8 — 2026-12-12 — package pages
 

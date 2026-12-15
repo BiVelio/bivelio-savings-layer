@@ -183,6 +183,11 @@ console.log(report.calls.avoidedLlm);         // → 1: a whole call you never p
 console.log(report.cost.basis);               // "estimated": nothing ran, so there is no provider counter
 ```
 
+With `AnthropicProvider`, `baseUrl` includes the `/v1` path, as the default
+`https://api.anthropic.com/v1` does: the provider appends `/messages`. Through a local
+`bvsala` gateway that is `http://127.0.0.1:8402/v1`. Claude Code and Anthropic's own SDKs
+work the other way round: they add `/v1` themselves, so their base URL has none.
+
 `npx @bivelio/savings-layer init` prints the exact three steps for your stack
 (Next.js, Express, Vercel AI SDK, Mastra, LangChain.js, Anthropic/OpenAI SDK) and
 `npx @bivelio/savings-layer doctor` prints the exact configuration for every
