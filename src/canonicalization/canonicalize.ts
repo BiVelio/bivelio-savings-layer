@@ -1,5 +1,6 @@
 import { sha256 as hashSha256 } from "../util/hash.js";
 import type { ChatMessage, SavingsRequest } from "../contracts/types.js";
+import { acotarMarcas } from "./marcas.js";
 
 /**
  * Canonicalization turns a raw request into a normalized, hashable form. This
@@ -293,7 +294,7 @@ function normalizarProsa(text: string, caja: "minusculas" | "inicial" | "intacta
   // NFKC primero, y la tabla tipográfica DESPUÉS: parte del trabajo lo destapa
   // la propia NFKC («½» sale como «1⁄2», con barra de fracción, y hay que
   // convertirla o «½ de 10» y «1/2 de 10» siguen siendo dos claves).
-  let out = text.normalize("NFKC");
+  let out = acotarMarcas(text).normalize("NFKC");
   for (const [signo, ascii] of TIPOGRAFICAS) out = out.replace(signo, ascii);
   out = (caja === "minusculas" ? minusculasFueraDeCitas(out) : caja === "inicial" ? minusculaSoloLaInicial(out) : out)
     .normalize("NFD")
@@ -445,7 +446,7 @@ const TRANSFORMA_TEXTO = new RegExp(
 function pideTransformarTexto(messages: readonly ChatMessage[]): boolean {
   // Sin tildes ni formas de compatibilidad: «tradúcelo», «ｔｒａｎｓｌａｔｅ».
   return messages.some(
-    (m) => typeof m.content === "string" && TRANSFORMA_TEXTO.test(m.content.normalize("NFKD").replace(/\p{M}+/gu, "")),
+    (m) => typeof m.content === "string" && TRANSFORMA_TEXTO.test(acotarMarcas(m.content).normalize("NFKD").replace(/\p{M}+/gu, "")),
   );
 }
 

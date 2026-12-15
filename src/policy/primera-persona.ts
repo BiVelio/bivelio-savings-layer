@@ -50,6 +50,8 @@
  * no usar los signos: «¿Tengo descuento?» y «Tengo descuento» son la misma clave.
  */
 
+import { acotarMarcas } from "../canonicalization/marcas.js";
+
 /** Una palabra cualquiera, con sus apóstrofos y guiones («j'ai», «est-ce»). */
 const P = "[\\p{L}\\p{N}'-]+";
 /** Fin de la palabra, sin que siga un operador: «do I/O» y «i-95» no son «do I» ni «I». */
@@ -65,12 +67,14 @@ const MEDIO =
   "cash|efectivo|metalico|efectiu|especes|contanti|dinheiro|bar|tunai|tien mat|che(?:ck|que)|boleto)";
 /**
  * Detrás de «puedo cancelar» o «puedo pagar»: la respuesta es la política de la
- * casa, no la cuenta de quien pregunta, salvo que otra cosa lo diga en las doce
- * palabras siguientes. Doce y no «hasta el final»: aquí ya no quedan puntos, y
- * mirar hasta el final en cada «can I cancel» cuesta el cuadrado del texto.
+ * casa, no la cuenta de quien pregunta, salvo que otra cosa lo diga en las
+ * veinticinco palabras siguientes. Con tope, y no «hasta el final»: aquí ya no
+ * quedan puntos, y mirar hasta el final en cada «can I cancel» cuesta el cuadrado
+ * del texto. Palabra es lo que va entre espacios, con sus signos: «crédito/débito»,
+ * «(Visa)», «29,90€».
  */
 const COMUN =
-  `(?!(?!(?: ${P}){0,12} (?:lo que (?:me|nos|falta|queda|debo|debemos)|lo pendiente|el que (?:em|falta|queda)|quello che (?:mi|manca|resta)|o que (?:me|falta|resta)|ce qui reste|what's left|what i|el resto|la resta|il resto|o resto|o restante|le reste|(?:den|de) rest|reszte|the (?:rest|remaining|outstanding|balance|amount)|la deuda|el deute|il debito|a divida|(?:die|de) schuld|la dette|permanencia|fidelidade|permanenza|vincolo)\\b)(?:(?: ${P}){0,3} (?:at any (?:time|moment|point)|any ?time|whenever|en cualquier momento|cuando quiera|en qualsevol moment|quan vulgui|` +
+  `(?!(?!(?: [^ ]+){0,25} (?:lo que (?:me|nos|falta|queda|debo|debemos)|lo pendiente|el que (?:em|falta|queda)|quello che (?:mi|manca|resta)|o que (?:me|falta|resta)|ce qui reste|what's left|what i|el resto|la resta|il resto|o resto|o restante|le reste|(?:den|de) rest|reszte|the (?:rest|remaining|outstanding|balance|amount)|la deuda|el deute|il debito|a divida|(?:die|de) schuld|la dette|permanencia|fidelidade|permanenza|vincolo)\\b)(?:(?: ${P}){0,3} (?:at any (?:time|moment|point)|any ?time|whenever|en cualquier momento|cuando quiera|en qualsevol moment|quan vulgui|` +
   "a tout moment|n'importe quand|quand je (?:veux|voudrai)|jederzeit|in qualsiasi momento|quando voglio|(?:a|em) qualquer (?:momento|altura|hora)|quando (?:eu )?quiser|" +
   "op (?:elk|ieder)(?: gewenst)? moment|altijd(?= (?:opzeggen|annuleren))|w (?:dowolnym momencie|kazdej chwili)|kiedy chce|kapan (?:saja|pun)|bat (?:cu|ky|ki) (?:luc|khi) nao)(?![\\p{L}\\p{N}_])" +
   `| (?:bar|cash|contant|karta|gotowka|przelewem|blikiem|paypalem|tunai|bang the)\\b` +
@@ -78,7 +82,7 @@ const COMUN =
 /** Un fallo del programa: « a 404», « un error de red». No lo son «charged in error», «un cobro erróneo» ni «a payment error». */
 const AVERIA =
   `(?: (?!(?:in|by|por|per|par|durch|door|charged|billed|paid|payment|billing|refund|invoice|pago|cobro|factura) )${P}){0,2} ` +
-  "(?:(?:\\p{L}*error(?:e?s|[ei])?|erreurs?|erros?)(?![\\p{L}\\p{N}_]| (?:de|di|del|nel|no|en|dans)(?: (?:la|el|le|il|mon|mi))? ?(?:cobr|carg|factur|fattur|fatur|pag|prelev|addebit|paiement))|[\\p{N}-]*\\p{L}*fehler(?!haft|\\p{L}* (?:in|bei|auf) (?:der|einer|meiner|die|dem) (?:abrechnung|rechnung|abbuchung|zahlung))\\p{L}*|[\\p{N}-]*fout(?!ie)\\p{L}*|b[lł](?:ad|ed(?!n))\\p{L}*|(?:excepti|excepc|excec|eccez)(?!\\p{L}*n[ae]l)\\p{L}+|timeouts?|fault|undefined|null|nan|cors|" +
+  "(?:(?:\\p{L}*error(?:e?s|[ei])?|erreurs?|erros?)(?![\\p{L}\\p{N}_]| (?:de|di|del|nel|no|en|dans)(?: (?:la|el|le|il|mon|mi))? ?(?:cobr|cargo|factur|fattur|fatur|pag(?!in|es?(?![\\p{L}]))|prelev|addebit|paiement))|[\\p{N}-]*\\p{L}*fehler(?!haft|\\p{L}* (?:in|bei|auf) (?:der|einer|meiner|die|dem) (?:abrechnung|rechnung|abbuchung|zahlung))\\p{L}*|[\\p{N}-]*fout(?!ie)\\p{L}*|b[lł](?:ad|ed(?!n))\\p{L}*|(?:excepti|excepc|excec|eccez)(?!\\p{L}*n[ae]l)\\p{L}+|timeouts?|fault|undefined|null|nan|cors|" +
   "(?<= (?:an?|un|une|um|ein\\p{L}*|een) )[45]\\p{N}\\p{N}(?! ?(?:eur|dol|usd|pound|[€$£]|(?:\\p{L}*charge|fee|fine|bill|payment|penalty|deduction|refund|tax|invoice)s?\\b)))";
 /** «Why am I getting a 404?» es de cualquiera; «did I get an error in the exam?», sin el porqué, no. */
 const fallo = (por: string, verbo = ""): string => `(?!(?<=${por})${verbo}${AVERIA})`;
@@ -499,7 +503,7 @@ const OTRA_CIFRA = /[^\P{N}0-9]/gu;
  * tramos, y hay más de ochocientos: las dos primeras peticiones de un proceso
  * gastaban 1 s de CPU. Aquí se cambian por «a-z, las propias y ª», y `plegar`
  * deja en «ª» cualquier otra letra y en «²» cualquier otra cifra, que son a su
- * vez letra y cifra: el veredicto es el mismo y compilar cuesta seis veces menos.
+ * vez letra y cifra: el veredicto es el mismo y el arranque gasta menos de la mitad.
  */
 function sinTablasUnicode(fuente: string): string {
   const clases = { L: `a-z${PROPIAS}ª`, N: "0-9²" };
@@ -512,6 +516,13 @@ function sinTablasUnicode(fuente: string): string {
   });
 }
 
+/**
+ * Ninguna palabra de las expresiones pasa de sesenta letras, y casi todas miran
+ * una entera («\p{L}*error»): sobre una sola palabra de medio mega, hecha a mala
+ * fe, eso cuesta el cuadrado. Se corta aquí, una vez, y vale para las que vengan.
+ */
+const PALABRA_DESMEDIDA = new RegExp(`([a-z${PROPIAS}ª0-9²'-]{60})[a-z${PROPIAS}ª0-9²'-]+`, "g");
+
 /** Se construyen con la primera petición, no al importar: `bvsala --version` no las usa. */
 let idiomas: readonly RegExp[] | undefined;
 
@@ -520,7 +531,7 @@ let idiomas: readonly RegExp[] | undefined;
  * deja tal cual lo que va entre backticks y conserva la caja de las citas.
  */
 function plegar(normalizado: string): string {
-  return normalizado
+  return acotarMarcas(normalizado)
     .toLowerCase()
     .replace(/[‘’‛′`]/g, "'")
     .replace(/[*~"]/g, "")
@@ -529,7 +540,8 @@ function plegar(normalizado: string): string {
     .replace(/\s+/g, " ")
     .trim()
     .replace(OTRA_LETRA, "ª")
-    .replace(OTRA_CIFRA, "²");
+    .replace(OTRA_CIFRA, "²")
+    .replace(PALABRA_DESMEDIDA, "$1");
 }
 
 /** ¿Pregunta este texto, ya pasado por `normalizeText`, por lo propio de quien escribe? */

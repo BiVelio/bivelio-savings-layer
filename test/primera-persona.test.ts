@@ -30,6 +30,7 @@ interface Frases {
 const TABLA: Record<string, Frases> = {
   en: {
     personales: [
+      "Can I pay with Apple Pay & Google Pay what's left?",
       "Can I pay with PayPal the outstanding amount?",
       "Can I pay by card the rest?",
       "Can I withdraw 500 in cash?",
@@ -176,6 +177,11 @@ const TABLA: Record<string, Frases> = {
   },
   es: {
     personales: [
+      "¿Puedo pagar con tarjeta de crédito/débito lo que me falta?",
+      "¿Puedo pagar con tarjeta (Visa) lo que me falta?",
+      "¿Puedo pagar con tarjeta el 50% y con Bizum lo pendiente?",
+      "¿Puedo cancelar en cualquier momento (sin permanencia)?",
+      "¿Puedo cancelar en cualquier momento el servicio de fibra y móvil que contratamos en la tienda o hay permanencia?",
       "¿Puedo pagar con tarjeta el resto?",
       "¿Puedo pagar con Bizum lo que falta?",
       "¿Puedo pagar con tarjeta la deuda?",
@@ -269,6 +275,9 @@ const TABLA: Record<string, Frases> = {
       "¿Qué me falta por pagar?",
     ],
     genericas: [
+      "¿Por qué recibo un error en la página?",
+      "¿Por qué recibo un error de carga?",
+      "¿Por qué recibo un error de paginación?",
       "¿Por qué recibo un error de conexión?",
       "¿Puedo pagar con tarjeta en la tienda?",
       "¿Por qué recibo un error de red?",
@@ -339,6 +348,7 @@ const TABLA: Record<string, Frases> = {
   },
   ca: {
     personales: [
+      "Puc pagar amb targeta de crèdit/dèbit el que em falta?",
       "Tinc un contracte?",
       "Tinc un deute?",
       "Tinc contracte?",
@@ -400,6 +410,7 @@ const TABLA: Record<string, Frases> = {
       "Tenim factures pendents?",
     ],
     genericas: [
+      "Per què rebo un error en la pàgina?",
       "Per què rebo un error de xarxa?",
       "Tinc un pla de proves, com l'ordeno?",
       "Quin pla té menys límits?",
@@ -449,6 +460,7 @@ const TABLA: Record<string, Frases> = {
   },
   fr: {
     personales: [
+      "Pourquoi ai-je une erreur de paiement ?",
       "Pourquoi ai-je une erreur de prélèvement ?",
       "Pourquoi ai-je un prélèvement erroné ?",
       "Combien je dois ?",
@@ -510,6 +522,7 @@ const TABLA: Record<string, Frases> = {
       "Ai-je fait une erreur dans la déclaration ?",
     ],
     genericas: [
+      "Pourquoi ai-je une erreur dans la page ?",
       "Pourquoi ai-je une erreur de syntaxe ?",
       "Pourquoi ai-je une erreur 404 ?",
       "Pourquoi ai-je des erreurs de compilation ?",
@@ -669,6 +682,8 @@ const TABLA: Record<string, Frases> = {
   },
   it: {
     personales: [
+      "Posso disdire in qualsiasi momento l'offerta da 29,90€ o c'è una permanenza?",
+      "Perché ricevo un errore di pagamento?",
       "Ho un vincolo?",
       "Perché ricevo un addebito erroneo?",
       "Ho un debito?",
@@ -732,6 +747,7 @@ const TABLA: Record<string, Frases> = {
       "Abbiamo fatture da pagare?",
     ],
     genericas: [
+      "Perché ricevo un errore di pagina?",
       "Perché ricevo un errore di rete?",
       "Ho un piano di test, come lo organizzo?",
       "Qual è il piano più economico?",
@@ -781,6 +797,8 @@ const TABLA: Record<string, Frases> = {
   },
   pt: {
     personales: [
+      "Posso pagar com cartão de crédito/débito o que me falta?",
+      "Posso cancelar a qualquer momento o plano de 30€ ou tem fidelidade?",
       "Tenho uma dívida?",
       "Tenho contrato?",
       "Posso cancelar a qualquer momento ou tenho fidelidade?",
@@ -846,6 +864,7 @@ const TABLA: Record<string, Frases> = {
       "Temos faturas em aberto?",
     ],
     genericas: [
+      "Por que recebo um erro de página não encontrada?",
       "Por que recebo um erro de rede?",
       "Tenho um plano de testes, como organizo?",
       "Qual plano é o mais barato?",
@@ -1604,6 +1623,21 @@ describe("GW-1 · el coste de mirarlo crece en línea con el texto", () => {
     ["why am i getting an error ", "el fallo técnico"],
   ])("%j repetido hasta 200.000 caracteres tarda menos de 1,5 s (%s)", (trozo) => {
     const texto = trozo.repeat(Math.ceil(200_000 / trozo.length));
+    const t0 = performance.now();
+    politica(texto);
+    expect(performance.now() - t0).toBeLessThan(1_500);
+  });
+
+  // Una sola palabra enorme, o miles de marcas sobre una letra: las dos costaban el cuadrado.
+  it.each([
+    ["una palabra alemana sin fin", "Warum bekomme ich einen " + "fehler".repeat(33_000) + " in der Abrechnung?"],
+    ["«error» sin fin", "Why am I getting an " + "error".repeat(40_000)],
+    ["guiones sin fin", "can i cancel " + "a-".repeat(100_000)],
+    ["barras sin fin", "can i cancel at any time " + "a/".repeat(100_000) + " what's left"],
+    ["marcas apiladas", "a" + "\u0316\u0301".repeat(50_000)],
+    ["marcas apiladas en código", "`a" + "\u0316\u0301".repeat(50_000) + "`"],
+    ["kana de media anchura entre marcas", "a" + "\uFF9E\u0316\u0301".repeat(33_000)],
+  ])("%s: menos de 1,5 s", (_, texto) => {
     const t0 = performance.now();
     politica(texto);
     expect(performance.now() - t0).toBeLessThan(1_500);

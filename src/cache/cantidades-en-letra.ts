@@ -67,6 +67,8 @@
  * distintas en el mismo idioma den el mismo token.
  */
 
+import { acotarMarcas } from "../canonicalization/marcas.js";
+
 type Clase =
   | { k: "unidad"; v: number } // 0..19 (y las «veinti-»: 21..29, que ya vienen compuestas)
   | { k: "decena"; v: number } // 20, 30 … 90
@@ -193,7 +195,7 @@ const MARCAS = /\p{M}+/gu;
 
 /** Palabras del texto en minúscula y sin diacríticos; el guion separa («twenty-five»). */
 function palabras(s: string): string[] {
-  return s
+  return acotarMarcas(s)
     .toLowerCase()
     .normalize("NFD")
     .replace(MARCAS, "")
