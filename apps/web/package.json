@@ -18,7 +18,7 @@
     "gpt-tokenizer": "^3.4.0",
     "katex": "0.19.1",
     "next": "^15.5.29",
-    "next-intl": "^4.13.2",
+    "next-intl": "4.17.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "stripe": "^22.4.0"
@@ -28,12 +28,17 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "playwright-core": "1.56.1",
-    "sharp": "0.34.5",
+    "sharp": "0.35.6",
     "typescript": "^5.7.0",
     "vitest": "4.1.12"
   },
   "packageManager": "pnpm@10.17.1",
+  "pnpm": {
+    "overrides": {
+      "next>postcss": "8.5.35"
+    }
+  },
   "engines": {
-    "node": ">=18.18.0"
+    "node": ">=20.19.0"
   }
 }
