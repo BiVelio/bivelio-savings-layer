@@ -21,7 +21,7 @@
  * prefijo de su backend.
  */
 
-import { existsSync } from "node:fs";
+import { existsSync, lstatSync } from "node:fs";
 import { join } from "node:path";
 
 export type ModoAuthCodex = "api-key" | "chatgpt";
@@ -47,6 +47,19 @@ export type BinarioResuelto =
   | { tipo: "solo-shim"; ruta: string }
   | { tipo: "no-encontrado" };
 
+function hayAlgoSinSeguirEnlaces(ruta: string): boolean {
+  try {
+    return !lstatSync(ruta).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+/** Lo que se dice cuando el terminal no está: el mismo final que el ENOENT de `spawn`. */
+export function mensajeDeTerminalAusente(terminal: string, bin: string): string {
+  return `[bvsala ${terminal}] could not launch \`${bin}\`: not found. Is it installed and on the PATH?`;
+}
+
 /**
  * Resolución de binarios en WINDOWS, a mano, porque spawn no puede:
  *
@@ -61,15 +74,28 @@ export type BinarioResuelto =
  * Así que: `.exe`/`.com` → ruta directa (dir del PATH con prioridad, como
  * libuv); solo shim → se informa para negarse con guía. Pura e inyectable
  * para los tests.
+ *
+ * GW-8 · «no-encontrado» es la ÚLTIMA palabra: quien llama se para ahí. Hasta la
+ * 1.2.10 seguía con el nombre a secas, y libuv lo busca primero en la carpeta
+ * ACTUAL: un `claude.exe` dentro de un repositorio clonado se habría ejecutado.
+ * Por eso aquí se encuentra también lo que solo encontraba libuv en el PATH: las
+ * carpetas entre comillas y los alias de ejecución de la Microsoft Store
+ * (`…\Microsoft\WindowsApps\codex.exe`), que `existsSync` da por inexistentes
+ * porque no puede seguirlos (nodejs/node#36790) y `lstat` sí ve.
  */
 export function resolverBinarioWindows(
   bin: string,
-  opts: { path?: string; existe?: (ruta: string) => boolean } = {},
+  opts: { path?: string; existe?: (ruta: string) => boolean; esAlias?: (ruta: string) => boolean } = {},
 ): BinarioResuelto {
   const path = opts.path ?? process.env.PATH ?? "";
   const existe = opts.existe ?? existsSync;
+  const esAlias = opts.esAlias ?? hayAlgoSinSeguirEnlaces;
+  // Como libuv: una carpeta que empieza por comilla llega hasta su pareja, aunque lleve `;` dentro.
+  const carpetas = [...path.matchAll(/(?<=^|;)("[^"]*"|'[^']*'|[^;]*)/g)]
+    .map((m) => m[1]!.replace(/^["']|["']$/g, ""))
+    .filter((d) => d.length > 0);
   let shim: string | null = null;
-  for (const dir of path.split(";").filter((d) => d.length > 0)) {
+  for (const dir of carpetas) {
     for (const ext of [".exe", ".com"]) {
       const ruta = join(dir, bin + ext);
       if (existe(ruta)) return { tipo: "exe", ruta };
@@ -84,7 +110,12 @@ export function resolverBinarioWindows(
       }
     }
   }
-  return shim !== null ? { tipo: "solo-shim", ruta: shim } : { tipo: "no-encontrado" };
+  if (shim !== null) return { tipo: "solo-shim", ruta: shim };
+  for (const dir of carpetas) {
+    const ruta = join(dir, `${bin}.exe`);
+    if (esAlias(ruta)) return { tipo: "exe", ruta };
+  }
+  return { tipo: "no-encontrado" };
 }
 
 /**

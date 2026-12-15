@@ -77,9 +77,9 @@ export interface Lanzado {
  * como el grupo en primer plano de una terminal: `process.kill(-pid, "SIGINT")`
  * es exactamente lo que hace Ctrl-C.
  */
-export function lanzar(args: string[], env: NodeJS.ProcessEnv): Lanzado {
+export function lanzar(args: string[], env: NodeJS.ProcessEnv, cwd?: string): Lanzado {
   const t0 = Date.now();
-  const hijo = spawn(process.execPath, [BIN, ...args], { env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+  const hijo = spawn(process.execPath, [BIN, ...args], { env, cwd, detached: true, stdio: ["ignore", "pipe", "pipe"] });
   let out = "";
   let err = "";
   hijo.stdout!.on("data", (d) => (out += String(d)));

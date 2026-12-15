@@ -12,6 +12,7 @@ import {
 import { endpointLimpio, registrarLotes, rutaRelativa } from "./lotes-del-proveedor.js";
 import { apiOficialDe, origenDeLaUrl } from "./origen-oficial.js";
 import { cerrarParada } from "./motivo-de-parada.js";
+import { pedirAlProveedor } from "./redirecciones.js";
 import { salidaOculta } from "./salida-oculta.js";
 import { sseMessages } from "./sse.js";
 import type {
@@ -432,7 +433,7 @@ export class OpenAICompatibleProvider implements Provider {
         return this.leerJson(json as OpenAIChatResponse, undefined, req, nativoPara(req, model), model, false);
       },
       solicitar: (ruta, o) =>
-        this.fetchImpl(`${this.opts.baseUrl.replace(/\/$/, "")}${rutaRelativa(ruta)}`, {
+        pedirAlProveedor(this.fetchImpl, `${this.opts.baseUrl.replace(/\/$/, "")}${rutaRelativa(ruta)}`, {
           method: o.method,
           headers: {
             // Con `FormData` NO se pone content-type: lo pone fetch, con su frontera.
@@ -859,7 +860,8 @@ export class OpenAICompatibleProvider implements Provider {
   ): Promise<Response> {
     comprobarSenalDeProvider(stream?.signal ?? senal);
     const body = this.construirCuerpo(model, req, nativo, stream);
-    return await this.fetchImpl(
+    return await pedirAlProveedor(
+      this.fetchImpl,
       `${this.opts.baseUrl.replace(/\/$/, "")}/chat/completions`,
       {
         method: "POST",

@@ -1,4 +1,5 @@
 import { valorDeBandera } from "../src/util/banderas.js";
+import { VARIABLE_CUALQUIER_ORIGEN } from "./procedencia.js";
 
 /**
  * LAS BANDERAS DE SÍ O NO DEL GATEWAY, normalizadas UNA vez al arrancar.
@@ -32,6 +33,8 @@ export const BANDERAS_DEL_GATEWAY: readonly { readonly nombre: string; readonly 
   { nombre: "BVSALA_GATEWAY_SHADOW", porDefecto: false },
   // El modelo hermano (palanca C).
   { nombre: "BVSALA_GATEWAY_SIBLING_MODEL", porDefecto: false },
+  // Reenviar también lo que pide una web ajena (GW-2, procedencia.ts).
+  { nombre: VARIABLE_CUALQUIER_ORIGEN, porDefecto: false },
 ];
 
 /**
