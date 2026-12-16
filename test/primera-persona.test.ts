@@ -1629,22 +1629,36 @@ describe("GW-1 · el coste de mirarlo crece en línea con el texto", () => {
   });
 
   // Una sola palabra enorme, o miles de marcas sobre una letra: las dos costaban el cuadrado.
-  it.each([
-    ["una palabra alemana sin fin", "Warum bekomme ich einen " + "fehler".repeat(33_000) + " in der Abrechnung?"],
-    ["«error» sin fin", "Why am I getting an " + "error".repeat(40_000)],
-    ["guiones sin fin", "can i cancel " + "a-".repeat(100_000)],
-    ["barras sin fin", "can i cancel at any time " + "a/".repeat(100_000) + " what's left"],
-    ["marcas apiladas", "a" + "\u0316\u0301".repeat(50_000)],
-    ["marcas apiladas en código", "`a" + "\u0316\u0301".repeat(50_000) + "`"],
+  // Se mide la CPU con n y con 4n: en línea crece unas 4 veces, al cuadrado unas 16. Con el
+  // reloj, en una máquina cargada, un caso lineal pero caro (las marcas) pasaba de 1,5 s.
+  const cpu = (): number => {
+    const u = process.cpuUsage();
+    return (u.user + u.system) / 1000;
+  };
+  it.each<[string, (n: number) => string]>([
+    ["una palabra alemana sin fin", (n) => "Warum bekomme ich einen " + "fehler".repeat(n) + " in der Abrechnung?"],
+    ["«error» sin fin", (n) => "Why am I getting an " + "error".repeat(n)],
+    ["guiones sin fin", (n) => "can i cancel " + "a-".repeat(3 * n)],
+    ["barras sin fin", (n) => "can i cancel at any time " + "a/".repeat(3 * n) + " what's left"],
+    ["marcas apiladas", (n) => "a" + "\u0316\u0301".repeat(n)],
+    ["marcas apiladas en código", (n) => "`a" + "\u0316\u0301".repeat(n) + "`"],
     // Un signo que se borra ANTES de normalizar volvía a juntar las rachas cortadas.
-    ["marcas con un asterisco cada treinta", "a" + ("\u0316\u0301".repeat(15) + "*").repeat(3_300)],
-    ["marcas con comillas, en código", "`a" + ("\u0316\u0301".repeat(15) + '"').repeat(3_300) + "`"],
-    ["marcas con una raya", "a" + ("\u0316\u0301".repeat(15) + "~---").repeat(3_000)],
-    ["kana de media anchura entre marcas", "a" + "\uFF9E\u0316\u0301".repeat(33_000)],
-  ])("%s: menos de 1,5 s", (_, texto) => {
-    const t0 = performance.now();
-    politica(texto);
-    expect(performance.now() - t0).toBeLessThan(1_500);
+    ["marcas con un asterisco cada treinta", (n) => "a" + ("\u0316\u0301".repeat(15) + "*").repeat(n / 10)],
+    ["marcas con comillas, en código", (n) => "`a" + ("\u0316\u0301".repeat(15) + '"').repeat(n / 10) + "`"],
+    ["marcas con una raya", (n) => "a" + ("\u0316\u0301".repeat(15) + "~---").repeat(n / 10)],
+    ["kana de media anchura entre marcas", (n) => "a" + "\uFF9E\u0316\u0301".repeat(n)],
+  ])("%s: crece en línea", (_, texto) => {
+    politica(texto(400)); // compila las expresiones fuera de la medida
+    const corto = texto(8_000);
+    const largo = texto(32_000);
+    let a = cpu();
+    politica(corto);
+    const tCorto = Math.max(cpu() - a, 5);
+    a = cpu();
+    politica(largo);
+    const tLargo = cpu() - a;
+    expect(tLargo / tCorto).toBeLessThan(8);
+    expect(tLargo).toBeLessThan(4_000);
   });
 });
 
