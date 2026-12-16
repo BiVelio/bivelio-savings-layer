@@ -190,20 +190,35 @@ export async function currentPaidLicenseJti(
  * Revoke a license: mark the row + append to the append-only revocation ledger
  * the SDK polls (idempotent on jti). Never un-revokes — a re-issue always mints
  * a NEW jti.
+ *
+ * `orgId` — LA ORGANIZACIÓN DE LA LICENCIA, para la fila del ledger (16-12-2026).
+ * `revocations.org_id` existe desde 0002, pero aquí solo se escribía `{ jti,
+ * reason }`: todas las filas quedaban con la organización nula, y la base no
+ * podía contestar «qué se le revocó a esta org» sin cruzar a mano con
+ * `licenses`. La lista PÚBLICA no cambia (solo publica `jti` y `seq`).
+ *
+ * Es OBLIGATORIO y explícito a propósito, no un opcional ni una consulta
+ * escondida aquí dentro: así el compilador obliga a cada llamada a decidir, y
+ * quien ya sabe la org (el webhook y `revokeAllLicenses`, que eligen las
+ * licencias filtrando por `org_id`) no paga una lectura de más antes del ledger.
+ * Quien no la sabe (la ruta manual, que solo recibe el jti) la busca ANTES con
+ * `orgIdDeLaLicencia`, que nunca lanza y tiene plazo; si no la encuentra, pasa
+ * `null`.
+ *
+ * LA ORGANIZACIÓN NUNCA FRENA UNA REVOCACIÓN. Una revocación sin org_id es
+ * aceptable; una revocación que falta, no. Ver `anotarEnElLedger`.
  */
 export async function revokeLicense(
   admin: AdminClient,
   jti: string,
   reason: string,
+  orgId: string | null,
 ): Promise<void> {
   // Ledger FIRST — the SDK enforces the revocation ledger, not licenses.revoked.
   // If this throws, the license row stays revoked=false, so a retry re-selects it
   // (revokeAllLicenses filters on revoked=false) and re-ledgers it: fail-CLOSED and
   // self-healing. Only after the ledger is durable do we reflect it on the row.
-  const { error } = await admin
-    .from("revocations")
-    .upsert({ jti, reason }, { onConflict: "jti", ignoreDuplicates: true });
-  if (error) throw error;
+  await anotarEnElLedger(admin, jti, reason, orgId);
   // LA COLUMNA NO ES SOLO COSMÉTICA, y por eso su fallo NO se traga. El SDK del
   // cliente se para por el LEDGER (ya escrito arriba), sí; pero los DOS candados
   // de SERVIDOR leen esta columna, no el ledger: `/api/license/current` filtra
@@ -224,6 +239,105 @@ export async function revokeLicense(
   }
   console.error("[license] revoke: ledgered pero licenses.update falló tras reintentos para", jti, updErr);
   throw new Error(`revoke: no se pudo marcar revoked=true en la fila ${jti}`);
+}
+
+/**
+ * LA FILA DEL LEDGER, con su organización si se sabe. Idempotente por `jti`
+ * (`ignoreDuplicates`: re-revocar no toca la fila que ya está, ni su `seq`).
+ *
+ * POR QUÉ HAY UN SEGUNDO INTENTO SIN org_id. `revocations.org_id` lleva FK a
+ * `organizations` (0002). Un org_id que la base no acepta —la org se borró entre
+ * elegir la licencia y revocarla, o un valor que no es un uuid— haría fallar el
+ * INSERT entero, y la revocación no llegaría al ledger que lee el SDK: justo lo
+ * que no puede pasar. Así que, si la escritura CON organización falla (por la
+ * causa que sea), se repite UNA vez SIN ella. Si también falla, se lanza como
+ * siempre (fail-closed: la fila de `licenses` sigue `revoked = false` y el
+ * reintento la vuelve a elegir). En el camino bueno es una sola escritura.
+ * Un intento fallido puede gastar un número de `seq` (igual que ya lo gasta
+ * `on conflict do nothing` al re-revocar): el contrato de la lista pública es
+ * que `seq` no baje nunca, no que no tenga huecos.
+ *
+ * Una fila que se quedó sin organización (por este segundo intento o porque es
+ * anterior a este cambio) NO se completa desde aquí: la escritura es de las que
+ * ignoran duplicados y el ledger solo crece. La rellena 0039, a mano.
+ */
+async function anotarEnElLedger(
+  admin: AdminClient,
+  jti: string,
+  reason: string,
+  orgId: string | null,
+): Promise<void> {
+  // Sin organización se manda EXACTAMENTE la fila de antes de este cambio
+  // ({ jti, reason }), sin la clave org_id: si la columna no la reconociera la
+  // capa de la API (p. ej. un esquema en caché desfasado), el reintento seguiría
+  // siendo el mismo que funcionaba antes, y la revocación no se perdería.
+  const anotar = (org: string | null) =>
+    admin
+      .from("revocations")
+      .upsert(org === null ? { jti, reason } : { jti, reason, org_id: org }, {
+        onConflict: "jti",
+        ignoreDuplicates: true,
+      });
+  const { error } = await anotar(orgId);
+  if (!error) return;
+  if (orgId === null) throw error;
+  console.warn(
+    "[license] revoke: el ledger no aceptó la organización; se anota sin ella para",
+    jti,
+    (error as { code?: string }).code ?? "sin código",
+  );
+  const { error: sinOrg } = await anotar(null);
+  if (sinOrg) throw sinOrg;
+}
+
+/** Lo más que la ruta manual espera por la organización antes de revocar sin ella. */
+export const ESPERA_ORG_DE_LA_LICENCIA_MS = 1500;
+
+/** `licenses.id` es uuid (== jti). Lo que no tiene esta forma no tiene fila. */
+const FORMA_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * LA ORGANIZACIÓN DE UNA LICENCIA, para quien revoca sabiendo solo el jti (la
+ * ruta manual /api/license/revoke). `licenses.org_id` es NOT NULL, así que si la
+ * fila existe la respuesta es exacta.
+ *
+ * NUNCA LANZA Y TIENE PLAZO: un error de la base, una excepción o una lectura
+ * que no vuelve dan `null` (como mucho tras `esperaMs`), y quien llama revoca
+ * igual, sin organización. La lectura se hace ANTES del ledger porque la fila
+ * nace con su org_id (el ledger no se reescribe); por eso el plazo es corto.
+ * Un jti que no tiene forma de uuid ni se consulta: no puede tener fila, y
+ * PostgREST contestaría con un error de tipo (22P02).
+ */
+export async function orgIdDeLaLicencia(
+  admin: AdminClient,
+  jti: string,
+  esperaMs: number = ESPERA_ORG_DE_LA_LICENCIA_MS,
+): Promise<string | null> {
+  if (!FORMA_UUID.test(jti)) return null;
+  const lectura = (async (): Promise<string | null> => {
+    const { data, error } = await admin.from("licenses").select("org_id").eq("id", jti).maybeSingle();
+    if (error) {
+      console.warn("[license] revoke: no se pudo leer la organización de", jti, (error as { code?: string }).code ?? "sin código");
+      return null;
+    }
+    const org = (data as { org_id?: unknown } | null)?.org_id;
+    return typeof org === "string" && org !== "" ? org : null;
+  })().catch((err: unknown) => {
+    console.warn("[license] revoke: la lectura de la organización lanzó para", jti, err);
+    return null;
+  });
+  let reloj: ReturnType<typeof setTimeout> | undefined;
+  const plazo = new Promise<null>((resolve) => {
+    reloj = setTimeout(() => {
+      console.warn("[license] revoke: la organización de", jti, `no llegó en ${esperaMs} ms; se revoca sin ella`);
+      resolve(null);
+    }, esperaMs);
+  });
+  try {
+    return await Promise.race([lectura, plazo]);
+  } finally {
+    clearTimeout(reloj);
+  }
 }
 
 /** Mark a license superseded WITHOUT revoking it (seat increase → old token
@@ -325,6 +439,8 @@ export async function revokeAllLicenses(
     .filter((r) => !(opts.conservarMedir === true && r.plan === PLAN_GRATUITO_MEDIR))
     .map((r) => r.id)
     .filter((x): x is string => Boolean(x));
-  for (const jti of ids) await revokeLicense(admin, jti, reason);
+  // La org de cada fila del ledger es `orgId`: la lectura de arriba filtra por
+  // `org_id`, así que todas estas licencias son suyas.
+  for (const jti of ids) await revokeLicense(admin, jti, reason, orgId);
   return ids;
 }

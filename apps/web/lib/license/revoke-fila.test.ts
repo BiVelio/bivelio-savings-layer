@@ -42,7 +42,7 @@ describe("revokeLicense — la columna revoked no se traga si falla", () => {
   it("caso feliz: ledger + fila, sin lanzar", async () => {
     const d = adminDoble(0);
     const { revokeLicense } = await import("./issue");
-    await expect(revokeLicense(d.admin, "jti-1", "fraude")).resolves.toBeUndefined();
+    await expect(revokeLicense(d.admin, "jti-1", "fraude", "org-1")).resolves.toBeUndefined();
     expect(d.ledgerUpserts()).toBe(1);
     expect(d.updates()).toBe(1);
   });
@@ -50,14 +50,14 @@ describe("revokeLicense — la columna revoked no se traga si falla", () => {
   it("se auto-cura si el update falla una vez y luego funciona (no lanza)", async () => {
     const d = adminDoble(1);
     const { revokeLicense } = await import("./issue");
-    await expect(revokeLicense(d.admin, "jti-2", "fraude")).resolves.toBeUndefined();
+    await expect(revokeLicense(d.admin, "jti-2", "fraude", "org-1")).resolves.toBeUndefined();
     expect(d.updates()).toBe(2); // reintentó
   });
 
   it("⛔ si el update falla SIEMPRE, LANZA (fail-closed: el servidor no puede quedar sirviendo)", async () => {
     const d = adminDoble(99);
     const { revokeLicense } = await import("./issue");
-    await expect(revokeLicense(d.admin, "jti-3", "fraude")).rejects.toBeTruthy();
+    await expect(revokeLicense(d.admin, "jti-3", "fraude", "org-1")).rejects.toBeTruthy();
     expect(d.ledgerUpserts()).toBe(1); // el ledger SÍ quedó (el SDK del cliente ya se para)
     expect(d.updates()).toBe(3); // agotó los reintentos
   });
@@ -70,7 +70,7 @@ describe("revokeLicense — la columna revoked no se traga si falla", () => {
           : { update: () => ({ eq: async () => { throw new Error("no debería llegar aquí"); } }) },
     } as unknown as AdminClient;
     const { revokeLicense } = await import("./issue");
-    await expect(revokeLicense(admin, "jti-4", "fraude")).rejects.toBeTruthy();
+    await expect(revokeLicense(admin, "jti-4", "fraude", "org-1")).rejects.toBeTruthy();
   });
 });
 

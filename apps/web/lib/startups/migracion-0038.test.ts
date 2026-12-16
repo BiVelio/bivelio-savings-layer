@@ -41,7 +41,11 @@ describe("0038 — forma y orden", () => {
     const migs = readdirSync(new URL("../../../../db/migrations/", import.meta.url)).filter((f) => /^\d{4}_.*\.sql$/.test(f));
     expect(migs.filter((f) => f.startsWith("0038_"))).toEqual(["0038_startups_consola.sql"]);
     expect(migs.filter((f) => f.startsWith("0037_"))).toHaveLength(1);
-    expect(migs.sort().at(-1)).toBe("0038_startups_consola.sql");
+    // Justo después de la 0037. Antes exigía ser la ÚLTIMA de la carpeta, y eso
+    // rompía con cualquier migración posterior (la 0039, el relleno del ledger).
+    const orden = migs.sort();
+    const la0037 = orden.findIndex((f) => f.startsWith("0037_"));
+    expect(orden[la0037 + 1]).toBe("0038_startups_consola.sql");
   });
 
   it("empieza por el guard de la base, antes de crear nada; no exige 0036/0037 (no toca ninguna RPC)", () => {
