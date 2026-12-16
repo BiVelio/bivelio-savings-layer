@@ -334,7 +334,9 @@ export function decidirEnvio(dominio: string, email: string, ahoraMs: number, en
 export function limpiarTexto(crudo: unknown, max: number): string {
   if (typeof crudo !== "string") return "";
   const limpio = crudo
+    .trimStart()
     .slice(0, 4 * max + 1_000)
+    .replace(/[\uD800-\uDBFF]$/, "") // sin medio emoji al cortar
     .normalize("NFKC")
     .replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202f\u2060-\u2069\ufeff]/g, " ")
     .replace(/\s+/g, " ")

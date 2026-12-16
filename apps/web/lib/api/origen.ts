@@ -45,14 +45,18 @@ function origenesPropios(req: Request): string[] {
  *     if (ajena) return ajena;
  *
  * Devuelve el 403 si la petición viene de otra web, o `null`. Lo `desconocido`
- * PASA, a propósito: todo navegador manda `Origin` en un POST, PATCH o DELETE,
- * así que sin ninguna de las dos cabeceras no hay una web detrás (es curl, o
- * alguien a quien un proxy se las quita), y rechazarlo solo dejaría fuera a
- * quien no es un ataque. La consola de startups sí lo rechaza
+ * PASA, a propósito: un navegador actual manda `Origin` en un POST, PATCH o
+ * DELETE (`null` si la página no tiene dirección, y eso se rechaza), así que sin
+ * ninguna de las dos cabeceras no hay una web detrás (es curl, o alguien a quien
+ * un proxy se las quita), y rechazarlo solo dejaría fuera a quien no es un
+ * ataque. Lo que queda fuera son los navegadores muy antiguos (Firefox anterior a
+ * la 70 no mandaba `Origin` en los formularios). La consola de startups sí lo rechaza
  * (`peticionDeLaConsola`, lib/startups/rutas.ts).
  *
- * NO va en lo que no se autentica con la cookie: el webhook de Stripe, la API de
- * licencias y de medición, los crons, los enlaces de los correos.
+ * NO va en lo que no se autentica con la cookie: el webhook de Stripe, la API
+ * que usa la clave `bvk_` (licencias y medición desde el SDK y la CLI), los
+ * crons, los enlaces de los correos. SÍ va en `/api/license/measure` y
+ * `/api/license/trial`, que usan la cookie desde el panel.
  * app/api/origen-en-las-rutas.test.ts falla si una ruta nueva no la lleva.
  */
 export function rechazoSiEsDeOtraWeb(req: Request): NextResponse | null {
