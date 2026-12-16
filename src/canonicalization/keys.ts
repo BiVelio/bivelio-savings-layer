@@ -38,6 +38,13 @@ import { modelFamilyOf, sha256, stableStringify } from "./canonicalize.js";
 // cual las peticiones que transforman su propio texto. Cambia la clave de casi
 // todo, pero `n3` no ha salido en ninguna versión publicada (sale en la
 // 1.2.3), así que no hay entradas `n3` viejas que apartar.
+//
+// GW-1 (2026-12-15) NO LA SUBE. Hasta la 1.2.10, «How much do I owe?» sin
+// `sessionId` se guardaba bajo la clave de nadie. Esas entradas siguen en Redis o
+// en Postgres, pero las de las preguntas que la política ya reconoce no se leen
+// más: decide sobre el mismo texto que entra en la clave, así que quien llegaría a
+// una de ellas tiene la caché apagada. Caducan con su TTL. Las de una pregunta que
+// siga sin reconocerse se sirven como antes, con esta generación o con otra.
 const GENERACION = "n3";
 
 /**

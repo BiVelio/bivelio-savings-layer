@@ -83,6 +83,7 @@ import {
 import { Coalescedor, claveDePeticion, esOperacionCoalescible, materialDeCabeceras, MAX_CAPTURA_BYTES, type HuellaDeLaPrimaria } from "./coalescencia.js";
 import { aliasDelOrigen, esUpstreamOficial, rutaReescrita, urlHaciaElUpstream } from "./upstream.js";
 import { RespaldoDeCaptura, esConexionRechazada } from "./anillo2.js";
+import { VARIABLE_CUALQUIER_ORIGEN, procedenciaAjena } from "./procedencia.js";
 import { RecuentoDeMedicion, type EstadoDeMedicion } from "./recuento.js";
 import {
   BuzonDeInformes,
@@ -308,6 +309,17 @@ export interface OpcionesGateway {
    */
   upstreamTimeoutMs?: number;
   /**
+   * GW-4 · lo más que puede ocupar el cuerpo de UNA petición, en bytes. Por
+   * defecto TOPE_DE_CUERPO_POR_DEFECTO_MB; `0` quita el límite. En bin.ts es
+   * BVSALA_GATEWAY_MAX_BODY_MB.
+   */
+  topeDeCuerpo?: number;
+  /**
+   * GW-2 · true = reenviar también las peticiones de una web ajena o dirigidas a
+   * un nombre público (procedencia.ts). En bin.ts es BVSALA_GATEWAY_ALLOW_ANY_ORIGIN.
+   */
+  cualquierOrigen?: boolean;
+  /**
    * 1.2.9 · EL RESPALDO DEL ENCADENADO (anillo 2). Solo lo pasa bin.ts cuando
    * `upstream` lo impuso el fichero de enrolamiento de la casa y NO el usuario:
    * si ese upstream (el espía de captura) rechaza la conexión, la petición se
@@ -520,6 +532,64 @@ export function leerTimeoutDeUpstream(valor: string | undefined): { ok: true; ms
   return { ok: true, ms: Number(v) };
 }
 
+// ── GW-4 · EL TOPE DEL CUERPO DE UNA PETICIÓN ──────────────────────────────
+//
+// El gateway junta el cuerpo entero antes de reenviarlo, y hasta la 1.2.10 sin
+// límite: un cuerpo sin fin se comía la memoria hasta tumbar el proceso y, con
+// él, la sesión del terminal. El defecto está por encima de lo más grande que
+// acepta un proveedor en una petición, para que nada que hoy funciona empiece a
+// fallar (documentación oficial leída el 2026-12-15): Anthropic, 128 MB en
+// Messages, 256 MB en Batches y 500 MB en Files; OpenAI, 512 MB en Files y por
+// petición con imágenes, y 64 MB por parte en Uploads; Gemini, 2 GB por fichero
+// en Files. 2.200 MB son esos 2 GB con su envoltura.
+
+/** Lo más que ocupa el cuerpo de una petición si nadie dice otra cosa, en MB (de 1.048.576 bytes). */
+export const TOPE_DE_CUERPO_POR_DEFECTO_MB = 2_200;
+/** La variable de bin.ts que lo cambia. */
+export const VARIABLE_TOPE_DE_CUERPO = "BVSALA_GATEWAY_MAX_BODY_MB";
+const BYTES_POR_MB = 1_048_576;
+
+/** El valor de BVSALA_GATEWAY_MAX_BODY_MB, en bytes: enteros; `0` quita el límite; lo demás es un error que se dice al arrancar. */
+export function leerTopeDeCuerpo(valor: string | undefined): { ok: true; bytes: number } | { ok: false; error: string } {
+  const v = valor?.trim();
+  if (v === undefined || v === "") return { ok: true, bytes: TOPE_DE_CUERPO_POR_DEFECTO_MB * BYTES_POR_MB };
+  if (!/^\d{1,7}$/.test(v)) {
+    return {
+      ok: false,
+      error:
+        `[bvsala gateway] ${VARIABLE_TOPE_DE_CUERPO} must be a whole number of megabytes ` +
+        `(default ${TOPE_DE_CUERPO_POR_DEFECTO_MB}; 0 removes the limit). Nothing was started.`,
+    };
+  }
+  return { ok: true, bytes: Number(v) * BYTES_POR_MB };
+}
+
+/**
+ * El cuerpo entero de la petición, o null si pasa de `tope` bytes (0 = sin
+ * tope). Con null se ha DEJADO DE LEER: ni un `content-length` que ya lo declara
+ * llega a leerse, ni se sigue con uno que no lo dice. `destroyOnReturn: false`
+ * porque salir a medias de un `for await` normal destruye el socket, y el 413 no
+ * llegaría al cliente.
+ */
+async function leerCuerpo(req: IncomingMessage, tope: number): Promise<Buffer | null> {
+  if (tope > 0 && Number(req.headers["content-length"] ?? 0) > tope) return null;
+  const trozos: Buffer[] = [];
+  let bytes = 0;
+  for await (const c of req.iterator({ destroyOnReturn: false }) as AsyncIterable<Buffer>) {
+    bytes += c.length;
+    if (tope > 0 && bytes > tope) return null;
+    trozos.push(c);
+  }
+  return Buffer.concat(trozos);
+}
+
+/**
+ * Cuánto se deja abierta la conexión tras un 413, sin leer nada más: cerrarla
+ * con bytes del cliente a medio camino es un RST, que puede tirar la respuesta
+ * antes de que la lea.
+ */
+const ESPERA_TRAS_413_MS = 1_000;
+
 /** «600 s» o, si no son segundos enteros, «1500 ms». */
 function duracion(ms: number): string {
   return ms % 1000 === 0 ? `${ms / 1000} s` : `${ms} ms`;
@@ -608,7 +678,16 @@ export function causaCorta(err: unknown): string {
 // ella un mensaje legible.
 
 export type FormaDeError = "anthropic" | "openai" | "gemini";
-type TipoDeErrorPropio = "api_error" | "timeout_error" | "invalid_request_error";
+type TipoDeErrorPropio = "api_error" | "timeout_error" | "invalid_request_error" | "request_too_large" | "permission_error";
+
+/** Cada error propio en los otros dos dialectos (los nombres de arriba son los de Anthropic). */
+const ERROR_PROPIO_EN: Readonly<Record<TipoDeErrorPropio, { openai: { type: string; code: string }; gemini: string }>> = {
+  api_error: { openai: { type: "server_error", code: "bvsala_gateway_error" }, gemini: "UNAVAILABLE" },
+  timeout_error: { openai: { type: "server_error", code: "bvsala_gateway_timeout" }, gemini: "DEADLINE_EXCEEDED" },
+  invalid_request_error: { openai: { type: "invalid_request_error", code: "bvsala_gateway_bad_request" }, gemini: "INVALID_ARGUMENT" },
+  request_too_large: { openai: { type: "invalid_request_error", code: "bvsala_gateway_body_too_large" }, gemini: "INVALID_ARGUMENT" },
+  permission_error: { openai: { type: "invalid_request_error", code: "bvsala_gateway_forbidden" }, gemini: "PERMISSION_DENIED" },
+};
 
 /** Los alias de `--upstream` que hablan el dialecto de OpenAI. */
 const ALIAS_DE_OPENAI = new Set(["openai", "qwen", "glm", "moonshot", "minimax", "openrouter", "ollama", "vllm", "lmstudio"]);
@@ -631,23 +710,11 @@ export function formaDeErrorPara(pathname: string, upstreamBase: string): FormaD
 /** El cuerpo JSON de un error del GATEWAY (no del proveedor), en la forma del dialecto. */
 export function cuerpoDeErrorPropio(forma: FormaDeError, status: number, tipo: TipoDeErrorPropio, mensaje: string): string {
   if (forma === "openai") {
-    return JSON.stringify({
-      error: {
-        message: mensaje,
-        type: tipo === "invalid_request_error" ? "invalid_request_error" : "server_error",
-        param: null,
-        code: tipo === "timeout_error" ? "bvsala_gateway_timeout" : tipo === "invalid_request_error" ? "bvsala_gateway_bad_request" : "bvsala_gateway_error",
-      },
-    });
+    const { type, code } = ERROR_PROPIO_EN[tipo].openai;
+    return JSON.stringify({ error: { message: mensaje, type, param: null, code } });
   }
   if (forma === "gemini") {
-    return JSON.stringify({
-      error: {
-        code: status,
-        message: mensaje,
-        status: tipo === "timeout_error" ? "DEADLINE_EXCEEDED" : tipo === "invalid_request_error" ? "INVALID_ARGUMENT" : "UNAVAILABLE",
-      },
-    });
+    return JSON.stringify({ error: { code: status, message: mensaje, status: ERROR_PROPIO_EN[tipo].gemini } });
   }
   return JSON.stringify({ type: "error", error: { type: tipo, message: mensaje } });
 }
@@ -799,6 +866,15 @@ function entregaCompleta(res: ServerResponse): Promise<boolean> {
   });
 }
 
+/** La ruta de una petición, para el log y la forma del error; "/" si no se puede leer (`//` a secas no es una URL). */
+function rutaDe(reqUrl: string | undefined): string {
+  try {
+    return new URL(reqUrl ?? "/", "http://x").pathname;
+  } catch {
+    return "/";
+  }
+}
+
 /** Un id opaco de sesión o de agente tal como lo aceptaría la ingesta; cualquier otra cosa, nada. */
 function idOpaco(v: string | string[] | undefined): string | undefined {
   const s = Array.isArray(v) ? v[0] : v;
@@ -888,6 +964,7 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
     typeof opts.upstreamTimeoutMs === "number" && Number.isFinite(opts.upstreamTimeoutMs) && opts.upstreamTimeoutMs >= 0
       ? Math.floor(opts.upstreamTimeoutMs)
       : TIMEOUT_UPSTREAM_POR_DEFECTO_MS;
+  const topeDeCuerpo = opts.topeDeCuerpo ?? TOPE_DE_CUERPO_POR_DEFECTO_MB * BYTES_POR_MB;
   const agente = await agenteConTiempos(timeoutUpstreamMs);
   if (agente === null && !opts.fetchImpl) {
     avisarUnaVez(
@@ -1678,6 +1755,30 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
       });
       return;
     }
+    // ── GW-2 · UNA WEB AJENA NO USA ESTE GATEWAY (procedencia.ts) ────────────
+    // Las rutas locales ya miran su Host; estas son las que gastan. Antes de leer
+    // el cuerpo, y sin cabeceras CORS: la página tampoco puede leer el motivo.
+    const ajena = opts.cualquierOrigen === true ? null : procedenciaAjena(req.method, req.headers, req.socket.localPort);
+    if (ajena !== null) {
+      req.resume();
+      const ruta = rutaDe(req.url);
+      res.writeHead(403, {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        ...(conInforme ? { [CABECERA_ID_DE_PETICION]: requestId } : {}),
+      });
+      res.end(
+        cuerpoDeErrorPropio(
+          formaDeErrorPara(ruta, upstreamBase),
+          403,
+          "permission_error",
+          `bvsala gateway: refused, because this request comes from ${ajena}. Nothing was sent to the provider. ` +
+            `If that is you, restart the gateway with ${VARIABLE_CUALQUIER_ORIGEN}=1.`,
+        ),
+      );
+      log(`[gateway] ${req.method} ${ruta} → 403 (it comes from ${ajena}; nothing was sent upstream; ${VARIABLE_CUALQUIER_ORIGEN}=1 allows it)`);
+      return;
+    }
     // Solo si la petición pidió su informe se abre buzón, se lee el id de la
     // respuesta y se añade `x-bvsala-request-id`. Sin la cabecera, nada de eso.
     const vigiaId = conInforme ? new VigiaDeIdDeRespuesta() : null;
@@ -1850,9 +1951,32 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
         ? { ...(sesionId !== undefined ? { sessionId: sesionId } : {}), ...(agenteId !== undefined ? { agentId: agenteId } : {}) }
         : undefined;
     try {
-      const chunks: Buffer[] = [];
-      for await (const c of req) chunks.push(c as Buffer);
-      const cuerpo = Buffer.concat(chunks);
+      const cuerpo = await leerCuerpo(req, topeDeCuerpo);
+      if (cuerpo === null) {
+        const tope = `${Math.floor(topeDeCuerpo / BYTES_POR_MB)} MB`;
+        const respuesta = cuerpoDeErrorPropio(
+          forma,
+          413,
+          "request_too_large",
+          `bvsala gateway: the request body is larger than ${tope}, the most this gateway holds in memory. Nothing was sent ` +
+            `to the provider. ${VARIABLE_TOPE_DE_CUERPO} changes the limit (0 removes it).`,
+        );
+        res.writeHead(
+          413,
+          conId({
+            "content-type": "application/json",
+            "cache-control": "no-store",
+            "content-length": Buffer.byteLength(respuesta),
+            connection: "close",
+          }),
+        );
+        res.write(respuesta);
+        anotar.noMedido(requestId, `the request body is larger than the gateway's limit (${tope})`);
+        log(`[gateway] ${req.method} ${url.pathname} → 413 (request body over ${tope}; nothing was sent upstream; ${VARIABLE_TOPE_DE_CUERPO} changes it)`);
+        const cierre = setTimeout(() => res.destroy(), ESPERA_TRAS_413_MS);
+        res.once("close", () => clearTimeout(cierre));
+        return;
+      }
       cuerpoPeticion = cuerpo;
       // Lo que cuenta el resumen de salida como «pasó por el gateway»: una
       // petición de inferencia (ruta con dialecto), acabe como acabe.
@@ -2769,7 +2893,6 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
   // fallback a HTTP+SSE inmediato, silencioso y pegajoso por sesión (test
   // websocket_fallback.rs de codex). El passthrough sirve el SSE como siempre.
   server.on("upgrade", (req, socket) => {
-    log(`[gateway] ${req.method} ${new URL(req.url ?? "/", "http://x").pathname} → 426 (WebSocket not supported; the client falls back to HTTP)`);
     // Node retira SUS manejadores del socket antes de emitir 'upgrade': un RST
     // del cliente (tokio suelta el TcpStream con bytes sin leer) llegaría como
     // 'error' sin oyente y tumbaría el proceso entero. Y el socket es
@@ -2778,6 +2901,10 @@ export async function arrancarGateway(opts: OpcionesGateway): Promise<GatewayArr
     socket.once("error", () => {});
     socket.once("finish", () => socket.destroy());
     socket.end("HTTP/1.1 426 Upgrade Required\r\nconnection: close\r\ncontent-length: 0\r\n\r\n");
+    // GW-5 · la conexión se cierra ANTES de cualquier otra cosa: hasta la 1.2.10 el
+    // log iba primero, leer una ruta `//` lanzaba, y el socket se quedaba abierto
+    // para siempre (CLOSE_WAIT) porque nadie llegaba a cerrarlo.
+    log(`[gateway] ${req.method} ${rutaDe(req.url)} → 426 (WebSocket not supported; the client falls back to HTTP)`);
   });
 
   const puertoPedido = opts.puerto ?? 8402;

@@ -68,6 +68,7 @@ function fsFalso(inicial: Record<string, string> = {}): FsDeSkill & { disco: Rec
       disco[r] = c;
     },
     crearDir: () => {},
+    real: (r) => r,
   };
 }
 

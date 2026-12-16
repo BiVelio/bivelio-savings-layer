@@ -28,7 +28,10 @@ import { nuevaLlamada, registrarDesenlace } from "./comun/puente.js";
 
 /** Options for {@link savingsAgentMiddleware}. */
 export interface SavingsAgentMiddlewareOptions extends SavingsAdapterOptions {
-  /** Cache identity for a model call (tenant, session…), read from the agent's model request. */
+  /**
+   * Whose call this is, read from the agent's model request: return `{ tenantId, sessionId }`
+   * if your server has several users, or they all share the same cached answers.
+   */
   context?: (request: unknown) => RequestContext | undefined;
   /**
    * The model id the report is priced with. Default: `<model type>/<model name>`

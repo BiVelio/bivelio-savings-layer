@@ -8,7 +8,7 @@ Persistencia PostgreSQL para las cachés exacta y semántica, las mediciones ver
 pnpm add @bivelio/savings-layer @bivelio/persistence-postgres pg
 ```
 
-Requiere Node.js 20.19 o posterior, `@bivelio/savings-layer` 0.6 y `pg` 8.23 o posterior dentro de la línea 8. La caché semántica requiere además la extensión `pgvector` en el PostgreSQL del cliente. `pg` es peer obligatorio solo de este paquete y no se añade al SDK principal.
+Requiere Node.js 20.19 o posterior; se recomienda 22.23.4, 24.22.1, 26.12.1 o una posterior de esas líneas, porque las anteriores y todo Node 20 pueden aceptar un certificado falso y dejar a la vista tus claves. También requiere `@bivelio/savings-layer` 0.6 y `pg` 8.23 o posterior dentro de la línea 8. La caché semántica requiere además la extensión `pgvector` en el PostgreSQL del cliente. `pg` es peer obligatorio solo de este paquete y no se añade al SDK principal.
 
 ## Migraciones manuales
 
@@ -87,6 +87,8 @@ await exactCache.close();
 ```
 
 No pases `pool` y `connectionString` a la vez. `poolConfig` solo se admite cuando el store crea el pool.
+
+**Varios usuarios.** El almacén es común a todos los usuarios de todas las instancias: pasa `context: { tenantId, sessionId }` en cada petición, que entran en la identidad de cada entrada. Sin ellos, la capa solo aparta las preguntas que reconoce como personales por sus palabras, y alguna se le puede escapar.
 
 ## Caché exacta y breakpoints
 

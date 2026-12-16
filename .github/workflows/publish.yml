@@ -37,7 +37,7 @@ name: publish
 #                                ruta. No instala nada (ni dependencias ni otro
 #                                npm) ni hace checkout: solo ejecuta dos acciones
 #                                de GitHub (setup-node, download-artifact),
-#                                fijadas por etiqueta mayor, no por SHA.
+#                                fijadas por SHA de commit.
 #   sbom      (contents: write)  adjunta el SBOM a la Release en cuanto la
 #                                versión está en npm, aunque falle después la
 #                                comprobación del registro.
@@ -98,10 +98,10 @@ jobs:
     outputs:
       sha512: ${{ steps.hash.outputs.sha512 }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 20.19.5
+          node-version: 24.24.0 # la misma que ci.yml
       - name: Enable pnpm (from packageManager)
         run: corepack enable
       - run: pnpm install --frozen-lockfile
@@ -138,7 +138,7 @@ jobs:
       # CI, exige los dos SDK oficiales fijados por hash. Sin estos dos pasos la
       # Release de v0.4.26 cayó aquí, antes de publicar, con la suite en verde en
       # ci.yml. test/cadena-de-suministro.test.ts ata los dos workflows.
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Python — dependencias de prueba (fijadas por hash)
@@ -248,7 +248,7 @@ jobs:
           # También al log: es con lo que se compara una publicación a mano.
           echo "tarball verificado: sha512 $H"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: paquete
           path: paquete/
@@ -271,11 +271,11 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           sparse-checkout: benchmarks/banco-semanal/puerta.ts
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
       - name: El último banco semanal está verde, es de este commit y tiene 8 días o menos
@@ -302,8 +302,8 @@ jobs:
       publicado: ${{ steps.publicar.outputs.publicado }}
     steps:
       # Node 24 para el trusted publishing (Node >= 22.14.0). El build y los
-      # tests siguen en Node 20, en el trabajo de arriba, como ci.yml.
-      - uses: actions/setup-node@v4
+      # tests van en el trabajo de arriba, con la misma versión que ci.yml.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
@@ -319,7 +319,7 @@ jobs:
           admite || { echo "::error::npm $(npm --version) no admite trusted publishing (hace falta >= 11.5.1)."; exit 1; }
           echo "npm $(npm --version)"
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: paquete
           path: paquete
@@ -421,7 +421,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: paquete
           path: paquete

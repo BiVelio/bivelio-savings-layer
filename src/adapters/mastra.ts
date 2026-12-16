@@ -56,7 +56,10 @@ import { nuevaLlamada, type LlamadaDelMarco } from "./comun/puente.js";
 
 /** Options for {@link savingsProcessor}. */
 export interface SavingsProcessorOptions extends SavingsAdapterOptions {
-  /** Cache identity for a model call (tenant, session…), from the agent's request context. */
+  /**
+   * Whose call this is, from the agent's request context: return `{ tenantId, sessionId }`
+   * if your server has several users, or they all share the same cached answers.
+   */
   context?: (args: { requestContext?: unknown }) => RequestContext | undefined;
   /** Also emit each report as a `data-bivelio-savings-report` stream part (default false). */
   emitReportPart?: boolean;

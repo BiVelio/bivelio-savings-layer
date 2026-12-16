@@ -66,7 +66,8 @@ import { nuevaLlamada, type LlamadaDelMarco } from "./comun/puente.js";
 /** Options for {@link anthropicSavings}. */
 export interface AnthropicSavingsOptions extends SavingsAdapterOptions {
   /**
-   * Cache identity for a call (tenant, session…). `requestOptions` is what the
+   * Whose call this is: return `{ tenantId, sessionId }` if your server has several
+   * users, or they all share the same cached answers. `requestOptions` is what the
    * call passed as its second argument (`client.messages.create(body, options)`).
    * A `bivelio: { context }` entry in those options wins over it, key by key.
    */

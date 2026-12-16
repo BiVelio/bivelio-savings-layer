@@ -26,6 +26,12 @@ export interface Caja {
   dir: string;
   /** Entorno limpio para el hijo, con `extra` encima. */
   env: (extra?: Record<string, string>) => NodeJS.ProcessEnv;
+  /**
+   * Para `env()`: el hijo cree que corre en ESTA versión de Node (solo cambia
+   * `process.versions.node`). Así lo que depende del número de versión no depende
+   * del Node que tenga quien lanza la suite.
+   */
+  node: (version: string) => Record<string, string>;
   /** Un terminal falso en el PATH de la caja: un script de Node con este código. */
   terminal: (nombre: string, codigo: string) => void;
   limpiar: () => void;
@@ -40,6 +46,11 @@ export function cajaLimpia(): Caja {
   return {
     dir,
     env: (extra = {}) => ({ PATH: `${bin}:${process.env.PATH ?? ""}`, HOME: home, ...extra }),
+    node: (version) => {
+      const ruta = join(dir, `node-${version}.cjs`);
+      writeFileSync(ruta, `Object.defineProperty(process, "versions", { value: { ...process.versions, node: "${version}" } });\n`);
+      return { NODE_OPTIONS: `--require ${JSON.stringify(ruta)}` };
+    },
     terminal: (nombre, codigo) => {
       const ruta = join(bin, nombre);
       writeFileSync(ruta, `#!${process.execPath}\n${codigo}\n`);
@@ -66,9 +77,9 @@ export interface Lanzado {
  * como el grupo en primer plano de una terminal: `process.kill(-pid, "SIGINT")`
  * es exactamente lo que hace Ctrl-C.
  */
-export function lanzar(args: string[], env: NodeJS.ProcessEnv): Lanzado {
+export function lanzar(args: string[], env: NodeJS.ProcessEnv, cwd?: string): Lanzado {
   const t0 = Date.now();
-  const hijo = spawn(process.execPath, [BIN, ...args], { env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+  const hijo = spawn(process.execPath, [BIN, ...args], { env, cwd, detached: true, stdio: ["ignore", "pipe", "pipe"] });
   let out = "";
   let err = "";
   hijo.stdout!.on("data", (d) => (out += String(d)));

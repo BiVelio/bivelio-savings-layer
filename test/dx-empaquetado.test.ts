@@ -71,8 +71,12 @@ describe("el paquete publicado", () => {
     // la 1.2.10 (versión 2026-12-15 del catálogo: tramos fechados de
     // gpt-5.6-sol y Gemini, claves retiradas, enrutados, primas con fecha y las
     // filas Flex de Gemini 4 con escritura) lo deja en ~470,3 KB: el techo sube
-    // a 480 KB, todavía a más de 250 KB del bundle sin minificar.
-    expect(src.length).toBeLessThan(480_000);
+    // a 480 KB, todavía a más de 250 KB del bundle sin minificar. Ese mismo día,
+    // las preguntas en primera persona sin posesivo en doce idiomas (GW-1,
+    // src/policy/primera-persona.ts: +26 KB de expresiones, que no se minifican)
+    // lo dejan en ~496,5 KB: el techo sube a 510 KB. Su segunda vuelta (facturas,
+    // cuotas y pedidos, el relativo) lo deja en ~510 KB: el techo sube a 515 KB.
+    expect(src.length).toBeLessThan(515_000);
   });
 });
 

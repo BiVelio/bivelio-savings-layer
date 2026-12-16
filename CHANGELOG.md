@@ -1,5 +1,128 @@
 # Changelog
 
+## 1.2.11 — 2026-12-16 — the cache recognizes many more personal questions, and a warning when your Node lacks a security fix
+
+Upgrade if your server answers several users through the SDK, and pass
+`context: { tenantId, sessionId }` on every call.
+
+### Security
+
+- **The cache now recognizes personal questions that contain no possessive.** "How
+  much do I owe?", "¿Cuánto debo?", "¿Qué tarifa pago?" or "Which plan am
+  I on?" contain no "my", so without a `context.sessionId` two callers could receive
+  the same cached answer, or share one call in flight. The policy now recognizes
+  first-person questions about the caller's own situation in the twelve languages it
+  already covered, and treats them exactly like "my": without a `sessionId` they skip
+  the exact cache and in-flight deduplication, and they never use the semantic cache
+  or SDK elision. Questions with the same answer for everyone ("How do I reset a
+  password?", "Can I pay with PayPal?", "Why am I getting a 404?") are still cached.
+- **Answers stored by earlier versions.** The exact-cache key does not change (except
+  for a text with more than 30 combining accents in a row), so the rest of your cache
+  stays valid. Entries that 1.2.10 or earlier stored for a question
+  now recognized as personal are no longer read, and expire with their TTL (24 hours
+  by default). The semantic cache ignores a stored answer to a personal question that
+  has no owner (`skipReason: "personal_without_owner"` in the trace). During a rolling
+  deploy, processes still on the old version keep reading and writing those entries
+  until they are upgraded.
+- **Detection goes by words and cannot be complete.** A server with several users must
+  pass `context: { tenantId, sessionId }` on every call. The README, the types, the
+  four framework adapters, the persistence guide and the code `bvsala init` writes now
+  say so where you copy it. Each session then has its own cache. In the
+  gateway, which has no cache, the docs explain what to do before turning on
+  `BVSALA_GATEWAY_COALESCE=1` for several users behind one API key.
+- **The gateway, the wrappers and `bvsala doctor` now tell you when your Node.js
+  is missing a security fix that matters for your API key.** Node 22.23.4, 24.22.1
+  and 26.12.1 (October 2026) fixed the handling of a compromised certificate
+  authority. On earlier releases of those lines, and on every Node 20, someone on
+  your network could pose as your AI provider or savings.bivelio.com and read the
+  API key that goes through the gateway. `bvsala gateway` and the wrappers
+  (`bvsala claude`, …) print one line on stderr with the version to install, and
+  `bvsala doctor` includes it in its report. On release lines that have ended (21,
+  23, 25) the notice only says that they no longer get security fixes. Nothing
+  stops working, nothing is printed on an up-to-date Node, and stdout,
+  `--version`, `--help`, `bvsala mcp` and importing the SDK are unchanged.
+  `BVSALA_SILENCE_NODE_WARNING=1` hides the notice.
+
+- **Web pages can no longer use your gateway without a provider key.** A request that
+  comes from a page on the internet or from a page without an address (`Origin:
+  null`) gets a 403 and is not forwarded unless it carries a provider key in its
+  headers. This matters for providers that need no key, such as Ollama. A POST from a
+  site that makes its own name resolve to your machine (DNS rebinding) is refused even
+  with a key. What it does not stop:
+  - a page that sends an invented key is forwarded if the provider's own CORS allows
+    every site, as vLLM before 0.32 does (upgrade it or set its `--allowed-origins`);
+  - with DNS rebinding, a GET with an invented key, such as the model list, still goes
+    through, and so does a POST if you let that https page into your local network and
+    the gateway is reached through a different port number (a port forward);
+  - a HEAD request, and a link to the gateway that opens in a tab. Neither spends
+    anything or lets the page read the answer;
+  - very old browsers that send neither `Origin` nor `Sec-Fetch-*` headers (Internet
+    Explorer 11, Firefox before 70, Safari before 16.4), as in 1.2.10.
+
+  Terminals, SDKs, editors, desktop apps, containers, pages served from your machine
+  under localhost, a private IP address or a private name (`.local`, `.lan`), and
+  tunnels and reverse proxies that carry your provider key work as before, with these
+  exceptions, which now get a 403:
+  - without a key, an HTML file opened from disk in a browser, or shown by a desktop app
+    that sends `Origin: null` (a macOS web view does, Electron does not);
+  - a GET without a key in its headers through a tunnel or Tailscale (the model list
+    of Ollama, or of Gemini with `?key=`);
+  - through a public host name, and even with a key, an HTML file opened from disk, a
+    web app served over plain http, and any public web app if the address it calls ends
+    in the gateway's own port number (publish it on another port, such as 443).
+
+  `BVSALA_GATEWAY_ALLOW_ANY_ORIGIN=1` restores the previous behaviour.
+- **The API key no longer follows a redirect to another server.** `AnthropicProvider`,
+  `GoogleProvider` and `OpenAICompatibleProvider` (batches included) send the key and
+  your custom headers only to the server in `baseUrl`. Redirects within the same
+  server (trailing slash, http to https, Modal's 303 polling) work as before. If the
+  other server answers 401 or 403 because it did not get the key, the error says so
+  and what to change. In a browser, a call with a key that gets a redirect now fails
+  with a clear error, because the browser does not reveal the destination.
+- **The gateway limits the size of a request body.** Above 2200 MB it answers 413 in
+  the provider's error format and stops reading. The default is above the largest
+  single request Anthropic, OpenAI and Gemini document. `BVSALA_GATEWAY_MAX_BODY_MB`
+  changes it; `0` removes the limit.
+- **Windows: a coding tool that is not installed is no longer launched by its bare
+  name**, which Windows looks for in the current folder first. `bvsala <tool>` says it
+  could not be found and exits with 127.
+- **`bvsala skill --project` does not write through a symbolic link that leaves the
+  project.** It says where the link pointed and changes nothing.
+
+### Fixed
+
+- **A text with thousands of combining accents stacked on one letter no longer stalls
+  the process.** In 1.2.10, 50,000 characters took several seconds of CPU before the
+  request left. This matters if your users write free text.
+- A WebSocket upgrade to an unreadable path (`//`) no longer leaves the connection
+  open.
+- **`bvsala claude` and the other wrappers no longer hang when the installed tool
+  cannot run.** If the program was found but the system could not execute it
+  (damaged, or built for another processor), 1.2.9 and 1.2.10 stayed open forever,
+  and with `--version` they printed a Node stack trace. Now they say so in one
+  line and exit with code 127.
+
+### Changed
+
+- Some first-person questions that used to hit the cache without a `sessionId` now go
+  to your provider. On 63,796 public prompts, the share allowed into the exact cache
+  went from 81.4 % to about 81.1 %. Support traffic written in the first person will
+  notice it more, and so will first-person texts you send to classify, summarise or
+  translate ("Classify this ticket: I was charged twice"). Passing a `sessionId` (one
+  fixed value for a whole batch is enough) brings the cache back, per session.
+- The first requests of a process spend more CPU than in 1.2.10 while those rules are
+  compiled: about 0.2 to 0.3 s in total on our test machine, and about 0.1 s more the
+  first time a text has a symbol such as € or an emoji.
+- The docs now recommend Node 22.23.4, 24.22.1, 26.12.1 or newer in the same line.
+  Node 20.19 is still the minimum and still works.
+- `bvsala init` names the Node version to install when yours is too old.
+- The package is now built and tested with Node 24.24.0. Every pull
+  request still checks that the built package installs, imports and runs its
+  README example on Node 20.19.0.
+
+The Python client has no code changes. It is published as 1.2.11 with the rest
+because its README (the same page as on GitHub and npm) changes.
+
 ## 1.2.10 — 2026-12-15 — prices up to date with Google and OpenAI, retired Gemini Flash models no longer metered
 
 Prices checked again on each provider's official page on 2026-12-15 (catalogue

@@ -57,7 +57,7 @@ The workflow runs three jobs, each with the minimum permission:
    an OIDC token. It installs nothing (no project dependencies, no other npm: it fails if
    the runner's npm is older than 11.5.1) and does no checkout; besides Node, npm and its
    own inline scripts, the only code it runs is two GitHub actions (`setup-node`,
-   `download-artifact`), pinned by major tag, not by SHA. It checks that the tarball it received has the SHA-512 that
+   `download-artifact`), pinned by commit SHA. It checks that the tarball it received has the SHA-512 that
    `verificar` reported as its job output (which does not travel with the artifact),
    publishes it **by path**, with `--provenance` when the repository is public, and then
    checks that the registry serves the same SHA-512 (and, when public, a provenance
@@ -75,6 +75,13 @@ hashes and audits production and development dependencies. PostgreSQL persistenc
 has its own `publish-postgres.yml` path for `pg-v*` tags, with the same real
 PostgreSQL tests, weekly gate, hash and trusted publishing controls; `publish.yml`
 skips those tags. No RC artifact is published by these verification commands.
+
+Every action in the three publishing workflows (`publish.yml`, `publish-pypi.yml`,
+`publish-postgres.yml`) is pinned by commit SHA, with its version in a comment;
+`test/cadena-de-suministro.test.ts` fails if one goes back to a tag. They do not update
+themselves. To move one, take the commit of the new version with
+`gh api repos/<owner>/<action>/commits/<tag> --jq .sha` (it resolves annotated tags) and
+change the SHA and the comment together, in the three files.
 
 ### One-time setup on npmjs.com (owner) — required before the next Release
 

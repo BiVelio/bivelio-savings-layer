@@ -61,14 +61,16 @@ describe.skipIf(process.platform === "win32")("1.2.9 · el cartel de arranque, c
 
   it("⛔ `bvsala gateway` de fábrica: exactamente DOS líneas (dónde escucha; qué hace y cómo apuntar el terminal); sin jerga, y dice que con suscripción solo mide", async () => {
     caja = cajaLimpia();
-    const p = lanzar(["gateway", "--port", "0"], caja.env());
+    // Con un Node al día: sin el arreglo de seguridad hay además un aviso por
+    // stderr, y ese lo prueba test/node-sin-arreglo.test.ts.
+    const p = lanzar(["gateway", "--port", "0"], caja.env(caja.node("24.22.1")));
     try {
       await p.esperar(/point your terminal at it.*\n/);
       const lineas = (p.stdout() + p.stderr()).split("\n").filter((l) => l.trim() !== "");
       // Dos, no dos y una tercera: la receta para apuntar el terminal (que sin
       // envoltorio hace falta) cierra la segunda línea.
       expect(lineas, lineas.join("\n")).toHaveLength(2);
-      expect(lineas[0]).toMatch(/^\[bvsala gateway\] v1\.2\.10 listening on http:\/\/127\.0\.0\.1:(\d+) → https:\/\/api\.anthropic\.com$/);
+      expect(lineas[0]).toMatch(/^\[bvsala gateway\] v1\.2\.11 listening on http:\/\/127\.0\.0\.1:(\d+) → https:\/\/api\.anthropic\.com$/);
       const puerto = /127\.0\.0\.1:(\d+)/.exec(lineas[0]!)![1];
       expect(lineas[1]).toBe(
         `${SEGUNDA}--verbose or BVSALA_GATEWAY_LOG=1 · point your terminal at it (or use \`bvsala ${TERMINALES_CON_ENVOLTORIO.join("|")}\`):  ` +
@@ -104,7 +106,7 @@ describe.skipIf(process.platform === "win32")("1.2.9 · el cartel de arranque, c
     expect(r.status, r.stderr).toBe(0);
     const cartel = r.stderr.split("\n").filter((l) => l.startsWith("[bvsala gateway]"));
     expect(cartel, r.stderr).toHaveLength(2);
-    expect(cartel[0]).toMatch(/^\[bvsala gateway\] v1\.2\.10 listening on http:\/\/127\.0\.0\.1:\d+ → https:\/\/api\.anthropic\.com$/);
+    expect(cartel[0]).toMatch(/^\[bvsala gateway\] v1\.2\.11 listening on http:\/\/127\.0\.0\.1:\d+ → https:\/\/api\.anthropic\.com$/);
     expect(cartel[1]).toBe(`${SEGUNDA}BVSALA_GATEWAY_LOG=1`);
   });
 

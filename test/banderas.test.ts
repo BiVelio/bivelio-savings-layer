@@ -63,7 +63,7 @@ describe("leerBandera / valorDeBandera", () => {
 });
 
 describe("el gateway: cada bandera, normalizada a «1»/«0» antes de que nadie la lea", () => {
-  it("la lista son las ocho banderas de sí o no, cada una con su valor por defecto", () => {
+  it("la lista son las nueve banderas de sí o no, cada una con su valor por defecto", () => {
     expect(Object.fromEntries(BANDERAS_DEL_GATEWAY.map((b) => [b.nombre, b.porDefecto]))).toEqual({
       BVSALA_GATEWAY_LOG: false,
       BVSALA_GATEWAY_OBSERVE_ONLY: false,
@@ -73,6 +73,7 @@ describe("el gateway: cada bandera, normalizada a «1»/«0» antes de que nadie
       BVSALA_GATEWAY_USAGE_INJECT: false,
       BVSALA_GATEWAY_SHADOW: false,
       BVSALA_GATEWAY_SIBLING_MODEL: false,
+      BVSALA_GATEWAY_ALLOW_ANY_ORIGIN: false,
     });
   });
 

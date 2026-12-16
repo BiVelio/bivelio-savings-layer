@@ -114,7 +114,7 @@ function tieneFormaDeCompatibilidad(original: unknown): boolean {
     const cp = ch.codePointAt(0)!;
     if (cp < 0x80) continue;
     if (cp >= 0xff01 && cp <= 0xff5e) continue; // ancho completo
-    const plegado = ch.normalize("NFKC");
+    const plegado = ch.normalize("NFKC"); // un carácter: no hay racha que cortar
     if (plegado !== ch && plegado.trim() !== "") return true;
   }
   return false;

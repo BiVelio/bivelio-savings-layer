@@ -43,7 +43,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20.19.5
+          # Una 24 con el arreglo de seguridad del 21-10-2026 (>= 24.22.1): la 20
+          # acabó el 30-04-2026. Que el paquete siga yendo en la 20.19 lo
+          # comprueba el último paso de este trabajo.
+          node-version: 24.24.0
       - name: Habilitar pnpm (desde packageManager)
         run: corepack enable
 
@@ -119,6 +122,25 @@ jobs:
           restore-keys: next-${{ runner.os }}-${{ hashFiles('apps/web/pnpm-lock.yaml') }}-
       - name: Build de apps/web (antes que Vercel, no después)
         run: pnpm --dir apps/web run build
+
+      # LA PROMESA DE `engines` (>=20.19.0), con el Node MÁS VIEJO que admite: el
+      # paquete que ya se construyó arriba se empaqueta, se instala en una carpeta
+      # vacía, se importa y ejecuta el ejemplo del README (el mismo guion que
+      # instalacion-windows.yml, con proveedor falso). Va el último porque
+      # setup-node cambia el Node de lo que venga detrás.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.19.0
+      - name: El paquete construido funciona en Node 20.19
+        run: |
+          APP="$(mktemp -d)"
+          npm pack --silent --pack-destination "$APP" >/dev/null
+          cp scripts/instalacion-limpia/sdk.mjs scripts/instalacion-limpia/comun.mjs "$APP"
+          cd "$APP"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund ./bivelio-savings-layer-*.tgz
+          node sdk.mjs
+          npx --no-install bvsala --version # y el CLI arranca: el SDK no carga el gateway
 
   # EL CLIENTE DE PYTHON en la versión más vieja y en la más nueva que declara
   # (pyproject: >=3.10). Solo pytest, sin Node: el extremo a extremo con el

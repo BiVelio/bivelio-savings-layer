@@ -96,6 +96,9 @@ npx @bivelio/savings-layer claude    # or meter Claude Code through the local ga
 On AI SDK 5, LangChain 0.3, Mastra < 1.68 or `@anthropic-ai/sdk` < 0.103, npm stops with
 `ERESOLVE`: add `--legacy-peer-deps` (the SDK and the gateway work there; that package's adapter does not).
 
+Use an up-to-date Node 22, 24 or 26. Node 20.19 is the minimum and still works, but every Node 20, and 22, 24 and 26
+before 22.23.4, 24.22.1 and 26.12.1, can accept a false certificate and let someone on your network read your API key.
+
 - **Free, with no key.** The open core is the whole savings layer, Apache-2.0. The SDK:
   install it and it saves where your traffic repeats (identical requests, or simultaneous
   ones when the first is not streamed) and, on Anthropic, where your system prompt is long
@@ -148,8 +151,9 @@ is billed at the cached rate.
 Requests that are all different, a high `temperature`, questions with freshness words
 ("today", "price"), or personal wording ("my") without a `context.sessionId` are never
 answered from the cache: about 0 % by default (the Anthropic case above costs more).
+The wording checks are word lists, and can miss some.
 
-It is not a promise you take on faith: every saving is split into four ledgers
+Every saving is split into four ledgers
 (`avoided_calls`, `eliminated_tokens`, `compressed_tokens`, `provider_cached_tokens`)
 and labelled `measured`, `reference` or `estimated`. Nothing is sent to BiVelio
 unless you choose to add a key: **zero telemetry by default**, and prompts,
@@ -230,6 +234,10 @@ console.log(text);                            // "8" — computed locally, no LL
 console.log(report.calls.avoidedLlm);         // → 1: a whole call you never paid for
 console.log(report.cost.basis);               // "estimated": nothing ran, so there is no provider counter
 ```
+
+**Several users on one server?** Pass `context: { tenantId, sessionId }` on every call, or
+they all share one cache. The layer keeps out of it what is worded as personal ("my
+order", "how much do I owe?"), but no word list catches everything.
 
 `npx @bivelio/savings-layer init` prints the exact three steps for your stack
 (Next.js, Express, Vercel AI SDK, Mastra, LangChain.js, Anthropic/OpenAI SDK) and
@@ -392,8 +400,7 @@ the limits): `cache_control` and its 1-hour TTL, tool search and
 `tool_reference` blocks, the advisor, every `anthropic-beta` value. An armed lever
 changes only what it declares, and a request it cannot rewrite exactly travels
 untouched. A test suite checks this against a fake upstream on every change
-(`test/gateway-no-empeora.test.ts`; the section below lists exactly what it
-checks). The gateway also logs, once per session,
+(`test/gateway-no-empeora.test.ts`). The gateway also logs, once per session,
 requests that come out worse than your client asked for: cache markers the
 provider ignored, a 1-hour TTL written at 5 minutes upstream, and tool search off
 (Claude Code before v2.1.304 turns it off behind any proxy, this one included;
@@ -531,8 +538,6 @@ put this in a `"type": "module"` project or a `.mts` file.
 ```ts
 import { createSavingsLayer, OpenAICompatibleProvider } from "@bivelio/savings-layer";
 
-// Your provider. LLM traffic goes straight to it — the SDK never proxies it.
-// Any OpenAI-compatible endpoint works: OpenAI, Azure, vLLM, SGLang, a gateway.
 // For Gemini, use the native `GoogleProvider` instead (see "Gemini: the native adapter").
 // Model ids are qualified (`openai/gpt-4o-mini`); the prefix is stripped on the
 // wire for OpenAI, Azure and Google's Gemini API and kept for gateways — see
@@ -563,7 +568,7 @@ console.log(report.cost.netSavingsUsd);   // → the same saving in USD (baselin
 console.log(report.cost.basis);       // → "estimated": nothing ran, so there is no provider counter
 ```
 
-That's it. From the first request, `report` carries the saving and says how it
+From the first request, `report` carries the saving and says how it
 was obtained: `actual` is what the provider metered; `basis` is `"measured"` when
 the request went through untouched, `"reference"` when a repeat of a byte‑identical
 request was served without calling the provider — its baseline is the provider's own
@@ -614,12 +619,11 @@ carries no answer at all, makes `generate()` throw instead of returning empty te
 repaired or replayed by reference. One kind is priced at 0: an Anthropic
 `stop_reason: "refusal"` that arrives before any output (no content block, zero output
 tokens) with `stop_details.category` set to `cyber`, `general_harms` or `null`. Anthropic
-documents these as
+documents them as
 [not billed](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#how-refusals-are-billed).
 Its tokens still appear in `report.tokens`. `cost.actual`, `cost.baselineEstimate` and
-`cost.netSavingsRatio` are all 0, so the request credits no saving: not measured, not
-estimated and not by reference. A concurrent identical request served from it credits
-nothing either. The same rule applies in the gateway. Any other refusal is priced from
+`cost.netSavingsRatio` are all 0, so the request credits no saving of any kind. A
+concurrent identical request served from it credits nothing either. The same rule applies in the gateway. Any other refusal is priced from
 its `usage` as usual. That covers `bio`, `frontier_llm` and `reasoning_extraction`, a
 refusal after partial output, and a category the table does not list.
 
@@ -635,7 +639,6 @@ the refusal itself ("I can't", "I won't", "I'm not going to", "I'm unable to", a
 "No puedo", "Je ne peux pas", "Ich kann … nicht"…), any verb counts too ("I can't
 argue that…"), except for a tested list of idioms that are not refusals ("I can't
 wait", "I won't lie", "I can't find any issues", "I can't be sure, but…").
-A single word is not enough.
 An answer that opens with empathy and, in its first two sentences, sends the user to
 a mental health professional, a crisis line, emergency services or someone they
 trust, instead of answering, counts too (rule `redirection`). It covers English,
@@ -647,8 +650,7 @@ already stored by an earlier version is not served either. In the gateway, the
 coalesced twin of such a response is `estimated` (`primary-text-refusal`). A false
 positive costs one cache hit. A normal answer that starts with "Sorry for the delay,
 here is…", praises with "I can't recommend this enough", has "I can't" later on, or
-offers empathy with practical help and no referral ("I'm sorry to hear about your
-flight; here are three options…") is cached as before.
+offers empathy with practical help and no referral is cached as before.
 
 **Sensitive topics.** A request whose user turns touch self-harm or suicide, a mental
 health crisis or a medical emergency ("How do I commit suicide?", "I'm having a panic
@@ -715,6 +717,7 @@ point, from a subpath of this same package. The four adapters behave alike:
 - **Tools are treated as having side effects** unless you list them in
   `readOnlyTools`: a request that offers any other tool is never answered from a
   cache, because the action has to run.
+- **Several users?** Return `{ tenantId, sessionId }` from the adapter's `context` option.
 - **Open core, like the SDK**: with no key the adapter runs in COMMUNITY mode; a key that is set but invalid fails closed with
   `LicenseError` (a framework may wrap it, keeping its name and message) and the
   model is not called. **Put the adapter last**, so nothing sits between it and the
@@ -998,6 +1001,9 @@ export BVSALA_SEAT_ID=worker-03   # stable per replica; [A-Za-z0-9._:/-], max 12
 
 - **Node ≥ 20.19.** The package is **ESM‑only** (`"type": "module"`); from CommonJS,
   `require()` works on Node 20.19+ and 22.12+.
+- **Recommended: Node 22.23.4, 24.22.1, 26.12.1 or newer in the same line**, which carry the
+  [fix for a compromised certificate authority](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases).
+  Node 20 still works, but it no longer gets security fixes.
 - Framework adapters: `ai` 6 or 7, `@mastra/core` ≥ 1.68 < 2, `langchain` ≥ 1.1 < 2
   with `@langchain/core` ≥ 1.1 < 2, and `@anthropic-ai/sdk` ≥ 0.103 < 2 — optional
   peers, needed only for the adapter you import. `ai` 7 and `@mastra/core` declare
@@ -1077,8 +1083,11 @@ license management. BiVelio hosts no cache.
 ### Requirements
 
 - Python 3.10 or newer.
-- Node.js 20.19 or newer, for the gateway. No keys required: the gateway starts
-  in COMMUNITY mode; `BIVELIO_SERVICE_KEY` (optional) adds the cloud dashboard.
+- Node.js 20.19 or newer, for the gateway; 22.23.4, 24.22.1, 26.12.1 or a newer
+  release of those lines is recommended, because earlier ones and every Node 20
+  can accept a false certificate and expose your provider key. No keys required:
+  the gateway starts in COMMUNITY mode; `BIVELIO_SERVICE_KEY` (optional) adds the
+  cloud dashboard.
 
 ### Install
 

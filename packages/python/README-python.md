@@ -110,8 +110,11 @@ license management. BiVelio hosts no cache.
 ### Requirements
 
 - Python 3.10 or newer.
-- Node.js 20.19 or newer, for the gateway. No keys required: the gateway starts
-  in COMMUNITY mode; `BIVELIO_SERVICE_KEY` (optional) adds the cloud dashboard.
+- Node.js 20.19 or newer, for the gateway; 22.23.4, 24.22.1, 26.12.1 or a newer
+  release of those lines is recommended, because earlier ones and every Node 20
+  can accept a false certificate and expose your provider key. No keys required:
+  the gateway starts in COMMUNITY mode; `BIVELIO_SERVICE_KEY` (optional) adds the
+  cloud dashboard.
 
 ### Install
 

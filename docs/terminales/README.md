@@ -143,6 +143,18 @@ detail instead, among others these lines:
 [bvsala gateway] savings levers (community mode: free, no key needed): cache TTL tuning is the only one ON by default and it only acts on Anthropic API-key traffic that asks for the 1-hour cache - on a Claude or ChatGPT subscription the default lever changes nothing and this run only measures · BVSALA_GATEWAY_ELISION=0 turns it off · opt-in: BVSALA_GATEWAY_SIBLING_MODEL=1, BVSALA_GATEWAY_EFFORT=low|medium · context elision dials OFF (BVSALA_GATEWAY_DIALES_ELISION=1 turns them on)
 ```
 
+If the Node.js you run it on is missing the October 2026 fix for a compromised
+certificate authority (every Node 20, and 22, 24 and 26 before 22.23.4, 24.22.1
+and 26.12.1), or its line no longer gets security fixes, the gateway and the
+wrappers add one line on stderr and carry on (from 1.2.11):
+
+```
+[bvsala] WARNING: Node 24.22.0 lacks the October 2026 fix for a compromised certificate authority: someone on your network could pose as your AI provider or savings.bivelio.com and read the API key or login token you send. Install the latest Node 24 (24.22.1 or newer). BVSALA_SILENCE_NODE_WARNING=1 hides this notice.
+```
+
+The fix is to update Node; `bvsala doctor` reports the same, and
+`BVSALA_SILENCE_NODE_WARNING=1` hides it in both.
+
 With `BIVELIO_SERVICE_KEY` the license is collected automatically (a `license:
 PRO, active until …` line) and the last line reads `metering: ON`. If something
 does not start (it exits with code 1), the message says exactly what is missing:
@@ -221,6 +233,8 @@ other lines mean:
 | `[gateway] POST /v1/v1/messages → 404` | the base URL has one `/v1` **too many** for that terminal | remove the `/v1` |
 | `[gateway] POST /messages → 404` | the base URL is **missing** `/v1` (the SDK only appends `/messages`) | add the `/v1` |
 | `[gateway] POST /v1/messages → 402 (license expired)` | the license expired, was revoked or the org is blocked: NEW requests are refused (the ones in flight finished) | renew in Account, or unset the keys and relaunch, free; the terminal shows the reason |
+| `[gateway] POST /v1/messages → 403 (it comes from …; nothing was sent upstream; …)` | the request carries no provider key in its headers and comes from a web page on the internet or an HTML file opened from disk (also one shown by a desktop app that sends `Origin: null`, as a macOS web view does), or is a GET that calls the gateway by a public host name (a tunnel, Tailscale: the model list of Ollama, or of Gemini with `?key=`). A page that sends any key, even an invented one, is forwarded if the provider's own CORS allows every site, as vLLM before 0.32 does: upgrade it or set its `--allowed-origins`. Terminals, SDKs, editors, desktop apps, containers, and pages served from this machine or your local network (localhost, a private IP address, or a private name such as `.local`, `.lan`, `.home` or `.corp`) pass as always, and so does a tunnel, a reverse proxy or a web app when the request carries your provider key. Over a public host name three things are refused even with a key: an HTML file opened from disk, a web app served over plain http, and any public web app if the address it calls ends in the gateway's own port number (publish it on another port, such as 443) | if it is yours, start the gateway with `BVSALA_GATEWAY_ALLOW_ANY_ORIGIN=1` |
+| `[gateway] POST /v1/messages → 413 (request body over 2200 MB; …)` | the request body is larger than the gateway holds in memory. The default is above the largest single request Anthropic, OpenAI and Gemini document (read on 2026-12-15) | `BVSALA_GATEWAY_MAX_BODY_MB`, in megabytes; `0` removes the limit |
 | nothing at all | the terminal is not pointed at the gateway (config not read, env overridden by config, another port) | check the pitfall in its guide |
 | `[gateway] GET / → 404 (the provider's answer: this gateway is running; …)` | you opened the gateway's root: it forwards `/` to the provider (Ollama answers "Ollama is running" there), and most providers answer it with an error: Anthropic and Gemini 404, OpenAI 421, DeepSeek 401. With any 4xx there the response carries an `x-bvsala-gateway` header saying so | nothing; the gateway's own status is at `/_bvsala/v1/status` |
 
@@ -304,7 +318,11 @@ What the file can and cannot do:
 With `BVSALA_GATEWAY_COALESCE=1` (off by default), a read-inference request
 (`messages`, `chat/completions`, `responses` or `embeddings`) identical to
 another one still in flight does not travel: it receives the replica. Batches,
-administration and unknown routes always run separately. The line carries
+administration and unknown routes always run separately. Identical means the same
+path, body and credentials: the gateway does not look at what the question says. If
+several users reach it through one API key, leave this off, or put each user's opaque
+id in the body (`user` or `safety_identifier` on OpenAI, `metadata.user_id` on
+Anthropic), so that two people's requests are never identical. The line carries
 `· COALESCED (call avoided)`. It is followed by `· by reference: floor $… (cache
 read price, …)` when it is valued with the counter of the request that did
 travel —at the cache-read price, without premiums and with the output only if
@@ -361,7 +379,9 @@ And one hard condition: the terminal must be installed with its **native
 installer** (a `claude.exe` / `codex.exe` on the PATH — Claude Code, Codex, Goose
 and Qwen Code have one [V]). The `.cmd` shim that `npm i -g <terminal>` leaves
 cannot be launched safely with arguments (CVE-2024-27980) and `bvsala` refuses
-with a guide instead of failing with a mute ENOENT. opencode, Kilo and Copilot
+with a guide instead of failing with a mute ENOENT. A terminal that is not on the
+PATH is not launched either, not even when the current folder holds a file with
+its name: `could not launch …`, exit code 127. opencode, Kilo and Copilot
 CLI are also installed through npm: on Windows, use their native binary (GitHub
 releases, winget or scoop) **[I: not validated on Windows]**. Aider is installed
 with pip, which leaves an `aider.exe`.

@@ -49,7 +49,8 @@ import { nuevaLlamada, registrarDesenlace } from "./comun/puente.js";
 /** Options for {@link savingsMiddleware}. */
 export interface SavingsMiddlewareOptions extends SavingsAdapterOptions {
   /**
-   * Cache identity for a call (tenant, session…). `providerOptions.bivelio.context`
+   * Whose call this is: return `{ tenantId, sessionId }` if your server has several
+   * users, or they all share the same cached answers. `providerOptions.bivelio.context`
    * on the call wins over it, key by key.
    */
   context?: (call: { provider: string; modelId: string; params: unknown }) => RequestContext | undefined;

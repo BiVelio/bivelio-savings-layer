@@ -13,8 +13,11 @@ import {
   arrancarGateway,
   instalarRedDeSeguridad,
   leerTimeoutDeUpstream,
+  leerTopeDeCuerpo,
   TIMEOUT_UPSTREAM_POR_DEFECTO_MS,
+  TOPE_DE_CUERPO_POR_DEFECTO_MB,
   VARIABLE_TIMEOUT_UPSTREAM,
+  VARIABLE_TOPE_DE_CUERPO,
   type GatewayArrancado,
 } from "./servidor.js";
 import { resumenDeDegradaciones } from "./degradacion.js";
@@ -31,6 +34,7 @@ import {
   envoltorioDe,
   esTerminalConEnvoltorio,
   impedimentoDeEnvoltorio,
+  mensajeDeTerminalAusente,
   modoAuthCodex,
   resolverBinarioWindows,
   TERMINALES_CON_ENVOLTORIO,
@@ -53,6 +57,8 @@ import {
   lineaDeCoalescencia,
 } from "./textos-publicos.js";
 import { leerEnrolamiento, planDeAnillo2, upstreamEsLaCaptura } from "./anillo2.js";
+import { VARIABLE_CALLAR_AVISO_DE_NODE, avisoDeNode } from "./node-sin-arreglo.js";
+import { VARIABLE_CUALQUIER_ORIGEN } from "./procedencia.js";
 import { flagDeUpstream, resolverUpstream } from "./upstream.js";
 import { connect } from "node:net";
 
@@ -75,7 +81,7 @@ function puertoEscucha(puerto: number, msTope = 300): Promise<boolean> {
 }
 import { doctor } from "./doctor.js";
 import { conFicheros, detectar, escribirConPermiso, jsonDelPlan, leerArgumentosDeInit, planear, textoDelPlan } from "./init.js";
-import { instalarAgentsMd, instalarSkill } from "./skill.js";
+import { destinoReal, instalarAgentsMd, instalarSkill } from "./skill.js";
 import { soportaZstd } from "./medidor.js";
 import { BV_SALA_VERSION } from "../src/index.js";
 import { EMBEDDED_PUBLIC_KEY } from "../src/license/index.js";
@@ -180,7 +186,8 @@ Commands:
                          With --codex, the same discipline as a marked block in AGENTS.md
                          (~/.codex; with --project, ./AGENTS.md) — Codex has no skills and
                          AGENTS.md is always active. Its effect is measured by the gateway,
-                         not promised.
+                         not promised. --project does not write through a symbolic link that
+                         leaves the project.
   mcp [--gateway URL | --port N]
                          A read-only MCP server on stdio for your MCP client (Claude Code, Codex,
                          an IDE): the local gateway's status, cost per session and tool-output
@@ -232,6 +239,21 @@ with a warning that names it, and the flag keeps its default):
                          "upstream timed out after N s" (before 1.2.9 Node's 300 s applied and it
                          read "upstream unreachable"). A stream that keeps sending data, pings
                          included, is never cut by it.
+  ${VARIABLE_TOPE_DE_CUERPO}
+                         The largest request body the gateway accepts, in megabytes. Default
+                         ${TOPE_DE_CUERPO_POR_DEFECTO_MB}, above the largest single request of Anthropic, OpenAI and Gemini; 0
+                         removes the limit. A larger one gets a 413 and is not read any further.
+  ${VARIABLE_CUALQUIER_ORIGEN}
+                         =1 also forwards requests without a provider key in their headers that
+                         come from a web page on the internet or an HTML file opened from disk,
+                         and keyless GETs that call the gateway by a public host name (a tunnel,
+                         Tailscale). Off by default: they get a 403. By a public host name, these
+                         need it even with a key: an HTML file opened from disk, a web app served
+                         over plain http, and any public web app if the address it calls ends in
+                         this gateway's own port number. A page that sends any key, even an invented one, gets through
+                         if the provider's own CORS allows every site, as vLLM before 0.32 does.
+                         Terminals, SDKs, editors, desktop apps, containers and pages served from
+                         this machine (localhost, a private IP address, .local) do not need it.
   BVSALA_GATEWAY_COALESCE  =1 enables duplicate-request coalescing (experimental).
   BVSALA_GATEWAY_USAGE_INJECT
                          =1 adds stream_options.include_usage to streamed /v1/chat/completions
@@ -310,6 +332,9 @@ with a warning that names it, and the flag keeps its default):
                          was metered), and the full startup detail, like --verbose. Each log
                          line starts with the UTC time and, for Claude Code, ends with the first
                          8 characters of its session id (and of the subagent's id).
+  ${VARIABLE_CALLAR_AVISO_DE_NODE}
+                         =1 hides the notice that the gateway, the wrappers and doctor show when the
+                         Node.js they run on is missing a security fix that matters for your API key.
   CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1  (Claude Code, API key only) your models in /model.
 
 The gateway is open core: it starts with no keys at all (COMMUNITY mode), free, with zero telemetry.
@@ -482,6 +507,7 @@ if (comando === "skill") {
       leer: (ruta: string) => readFileSync(ruta, "utf8"),
       escribir: (ruta: string, contenido: string) => writeFileSync(ruta, contenido),
       crearDir: (ruta: string) => mkdirSync(ruta, { recursive: true }),
+      real: destinoReal,
     },
   };
   // --codex: la misma disciplina como bloque marcado de AGENTS.md (Codex no
@@ -536,15 +562,49 @@ function lanzarSinGateway(terminal: typeof comando, args: string[]): Promise<nev
           `(which leaves a ${bin}.exe on the PATH) or use the manual recipe in ${GUIA_WINDOWS}`,
       );
       process.exit(127);
+    } else {
+      console.error(mensajeDeTerminalAusente(terminal, bin));
+      process.exit(127);
     }
   }
-  const hijo = spawn(bin, args, { stdio: "inherit" });
-  hijo.on("error", (err) => {
-    console.error(`[bvsala ${terminal}] could not launch \`${bin}\`: ${String(err)}. Is it installed and on the PATH?`);
-    process.exit(127);
-  });
-  hijo.on("exit", (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
+  const hijo = lanzarTerminal(terminal, bin, bin, args, process.env, () => process.exit(127));
+  hijo?.on("exit", (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
   return new Promise<never>(() => {});
+}
+
+/**
+ * Lanza el terminal hijo. `spawn` falla de dos maneras: si no encuentra el
+ * binario, avisa por el evento `error`; si lo encuentra pero el sistema no sabe
+ * ejecutarlo (dañado, o de otra CPU: ENOEXEC, EFTYPE en Windows), LANZA en el
+ * acto. Eso último lo recogía la red de seguridad de la 1.2.9 y `bvsala claude`
+ * se quedaba colgado para siempre, con el gateway abierto y sin hijo. Las dos
+ * acaban igual: un mensaje y `salir` (exit 127). Devuelve null si no arrancó.
+ */
+function lanzarTerminal(
+  terminal: string,
+  bin: string,
+  ruta: string,
+  args: string[],
+  env: NodeJS.ProcessEnv,
+  salir: () => void,
+): ChildProcess | null {
+  const fallo = (cual: string, err: unknown, pista: string): void => {
+    console.error(`[bvsala ${terminal}] could not launch \`${cual}\`: ${String(err)}.${pista}`);
+    salir();
+  };
+  try {
+    const hijo = spawn(ruta, args, { stdio: "inherit", env });
+    hijo.on("error", (err) => fallo(bin, err, " Is it installed and on the PATH?"));
+    return hijo;
+  } catch (err) {
+    // Estos errores no traen la ruta: en Windows se dice cuál de los .exe es. Y la
+    // pista, solo si el problema es el fichero (no con E2BIG, ETXTBSY o EPERM);
+    // -86 es «Bad CPU type» en macOS, que Node no tiene con nombre.
+    const { code, errno } = err as NodeJS.ErrnoException;
+    const esElFichero = ["ENOEXEC", "EFTYPE", "ELOOP"].includes(code ?? "") || errno === -86;
+    fallo(ruta, err, esElFichero ? " The file may be damaged or built for another CPU: reinstall it." : "");
+    return null;
+  }
 }
 if (esEnvoltorio && isChildInfoRequest(resto)) await lanzarSinGateway(comando, resto);
 
@@ -578,6 +638,13 @@ if (!timeoutUpstream.ok) {
   process.exit(1);
 }
 
+// Lo mismo con el tope del cuerpo de una petición (GW-4).
+const topeDeCuerpo = leerTopeDeCuerpo(process.env[VARIABLE_TOPE_DE_CUERPO]);
+if (!topeDeCuerpo.ok) {
+  console.error(topeDeCuerpo.error);
+  process.exit(1);
+}
+
 // El base URL que el usuario YA tenía en la variable del terminal (un proxy de
 // empresa, LiteLLM, z.ai…): jamás se pisa para mandar su sesión, y el token de
 // ese proxy, a api.anthropic.com. O ese origen pasa a ser el upstream de este
@@ -599,6 +666,12 @@ if (heredado.tipo === "impedimento") {
 }
 /** Lo que el usuario eligió como destino: la variable de bvsala o, sin ella, el base URL que ya tenía. */
 const upstreamDelUsuario = up.upstream ?? (heredado.tipo === "usar" ? heredado.upstream : undefined);
+
+// SUM-02 · un Node sin el arreglo de la autoridad de certificación comprometida:
+// una línea por stderr y se sigue igual. Aquí, con los errores de configuración
+// ya dichos y antes de la primera conexión que lleva una clave (la licencia).
+const avisoNode = avisoDeNode();
+if (avisoNode !== null) console.error(`[bvsala] WARNING: ${avisoNode}`);
 
 // ── LA LICENCIA (ahora OPCIONAL: open core) ───────────────────────────────
 // Antes del envoltorio, del anillo 2 y de cualquier lectura de fichero. Sin
@@ -719,6 +792,8 @@ try {
     // situar un corte en el tiempo leyendo el log.
     horaEnElLog: true,
     upstreamTimeoutMs: timeoutUpstream.ms,
+    topeDeCuerpo: topeDeCuerpo.bytes,
+    cualquierOrigen: process.env[VARIABLE_CUALQUIER_ORIGEN] === "1",
     ...(encadenadoPorElAnillo2 ? { respaldoDeCaptura: { directo: directoSinEncadenar } } : {}),
     ...(process.env.BVSALA_GATEWAY_COALESCE === "1" ? { coalescer: true } : {}),
     // Opt-in: pedir el usage por los clientes de Chat Completions que no lo
@@ -995,6 +1070,10 @@ if (envoltorio && esEnvoltorio) {
       );
       await arranque.cerrar();
       process.exit(127);
+    } else {
+      console.error(mensajeDeTerminalAusente(comando, final.bin));
+      await arranque.cerrar();
+      process.exit(127);
     }
   }
   // A2-12 · Codex con un OPENAI_BASE_URL propio que el gateway ya respeta (le
@@ -1004,13 +1083,11 @@ if (envoltorio && esEnvoltorio) {
     comando === "codex" && heredado.tipo === "usar"
       ? { ...final.env, OPENAI_BASE_URL: `http://127.0.0.1:${arranque.puerto}/v1` }
       : final.env;
-  const hijo = spawn(binAEjecutar, final.args, { stdio: "inherit", env: { ...process.env, ...envDelHijo } });
-  hijoDelEnvoltorio = hijo;
-  hijo.on("error", (err) => {
-    console.error(`[bvsala ${comando}] could not launch \`${final.bin}\`: ${String(err)}. Is it installed and on the PATH?`);
+  const hijo = lanzarTerminal(comando, final.bin, binAEjecutar, final.args, { ...process.env, ...envDelHijo }, () => {
     void arranque.cerrar().then(() => process.exit(127));
   });
-  hijo.on("exit", (code, signal) => {
+  hijoDelEnvoltorio = hijo;
+  hijo?.on("exit", (code, signal) => {
     // El terminal ya soltó la pantalla: es el momento de decir lo que el log
     // callado del envoltorio no pudo (tráfico degradado, degradacion.ts).
     imprimirResumenes();

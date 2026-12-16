@@ -246,7 +246,7 @@ describe("publish.yml conserva las verjas de antes de publicar", () => {
 
   it("genera el SBOM del MISMO tarball y lo entrega al trabajo que publica", () => {
     expect(paso(verificar, "SBOM CycloneDX del tarball")).toMatch(/scripts\/sbom\.ts "paquete\/[^"]*\.tgz" "paquete\/[^"]*\.cdx\.json"/);
-    expect(verificar).toMatch(/actions\/upload-artifact@v4/);
+    expect(verificar).toMatch(/uses: actions\/upload-artifact@/);
     expect(verificar).not.toMatch(/id-token/);
   });
 
@@ -282,6 +282,51 @@ describe("publish.yml conserva las verjas de antes de publicar", () => {
     expect(pub.lastIndexOf("npm publish")).toBeLessThan(pub.indexOf('echo "publicado=true" >> "$GITHUB_OUTPUT"'));
     expect(sbom).toMatch(/contents: write/);
     expect(sbom).toMatch(/gh release upload "\$GITHUB_REF_NAME" "paquete\/[^"]*\.cdx\.json"/);
+  });
+});
+
+/**
+ * LAS ACCIONES DE GITHUB, FIJADAS POR SU COMMIT (SUM-05, auditoría del
+ * 15-12-2026). Una etiqueta como `@v4` la puede mover quien controle el
+ * repositorio de la acción, y estos workflows publican paquetes. El comentario
+ * dice a qué versión corresponde: sin él no hay quien sepa si toca subirla.
+ */
+describe("los workflows que publican fijan cada acción por el SHA de su commit", () => {
+  const PUBLICAN = ["publish.yml", "publish-pypi.yml", "publish-postgres.yml"];
+  const usosDe = (fichero: string) =>
+    [...leer(`../.github/workflows/${fichero}`).matchAll(/^\s*(?:- )?uses:\s*(.+)$/gm)].map((m) => m[1]!.trim());
+
+  it.each(PUBLICAN)("%s: 40 cifras hexadecimales y la versión al lado", (fichero) => {
+    const usos = usosDe(fichero);
+    expect(usos.length).toBeGreaterThan(5);
+    for (const uso of usos) expect(uso, `${fichero}: ${uso}`).toMatch(/^[\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
+  });
+
+  it("una misma acción va al mismo commit en los tres", () => {
+    const commits = new Map<string, Set<string>>();
+    for (const uso of PUBLICAN.flatMap(usosDe)) {
+      const [accion, fijada] = uso.split("@") as [string, string];
+      commits.set(accion, (commits.get(accion) ?? new Set()).add(fijada));
+    }
+    for (const [accion, fijadas] of commits) expect([...fijadas], accion).toHaveLength(1);
+  });
+});
+
+/**
+ * LAS CLAVES DE LOS PROVEEDORES, SOLO EN EL PASO QUE LAS USA (SUM-11, auditoría
+ * del 15-12-2026). En el `env` del trabajo las vería también `pnpm install`.
+ */
+describe("experimentos.yml da cada clave solo al paso que hace las llamadas", () => {
+  it("ningún secreto fuera del `env` de un paso que ejecuta su experimento, y los cuatro lo tienen", () => {
+    const texto = sinComentarios(leer("../.github/workflows/experimentos.yml"));
+    const conClave = pasos(texto).filter((p) => p.includes("secrets."));
+    expect(conClave).toHaveLength(4);
+    for (const p of conClave) {
+      expect(p).toMatch(/\n {8}env:\n {10}BVSALA_DEMO_(ANTHROPIC|OPENAI)_API_KEY: \$\{\{ secrets\.\1_API_KEY \}\}\n {8}run: pnpm exec tsx benchmarks\/experimentos\/[a-z-]+\.ts(?:\n|$)/);
+    }
+    // Y no queda ninguno más arriba, en el `env` de un trabajo o del workflow.
+    expect(texto.match(/secrets\./g)).toHaveLength(4);
+    expect(texto).not.toMatch(/^ {0,6}\S.*secrets\./m);
   });
 });
 

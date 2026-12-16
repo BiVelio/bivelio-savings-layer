@@ -19,6 +19,7 @@ import {
   rechazaMuestreo,
   rechazaToolChoiceForzado,
 } from "./anthropic-compat.js";
+import { pedirAlProveedor } from "./redirecciones.js";
 import { sseMessages } from "./sse.js";
 import { MemoriaDeBusquedas, paresDeBusqueda, type BloqueCrudo } from "./busquedas-entre-turnos.js";
 import {
@@ -294,7 +295,7 @@ export class AnthropicProvider implements Provider {
       leer: (json, req) => this.leerMensaje(json as RespuestaAnthropic, req, false, false, false, false),
       solicitar: (ruta, o) => {
         const url = `${base.replace(/\/$/, "")}${rutaRelativa(ruta)}`;
-        return this.fetchImpl(url, {
+        return pedirAlProveedor(this.fetchImpl, url, {
           method: o.method,
           headers: {
             ...(o.json !== undefined ? { "content-type": "application/json" } : {}),
@@ -606,7 +607,7 @@ export class AnthropicProvider implements Provider {
   private async enviar(body: Record<string, unknown>, signal?: AbortSignal): Promise<Response> {
     comprobarSenalDeProvider(signal);
     const base = (this.opts.baseUrl ?? "https://api.anthropic.com/v1").replace(/\/$/, "");
-    return await this.fetchImpl(`${base}/messages`, {
+    return await pedirAlProveedor(this.fetchImpl, `${base}/messages`, {
       method: "POST",
       headers: {
         "content-type": "application/json",

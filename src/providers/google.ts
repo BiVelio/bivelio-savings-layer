@@ -1,6 +1,7 @@
 import { atestiguar, atestiguarOrigen, avisarDelProveedor, declararOrigen, sinContrato } from "./atestado-del-cable.js";
 import { comprobarSenalDeProvider } from "./abort.js";
 import { apiOficialDe, origenDeLaUrl } from "./origen-oficial.js";
+import { pedirAlProveedor } from "./redirecciones.js";
 import { sseMessages } from "./sse.js";
 import { TIER_DIFERIBLE_OPENAI } from "../economics/tier-diferido.js";
 import {
@@ -245,7 +246,7 @@ export class GoogleProvider implements Provider {
   ): Promise<Response> {
     comprobarSenalDeProvider(signal);
     const metodo = stream ? "streamGenerateContent?alt=sse" : "generateContent";
-    return await this.fetchImpl(`${this.base}/models/${encodeURIComponent(model)}:${metodo}`, {
+    return await pedirAlProveedor(this.fetchImpl, `${this.base}/models/${encodeURIComponent(model)}:${metodo}`, {
       method: "POST",
       headers: {
         "content-type": "application/json",

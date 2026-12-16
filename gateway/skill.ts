@@ -11,13 +11,38 @@
  *
  * Diseño: función pura sobre un FS inyectado — el binario solo la llama.
  */
-import { join } from "node:path";
+import { readlinkSync, realpathSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 export interface FsDeSkill {
   existe(ruta: string): boolean;
   leer(ruta: string): string;
   escribir(ruta: string, contenido: string): void;
   crearDir(ruta: string): void;
+  /** Dónde acabaría de verdad una escritura en `ruta` ({@link destinoReal}). */
+  real(ruta: string): string;
+}
+
+/**
+ * Dónde acaba una escritura en `ruta`, siguiendo los enlaces como los sigue
+ * `writeFileSync`: los de sus carpetas y también los ROTOS, que `realpath` da
+ * por inexistentes y por los que una escritura crea el fichero al otro lado.
+ */
+export function destinoReal(ruta: string, saltos = 0): string {
+  if (saltos > 40) throw new Error(`too many symbolic links in ${ruta}`);
+  try {
+    return realpathSync.native(ruta);
+  } catch {
+    if (dirname(ruta) === ruta) return ruta; // la raíz: hay discos virtuales de Windows donde realpath falla siempre
+    const padre = destinoReal(dirname(ruta), saltos + 1);
+    let enlace: string;
+    try {
+      enlace = readlinkSync(ruta);
+    } catch {
+      return join(padre, basename(ruta)); // no existe y no es un enlace: se creará ahí
+    }
+    return destinoReal(resolve(padre, enlace), saltos + 1);
+  }
 }
 
 export interface OpcionesInstalarSkill {
@@ -42,6 +67,54 @@ export interface ResultadoInstalarSkill {
 }
 
 export const NOMBRE_SKILL = "savings-mode";
+
+/**
+ * El proyecto de `cwd`: la carpeta con `.git` más cercana hacia arriba (en un
+ * monorepo, `packages/a/AGENTS.md` puede enlazar al de la raíz) o, sin ella,
+ * `cwd`. El HOME no cuenta: unos dotfiles en git no lo hacen un proyecto entero.
+ */
+function raizDelProyecto(o: OpcionesInstalarSkill): string {
+  const casa = o.fs.real(o.home);
+  for (let d = o.cwd; d !== casa && d !== dirname(d); d = dirname(d)) {
+    if (o.fs.existe(join(d, ".git"))) return d;
+  }
+  return o.cwd;
+}
+
+/**
+ * La ÚNICA puerta de escritura del instalador. GW-9 · con `--project` el destino
+ * lo pone el repositorio, que puede ser ajeno: un `AGENTS.md` (o un `.claude`)
+ * que sea un enlace hacia fuera hacía escribir en un fichero cualquiera del
+ * usuario. Se sigue el enlace antes de escribir y, si sale del proyecto, no se
+ * toca nada. En el HOME los enlaces son del usuario (dotfiles) y se respetan.
+ */
+function escribirSkill(o: OpcionesInstalarSkill, destino: string, contenido: string, mensaje: string): ResultadoInstalarSkill {
+  if (o.proyecto) {
+    let real: string;
+    try {
+      real = o.fs.real(destino);
+    } catch {
+      return {
+        ok: false,
+        destino,
+        mensaje: `[bvsala skill] not writing ${destino}: its symbolic links go round in circles. Nothing was changed. Replace the link with a real file or folder and run this again.`,
+      };
+    }
+    const dentro = relative(o.fs.real(raizDelProyecto(o)), real);
+    if (dentro === ".." || dentro.startsWith(`..${sep}`) || isAbsolute(dentro)) {
+      return {
+        ok: false,
+        destino,
+        mensaje:
+          `[bvsala skill] not writing ${destino}: it goes through a symbolic link that leaves this project, to ${real}. ` +
+          "Nothing was changed. Replace the link with a real file or folder and run this again.",
+      };
+    }
+  }
+  o.fs.crearDir(dirname(destino));
+  o.fs.escribir(destino, contenido);
+  return { ok: true, destino, mensaje };
+}
 
 /** El SKILL.md empaquetado, probando las raíces en orden (repo y npm difieren). */
 export function origenDelSkill(origenes: string[], fs: Pick<FsDeSkill, "existe">): string | null {
@@ -87,9 +160,7 @@ export function instalarAgentsMd(o: OpcionesInstalarSkill): ResultadoInstalarSki
   const destino = join(dir, "AGENTS.md");
 
   if (!o.fs.existe(destino)) {
-    o.fs.crearDir(dir);
-    o.fs.escribir(destino, bloque + "\n");
-    return { ok: true, destino, mensaje: mensajeCodex(destino, "installed") };
+    return escribirSkill(o, destino, bloque + "\n", mensajeCodex(destino, "installed"));
   }
 
   const actual = o.fs.leer(destino);
@@ -98,8 +169,7 @@ export function instalarAgentsMd(o: OpcionesInstalarSkill): ResultadoInstalarSki
 
   if (ini === -1 || fin === -1 || fin < ini) {
     // Sin bloque nuestro: se AÑADE al final; ni un byte ajeno se toca.
-    o.fs.escribir(destino, actual.trimEnd() + "\n\n" + bloque + "\n");
-    return { ok: true, destino, mensaje: mensajeCodex(destino, "appended to the existing AGENTS.md") };
+    return escribirSkill(o, destino, actual.trimEnd() + "\n\n" + bloque + "\n", mensajeCodex(destino, "appended to the existing AGENTS.md"));
   }
 
   const existente = actual.slice(ini, fin + MARCA_FIN.length);
@@ -113,8 +183,7 @@ export function instalarAgentsMd(o: OpcionesInstalarSkill): ResultadoInstalarSki
       mensaje: `[bvsala skill] the savings-mode block in ${destino} has DIFFERENT content — not overwriting it; use --force to update it`,
     };
   }
-  o.fs.escribir(destino, actual.slice(0, ini) + bloque + actual.slice(fin + MARCA_FIN.length));
-  return { ok: true, destino, mensaje: mensajeCodex(destino, "block updated") };
+  return escribirSkill(o, destino, actual.slice(0, ini) + bloque + actual.slice(fin + MARCA_FIN.length), mensajeCodex(destino, "block updated"));
 }
 
 function mensajeCodex(destino: string, que: string): string {
@@ -150,14 +219,12 @@ export function instalarSkill(o: OpcionesInstalarSkill): ResultadoInstalarSkill 
     };
   }
 
-  o.fs.crearDir(dir);
-  o.fs.escribir(destino, contenido);
-  return {
-    ok: true,
+  return escribirSkill(
+    o,
     destino,
-    mensaje:
-      `[bvsala skill] installed: ${destino}\n` +
+    contenido,
+    `[bvsala skill] installed: ${destino}\n` +
       `[bvsala skill] start (or restart) Claude Code and ask for "savings mode" — or let it activate on its own when you mention limits.\n` +
       `[bvsala skill] to measure its real effect: work a few days with it and a few without, under \`bvsala claude\`, and compare the cost of each request (BVSALA_GATEWAY_LOG=1 logs it), or the dashboard if you use UnTwice Cloud.`,
-  };
+  );
 }
