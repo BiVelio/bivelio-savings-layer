@@ -339,7 +339,8 @@ async function revocarLicenciasDeLaSuscripcion(
     .filter((l) => l.plan !== "measure")
     .map((l) => l.id)
     .filter((x): x is string => Boolean(x));
-  for (const jti of ids) await revokeLicense(admin, jti, motivo);
+  // La fila del ledger lleva `orgId`: la lectura de arriba filtra por `org_id`.
+  for (const jti of ids) await revokeLicense(admin, jti, motivo, orgId);
   return ids;
 }
 
@@ -481,7 +482,8 @@ async function retirarLaMedirQueTapa(
   const queCobran = new Set(vivas.filter(cobra).map((v) => v.id));
   const dePago = licencias.find((l) => l.plan !== "measure" && l.subscriptionId !== null && queCobran.has(l.subscriptionId));
   if (!dePago) return null;
-  await revokeLicense(admin, vigente.id, "superseded by paid license");
+  // `vigente` sale de `licenciasVivasDeLaOrg(admin, orgId)`: es de `orgId`.
+  await revokeLicense(admin, vigente.id, "superseded by paid license", orgId);
   await audit(admin, orgId, eventId, "medir_retirada_por_pago", { motivo, jti: vigente.id, licenciaDePago: dePago.id });
   return vigente.id;
 }
@@ -551,7 +553,8 @@ async function sostenerALaSuperviviente(
   const vivasAlConfirmar = await otrasSuscripcionesVivas(admin, orgId, stripeSubIdCancelada);
   let retirada = false;
   if (emitida && !vivasAlConfirmar.some((v) => v.id === superviviente?.id)) {
-    await revokeLicense(admin, emitida, "subscription canceled");
+    // `emitida` la acaba de emitir `issueLicense` para `orgId`.
+    await revokeLicense(admin, emitida, "subscription canceled", orgId);
     retirada = true;
   }
   if (vivasAlConfirmar.length === 0) {

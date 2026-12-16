@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
-import { revokeLicense } from "@/lib/license/issue";
+import { orgIdDeLaLicencia, revokeLicense } from "@/lib/license/issue";
 
 /**
  * Admin revoke — records a jti in the append-only revocation ledger so the SDK's
@@ -58,7 +58,15 @@ export async function POST(req: Request): Promise<NextResponse> {
     // Una revocación manual (fraude, chargeback, token filtrado) solo la
     // aplicaba el poller del SDK del cliente, que es parcheable.
     // revokeLicense hace ledger PRIMERO (fail-closed) y después la fila.
-    await revokeLicense(supabase, body.jti, body.reason ?? "admin revoke");
+    //
+    // LA ORGANIZACIÓN DE LA FILA DEL LEDGER (16-12-2026). Esta ruta solo recibe
+    // el jti, así que la busca en `licenses` antes de revocar. Esa lectura NUNCA
+    // frena la revocación: si falla, lanza o tarda más de
+    // ESPERA_ORG_DE_LA_LICENCIA_MS, da `null` y se revoca igual, sin organización.
+    // No se acepta un org_id en el cuerpo: el operador no tiene por qué saberlo,
+    // y la fuente de verdad es la fila de la licencia.
+    const orgId = await orgIdDeLaLicencia(supabase, body.jti);
+    await revokeLicense(supabase, body.jti, body.reason ?? "admin revoke", orgId);
   } catch (err) {
     console.error("[license/revoke] insert error:", err);
     return NextResponse.json({ error: "could not record revocation" }, { status: 500 });

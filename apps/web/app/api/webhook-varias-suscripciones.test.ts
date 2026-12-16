@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ESTADOS_CON_PLAN } from "@/lib/billing/plan-de-la-org";
 import { ganaLaEscritura } from "@/lib/stripe/guardia-orden";
@@ -273,15 +273,16 @@ const revocar = vi.fn(async (_a: unknown, orgId: string, _motivo: string, opts: 
   }
   return ids;
 });
-/** `revokeLicense` (una sola, libro + fila): la que usa el `deleted` cuando la org tiene otra viva. */
-const revocarUna = vi.fn(async (_a: unknown, jti: string, _motivo: string) => {
+/** `revokeLicense` (una sola, libro + fila): la que usa el `deleted` cuando la org tiene otra viva.
+ *  El 4.º argumento es la org que va a la fila del ledger (16-12-2026). */
+const revocarUna = vi.fn(async (_a: unknown, jti: string, _motivo: string, _orgId: string | null) => {
   await pasarPorPausa(`revocar:${jti}`);
   const l = db.licenses!.find((x) => x.id === jti);
   if (l) l.revoked = true;
 });
 vi.mock("@/lib/license/issue", () => ({
   issueLicense: (...a: unknown[]) => emitir(...(a as Parameters<typeof emitir>)),
-  revokeLicense: (...a: unknown[]) => revocarUna(...(a as [unknown, string, string])),
+  revokeLicense: (...a: unknown[]) => revocarUna(...(a as [unknown, string, string, string | null])),
   supersedeLicense: async (_a: unknown, jti: string) => {
     const l = db.licenses!.find((x) => x.id === jti);
     if (l) l.superseded_at = "ya";
@@ -389,6 +390,20 @@ beforeEach(() => {
   construirEvento.mockReset();
 });
 
+/**
+ * LA FILA DEL LEDGER LLEVA LA ORGANIZACIÓN (16-12-2026), en TODOS los escenarios:
+ * cada revocación suelta del webhook (`revokeLicense`) pasa la org de la propia
+ * licencia, y cada corte por org (`revokeAllLicenses`) la de la org. Sin ella,
+ * `bvsala.revocations.org_id` quedaba nulo en todas las filas.
+ */
+afterEach(() => {
+  for (const c of revocarUna.mock.calls) {
+    const suya = (licencia(c[1])?.org_id as string | undefined) ?? ORG;
+    expect(c[3], `revokeLicense(${c[1]}) sin la org de su licencia`).toBe(suya);
+  }
+  for (const c of revocar.mock.calls) expect(c[1], "revokeAllLicenses sin la org").toBe(ORG);
+});
+
 describe("varias suscripciones · customer.subscription.deleted del Pro viejo", () => {
   it("⛔ llega DESPUÉS de comprar Team: la org sigue en pro, se revoca SOLO la licencia del Pro y no vuelve a Medir", async () => {
     sembrarProQueDejoDePagar("unpaid");
@@ -404,6 +419,8 @@ describe("varias suscripciones · customer.subscription.deleted del Pro viejo", 
     expect(licenciasDeTeam().every((l) => l.revoked === false)).toBe(true);
     // La del Pro cancelado sí se corta (libro + fila, por revokeLicense).
     expect(revocarUna.mock.calls.map((c) => c[1])).toEqual(["lic-pro"]);
+    // …con la org de la licencia para la fila del ledger.
+    expect(revocarUna.mock.calls.map((c) => c[3])).toEqual([ORG]);
     expect(licencia("lic-pro")!.revoked).toBe(true);
     expect(db.licenses!.some((l) => l.plan === "measure")).toBe(false);
     // La fila del Pro sí queda cancelada: lo que se protege es la org, no la suscripción muerta.
@@ -516,6 +533,8 @@ describe("una sola suscripción viva: EXACTAMENTE como hoy", () => {
     // Solo las candidatas elegidas antes de la lectura que decide el corte (aquí, la
     // del Pro) y las de la propia suscripción cancelada.
     expect((revocar.mock.calls[0] as unknown[])[3]).toEqual({ conservarMedir: true, soloEstas: ["lic-pro"], tambienLasDe: "fila-pro" });
+    // La org del corte: revokeAllLicenses la pasa a cada fila del ledger.
+    expect(revocar.mock.calls[0]![1]).toBe(ORG);
     expect(db.licenses!.find((l) => l.id === "lic-pro")!.revoked).toBe(true);
     expect(volverAMedir).toHaveBeenCalledTimes(1);
     expect(auditado("sub_deleted")).toHaveLength(1);
@@ -1028,6 +1047,8 @@ describe("⛔ carrera: el `deleted` del Pro y el `updated` de Team (incomplete �
     const medirDelCorte = db.licenses!.find((l) => l.plan === "measure")!;
     expect(medirDelCorte.revoked).toBe(true);
     expect(revocarUna.mock.calls.map((c) => c[1])).toEqual([medirDelCorte.id]);
+    // La Medir retirada se anota en el ledger con su org.
+    expect(revocarUna.mock.calls.map((c) => [c[2], c[3]])).toEqual([["superseded by paid license", ORG]]);
     expect(auditado("medir_retirada_por_pago")).toHaveLength(1);
     expect(auditado("sub_deleted_carrera")[0]!.detail).toMatchObject({
       medirRetirada: medirDelCorte.id,
@@ -1162,6 +1183,10 @@ describe("⛔ las dos canceladas a la vez y la licencia de la superviviente", ()
     expect(laVigente()?.plan).toBe("measure");
     expect(auditado("sub_deleted_otra_viva")[0]!.detail).toMatchObject({ licenciaSuperviviente: true });
     expect(auditado("sub_deleted_otra_viva")[0]!.detail).toHaveProperty("licenciaRetirada");
+    // La licencia de la superviviente, retirada al confirmar, va al ledger con su org.
+    const retirada = (auditado("sub_deleted_otra_viva")[0]!.detail as { licenciaRetirada: string }).licenciaRetirada;
+    const suRevocacion = revocarUna.mock.calls.filter((c) => c[1] === retirada);
+    expect(suRevocacion.map((c) => [c[2], c[3]])).toEqual([["subscription canceled", ORG]]);
   });
 });
 
