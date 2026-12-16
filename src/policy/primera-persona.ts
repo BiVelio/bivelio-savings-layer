@@ -523,7 +523,7 @@ function sinTablasUnicode(fuente: string): string {
  */
 const PALABRA_DESMEDIDA = new RegExp(`([a-z${PROPIAS}ª0-9²'-]{60})[a-z${PROPIAS}ª0-9²'-]+`, "g");
 
-/** Se construyen con la primera petición, no al importar: `bvsala --version` no las usa. */
+/** Se construyen al crear la primera capa (`prepararPolitica`) o, si no, con la primera petición; nunca al importar: `bvsala --version` no las usa. */
 let idiomas: readonly RegExp[] | undefined;
 
 /**
@@ -544,6 +544,11 @@ function plegar(normalizado: string): string {
     .replace(OTRA_LETRA, "ª")
     .replace(OTRA_CIFRA, "²")
     .replace(PALABRA_DESMEDIDA, "$1");
+}
+
+/** ¿Están ya compiladas? Para las pruebas: crear una capa las compila, importar el paquete no. */
+export function reglasCompiladas(): boolean {
+  return idiomas !== undefined;
 }
 
 /** ¿Pregunta este texto, ya pasado por `normalizeText`, por lo propio de quien escribe? */

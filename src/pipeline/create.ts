@@ -29,6 +29,7 @@ import {
 import type { SumideroDeVerificacion } from "../verification/comprobador.js";
 import { EmisorDeVerificacion } from "../verification/emisor.js";
 import type { ConfiguracionDesdeElFuente, SavingsLayerConfig } from "./config.js";
+import { prepararPolitica } from "../policy/policy.js";
 
 declare const __BV_SALA_ALLOW_DEV_OPEN__: boolean | undefined;
 
@@ -487,6 +488,9 @@ export function createSavingsLayer(
       ? { toolOutputCompaction: config.toolOutputCompaction }
       : {}),
   });
+
+  // Las reglas de la política se compilan aquí, no en la primera petición (ver prepararPolitica).
+  prepararPolitica();
 
   return {
     batches,

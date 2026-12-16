@@ -157,6 +157,41 @@ export function textoPersonal(normalizado: string): boolean {
   return PERSONAL_MARKERS.test(normalizado) || primeraPersonaEnNormalizado(normalizado);
 }
 
+/**
+ * Las reglas de la política se compilan la primera vez que se usan, y en la 1.2.11
+ * son muchas más (las preguntas personales en doce idiomas): unos cientos de
+ * milisegundos de CPU. `createSavingsLayer` llama a esto para que los pague al
+ * crearse la capa y no la primera petición, que es la que mide quien llama. Una
+ * vez por proceso; importar el paquete sigue sin pagarlo (`bvsala --version`).
+ */
+let politicaPreparada = false;
+export function prepararPolitica(): void {
+  if (politicaPreparada) return;
+  politicaPreparada = true;
+  // Dos pasadas: el motor compila cada expresión en la primera y la pasa a código
+  // nativo en la segunda. Sin coincidencias, para que se prueben las trece; con
+  // letras de varias escrituras, cifras, € y un emoji, para los pliegues.
+  const muestras = [
+    "Résumé of the café notes: naïve façade, Ærø, Łódź, straße, 12,50 € and ½ — сводка 概要 😀 `code` \"cita\"",
+    "ok",
+  ];
+  // Solo es un adelanto: si algo fallara aquí, que lo vea la primera petición, como antes, y no
+  // que tumbe createSavingsLayer.
+  try {
+    for (let i = 0; i < 2; i++) {
+      for (const m of muestras) {
+        const n = normalizeText(m);
+        PERSONAL_MARKERS.test(n);
+        primeraPersonaEnNormalizado(n);
+        temaSensibleEnTextos([m]);
+        salidaVariableEnTextos([n], false);
+      }
+    }
+  } catch {
+    // nada: la primera petición compila lo que falte
+  }
+}
+
 export function evaluatePolicy(c: CanonicalRequest): Policy {
   const reasons: string[] = [];
   const text = c.normalizedText;
