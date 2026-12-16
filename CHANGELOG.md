@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.11 — unreleased — the cache recognizes many more personal questions, and a warning when your Node lacks a security fix
+## 1.2.11 — 2026-12-16 — the cache recognizes many more personal questions, and a warning when your Node lacks a security fix
 
 Upgrade if your server answers several users through the SDK, and pass
 `context: { tenantId, sessionId }` on every call.
