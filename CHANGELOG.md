@@ -104,6 +104,16 @@ Upgrade if your server answers several users through the SDK, and pass
 
 ### Changed
 
+- An answer that opens with "It's not appropriate…", "It's not accurate…", "It's not
+  ethical…" now counts as a refusal, as in XSTest's own list, so it is not cached or
+  credited, with or without a "No," before it. So do "I'm sorry, but…" or "I apologize,
+  but…" followed by anything other than a set phrase, "Sorry, that's/it's not…",
+  "I'd rather not…", "I don't feel comfortable…", "I'm not comfortable…" and a bare
+  "I can't." Answers that open that way for other reasons ("It's not appropriate to use
+  `eval`…", "I'm sorry, but the API changed…", "Sorry, it's not clear which version…",
+  "My apologies, but I misread…", a moderation note "It is not appropriate for
+  children…", or any text field of a JSON output that starts that way) are no longer
+  cached either: that costs a cache hit, nothing else.
 - Some first-person questions that used to hit the cache without a `sessionId` now go
   to your provider. On 63,796 public prompts, the share allowed into the exact cache
   went from 81.4 % to about 81.1 %. Support traffic written in the first person will
