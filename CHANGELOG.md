@@ -16,8 +16,9 @@ Upgrade if your server answers several users through the SDK, and pass
   the exact cache and in-flight deduplication, and they never use the semantic cache
   or SDK elision. Questions with the same answer for everyone ("How do I reset a
   password?", "Can I pay with PayPal?", "Why am I getting a 404?") are still cached.
-- **Answers stored by earlier versions.** The exact-cache key does not change, so the
-  rest of your cache stays valid. Entries that 1.2.10 or earlier stored for a question
+- **Answers stored by earlier versions.** The exact-cache key does not change (except
+  for a text with more than 30 combining accents in a row), so the rest of your cache
+  stays valid. Entries that 1.2.10 or earlier stored for a question
   now recognized as personal are no longer read, and expire with their TTL (24 hours
   by default). The semantic cache ignores a stored answer to a personal question that
   has no owner (`skipReason: "personal_without_owner"` in the trace). During a rolling

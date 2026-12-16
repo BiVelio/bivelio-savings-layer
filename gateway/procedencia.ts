@@ -107,8 +107,16 @@ export function procedenciaAjena(metodo: string | undefined, cabeceras: Incoming
   const hostAjeno = host !== undefined && hostPublico(host);
 
   let quien: string | null = null;
-  if (origen !== undefined && paginaAjena(origen)) {
-    quien = origen === "null" ? 'a web page without an address ("Origin: null")' : `the web page ${leerUrl(origen)?.origin ?? "in an unreadable Origin"}`;
+  // Un fichero abierto del disco en Safari manda `Origin: file://` (no `null`) en un sendBeacon o un
+  // formulario: `no-cors` es eso, un envío a ciegas de una página. Una app de escritorio pide con `cors`.
+  const ficheroACiegas = origen?.toLowerCase() === "file://" && cabeceras["sec-fetch-mode"] === "no-cors";
+  if (origen !== undefined && (paginaAjena(origen) || ficheroACiegas)) {
+    quien =
+      origen === "null"
+        ? 'a web page without an address ("Origin: null")'
+        : ficheroACiegas
+          ? 'a web page opened from disk ("Origin: file://")'
+          : `the web page ${leerUrl(origen)?.origin ?? "in an unreadable Origin"}`;
   } else if (
     origen === undefined && sitio === "cross-site" && cabeceras["sec-fetch-dest"] !== "document" && cabeceras["sec-fetch-mode"] !== "cors"
   ) {

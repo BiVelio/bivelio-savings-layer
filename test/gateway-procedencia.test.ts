@@ -76,6 +76,7 @@ describe("una web ajena recibe un 403 y nada llega al proveedor", () => {
     ["rebinding con una clave inventada", { ...CLAVE, host: "evil.example:8402", origin: "http://evil.example:8402" }],
     ["rebinding con dos subdominios: la página en uno, el gateway en el otro", { ...CLAVE, host: "b.evil.example:8402", origin: "http://a.evil.example:8402" }],
     ["lo mismo con puntos finales y mayúsculas", { ...CLAVE, host: "B.evil.example.:8402", origin: "HTTP://a.evil.example" }],
+    ["un sendBeacon de Safari desde un fichero abierto del disco", { ...SIMPLE, origin: "file://", "sec-fetch-site": "cross-site", "sec-fetch-mode": "no-cors" }],
     ["rebinding con una clave inventada y el Origin callado", { ...CLAVE, host: "evil.example:8402", origin: "null" }],
   ])("⛔ %s", async (_, cabeceras, metodo) => {
     const gw = await montar();
