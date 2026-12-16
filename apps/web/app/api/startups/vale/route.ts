@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { locales } from "@/i18n/config";
+import { procedenciaDe } from "@/lib/api/origen";
 import {
   STARTUPS,
   correoDelDominio,
@@ -51,7 +52,8 @@ export async function GET(): Promise<NextResponse> {
 export { GET as PUT, GET as PATCH, GET as DELETE };
 
 export async function POST(req: Request): Promise<NextResponse> {
-  if (!startupsEncendido()) return NO_EXISTE();
+  // Desde otra web, lo mismo que para quien no es emisor: aquí no hay nada.
+  if (!startupsEncendido() || procedenciaDe(req) === "ajena") return NO_EXISTE();
 
   const supabase = await createClient();
   const {

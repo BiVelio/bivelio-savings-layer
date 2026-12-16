@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { rechazoSiEsDeOtraWeb } from "@/lib/api/origen";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe/client";
@@ -64,6 +65,9 @@ const MENSAJE_YA_SUSCRITO =
   "This account already has an active subscription. Use “Manage plan” to change seats or billing.";
 
 export async function POST(req: Request): Promise<NextResponse> {
+  const ajena = rechazoSiEsDeOtraWeb(req);
+  if (ajena) return ajena;
+
   if (!billingFullyConfigured) {
     return NextResponse.json({ error: "Billing isn't configured yet." }, { status: 501 });
   }

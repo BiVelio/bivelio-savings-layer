@@ -57,7 +57,7 @@ class WebSocketDePega {
 const SIN_REALTIME = { transport: WebSocketDePega as unknown as WebSocketLikeConstructor };
 
 /** Un cliente de servidor con las cookies que manda el navegador y las opciones que se le den. */
-function clienteCon(cookies: { name: string; value: string }[], opciones: { cookieOptions?: { name: string } }) {
+function clienteCon(cookies: { name: string; value: string }[], opciones: ReturnType<typeof opcionesDeCookie>) {
   return createServerClient(`https://${REF}.supabase.co`, "anon-de-prueba", {
     ...opciones,
     realtime: SIN_REALTIME,
@@ -135,9 +135,9 @@ describe("cookie de sesión — encendido", () => {
 
   it("los cuatro clientes de la app pasan por opcionesDeCookie (si uno no, leería otra cookie)", () => {
     const leer = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
-    expect(leer("./client.ts")).toContain("opcionesDeCookie(COOKIE_DE_SESION)");
-    expect(leer("./server.ts").match(/\.\.\.opcionesDeCookie\(\)/g)).toHaveLength(2);
-    expect(leer("./middleware.ts")).toContain("...opcionesDeCookie()");
+    expect(leer("./client.ts")).toContain("opcionesDeCookie(COOKIE_DE_SESION, ");
+    expect(leer("./server.ts").match(/\.\.\.opcionesDeCookie\(/g)).toHaveLength(2);
+    expect(leer("./middleware.ts")).toContain("...opcionesDeCookie(");
   });
 
   it("no hay otro createServerClient/createBrowserClient en la app fuera de lib/supabase", () => {

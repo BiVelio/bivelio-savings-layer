@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { rechazoSiEsDeOtraWeb } from "@/lib/api/origen";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { contextoDeLaOrg } from "@/lib/org/guardia";
@@ -27,6 +28,9 @@ export const dynamic = "force-dynamic";
 const MAX = 80;
 
 export async function PATCH(req: Request): Promise<NextResponse> {
+  const ajena = rechazoSiEsDeOtraWeb(req);
+  if (ajena) return ajena;
+
   const supabase = await createClient();
   const {
     data: { user },

@@ -2035,6 +2035,7 @@
     "yaAceptada": "Cette invitation a déjà été utilisée.",
     "otroCorreo": "Cette invitation concerne une autre adresse e-mail. Connectez-vous avec le compte auquel elle a été envoyée.",
     "yaEnOtra": "Vous appartenez déjà à une autre organisation. Demandez d'en être retiré d'abord, ou utilisez un autre compte.",
+    "sinVerificar": "Confirmez d'abord votre adresse e-mail avec le lien envoyé à la création de votre compte. Rouvrez ensuite cette invitation.",
     "invitadoA": "Vous êtes invité à rejoindre <b>{org}</b>.",
     "creaTuClave": "Créez un mot de passe pour entrer. Votre compte est créé avec cette adresse.",
     "tuCorreo": "Votre e-mail",

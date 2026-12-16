@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { rechazoSiEsDeOtraWeb } from "@/lib/api/origen";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { contextoDeLaOrg } from "@/lib/org/guardia";
@@ -88,6 +89,9 @@ export async function GET(): Promise<NextResponse> {
 
 /** POST — invitar. Reinvitar a la misma dirección REEMPLAZA la invitación viva. */
 export async function POST(req: Request): Promise<NextResponse> {
+  const ajena = rechazoSiEsDeOtraWeb(req);
+  if (ajena) return ajena;
+
   const user = await sesion();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
 
@@ -249,6 +253,9 @@ export async function POST(req: Request): Promise<NextResponse> {
 
 /** DELETE — revocar una invitación pendiente. */
 export async function DELETE(req: Request): Promise<NextResponse> {
+  const ajena = rechazoSiEsDeOtraWeb(req);
+  if (ajena) return ajena;
+
   const user = await sesion();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
 

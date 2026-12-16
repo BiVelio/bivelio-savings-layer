@@ -13,10 +13,12 @@ import { COOKIE_DE_SESION, SUPABASE_ANON_KEY, SUPABASE_URL, opcionesDeCookie } f
  * cargado (la cabecera pública, ver `aviso-del-cliente.ts`).
  */
 export function createClient() {
-  // Sin cookie propia (hoy) se llama exactamente como antes, sin opciones.
-  const cliente = COOKIE_DE_SESION
-    ? createBrowserClient(SUPABASE_URL, SUPABASE_ANON_KEY, opcionesDeCookie(COOKIE_DE_SESION))
-    : createBrowserClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const cliente = createBrowserClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY,
+    // Con `Secure` cuando la página va por HTTPS (ver env.ts).
+    opcionesDeCookie(COOKIE_DE_SESION, window.location.protocol === "https:"),
+  );
   avisarDeCliente(cliente);
   return cliente;
 }

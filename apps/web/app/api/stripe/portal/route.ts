@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { defaultLocale, locales, type Locale } from "@/i18n/config";
+import { rechazoSiEsDeOtraWeb } from "@/lib/api/origen";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resolverOrgSiExiste } from "@/lib/org/resolver";
@@ -29,6 +30,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request): Promise<NextResponse> {
+  const ajena = rechazoSiEsDeOtraWeb(req);
+  if (ajena) return ajena;
+
   if (!billingFullyConfigured) {
     return NextResponse.json({ error: "Billing isn't configured yet." }, { status: 501 });
   }

@@ -2035,6 +2035,7 @@
     "yaAceptada": "Deze uitnodiging is al gebruikt.",
     "otroCorreo": "Deze uitnodiging is voor een ander e-mailadres. Meld u aan met het account waaraan hij is verstuurd.",
     "yaEnOtra": "U hoort al bij een andere organisatie. Vraag eerst om daar verwijderd te worden, of gebruik een ander account.",
+    "sinVerificar": "Bevestig eerst uw e-mailadres via de link die we u stuurden toen u het account aanmaakte. Open daarna deze uitnodiging opnieuw.",
     "invitadoA": "U bent uitgenodigd om lid te worden van <b>{org}</b>.",
     "creaTuClave": "Maak een wachtwoord aan om in te loggen. Uw account wordt met dit adres aangemaakt.",
     "tuCorreo": "Uw e-mail",

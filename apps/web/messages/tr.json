@@ -2035,6 +2035,7 @@
     "yaAceptada": "Bu davet daha önce kullanılmış.",
     "otroCorreo": "Bu davet başka bir e-posta adresi için. Davetin gönderildiği hesapla oturum açın.",
     "yaEnOtra": "Zaten başka bir kuruluşa aitsiniz. Önce oradan çıkarılmanızı isteyin veya farklı bir hesap kullanın.",
+    "sinVerificar": "Önce, hesabınızı oluştururken gönderdiğimiz bağlantıyla e-posta adresinizi doğrulayın. Ardından bu daveti yeniden açın.",
     "invitadoA": "<b>{org}</b> kuruluşuna katılmaya davet edildiniz.",
     "creaTuClave": "Girmek için bir şifre oluşturun. Hesabınız bu adresle oluşturulur.",
     "tuCorreo": "E-postanız",

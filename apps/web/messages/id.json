@@ -2035,6 +2035,7 @@
     "yaAceptada": "Undangan ini sudah digunakan.",
     "otroCorreo": "Undangan ini untuk alamat email lain. Masuk dengan akun yang menerimanya.",
     "yaEnOtra": "Anda sudah tergabung dalam organisasi lain. Mintalah dikeluarkan dari sana dulu, atau gunakan akun lain.",
+    "sinVerificar": "Konfirmasi alamat email Anda terlebih dahulu lewat tautan yang kami kirim saat Anda membuat akun. Setelah itu, buka kembali undangan ini.",
     "invitadoA": "Anda diundang bergabung dengan <b>{org}</b>.",
     "creaTuClave": "Buat kata sandi untuk masuk. Akun Anda dibuat dengan alamat ini.",
     "tuCorreo": "Email Anda",

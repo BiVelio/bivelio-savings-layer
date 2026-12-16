@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { rechazoSiEsDeOtraWeb } from "@/lib/api/origen";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { contextoDeLaOrg } from "@/lib/org/guardia";
@@ -78,6 +79,9 @@ export async function GET(): Promise<NextResponse> {
 
 /** PATCH — cambiar el rol de alguien. */
 export async function PATCH(req: Request): Promise<NextResponse> {
+  const ajena = rechazoSiEsDeOtraWeb(req);
+  if (ajena) return ajena;
+
   const user = await sesion();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
 
@@ -143,6 +147,9 @@ export async function PATCH(req: Request): Promise<NextResponse> {
 
 /** DELETE — sacar a alguien de la organización. */
 export async function DELETE(req: Request): Promise<NextResponse> {
+  const ajena = rechazoSiEsDeOtraWeb(req);
+  if (ajena) return ajena;
+
   const user = await sesion();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
 

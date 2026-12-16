@@ -2035,6 +2035,7 @@
     "yaAceptada": "Lời mời này đã được sử dụng.",
     "otroCorreo": "Lời mời này dành cho một địa chỉ email khác. Hãy đăng nhập bằng tài khoản đã nhận lời mời.",
     "yaEnOtra": "Quý vị đã thuộc về một tổ chức khác. Hãy yêu cầu được xóa khỏi tổ chức đó trước, hoặc dùng tài khoản khác.",
+    "sinVerificar": "Trước tiên, hãy xác nhận địa chỉ email bằng liên kết chúng tôi đã gửi khi quý vị tạo tài khoản. Sau đó, hãy mở lại lời mời này.",
     "invitadoA": "Quý vị được mời tham gia <b>{org}</b>.",
     "creaTuClave": "Hãy tạo mật khẩu để vào. Tài khoản của quý vị được tạo với địa chỉ này.",
     "tuCorreo": "Email của quý vị",

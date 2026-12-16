@@ -59,8 +59,20 @@ export const COOKIE_DE_SESION = nombreDeCookieDeSesion(process.env.NEXT_PUBLIC_B
 
 /**
  * Lo que se añade a las opciones de cada cliente de `@supabase/ssr`. Sin nombre
- * propio es un objeto VACÍO: las opciones quedan byte a byte como antes.
+ * propio y sin `segura` es un objeto VACÍO: las opciones de la librería.
+ *
+ * `segura` (APP-07, auditoría del 15-12-2026): la cookie lleva `Secure`, que la
+ * librería no pone, y el navegador no la manda nunca por HTTP. La piden los
+ * clientes que la ESCRIBEN, y solo si la página va por HTTPS: en
+ * http://localhost Safari descarta una cookie `Secure` y no se podría entrar.
+ * Nada más cambia (nombre, dominio, ruta, duración y SameSite son los de
+ * siempre), así que la sesión que ya hay vale y se queda con `Secure` la
+ * siguiente vez que se escribe.
  */
-export function opcionesDeCookie(nombre: string | undefined = COOKIE_DE_SESION): { cookieOptions?: { name: string } } {
-  return nombre ? { cookieOptions: { name: nombre } } : {};
+export function opcionesDeCookie(
+  nombre: string | undefined = COOKIE_DE_SESION,
+  segura = false,
+): { cookieOptions?: { name?: string; secure?: true } } {
+  if (!nombre && !segura) return {};
+  return { cookieOptions: { ...(nombre ? { name: nombre } : {}), ...(segura ? { secure: true as const } : {}) } };
 }
