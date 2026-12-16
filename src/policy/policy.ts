@@ -175,14 +175,20 @@ export function prepararPolitica(): void {
     "Résumé of the café notes: naïve façade, Ærø, Łódź, straße, 12,50 € and ½ — сводка 概要 😀 `code` \"cita\"",
     "ok",
   ];
-  for (let i = 0; i < 2; i++) {
-    for (const m of muestras) {
-      const n = normalizeText(m);
-      PERSONAL_MARKERS.test(n);
-      primeraPersonaEnNormalizado(n);
-      temaSensibleEnTextos([m]);
-      salidaVariableEnTextos([n], false);
+  // Solo es un adelanto: si algo fallara aquí, que lo vea la primera petición, como antes, y no
+  // que tumbe createSavingsLayer.
+  try {
+    for (let i = 0; i < 2; i++) {
+      for (const m of muestras) {
+        const n = normalizeText(m);
+        PERSONAL_MARKERS.test(n);
+        primeraPersonaEnNormalizado(n);
+        temaSensibleEnTextos([m]);
+        salidaVariableEnTextos([n], false);
+      }
     }
+  } catch {
+    // nada: la primera petición compila lo que falte
   }
 }
 
