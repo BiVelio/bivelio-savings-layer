@@ -78,6 +78,9 @@ export interface AvisoVersion {
   sinDeclarar: number;
   sinPalanca: number;
   minima: string;
+  /** Alguna desactualizada o sin declarar declara una versión anterior a la 0.5.0
+   *  (`pideGuiaMigrar05`): el aviso pinta la nota de la guía. Las «al día» no cuentan. */
+  migrar05: boolean;
 }
 
 /** Estado de la versión de UN asiento, para el chip de la tarjeta. No dice nada del dinero. */
@@ -85,6 +88,46 @@ export function estadoVersion(a: Pick<AsientoVisto, "versionMin" | "sinVersion7d
   if (a.versionMin === null || a.sinVersion7d) return "desconocida";
   if (!parsearVersion(a.versionMin)) return "desconocida";
   return compararVersiones(a.versionMin, minima) < 0 ? "desactualizada" : "alDia";
+}
+
+/**
+ * LA NOTA DE LA GUÍA DE MIGRACIÓN, SOLO CUANDO TOCA (16-12-2026). Los tres
+ * avisos de «actualiza» pintaban siempre `AvisoMigrar05` («¿Actualizas desde
+ * una versión anterior a la 0.5? …»); con el paquete en la 1.2 distraía a quien
+ * ya está en la 0.5 o después. Ahora cada decisión devuelve `migrar05`, y es
+ * `true` solo si ALGUNA de las máquinas de las que habla ESE aviso declara una
+ * versión anterior a la 0.5.0: quien la actualice cruza los cambios rompientes.
+ * Qué máquinas son «las del aviso» lo dice cada decisión (abajo).
+ *
+ *   · Decide `versionMin`, el mismo campo que el chip y las tres decisiones: si
+ *     en la máquina conviven una réplica 0.4 y una 1.2, la 0.4 es la que cruza.
+ *     Basta con que la declare, aunque la máquina mande además registros sin
+ *     versión (`sinVersion7d`).
+ *   · Sin versión, o con una que no casa: no. Lo que no se sabe no se afirma
+ *     (la misma regla que `decidirAvisoReferencia`): una máquina sin versión no
+ *     se puede mostrar anterior a la 0.5.
+ *   · El prefijo no cuenta: `gateway/0.4.x` y `sdk/0.4.x` avisan igual (los dos
+ *     son @bivelio/savings-layer). Una versión sin prefijo, que el canal nunca
+ *     sella (`VERSION_PATTERN`, lib/metering/version.ts), se compara igual, como
+ *     en `estadoVersion`.
+ *   · Una preliminar DE LA 0.5.0 (`0.5.0-rc.1`, `0.5.0-beta`) NO avisa: la
+ *     0.5.0-rc.1 (#434) ya traía los cambios rompientes (fuera lo deprecado,
+ *     `finishReason` cerrado, CLI solo en inglés), así que quien la corre ya los
+ *     cruzó. Es lo que hace `compararVersiones`, que ignora el sufijo; al revés
+ *     que en `admiteReferencia`, donde la preliminar de la mínima es el lado
+ *     inseguro. Una preliminar anterior (`0.4.35-rc.1`) sí avisa.
+ */
+export const VERSION_CAMBIOS_ROMPIENTES = "0.5.0";
+
+/** ¿Declara esta versión un proceso anterior a la 0.5.0? Sin versión, o una que no casa: no. */
+export function anteriorA05(version: string | null | undefined): boolean {
+  if (!version || !parsearVersion(version)) return false;
+  return compararVersiones(version, VERSION_CAMBIOS_ROMPIENTES) < 0;
+}
+
+/** ¿Pinta el aviso la nota de la guía? Sí si alguna de SUS máquinas declara una versión anterior a la 0.5.0. */
+export function pideGuiaMigrar05(asientos: readonly Pick<AsientoVisto, "versionMin">[]): boolean {
+  return asientos.some((a) => anteriorA05(a.versionMin));
 }
 
 export function decidirAvisoVersion(
@@ -110,20 +153,35 @@ export function decidirAvisoVersion(
   let desactualizadas = 0;
   let sinDeclarar = 0;
   let sinPalanca = 0;
+  // La nota de la guía mira solo las máquinas a las que este aviso manda
+  // actualizar («actualízalo») o de las que no puede responder (sin declarar).
+  // A las de `sinPalanca` les dice que están al día y no les pide actualizar:
+  // su versión no enciende la nota aunque sea una 0.4.
+  const aActualizar: AsientoVisto[] = [];
   for (const a of sinEuro) {
     switch (estadoVersion(a, minima)) {
       case "desconocida":
         sinDeclarar++;
+        aActualizar.push(a);
         break;
       case "desactualizada":
         desactualizadas++;
+        aActualizar.push(a);
         break;
       case "alDia":
         sinPalanca++;
         break;
     }
   }
-  return { tipo: "gatewaySinAhorro", activas: activas.length, desactualizadas, sinDeclarar, sinPalanca, minima };
+  return {
+    tipo: "gatewaySinAhorro",
+    activas: activas.length,
+    desactualizadas,
+    sinDeclarar,
+    sinPalanca,
+    minima,
+    migrar05: pideGuiaMigrar05(aActualizar),
+  };
 }
 
 /**
@@ -168,11 +226,15 @@ export interface AvisoReferencia {
   /** La menor versión que declaran esos asientos (para el texto). */
   versionMasAntigua: string;
   minima: string;
+  /** Alguno de esos asientos declara una versión anterior a la 0.5.0 (`pideGuiaMigrar05`).
+   *  Con la mínima en la 0.4.35 lo es siempre; se calcula igual por si la mínima sube. */
+  migrar05: boolean;
 }
 
 export function decidirAvisoReferencia(asientos: readonly AsientoVisto[], nowMs: number): AvisoReferencia | null {
   let desactualizadas = 0;
   let versionMasAntigua: string | null = null;
+  const delAviso: AsientoVisto[] = [];
   for (const a of asientos) {
     if (a.isCi) continue;
     if (a.surface !== "sdk" || superficieDe(a.versionMin) !== "sdk") continue;
@@ -183,6 +245,7 @@ export function decidirAvisoReferencia(asientos: readonly AsientoVisto[], nowMs:
     if (estadoVersion(a) === "desconocida") continue;
     if (admiteReferencia(a.versionMin)) continue;
     desactualizadas++;
+    delAviso.push(a);
     if (versionMasAntigua === null || compararVersiones(a.versionMin!, versionMasAntigua) < 0) {
       versionMasAntigua = a.versionMin!;
     }
@@ -193,6 +256,7 @@ export function decidirAvisoReferencia(asientos: readonly AsientoVisto[], nowMs:
     desactualizadas,
     versionMasAntigua: versionMasAntigua!,
     minima: VERSION_MINIMA_REFERENCIA,
+    migrar05: pideGuiaMigrar05(delAviso),
   };
 }
 
@@ -221,6 +285,9 @@ export interface AvisoBruto {
   /** De ellas, las que no declaran versión. */
   sinDeclarar: number;
   minima: string;
+  /** Alguna de ellas declara una versión anterior a la 0.5.0 (`pideGuiaMigrar05`). Una
+   *  gateway/0.5.0 que aún informa el bruto NO: ya cruzó los cambios rompientes. */
+  migrar05: boolean;
 }
 
 export function decidirAvisoBruto(
@@ -230,6 +297,7 @@ export function decidirAvisoBruto(
 ): AvisoBruto | null {
   let maquinas = 0;
   let sinDeclarar = 0;
+  const delAviso: AsientoVisto[] = [];
   for (const a of asientos) {
     if (a.isCi || a.surface === "sdk") continue;
     const visto = Date.parse(a.lastSeenAt);
@@ -240,8 +308,9 @@ export function decidirAvisoBruto(
     const estado = estadoVersion(a, minima);
     if (estado === "alDia") continue;
     maquinas++;
+    delAviso.push(a);
     if (estado === "desconocida") sinDeclarar++;
   }
   if (maquinas === 0) return null;
-  return { tipo: "gatewayAhorroBruto", maquinas, sinDeclarar, minima };
+  return { tipo: "gatewayAhorroBruto", maquinas, sinDeclarar, minima, migrar05: pideGuiaMigrar05(delAviso) };
 }

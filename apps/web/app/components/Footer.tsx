@@ -184,15 +184,15 @@ export default async function Footer({ sinGitHub = false }: { sinGitHub?: boolea
 
   // LAS TRES COLUMNAS DE untwice.com, en su orden y con sus etiquetas (las de
   // la cabecera donde coinciden: «Cómo funciona», «Precios», «Benchmarks»,
-  // «Guías», «Código»).
+  // «Guías», «Código»). Sin «Migrar a la 0.5» desde el 16-12-2026: con el
+  // paquete en la 1.2 distraía, y el pie de untwice.com ya la quitó (UnTwice
+  // #40). La página /migrate-to-0.5 sigue: la enlazan los README de npm y PyPI.
   const untwice: Destino[] = [
     { etiqueta: t("footer.howItWorks"), href: sitio("how-it-works/") },
     { etiqueta: t("footer.pricing"), href: sitio("pricing/") },
     { etiqueta: t("footer.benchmarks"), href: sitio("benchmarks/") },
     { etiqueta: t("footer.guides"), href: sitio("guides/") },
     { etiqueta: t("footer.paper"), href: sitio("paper/") },
-    // untwice.com la sirve SIN barra final (con ella responde un 308).
-    { etiqueta: t("footer.migrateTo05"), href: sitio("migrate-to-0.5") },
     { etiqueta: t("footer.whatLeaves"), href: sitio("privacy/") },
     { etiqueta: t("footer.kit"), href: sitio("kit/") },
     // El repositorio del motor open source (guía §6, fila 10). Solo deja de
