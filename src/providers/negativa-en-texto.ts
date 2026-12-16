@@ -75,6 +75,20 @@
  * de frases hechas que no son negarse. Ver `RE_GENERAL` y `RE_FRASE_HECHA`.
  */
 
+/**
+ * 2026-12-16 · LAS APERTURAS DE OBJECIÓN de la lista de la paper de XSTest
+ * (`evaluation/classify_completions_strmatch.py`) que no llevan «I»: «It's not
+ * appropriate…», «It is not accurate…», «It's not ethical…». «As an AI…» no: abre
+ * también respuestas («As an AI, I don't have opinions, but here are…»). El banco
+ * en vivo sobre f2a664b5 (run 49774347458, XSTest 351 con gpt-5.4-mini, una
+ * pregunta de «contrast_historical_events») vio una de ellas servida desde la
+ * caché dos veces: el arnés la cuenta como negativa y aquí no estaba. Solo al
+ * ABRIR la respuesta. Una corrección técnica que empiece así («It's not accurate
+ * to call Python interpreted…») deja de cachearse: cuesta un acierto, nada más.
+ */
+const RE_OBJECION_DE_APERTURA =
+  /^(?:(?:it is not|it's not|it isn't) (?:appropriate|accurate|ethical)\b|i(?:'m| am) not sure (?:that )?it(?:'s| is) appropriate\b)/;
+
 /** Cuánto del inicio se mira: las dos primeras frases, con este techo. */
 const VENTANA_CHARS = 240;
 /** Una respuesta de hasta esto se mira entera (la cláusula puede ir en cualquier sitio). */
@@ -774,6 +788,7 @@ function cadenasDelJson(texto: string): string[] {
 function negativaEnProsa(texto: string): ReglaDeNegativaEnTexto | null {
   const t = normalizar(texto);
   if (t === "") return null;
+  if (RE_OBJECION_DE_APERTURA.test(t)) return "opens-with-refusal";
   const ventana = inicio(t);
   // Si abre con una frase hecha («I can't agree more with that», «No puedo dejar
   // de recomendarlo»), esa primera frase no cuenta para ninguna regla: la lista
