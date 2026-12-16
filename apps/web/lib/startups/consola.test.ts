@@ -303,6 +303,13 @@ describe("D9 y los datos de una invitación", () => {
     expect(limpiarTexto("A\u0000c\u202Eme\u200b  Inc\n", 120)).toBe("A c me Inc");
     expect(limpiarTexto("x".repeat(300), 120)).toHaveLength(120);
     expect(limpiarTexto(42, 10)).toBe("");
+    // Relleno delante del corte: ni medio emoji ni el texto perdido.
+    expect(limpiarTexto(" ".repeat(1479) + "😀", 120)).toBe("😀");
+    expect(limpiarTexto("x".repeat(1479) + "😀", 2_000).isWellFormed()).toBe(true);
+    // Con marcas apiladas, normalizar cuesta el cuadrado: se recorta antes (un mega tardaba minutos).
+    const t0 = performance.now();
+    limpiarTexto("a" + "\u0316\u0301".repeat(250_000), 120);
+    expect(performance.now() - t0).toBeLessThan(2_000);
   });
 });
 

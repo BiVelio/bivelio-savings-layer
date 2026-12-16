@@ -47,6 +47,8 @@ interface Estado {
   usuariosCreados?: Record<string, unknown>[];
   miRol: string;
   miCorreo: string | null;
+  /** `email_confirmed_at` de la sesión; sin decir nada, verificado. */
+  miCorreoVerificado?: string | null;
   miembros: Fila[];
   invitaciones: Inv[];
   orgs: { id: string; name: string }[];
@@ -225,7 +227,9 @@ vi.mock("@/lib/supabase/admin", () => ({
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: {
-      getUser: async () => ({ data: { user: e.sinSesion ? null : { id: YO, email: e.miCorreo } } }),
+      getUser: async () => ({
+        data: { user: e.sinSesion ? null : { id: YO, email: e.miCorreo, email_confirmed_at: e.miCorreoVerificado } },
+      }),
     },
   }),
 }));
@@ -242,6 +246,7 @@ beforeEach(() => {
   e = {
     miRol: "owner",
     miCorreo: "yo@empresa.com",
+    miCorreoVerificado: "2026-01-01T00:00:00Z",
     miembros: [{ org_id: ORG, user_id: YO, role: "owner", created_at: "2026-01-01" }],
     invitaciones: [],
     orgs: [{ id: ORG, name: "Acme S.L." }],
@@ -538,6 +543,33 @@ describe("POST /api/org/invitations/accept — las DOS llaves", () => {
     const { POST } = await import("./org/invitations/accept/route");
     expect((await POST(pet("POST", { token: TOKEN }))).status).toBe(410);
     expect(e.miembros.find((m) => m.user_id === YO)).toBeUndefined();
+  });
+
+  it("⛔ APP-08 · el correo bueno pero SIN VERIFICAR: no entra, se dice por qué y la invitación sigue viva", async () => {
+    // Alguien se dio de alta con la dirección del invitado y no la confirmó: eso
+    // no prueba que el buzón sea suyo.
+    for (const sinVerificar of [null, undefined, ""]) {
+      e.miCorreoVerificado = sinVerificar;
+      const { POST } = await import("./org/invitations/accept/route");
+      const res = await POST(pet("POST", { token: TOKEN }));
+      expect(res.status).toBe(403);
+      // Con SU correo, para que la pantalla le deje salir y volver a entrar.
+      expect(await res.json()).toMatchObject({ code: "correo_sin_verificar", sesion: "nuevo@empresa.com" });
+    }
+    expect(e.miembros.find((m) => m.user_id === YO)).toBeUndefined();
+    expect(e.invitaciones[0]!.accepted_at).toBeNull();
+    // Lo confirma y vuelve a abrir el mismo enlace: entra.
+    e.miCorreoVerificado = "2026-08-12T10:00:00Z";
+    const { POST } = await import("./org/invitations/accept/route");
+    expect((await POST(pet("POST", { token: TOKEN }))).status).toBe(200);
+  });
+
+  it("⛔ APP-08 · sin verificar y con OTRO correo, o con un token inventado, se contesta lo de siempre", async () => {
+    e.miCorreoVerificado = null;
+    const { POST } = await import("./org/invitations/accept/route");
+    expect((await (await POST(pet("POST", { token: "bvi_lo_que_sea" }))).json()).code).toBe("invalida");
+    e.miCorreo = "curioso@otraempresa.com";
+    expect((await (await POST(pet("POST", { token: TOKEN }))).json()).code).toBe("otro_correo");
   });
 
   it("⛔ un token inventado no entra y no distingue de uno caducado", async () => {

@@ -53,6 +53,10 @@ export const MAX_NOMBRE_EN_CORREO = 60;
  */
 export function nombreParaCorreo(crudo: string): string {
   const limpio = crudo
+    // Antes de normalizar: con miles de marcas sobre una letra cuesta el cuadrado.
+    .trimStart()
+    .slice(0, 1_000)
+    .replace(/[\uD800-\uDBFF]$/, "") // sin medio emoji al cortar
     .normalize("NFKC")
     // Controles e invisibles (incluidos los de dirección de texto).
     .replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202f\u2060-\u2069\ufeff]/g, " ")

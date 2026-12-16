@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 
+import { rechazoSiEsDeOtraWeb } from "@/lib/api/origen";
 import { paginaDeSalida, salidaTrasCerrarSesion } from "@/lib/hosts/reglas";
 import { createClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
+  const ajena = rechazoSiEsDeOtraWeb(request);
+  if (ajena) return ajena;
+
   const supabase = await createClient();
   await supabase.auth.signOut();
   // Fase 3A (APAGADA por defecto): «Salir» desde una pestaña vieja de

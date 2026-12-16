@@ -2035,6 +2035,7 @@
     "yaAceptada": "To zaproszenie zostało już wykorzystane.",
     "otroCorreo": "To zaproszenie dotyczy innego adresu e-mail. Prosimy zalogować się na konto, na które je wysłano.",
     "yaEnOtra": "Należą już Państwo do innej organizacji. Prosimy najpierw poprosić o usunięcie z niej lub użyć innego konta.",
+    "sinVerificar": "Prosimy najpierw potwierdzić adres e-mail, korzystając z linku wysłanego przy zakładaniu konta. Następnie prosimy ponownie otworzyć to zaproszenie.",
     "invitadoA": "Zaproszono Państwa do <b>{org}</b>.",
     "creaTuClave": "Prosimy utworzyć hasło. Konto zostanie założone na ten adres.",
     "tuCorreo": "Państwa e-mail",

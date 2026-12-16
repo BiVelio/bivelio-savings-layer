@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 
+import { rechazoSiEsDeOtraWeb } from "@/lib/api/origen";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resolverOrgSiExiste, resolverOrgDelUsuario } from "@/lib/org/resolver";
@@ -18,6 +19,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request): Promise<NextResponse> {
+  const ajena = rechazoSiEsDeOtraWeb(req);
+  if (ajena) return ajena;
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -126,6 +130,9 @@ export async function GET(): Promise<NextResponse> {
  * clave y la credencial siga sirviendo. El rastro queda en `billing_audit`.
  */
 export async function DELETE(req: Request): Promise<NextResponse> {
+  const ajena = rechazoSiEsDeOtraWeb(req);
+  if (ajena) return ajena;
+
   const supabase = await createClient();
   const {
     data: { user },

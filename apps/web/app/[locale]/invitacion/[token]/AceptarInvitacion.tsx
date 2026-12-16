@@ -61,7 +61,8 @@ export function AceptarInvitacion({ token, cookies }: { token: string; cookies?:
   const [pass2, setPass2] = useState("");
   const [errorForm, setErrorForm] = useState("");
   /** Con qué cuenta está mirando quien abre el enlace. Lo devuelve `accept`
-   *  cuando el motivo es `otro_correo`, y es SU propio correo. */
+   *  cuando el motivo es `otro_correo` o `correo_sin_verificar`, y es SU propio
+   *  correo. */
   const [sesion, setSesion] = useState<string | null>(null);
   const [cerrando, setCerrando] = useState(false);
 
@@ -162,6 +163,7 @@ export function AceptarInvitacion({ token, cookies }: { token: string; cookies?:
     : motivo === "ya_aceptada" ? t("yaAceptada")
     : motivo === "otro_correo" ? t("otroCorreo")
     : motivo === "ya_en_otra" ? t("yaEnOtra")
+    : motivo === "correo_sin_verificar" ? t("sinVerificar")
     : t("invalida");
 
   /**

@@ -92,6 +92,7 @@ afterEach(() => {
   process.env = { ...entorno };
 });
 
+const peticionPrueba = () => new Request("https://app.untwice.com/api/license/trial", { method: "POST" });
 const peticionClave = () =>
   new Request("https://savings.bivelio.com/api/service-accounts", {
     method: "POST",
@@ -155,7 +156,7 @@ describe("POST /api/license/trial — el org_id FIRMADO es el resuelto", () => {
     // Da una licencia que el refrescador del SDK descarta al renovar, meses después.
     e.pertenencias = [{ org_id: ORG_REAL, role: "owner", created_at: "2026-01-01", user_id: USUARIO }];
     const { POST } = await import("./license/trial/route");
-    const res = await POST();
+    const res = await POST(peticionPrueba());
     expect(res.status).toBe(200);
 
     expect(firmado!.org_id).toBe(ORG_REAL);
@@ -167,7 +168,7 @@ describe("POST /api/license/trial — el org_id FIRMADO es el resuelto", () => {
     // panel del cliente no la ve y `/api/license/revoke` no la encuentra.
     e.pertenencias = [{ org_id: ORG_REAL, role: "owner", created_at: "2026-01-01", user_id: USUARIO }];
     const { POST } = await import("./license/trial/route");
-    await POST();
+    await POST(peticionPrueba());
     const lic = e.insertados.find((i) => i.tabla === "licenses");
     expect(lic!.fila.org_id).toBe(firmado!.org_id);
     expect(lic!.fila.id).toBe(firmado!.jti); // el invariante id == jti
@@ -178,7 +179,7 @@ describe("POST /api/license/trial — el org_id FIRMADO es el resuelto", () => {
     // organización después, así que el org_id se decidía sin saber cuál era.
     e.fallar = "organizations";
     const { POST } = await import("./license/trial/route");
-    const res = await POST();
+    const res = await POST(peticionPrueba());
     expect(res.status).toBe(503);
     expect(firmado).toBeNull();
     expect(e.insertados.filter((i) => i.tabla === "licenses")).toHaveLength(0);
@@ -191,7 +192,7 @@ describe("POST /api/license/trial — el org_id FIRMADO es el resuelto", () => {
     // y espera al webhook SÍ tiene pertenencia y lo cubre el caso siguiente.
     process.env.LICENSE_ISSUER_EMAILS = "otro@example.com";
     const { POST } = await import("./license/trial/route");
-    const res = await POST();
+    const res = await POST(peticionPrueba());
     expect(res.status).toBe(402);
     expect(await res.json()).toEqual({ code: "sin_suscripcion" });
     expect(e.insertados).toHaveLength(0); // ni siquiera se acuña organización
@@ -201,7 +202,7 @@ describe("POST /api/license/trial — el org_id FIRMADO es el resuelto", () => {
     process.env.LICENSE_ISSUER_EMAILS = "otro@example.com";
     e.pertenencias = [{ org_id: ORG_REAL, role: "owner", created_at: "2026-01-01", user_id: USUARIO }];
     const { POST } = await import("./license/trial/route");
-    const res = await POST();
+    const res = await POST(peticionPrueba());
     expect(await res.json()).toEqual({ code: "sin_suscripcion" });
   });
 });

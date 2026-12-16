@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 
+import { rechazoSiEsDeOtraWeb } from "@/lib/api/origen";
 import { soloAcepta } from "@/lib/api/respuestas";
 import { loadPrivateKey, signCompact } from "@/lib/license/sign";
 import { createClient } from "@/lib/supabase/server";
@@ -90,7 +91,10 @@ function issuerAllowList(): Set<string> {
   );
 }
 
-export async function POST() {
+export async function POST(req: Request) {
+  const ajena = rechazoSiEsDeOtraWeb(req);
+  if (ajena) return ajena;
+
   const supabase = await createClient();
   const {
     data: { user },
