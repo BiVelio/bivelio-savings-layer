@@ -40,7 +40,8 @@ import { BlockList, isIP } from "node:net";
  * un POST si la página es https, el usuario le abrió su red local y al gateway se
  * llega por el reenvío de otro puerto; y
  * un navegador tan viejo que no manda `Origin` en un formulario (Internet
- * Explorer 11, Firefox anterior a la 70), igual que hasta la 1.2.10.
+ * Explorer 11, Firefox anterior a la 70; y Safari anterior a la 16.4, que no manda
+ * `Sec-Fetch-*`, con un sendBeacon desde un fichero del disco), igual que hasta la 1.2.10.
  *
  * Para lo que quede, VARIABLE_CUALQUIER_ORIGEN.
  */
@@ -107,8 +108,9 @@ export function procedenciaAjena(metodo: string | undefined, cabeceras: Incoming
   const hostAjeno = host !== undefined && hostPublico(host);
 
   let quien: string | null = null;
-  // Un fichero abierto del disco en Safari manda `Origin: file://` (no `null`) en un sendBeacon o un
-  // formulario: `no-cors` es eso, un envío a ciegas de una página. Una app de escritorio pide con `cors`.
+  // Un fichero abierto del disco en Safari manda `Origin: file://` (no `null`) en un sendBeacon: `no-cors`
+  // es eso, un envío a ciegas de una página (su formulario manda `null`, que ya se rechaza). Una app de
+  // escritorio pide con `cors`.
   const ficheroACiegas = origen?.toLowerCase() === "file://" && cabeceras["sec-fetch-mode"] === "no-cors";
   if (origen !== undefined && (paginaAjena(origen) || ficheroACiegas)) {
     quien =

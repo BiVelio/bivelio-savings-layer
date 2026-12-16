@@ -55,7 +55,9 @@ Upgrade if your server answers several users through the SDK, and pass
     through, and so does a POST if you let that https page into your local network and
     the gateway is reached through a different port number (a port forward);
   - a HEAD request, and a link to the gateway that opens in a tab. Neither spends
-    anything or lets the page read the answer.
+    anything or lets the page read the answer;
+  - very old browsers that send neither `Origin` nor `Sec-Fetch-*` headers (Internet
+    Explorer 11, Firefox before 70, Safari before 16.4), as in 1.2.10.
 
   Terminals, SDKs, editors, desktop apps, containers, pages served from your machine
   under localhost, a private IP address or a private name (`.local`, `.lan`), and
