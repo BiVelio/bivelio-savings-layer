@@ -546,6 +546,11 @@ function plegar(normalizado: string): string {
     .replace(PALABRA_DESMEDIDA, "$1");
 }
 
+/** ¿Están ya compiladas? Para las pruebas: crear una capa las compila, importar el paquete no. */
+export function reglasCompiladas(): boolean {
+  return idiomas !== undefined;
+}
+
 /** ¿Pregunta este texto, ya pasado por `normalizeText`, por lo propio de quien escribe? */
 export function primeraPersonaEnNormalizado(normalizado: string): boolean {
   const texto = plegar(normalizado);

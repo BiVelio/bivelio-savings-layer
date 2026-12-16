@@ -110,9 +110,9 @@ Upgrade if your server answers several users through the SDK, and pass
   notice it more, and so will first-person texts you send to classify, summarise or
   translate ("Classify this ticket: I was charged twice"). Passing a `sessionId` (one
   fixed value for a whole batch is enough) brings the cache back, per session.
-- The first requests of a process spend more CPU than in 1.2.10 while those rules are
-  compiled: about 0.2 to 0.3 s in total on our test machine, and about 0.1 s more the
-  first time a text has a symbol such as € or an emoji.
+- Creating a layer (`createSavingsLayer`) takes about 0.3 s of CPU more than in 1.2.10,
+  once per process, while those rules are compiled; requests don't pay for it, and
+  importing the package doesn't either. In serverless, it lands on the cold start.
 - The docs now recommend Node 22.23.4, 24.22.1, 26.12.1 or newer in the same line.
   Node 20.19 is still the minimum and still works.
 - `bvsala init` names the Node version to install when yours is too old.
