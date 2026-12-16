@@ -29,7 +29,7 @@ export async function GatewayBrutoBanner({ asientos }: { asientos: AsientoVisto[
     <Notice tono="warn" role="status" className="ov-banner" titulo={t("title")}>
       <p>{t("summary", { n: aviso.maquinas, minima: aviso.minima })}</p>
       <p className="ck-note">{t("action", { minima: aviso.minima })}</p>
-      <AvisoMigrar05 />
+      {aviso.migrar05 ? <AvisoMigrar05 /> : null}
     </Notice>
   );
 }

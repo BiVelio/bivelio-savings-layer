@@ -107,7 +107,9 @@ describe("the umbrella footer", () => {
 
   it("mirrors untwice.com's footer: its three columns, in its order, to its pages (12-12-2026)", () => {
     // Read from fuentes/pie/pie.{en,es,ca,fr}.html in the UnTwice repository.
-    const colas = ["how-it-works/", "pricing/", "benchmarks/", "guides/", "paper/", "migrate-to-0.5", "privacy/", "kit/"];
+    // Without «Migrate to 0.5» since 16-12-2026, as untwice.com's footer (UnTwice #40).
+    const colas = ["how-it-works/", "pricing/", "benchmarks/", "guides/", "paper/", "privacy/", "kit/"];
+    expect(pie).not.toContain('sitio("migrate-to-0.5")');
     let desde = pie.indexOf("const untwice: Destino[] = [");
     for (const cola of colas) {
       const i = pie.indexOf(`href: sitio("${cola}")`, desde);

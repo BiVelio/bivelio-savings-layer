@@ -47,6 +47,13 @@ describe("los destinos del pie, en untwice.com", () => {
     expect([...fuente.matchAll(/<Link [^>]*href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/signup", "/"]);
   });
 
+  it("sin «Migrar a la 0.5» (16-12-2026): con el paquete en la 1.2 distraía; la página sigue, la enlazan los README", () => {
+    // El pie de untwice.com ya la quitó (UnTwice #40). La ruta, sus redirecciones y
+    // las reglas de host de /migrate-to-0.5 no cambian: las vigilan sus propios tests.
+    const fuente = readFileSync(new URL("./Footer.tsx", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    expect(fuente).not.toMatch(/migrate-to-0\.5|migrateTo05/);
+  });
+
   it("las redes del pie son las de UnTwice: X, LinkedIn y GitHub, en ese orden (13-12-2026)", () => {
     expect([URL_DE_X, URL_DE_LINKEDIN, URL_DEL_CODIGO]).toEqual([
       "https://x.com/UnTwiceDev",
@@ -87,7 +94,7 @@ describe("el enlace a untwice.com se abre como los demás enlaces de la app a un
 });
 
 describe("los textos del pie, en los 12 idiomas", () => {
-  const NUEVAS = ["colUntwice", "migrateTo05", "whatLeaves", "kit", "legalNotice", "sitemap"];
+  const NUEVAS = ["colUntwice", "whatLeaves", "kit", "legalNotice", "sitemap"];
 
   for (const l of LOCALES) {
     it(`${l}: las claves nuevas, la banda con la voz de untwice.com y nada de Savings fuera del «antes…» del lema`, () => {
@@ -95,6 +102,8 @@ describe("los textos del pie, en los 12 idiomas", () => {
       for (const k of NUEVAS) expect(f[k]?.trim(), `${l} ${k}`).toBeTruthy();
       expect(f.colUntwice).toBe("UnTwice");
       expect("colSavings" in f).toBe(false);
+      // «Migrar a la 0.5» salió del pie el 16-12-2026 y su texto con él.
+      expect("migrateTo05" in f, l).toBe(false);
       expect(f.benchmarks).toBe("Benchmarks");
       // El chip del motor, como en untwice.com.
       expect(f.badge).toBe("BV‑SALA · by BiVelio");
@@ -114,10 +123,10 @@ describe("los textos del pie, en los 12 idiomas", () => {
   }
 
   it("en, es, ca y fr dicen lo mismo que el pie de untwice.com", () => {
-    expect(pie("en")).toMatchObject({ legalNotice: "Legal notice", whatLeaves: "What leaves your infrastructure", kit: "Brand and press kit", migrateTo05: "Migrate to 0.5", sitemap: "Sitemap" });
-    expect(pie("es")).toMatchObject({ legalNotice: "Aviso legal", whatLeaves: "Qué sale de tu infraestructura", kit: "Kit de marca y prensa", migrateTo05: "Migrar a la 0.5", sitemap: "Mapa del sitio" });
-    expect(pie("ca")).toMatchObject({ legalNotice: "Avís legal", whatLeaves: "Què surt de la teva infraestructura", kit: "Kit de marca i premsa", migrateTo05: "Migra a la 0.5", sitemap: "Mapa del web" });
-    expect(pie("fr")).toMatchObject({ legalNotice: "Mentions légales", whatLeaves: "Ce qui sort de votre infrastructure", kit: "Kit de marque et presse", migrateTo05: "Migrer vers la 0.5", sitemap: "Plan du site", colLegal: "Informations légales" });
+    expect(pie("en")).toMatchObject({ legalNotice: "Legal notice", whatLeaves: "What leaves your infrastructure", kit: "Brand and press kit", sitemap: "Sitemap" });
+    expect(pie("es")).toMatchObject({ legalNotice: "Aviso legal", whatLeaves: "Qué sale de tu infraestructura", kit: "Kit de marca y prensa", sitemap: "Mapa del sitio" });
+    expect(pie("ca")).toMatchObject({ legalNotice: "Avís legal", whatLeaves: "Què surt de la teva infraestructura", kit: "Kit de marca i premsa", sitemap: "Mapa del web" });
+    expect(pie("fr")).toMatchObject({ legalNotice: "Mentions légales", whatLeaves: "Ce qui sort de votre infrastructure", kit: "Kit de marque et presse", sitemap: "Plan du site", colLegal: "Informations légales" });
     expect(pie("en").trust).toBe("Open-source engine · Apache-2.0 · Traffic travels straight from your application to the provider · No telemetry by default");
     expect(pie("es").ctaTitle).toBe("Empieza con un flujo. Crece con una vista compartida.");
   });

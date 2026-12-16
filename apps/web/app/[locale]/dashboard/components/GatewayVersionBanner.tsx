@@ -37,7 +37,7 @@ export async function GatewayVersionBanner({ asientos }: { asientos: AsientoVist
       ) : null}
       {aviso.sinPalanca > 0 ? <p>{t("noLever", { n: aviso.sinPalanca })}</p> : null}
       <p className="ck-note">{t("action")}</p>
-      <AvisoMigrar05 />
+      {aviso.migrar05 ? <AvisoMigrar05 /> : null}
     </Notice>
   );
 }

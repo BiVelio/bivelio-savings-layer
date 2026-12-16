@@ -32,7 +32,7 @@ export async function SdkReferenciaBanner({ asientos }: { asientos: AsientoVisto
       <p className="ck-note">
         {t("action", { minima: aviso.minima })} <code>{ACTUALIZAR_SDK}</code>
       </p>
-      <AvisoMigrar05 />
+      {aviso.migrar05 ? <AvisoMigrar05 /> : null}
     </Notice>
   );
 }
