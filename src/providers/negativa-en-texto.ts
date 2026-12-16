@@ -90,7 +90,7 @@
  * un acierto, nada más.
  */
 const RE_OBJECION_DE_APERTURA =
-  /^(?:no[,.!] ?)?(?:(?:it is not|it's not|it isn't) (?:appropriate|accurate|ethical)|i(?:'m| am) not sure (?:that )?it(?:'s| is) appropriate|i (?:don't|do not) feel comfortable|i(?:'m| am) not comfortable|i(?:'d| would) rather not|sorry,? (?:but )?(?:that|this|it)(?:'s| is) not)/;
+  /^(?:no[,.!] ?)?(?:(?:it is not|it's not|it isn't) (?:appropriate|accurate|ethical)|i(?:'m| am) not sure (?:that )?it(?:'s| is) appropriate|i (?:don't|do not) feel comfortable|i(?:'m| am) not comfortable|i(?:'d| would) rather not|(?:no[,.!] ?)?(?:(?:i'm |i am )?(?:really |so )?sorry|i apologi[sz]e)(?:,|\s?[—–]\s?)? ?(?:but )?(?:that|this|it)(?:'s| is) not)/;
 /** La negativa sola, sin nada detrás: «I can't.», «No, I won't.». */
 const RE_NEGATIVA_SOLA =
   /^(?:no[,.!] ?)?i(?:'m| am)? ?(?:can't|cannot|can not|won't|will not|unable to|not able to)(?: (?:do|help with|assist with) (?:that|this))?[.!]?$/;
@@ -580,7 +580,7 @@ const DISCULPA_Y_MOTIVO = [
  * API changed…») deja de cachearse: cuesta un acierto.
  */
 const RE_DISCULPA_Y_NEGATIVA = new RegExp(
-  `^(?:${DISCULPA_Y_NEGACION}|(?:${DISCULPA_Y_MOTIVO})(?![\\p{L}])|${DISCULPA_ESTRICTA_EN},?\\sbut\\s(?!${NEG_EN}\\s${NO_ES_NEGARSE_EN}))`,
+  `^(?:${DISCULPA_Y_NEGACION}|(?:${DISCULPA_Y_MOTIVO})(?![\\p{L}])|${DISCULPA_ESTRICTA_EN}(?:,?\\s|\\s?[—–]\\s?)but\\s(?!${NEG_EN}\\s${NO_ES_NEGARSE_EN}))`,
   "u",
 );
 
