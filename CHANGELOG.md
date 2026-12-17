@@ -7,35 +7,49 @@
 - **`bvsala mcp` is useful before you run a gateway.** Three new read-only tools
   answer with no gateway and no network, so the first call from Claude Code, Codex,
   Cursor or VS Code already returns something:
-  - `price_lookup`: the list price of a model today, in USD per million tokens, from
-    the price catalog bundled with the package, and for a prompt length on models
-    billed by it (`promptTokens`). For another day (`date`) it gives a price only when
-    the catalog has one with dates that cover that day: `priced`, or `announced` for a
-    price the provider has already announced. Most models have no price history in the
-    catalog, so another day is `unknown_that_day` and comes with no price for it, only
-    the dated prices on record, if any. An id the catalog does not price comes back as
-    `not_in_catalog` with up to ten similar ids, and a retired one as
-    `no_price_that_day` with the day its price ended. It never reads
-    `BVSALA_PRICES_FILE` and never adds premiums: a list price, not your invoice.
+  - `price_lookup`: the last published list price of a model on record in the price
+    catalog bundled with the package, in USD per million tokens, with the catalog's
+    date. It does not promise that it is today's price or that the provider still
+    serves the model: some entries are retired models with their last published price.
+    A model whose price the catalog records as ended comes back as `no_price_that_day`,
+    with the first day without one (`since`).
+    - For another day (`date`) it gives a price only when the catalog has one with
+      dates that cover that day, or the day is between the catalog's version and today:
+      `priced`, or `announced` for a price the provider has already announced. Most
+      models have no price history in the catalog, so another day is
+      `unknown_that_day` and comes with no price for it, only the dated prices on
+      record, if any.
+    - A dated snapshot with no row of its own is priced as its model, and `snapshot`
+      says that the snapshot itself is not verified. Its date has to exist and not be in
+      the future. Any other id, such as a `-latest` alias or a snapshot whose provider
+      published another price for it, comes back as `not_in_catalog` with up to ten
+      similar ids and no price.
+    - `priceBasis` says when the figure is a peak-hour rate (DeepSeek: off-peak is
+      half) or was converted from CNY (GLM). With `promptTokens`, the long-prompt rate
+      applies where the catalog has it; where it does not, `longPromptRate` says so.
+    - It never reads `BVSALA_PRICES_FILE` and never adds premiums: a list price, not
+      your invoice.
   - `install_plan`: what `npx @bivelio/savings-layer init` would set up in a
     JavaScript or TypeScript project (`dir`, and optionally `stack`, `provider` and
-    `compaction`), field for field the JSON of `init --json`, plus the command that
-    applies it, for you to run. It reads only files that really are a `package.json`
-    (a link to a file with another name is not read), quotes nothing from them but
-    version numbers, and checks whether some other files exist. It says whether each
-    key is set in the server's own environment, never its value: a key kept only in a
-    `.env` file shows as not set, because it never opens one. It writes, installs and
-    runs nothing, and does not take a network path.
+    `compaction`): the same JSON as `init --json`, with warnings worded for this tool,
+    plus the command that applies it, for you to run. It reads only files that really
+    are a `package.json` (a link to a file with another name is not read), quotes
+    nothing from them but version numbers, and checks whether some other files exist.
+    It says whether each key is set in the server's own environment, never its value: a
+    key kept only in a `.env` file shows as not set, because it never opens one. It
+    writes, installs and runs nothing, and does not take a network path.
   - `terminal_recipe`: the configuration that routes one of the 21 terminals and SDKs
     of `bvsala doctor` through a local gateway on a given port, exactly as `doctor`
     prints it, with configuration paths as `~/…`. It detects, reads and probes
     nothing.
 
   The three tools that read a running gateway (`gateway_status`, `session_costs`,
-  `compaction_opportunities`) are unchanged and still take no arguments. The new ones
-  take arguments with a closed schema, checked before anything runs; an invalid
-  argument comes back as a tool error (`isError: true`) that says what is accepted, so
-  the model can read it and correct itself. No tool changes anything.
+  `compaction_opportunities`) are unchanged and still take no arguments. `tools/list`
+  now returns all six in one page, the three that need no gateway first, so a client
+  that reads only the first page sees them all. The new ones take arguments with a
+  closed schema, checked before anything runs; an invalid argument comes back as a tool
+  error (`isError: true`) that says what is accepted, so the model can read it and
+  correct itself. No tool changes anything.
 
 ### Fixed
 

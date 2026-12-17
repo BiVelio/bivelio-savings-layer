@@ -187,23 +187,14 @@ describe("el catálogo: bajo demanda, mínimo y de solo lectura", () => {
   const s = crearServidorMcp({ gateway: "http://127.0.0.1:1", version: "0.0.0" });
   const json = async (linea: string) => JSON.parse((await s.manejar(linea))!) as Record<string, any>;
 
-  it("tools/list pagina con nextCursor y junta, entre páginas, el catálogo entero", async () => {
-    // Se recorren páginas hasta que no quede nextCursor: 6 herramientas de 2 en 2
-    // son 3 páginas (fase 4: las tres sin gateway van detrás de las de siempre).
-    const paginas: Array<Array<{ name: string }>> = [];
-    let cursor: unknown;
-    do {
-      const p = await json(rpc(paginas.length + 1, "tools/list", cursor === undefined ? undefined : { cursor }));
-      expect(p.result.tools.length).toBeLessThanOrEqual(2);
-      paginas.push(p.result.tools);
-      cursor = p.result.nextCursor;
-      if (cursor !== undefined) expect(typeof cursor).toBe("string");
-    } while (cursor !== undefined && paginas.length < 10);
-    expect(paginas).toHaveLength(3);
-    const nombres = paginas.flat().map((t) => t.name);
-    expect(nombres).toEqual(["gateway_status", "session_costs", "compaction_opportunities", "price_lookup", "install_plan", "terminal_recipe"]);
-    expect(await json(rpc(3, "tools/list", { cursor: "p999" }))).toMatchObject({ error: { code: ERROR_PARAMETROS } });
-    expect(await json(rpc(4, "tools/list", { cursor: 1 }))).toMatchObject({ error: { code: ERROR_PARAMETROS } });
+  it("tools/list da el catálogo entero en una página, sin nextCursor, y ningún cursor vale", async () => {
+    // Hasta el 17-12-2026 iba de 2 en 2: quien no siguiera `nextCursor` no veía las demás.
+    const p = await json(rpc(1, "tools/list"));
+    expect(p.result.nextCursor).toBeUndefined();
+    expect((p.result.tools as Array<{ name: string }>).map((t) => t.name)).toEqual(["price_lookup", "install_plan", "terminal_recipe", "gateway_status", "session_costs", "compaction_opportunities"]);
+    for (const cursor of ["p2", "p999", "", 1]) {
+      expect(await json(rpc(2, "tools/list", { cursor })), String(cursor)).toMatchObject({ error: { code: ERROR_PARAMETROS } });
+    }
   });
 
   it("⛔ ninguna herramienta muta: todas readOnly, no destructivas y cerradas al mundo; las de gateway, sin argumentos", () => {

@@ -29,12 +29,21 @@ uso desde Claude Code, Codex, Cursor o VS Code ya sirva de algo. No llaman a
 
 | Herramienta | Argumentos | Lee | Devuelve |
 | --- | --- | --- | --- |
-| `price_lookup` | `model` (1-200 caracteres, obligatorio), `date` (`AAAA-MM-DD`, UTC, por defecto hoy), `promptTokens` (0-10.000.000) | el catálogo de precios **empaquetado** (`src/pricing/catalogo.ts`); nunca `BVSALA_PRICES_FILE` | `priced` o `announced` con `catalogKey`, `day`, `usdPerMillionTokens` e `inForce` (las fechas del tramo, si las tiene); `unknown_that_day`, sin precio para ese día y con los `recordedPrices` que tengan fecha; `no_price_that_day` con `since`; o `not_in_catalog` con hasta 10 `similar`. Siempre `catalogVersion` y una nota: es un precio de lista, no la factura, y no suma primas |
-| `install_plan` | `dir` (absoluto; por defecto `CLAUDE_PROJECT_DIR` o el directorio de trabajo), `stack`, `provider`, `compaction` | lo mismo que `init --json`: `package.json` (el del proyecto y los de `node_modules/<paquete>`, de 1 MB como mucho, y solo si el fichero real se llama así) y la **existencia** de algunos ficheros; las claves, solo por existencia en el entorno del servidor | el JSON de `init --json`, campo a campo, más `apply` con la línea `npx -y @bivelio/savings-layer@<versión> init --write`, que ejecuta el usuario. Va solo como texto: con `--compaction measure` pasa de 18.000 caracteres. Por encima de 20.000, un error que dice cómo verlo en la terminal |
+| `price_lookup` | `model` (1-200 caracteres, obligatorio), `date` (`AAAA-MM-DD`, UTC, por defecto hoy), `promptTokens` (0-10.000.000) | el catálogo de precios **empaquetado** (`src/pricing/catalogo.ts`); nunca `BVSALA_PRICES_FILE` | `priced` o `announced` con `catalogKey`, `day`, `usdPerMillionTokens` e `inForce` (las fechas del tramo, si las tiene); `unknown_that_day`, sin precio para ese día y con los `recordedPrices` que tengan fecha; `no_price_that_day` con `since`; o `not_in_catalog` con hasta 10 `similar`. Donde toca, `snapshot`, `priceBasis` y `longPromptRate` (abajo). Siempre `catalogVersion` y una nota |
+| `install_plan` | `dir` (absoluto; por defecto `CLAUDE_PROJECT_DIR` o el directorio de trabajo), `stack`, `provider`, `compaction` | lo mismo que `init --json`: `package.json` (el del proyecto y los de `node_modules/<paquete>`, de 1 MB como mucho, y solo si el fichero real se llama así) y la **existencia** de algunos ficheros; las claves, solo por existencia en el entorno del servidor | el mismo JSON que `init --json`, con los avisos en los términos de esta herramienta (en la raíz de un monorepo dice «pass its folder as `dir`», no `--cwd`), más `scope` y `apply` con la línea `npx -y @bivelio/savings-layer@<versión> init --write`, que ejecuta el usuario. Va solo como texto: con `--compaction measure` pasa de 18.000 caracteres. Por encima de 20.000, un error que dice cómo verlo en la terminal |
 | `terminal_recipe` | `terminal` (uno de los 21 ids de `doctor`, obligatorio), `port` (1-65535, por defecto 8402) | nada: es la receta de `doctor` para ese terminal, función pura (`recetaDeTerminal`) | las líneas de la receta y la de comprobación, con las rutas como `~/…` |
 
-**Cuándo da un precio `price_lookup`.** Sin `date`, la fila vigente. Con `date`, solo
-si constan los dos lados del día (`respaldoDelDia`):
+**Qué precio es el de `price_lookup`.** El último precio de lista publicado que guarda
+el catálogo, con la fecha del catálogo:
+
+- **No promete que sea el de hoy ni que el proveedor siga sirviendo el modelo.** El catálogo solo anota dos retirados (gemini-3.5-flash y gemini-3.7-flash, que salen `no_price_that_day`). Los demás que su proveedor ya ha apagado siguen con su último precio, y la nota de cada precio y la descripción lo dicen con la misma frase: «The catalog does not track whether the provider still serves a model: some entries are retired models with their last published price.»
+- **`priceBasis`**, donde la cifra no es sin más la tarifa en USD: DeepSeek, «peak-hour rate; off-peak is half»; GLM, «converted from CNY at 7.2 CNY/USD». El catálogo lo sabe en sus comentarios, y un test compara los dos.
+- **Una instantánea sin fila propia** recibe el precio de su clave solo si lleva una fecha de calendario entera (`AAAA-MM-DD` o `AAAAMMDD`) que existe y no es futura, ni posterior al día que se pregunta. `snapshot` lo dice: «priced as `<clave>`; the snapshot itself is not verified».
+- **No reciben precio**, aunque `precioDeLista` sí se lo dé para tarifar un informe, los alias (`-latest`, `-preview`), los ids con una fecha sin año (`gpt-4-0613`) y las instantáneas con precio propio publicado (`INSTANTANEAS_CON_PRECIO_PROPIO`, con su fuente: gpt-4o-2024-05-13, gpt-4-1106-vision-preview, gpt-4-0125-preview y gpt-3.5-turbo-0613). Salen `not_in_catalog`, con el motivo y la clave más cercana.
+- **`promptTokens`** en una clave sin tramo largo en el catálogo no cambia el precio, y `longPromptRate` lo dice.
+
+**Cuándo da un precio para otro día.** Con `date`, solo si constan los dos lados del
+día (`respaldoDelDia`):
 
 - que el precio ya regía: el tramo tiene `vigenteDesde`, o el día no es anterior a la versión del catálogo;
 - que seguía rigiendo: el tramo tiene `vigenteHasta`, o el día no pasa de hoy.
@@ -42,9 +51,9 @@ si constan los dos lados del día (`respaldoDelDia`):
 Si no constan, `unknown_that_day`, sin precio para ese día. La mayoría de las filas
 no tienen fechas, y para ellas `precioDeLista` contesta la tarifa de hoy en cualquier
 día: sirve para valorar una petición que existió, no para decirle a un agente lo que
-costaba un modelo en 2020. Un día futuro de un tramo con fecha de inicio es
-`announced`. `gpt-4o-2024-05-13`, que tiene precio propio publicado, no hereda aquí el
-de `gpt-4o` (`INSTANTANEAS_CON_PRECIO_PROPIO`, hasta que lo resuelva el catálogo).
+costaba un modelo en 2020. La excepción es un día entre la versión del catálogo y
+hoy: sale la última fila publicada, aunque no tenga fechas. Un día futuro de un tramo
+con fecha de inicio es `announced`.
 
 **Qué puede salir de un `package.json` por `install_plan`.** Versiones y rangos
 semver (64 y 128 caracteres como mucho), y lo que se deduce de él (pila, gestor, si
@@ -59,7 +68,7 @@ Métodos que atiende:
 
 - `initialize`, que negocia la versión entre `2025-06-18`, `2025-03-26` y `2024-11-05`;
 - `ping`;
-- `tools/list`, paginado de dos en dos con `nextCursor` (seis herramientas, tres páginas); el catálogo se sirve bajo demanda;
+- `tools/list`, con las seis herramientas en una sola página, sin `nextCursor`, y las tres sin gateway primero. Hasta el 17-12-2026 iba de dos en dos: un cliente que no siguiera `nextCursor` (Cursor 3.10, de julio de 2026) solo veía `gateway_status` y `session_costs`, que necesitan un gateway. Ningún cursor vale, porque el servidor no da ninguno;
 - `tools/call`.
 
 Los errores siguen la spec:
@@ -74,9 +83,13 @@ Los errores siguen la spec:
 
 **Por qué `isError` y no −32602 (17-12-2026).** El modelo lee el resultado de una
 herramienta y puede corregirse; un error de protocolo, el cliente puede no
-enseñárselo. No rompe a nadie: las tres versiones que se negocian ponen «Invalid
-input data» entre los errores de herramienta, con la misma forma (`content` e
-`isError`), y la especificación vigente (2026-07-28) lo pide así.
+enseñárselo. Las tres versiones que se negocian (2024-11-05, 2025-03-26 y 2025-06-18)
+no lo resuelven, porque son ambiguas: ponen «Invalid input data» entre los errores de
+herramienta y también «Invalid arguments» entre los de protocolo. Se elige `isError`
+por la 2026-07-28, que sí lo aclara: «Input validation errors (e.g., date in wrong
+format, value out of range)» es un error de herramienta, y en los de protocolo ya solo
+quedan la herramienta desconocida, la petición mal formada y los fallos del servidor.
+La forma del resultado (`content` e `isError`) es la misma en las cuatro.
 
 Las notificaciones no reciben respuesta.
 
@@ -116,7 +129,7 @@ sigue intacta.
 
 - el marco por stdio: troceado, CRLF, orden, una línea gigante;
 - cada código de error;
-- la paginación;
+- `tools/list` en una sola página;
 - las anotaciones y que no haya herramientas que muten;
 - el loopback;
 - las sumas a mano;
@@ -127,10 +140,10 @@ sigue intacta.
 `test/mcp-sin-gateway.test.ts`, las tres sin gateway, en ocho grupos:
 
 - sin red: un `fetch` espía (el inyectado y el global) no se llama nunca;
-- `price_lookup` frente a `listPrice`, fila a fila del catálogo, con instantáneas y el tramo por longitud; para toda clave y 17 días, del año 0 al 9999, un precio solo si las fechas lo respaldan; los nombres heredados de `Object`; y un `BVSALA_PRICES_FILE` que `listPrice` usa y `price_lookup` no;
-- `install_plan` campo a campo con `init --json`, con el canario `bvk_CANARIO_NO_SALE` en el entorno y en un `.env` sin salir, y la sonda leyendo solo `package.json`;
+- `price_lookup` frente a `listPrice`, fila a fila del catálogo y con el tramo por longitud; el aviso de retirados en cada precio; los ejemplos de la descripción, con modelos activos; `priceBasis` frente a los comentarios del catálogo; las instantáneas con fecha que no existe, futura, sin año o con precio propio, y los alias, sin precio; `longPromptRate`; para toda clave y 17 días, del año 0 al 9999, un precio solo si las fechas lo respaldan; los nombres heredados de `Object`; y un `BVSALA_PRICES_FILE` que `listPrice` usa y `price_lookup` no;
+- `install_plan` frente a `init --json`, los dos JSON enteros, con el canario `bvk_CANARIO_NO_SALE` en el entorno y en un `.env` sin salir, y la sonda leyendo solo `package.json`;
 - canarios en `install_plan`: `package.json` enlazado a un `.env` o a otro fichero, JSON roto, URL con credenciales y versiones que no lo son, sin que salgan ni seis caracteres seguidos;
 - `terminal_recipe` igual que `doctor()` para cada uno de los 21 ids y dos puertos;
 - el tamaño: el texto de cualquier respuesta, menos de 20.000 caracteres, y el tope del plan impuesto;
-- el gobierno: anotaciones, esquemas cerrados, enums desde el código, tres páginas, `__proto__`, y el error de argumento como `isError` en las tres versiones del protocolo;
+- el gobierno: anotaciones, esquemas cerrados, enums desde el código, una sola página con las tres sin gateway primero, `__proto__`, y el error de argumento como `isError` en las tres versiones del protocolo;
 - de punta a punta con `tsx gateway/bin.ts mcp` y el puerto del gateway cerrado.

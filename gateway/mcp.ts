@@ -18,10 +18,12 @@
  * Y tres que no necesitan gateway ni red (fase 4 de agentes de código,
  * 17-12-2026), para que el primer uso desde un cliente MCP ya sirva de algo:
  *
- *   · `price_lookup`    — el precio de lista de un modelo en el catálogo
- *                         EMPAQUETADO (nunca `BVSALA_PRICES_FILE`, nunca primas).
- *                         Para otro día, solo si un tramo con fechas del catálogo
- *                         lo respalda (ver {@link respaldoDelDia});
+ *   · `price_lookup`    — el ÚLTIMO precio de lista publicado que guarda el
+ *                         catálogo EMPAQUETADO, con la fecha del catálogo (nunca
+ *                         `BVSALA_PRICES_FILE`, nunca primas). No promete que sea
+ *                         el de hoy ni que el proveedor siga sirviendo el modelo.
+ *                         Para otro día, solo si el catálogo lo respalda (ver
+ *                         {@link respaldoDelDia});
  *   · `install_plan`    — el plan de `init --json` para un proyecto: el mismo
  *                         `detectar` y `planear`; lee solo `package.json` de
  *                         verdad (ver {@link sondaDeSoloPackageJson}), no cita
@@ -47,11 +49,13 @@
  *     el marco se hace a mano: JSON-RPC 2.0, un mensaje por línea en stdin y
  *     stdout (el transporte stdio de MCP). stdout es SOLO del protocolo; lo
  *     demás, a stderr.
- *   · EL CATÁLOGO, BAJO DEMANDA. `tools/list` pagina (dos herramientas por
- *     página, con `nextCursor`) y cada esquema de entrada es mínimo: las de
- *     gateway no aceptan argumentos; las sin gateway aceptan argumentos con
- *     esquema CERRADO (`additionalProperties: false`), que se valida aquí a mano
- *     antes de hacer nada. Ninguna muta nada ni sale de la máquina.
+ *   · EL CATÁLOGO, EN UNA PÁGINA. `tools/list` sirve las seis de una vez, sin
+ *     `nextCursor`, y las tres que funcionan sin gateway van primero: un cliente
+ *     que solo lea la primera página (Cursor 3.10 lo hacía) las ve todas. Cada
+ *     esquema de entrada es mínimo: las de gateway no aceptan argumentos; las sin
+ *     gateway aceptan argumentos con esquema CERRADO (`additionalProperties:
+ *     false`), que se valida aquí a mano antes de hacer nada. Ninguna muta nada ni
+ *     sale de la máquina.
  */
 
 import { closeSync, constants, existsSync, fstatSync, openSync, readFileSync, realpathSync, statSync } from "node:fs";
@@ -87,7 +91,6 @@ export const VERSIONES_MCP = ["2025-06-18", "2025-03-26", "2024-11-05"] as const
 export const PUERTO_POR_DEFECTO = 8402;
 /** Lo más que se lee de una línea: un mensaje más largo es un error, no una espera infinita. */
 export const MAX_BYTES_POR_MENSAJE = 1024 * 1024;
-const TAMANO_DE_PAGINA = 2;
 const TOPE_MS = 5_000;
 
 // Códigos de error de JSON-RPC 2.0.
@@ -138,57 +141,43 @@ export const MAX_PARECIDOS = 10;
 /** Lo más largo que devuelve `install_plan` (caracteres del texto): por encima, un error que lo dice. */
 export const MAX_CARACTERES_DEL_PLAN = 20_000;
 
+/**
+ * Lo que el catálogo NO sabe, dicho igual en la descripción y en cada respuesta con
+ * un precio. El catálogo solo anota como retirados dos modelos de Gemini; los demás
+ * que su proveedor ya ha apagado (o3, gpt-4-turbo, claude-sonnet-4-5…) siguen con su
+ * último precio publicado, que hace falta para tarifar el tráfico que tuvieron.
+ */
+const SIN_SEGUIMIENTO_DE_RETIRADAS =
+  "The catalog does not track whether the provider still serves a model: some entries are retired models with their last published price.";
+
 export const HERRAMIENTAS: readonly Herramienta[] = [
-  {
-    name: "gateway_status",
-    title: "Local gateway status",
-    description:
-      "Status of the local bvsala gateway: version, upstream origin, license state and plan, whether metering is on, and the report mailbox headers. No keys, no content.",
-    inputSchema: sinArgumentos,
-    annotations: anotar("Local gateway status"),
-  },
-  {
-    name: "session_costs",
-    title: "Cost per session",
-    description:
-      "Cost per Claude Code session of the inference requests that went through this local gateway recently (a rolling window: the last N requests, one hour at most): requests, metered or not and why, and money per cost basis (measured, reference, estimated…) kept apart, never added together. Counts and USD only: no request ids, no content.",
-    inputSchema: sinArgumentos,
-    annotations: anotar("Cost per session"),
-  },
-  {
-    name: "compaction_opportunities",
-    title: "Tool-output compaction opportunities",
-    description:
-      "What the lossless-data tool-output compaction decided on the requests in this gateway's mailbox: how many tool outputs were compacted, how many were bypassed and why (reason codes), and the ESTIMATED tokens before and after. Estimates, never a verified saving. Read-only: it proposes nothing and changes nothing.",
-    inputSchema: sinArgumentos,
-    annotations: anotar("Compaction opportunities"),
-  },
-  // ── Sin gateway y sin red (fase 4) ─────────────────────────────────────────
+  // ── Sin gateway y sin red (fase 4): primero, que es lo que sirve recién instalado ──
   {
     name: "price_lookup",
     title: "List price of a model",
     description:
-      "List price of an AI model in USD per million tokens (input, output, and cached input where the provider publishes it), from the price catalog bundled with this package. Works with no gateway and no network. " +
-      "Pass the model id as the provider writes it (gpt-4.1, claude-sonnet-4-5, gemini-2.5-pro); a dated snapshot or a known alias gets the row of its model, named in `catalogKey`. Leave `date` out for the price in force today. " +
-      "With `date`, a price comes back only when the catalog has one with dates that cover that day, and few models have any: `announced` is a price the provider has already announced for that day, and `unknown_that_day` means the catalog cannot tell, so none is given. " +
-      "`promptTokens` only matters for models billed by prompt length. A list price, not your invoice.",
+      "Last published list price of an AI model on record in the price catalog bundled with this package, with the catalog's date: USD per million tokens for input, output, and cached input where the provider publishes it. Works with no gateway and no network. " +
+      `It may not be today's price. ${SIN_SEGUIMIENTO_DE_RETIRADAS} ` +
+      "Pass the model id as the provider writes it (gpt-6.2-sol, claude-sonnet-5-5, gemini-3.8-flash). A dated snapshot with no row of its own is priced as its model, and `snapshot` says so; any other id, such as a -latest alias, gets no price, only similar ids. " +
+      "With `date`, a price comes back only when the catalog has one with dates that cover that day, or the day is between the catalog's version and today: `announced` is a price the provider has already announced for that day, and `unknown_that_day` means the catalog cannot tell, so none is given. " +
+      "A list price, not your invoice.",
     inputSchema: {
       type: "object",
       properties: {
         model: {
           type: "string",
-          description: "Model id as the provider writes it, with or without a vendor prefix (openai/gpt-4.1).",
+          description: "Model id as the provider writes it, with or without a vendor prefix (openai/gpt-6.2-sol).",
           minLength: 1,
           maxLength: MAX_CARACTERES_DE_MODELO,
         },
         date: {
           type: "string",
-          description: "UTC day, YYYY-MM-DD. Leave it out for today. Most models have no price history in the catalog: another day is then unknown_that_day.",
+          description: "UTC day, YYYY-MM-DD. Leave it out for the last published price. Most models have no price history in the catalog: unless the day is between the catalog's version and today, the answer is then unknown_that_day.",
           pattern: "^\\d{4}-\\d{2}-\\d{2}$",
         },
         promptTokens: {
           type: "integer",
-          description: "Prompt length in tokens (fresh input + cache reads + cache writes). Only changes the price of models billed by prompt length.",
+          description: "Prompt length in tokens (fresh input + cache reads + cache writes). It changes the price only for models whose long-prompt rate is in the catalog; for the rest, `longPromptRate` says it is unknown.",
           minimum: 0,
           maximum: MAX_TOKENS_DE_PROMPT,
         },
@@ -252,6 +241,31 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
       additionalProperties: false,
     },
     annotations: anotar("Gateway recipe for a terminal"),
+  },
+  // ── Las que leen un gateway local en marcha ────────────────────────────────
+  {
+    name: "gateway_status",
+    title: "Local gateway status",
+    description:
+      "Status of the local bvsala gateway: version, upstream origin, license state and plan, whether metering is on, and the report mailbox headers. No keys, no content.",
+    inputSchema: sinArgumentos,
+    annotations: anotar("Local gateway status"),
+  },
+  {
+    name: "session_costs",
+    title: "Cost per session",
+    description:
+      "Cost per Claude Code session of the inference requests that went through this local gateway recently (a rolling window: the last N requests, one hour at most): requests, metered or not and why, and money per cost basis (measured, reference, estimated…) kept apart, never added together. Counts and USD only: no request ids, no content.",
+    inputSchema: sinArgumentos,
+    annotations: anotar("Cost per session"),
+  },
+  {
+    name: "compaction_opportunities",
+    title: "Tool-output compaction opportunities",
+    description:
+      "What the lossless-data tool-output compaction decided on the requests in this gateway's mailbox: how many tool outputs were compacted, how many were bypassed and why (reason codes), and the ESTIMATED tokens before and after. Estimates, never a verified saving. Read-only: it proposes nothing and changes nothing.",
+    inputSchema: sinArgumentos,
+    annotations: anotar("Compaction opportunities"),
   },
 ];
 
@@ -341,9 +355,11 @@ export function notaDeCostes(
 // esquema cerrado; lo que el esquema no puede decir (un día que no existe, una
 // ruta relativa) se comprueba aquí y vuelve igual que un tipo malo: como error de
 // la HERRAMIENTA (`isError: true`), que es lo que el modelo lee y puede corregir.
-// Las tres versiones del protocolo que se negocian lo admiten («Tool Execution
-// Errors … Invalid input data»); -32602 queda para la herramienta desconocida y la
-// petición mal formada.
+// Las tres versiones del protocolo que se negocian son ambiguas: citan «Invalid
+// input data» entre los errores de herramienta e «Invalid arguments» entre los de
+// protocolo. Se elige `isError` por la 2026-07-28, que ya no lo es («Input
+// validation errors» es error de herramienta); -32602 queda para la herramienta
+// desconocida y la petición mal formada.
 
 /** Los argumentos ya validados de una herramienta. */
 export type Argumentos = Readonly<Record<string, string | number>>;
@@ -453,9 +469,30 @@ function dirDelProceso(): string {
   return d && isAbsolute(d) ? d : process.cwd();
 }
 
+/**
+ * La nota de toda respuesta con un precio, detrás de la frase que dice cuál es. La
+ * fecha es la del último CAMBIO del catálogo, no la de cada lectura, y así se dice.
+ */
 const NOTA_DE_PRECIO =
-  `List price from the catalog bundled with this package (version ${PRECIOS_AL_DIA}), in USD per million tokens. It is not your invoice: it leaves out ` +
-  "negotiated discounts, batch and flex tiers, cache-write premiums and taxes. Prices you set by hand (BVSALA_PRICES_FILE) are not read here.";
+  `the catalog bundled with this package (dated ${PRECIOS_AL_DIA}, the day it last changed), in USD per million tokens; the provider may have changed it since. ` +
+  `${SIN_SEGUIMIENTO_DE_RETIRADAS} ` +
+  "It is not your invoice: it leaves out negotiated discounts, batch, flex and regional rates, cache-write premiums, taxes and, unless promptLengthTier is shown, any higher rate for long prompts. " +
+  "Prices you set by hand (BVSALA_PRICES_FILE) are not read here.";
+
+/**
+ * Qué es la cifra de una fila cuando no es, sin más, la tarifa en USD que publica el
+ * proveedor. El catálogo lo sabe, pero solo en sus comentarios (src/pricing/catalogo.ts):
+ * las filas de DeepSeek van a la tarifa de PUNTA («Off-peak rates are half of the
+ * peak rates», también la lectura de caché) y las de GLM, publicadas en yuanes, se
+ * convierten a 7,2 CNY/USD. El test compara esta tabla con esos comentarios, fila a
+ * fila: si el catálogo añade otra o cambia el cambio, falla.
+ */
+const BASE_DEL_PRECIO: Readonly<Record<string, string>> = {
+  "deepseek-flash": "peak-hour rate; off-peak is half",
+  "deepseek-v4-pro": "peak-hour rate; off-peak is half",
+  "glm-5.3": "converted from CNY at 7.2 CNY/USD",
+  "glm-5.3-flash": "converted from CNY at 7.2 CNY/USD",
+};
 
 /** De USD por 1K (la unidad del catálogo) a USD por millón, sin ruido de coma flotante. */
 const porMillon = (porMil: number) => Number((porMil * 1000).toPrecision(12));
@@ -500,23 +537,66 @@ const alcanceSinGateway = { readOnly: true, gateway: null, network: false } as c
 
 /**
  * Instantáneas que el proveedor ha publicado con un precio PROPIO, distinto del de
- * la fila que les da el emparejador del catálogo: por clave, los dígitos de su
- * fecha. Aquí no heredan. `gpt-4o-2024-05-13`: $5 / $15 por millón, no los $2.50 /
- * $10 de gpt-4o (docs/investigacion/2026-09-27/batch-y-fuera-de-punta.md, H8). El
- * arreglo de fondo es del catálogo (`SIN_FILA_PROPIA` o fila propia, con su versión
- * y su huella); cuando llegue, esta tabla sobra.
+ * la fila que les da el emparejador del catálogo (USD por millón, entrada / salida).
+ * No reciben precio, y la respuesta dice por qué:
+ *
+ *   · `gpt-4o-2024-05-13`: $5 / $15, no los $2.50 / $10 de gpt-4o
+ *     (docs/investigacion/2026-09-27/batch-y-fuera-de-punta.md, H8).
+ *   · `gpt-4-1106-vision-preview`: $10 / $30, y `gpt-3.5-turbo-0613`: $1.50 / $2.00
+ *     («Historical price», https://developers.openai.com/api/docs/deprecations,
+ *     leída el 2026-12-17), no los $30 / $60 de gpt-4 ni los $0.50 / $1.50 de
+ *     gpt-3.5-turbo.
+ *   · `gpt-4-0125-preview`: $10 / $30, el de gpt-4-turbo-preview, que apunta a ella
+ *     (https://developers.openai.com/api/docs/models/gpt-4-turbo-preview, leída el
+ *     2026-12-17), no los $30 / $60 de gpt-4.
+ *
+ * Las tres últimas tampoco lo recibirían sin estar aquí: no llevan una fecha entera
+ * (ver {@link fechaDeInstantanea}). Están para que la respuesta diga el motivo de
+ * verdad. `gpt-4-1106-preview` no está porque no consta un precio publicado suyo. El
+ * arreglo de fondo es del catálogo, que sí les da la fila de su pariente.
  */
-const INSTANTANEAS_CON_PRECIO_PROPIO: Readonly<Record<string, readonly string[]>> = {
-  "gpt-4o": ["20240513"],
-};
+const INSTANTANEAS_CON_PRECIO_PROPIO: ReadonlySet<string> = new Set([
+  "gpt-4o-2024-05-13",
+  "gpt-4-1106-vision-preview",
+  "gpt-4-0125-preview",
+  "gpt-3.5-turbo-0613",
+]);
 
 /** El id sin el prefijo de quien lo sirve: `openai/gpt-4.1` → `gpt-4.1`. */
 const sinVendedor = (model: string) => model.slice(model.lastIndexOf("/") + 1);
 
-function tienePrecioPropioFueraDelCatalogo(model: string, clave: string): boolean {
-  const fechas = Object.hasOwn(INSTANTANEAS_CON_PRECIO_PROPIO, clave) ? INSTANTANEAS_CON_PRECIO_PROPIO[clave]! : [];
-  const digitos = sinVendedor(model).slice(clave.length).replace(/\D/g, "");
-  return fechas.some((f) => digitos.startsWith(f));
+/**
+ * El día (`AAAA-MM-DD`) de lo que sigue a la clave en el id de una instantánea, si
+ * es una fecha de calendario entera: `2024-08-06` (OpenAI) o `20250929` (Anthropic).
+ * `9999-99-99`, `00000000`, `0613`, `latest` o `preview-05-20` no lo son.
+ */
+function fechaDeInstantanea(sufijo: string): string | undefined {
+  const dia = /^\d{8}$/.test(sufijo) ? `${sufijo.slice(0, 4)}-${sufijo.slice(4, 6)}-${sufijo.slice(6)}` : sufijo;
+  return /^\d{4}-\d{2}-\d{2}$/.test(dia) && esDiaReal(dia) ? dia : undefined;
+}
+
+/**
+ * Por qué un id que el emparejador lleva a la fila `clave` NO recibe aquí su precio,
+ * o `undefined` si lo recibe: es la clave, o una instantánea suya con una fecha de
+ * calendario que no pasa de `limite`.
+ *
+ * Es más estricto que `precioDeLista`, que para tarifar un informe deja heredar a
+ * `-latest`, `-preview` o `-0613`: allí una cifra aproximada vale más que ninguna, y
+ * aquí se le da a un agente como el precio de ESE id. La misma regla que
+ * `precioDeListaPropio`, y además la fecha tiene que existir.
+ */
+function porQueNoHereda(model: string, clave: string, limite: string): string | undefined {
+  const id = sinVendedor(model);
+  if (id === clave) return undefined;
+  const fecha = fechaDeInstantanea(id.slice(clave.length + 1));
+  if (INSTANTANEAS_CON_PRECIO_PROPIO.has(fecha === undefined ? id : `${clave}-${fecha}`)) {
+    return `The catalog has no row for this snapshot. Its provider has published a price of its own for it, different from the price of ${clave}, so that one is not given here.`;
+  }
+  if (fecha === undefined) {
+    return `This id is neither a row of the catalog nor a row followed by the full date of a snapshot (YYYY-MM-DD or YYYYMMDD), so no price is given: it may have a price of its own. The closest row is ${clave}.`;
+  }
+  if (fecha > limite) return `The date in this id is after ${limite}, so no price is given. The closest row is ${clave}.`;
+  return undefined;
 }
 
 /** Qué sabe el catálogo del precio de una clave un día concreto. */
@@ -570,7 +650,7 @@ const usdPorMillon = (p: TramoDePrecio["precio"]) => ({
   ...(p.cachedInputPer1k !== undefined ? { cachedInput: porMillon(p.cachedInputPer1k) } : {}),
 });
 
-/** `price_lookup`: el precio de lista del catálogo EMPAQUETADO. Pura salvo `ahora`. */
+/** `price_lookup`: el último precio de lista publicado que guarda el catálogo EMPAQUETADO. Pura salvo `ahora`. */
 export function buscarPrecio(a: Argumentos, ahora: number): SalidaSinGateway {
   const model = String(a.model).trim();
   if (model === "") return { tipo: "argumento", mensaje: "model must not be blank" };
@@ -594,16 +674,8 @@ export function buscarPrecio(a: Argumentos, ahora: number): SalidaSinGateway {
       ...comun,
       similar: modelosParecidos(model),
       note:
-        "No list price in the bundled catalog for this id, its dated snapshots or its aliases (ids are case-sensitive). " +
+        "No list price in the bundled catalog for this id (ids are case-sensitive). " +
         "Without one, the gateway forwards its requests and says they are not metered, unless you priced the id by hand in BVSALA_PRICES_FILE.",
-    });
-  }
-  if (tienePrecioPropioFueraDelCatalogo(model, clave)) {
-    return resultado({
-      status: "not_in_catalog",
-      ...comun,
-      similar: modelosParecidos(model),
-      note: `The catalog has no row for this snapshot. Its provider has published a price of its own for it, different from the price of ${clave}, so that one is not given here.`,
     });
   }
   const respaldo = respaldoDelDia(clave, dia, hoy);
@@ -621,25 +693,34 @@ export function buscarPrecio(a: Argumentos, ahora: number): SalidaSinGateway {
         ". Its requests are forwarded and reported as not metered, and a price set by hand does not cover it.",
     });
   }
+  // Desde aquí salen cifras: solo si son las de ESTE id.
+  const sinHerencia = porQueNoHereda(model, clave, dia < hoy ? dia : hoy);
+  if (sinHerencia !== undefined) {
+    return resultado({ status: "not_in_catalog", ...comun, similar: modelosParecidos(model), note: sinHerencia });
+  }
+  const queEs = {
+    ...(sinVendedor(model) === clave ? {} : { snapshot: `priced as ${clave}; the snapshot itself is not verified` }),
+    ...(Object.hasOwn(BASE_DEL_PRECIO, clave) ? { priceBasis: BASE_DEL_PRECIO[clave]! } : {}),
+  };
+  const deHoy = respaldoDelDia(clave, hoy, hoy);
   if (respaldo.que === "sin-datos") {
     const conFechas = tramosDePrecio(clave).filter((t) => t.vigenteDesde !== undefined || t.vigenteHasta !== undefined);
-    const hoyTiene = respaldoDelDia(clave, hoy, hoy).que === "en-vigor";
     const { lastDay } = fechasDelTramo(respaldo.tramo);
     return resultado({
       status: "unknown_that_day",
       ...comun,
       catalogKey: clave,
       ...(conFechas.length > 0
-        ? { recordedPrices: conFechas.map((t) => ({ ...fechasDelTramo(t), usdPerMillionTokens: usdPorMillon(t.precio) })) }
+        ? { ...queEs, recordedPrices: conFechas.map((t) => ({ ...fechasDelTramo(t), usdPerMillionTokens: usdPorMillon(t.precio) })) }
         : {}),
       note:
         (respaldo.futuro
-          ? "The catalog has no price announced for that day, so none is given: the price in force today can change before then."
+          ? "The catalog has no price announced for that day, so none is given: the last published one can change before then."
           : lastDay !== null
             ? `The catalog has a price whose last day is ${lastDay} but does not record when it started, so it cannot tell whether that price was in force on that day, or whether the model existed yet.`
             : "The catalog does not record what this model cost on that day, so no price is given: it may have been different, or the model may not have existed yet.") +
         (conFechas.length > 0 ? " recordedPrices has every price the catalog holds with a date; null means that date is not recorded." : "") +
-        (hoyTiene ? " For the price in force today, leave date out." : ""),
+        (deHoy.que === "en-vigor" ? " For the last published price, leave date out." : ""),
     });
   }
   const largo = tramoPorLongitud(clave);
@@ -648,6 +729,7 @@ export function buscarPrecio(a: Argumentos, ahora: number): SalidaSinGateway {
     status: respaldo.que === "anunciado" ? "announced" : "priced",
     ...comun,
     catalogKey: clave,
+    ...queEs,
     usdPerMillionTokens: usdPorMillon(precio),
     // Solo si la fila tiene alguna fecha; un `null` es «el catálogo no la tiene».
     ...(fechas.from !== null || fechas.lastDay !== null ? { inForce: fechas } : {}),
@@ -659,13 +741,16 @@ export function buscarPrecio(a: Argumentos, ahora: number): SalidaSinGateway {
             applied: tokens !== undefined && tokens > largo.masDeTokens,
           },
         }
-      : {}),
+      : tokens !== undefined
+        ? { longPromptRate: "unknown to this catalog: promptTokens did not change this price" }
+        : {}),
     note:
       (respaldo.que === "anunciado"
-        ? `Not in force yet: announced from ${fechas.from}${fechas.lastDay === null ? ", with no end date, so it can change before or after that day" : ` to ${fechas.lastDay}`}. `
-        : "") +
+        ? `Not in force yet: announced from ${fechas.from}${fechas.lastDay === null ? ", with no end date, so it can change before or after that day" : ` to ${fechas.lastDay}`}. List price from `
+        : deHoy.que === "en-vigor" && deHoy.tramo === respaldo.tramo
+          ? "Last published list price on record in "
+          : "List price for that day, from ") +
       NOTA_DE_PRECIO +
-      (sinVendedor(model) === clave ? "" : ` This id has no row of its own: this is the price of ${clave}, and the provider may bill a snapshot differently.`) +
       (precio.cachedInputPer1k === undefined ? " This row has no cached-input rate: cached tokens are priced as input." : ""),
   });
 }
@@ -969,7 +1054,7 @@ export function crearServidorMcp(o: OpcionesDeMcp): { manejar(linea: string): Pr
           capabilities: { tools: { listChanged: false } },
           serverInfo: { name: "bvsala", title: "UnTwice by BiVelio (local, read-only)", version: o.version },
           instructions:
-            "UnTwice, local and read-only. With no gateway and no network: price_lookup (the list price of a model today, from the catalog in this package, not an invoice; for another day, only when the catalog has a dated price for it), " +
+            "UnTwice, local and read-only. With no gateway and no network: price_lookup (the last published list price of a model on record in the catalog of this package, with the catalog's date: not an invoice, and not a promise that it is today's price or that the model is still served; for another day, only when the catalog can back it), " +
             "install_plan (what `npx @bivelio/savings-layer init` would set up in a JavaScript or TypeScript project; it writes nothing and says only whether each key is set) " +
             "and terminal_recipe (how to route a coding terminal through a local gateway). From a running local bvsala gateway: gateway_status, session_costs " +
             "and compaction_opportunities, metadata only. No prompt, answer or key value is ever returned, and nothing can be changed from here.",
@@ -977,17 +1062,10 @@ export function crearServidorMcp(o: OpcionesDeMcp): { manejar(linea: string): Pr
       }
       case "ping":
         return ok(id, {});
-      case "tools/list": {
-        let desde = 0;
-        if (params.cursor !== undefined) {
-          const c = typeof params.cursor === "string" ? /^p(\d{1,4})$/.exec(params.cursor) : null;
-          desde = c ? Number(c[1]) : -1;
-          if (desde <= 0 || desde >= HERRAMIENTAS.length) return fallo(id, ERROR_PARAMETROS, "invalid cursor");
-        }
-        const pagina = HERRAMIENTAS.slice(desde, desde + TAMANO_DE_PAGINA);
-        const siguiente = desde + TAMANO_DE_PAGINA;
-        return ok(id, { tools: pagina, ...(siguiente < HERRAMIENTAS.length ? { nextCursor: `p${siguiente}` } : {}) });
-      }
+      case "tools/list":
+        // Una sola página: este servidor no da ningún cursor, así que ninguno vale.
+        if (params.cursor !== undefined) return fallo(id, ERROR_PARAMETROS, "invalid cursor");
+        return ok(id, { tools: HERRAMIENTAS });
       case "tools/call": {
         const nombre = params.name;
         const herramienta = typeof nombre === "string" ? HERRAMIENTAS.find((h) => h.name === nombre) : undefined;

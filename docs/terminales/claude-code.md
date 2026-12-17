@@ -139,20 +139,22 @@ claude mcp add bvsala -- bvsala mcp --port 8402  # once
 
 Three of its tools work **with no gateway and no network**:
 
-- `price_lookup`: the list price of a model today, in USD per million tokens, from
-  the price catalog bundled with the package (with a prompt length, for models
-  billed by it). For another day it gives a price only when the catalog has one
-  with dates that cover it; most models have no price history there, and the
-  answer is then `unknown_that_day`. A list price, not your invoice; a price you
-  set by hand in `BVSALA_PRICES_FILE` is not read.
+- `price_lookup`: the last published list price of a model on record in the price
+  catalog bundled with the package, in USD per million tokens, with the catalog's
+  date. It may not be today's price, and some entries are retired models with their
+  last published price. For another day it gives a price only when the catalog can
+  back it; most models have no price history there, and the answer is then
+  `unknown_that_day`. A dated snapshot with no row of its own is priced as its
+  model, and the answer says so. A list price, not your invoice; a price you set by
+  hand in `BVSALA_PRICES_FILE` is not read.
 - `install_plan`: what `npx @bivelio/savings-layer init` would set up in a
-  JavaScript or TypeScript project, as the JSON of `init --json`, plus the
-  command that applies it, for you to run. It reads only `package.json` files
-  (not a link to a file with another name), quotes nothing from them but version
-  numbers, and checks whether some other files exist. It says whether each key is
-  set in the MCP server's environment, never its value: a key you keep only in a
-  `.env` file shows as not set, because it never opens one. It writes, installs
-  and runs nothing.
+  JavaScript or TypeScript project: the same JSON as `init --json`, with warnings
+  worded for this tool, plus the command that applies it, for you to run. It reads
+  only `package.json` files (not a link to a file with another name), quotes
+  nothing from them but version numbers, and checks whether some other files exist.
+  It says whether each key is set in the MCP server's environment, never its value:
+  a key you keep only in a `.env` file shows as not set, because it never opens
+  one. It writes, installs and runs nothing.
 - `terminal_recipe`: the configuration that routes one terminal through the
   gateway on a given port, as `bvsala doctor` prints it, without detecting or
   probing anything.
