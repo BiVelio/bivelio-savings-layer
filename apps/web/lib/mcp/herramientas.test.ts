@@ -169,6 +169,7 @@ describe("price_lookup", () => {
       ["deepseek-v4-pro", "peak-hour rate; off-peak is half"],
       ["glm-5.3", "converted from CNY at 7.2 CNY/USD"],
       ["glm-5.3-flash", "converted from CNY at 7.2 CNY/USD"],
+      ["qwen-plus", "Chinese mainland and Global deployment rate, for prompts up to 128K tokens; the International (Singapore) rate is higher"],
     ] as const) {
       expect(jsonDe(llamar("price_lookup", { model })), model).toMatchObject({ status: "priced", priceBasis });
     }

@@ -194,6 +194,8 @@ describe("2 · el emparejador de la web dice lo mismo que el del paquete", () =>
       else if (cambio) esperadas[m[1]!] = `converted from CNY at ${cambio[1]}.${cambio[2]} CNY/USD`;
     }
     expect(Object.keys(esperadas).length).toBeGreaterThanOrEqual(4);
+    // La región de qwen-plus no está en el catálogo: sale de la página de precios de Alibaba (17-12-2026).
+    esperadas["qwen-plus"] = "Chinese mainland and Global deployment rate, for prompts up to 128K tokens; the International (Singapore) rate is higher";
     expect({ ...BASE_DEL_PRECIO }).toEqual(esperadas);
   });
 

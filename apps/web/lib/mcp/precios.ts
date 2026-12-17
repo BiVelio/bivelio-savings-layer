@@ -138,6 +138,9 @@ export const BASE_DEL_PRECIO: Readonly<Record<string, string>> = nulo<string>([
   ["deepseek-v4-pro", PUNTA],
   ["glm-5.3", DESDE_CNY],
   ["glm-5.3-flash", DESDE_CNY],
+  // Alibaba publica qwen-plus por región; la fila es la de China continental y «Global»,
+  // primer tramo (hasta 128K). La internacional (Singapur) es $0.4 / $1.2 (17-12-2026).
+  ["qwen-plus", "Chinese mainland and Global deployment rate, for prompts up to 128K tokens; the International (Singapore) rate is higher"],
 ]);
 
 /**
