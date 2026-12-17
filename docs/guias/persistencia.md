@@ -30,7 +30,7 @@ async function serverlessLayer(kv: SharedKeyValue) {
 
   const layer = createSavingsLayer({
     provider,
-    // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: cloud)
+    // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: paid plans only)
     semanticCacheStore: semanticCache,
     // Passing the cache does not switch it on; this asks for it on every request.
     semanticCacheDefault: true,

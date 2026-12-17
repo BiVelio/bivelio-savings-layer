@@ -101,7 +101,7 @@ run the product.
 With no key (the open-core default), neither the SDK nor the `bvsala` gateway
 calls our servers at all: the saving levers run on your machine, so an
 outage on our side changes nothing. A key only adds UnTwice Cloud (the team
-dashboard, shared measurement, seats and license management), and a key that is
+dashboard, shared measurement, seats and license management), and a license key that is
 configured but invalid, expired or revoked fails closed. Everything below applies
 when you configure a key.
 
@@ -154,6 +154,23 @@ Beyond that, records are dropped.
 seconds, in batches of up to 200 samples. While the server cannot be reached or
 answers with a 5xx error, up to 2,000 samples wait in memory and up to 10 failed
 batches are kept for retry. Beyond that, the oldest are dropped.
+
+### SDK with only `serviceAccountKey` (the free Measure plan)
+
+This is the setup your dashboard gives on the free Measure plan: `serviceAccountKey`
+and `licenseServerUrl`, with no `licenseKey`. It needs @bivelio/savings-layer 1.0.0
+or later.
+
+- With no license key the SDK runs as with no key: it never fetches the revocation
+  list or a renewed license, and there is no 72-hour limit. If our servers do not
+  answer, every call keeps going to your provider with every lever.
+- The only calls to our servers are usage reporting (and verification sampling, if
+  you turn it on), best-effort and on the schedule described above. They never
+  block a request.
+- The server accepts that usage once your organization has a plan, the free Measure
+  one included. Until then it answers HTTP 402 and the SDK drops those records. A
+  deleted or rotated service key gets HTTP 401: the SDK warns once and reports no
+  usage until the key works again. In both cases it keeps serving.
 
 ### Gateway (`bvsala`)
 

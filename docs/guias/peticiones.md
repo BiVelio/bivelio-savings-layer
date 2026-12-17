@@ -43,7 +43,7 @@ import { GoogleProvider } from "@bivelio/savings-layer";
 
 const gemini = createSavingsLayer({
   provider: new GoogleProvider({ apiKey: process.env.GEMINI_API_KEY, requireUsage: true }),
-  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: cloud)
+  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: paid plans only)
 });
 
 const { text: answer, report: geminiReport } = await gemini.generate({

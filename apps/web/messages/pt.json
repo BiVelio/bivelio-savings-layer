@@ -831,13 +831,17 @@
       "eyebrow": "Começar",
       "heading": "Três passos. Os teus prompts nunca tocam nos nossos servidores.",
       "step1": "<b>1 · As tuas chaves (opcionais)</b> — o SDK é open core: sem chave corre em modo Community (todas as alavancas incluídas e grátis, zero telemetria). Ligadas por omissão: cache exata, deduplicação, resolvedores locais, colocação da cache do fornecedor, corte de resultados de ferramentas substituídos e serialização compacta dos dados estruturados que passas; o resto liga-se. Uma chave definida mas inválida continua fail-closed. Passada como <code>licenseKey</code>.",
+      "step1Free": "<b>1 · As tuas chaves (opcionais)</b> — o SDK é open core: sem chave corre em modo Community (todas as alavancas incluídas e grátis, zero telemetria). Ligadas por omissão: cache exata, deduplicação, resolvedores locais, colocação da cache do fornecedor, corte de resultados de ferramentas substituídos e serialização compacta dos dados estruturados que passas; o resto liga-se. No plano gratuito Measure o teu código não leva chave de licença: a chave de serviço do passo 2 é a única. Uma licença paga passa-se como <code>licenseKey</code> e, definida mas inválida, continua fail-closed.",
       "step2": "<b>2 · Cria e verifica uma chave de conta de serviço</b> — uma credencial de máquina (<code>bvk_…</code>) com duas funções: reporta a utilização só por contagens (os teus lugares e poupança) e permite que o SDK e o gateway <b>recolham sozinhos a tua licença renovada</b> em cada período de faturação. Separada da chave de licença; apenas o seu hash é armazenado. Cria uma e depois <b>Testar a minha chave</b> para confirmar que está ativa.",
+      "step2Free": "<b>2 · Cria e verifica uma chave de conta de serviço</b> — uma credencial de máquina (<code>bvk_…</code>) que reporta a este painel a utilização só por contagens (os teus lugares e poupança). No plano gratuito Measure é a única chave de que a tua aplicação precisa. Apenas o seu hash é armazenado. Cria uma e depois <b>Testar a minha chave</b> para confirmar que está ativa.",
       "currentKey": "chave de conta de serviço atual",
       "noneYet": "ainda nenhuma — clica acima",
       "shownOnce": "mostrada uma só vez ao criar — apenas o prefixo é armazenado.",
       "renewalNote": "<b>Mantém esta chave no teu deploy.</b> A tua licença expira no final de cada período de faturação e a renovação emite uma nova. Com esta chave, o SDK recolhe-a e passa a usá-la sem reiniciar. Sem ela, ninguém a recolhe: alguém tem de colar a chave nova à mão em cada período — e, se ninguém o fizer, o SDK para assim que terminar o período de tolerância, mesmo com a subscrição paga e em dia.",
       "step3": "<b>3 · Deixa tudo pronto com um comando</b> — o caminho recomendado. Corre-o na pasta do teu projeto:",
       "initNote": "Lê o teu <code>package.json</code> (Next.js, Express, Vercel AI SDK, Mastra, LangChain.js, o SDK da Anthropic ou o da OpenAI) e imprime o que a tua stack precisa: a linha de instalação para o teu gestor de pacotes, as chaves que ainda faltam, o código exato do teu adaptador e uma verificação que não gasta tokens — é a camada que lhe responde, na tua máquina, sem chamar o modelo. Não escreve nada: <code>--write</code> só cria ficheiros novos, depois de te perguntar, e nunca substitui um que já exista.",
+      "initNoteFree": "No plano gratuito Measure, deixa <code>BIVELIO_LICENSE_KEY</code> por definir mesmo que o <code>init</code> a mencione: define só <code>BIVELIO_SERVICE_KEY</code>. Basta essa para a tua utilização chegar a este painel e, sem chave de licença, savings.bivelio.com não pode parar a tua aplicação.",
+      "initNoteFreeNoPlan": "No plano gratuito Measure, deixa <code>BIVELIO_LICENSE_KEY</code> por definir mesmo que o <code>init</code> a mencione: define só <code>BIVELIO_SERVICE_KEY</code>. Basta essa para a tua utilização chegar a este painel assim que a tua organização tiver obtido o Measure (botão acima) e, sem chave de licença, savings.bivelio.com não pode parar a tua aplicação.",
       "manualInstall": "<b>Preferes ligá-lo à mão?</b> Instala o pacote — público no npm, sem token, sem configuração:",
       "manualWire": "…e depois liga o teu fornecedor e lê o SavingsReport:",
       "gatewayNote": "<b>Agente de código em vez de uma app?</b> O mesmo pacote traz um gateway medidor local: <code>bvsala claude</code> lança o Claude Code através dele e este painel mostra o gasto, token a token. Arranca sem nenhuma chave (modo Community); a chave de serviço opcional do passo 2 acrescenta este painel e os direitos da org. Com essa chave, o gateway precisa de savings.bivelio.com para arrancar; depois de arrancar, continua a servir sem ele.",
@@ -845,6 +849,7 @@
       "agentsNote": "Cada wrapper prepara o seu agente apenas para essa sessão — nada na configuração muda — e ao sair diz-te quanto gastou a preço de tabela, quanto poupou (ou porque não poupou nada), quantos pedidos mediu, quais não conseguiu medir e porquê. <code>bvsala copilot</code> precisa da tua própria chave da Anthropic (BYOK): os modelos alojados pela GitHub nunca passam por um base URL, por isso não há nada a medir. Para o Crush, Droid, Cline, Continue ou Copilot no VS Code, o <code>bvsala doctor</code> imprime a configuração exata. <b>Cursor (BYOK)</b>: funciona através da substituição do URL base da OpenAI com a tua própria chave; os seus modelos nunca chegam a um gateway na tua máquina. <b>Gemini CLI</b>: lança-a com <code>bvsala gemini</code>.",
       "pythonNote": "<b>Python?</b> O cliente <code>bvsala</code> para Python faz passar os SDK oficiais da OpenAI e da Anthropic por este mesmo gateway (<code>npx @bivelio/savings-layer gateway</code>) e devolve ao teu código o relatório de cada pedido — os mesmos números que este painel recebe. Precisa de Python 3.10 ou posterior. Instala-se a partir do PyPI com <code>pip install bivelio-savings-layer</code>; no teu código, <code>import bvsala</code>.",
       "finalNote": "É tudo. Uma chave definida mas inválida → <code>generate()</code> recusa. Se o teu plano for cancelado, o SDK para em ~15 min através de <code>licenseServerUrl</code>, sem reiniciar. Se não nos conseguir contactar, continua a funcionar, mas após 72 horas sem resposta cada chamada falha com <code>LicenseError</code> até obter uma. Remove as chaves e a camada volta a correr em modo Community.",
+      "finalNoteFree": "É tudo. Este código não leva chave de licença, por isso savings.bivelio.com não o pode parar: se a camada não nos conseguir contactar, as tuas chamadas continuam a ir para o teu fornecedor; só o relatório de utilização se atrasa, e é best-effort. Precisa de @bivelio/savings-layer 1.0.0 ou posterior. Se o ambiente da tua aplicação já tiver a tua chave Measure como <code>BIVELIO_LICENSE_KEY</code>, remove-a daí: a utilização continua a chegar a este painel pela chave de serviço. Este painel aceita essa utilização quando a tua organização tem um plano, incluindo o Measure gratuito. Remove a chave de serviço e a camada corre em modo Community, sem enviar nada à BiVelio.",
       "terminal": "Terminal",
       "sdkEyebrow": "Aplicação",
       "sdkTitle": "Integrar uma aplicação (SDK)",
@@ -1316,11 +1321,11 @@
     },
     "measurePlan": {
       "title": "Ou comece grátis: a licença Measure, sem cartão",
-      "body": "O plano gratuito da cloud para 1 organização e até {seats} assentos: a camada aplica exatamente as mesmas alavancas que sem chave e o seu painel mostra a poupança real. Nunca é faturado, sem comissão. Poupa com @bivelio/savings-layer {saves} ou posterior; as versões anteriores só observam.",
+      "body": "O plano gratuito da cloud para 1 organização e até {seats} assentos: a camada aplica exatamente as mesmas alavancas que sem chave e o seu painel mostra a poupança real. Nunca é faturado, sem comissão. Poupa com @bivelio/savings-layer {saves} ou posterior; as versões anteriores só observam com uma chave Measure.",
       "claim": "Obter a minha licença Measure grátis",
       "claiming": "A emitir…",
       "keyLabel": "A sua chave de licença Measure (gratuita: exatamente as mesmas alavancas que sem chave)",
-      "keyHint": "Use-a como BIVELIO_LICENSE_KEY, tal como uma chave paga. Se passar a um plano pago, a camada recolhe sozinha a licença paga.",
+      "keyHint": "Esta organização já está no Measure. Não ponhas esta chave no código da tua aplicação: a chave de serviço do passo 2 basta para que a tua utilização chegue a este painel e, sem chave de licença, o SDK nunca para só porque savings.bivelio.com não responde. Se o ambiente da tua aplicação já a tiver como BIVELIO_LICENSE_KEY, remove-a daí; só o gateway bvsala a pode guardar, no seu próprio ambiente, como recurso para arrancar. Se passares a um plano pago, esta página dá-te a chave paga e como usá-la.",
       "errEmailNotVerified": "Confirme primeiro o seu endereço de email e tente novamente.",
       "errDisposableEmail": "Endereços de e-mail descartáveis não podem obter a licença Measure. Registe-se com um endereço permanente (o do trabalho, por exemplo) e tente novamente.",
       "errOneOrgPerAccount": "Esta conta já tem uma licença Measure para outra organização: a licença gratuita cobre uma organização por conta.",
@@ -1936,7 +1941,7 @@
         },
         {
           "q": "Qual é a diferença entre o Measure e o Community?",
-          "a": "O Community é o motor open source na tua infraestrutura: sem conta, sem chave da BiVelio, sem telemetria por defeito e sem depender dos servidores da BiVelio. O Measure é o plano gratuito do UnTwice Cloud para equipas pequenas: precisa de conta e de chave, aplica exatamente as mesmas alavancas que o Community e acrescenta o painel com a tua poupança real; com essa chave e licenseServerUrl definido, como o painel o configura, uma camada que passa três dias sem resposta de savings.bivelio.com recusa todas as chamadas até a receber ou até removeres a chave. Com versões antigas do pacote só observa; a página de preços diz a partir de que versão poupa."
+          "a": "O Community é o motor open source na tua infraestrutura: sem conta, sem chave da BiVelio, sem telemetria por defeito e sem depender dos servidores da BiVelio. O Measure é o plano gratuito do UnTwice Cloud para equipas pequenas: precisa de conta e de chave de serviço, aplica exatamente as mesmas alavancas que o Community e acrescenta o painel com a tua poupança real. A configuração que o painel dá para o Measure não leva chave de licença, por isso o SDK continua a servir mesmo que savings.bivelio.com não responda; com uma chave de licença e licenseServerUrl definido, uma camada que passa três dias sem resposta de savings.bivelio.com recusa todas as chamadas até a receber ou até removeres a chave. Com versões antigas do pacote, uma chave do Measure só observa; a página de preços diz a partir de que versão poupa."
         },
         {
           "q": "Serve para uma subscrição como o ChatGPT Plus?",
@@ -2679,7 +2684,7 @@
       "cloud": {
         "tag": "Opcional · com planos",
         "name": "UnTwice Cloud",
-        "body": "O painel, a medição partilhada, a organização e as licenças. O Measure é o seu plano gratuito, para equipas pequenas; o Pro paga-se com uma mensalidade fixa por lugar e o Team com uma mensalidade fixa com lugares incluídos, sem comissão sobre a poupança. Uma chave, incluindo a chave gratuita do Measure, liga a camada a savings.bivelio.com: com licenseServerUrl definido, como o painel o configura, uma camada que passa {horas} horas sem resposta recusa todas as chamadas (LicenseError) até a receber ou até removeres a chave. O Community não tem essa dependência."
+        "body": "O painel, a medição partilhada, a organização e as licenças. O Measure é o seu plano gratuito, para equipas pequenas; o Pro paga-se com uma mensalidade fixa por lugar e o Team com uma mensalidade fixa com lugares incluídos, sem comissão sobre a poupança. Uma chave de licença liga a camada a savings.bivelio.com: com licenseServerUrl definido, como o painel o configura nos planos pagos, uma camada que passa {horas} horas sem resposta recusa todas as chamadas (LicenseError) até a receber ou até removeres a chave. No Measure o painel só configura a chave de serviço, por isso não há essa dependência, e o Community também não a tem."
       }
     },
     "cards": {
@@ -2713,7 +2718,7 @@
       "provider": "A mensalidade não inclui o consumo do teu fornecedor de LLM: continuas a pagá-lo tu, nas condições dele. Ao pagar não é acrescentado IVA.",
       "medir": {
         "unit": "O plano gratuito da nuvem, para equipas pequenas.",
-        "summary": "O painel com o que poupas de verdade, e exatamente as mesmas alavancas que sem chave. Poupa com @bivelio/savings-layer {saves} ou posterior; as versões anteriores só observam.",
+        "summary": "O painel com o que poupas de verdade, e exatamente as mesmas alavancas que sem chave. Poupa com @bivelio/savings-layer {saves} ou posterior; as versões anteriores só observam com uma chave Measure.",
         "cta": "Começar com o Measure",
         "version": "Funciona com a versão mais recente de @bivelio/savings-layer."
       },

@@ -25,14 +25,17 @@ import { GUIAS_DEL_README } from "./helpers/guias-del-readme.js";
 
 const RAIZ = new URL("..", import.meta.url).pathname;
 
-/** El fragmento del panel, extraído de la constante `WRAP`. */
-function fragmentoDelPanel(): string {
+/**
+ * El fragmento del panel, extraído de su constante: `WRAP` (planes de pago) o
+ * `WRAP_MEDIR` (Measure o sin plan, sin clave de licencia; 17-12-2026).
+ */
+function fragmentoDelPanel(constante: "WRAP" | "WRAP_MEDIR" = "WRAP"): string {
   const src = readFileSync(
     join(RAIZ, "apps/web/app/[locale]/dashboard/components/InstallLicensePanel.tsx"),
     "utf8",
   );
-  const m = src.match(/const WRAP = `([\s\S]*?)`;/);
-  if (!m?.[1]) throw new Error("no se encontró la constante WRAP en InstallLicensePanel.tsx");
+  const m = src.match(new RegExp(`const ${constante} = \`([\\s\\S]*?)\`;`));
+  if (!m?.[1]) throw new Error(`no se encontró la constante ${constante} en InstallLicensePanel.tsx`);
   // Es una plantilla literal: se deshacen los escapes que le pone el fichero.
   return m[1].replace(/\\`/g, "`").replace(/\\\$/g, "$");
 }
@@ -207,6 +210,23 @@ describe("los fragmentos que le damos al cliente compilan pegados tal cual", () 
     const r = compila(fragmentoDelPanel());
     expect(r.errores).toBe("");
     expect(r.ok).toBe(true);
+  }, 60_000);
+
+  it("el del plan gratis (Measure o sin plan): el mismo, sin clave de licencia", () => {
+    const frag = fragmentoDelPanel("WRAP_MEDIR");
+    const r = compila(frag);
+    expect(r.errores).toBe("");
+    expect(r.ok).toBe(true);
+    // Lo único que cambia frente a WRAP es la nube: sin `licenseKey`, y lo demás igual.
+    expect(frag).not.toMatch(/licenseKey/);
+    const sinComentarios = (t: string) =>
+      t
+        .split("\n")
+        .filter((l) => !/^\s*\/\//.test(l))
+        .map((l) => l.replace(/\s+\/\/ .*$/, ""))
+        .filter((l) => !/^\s*licenseKey:/.test(l))
+        .join("\n");
+    expect(sinComentarios(frag)).toBe(sinComentarios(fragmentoDelPanel("WRAP")));
   }, 60_000);
 
   it("TODOS los del README y sus guías compilan detrás del quickstart (los que no montan nada usan su `layer`)", () => {

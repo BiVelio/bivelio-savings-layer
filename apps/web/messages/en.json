@@ -831,13 +831,17 @@
       "eyebrow": "Get started",
       "heading": "Three steps. Your prompts never touch our servers.",
       "step1": "<b>1 · Your keys (optional)</b> — the SDK is open core: with no key it runs in COMMUNITY mode (every lever included and free, zero telemetry). On by default: exact cache, deduplication, local resolvers, provider cache placement, trimming of superseded tool results and compact serialization of the structured data you pass; the rest you switch on. A key that is set but invalid still fails closed. Passed as <code>licenseKey</code>.",
+      "step1Free": "<b>1 · Your keys (optional)</b> — the SDK is open core: with no key it runs in COMMUNITY mode (every lever included and free, zero telemetry). On by default: exact cache, deduplication, local resolvers, provider cache placement, trimming of superseded tool results and compact serialization of the structured data you pass; the rest you switch on. On the free Measure plan your code takes no license key: the service key from step 2 is the only one. A paid license is passed as <code>licenseKey</code> and, if it is set but invalid, still fails closed.",
       "step2": "<b>2 · Create & verify a service-account key</b> — a machine credential (<code>bvk_…</code>) that does two jobs: it reports counts-only usage (your seats & savings), and it lets the SDK and the gateway collect your <b>renewed license by themselves</b> every billing period. Separate from the license key; only its hash is stored. Create one, then <b>Test my key</b> to confirm it's live.",
+      "step2Free": "<b>2 · Create & verify a service-account key</b> — a machine credential (<code>bvk_…</code>) that reports counts-only usage (your seats & savings) to this dashboard. On the free Measure plan it is the only key your app needs. Only its hash is stored. Create one, then <b>Test my key</b> to confirm it's live.",
       "currentKey": "current service-account key",
       "noneYet": "none yet — click above",
       "shownOnce": "shown once at creation — only the prefix is stored.",
       "renewalNote": "<b>Keep this key in your deployment.</b> Your license expires at the end of each billing period and the renewal mints a new one. With this key the SDK collects it and swaps it in without a restart. Without it nobody collects it, so someone has to paste the new key by hand every period — and if nobody does, the SDK stops once the grace period ends, even though the subscription is paid and up to date.",
       "step3": "<b>3 · Set it up with one command</b> — the recommended way. Run it in your project's folder:",
       "initNote": "It reads your <code>package.json</code> (Next.js, Express, the Vercel AI SDK, Mastra, LangChain.js, the Anthropic SDK or the OpenAI SDK) and prints what your stack needs: the install line for your package manager, which keys are still missing, the exact code for your adapter and a check that spends no tokens — the layer answers it on your machine, without calling the model. It writes nothing: <code>--write</code> creates new files only, after asking you, and never overwrites an existing one.",
+      "initNoteFree": "On the free Measure plan, leave <code>BIVELIO_LICENSE_KEY</code> unset even if <code>init</code> mentions it: set only <code>BIVELIO_SERVICE_KEY</code>. That alone sends your usage to this dashboard, and with no license key savings.bivelio.com cannot stop your app.",
+      "initNoteFreeNoPlan": "On the free Measure plan, leave <code>BIVELIO_LICENSE_KEY</code> unset even if <code>init</code> mentions it: set only <code>BIVELIO_SERVICE_KEY</code>. That alone sends your usage to this dashboard once your organization has claimed Measure (button above), and with no license key savings.bivelio.com cannot stop your app.",
       "manualInstall": "<b>Prefer to wire it by hand?</b> Install the package — public on npm, no token, no config:",
       "manualWire": "…then wire your provider and read the SavingsReport:",
       "gatewayNote": "<b>Coding agent instead of an app?</b> The same package ships a local measuring gateway: <code>bvsala claude</code> launches Claude Code through it and this dashboard shows the spend, token by token. It starts with no keys at all (COMMUNITY mode); the optional service key from step 2 adds this dashboard and org entitlements. With that key the gateway needs savings.bivelio.com to start; once running, it keeps serving without it.",
@@ -845,6 +849,7 @@
       "agentsNote": "Each wrapper sets its agent up for that session only — nothing in its configuration changes — and on exit tells you what it spent at list price, what it saved (or why nothing was saved), how many requests it metered, which ones it could not, and why. <code>bvsala copilot</code> needs your own Anthropic key (BYOK): GitHub-hosted models never go through a base URL, so there is nothing to meter. For Crush, Droid, Cline, Continue or Copilot in VS Code, <code>bvsala doctor</code> prints the exact configuration. <b>Cursor (BYOK)</b>: it works through the OpenAI API base-URL override with your own key; its own models never reach a gateway on your machine. <b>Gemini CLI</b>: launch it with <code>bvsala gemini</code>.",
       "pythonNote": "<b>Python?</b> The <code>bvsala</code> client for Python routes the official OpenAI and Anthropic SDKs through this same gateway (<code>npx @bivelio/savings-layer gateway</code>) and hands your code the report of each request — the same figures this dashboard receives. It needs Python 3.10 or newer. Install it from PyPI with <code>pip install bivelio-savings-layer</code>; in your code, <code>import bvsala</code>.",
       "finalNote": "That's it. A key that is set but invalid → <code>generate()</code> refuses. If your plan is cancelled the SDK stops within ~15 min via <code>licenseServerUrl</code>, with no restart. If it cannot reach us it keeps working, but after 72 hours without an answer every call fails with <code>LicenseError</code> until it gets one. Remove the keys and the layer runs again in COMMUNITY mode.",
+      "finalNoteFree": "That's it. This code has no license key, so savings.bivelio.com cannot stop it: if the layer cannot reach us, your calls keep going to your provider; only the usage report is delayed, and it is best-effort. It needs @bivelio/savings-layer 1.0.0 or later. If your app's environment already has your Measure key as <code>BIVELIO_LICENSE_KEY</code>, remove it from there: usage keeps reaching this dashboard through the service key. This dashboard accepts that usage once your organization has a plan, the free Measure one included. Remove the service key and the layer runs in COMMUNITY mode, with nothing sent to BiVelio.",
       "terminal": "Terminal",
       "sdkEyebrow": "Application",
       "sdkTitle": "Integrate an application (SDK)",
@@ -1316,11 +1321,11 @@
     },
     "measurePlan": {
       "title": "Or start free: the Measure license, no card",
-      "body": "The free cloud plan for 1 organization and up to {seats} seats: the layer applies exactly the same levers as with no key, and your dashboard shows the real savings. Never billed, no commission. It saves with @bivelio/savings-layer {saves} or later; older versions only observe.",
+      "body": "The free cloud plan for 1 organization and up to {seats} seats: the layer applies exactly the same levers as with no key, and your dashboard shows the real savings. Never billed, no commission. It saves with @bivelio/savings-layer {saves} or later; older versions only observe with a Measure key.",
       "claim": "Get my free Measure license",
       "claiming": "Issuing…",
       "keyLabel": "Your Measure license key (free: exactly the same levers as with no key)",
-      "keyHint": "Use it as BIVELIO_LICENSE_KEY, exactly like a paid key. If you upgrade, the layer picks up the paid license by itself.",
+      "keyHint": "This organization is on Measure now. Don't put this key in your app's code: the service key from step 2 alone sends your usage to this dashboard, and with no license key the SDK never stops just because savings.bivelio.com does not answer. If your app's environment already has it as BIVELIO_LICENSE_KEY, remove it from there; only the bvsala gateway may keep it, in its own environment, as a fallback to start. If you upgrade, this page gives you the paid key and how to use it.",
       "errEmailNotVerified": "Confirm your email address first, then try again.",
       "errDisposableEmail": "Disposable email addresses can't claim the Measure license. Sign up with a permanent address (your work email, for example) and try again.",
       "errOneOrgPerAccount": "This account already holds a Measure license for another organization: the free license covers one organization per account.",
@@ -1936,7 +1941,7 @@
         },
         {
           "q": "How are Measure and Community different?",
-          "a": "Community is the open-source engine on your infrastructure: no account, no BiVelio key, no telemetry by default and no dependency on BiVelio's servers. Measure is the free UnTwice Cloud plan for small teams: it needs an account and a key, applies exactly the same levers as Community and adds the dashboard with your real savings; with that key and licenseServerUrl set, as the dashboard sets it up, a layer that goes three days without an answer from savings.bivelio.com refuses every call until it gets one or you remove the key. Older versions of the package only observe with it; the pricing page says from which version it saves."
+          "a": "Community is the open-source engine on your infrastructure: no account, no BiVelio key, no telemetry by default and no dependency on BiVelio's servers. Measure is the free UnTwice Cloud plan for small teams: it needs an account and a service key, applies exactly the same levers as Community and adds the dashboard with your real savings. The setup the dashboard gives for Measure has no license key, so the SDK keeps serving if savings.bivelio.com does not answer; with a license key and licenseServerUrl set, a layer that goes three days without an answer from savings.bivelio.com refuses every call until it gets one or you remove the key. Older versions of the package only observe with a Measure key; the pricing page says from which version it saves."
         },
         {
           "q": "Does it work with a subscription like ChatGPT Plus?",
@@ -2679,7 +2684,7 @@
       "cloud": {
         "tag": "Optional · with plans",
         "name": "UnTwice Cloud",
-        "body": "The dashboard, shared measurement, the organization and licences. Measure is its free plan, for small teams; Pro is paid as a flat fee per seat and Team as a flat fee with seats included, with no commission on what you save. A key, the free Measure key included, ties the layer to savings.bivelio.com: with licenseServerUrl set, as the dashboard sets it up, a layer that goes {horas} hours without an answer refuses every call (LicenseError) until it gets one or you remove the key. Community has no such dependency."
+        "body": "The dashboard, shared measurement, the organization and licences. Measure is its free plan, for small teams; Pro is paid as a flat fee per seat and Team as a flat fee with seats included, with no commission on what you save. A license key ties the layer to savings.bivelio.com: with licenseServerUrl set, as the dashboard sets it up on the paid plans, a layer that goes {horas} hours without an answer refuses every call (LicenseError) until it gets one or you remove the key. On Measure the dashboard sets up only the service key, so there is no such dependency, and Community has none either."
       }
     },
     "cards": {
@@ -2713,7 +2718,7 @@
       "provider": "The fee does not include your LLM provider's usage: you keep paying that yourself, on their terms. No VAT is added at checkout.",
       "medir": {
         "unit": "The free cloud plan, for small teams.",
-        "summary": "The dashboard with what you really save, and exactly the same levers as with no key. Saves with @bivelio/savings-layer {saves} or later; older versions only observe.",
+        "summary": "The dashboard with what you really save, and exactly the same levers as with no key. Saves with @bivelio/savings-layer {saves} or later; older versions only observe with a Measure key.",
         "cta": "Start with Measure",
         "version": "Works with the latest version of @bivelio/savings-layer."
       },

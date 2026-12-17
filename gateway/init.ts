@@ -480,9 +480,18 @@ export function planear(
     {
       nombre: "BIVELIO_LICENSE_KEY",
       puesta: entorno.env("BIVELIO_LICENSE_KEY"),
-      para: "OPTIONAL: the license of your UnTwice Cloud plan. Without it the layer runs free in COMMUNITY mode; a key only adds the cloud",
+      // 17-12-2026 · el plan gratis (Measure) no la pone: con ella y `licenseServerUrl`
+      // la capa depende de savings.bivelio.com (72 h), y Measure no gana nada con ella.
+      para:
+        "OPTIONAL, paid plans only: their license. Leave it unset on the free Measure plan (BIVELIO_SERVICE_KEY " +
+        "alone sends its usage, with no dependency on savings.bivelio.com). Without it the layer runs free in " +
+        "COMMUNITY mode; a key only adds the cloud",
     },
-    { nombre: "BIVELIO_SERVICE_KEY", puesta: entorno.env("BIVELIO_SERVICE_KEY"), para: "OPTIONAL: sends usage to your cloud dashboard and renews the license by itself" },
+    {
+      nombre: "BIVELIO_SERVICE_KEY",
+      puesta: entorno.env("BIVELIO_SERVICE_KEY"),
+      para: "OPTIONAL: sends usage to your cloud dashboard (the only key the free Measure plan needs) and renews a paid license by itself",
+    },
   ];
   if (capa === "anthropic-sdk") {
     claves.push({

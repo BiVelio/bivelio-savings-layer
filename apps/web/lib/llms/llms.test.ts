@@ -177,9 +177,12 @@ describe("llms.txt (formato de llmstxt.org)", () => {
     // y el índice y llms-full.txt llevaban un aviso («To save, leave the key
     // out»). Desde la 1.2.5 (la 1.2.4 no llegó a npm) Measure aplica las mismas
     // palancas que sin clave: el aviso se fue, y el índice dice desde qué versión.
+    // 17-12-2026 · el panel lo añade la clave de servicio, no la Measure: en Measure
+    // el código no lleva clave de licencia (WRAP_MEDIR, test/clave-gratis-sin-parada.test.ts).
     expect(MEASURE_EN_EL_INDICE).toBe(
-      `With @bivelio/savings-layer ${VERSION_MEDIR_AHORRA} or later a Measure key applies exactly the same levers as no key and adds the dashboard; older versions only observe with it.`,
+      `With @bivelio/savings-layer ${VERSION_MEDIR_AHORRA} or later a Measure key applies exactly the same levers as no key; older versions only observe with it. On Measure the service key alone adds the dashboard: your code needs no license key.`,
     );
+    expect(MEASURE_EN_EL_INDICE).not.toContain("Measure key applies exactly the same levers as no key and adds the dashboard");
     expect(indice).toContain(`with no commission on your savings. ${MEASURE_EN_EL_INDICE}\n`);
     for (const t of [indice, completo]) {
       expect(t).not.toMatch(/currently runs the SDK and the gateway in shadow mode|leave the key out/i);

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -18,6 +19,7 @@ type State = "idle" | "loading" | "done" | "error";
  */
 export function MeasureClaimButton({ seats }: { seats: number }) {
   const t = useTranslations("dashboard.measurePlan");
+  const router = useRouter();
   const [state, setState] = useState<State>("idle");
   const [token, setToken] = useState("");
   const [msg, setMsg] = useState("");
@@ -44,6 +46,11 @@ export function MeasureClaimButton({ seats }: { seats: number }) {
       }
       setToken(json.token);
       setState("done");
+      // El servidor acaba de crear la organización (si no la había) y su licencia
+      // Measure: se vuelve a pedir la página para que el resto del panel (la receta,
+      // la nota final, el paso 1) se pinte con el plan nuevo y no con el de antes.
+      // Este botón conserva su estado (la clave sigue a la vista).
+      router.refresh();
     } catch {
       setMsg(t("errGeneric"));
       setState("error");

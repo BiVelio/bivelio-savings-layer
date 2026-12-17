@@ -48,6 +48,20 @@ const EMPTY_CTX: OrgContext = {
   serviceAccount: null,
 };
 
+/**
+ * EL USUARIO CON SESIÓN Y SIN ORGANIZACIÓN (17-12-2026). Registrarse no crea la
+ * organización: nace al reclamar Measure, al crear la clave de servicio o al pasar
+ * por el pago (lib/org/resolver.ts). Hasta entonces no puede haber suscripción ni
+ * licencia, así que `medir` es «sin-licencia» y el panel de instalación le da la
+ * receta sin clave de licencia (WRAP_MEDIR): sin esto veía la de pago, con
+ * `licenseKey`, que es la que se para a las 72 h sin respuesta de
+ * savings.bivelio.com. Si resolver la organización FALLÓ (`orgFallo`) no se sabe
+ * si paga: entonces `EMPTY_CTX` sin `medir`, y la receta de siempre.
+ */
+export function ctxSinOrganizacion(orgFallo: boolean): OrgContext {
+  return orgFallo ? EMPTY_CTX : { ...EMPTY_CTX, medir: "sin-licencia" };
+}
+
 /** Load the signed-in user + org context + usage once per request. */
 export const loadDashboard = cache(async (): Promise<DashboardData> => {
   const SIN_MEDIDA = { usados: null, rotacionEsteMes: false };
@@ -79,7 +93,12 @@ export const loadDashboard = cache(async (): Promise<DashboardData> => {
     orgFallo = true;
   }
   if (!orgId) {
-    return { user: { id: user.id, email: user.email ?? null, emailConfirmado: Boolean(user.email_confirmed_at) }, ctx: EMPTY_CTX, ...VACIO, orgFallo };
+    return {
+      user: { id: user.id, email: user.email ?? null, emailConfirmado: Boolean(user.email_confirmed_at) },
+      ctx: ctxSinOrganizacion(orgFallo),
+      ...VACIO,
+      orgFallo,
+    };
   }
   const [ctx, usage, porModelo, sombra, asientos] = await Promise.all([
     getOrgContext(supabase, orgId, user.id),

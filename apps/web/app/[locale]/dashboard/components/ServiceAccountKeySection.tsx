@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 
@@ -33,6 +34,7 @@ interface ClaveViva {
 export function ServiceAccountKeySection() {
   const t = useTranslations("dashboard");
   const locale = useLocale();
+  const router = useRouter();
   /* La fecha se pinta en el idioma del panel. Antes salía el ISO crudo
      («2026-08-12») en los 12 locales, y además desplazado a UTC. Este componente
      solo renderiza en cliente tras un fetch, así que formatear aquí no puede
@@ -131,6 +133,10 @@ export function ServiceAccountKeySection() {
       setTState("idle");
       setCState("done");
       void cargarClaves(); // que la nueva aparezca en la lista revocable
+      // Crear la clave puede haber creado la organización: se vuelve a pedir la
+      // página para que el panel (la receta, «Current key») se pinte con ella. La
+      // clave recién creada sigue a la vista: este componente conserva su estado.
+      router.refresh();
     } catch {
       setCState("error");
       setCMsg(t("serviceAccountKeySection.errNetwork"));

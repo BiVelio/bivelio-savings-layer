@@ -165,7 +165,7 @@ does not start (it exits with code 1), the message says exactly what is missing:
 | `BIVELIO_SERVICE_KEY is not recognised` | the key was deleted, rotated or only half copied | create another one, or unset the keys and relaunch, free |
 | `your organization has no active BiVelio license` | there is no subscription | subscribe in Account and start again, or unset the keys and relaunch, free |
 | `your BiVelio license expired on …` | the license expired and its grace period is over | renew in Account, or unset the keys and relaunch, free |
-| `could not collect your license from savings.bivelio.com` | savings.bivelio.com cannot be reached | check the connection; as a fallback, `BIVELIO_LICENSE_KEY` (verified offline and replaced by hand every period); or unset the keys and relaunch, free |
+| `could not collect your license from savings.bivelio.com` | savings.bivelio.com cannot be reached | check the connection; as a fallback, `BIVELIO_LICENSE_KEY` in the gateway's own environment, not your app's (verified offline and replaced by hand every period); or unset the keys and relaunch, free |
 | an HTTP 402 in the terminal in the middle of a session | the license expired or was revoked with the session open | renew, or unset the keys and relaunch, free; the requests already in flight were not cut |
 
 If you run `bvsala gateway` as a service (launchd/systemd), a license failure

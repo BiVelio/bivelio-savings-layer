@@ -51,12 +51,21 @@ vi.mock("@/lib/stripe/pricing", async () => {
   };
 });
 
+// Los botones de Measure y de la clave de servicio refrescan la página al terminar
+// (router.refresh): fuera de Next no hay router montado.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
+
 const { InstallLicensePanel } = await import("./components/InstallLicensePanel");
 
-async function renderizar(loc: string): Promise<string> {
+/** renderToString escapa el apóstrofo y las comillas; los mensajes no. */
+const desescapar = (html: string) => html.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+const panelDe = (loc: string) =>
+  (mensajesDe(loc) as unknown as { dashboard: { installLicensePanel: Record<string, string> } }).dashboard.installLicensePanel;
+
+async function renderizar(loc: string, ctx: Record<string, unknown> = { serviceAccount: null }): Promise<string> {
   estado.locale = loc;
   estado.messages = mensajesDe(loc) as Record<string, unknown>;
-  const arbol = await InstallLicensePanel({ ctx: { serviceAccount: null } as never });
+  const arbol = await InstallLicensePanel({ ctx: ctx as never });
   return renderToString(
     createElement(NextIntlClientProvider, {
       locale: loc,
@@ -94,6 +103,94 @@ describe("el panel de instalación renderiza en los 12 idiomas", () => {
       expect(html).not.toMatch(/&lt;\/?(b|code)&gt;/);
     });
   }
+});
+
+/**
+ * 17-12-2026 · LA RECETA DEL PLAN GRATIS NO LLEVA CLAVE DE LICENCIA. Con la de
+ * Measure en `licenseKey` y `licenseServerUrl`, 72 h sin respuesta de
+ * savings.bivelio.com paraban la capa; a quien no paga (Measure o sin plan) el
+ * panel le da el mismo cableado sin esa línea, y la nota final que le toca. Quien
+ * paga, o la organización cuyo plan no se pudo leer, ve el de siempre.
+ */
+describe("la receta según el plan: sin clave de licencia para quien no paga", () => {
+  for (const loc of LOCALES) {
+    it(`${loc}: Measure y sin plan → código sin licenseKey, y las notas que toca`, async () => {
+      const textos = panelDe(loc);
+      for (const medir of ["solo-medir", "sin-licencia"]) {
+        const html = await renderizar(loc, { serviceAccount: null, medir });
+        expect(html, medir).toContain("serviceAccountKey: process.env.BIVELIO_SERVICE_KEY");
+        expect(html, medir).toContain("https://savings.bivelio.com");
+        // El código no lee la clave de licencia. BIVELIO_LICENSE_KEY solo sale en las
+        // dos notas que dicen que NO se ponga: la de `init` (que la sigue mencionando
+        // hasta la próxima versión) y la final (quien ya la tiene, que la quite).
+        expect(html, medir).not.toMatch(/licenseKey:/);
+        expect(html.split("BIVELIO_LICENSE_KEY").length - 1, medir).toBe(2);
+        const plano = desescapar(html);
+        expect(plano, medir).toContain(textos["step1Free"]);
+        expect(plano, medir).not.toContain(textos["step1"]);
+        // Sin plan, la nota de `init` dice que la clave de servicio manda el uso una
+        // vez reclamada Measure (la ingesta responde 402 hasta entonces).
+        const notaInit = medir === "sin-licencia" ? "initNoteFreeNoPlan" : "initNoteFree";
+        const otraNotaInit = medir === "sin-licencia" ? "initNoteFree" : "initNoteFreeNoPlan";
+        expect(plano, medir).toContain(textos[notaInit]);
+        expect(plano, medir).not.toContain(textos[otraNotaInit]);
+        expect(plano, medir).toContain(textos["finalNoteFree"]);
+        // El paso 2 sin «recoge tu licencia renovada», y sin la nota de renovación:
+        // la receta no lleva licencia que caduque ni que recoger.
+        expect(plano, medir).toContain(textos["step2Free"]);
+        expect(plano, medir).not.toContain(textos["step2"]);
+        expect(plano, medir).not.toContain(textos["renewalNote"]);
+        expect(textos["finalNoteFree"], loc).toContain("@bivelio/savings-layer 1.0.0");
+        // La nota final del plan gratis: sin LicenseError ni las 72 h.
+        expect(html, medir).not.toContain("<code>LicenseError</code>");
+        expect(html, medir).not.toMatch(/\b72\b/);
+        expect(html, medir).toMatch(/Community|COMMUNITY/);
+        expect(html, medir).not.toMatch(/&lt;\/?(b|code)&gt;/);
+      }
+    });
+  }
+
+  it("de pago, sin dato del plan o con la lectura del plan fallida → la receta de siempre", async () => {
+    for (const ctx of [
+      { serviceAccount: null, medir: "de-pago" },
+      { serviceAccount: null },
+      { serviceAccount: null, medir: "sin-licencia", lecturaFallida: true },
+    ]) {
+      const html = await renderizar("en", ctx);
+      expect(html, JSON.stringify(ctx)).toContain("licenseKey: process.env.BIVELIO_LICENSE_KEY");
+      expect(html, JSON.stringify(ctx)).toContain("<code>LicenseError</code>");
+      const plano = desescapar(html);
+      expect(plano, JSON.stringify(ctx)).toContain(panelDe("en")["step1"]);
+      expect(plano, JSON.stringify(ctx)).not.toContain(panelDe("en")["initNoteFree"]);
+      expect(plano, JSON.stringify(ctx)).not.toContain(panelDe("en")["initNoteFreeNoPlan"]);
+      expect(plano, JSON.stringify(ctx)).not.toContain(panelDe("en")["finalNoteFree"]);
+      // Quien quizá paga sigue viendo el paso 2 y la nota de renovación de siempre.
+      expect(plano, JSON.stringify(ctx)).toContain(panelDe("en")["step2"]);
+      expect(plano, JSON.stringify(ctx)).not.toContain(panelDe("en")["step2Free"]);
+      expect(plano, JSON.stringify(ctx)).toContain(panelDe("en")["renewalNote"]);
+    }
+  });
+
+  it("en: la nota del plan gratis dice que savings.bivelio.com no puede pararla y que el uso es best-effort", async () => {
+    const html = desescapar(await renderizar("en", { serviceAccount: null, medir: "solo-medir" }));
+    expect(html).toContain("This code has no license key, so savings.bivelio.com cannot stop it");
+    expect(html).toContain("only the usage report is delayed, and it is best-effort");
+    // Desde qué versión vale la receta sin clave de licencia: antes de la 1.0.0 (open
+    // core, CHANGELOG.md «1.0.0 — the open-core release») la capa sin licenseKey falla
+    // cerrada desde la primera llamada.
+    expect(html).toContain("It needs @bivelio/savings-layer 1.0.0 or later.");
+    // Quien ya siguió el consejo antiguo y tiene la Measure en BIVELIO_LICENSE_KEY.
+    expect(html).toContain(
+      "If your app's environment already has your Measure key as <code>BIVELIO_LICENSE_KEY</code>, remove it from there: usage keeps reaching this dashboard through the service key.",
+    );
+    // El `init` publicado (1.2.11) aún dice que se pongan las dos claves.
+    expect(html).toContain(
+      "On the free Measure plan, leave <code>BIVELIO_LICENSE_KEY</code> unset even if <code>init</code> mentions it: set only <code>BIVELIO_SERVICE_KEY</code>.",
+    );
+    // El paso 1 ya no dice «Passed as licenseKey» a quien no paga.
+    expect(html).toContain("On the free Measure plan your code takes no license key: the service key from step 2 is the only one.");
+    expect(html).not.toContain("Passed as <code>licenseKey</code>.");
+  });
 });
 
 /**

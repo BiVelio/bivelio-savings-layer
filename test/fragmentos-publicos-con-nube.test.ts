@@ -42,6 +42,17 @@ describe("los fragmentos públicos con clave de servicio también llevan `licens
     expect(wrap).toMatch(/^\s*licenseServerUrl: "https:\/\/savings\.bivelio\.com",/m);
   });
 
+  // 17-12-2026 · la del plan gratis (Measure o sin plan) no lleva clave de licencia:
+  // con ella y `licenseServerUrl`, 72 h sin respuesta de savings.bivelio.com paran la
+  // capa. La clave de servicio y `licenseServerUrl` siguen activas: el uso llega al panel.
+  it("el fragmento del panel para el plan gratis: clave de servicio y licenseServerUrl activas, sin licenseKey", () => {
+    const src = leer("apps/web/app/[locale]/dashboard/components/InstallLicensePanel.tsx");
+    const wrap = /const WRAP_MEDIR = `([\s\S]*?)`;/.exec(src)?.[1] ?? "";
+    expect(wrap).toMatch(/^\s*serviceAccountKey: process\.env\.BIVELIO_SERVICE_KEY \|\| undefined,/m);
+    expect(wrap).toMatch(/^\s*licenseServerUrl: "https:\/\/savings\.bivelio\.com",/m);
+    expect(wrap).not.toMatch(/licenseKey|BIVELIO_LICENSE_KEY/);
+  });
+
   it("la nota final del panel no dice que sin licencia la capa se niega, en ningún idioma", () => {
     const dir = join(RAIZ, "apps", "web", "messages");
     const idiomas = readdirSync(dir).filter((f) => f.endsWith(".json"));

@@ -96,7 +96,7 @@ before 22.23.4, 24.22.1 and 26.12.1, can accept a false certificate and let some
   Pro and Team, and never a commission on what you save. A key only adds the cloud:
   the free Measure license applies exactly the same levers as no key (paid licenses
   have two exceptions: trimming of superseded tool results in the SDK, and the
-  gateway, which works as in 1.2.3), and a key ties the layer
+  gateway, which works as in 1.2.3), and a license key ties the SDK
   to savings.bivelio.com (see [Community vs Cloud](#community-vs-cloud)). Prices below.
 - **The evidence is public.** [The paper](https://untwice.com/en/paper/) (v2.3-r1,
   revised after an external pre-publication review) gives the method, the results and
@@ -200,7 +200,7 @@ const provider = new OpenAICompatibleProvider({
 const layer = createSavingsLayer({
   provider,
   // OPEN CORE: nothing else is required — COMMUNITY mode, zero telemetry.
-  // UnTwice Cloud (optional) — the same three lines your dashboard and `init` print:
+  // UnTwice Cloud (optional) — the lines your dashboard and `init` print (the free Measure plan leaves out licenseKey):
   //   licenseKey: process.env.BIVELIO_LICENSE_KEY || undefined,
   //   licenseServerUrl: "https://savings.bivelio.com",
   //   serviceAccountKey: process.env.BIVELIO_SERVICE_KEY || undefined,
@@ -241,7 +241,7 @@ reports in `docs/benchmarks` on GitHub.
 Both columns have the same levers. In the SDK, a BiVelio key only adds the cloud: the free Measure license applies exactly the same levers as no key. A paid license (Pro, Team, Enterprise) does too, except trimming of superseded tool results, which with a paid license only acts inside a tool loop on Anthropic.
 With a paid license, that trimming acts with `AnthropicProvider` and the default cache placement, never with `cacheBreakpoints: "auto"` or `AnthropicProvider({ automaticCache: true })`, and only on results after your last user message; with any other provider (Claude through an OpenAI-compatible endpoint included) it stays off, as in 1.2.3 with a paid key. With no key and with Measure that trimming runs as it did with no key in 1.2.3: on a long agent loop on gpt-5, Gemini, DeepSeek or Qwen, or with `cacheBreakpoints: "auto"` or `automaticCache`, or on Anthropic in a chat that re-reads the same tool output on every user turn, compare with `savings: { elision: false }`.
 In the `bvsala` gateway the free Measure license applies the same levers as no key, and a paid license works as in 1.2.3: each lever also needs your organization's license to include it, checked fail-closed.
-One dependency comes with a key, the free Measure key included: with `licenseServerUrl` set (as in the recipe your dashboard and `init` print), a layer that goes 72 hours without an answer from savings.bivelio.com fails closed with `LicenseError` on every call until it gets one or you remove the key. With no key there is no such dependency.
+One dependency comes with a license key, the free Measure key included: with `licenseServerUrl` set (as in the recipe your dashboard and `init` print), a layer that goes 72 hours without an answer from savings.bivelio.com fails closed with `LicenseError` on every call until it gets one or you remove the key. With no license key, as on the free Measure plan, there is no such dependency.
 What the gateway needs instead, and every timeout: [SECURITY.md, Availability](https://github.com/BiVelio/bivelio-savings-layer/blob/main/SECURITY.md#availability-what-happens-if-our-servers-do-not-respond).
 BiVelio hosts no cache. Want several machines to share one? Give the layer a store you
 run through the `exactCache` option: you implement three methods (`get`, `set`,
@@ -287,9 +287,9 @@ requests a day: the layer applies exactly the same levers as with no key, and yo
 dashboard shows the real savings — never billed, never part of any commission. What a paid
 plan adds is the cloud beyond those limits (more seats and more volume), not the saving.
 Up to 1.2.3 a Measure key ran the layer in shadow mode: update to 1.2.5 or later (1.2.4
-was never published) to save with it. When you move from Measure to a paid plan, a layer started with
-`licenseKey`, `serviceAccountKey` and `licenseServerUrl` picks up the new license by
-itself, without a restart.
+was never published) to save with it. When you move from Measure to a paid plan, usage keeps
+reaching your dashboard through `serviceAccountKey`; add `licenseKey` with your paid license
+and it renews by itself, without a restart.
 
 If you only want to watch before the layer touches your traffic, **observe-only mode** is
 an explicit option on any plan — `observeOnly: true` in the SDK,
@@ -501,15 +501,15 @@ adds the team dashboard, shared measurement, seats and license management. Skip 
 step and nothing changes except the dashboard: the layer keeps working, fully, offline.
 Take the free Measure key and no lever is switched off (a paid license has one exception in
 the SDK, trimming of superseded tool results: see [Community vs Cloud](#community-vs-cloud)).
-One dependency comes with a key, the free Measure key included: with `licenseServerUrl` set (as in the recipe your dashboard and `init` print), a layer that goes 72 hours without an answer from savings.bivelio.com fails closed with `LicenseError` on every call until it gets one or you remove the key. With no key there is no such dependency.
+One dependency comes with a license key, the free Measure key included: with `licenseServerUrl` set (as in the recipe your dashboard and `init` print), a layer that goes 72 hours without an answer from savings.bivelio.com fails closed with `LicenseError` on every call until it gets one or you remove the key. With no license key, as on the free Measure plan, there is no such dependency.
 Details: [SECURITY.md, Availability](https://github.com/BiVelio/bivelio-savings-layer/blob/main/SECURITY.md#availability-what-happens-if-our-servers-do-not-respond).
 
 One recipe, the same one your dashboard and `npx @bivelio/savings-layer init` print: the
-two keys in the environment, and three lines in `createSavingsLayer` (step 3).
+keys in the environment, and the lines in `createSavingsLayer` (step 3).
 
 ```bash
-# export BIVELIO_LICENSE_KEY=…   # OPTIONAL: a key that IS set but invalid still fails closed
-# export BIVELIO_SERVICE_KEY=…   # OPTIONAL: usage to your dashboard + license auto-renewal
+# export BIVELIO_LICENSE_KEY=…   # OPTIONAL, paid plans only: a key that IS set but invalid still fails closed
+# export BIVELIO_SERVICE_KEY=…   # OPTIONAL: usage to your dashboard; on the free Measure plan, the only key you set
 ```
 
 **3 · Wrap the call** — this is the entire code change. The package is ESM only:
@@ -530,7 +530,7 @@ const provider = new OpenAICompatibleProvider({
 const layer = createSavingsLayer({
   provider,
   // OPEN CORE: nothing else is required — COMMUNITY mode, zero telemetry.
-  // UnTwice Cloud (optional) — the same three lines your dashboard and `init` print:
+  // UnTwice Cloud (optional) — the lines your dashboard and `init` print (the free Measure plan leaves out licenseKey):
   //   licenseKey: process.env.BIVELIO_LICENSE_KEY || undefined,
   //   licenseServerUrl: "https://savings.bivelio.com",
   //   serviceAccountKey: process.env.BIVELIO_SERVICE_KEY || undefined,
@@ -724,7 +724,7 @@ import { openai } from "@ai-sdk/openai";
 import { savingsMiddleware, getSavingsReport } from "@bivelio/savings-layer/ai-sdk";
 
 const savings = savingsMiddleware({
-  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: cloud)
+  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (paid plans only)
   licenseServerUrl: "https://savings.bivelio.com",
   serviceAccountKey: process.env.BIVELIO_SERVICE_KEY,
   readOnlyTools: ["get_weather"],
@@ -751,7 +751,7 @@ import { Agent } from "@mastra/core/agent";
 import { savingsProcessor } from "@bivelio/savings-layer/mastra";
 
 const bivelio = savingsProcessor({
-  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: cloud)
+  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (paid plans only)
   licenseServerUrl: "https://savings.bivelio.com",
   serviceAccountKey: process.env.BIVELIO_SERVICE_KEY,
   onReport: (r) => console.log(r.cost.basis),
@@ -783,7 +783,7 @@ import { createAgent } from "langchain";
 import { savingsAgentMiddleware, getSavingsReportFromMessage } from "@bivelio/savings-layer/langchain";
 
 const agentSavings = savingsAgentMiddleware({
-  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: cloud)
+  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (paid plans only)
   licenseServerUrl: "https://savings.bivelio.com",
   serviceAccountKey: process.env.BIVELIO_SERVICE_KEY,
 });
@@ -806,7 +806,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { anthropicSavings } from "@bivelio/savings-layer/anthropic-sdk";
 
 const claudeSavings = anthropicSavings({
-  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: cloud)
+  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (paid plans only)
   licenseServerUrl: "https://savings.bivelio.com",
   serviceAccountKey: process.env.BIVELIO_SERVICE_KEY,
 });

@@ -1,10 +1,13 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { useState } from "react";
 
 import { Spinner } from "@/vendor/affectui/spinner-clean";
 
+import type { EstadoMedir } from "../medir";
+import { pistaDeLaClave, recargarTrasLaClave } from "../pista-de-la-clave";
 import { CopyButton } from "./CopyButton";
 
 type State = "idle" | "loading" | "done" | "error";
@@ -21,17 +24,24 @@ export function TrialKeyButton({
   monthly,
   yearly,
   oferta = null,
+  medir,
 }: {
   monthly: string;
   yearly: string;
   /** La oferta Black Friday en curso (Pro, ya formateada en el servidor); `null` fuera de plazo. */
   oferta?: { monthly: string; yearly: string; meses: number } | null;
+  /** El plan de la organización visto por el panel (`ctx.medir`): decide la pista con `pistaDeLaClave`. */
+  medir?: EstadoMedir;
 }) {
   const t = useTranslations("dashboard");
   const locale = useLocale();
+  const router = useRouter();
   const [state, setState] = useState<State>("idle");
   const [token, setToken] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
+  // El plan de la licencia entregada (`measure`, `pro`…): con `medir` decide la
+  // pista que va debajo (ver `pistaDeLaClave`).
+  const [planDeLaClave, setPlanDeLaClave] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
 
   async function getKey() {
@@ -45,11 +55,18 @@ export function TrialKeyButton({
       // simplemente que aún no hay ninguna.
       const actual = await fetch("/api/license/current");
       if (actual.ok) {
-        const json = (await actual.json()) as { token?: string; expiresAt?: string };
+        const json = (await actual.json()) as { token?: string; expiresAt?: string; plan?: string };
         if (json.token) {
           setToken(json.token);
           setExpiresAt(json.expiresAt ?? "");
+          setPlanDeLaClave(json.plan ?? null);
           setState("done");
+          // Una clave de PAGO con la página pintada como si no pagara (la
+          // suscripción aún en `incomplete`, o el webhook sin llegar al cargarla):
+          // se vuelve a pedir la página para que la receta, el paso 1 y la nota
+          // final se pinten con el plan de verdad, como hace MeasureClaimButton.
+          // Este botón conserva su estado (la clave sigue a la vista).
+          if (recargarTrasLaClave(json.plan)) router.refresh();
           return;
         }
       }
@@ -60,6 +77,7 @@ export function TrialKeyButton({
       const json = (await res.json()) as {
         token?: string;
         expiresAt?: string;
+        plan?: string;
         error?: string;
         code?: string;
       };
@@ -80,6 +98,9 @@ export function TrialKeyButton({
       setToken(json.token);
       setExpiresAt(json.expiresAt ?? "");
       setState("done");
+      // La ruta interna emite una licencia de pago (Pro, sin `plan` en la
+      // respuesta): lo mismo que arriba.
+      if (recargarTrasLaClave(json.plan)) router.refresh();
     } catch {
       setState("error");
       setMsg(t("trialKeyButton.errNetwork"));
@@ -101,9 +122,11 @@ export function TrialKeyButton({
           <CopyButton text={token} />
         </div>
         <p className="ck-note keyreveal-n">
-          {t.rich("trialKeyButton.pasteHint", {
-            code: () => <code>createSavingsLayer({"{ licenseKey }"})</code>,
-          })}
+          {pistaDeLaClave(planDeLaClave, medir) === "measure"
+            ? t("measurePlan.keyHint")
+            : t.rich("trialKeyButton.pasteHint", {
+                code: () => <code>createSavingsLayer({"{ licenseKey }"})</code>,
+              })}
         </p>
       </div>
     );

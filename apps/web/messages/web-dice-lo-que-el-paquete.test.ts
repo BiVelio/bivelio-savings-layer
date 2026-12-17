@@ -107,7 +107,7 @@ describe("lo que va encendido por defecto: las seis del README, también en el p
   for (const loc of LOCALES) {
     it(`${loc}: el paso 1 y el modo local nombran la serialización compacta`, () => {
       const d = cargar(loc);
-      for (const k of ["dashboard.installLicensePanel.step1", "dashboard.installLicensePanel.modeLocalBody", "landing.explica.pasos.3.body"]) {
+      for (const k of ["dashboard.installLicensePanel.step1", "dashboard.installLicensePanel.step1Free", "dashboard.installLicensePanel.modeLocalBody", "landing.explica.pasos.3.body"]) {
         expect(d[k], `${loc} ${k}`).toMatch(SERIALIZACION[loc]);
       }
     });

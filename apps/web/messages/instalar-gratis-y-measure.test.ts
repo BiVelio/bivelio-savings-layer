@@ -162,8 +162,10 @@ describe("Measure con la 1.2.5: ahorra, y las versiones anteriores solo observan
       expect(es[k], k).not.toMatch(/sombra/i);
     }
     expect(en["pricingPage.cards.medir.unit"]).toBe("The free cloud plan, for small teams.");
+    // 17-12-2026 · «with a Measure key»: la receta del panel para Measure no lleva clave
+    // de licencia, y sin ella, desde la 1.0.0, la capa corre en modo comunitario y ahorra.
     expect(en["pricingPage.cards.medir.summary"]).toBe(
-      "The dashboard with what you really save, and exactly the same levers as with no key. Saves with @bivelio/savings-layer {saves} or later; older versions only observe.",
+      "The dashboard with what you really save, and exactly the same levers as with no key. Saves with @bivelio/savings-layer {saves} or later; older versions only observe with a Measure key.",
     );
     // Las condiciones sí nombran la sombra: es lo que hacen las versiones anteriores.
     expect(en["pricingPage.plans.medir.body"]).toContain("only observe with a Measure key: shadow mode");
@@ -217,8 +219,9 @@ describe("revisión de #610: el panel y «cómo funciona» dicen lo que hace Mea
   }
 
   it("en/es: el texto exacto del cierre en el panel", () => {
-    expect(cargar("en")["dashboard.measurePlan.body"]).toMatch(/ It saves with @bivelio\/savings-layer \{saves\} or later; older versions only observe\.$/);
-    expect(cargar("es")["dashboard.measurePlan.body"]).toMatch(/ Ahorra con @bivelio\/savings-layer \{saves\} o posterior; las versiones anteriores solo observan\.$/);
+    // 17-12-2026 · lo que solo observa es una versión anterior CON una clave de Measure.
+    expect(cargar("en")["dashboard.measurePlan.body"]).toMatch(/ It saves with @bivelio\/savings-layer \{saves\} or later; older versions only observe with a Measure key\.$/);
+    expect(cargar("es")["dashboard.measurePlan.body"]).toMatch(/ Ahorra con @bivelio\/savings-layer \{saves\} o posterior; las versiones anteriores solo observan con una clave de Measure\.$/);
   });
 
   it("/how-it-works: la tarjeta «antes de instalar», que nombra Measure, ya no lleva la insignia «modo sombra»", () => {
@@ -538,8 +541,11 @@ describe("verificación final de la 1.2.4 (#614): lo que quedaba en la web", () 
   }
 
   it("en/es: el texto exacto del cierre de la FAQ de Measure", () => {
-    expect(cargar("en")["landing.faq.items.2.a"]).toMatch(/ Older versions of the package only observe with it; the pricing page says from which version it saves\.$/);
-    expect(cargar("es")["landing.faq.items.2.a"]).toMatch(/ Con versiones antiguas del paquete solo observa; la página de precios dice desde qué versión ahorra\.$/);
+    // 17-12-2026 · «con una clave de Measure»: la receta del panel para Measure ya no
+    // lleva clave de licencia. Lo que solo observa es una versión anterior a VERSION_MEDIR_AHORRA (1.2.5)
+    // CON esa clave; sin clave, desde la 1.0.0, corre en modo comunitario (CHANGELOG).
+    expect(cargar("en")["landing.faq.items.2.a"]).toMatch(/ Older versions of the package only observe with a Measure key; the pricing page says from which version it saves\.$/);
+    expect(cargar("es")["landing.faq.items.2.a"]).toMatch(/ Con versiones antiguas del paquete, una clave de Measure solo observa; la página de precios dice desde qué versión ahorra\.$/);
   });
 
   it("AuthForm pide el correo de ejemplo a los mensajes, no en inglés a mano", () => {

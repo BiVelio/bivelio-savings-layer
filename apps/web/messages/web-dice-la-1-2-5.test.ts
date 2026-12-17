@@ -80,15 +80,22 @@ describe("los 12 idiomas", () => {
   const en = cargar("en");
 
   it("en: las frases, tal cual", () => {
+    // 17-12-2026 · el panel ya no pone la clave de Measure en el código (WRAP_MEDIR):
+    // las 72 h son de una clave de LICENCIA con licenseServerUrl, la receta de pago.
     expect(en["landing.faq.items.2.a"]).toContain(
-      "with that key and licenseServerUrl set, as the dashboard sets it up, a layer that goes three days without an answer from savings.bivelio.com refuses every call",
+      // «the SDK»: el gateway con solo la clave de servicio sí necesita savings.bivelio.com para arrancar.
+      "The setup the dashboard gives for Measure has no license key, so the SDK keeps serving if savings.bivelio.com does not answer",
     );
+    expect(en["landing.faq.items.2.a"]).toContain(
+      "with a license key and licenseServerUrl set, a layer that goes three days without an answer from savings.bivelio.com refuses every call",
+    );
+    expect(en["landing.faq.items.2.a"]).not.toContain("as the dashboard sets it up");
     expect(en["dashboard.installLicensePanel.agentsNote"]).toContain(
       "on exit tells you what it spent at list price, what it saved (or why nothing was saved), how many requests it metered, which ones it could not, and why.",
     );
     expect(en["howItWorks.caseCodeBody"]).toContain("what it saved by basis (measured, by reference or estimated)");
     expect(en["dashboard.installLicensePanel.pythonNote"]).toContain("through this same gateway (<code>npx @bivelio/savings-layer gateway</code>)");
-    expect(en["dashboard.measurePlan.body"]).toMatch(/Never billed, no commission\. It saves with @bivelio\/savings-layer \{saves\} or later; older versions only observe\.$/);
+    expect(en["dashboard.measurePlan.body"]).toMatch(/Never billed, no commission\. It saves with @bivelio\/savings-layer \{saves\} or later; older versions only observe with a Measure key\.$/);
   });
 
   for (const loc of LOCALES) {

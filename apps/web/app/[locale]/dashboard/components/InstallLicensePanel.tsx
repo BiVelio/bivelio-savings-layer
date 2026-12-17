@@ -62,6 +62,63 @@ console.log(report.cost.netSavingsRatio);  // → 0..1: the share of the baselin
 console.log(report.cost.basis);       // → "measured" | "reference" | "estimated" | "unmeasured" — how it was obtained`;
 
 /**
+ * LA RECETA DE QUIEN NO PAGA (Measure o sin plan): la de arriba SIN `licenseKey`.
+ *
+ * Con una clave de licencia y `licenseServerUrl`, una capa que pasa 72 h sin
+ * respuesta de savings.bivelio.com falla cerrada en cada llamada
+ * (src/pipeline/create.ts, `DEFAULT_MAX_STALENESS_SECONDS`), y eso vale también
+ * para la clave gratuita de Measure: su usuario no ganaba nada a cambio, porque
+ * Measure aplica las mismas palancas que sin clave. Sin clave de licencia la capa
+ * corre con el gate comunitario y la clave de servicio sola manda el uso a este
+ * panel: la ingesta decide por la licencia de la ORGANIZACIÓN guardada en la base
+ * (app/api/metering/usage/route.ts, `decideEntitlement`), no por un token que
+ * mande el SDK. Dueño, 17-12-2026: «OK a lo de la clave para que no deje de
+ * funcionar». Quien paga sigue viendo `WRAP` tal cual.
+ *
+ * `test/fragmento-instalacion.test.ts` la compila igual que `WRAP`.
+ */
+const WRAP_MEDIR = `import { createSavingsLayer, OpenAICompatibleProvider } from "@bivelio/savings-layer";
+
+// 1 · your provider. LLM traffic goes straight to it — the SDK never proxies it.
+//     Any OpenAI-compatible endpoint works: OpenAI, Azure, vLLM, a gateway.
+const provider = new OpenAICompatibleProvider({
+  baseUrl: "https://api.openai.com/v1",
+  apiKey: process.env.OPENAI_API_KEY,
+});
+
+// 2 · the layer, wrapped around it. OPEN CORE: nothing else is required —
+//     COMMUNITY mode (free, zero telemetry). The service key is read from the
+//     environment: unset, nothing is sent to BiVelio; set, usage reaches this
+//     dashboard. There is no license key on the free plan, so nothing here
+//     waits on savings.bivelio.com: if it does not answer, the layer keeps serving.
+const layer = createSavingsLayer({
+  provider,
+  serviceAccountKey: process.env.BIVELIO_SERVICE_KEY || undefined, // step 2 (optional) — usage to this dashboard
+  licenseServerUrl: "https://savings.bivelio.com",                 // where the usage is sent
+});
+
+// 3 · call it exactly where you called your provider before.
+const { text, report } = await layer.generate({
+  model: "openai/gpt-4o-mini",
+  messages: [{ role: "user", content: "What is 2 + 2 * 3?" }],
+});
+
+console.log(text);                    // the answer
+console.log(report.cost.netSavingsRatio);  // → 0..1: the share of the baseline you did not pay
+console.log(report.cost.basis);       // → "measured" | "reference" | "estimated" | "unmeasured" — how it was obtained`;
+
+/**
+ * ¿Receta sin clave de licencia? Solo cuando se SABE que la organización no paga:
+ * Measure o sin plan. Si la lectura del plan falló (`lecturaFallida`: entonces
+ * `medir` sale de listas vacías y diría «sin-licencia») o no hay dato (`medir`
+ * ausente, como en los contextos de los tests), la de siempre: a quien quizá paga
+ * no se le cambia la receta.
+ */
+export function recetaSinLicencia(ctx: Pick<OrgContext, "medir" | "lecturaFallida">): boolean {
+  return (ctx.medir === "solo-medir" || ctx.medir === "sin-licencia") && ctx.lecturaFallida !== true;
+}
+
+/**
  * LA VÍA RECOMENDADA DESDE LA 0.4.26: `init` lee el package.json del proyecto,
  * detecta la pila e imprime el cableado exacto y una comprobación que no llama al
  * modelo. No escribe nada sin permiso (con `--write`, solo ficheros nuevos y tras
@@ -201,6 +258,9 @@ export async function InstallLicensePanel({ ctx }: { ctx: OrgContext }) {
   const esperado = u("code.expected");
   // La interfaz refleja la autorización, no la sustituye: las rutas deciden.
   const gestionaClaves = puede(ctx.role, "gestionar_claves");
+  // Sin plan de pago, la receta sin clave de licencia y su nota final (ver WRAP_MEDIR).
+  const sinLicencia = recetaSinLicencia(ctx);
+  const wrap = sinLicencia ? WRAP_MEDIR : WRAP;
   return (
     <div className="ins">
       {/* 0 · Qué se conecta, y en qué modo. */}
@@ -280,9 +340,11 @@ export async function InstallLicensePanel({ ctx }: { ctx: OrgContext }) {
           </Notice>
         )}
         <div className="ins-card">
-          {/* 1 · license key (unlocks the fail-closed SDK) */}
+          {/* 1 · license key (unlocks the fail-closed SDK). Sin plan de pago, la
+              variante que dice que su código no lleva clave de licencia: la de pago
+              acaba en «Passed as licenseKey», junto al botón de Measure. */}
           <p className="ck-note ins-step">
-            {t.rich("installLicensePanel.step1", {
+            {t.rich(sinLicencia ? "installLicensePanel.step1Free" : "installLicensePanel.step1", {
               b: (chunks) => <b>{chunks}</b>,
               code: (chunks) => <code>{chunks}</code>,
             })}
@@ -291,6 +353,7 @@ export async function InstallLicensePanel({ ctx }: { ctx: OrgContext }) {
             monthly={precioMensual}
             yearly={precioAnual}
             oferta={oferta ? { monthly: oferta.pro.mensual, yearly: oferta.pro.anual, meses: oferta.meses } : null}
+            medir={ctx.medir}
           />
 
           {/* La alternativa gratuita y sin tarjeta: la licencia Medir (ahorra igual que sin clave).
@@ -306,9 +369,12 @@ export async function InstallLicensePanel({ ctx }: { ctx: OrgContext }) {
         </div>
 
         <div className="ins-card">
-          {/* 2 · service-account key (the machine credential for metering) */}
+          {/* 2 · service-account key (the machine credential for metering). Sin plan
+              de pago, la variante sin «recoge tu licencia renovada cada periodo»:
+              su código no lleva licencia que renovar, y esta clave es la que lleva
+              el uso al panel. */}
           <p className="ck-note ins-step">
-            {t.rich("installLicensePanel.step2", {
+            {t.rich(sinLicencia ? "installLicensePanel.step2Free" : "installLicensePanel.step2", {
               b: (chunks) => <b>{chunks}</b>,
               code: (chunks) => <code>{chunks}</code>,
             })}
@@ -328,10 +394,16 @@ export async function InstallLicensePanel({ ctx }: { ctx: OrgContext }) {
           {/* Por qué esta clave NO es opcional: sin ella nadie recoge la licencia
               renovada y el despliegue se para al acabar la gracia, pagando. El panel
               la describía solo como telemetría, así que quien no quería telemetría la
-              borraba del snippet y se quedaba sin producto sin ninguna pista. */}
-          <p className="ck-note">
-            {t.rich("installLicensePanel.renewalNote", { b: (chunks) => <b>{chunks}</b> })}
-          </p>
+              borraba del snippet y se quedaba sin producto sin ninguna pista.
+              A quien no paga NO se le enseña: con la receta sin clave de licencia
+              (WRAP_MEDIR) no hay licencia que caduque ni que recoger, y la nota
+              chocaba con la final («savings.bivelio.com cannot stop it»). Lo que
+              hace su clave ya lo dice `step2Free`. */}
+          {sinLicencia ? null : (
+            <p className="ck-note">
+              {t.rich("installLicensePanel.renewalNote", { b: (chunks) => <b>{chunks}</b> })}
+            </p>
+          )}
           <p className="ck-note ins-perms">{t("installLicensePanel.permissionsNote")}</p>
         </div>
       </section>
@@ -353,6 +425,20 @@ export async function InstallLicensePanel({ ctx }: { ctx: OrgContext }) {
         <p className="ck-note">
           {t.rich("installLicensePanel.initNote", { code: (chunks) => <code>{chunks}</code> })}
         </p>
+        {/* MIENTRAS NO SALGA VERSIÓN NUEVA (17-12-2026): el `init` publicado (1.2.11)
+            sigue diciendo «set BIVELIO_LICENSE_KEY and BIVELIO_SERVICE_KEY». Su
+            código lee las dos del entorno, así que quien no paga solo tiene que no
+            poner la de licencia: se le dice aquí, junto al comando. Sin ningún plan
+            (`sin-licencia`), la ingesta responde 402 hasta que la organización
+            reclame Measure: la variante lo dice y manda al botón de arriba. */}
+        {sinLicencia ? (
+          <p className="ck-note">
+            {t.rich(
+              ctx.medir === "sin-licencia" ? "installLicensePanel.initNoteFreeNoPlan" : "installLicensePanel.initNoteFree",
+              { code: (chunks) => <code>{chunks}</code> },
+            )}
+          </p>
+        ) : null}
 
         {/* La alternativa: instalar (npm público, sin token) y cablear a mano. */}
         <p className="ck-note ins-step">
@@ -364,15 +450,15 @@ export async function InstallLicensePanel({ ctx }: { ctx: OrgContext }) {
         <p className="ck-note">{t("installLicensePanel.manualWire")}</p>
         <CodeFrame
           etiqueta="TypeScript"
-          lineas={WRAP.split("\n").length}
-          copiar={copiar(WRAP)}
+          lineas={wrap.split("\n").length}
+          copiar={copiar(wrap)}
           salida={{ etiqueta: esperado, contenido: t("installLicensePanel.wireExpected") }}
         >
-          <pre className="code-multi">{WRAP.split("\n").map((l, i) => lineaColoreada(l, i))}</pre>
+          <pre className="code-multi">{wrap.split("\n").map((l, i) => lineaColoreada(l, i))}</pre>
         </CodeFrame>
 
         <p className="ck-note">
-          {t.rich("installLicensePanel.finalNote", {
+          {t.rich(sinLicencia ? "installLicensePanel.finalNoteFree" : "installLicensePanel.finalNote", {
             code: (chunks) => <code>{chunks}</code>,
           })}
         </p>
