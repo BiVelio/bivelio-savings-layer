@@ -20,7 +20,7 @@ verbatim, so an agent that edits by exact match still sees the file as it is.
 ```ts
 const agentLayer = createSavingsLayer({
   provider,
-  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: cloud)
+  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: paid plans only)
   toolOutputCompaction: true, // or { exceptTools: ["read_logs"], minSavedChars: 512 }
 });
 // or per request: savings: { toolOutputCompaction: true }
@@ -126,7 +126,7 @@ import { ToolSelector } from "@bivelio/savings-layer";
 
 const selectiveLayer = createSavingsLayer({
   provider,
-  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: cloud)
+  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: paid plans only)
   toolSelector: new ToolSelector({
     maxTools: 8, //              prune READ tools by relevance
     withholdWriteTools: true, // keep write tools out of requests that are not actions
@@ -193,7 +193,7 @@ import { AnthropicProvider } from "@bivelio/savings-layer";
 
 const claude = createSavingsLayer({
   provider: new AnthropicProvider({ apiKey: process.env.ANTHROPIC_API_KEY }),
-  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: cloud)
+  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: paid plans only)
 });
 
 const mcpTools: ToolDescriptor[] = []; // every tool your MCP servers list

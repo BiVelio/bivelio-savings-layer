@@ -34,7 +34,9 @@ const NUEVAS = [
   "dashboard.measurePlan.keyHint",
   "dashboard.installLicensePanel.finalNoteFree",
   "dashboard.installLicensePanel.initNoteFree",
+  "dashboard.installLicensePanel.initNoteFreeNoPlan",
   "dashboard.installLicensePanel.step1Free",
+  "dashboard.installLicensePanel.step2Free",
 ] as const;
 
 describe("la clave Measure fuera del código de la app", () => {
@@ -55,10 +57,25 @@ describe("la clave Measure fuera del código de la app", () => {
       expect(nota, loc).toContain("@bivelio/savings-layer 1.0.0");
       expect(nota, loc).not.toMatch(/\b72\b/);
 
-      const init = d["dashboard.installLicensePanel.initNoteFree"]!;
-      for (const c of ["<code>BIVELIO_LICENSE_KEY</code>", "<code>BIVELIO_SERVICE_KEY</code>", "<code>init</code>"]) {
-        expect(init, `${loc} ${c}`).toContain(c);
+      for (const k of ["initNoteFree", "initNoteFreeNoPlan"]) {
+        const init = d[`dashboard.installLicensePanel.${k}`]!;
+        for (const c of ["<code>BIVELIO_LICENSE_KEY</code>", "<code>BIVELIO_SERVICE_KEY</code>", "<code>init</code>"]) {
+          expect(init, `${loc} ${k} ${c}`).toContain(c);
+        }
+        expect(init, `${loc} ${k}`).toContain("savings.bivelio.com");
       }
+      // Sin plan: la clave de servicio manda el uso una vez reclamada Measure (botón de arriba).
+      expect(d["dashboard.installLicensePanel.initNoteFreeNoPlan"], loc).toContain("Measure");
+
+      // El paso 2 de quien no paga: la clave de servicio, sin licencia que renovar.
+      const paso2 = d["dashboard.installLicensePanel.step2Free"]!;
+      expect(paso2, loc).toContain("<code>bvk_…</code>");
+      expect(paso2, loc).toContain("Measure");
+      expect(paso2, loc).not.toContain("BIVELIO_LICENSE_KEY");
+      // Las etiquetas que el panel sabe pintar, en orden: el título en <b>, el prefijo
+      // de la clave en <code> y el botón «Test my key» en <b>.
+      const etiquetas = (t: string) => (t.match(/<\/?\w+>/g) ?? []).join("");
+      expect(etiquetas(paso2), loc).toBe(etiquetas("<b>x</b><code>x</code><b>x</b>"));
 
       expect(d["dashboard.installLicensePanel.step1Free"], loc).toContain("Measure");
       expect(d["landing.faq.items.2.a"], loc).toContain("SDK");
@@ -76,6 +93,13 @@ describe("la clave Measure fuera del código de la app", () => {
     expect(en["dashboard.installLicensePanel.initNoteFree"]).toBe(
       "On the free Measure plan, leave <code>BIVELIO_LICENSE_KEY</code> unset even if <code>init</code> mentions it: set only <code>BIVELIO_SERVICE_KEY</code>. That alone sends your usage to this dashboard, and with no license key savings.bivelio.com cannot stop your app.",
     );
+    expect(en["dashboard.installLicensePanel.initNoteFreeNoPlan"]).toBe(
+      "On the free Measure plan, leave <code>BIVELIO_LICENSE_KEY</code> unset even if <code>init</code> mentions it: set only <code>BIVELIO_SERVICE_KEY</code>. That alone sends your usage to this dashboard once your organization has claimed Measure (button above), and with no license key savings.bivelio.com cannot stop your app.",
+    );
+    expect(en["dashboard.installLicensePanel.step2Free"]).toBe(
+      "<b>2 · Create & verify a service-account key</b> — a machine credential (<code>bvk_…</code>) that reports counts-only usage (your seats & savings) to this dashboard. On the free Measure plan it is the only key your app needs. Only its hash is stored. Create one, then <b>Test my key</b> to confirm it's live.",
+    );
+    expect(en["dashboard.installLicensePanel.step2Free"]).not.toMatch(/renewed license|billing period/);
     expect(en["landing.faq.items.2.a"]).not.toContain("the layer keeps serving");
   });
 });

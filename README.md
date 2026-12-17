@@ -96,7 +96,7 @@ before 22.23.4, 24.22.1 and 26.12.1, can accept a false certificate and let some
   Pro and Team, and never a commission on what you save. A key only adds the cloud:
   the free Measure license applies exactly the same levers as no key (paid licenses
   have two exceptions: trimming of superseded tool results in the SDK, and the
-  gateway, which works as in 1.2.3), and a key ties the layer
+  gateway, which works as in 1.2.3), and a license key ties the SDK
   to savings.bivelio.com (see [Community vs Cloud](#community-vs-cloud)). Prices below.
 - **The evidence is public.** [The paper](https://untwice.com/en/paper/) (v2.3-r1,
   revised after an external pre-publication review) gives the method, the results and

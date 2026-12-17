@@ -369,9 +369,12 @@ export async function InstallLicensePanel({ ctx }: { ctx: OrgContext }) {
         </div>
 
         <div className="ins-card">
-          {/* 2 · service-account key (the machine credential for metering) */}
+          {/* 2 · service-account key (the machine credential for metering). Sin plan
+              de pago, la variante sin «recoge tu licencia renovada cada periodo»:
+              su código no lleva licencia que renovar, y esta clave es la que lleva
+              el uso al panel. */}
           <p className="ck-note ins-step">
-            {t.rich("installLicensePanel.step2", {
+            {t.rich(sinLicencia ? "installLicensePanel.step2Free" : "installLicensePanel.step2", {
               b: (chunks) => <b>{chunks}</b>,
               code: (chunks) => <code>{chunks}</code>,
             })}
@@ -391,10 +394,16 @@ export async function InstallLicensePanel({ ctx }: { ctx: OrgContext }) {
           {/* Por qué esta clave NO es opcional: sin ella nadie recoge la licencia
               renovada y el despliegue se para al acabar la gracia, pagando. El panel
               la describía solo como telemetría, así que quien no quería telemetría la
-              borraba del snippet y se quedaba sin producto sin ninguna pista. */}
-          <p className="ck-note">
-            {t.rich("installLicensePanel.renewalNote", { b: (chunks) => <b>{chunks}</b> })}
-          </p>
+              borraba del snippet y se quedaba sin producto sin ninguna pista.
+              A quien no paga NO se le enseña: con la receta sin clave de licencia
+              (WRAP_MEDIR) no hay licencia que caduque ni que recoger, y la nota
+              chocaba con la final («savings.bivelio.com cannot stop it»). Lo que
+              hace su clave ya lo dice `step2Free`. */}
+          {sinLicencia ? null : (
+            <p className="ck-note">
+              {t.rich("installLicensePanel.renewalNote", { b: (chunks) => <b>{chunks}</b> })}
+            </p>
+          )}
           <p className="ck-note ins-perms">{t("installLicensePanel.permissionsNote")}</p>
         </div>
       </section>
@@ -419,10 +428,15 @@ export async function InstallLicensePanel({ ctx }: { ctx: OrgContext }) {
         {/* MIENTRAS NO SALGA VERSIÓN NUEVA (17-12-2026): el `init` publicado (1.2.11)
             sigue diciendo «set BIVELIO_LICENSE_KEY and BIVELIO_SERVICE_KEY». Su
             código lee las dos del entorno, así que quien no paga solo tiene que no
-            poner la de licencia: se le dice aquí, junto al comando. */}
+            poner la de licencia: se le dice aquí, junto al comando. Sin ningún plan
+            (`sin-licencia`), la ingesta responde 402 hasta que la organización
+            reclame Measure: la variante lo dice y manda al botón de arriba. */}
         {sinLicencia ? (
           <p className="ck-note">
-            {t.rich("installLicensePanel.initNoteFree", { code: (chunks) => <code>{chunks}</code> })}
+            {t.rich(
+              ctx.medir === "sin-licencia" ? "installLicensePanel.initNoteFreeNoPlan" : "installLicensePanel.initNoteFree",
+              { code: (chunks) => <code>{chunks}</code> },
+            )}
           </p>
         ) : null}
 

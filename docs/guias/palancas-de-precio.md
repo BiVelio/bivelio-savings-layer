@@ -42,7 +42,7 @@ default was not run.
 ```ts
 const leveredLayer = createSavingsLayer({
   provider,
-  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: cloud)
+  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: paid plans only)
   priceLevers: { deferrable: true, onCapacityError: "standard" }, // layer-wide defaults
 });
 

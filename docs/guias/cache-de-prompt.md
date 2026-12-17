@@ -48,7 +48,7 @@ saving and never part of any charge.
 ```ts
 const placedLayer = createSavingsLayer({
   provider, // Anthropic, or OpenAI GPT-5.6+ on OpenAI's own API
-  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: cloud)
+  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: paid plans only)
   cacheBreakpoints: "auto",
 });
 ```

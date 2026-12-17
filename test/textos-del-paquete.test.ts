@@ -512,11 +512,40 @@ describe("verificación final 1.2.4 · la clave trae una dependencia, y se dice"
     expect(readme).toContain(URL_DISPONIBILIDAD);
     // El ancla existe en SECURITY.md.
     expect(leer("SECURITY.md")).toMatch(/^## Availability: what happens if our servers do not respond$/m);
-    // El resumen de arriba no promete «solo añade» sin el matiz.
+    // El resumen de arriba no promete «solo añade» sin el matiz. 17-12-2026 · «a
+    // LICENSE key ties the SDK»: la receta del plan gratis, con solo la clave de
+    // servicio, no ata el SDK (test/clave-gratis-sin-parada.test.ts).
     expect(readme).toContain(
-      "A key only adds the cloud: the free Measure license applies exactly the same levers as no key (paid licenses have two exceptions: trimming of superseded tool results in the SDK, and the gateway, which works as in 1.2.3), and a key ties the layer to savings.bivelio.com",
+      "A key only adds the cloud: the free Measure license applies exactly the same levers as no key (paid licenses have two exceptions: trimming of superseded tool results in the SDK, and the gateway, which works as in 1.2.3), and a license key ties the SDK to savings.bivelio.com",
     );
+    expect(readme).not.toContain("and a key ties the layer to savings.bivelio.com");
     expect(readme).not.toContain("Take it and nothing is switched off either");
+  });
+
+  it("SECURITY.md (Availability) describe la receta del plan gratis: solo serviceAccountKey, sin 72 h ni revocaciones", () => {
+    // El README dice «With no license key, as on the free Measure plan, there is no
+    // such dependency» y enlaza a Availability: allí tiene que estar ese caso
+    // (comprobado ejecutando en test/clave-gratis-sin-parada.test.ts).
+    const seguridad = leer("SECURITY.md");
+    const inicio = seguridad.indexOf("### SDK with only `serviceAccountKey` (the free Measure plan)");
+    expect(inicio).toBeGreaterThan(seguridad.indexOf("## Availability: what happens if our servers do not respond"));
+    const fin = seguridad.indexOf("\n### ", inicio + 1);
+    const seccion = plano(seguridad.slice(inicio, fin));
+    expect(seccion).toContain("with no `licenseKey`");
+    expect(seccion).toContain("It needs @bivelio/savings-layer 1.0.0 or later.");
+    expect(seccion).toContain("it never fetches the revocation list or a renewed license, and there is no 72-hour limit");
+    expect(seccion).toContain("best-effort");
+    expect(seccion).toContain("HTTP 402");
+    expect(seccion).toContain("In both cases it keeps serving.");
+    // Lo que la sección promete es lo que hace el código: el sondeo de revocaciones y
+    // la recogida de la licencia solo se crean con una `licenseKey`.
+    const crear = leer("src/pipeline/create.ts");
+    const bloque = crear.indexOf("if (config.licenseKey && !config.licenseGate) {");
+    expect(bloque).toBeGreaterThan(0);
+    expect(crear.indexOf("new RevocationPoller(")).toBeGreaterThan(bloque);
+    expect(crear.indexOf("new LicenseRefresher(")).toBeGreaterThan(bloque);
+    expect(crear.indexOf("new RevocationPoller(")).toBeLessThan(crear.indexOf("resolved.licenseGate = communityGate();"));
+    expect(crear.indexOf("new LicenseRefresher(")).toBeLessThan(crear.indexOf("resolved.licenseGate = communityGate();"));
   });
 
   it("la ficha de PyPI y la guía de terminales dicen la del gateway (arrancar, no 72 h)", () => {

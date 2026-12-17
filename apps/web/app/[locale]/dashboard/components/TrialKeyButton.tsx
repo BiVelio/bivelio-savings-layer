@@ -1,12 +1,13 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { useState } from "react";
 
 import { Spinner } from "@/vendor/affectui/spinner-clean";
 
 import type { EstadoMedir } from "../medir";
-import { pistaDeLaClave } from "../pista-de-la-clave";
+import { pistaDeLaClave, recargarTrasLaClave } from "../pista-de-la-clave";
 import { CopyButton } from "./CopyButton";
 
 type State = "idle" | "loading" | "done" | "error";
@@ -34,6 +35,7 @@ export function TrialKeyButton({
 }) {
   const t = useTranslations("dashboard");
   const locale = useLocale();
+  const router = useRouter();
   const [state, setState] = useState<State>("idle");
   const [token, setToken] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
@@ -59,6 +61,12 @@ export function TrialKeyButton({
           setExpiresAt(json.expiresAt ?? "");
           setPlanDeLaClave(json.plan ?? null);
           setState("done");
+          // Una clave de PAGO con la página pintada como si no pagara (la
+          // suscripción aún en `incomplete`, o el webhook sin llegar al cargarla):
+          // se vuelve a pedir la página para que la receta, el paso 1 y la nota
+          // final se pinten con el plan de verdad, como hace MeasureClaimButton.
+          // Este botón conserva su estado (la clave sigue a la vista).
+          if (recargarTrasLaClave(json.plan)) router.refresh();
           return;
         }
       }
@@ -69,6 +77,7 @@ export function TrialKeyButton({
       const json = (await res.json()) as {
         token?: string;
         expiresAt?: string;
+        plan?: string;
         error?: string;
         code?: string;
       };
@@ -89,6 +98,9 @@ export function TrialKeyButton({
       setToken(json.token);
       setExpiresAt(json.expiresAt ?? "");
       setState("done");
+      // La ruta interna emite una licencia de pago (Pro, sin `plan` en la
+      // respuesta): lo mismo que arriba.
+      if (recargarTrasLaClave(json.plan)) router.refresh();
     } catch {
       setState("error");
       setMsg(t("trialKeyButton.errNetwork"));

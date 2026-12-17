@@ -82,10 +82,15 @@ export const RESUMEN =
  * Measure aplica exactamente las mismas palancas que sin clave; las versiones
  * anteriores, desde la 0.4.33, solo observan con ella. La versión llega de
  * `VERSION_MEDIR_AHORRA`, la misma que leen /pricing, el alta y el panel.
+ *
+ * 17-12-2026 · el panel NO lo añade la clave Measure: en Measure la receta lleva
+ * solo la clave de servicio (WRAP_MEDIR en InstallLicensePanel.tsx), y la ingesta
+ * decide por la licencia de la organización guardada en la base.
  */
 export const MEASURE_EN_EL_INDICE =
   `With @bivelio/savings-layer ${VERSION_MEDIR_AHORRA} or later a Measure key applies exactly the same levers ` +
-  `as no key and adds the dashboard; older versions only observe with it.`;
+  `as no key; older versions only observe with it. On Measure the service key alone adds the dashboard: ` +
+  `your code needs no license key.`;
 
 /** Un importe de `PRECIOS_DE_LOS_PLANES` (céntimos) como lo lee una persona: «€15», «€1,290». */
 const importe = (centimos: number, currency: string) => formatearPrecio("en", { amount: centimos, currency });

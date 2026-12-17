@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-import { pistaDeLaClave } from "./pista-de-la-clave";
+import { pistaDeLaClave, recargarTrasLaClave } from "./pista-de-la-clave";
 
 /**
  * «Get your license key →» (paso 1 de /dashboard/install) entrega lo que devuelve
@@ -42,5 +42,29 @@ describe("la pista bajo la clave del paso 1", () => {
     expect(boton).toContain('t("measurePlan.keyHint")');
     expect(boton).toContain("setPlanDeLaClave(json.plan ?? null)");
     expect(leer("./components/InstallLicensePanel.tsx")).toContain("medir={ctx.medir}");
+  });
+});
+
+/**
+ * 17-12-2026 · Con la suscripción en `incomplete` o el webhook sin llegar, el panel
+ * se pinta como si no pagara (receta sin `licenseKey`). Si el pagador recoge
+ * después su clave de pago sin recargar, el botón vuelve a pedir la página para
+ * que la receta y las notas sean las de pago, como ya hace MeasureClaimButton.
+ */
+describe("tras recibir la clave, el botón recarga la página salvo con una Measure", () => {
+  it("una clave de pago, o la del alta interna sin plan en la respuesta → recarga", () => {
+    for (const plan of ["pro", "team", "enterprise", null, undefined]) {
+      expect(recargarTrasLaClave(plan), String(plan)).toBe(true);
+    }
+  });
+
+  it("una Measure → no recarga (la página ya se pinta sin licencia de pago)", () => {
+    expect(recargarTrasLaClave("measure")).toBe(false);
+  });
+
+  it("el botón la usa en las dos vías (licencia actual y alta interna) y llama a router.refresh()", () => {
+    const boton = leer("./components/TrialKeyButton.tsx");
+    expect(boton).toContain('import { useRouter } from "next/navigation";');
+    expect(boton.split("if (recargarTrasLaClave(json.plan)) router.refresh();").length - 1).toBe(2);
   });
 });

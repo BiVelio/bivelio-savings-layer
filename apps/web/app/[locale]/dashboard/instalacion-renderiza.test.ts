@@ -128,8 +128,18 @@ describe("la receta según el plan: sin clave de licencia para quien no paga", (
         const plano = desescapar(html);
         expect(plano, medir).toContain(textos["step1Free"]);
         expect(plano, medir).not.toContain(textos["step1"]);
-        expect(plano, medir).toContain(textos["initNoteFree"]);
+        // Sin plan, la nota de `init` dice que la clave de servicio manda el uso una
+        // vez reclamada Measure (la ingesta responde 402 hasta entonces).
+        const notaInit = medir === "sin-licencia" ? "initNoteFreeNoPlan" : "initNoteFree";
+        const otraNotaInit = medir === "sin-licencia" ? "initNoteFree" : "initNoteFreeNoPlan";
+        expect(plano, medir).toContain(textos[notaInit]);
+        expect(plano, medir).not.toContain(textos[otraNotaInit]);
         expect(plano, medir).toContain(textos["finalNoteFree"]);
+        // El paso 2 sin «recoge tu licencia renovada», y sin la nota de renovación:
+        // la receta no lleva licencia que caduque ni que recoger.
+        expect(plano, medir).toContain(textos["step2Free"]);
+        expect(plano, medir).not.toContain(textos["step2"]);
+        expect(plano, medir).not.toContain(textos["renewalNote"]);
         expect(textos["finalNoteFree"], loc).toContain("@bivelio/savings-layer 1.0.0");
         // La nota final del plan gratis: sin LicenseError ni las 72 h.
         expect(html, medir).not.toContain("<code>LicenseError</code>");
@@ -152,7 +162,12 @@ describe("la receta según el plan: sin clave de licencia para quien no paga", (
       const plano = desescapar(html);
       expect(plano, JSON.stringify(ctx)).toContain(panelDe("en")["step1"]);
       expect(plano, JSON.stringify(ctx)).not.toContain(panelDe("en")["initNoteFree"]);
+      expect(plano, JSON.stringify(ctx)).not.toContain(panelDe("en")["initNoteFreeNoPlan"]);
       expect(plano, JSON.stringify(ctx)).not.toContain(panelDe("en")["finalNoteFree"]);
+      // Quien quizá paga sigue viendo el paso 2 y la nota de renovación de siempre.
+      expect(plano, JSON.stringify(ctx)).toContain(panelDe("en")["step2"]);
+      expect(plano, JSON.stringify(ctx)).not.toContain(panelDe("en")["step2Free"]);
+      expect(plano, JSON.stringify(ctx)).toContain(panelDe("en")["renewalNote"]);
     }
   });
 

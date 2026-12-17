@@ -22,3 +22,16 @@ export type PistaDeLaClave = "measure" | "pago";
 export function pistaDeLaClave(planDeLaClave: string | null | undefined, medir: EstadoMedir | undefined): PistaDeLaClave {
   return planDeLaClave === "measure" && medir !== "de-pago" ? "measure" : "pago";
 }
+
+/**
+ * ¿HAY QUE VOLVER A PEDIR LA PÁGINA tras recibir la clave? Sí cuando NO es una
+ * Measure. Mientras la suscripción está en `incomplete` o el webhook no ha llegado,
+ * el panel se pinta como si la organización no pagara (receta sin `licenseKey`,
+ * `step1Free`, `finalNoteFree`). Si el pagador recoge luego su clave de pago sin
+ * recargar, veía la pista «createSavingsLayer({ licenseKey })» junto a un código
+ * sin esa línea. Con la Measure no hace falta: la página ya se pinta sin licencia
+ * de pago, y MeasureClaimButton recarga por su cuenta al reclamarla.
+ */
+export function recargarTrasLaClave(planDeLaClave: string | null | undefined): boolean {
+  return planDeLaClave !== "measure";
+}

@@ -117,8 +117,12 @@ describe("usuario con sesión y sin organización", () => {
     expect(html).toContain("serviceAccountKey: process.env.BIVELIO_SERVICE_KEY");
     expect(html).toContain(panel["step1Free"]);
     expect(html).not.toContain(panel["step1"]);
-    expect(html).toContain(panel["initNoteFree"]);
+    // Sin organización no hay plan: la nota de `init` que manda a reclamar Measure.
+    expect(html).toContain(panel["initNoteFreeNoPlan"]);
+    expect(html).not.toContain(panel["initNoteFree"]);
     expect(html).toContain(panel["finalNoteFree"]);
+    expect(html).toContain(panel["step2Free"]);
+    expect(html).not.toContain(panel["renewalNote"]);
     expect(html).not.toContain("<code>LicenseError</code>");
   });
 
@@ -133,6 +137,8 @@ describe("usuario con sesión y sin organización", () => {
     expect(html).toContain("licenseKey: process.env.BIVELIO_LICENSE_KEY");
     expect(html).toContain(panel["step1"]);
     expect(html).not.toContain(panel["initNoteFree"]);
+    expect(html).not.toContain(panel["initNoteFreeNoPlan"]);
+    expect(html).toContain(panel["renewalNote"]);
     expect(html).toContain("<code>LicenseError</code>");
   });
 });
