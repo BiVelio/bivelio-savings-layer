@@ -1603,7 +1603,7 @@
       "mSalidaDesc": "Tokenların küçük bir kısmı, token başına en yüksek fiyatla; skill onu doğrudan hedefler.",
       "anatomiaNota": "Bir Claude Code oturumunun harcaması nereye gider, bu sırayla: önbellek okumaları, bir saatlik önbellek yazmaları ve model çıktısı — kendi trafiğimizde, sağlayıcının sayaçlarına karşı sayacımızla ölçüldü. O rapor yayımlanmadı, bu yüzden rakamlarını göstermiyoruz. Skill'in kendi etkisi A/B ile ölçüldüğünde yayımlanacak — asla önce değil.",
       "ccNota": "Tek komut: ~/.claude/skills içine kurulur ve konuşma limitlerden veya token tasarrufundan bahsedince kendiliğinden devreye girer.",
-      "cxNota": "Codex'te skill yok: aynı disiplin AGENTS.md dosyanda (~/.codex) işaretli blok olarak taşınır — her zaman etkin; kapatmak için bloğu sil. İşaretlerin dışındaki AGENTS.md'ine asla dokunulmaz. ChatGPT hesabıyla ve API anahtarıyla çalışır; bvsala codex altında (Community modu) etkisi ölçülür.",
+      "cxNota": "Codex de skill okur (açık Agent Skills standardı): bu komut aynı skill'i ~/.agents/skills içine kurar (--project ile buradaki .agents/skills içine). $savings-mode ile kullan. AGENTS.md içinde her zaman etkin bir blok mu tercih edersin? --agents-md ekle.",
       "aiDescargar": "savings-mode.zip'i indir",
       "aiCuenta": "İndirme (ücretsiz) UnTwice Cloud hesabını ister: böylece benimseme, kimlikli gerçek bir metrik olur — skill'in kendisinde hiçbir telemetri yoktur.",
       "aiPaso1": "claude.ai'de “Code execution and file creation” özelliğini aç (Settings → Capabilities).",

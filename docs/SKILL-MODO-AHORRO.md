@@ -23,18 +23,38 @@ ahorra tokens no puede costar mil por turno, que es lo que hacen otros.
 ```bash
 npx @bivelio/savings-layer skill          # → ~/.claude/skills/savings-mode
 bvsala skill --project                    # → .claude/skills del repo actual
-bvsala skill --force                      # sobrescribir una copia local editada
-bvsala skill --codex                      # → bloque marcado en ~/.codex/AGENTS.md
+bvsala skill --force                      # sobrescribir una copia distinta: editada, o de la 1.2.11 o anterior
+bvsala skill --codex                      # → ~/.agents/skills/savings-mode (Codex)
+bvsala skill --codex --project            # → .agents/skills del repo actual
+bvsala skill --codex --agents-md          # → bloque marcado en ~/.codex/AGENTS.md
 ```
 
-**La puerta Codex** (`--codex`): Codex CLI no tiene skills — tiene `AGENTS.md`,
-siempre activo. La misma disciplina viaja como **bloque marcado**
-(`<!-- bvsala:savings-mode:inicio/fin -->`) generado del propio SKILL.md (una
-sola fuente); lo que el usuario tenga fuera de las marcas no se toca jamás, un
-bloque editado no se pisa sin `--force`, y borrar el bloque lo apaga. Vale
-para cuenta ChatGPT y para API key, y bajo `bvsala codex` su efecto se mide
-igual que el de Claude Code. Cautela honesta: la ponderación exacta de los
-topes de Codex no está publicada — la primera medición A/B la revelará.
+Como plugin de Claude Code, que se actualiza con `claude plugin update untwice@untwice`:
+
+```bash
+claude plugin marketplace add BiVelio/bivelio-savings-layer --sparse .claude-plugin plugins
+claude plugin install untwice@untwice
+```
+
+**La puerta Codex** (`--codex`): Codex CLI lee skills (estándar abierto Agent
+Skills, en `~/.agents/skills` y, en un repo, `.agents/skills`;
+learn.chatgpt.com/docs/build-skills, leída el 17-12-2026). `--codex` instala
+ahí el mismo SKILL.md, byte a byte; se usa con `$savings-mode` o desde
+`/skills`, y si no aparece, se reinicia Codex. bvsala no lee `CODEX_HOME`: la
+ruta de usuario documentada es `~/.agents/skills` (Codex 0.134.0 todavía lee
+también `$CODEX_HOME/skills`, sin documentar).
+
+**La opción `--agents-md`** (`--codex --agents-md`): la misma disciplina como
+**bloque marcado** de `AGENTS.md` (`<!-- bvsala:savings-mode:inicio/fin -->`),
+siempre activo, generado del propio SKILL.md (una sola fuente); lo que el
+usuario tenga fuera de las marcas no se toca jamás, un bloque editado no se
+pisa sin `--force`, y borrar el bloque lo apaga. Con el skill y el bloque a la
+vez, cada vez que se usa el skill Codex recibe las mismas instrucciones dos
+veces (el bloque va siempre en el prompt): el instalador lo avisa y no borra
+nada. Las dos formas valen para cuenta ChatGPT y para API key, y
+bajo `bvsala codex` su efecto se mide igual que el de Claude Code. Cautela
+honesta: la ponderación exacta de los topes de Codex no está publicada — la
+primera medición A/B la revelará.
 
 Reinicia Claude Code y pídele «savings mode» — o se activa solo cuando la
 conversación menciona límites/cuota (la `description` del frontmatter decide).

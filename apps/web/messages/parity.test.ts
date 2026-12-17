@@ -103,10 +103,13 @@ describe("mensajes: paridad de los 12 idiomas", () => {
    *
    * No afecta al gasto en tokens del proveedor, que va en dólares con razón: ese
    * vive en `dashboard/format.ts`, no en un fichero de mensajes.
+   *
+   * La única excepción es literal: `$savings-mode`, la forma de llamar al skill en
+   * Codex (landing.skill.cxNota). No es una moneda, y se quita antes de mirar.
    */
   for (const loc of LOCALES) {
     it(`${loc}: ningún mensaje lleva un símbolo de moneda escrito a mano`, () => {
-      const con = Object.entries(cargar(loc)).filter(([, v]) => /[€$£¥]|\bEUR\b|\bUSD\b/.test(v));
+      const con = Object.entries(cargar(loc)).filter(([, v]) => /[€$£¥]|\bEUR\b|\bUSD\b/.test(v.replaceAll("$savings-mode", "")));
       expect(con.map(([k]) => k)).toEqual([]);
     });
   }
