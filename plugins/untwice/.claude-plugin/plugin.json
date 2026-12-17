@@ -1,0 +1,11 @@
+{
+  "name": "untwice",
+  "displayName": "UnTwice",
+  "version": "1.0.0",
+  "description": "The savings-mode skill: terse answers and narrow tool calls, to make subscription usage limits last longer. Instructions only: it runs no program and sends nothing anywhere.",
+  "author": { "name": "BiVelio Inc.", "url": "https://untwice.com" },
+  "homepage": "https://untwice.com",
+  "repository": "https://github.com/BiVelio/bivelio-savings-layer",
+  "license": "Apache-2.0",
+  "keywords": ["skill", "usage-limits", "tokens", "savings-mode"]
+}
