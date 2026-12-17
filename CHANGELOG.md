@@ -26,7 +26,7 @@
 - **The skill no longer quotes figures.** Its first paragraph gave the share of spend and
   of tokens that model output takes in our own traffic, from a report that is not
   published. It now says where a subscription cap goes without figures.
-- **The help, the docs and the web texts now say that Codex reads skills**, and how
+- **The help and the docs now say that Codex reads skills**, and how
   `--codex` and `--codex --agents-md` differ.
 - After `bvsala skill` installs into your home folder for Claude Code, it also prints
   how to use the same skill as a Claude Code plugin that updates with
