@@ -39,7 +39,7 @@ const LINEA_DE_INSTALACION = "claude plugin install untwice --marketplace BiVeli
  * quedan, porque ya están publicadas.
  */
 const VERSIONES: Record<string, string> = {
-  "1.0.0": "da1fe456b465bae08b34274004cb4d9dfed9014142585684c1b1faa6f703b151",
+  "1.0.0": "55e1648279384b1b3c76b863558855f67e88e707a399b7fb851c4d3497ffe943",
 };
 
 interface Manifiesto {

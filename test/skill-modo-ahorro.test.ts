@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 
-import { instalarSkill, origenDelSkill, NOMBRE_SKILL, type FsDeSkill } from "../gateway/skill.js";
+import { bloqueAgentsMd, instalarSkill, origenDelSkill, NOMBRE_SKILL, type FsDeSkill } from "../gateway/skill.js";
 
 /**
  * El skill «savings-mode»: instrucciones para usuarios de SUSCRIPCIÓN (sin
@@ -26,8 +26,26 @@ describe("el SKILL.md empaquetado", () => {
     // claude.ai rechaza descripciones de más de 200 caracteres al subir el
     // zip (Claude Code no protesta, y por eso este límite necesita verja: el
     // mismo SKILL.md sirve a las dos superficies).
-    const desc = fm![1]!.match(/^description: (.*)$/m)![1]!;
+    const desc = JSON.parse(fm![1]!.match(/^description: (.*)$/m)![1]!) as string;
     expect(desc.length).toBeLessThanOrEqual(200);
+  });
+
+  it("⛔ el frontmatter es YAML válido: la description va entre comillas dobles", () => {
+    // Sin comillas, «caps): terse» es YAML inválido («: » dentro de un escalar
+    // plano). Claude Code lo pasaba por alto; Codex 0.134.0 rechaza el fichero,
+    // avisa al arrancar («Skipped loading 1 skill(s) due to invalid SKILL.md
+    // files», «invalid YAML: mapping values are not allowed in this context at
+    // line 2 column 79») y no carga el skill; con comillas, lo carga
+    // (comprobado el 17-12-2026, sin red).
+    const fm = SKILL.match(/^---\n([\s\S]*?)\n---/)![1]!;
+    const crudo = fm.match(/^description: (.*)$/m)![1]!;
+    expect(crudo).toMatch(/^".*"$/);
+    expect(() => JSON.parse(crudo)).not.toThrow();
+    // Ninguna otra línea del frontmatter es un escalar plano con «: » o « #».
+    for (const linea of fm.split("\n").filter((l) => !l.startsWith("description: "))) {
+      const valor = linea.slice(linea.indexOf(":") + 1).trim();
+      if (!/^["']/.test(valor)) expect(valor, linea).not.toMatch(/: | #/);
+    }
   });
 
   it("es MAGRO: el cuerpo entero cabe en poco más de dos mil caracteres", () => {
@@ -36,11 +54,18 @@ describe("el SKILL.md empaquetado", () => {
     expect(SKILL.length).toBeLessThan(2600);
   });
 
-  it("jamás vende cifras sin medir: la única cifra del cuerpo es la del corpus medido", () => {
-    // ~12 % (salida como fracción del dinero) sale del corpus real del
-    // medidor. Ninguna promesa de «ahorra X %» del propio skill: eso se mide.
-    expect(SKILL).toMatch(/measured/i);
-    expect(SKILL).not.toMatch(/save[sd]? (up to )?\d+\s*%/i);
+  it("⛔ el cuerpo no lleva ninguna cifra, ni aquí ni en el bloque de AGENTS.md", () => {
+    // La anatomía del gasto sale de un informe nuestro que no está publicado, y
+    // la web lo dice y no enseña sus cifras (landing.skill.anatomiaNota): el
+    // skill tampoco. El efecto del propio skill no tiene cifra hasta medirlo en
+    // A/B. La única cifra del fichero es el tope de cinco horas, en la
+    // description.
+    const cuerpo = SKILL.replace(/^---\n[\s\S]*?\n---\n/, "");
+    expect(cuerpo).not.toBe(SKILL);
+    expect(cuerpo).not.toMatch(/\d|%/);
+    expect(cuerpo).not.toMatch(/\bmeasured\b/i);
+    expect(bloqueAgentsMd(SKILL)).not.toMatch(/\d|%/);
+    expect(SKILL.match(/\d+\S*/g)).toEqual(["5-hour"]);
   });
 
   it("la calidad no se negocia: la sección existe y cierra el fichero", () => {
