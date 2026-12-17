@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import { CATALOGO, buscarPorModelo, claveDeCatalogo, clavesPorLongitud, precioDeLista } from "../src/pricing/catalogo.js";
+import { CATALOGO, buscarPorModelo, claveDeCatalogo, clavesPorLongitud, precioDeLista, sinPrecioDeCatalogo } from "../src/pricing/catalogo.js";
 
 const CLAVES = clavesPorLongitud(CATALOGO);
 const precio = (m: string) => buscarPorModelo(CATALOGO, CLAVES, m);
@@ -47,6 +47,15 @@ describe("herencia de precio por prefijo", () => {
     // gpt-4o cuesta doce veces menos que gpt-4; casarlos fue el fallo original
     // que el corte por separador vino a cerrar, y sigue cerrado.
     expect(precio("gpt-4o")!.inputPer1k).not.toBe(CATALOGO["gpt-4"]!.inputPer1k);
+  });
+
+  it("una propiedad heredada de Object no es un modelo: ni clave ni precio", () => {
+    for (const id of ["constructor", "toString", "valueOf", "hasOwnProperty", "__proto__", "openai/constructor", "openai/__proto__"]) {
+      expect(precio(id), id).toBeUndefined();
+      expect(claveDeCatalogo(id), id).toBeUndefined();
+      expect(precioDeLista(id), id).toBeUndefined();
+      expect(sinPrecioDeCatalogo(id), id).toBeUndefined();
+    }
   });
 
   it("todo lo que el catálogo enumera se resuelve exacto, sin pasar por la herencia", () => {

@@ -7,18 +7,25 @@
 - **`bvsala mcp` is useful before you run a gateway.** Three new read-only tools
   answer with no gateway and no network, so the first call from Claude Code, Codex,
   Cursor or VS Code already returns something:
-  - `price_lookup`: the list price of a model in USD per million tokens, from the
-    price catalog bundled with the package, for today or a given day (`date`), and
-    for a prompt length on models billed by it (`promptTokens`). An id the catalog
-    does not price comes back as `not_in_catalog` with up to ten similar ids, and a
-    retired one as `no_price_that_day` with the day its price ended. It never reads
+  - `price_lookup`: the list price of a model today, in USD per million tokens, from
+    the price catalog bundled with the package, and for a prompt length on models
+    billed by it (`promptTokens`). For another day (`date`) it gives a price only when
+    the catalog has one with dates that cover that day: `priced`, or `announced` for a
+    price the provider has already announced. Most models have no price history in the
+    catalog, so another day is `unknown_that_day` and comes with no price for it, only
+    the dated prices on record, if any. An id the catalog does not price comes back as
+    `not_in_catalog` with up to ten similar ids, and a retired one as
+    `no_price_that_day` with the day its price ended. It never reads
     `BVSALA_PRICES_FILE` and never adds premiums: a list price, not your invoice.
   - `install_plan`: what `npx @bivelio/savings-layer init` would set up in a
     JavaScript or TypeScript project (`dir`, and optionally `stack`, `provider` and
     `compaction`), field for field the JSON of `init --json`, plus the command that
-    applies it, for you to run. It reads `package.json` files and checks whether some
-    files exist; it says whether each key is set, never its value, never opens a
-    `.env` file, and writes, installs and runs nothing.
+    applies it, for you to run. It reads only files that really are a `package.json`
+    (a link to a file with another name is not read), quotes nothing from them but
+    version numbers, and checks whether some other files exist. It says whether each
+    key is set in the server's own environment, never its value: a key kept only in a
+    `.env` file shows as not set, because it never opens one. It writes, installs and
+    runs nothing, and does not take a network path.
   - `terminal_recipe`: the configuration that routes one of the 21 terminals and SDKs
     of `bvsala doctor` through a local gateway on a given port, exactly as `doctor`
     prints it, with configuration paths as `~/…`. It detects, reads and probes
@@ -27,7 +34,18 @@
   The three tools that read a running gateway (`gateway_status`, `session_costs`,
   `compaction_opportunities`) are unchanged and still take no arguments. The new ones
   take arguments with a closed schema, checked before anything runs; an invalid
-  argument is answered with JSON-RPC error -32602. No tool changes anything.
+  argument comes back as a tool error (`isError: true`) that says what is accepted, so
+  the model can read it and correct itself. No tool changes anything.
+
+### Fixed
+
+- **`init` no longer repeats where the package was installed from when that is a URL.**
+  With `@bivelio/savings-layer` declared as a git or tarball URL, `init --json` could
+  print it whole in `detected.installed`, user and password included, and so could the
+  text output. Both now give a version, a semver range, or "declared without a version
+  range"; a package version that is not semver is ignored.
+- **A model id such as `constructor` or `toString` is an unknown id.** The catalog took
+  it for a model it knows without a price.
 
 ## 1.2.11 — 2026-12-16 — the cache recognizes many more personal questions, and a warning when your Node lacks a security fix
 

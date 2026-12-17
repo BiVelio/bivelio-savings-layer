@@ -157,6 +157,15 @@ export interface CompactacionDelPlan {
 
 export type Resultado<T> = { ok: true; valor: T } | { ok: false; mensaje: string };
 
+/**
+ * Por qué no se pudo detectar el proyecto. Va aparte del mensaje porque quien no
+ * habla con una terminal (`install_plan`, gateway/mcp.ts) escribe el suyo: el de
+ * aquí nombra opciones de la línea de comandos y, con un JSON roto, cita un trozo
+ * del fichero.
+ */
+export type MotivoSinDeteccion = "python" | "sin-package-json" | "json-no-valido" | "no-es-un-objeto";
+export type ResultadoDeDeteccion = { ok: true; valor: Deteccion } | { ok: false; motivo: MotivoSinDeteccion; mensaje: string };
+
 // ── Argumentos ─────────────────────────────────────────────────────────────
 
 const USO =
@@ -255,23 +264,56 @@ function mapaDeDeps(pkg: PackageJson): Record<string, string> {
   return out;
 }
 
+/** Lo más largo que se acepta como versión o como rango: una versión de verdad no llega. */
+const MAX_CARACTERES_DE_VERSION = 64;
+const MAX_CARACTERES_DE_RANGO = 128;
+const SUFIJOS_SEMVER = String.raw`(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?`;
+const VERSION_SEMVER = new RegExp(String.raw`^\d{1,16}\.\d{1,16}\.\d{1,16}${SUFIJOS_SEMVER}$`);
+const PIEZA_DE_RANGO = new RegExp(String.raw`^(?:[~^=]|[<>]=?)?v?(?:\d{1,16}|[xX*])(?:\.(?:\d{1,16}|[xX*])){0,2}${SUFIJOS_SEMVER}$`);
+
+/** ¿Es `v` una versión semver (`7.0.0`, `16.0.0-canary.3`) y nada más? */
+export function esVersionSemver(v: string): boolean {
+  return v.length <= MAX_CARACTERES_DE_VERSION && VERSION_SEMVER.test(v);
+}
+
+/**
+ * ¿Es `r` un rango semver (`^1.2`, `>=1.68 <2`, `6 || 7`, `1.0 - 2.0`, `*`) y nada
+ * más? Una etiqueta (`latest`), `workspace:*`, una ruta o una URL no lo son.
+ */
+export function esRangoSemver(r: string): boolean {
+  if (r.length > MAX_CARACTERES_DE_RANGO) return false;
+  return r.split("||").every((alternativa) => {
+    // `>= 1.2` es un comparador con un espacio; ` - ` une los dos extremos de un rango.
+    const piezas = alternativa.trim().replace(/([<>]=?|[~^=])\s+/g, "$1").split(/\s+/);
+    return piezas.every((p, i) => PIEZA_DE_RANGO.test(p) || (p === "-" && i === 1 && piezas.length === 3));
+  });
+}
+
+/** Lo que dice `installed` cuando el paquete está declarado sin versión: una etiqueta, `workspace:`, una ruta, una URL. */
+export const DECLARADO_SIN_VERSION = "declared without a version range";
+
 /**
  * La versión que de verdad se usa: la instalada si hay `node_modules`, si no la
  * mínima del rango declarado. `undefined` si no se puede saber («latest», «*»,
  * «workspace:*», «catalog:»…).
+ *
+ * Solo sale semver. Lo que se lee aquí acaba en el plan, y el plan lo lee un
+ * agente: ni un texto cualquiera en `version` ni los dígitos de una URL con
+ * credenciales (`git+https://usuario:clave@…`) pueden pasar por una versión.
  */
 function versionConocida(nombre: string, rango: string, dir: string, sonda: SondaDeProyecto): string | undefined {
   const instalado = sonda.leer(join(dir, "node_modules", ...nombre.split("/"), "package.json"));
   if (instalado) {
     try {
       const v = (JSON.parse(instalado) as { version?: unknown }).version;
-      if (typeof v === "string") return v;
+      if (typeof v === "string" && esVersionSemver(v)) return v;
     } catch {
       // Un package.json roto en node_modules no es asunto nuestro: se usa el rango.
     }
   }
-  const m = /(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(rango.replace(/^npm:[^@]+@/, ""));
-  if (!m || /^(workspace|catalog|link|file|git|github):/.test(rango)) return undefined;
+  const sinAlias = rango.replace(/^npm:@?[^@]+@/, "");
+  const m = esRangoSemver(sinAlias) ? /(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(sinAlias) : null;
+  if (!m) return undefined;
   return `${m[1]}.${m[2] ?? 0}.${m[3] ?? 0}`;
 }
 
@@ -306,13 +348,14 @@ const PAQUETE_DE_CAPA: ReadonlyArray<[string, Capa]> = [
   ["openai", "sdk"],
 ];
 
-export function detectar(dir: string, sonda: SondaDeProyecto): Resultado<Deteccion> {
+export function detectar(dir: string, sonda: SondaDeProyecto): ResultadoDeDeteccion {
   const texto = sonda.leer(join(dir, "package.json"));
   if (texto === undefined) {
     const python = ["pyproject.toml", "requirements.txt", "setup.py", "Pipfile"].find((f) => sonda.existe(join(dir, f)));
     if (python) {
       return {
         ok: false,
+        motivo: "python",
         mensaje:
           `no package.json in ${dir}, and ${python} says this is Python. The SDK is TypeScript; for Python ` +
           "(or any language), run the local gateway and point your client's base URL at it: " +
@@ -322,6 +365,7 @@ export function detectar(dir: string, sonda: SondaDeProyecto): Resultado<Detecci
     }
     return {
       ok: false,
+      motivo: "sin-package-json",
       mensaje: `no package.json in ${dir}. Run this from your project's root, or pass --cwd <dir>.`,
     };
   }
@@ -331,11 +375,12 @@ export function detectar(dir: string, sonda: SondaDeProyecto): Resultado<Detecci
   } catch (err) {
     return {
       ok: false,
+      motivo: "json-no-valido",
       mensaje: `${join(dir, "package.json")} is not valid JSON (${err instanceof Error ? err.message : String(err)}). Fix it and run init again.`,
     };
   }
   if (!pkg || typeof pkg !== "object" || Array.isArray(pkg)) {
-    return { ok: false, mensaje: `${join(dir, "package.json")} is not a JSON object. Fix it and run init again.` };
+    return { ok: false, motivo: "no-es-un-objeto", mensaje: `${join(dir, "package.json")} is not a JSON object. Fix it and run init again.` };
   }
 
   const declaradas = mapaDeDeps(pkg);
@@ -714,7 +759,9 @@ export function textoDelPlan(plan: Plan, cabecera: string, invocacion: string, o
   }
   if (d.yaInstalado) {
     const v = d.deps["@bivelio/savings-layer"];
-    out.push(`  installed:  @bivelio/savings-layer ${v ?? `(declared as "${d.yaInstalado}")`}`);
+    // Una URL o un `github:usuario:clave@…` pueden llevar credenciales: no se copian.
+    const declarado = /:\/\/|@/.test(d.yaInstalado) ? `(${DECLARADO_SIN_VERSION})` : `(declared as "${d.yaInstalado}")`;
+    out.push(`  installed:  @bivelio/savings-layer ${v ?? declarado}`);
   }
   for (const a of plan.avisos) out.push("", `note: ${a}`);
 
@@ -827,7 +874,10 @@ export function jsonDelPlan(plan: Plan, version: string): string {
         esm: d.esm,
         packageManager: d.gestor,
         stacks: d.capas,
-        installed: d.yaInstalado ? (d.deps["@bivelio/savings-layer"] ?? d.yaInstalado) : null,
+        // Una versión o un rango, nunca lo declarado tal cual: puede ser una URL con credenciales.
+        installed: d.yaInstalado
+          ? (d.deps["@bivelio/savings-layer"] ?? (esRangoSemver(d.yaInstalado) ? d.yaInstalado : DECLARADO_SIN_VERSION))
+          : null,
       },
       stack: plan.capa,
       provider: plan.proveedor,

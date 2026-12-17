@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -8,19 +8,22 @@ import {
   ERROR_PARAMETROS,
   HERRAMIENTAS,
   MAX_BYTES_DE_PACKAGE_JSON,
+  MAX_CARACTERES_DEL_PLAN,
   MAX_PARECIDOS,
   PUERTO_POR_DEFECTO,
   SIN_GATEWAY,
+  VERSIONES_MCP,
   crearServidorMcp,
   modelosParecidos,
+  respaldoDelDia,
   sondaDeSoloPackageJson,
   validarArgumentos,
   type OpcionesDeMcp,
 } from "../gateway/mcp.js";
 import { IDS_DE_TERMINAL, doctor, recetaDeTerminal } from "../gateway/doctor.js";
-import { conFicheros, detectar, jsonDelPlan, planear, type SondaDeProyecto } from "../gateway/init.js";
+import { DECLARADO_SIN_VERSION, conFicheros, detectar, jsonDelPlan, planear, type SondaDeProyecto } from "../gateway/init.js";
 import { CAPAS, MODOS_DE_COMPACTACION } from "../gateway/init-fragmentos.js";
-import { CATALOGO, PRECIOS_AL_DIA, tramoPorLongitud } from "../src/pricing/catalogo.js";
+import { CATALOGO, PRECIOS_AL_DIA, clavesRetiradas, tramoPorLongitud, tramosDePrecio } from "../src/pricing/catalogo.js";
 import { olvidarPreciosDelUsuario } from "../src/pricing/precios-del-usuario.js";
 import { listPrice } from "../src/index.js";
 
@@ -32,10 +35,13 @@ import { listPrice } from "../src/index.js";
  * `price_lookup`, `install_plan` y `terminal_recipe`. Lo que se prueba:
  *
  *   1. SIN RED: un `fetch` espía (el inyectado y el global) no se llama nunca.
- *   2. `price_lookup` dice lo mismo que `listPrice` para cada fila del catálogo,
- *      y nunca lee `BVSALA_PRICES_FILE`.
+ *   2. `price_lookup` dice hoy lo mismo que `listPrice` para cada fila del
+ *      catálogo; para otro día, solo si un tramo con fechas lo respalda; y nunca
+ *      lee `BVSALA_PRICES_FILE`.
  *   3. `install_plan` es, campo a campo, el JSON de `init --json`; las claves solo
  *      por existencia, y el canario `bvk_CANARIO_NO_SALE` no sale.
+ *   3 bis. Nada de un fichero que no sea un `package.json` de verdad sale de
+ *      `install_plan`, ni por un enlace, ni por un error, ni por una versión.
  *   4. `terminal_recipe` son las mismas líneas que `doctor()` para cada terminal.
  *   5. Ninguna respuesta pasa de 20.000 caracteres.
  *   6. El gobierno: solo lectura, esquemas cerrados, 6 herramientas en 3 páginas.
@@ -92,6 +98,14 @@ function proyecto(pkg: Record<string, unknown>, extra: Record<string, string> = 
     writeFileSync(join(dir, rel), texto);
   }
   return dir;
+}
+
+/** El texto de un error de HERRAMIENTA (`isError: true`), que es lo que lee el modelo. */
+function errorDeHerramienta(r: Respuesta): string {
+  expect(r.error, JSON.stringify(r)).toBeUndefined();
+  expect(r.result.isError, JSON.stringify(r)).toBe(true);
+  expect(r.result.structuredContent).toBeUndefined();
+  return r.result.content[0].text as string;
 }
 
 const creados: string[] = [];
@@ -161,24 +175,129 @@ describe("2 · price_lookup: lo mismo que listPrice, del catálogo empaquetado y
     }
   });
 
-  it("instantáneas con fecha, prefijo de proveedor y otro día: la misma clave y el precio de ese día", async () => {
+  it("instantáneas con fecha y prefijo de proveedor: la misma clave, y la nota dice de quién es la fila", async () => {
     for (const [model, clave] of [
       ["claude-haiku-4-5-20251001", "claude-haiku-4-5"],
       ["openai/gpt-4.1", "gpt-4.1"],
       ["gpt-4o-2024-08-06", "gpt-4o"],
     ] as const) {
       const r = await precio({ model });
+      expect(r.status, model).toBe("priced");
       expect(r.catalogKey, model).toBe(clave);
       expect(r.usdPerMillionTokens.input, model).toBe(porMillon(listPrice(model, ahora)!.inputPer1k));
+      // El prefijo del proveedor no es otro id; una instantánea sí, y se dice.
+      if (model.endsWith(clave)) expect(r.note, model).not.toMatch(/no row of its own/);
+      else expect(r.note, model).toContain(`no row of its own: this is the price of ${clave}`);
     }
-    for (const date of ["2026-06-01", "2027-02-01"]) {
-      for (const k of ["gpt-4.1", "gemini-2.5-flash", "claude-sonnet-4-5"]) {
-        const at = Date.parse(`${date}T12:00:00Z`);
-        const r = await precio({ model: k, date });
-        const esperado = listPrice(k, at);
-        expect(r.day).toBe(date);
-        if (esperado === undefined) expect(r.status).toBe("no_price_that_day");
-        else expect(r.usdPerMillionTokens.output, `${k} ${date}`).toBe(porMillon(esperado.outputPer1k));
+  });
+
+  it("⛔ una instantánea con precio propio publicado no hereda el de su pariente: gpt-4o-2024-05-13", async () => {
+    for (const model of ["gpt-4o-2024-05-13", "openai/gpt-4o-2024-05-13", "gpt-4o-20240513"]) {
+      const r = await precio({ model });
+      expect(r.status, model).toBe("not_in_catalog");
+      expect(r.usdPerMillionTokens, model).toBeUndefined();
+      expect(r.catalogKey, model).toBeUndefined();
+      expect(r.note, model).toMatch(/a price of its own.*different from the price of gpt-4o/);
+    }
+    expect((await precio({ model: "gpt-4o" })).status).toBe("priced");
+  });
+
+  it("⛔ las propiedades heredadas de Object no son modelos", async () => {
+    for (const model of ["constructor", "toString", "valueOf", "hasOwnProperty", "__proto__", "openai/constructor", "openai/__proto__", "isPrototypeOf"]) {
+      const r = await precio({ model });
+      expect(r.status, model).toBe("not_in_catalog");
+      expect(r.catalogKey, model).toBeUndefined();
+      expect(r.note, model).not.toMatch(/knows this model/);
+    }
+  });
+
+  // El reloj de este grupo, dos días después de la versión del catálogo: lo normal.
+  const HOY = "2026-12-17";
+  const conReloj = servidor({ ahora: () => Date.parse(`${HOY}T09:00:00Z`) }).s;
+  const elDia = async (model: string, date?: string) =>
+    (await llamar(conReloj, "price_lookup", { model, ...(date === undefined ? {} : { date }) })).r.result.structuredContent as Respuesta;
+
+  it.each([
+    // La lectura de caché de Sonnet 5.5 costó el doble hasta el 2026-10-06 (src/pricing/catalogo.ts).
+    ["claude-sonnet-5-5", "2026-09-30", /does not record what this model cost/],
+    // Haiku 5.5 no existía.
+    ["claude-haiku-5-5", "2020-01-01", /may not have existed/],
+    ["gpt-4.1", "0000-01-01", /does not record/],
+    ["gpt-4.1", "2026-12-14", /does not record/],
+    ["gpt-4.1", "2026-12-18", /no price announced/],
+    ["gpt-4.1", "9999-12-31", /no price announced/],
+    // Con fechas, pero ninguna respalda ese día: el tramo de antes no tiene inicio…
+    ["gpt-5.6-sol", "2020-01-01", /last day is 2026-11-30 but does not record when it started/],
+    ["gemini-4-carbon", "2026-10-01", /last day is 2026-11-30 but does not record when it started/],
+    ["gemini-3.8-flash", "2026-12-01", /last day is 2026-12-31 but does not record when it started/],
+    // …y el de hoy no tiene fin, ni nada anunciado detrás.
+    ["gpt-5.6-sol", "2027-06-01", /no price announced/],
+    ["gpt-5.6-sol", "9999-12-31", /no price announced/],
+    // Retirado, en un día de antes de la retirada: la fecha de inicio no consta.
+    ["gemini-3.5-flash", "2026-10-01", /last day is 2026-10-07 but does not record when it started/],
+  ])("⛔ %s el %s: unknown_that_day, sin un precio para ese día", async (model, date, motivo) => {
+    const r = await elDia(model, date);
+    expect(r.status).toBe("unknown_that_day");
+    expect(r.day).toBe(date);
+    expect(r.usdPerMillionTokens).toBeUndefined();
+    expect(r.inForce).toBeUndefined();
+    expect(r.note).toMatch(motivo);
+    // El día de HOY sí tiene precio, y la nota lo dice solo entonces.
+    const hoy = (await elDia(model)).status === "priced";
+    expect(/leave date out/.test(r.note)).toBe(hoy);
+  });
+
+  it("unknown_that_day enseña los precios que el catálogo SÍ tiene con fecha, y `null` donde no la tiene", async () => {
+    expect((await elDia("gpt-5.6-sol", "2026-11-15")).recordedPrices).toEqual([
+      { from: null, lastDay: "2026-11-30", usdPerMillionTokens: { input: 4, output: 20, cachedInput: 0.4 } },
+      { from: "2026-12-01", lastDay: null, usdPerMillionTokens: { input: 5, output: 30, cachedInput: 0.5 } },
+    ]);
+    expect((await elDia("gpt-4.1", "2026-11-15")).recordedPrices).toBeUndefined();
+  });
+
+  it.each([
+    // Hoy y cualquier día entre la versión del catálogo y hoy: la fila vigente.
+    ["gpt-4.1", HOY, "priced", 2, undefined],
+    ["gpt-4.1", "2026-12-15", "priced", 2, undefined],
+    // Un tramo con inicio: desde su primer día.
+    ["gpt-5.6-sol", "2026-12-01", "priced", 5, { from: "2026-12-01", lastDay: null }],
+    // Un tramo con fin: hasta su último día, también los que aún no han llegado.
+    ["gemini-3.8-flash", "2026-12-31", "priced", 0.75, { from: null, lastDay: "2026-12-31" }],
+    ["gemini-2.5-pro", "2026-12-03", "priced", 0.75, { from: "2026-12-01", lastDay: "2026-12-31" }],
+    // Lo anunciado, desde su primer día y con su estado propio.
+    ["gemini-3.8-flash", "2027-01-01", "announced", 1.5, { from: "2027-01-01", lastDay: null }],
+    ["gemini-3.8-flash", "2027-03-01", "announced", 1.5, { from: "2027-01-01", lastDay: null }],
+  ])("%s el %s: %s, respaldado por el catálogo", async (model, date, status, input, inForce) => {
+    const r = await elDia(model, date);
+    expect(r.status).toBe(status);
+    expect(r.usdPerMillionTokens.input).toBe(input);
+    expect(r.usdPerMillionTokens.output).toBe(porMillon(listPrice(model, Date.parse(`${date}T12:00:00Z`))!.outputPer1k));
+    expect(r.inForce).toEqual(inForce);
+    if (status === "announced") expect(r.note).toMatch(/^Not in force yet: announced from 2027-01-01, with no end date, so it can change/);
+    else expect(r.note).not.toMatch(/Not in force yet/);
+  });
+
+  it("pasado el 1 de enero, lo anunciado es el precio de hoy", async () => {
+    const enero = servidor({ ahora: () => Date.parse("2027-01-10T09:00:00Z") }).s;
+    const r = (await llamar(enero, "price_lookup", { model: "gemini-3.8-flash" })).r.result.structuredContent as Respuesta;
+    expect(r).toMatchObject({ status: "priced", day: "2027-01-10", usdPerMillionTokens: { input: 1.5 }, inForce: { from: "2027-01-01", lastDay: null } });
+  });
+
+  it("⛔ para TODA clave y cualquier día: un precio solo si las fechas del catálogo lo respaldan por los dos lados", () => {
+    const dias = ["0000-01-01", "2020-01-01", "2026-06-01", "2026-09-30", "2026-10-07", "2026-10-08", "2026-11-30", "2026-12-01", "2026-12-14", "2026-12-15", "2026-12-16", HOY, "2026-12-18", "2026-12-31", "2027-01-01", "2027-06-01", "9999-12-31"];
+    for (const k of [...Object.keys(CATALOGO), ...clavesRetiradas()]) {
+      const sinFechas = tramosDePrecio(k).every((t) => t.vigenteDesde === undefined && t.vigenteHasta === undefined);
+      for (const dia of dias) {
+        const r = respaldoDelDia(k, dia, HOY);
+        const enLaVentana = dia >= PRECIOS_AL_DIA && dia <= HOY;
+        if (sinFechas) expect(r.que, `${k} ${dia}`).toBe(enLaVentana ? "en-vigor" : "sin-datos");
+        if (r.que === "en-vigor") {
+          expect(r.tramo.vigenteDesde !== undefined || dia >= PRECIOS_AL_DIA, `${k} ${dia}: sin inicio`).toBe(true);
+          expect(r.tramo.vigenteHasta !== undefined || dia <= HOY, `${k} ${dia}: sin fin`).toBe(true);
+        }
+        if (r.que === "anunciado") expect(r.tramo.vigenteDesde! > HOY && dia >= r.tramo.vigenteDesde!, `${k} ${dia}`).toBe(true);
+        // El tramo elegido es el mismo con el que `listPrice` valora ese día.
+        if (r.que === "en-vigor" || r.que === "anunciado") expect(r.tramo.precio, `${k} ${dia}`).toEqual(listPrice(k, Date.parse(`${dia}T12:00:00Z`)));
       }
     }
   });
@@ -240,7 +359,7 @@ describe("2 · price_lookup: lo mismo que listPrice, del catálogo empaquetado y
     }
   });
 
-  it("argumentos que no valen → -32602, con el motivo", async () => {
+  it("argumentos que no valen → isError, con el motivo", async () => {
     for (const [args, motivo] of [
       [{}, /missing required argument: model/],
       [{ model: "" }, /at least 1/],
@@ -255,8 +374,8 @@ describe("2 · price_lookup: lo mismo que listPrice, del catálogo empaquetado y
       [{ model: "gpt-4.1", extra: 1 }, /unknown argument "extra"/],
     ] as const) {
       const { r } = await llamar(s, "price_lookup", args as Record<string, unknown>);
-      expect(r.error?.code, JSON.stringify(args)).toBe(ERROR_PARAMETROS);
-      expect(r.error.message, JSON.stringify(args)).toMatch(motivo);
+      expect(errorDeHerramienta(r), JSON.stringify(args)).toMatch(motivo);
+      expect(errorDeHerramienta(r)).toMatch(/^price_lookup: /);
     }
   });
 });
@@ -358,27 +477,185 @@ describe("3 · install_plan: el JSON de init --json, campo a campo, sin abrir un
     expect(sondaDeSoloPackageJson.leer(join(raro, "package.json"))).toBeUndefined();
   });
 
-  it("sin dir: el proyecto por defecto; con uno relativo o una pila imposible: -32602; sin package.json: isError", async () => {
+  it("sin dir: el proyecto por defecto; con uno relativo, de red o una pila imposible, y sin package.json: isError", async () => {
     const { s } = servidor({ dirPorDefecto: () => next, envPuesta: () => false, node: "24.22.1" });
     const r = (await llamar(s, "install_plan")).r.result;
     expect(datos(r).dir).toBe(next);
     expect(datos(r).keys.every((k: { set: boolean }) => k.set === false)).toBe(true);
     for (const [args, motivo] of [
       [{ dir: "relativo/a/nada" }, /dir must be an absolute path/],
-      [{ dir: next, stack: "anthropic-sdk", provider: "openai" }, /only works with --provider anthropic/],
+      [{ dir: "//servidor/recurso" }, /dir must be a path on this machine, not a network path/],
+      [{ dir: "\\\\servidor\\recurso" }, /not a network path/],
+      [{ dir: "\\\\?\\UNC\\servidor\\recurso" }, /not a network path/],
+      [{ dir: next, stack: "anthropic-sdk", provider: "openai" }, /stack anthropic-sdk only works with provider anthropic/],
       [{ dir: next, stack: "rails" }, /stack must be one of/],
       [{ dir: next, compaction: "max" }, /compaction must be one of/],
       [{ dir: next, write: true }, /unknown argument "write"/],
     ] as const) {
-      const e = (await llamar(s, "install_plan", args as Record<string, unknown>)).r;
-      expect(e.error?.code, JSON.stringify(args)).toBe(ERROR_PARAMETROS);
-      expect(e.error.message).toMatch(motivo);
+      const e = errorDeHerramienta((await llamar(s, "install_plan", args as Record<string, unknown>)).r);
+      expect(e, JSON.stringify(args)).toMatch(motivo);
+      // Los nombres son los de esta herramienta, no los de la línea de comandos.
+      expect(e).not.toMatch(/--(cwd|stack|provider|compaction)/);
     }
+    // Una ruta de red no llega ni a la sonda.
+    const tocadas: string[] = [];
+    const vigia = servidor({ sonda: { leer: (r) => (tocadas.push(r), undefined), existe: (r) => (tocadas.push(r), false) }, dirPorDefecto: () => "//servidor/recurso" }).s;
+    expect(errorDeHerramienta((await llamar(vigia, "install_plan")).r)).toMatch(/not a network path/);
+    expect(tocadas).toEqual([]);
     const vacio = mkdtempSync(join(tmpdir(), "bvsala-f4-vacio-"));
     creados.push(vacio);
-    const sin = (await llamar(s, "install_plan", { dir: vacio })).r.result;
-    expect(sin.isError).toBe(true);
-    expect(sin.content[0].text).toMatch(/no package\.json in/);
+    const sin = errorDeHerramienta((await llamar(s, "install_plan", { dir: vacio })).r);
+    expect(sin).toContain(`no package.json in ${vacio}. Pass \`dir\``);
+    expect(sin).not.toMatch(/--cwd/);
+  });
+
+  it("la raíz de un monorepo: el aviso dice `dir`, no --cwd", async () => {
+    const mono = proyecto({ name: "mono", private: true, workspaces: ["packages/*"] });
+    creados.push(mono);
+    const { s } = servidor({ envPuesta: () => false, node: "24.22.1" });
+    const notas = (datos((await llamar(s, "install_plan", { dir: mono })).r.result).notes as string[]).join("\n");
+    expect(notas).toMatch(/monorepo root: run init inside the package that calls the LLM \(pass its folder as `dir`\)/);
+    expect(notas).not.toMatch(/--cwd/);
+  });
+
+  it("`set` es el entorno del servidor, y la descripción lo dice: una clave solo en .env.local sale sin poner", async () => {
+    const { s } = servidor({ envPuesta: () => false, node: "24.22.1" });
+    const claves = datos((await llamar(s, "install_plan", { dir: next })).r.result).keys as Array<{ name: string; set: boolean }>;
+    // next/.env.local tiene BIVELIO_SERVICE_KEY; el entorno del servidor, no.
+    expect(claves.find((k) => k.name === "BIVELIO_SERVICE_KEY")?.set).toBe(false);
+    expect(HERRAMIENTAS.find((h) => h.name === "install_plan")!.description).toMatch(/only in a \.env file shows as not set/);
+  });
+});
+
+// ── 3 bis. Nada de otro fichero ──────────────────────────────────────────────
+
+describe("3 bis · ⛔ install_plan no devuelve contenido de ningún fichero que no sea un package.json de verdad", () => {
+  // Inventado. Ni entero ni a trozos: la fuga que se arregló sacaba diez caracteres.
+  const SECRETO = "zqFAKEvwSECRETOxkNOSALE9182736450hj";
+  const sinRastro = (linea: string) => {
+    for (let i = 0; i + 6 <= SECRETO.length; i++) expect(linea, SECRETO.slice(i, i + 6)).not.toContain(SECRETO.slice(i, i + 6));
+  };
+  const carpeta = () => {
+    const d = mkdtempSync(join(tmpdir(), "bvsala-f4-canario-"));
+    creados.push(d);
+    return d;
+  };
+  const { s } = servidor({ envPuesta: () => false, node: "24.22.1" });
+  const plan = (dir: string) => llamar(s, "install_plan", { dir });
+
+  it.each([
+    ["un .env", ".env", `FAKE_SECRET=${SECRETO}\n`],
+    ["un fichero que solo tiene el secreto", "token", SECRETO],
+    ["un JSON con otro nombre", "credentials.json", JSON.stringify({ token: SECRETO, dependencies: { next: SECRETO, "@bivelio/savings-layer": SECRETO } })],
+  ])("package.json enlazado a %s: no se lee", async (_que, nombre, contenido) => {
+    const d = carpeta();
+    writeFileSync(join(d, nombre), contenido);
+    symlinkSync(nombre, join(d, "package.json"));
+    expect(sondaDeSoloPackageJson.leer(join(d, "package.json"))).toBeUndefined();
+    const { linea, r } = await plan(d);
+    expect(errorDeHerramienta(r)).toMatch(/no package\.json in .*links to a file with another name/);
+    sinRastro(linea);
+    // Tampoco con el enlace de segunda mano, ni por el package.json de una dependencia.
+    const e = proyecto({ name: "x", dependencies: { next: "15.1.0" } });
+    creados.push(e);
+    mkdirSync(join(e, "node_modules", "next"), { recursive: true });
+    symlinkSync(join(d, "package.json"), join(e, "node_modules", "next", "package.json"));
+    const dep = await plan(e);
+    expect(datos(dep.r.result).detected.hostVersion).toBe("15.1.0");
+    sinRastro(dep.linea);
+  });
+
+  it("un enlace DURO a un .env no se distingue por el nombre, y aun así no sale nada", async () => {
+    const d = carpeta();
+    writeFileSync(join(d, ".env"), `FAKE_SECRET=${SECRETO}\n`);
+    linkSync(join(d, ".env"), join(d, "package.json"));
+    const { linea, r } = await plan(d);
+    expect(errorDeHerramienta(r)).toBe(`the package.json in ${d} is not valid JSON. Fix it and ask again.`);
+    sinRastro(linea);
+  });
+
+  it("los enlaces legítimos siguen valiendo: la carpeta de un paquete (pnpm) y otro package.json", async () => {
+    const d = proyecto({ name: "web", dependencies: { next: "^15.0.0" } }, { "node_modules/.pnpm/next@15.1.3/node_modules/next/package.json": JSON.stringify({ name: "next", version: "15.1.3" }) });
+    creados.push(d);
+    symlinkSync(join(".pnpm", "next@15.1.3", "node_modules", "next"), join(d, "node_modules", "next"));
+    expect(datos((await plan(d)).r.result).detected).toMatchObject({ host: "next", hostVersion: "15.1.3" });
+    const e = carpeta();
+    symlinkSync(join(d, "package.json"), join(e, "package.json"));
+    expect(datos((await plan(e)).r.result).detected).toMatchObject({ host: "next", hostVersion: "15.0.0" });
+  });
+
+  it.each([
+    ["roto al principio", `${SECRETO}`],
+    ["roto a la mitad", `{"name":"x","token":"${SECRETO}" "otro"}`],
+    ["sin cerrar", `{"token":"${SECRETO}`],
+    ["una lista", `["${SECRETO}"]`],
+    ["un texto", `"${SECRETO}"`],
+  ])("un package.json %s: el error es fijo, sin el mensaje de JSON.parse", async (_que, contenido) => {
+    const d = carpeta();
+    writeFileSync(join(d, "package.json"), contenido);
+    const { linea, r } = await plan(d);
+    expect(errorDeHerramienta(r)).toMatch(/^the package\.json in \S+ is not (valid JSON|a JSON object)\. Fix it and ask again\.$/);
+    sinRastro(linea);
+    expect(linea).not.toMatch(/Unexpected|position|token/);
+  });
+
+  it.each([
+    `git+https://usuario:${SECRETO}@github.com/org/repo.git`,
+    `git+https://${SECRETO}@github.com/org/repo.git#semver:^1.2.3`,
+    `https://usuario:${SECRETO}@registro.example/savings-layer-1.2.3.tgz?token=${SECRETO}`,
+    `git+ssh://git:${SECRETO}@github.com/org/repo.git`,
+    `github:usuario:${SECRETO}@org/repo`,
+    `npm:${SECRETO}@latest`,
+    `file:../${SECRETO}`,
+    `1.2.3 ${SECRETO}`,
+    SECRETO,
+  ])("instalado desde «%s»: ni el usuario, ni la clave, ni sus dígitos", async (fuente) => {
+    const d = proyecto({ name: "x", dependencies: { "@bivelio/savings-layer": fuente, next: fuente, ai: fuente } });
+    creados.push(d);
+    const { linea, r } = await plan(d);
+    const { detected, notes } = datos(r.result);
+    expect(detected.installed).toBe(DECLARADO_SIN_VERSION);
+    expect(detected.hostVersion).toBeNull();
+    expect(notes.join("\n")).not.toMatch(/outside what the adapter supports/);
+    sinRastro(linea);
+    expect(linea).not.toContain("usuario");
+  });
+
+  it("una versión o un rango semver sí salen, tal cual", async () => {
+    for (const [declarado, instalado] of [["^1.2.11", "1.2.11"], ["*", "*"], [">=1.2 <2", "1.2.0"]] as const) {
+      const d = proyecto({ name: "x", dependencies: { "@bivelio/savings-layer": declarado } });
+      creados.push(d);
+      expect(datos((await plan(d)).r.result).detected.installed, declarado).toBe(instalado);
+    }
+  });
+
+  it.each([
+    ["el secreto", SECRETO],
+    ["el secreto detrás de una versión", `15.1.0 ${SECRETO}`],
+    ["300.000 caracteres", "9".repeat(300_000)],
+    ["300.000 caracteres con forma de versión", `15.1.0-${"a".repeat(300_000)}`],
+  ])("la versión de node_modules es %s: se usa la declarada", async (_que, version) => {
+    const d = proyecto(
+      { name: "x", dependencies: { next: "15.1.0", ai: "^7.0.0", "@bivelio/savings-layer": "^1.2.0" } },
+      Object.fromEntries(["next", "ai", "@bivelio/savings-layer"].map((p) => [`node_modules/${p}/package.json`, JSON.stringify({ name: p, version })])),
+    );
+    creados.push(d);
+    const { linea, r } = await plan(d);
+    expect(datos(r.result).detected).toMatchObject({ hostVersion: "15.1.0", installed: "1.2.0" });
+    sinRastro(linea);
+    expect(r.result.content[0].text.length).toBeLessThan(TOPE_DE_RESPUESTA);
+  });
+
+  it("y aunque la sonda devolviera otro fichero, el plan no lo cita", async () => {
+    for (const texto of [SECRETO, `A=${SECRETO}`, JSON.stringify({ name: SECRETO, scripts: { dev: SECRETO }, type: SECRETO, packageManager: SECRETO, workspaces: SECRETO, version: SECRETO, dependencies: { next: SECRETO, [SECRETO]: SECRETO } })]) {
+      const espia = servidor({ envPuesta: () => false, node: "24.22.1", sonda: { leer: () => texto, existe: () => true } }).s;
+      sinRastro((await llamar(espia, "install_plan", { dir: "/p/app" })).linea);
+    }
+    // Ni por una excepción inesperada: el mensaje no se repite.
+    const roto = servidor({ sonda: { leer: () => { throw new Error(SECRETO); }, existe: () => true } }).s;
+    const { linea, r } = await llamar(roto, "install_plan", { dir: "/p/app" });
+    expect(errorDeHerramienta(r)).toBe("install_plan failed unexpectedly (Error)");
+    sinRastro(linea);
   });
 });
 
@@ -427,11 +704,14 @@ describe("4 · terminal_recipe: la receta de doctor() para cada terminal, sin de
     }
   });
 
-  it("un terminal o un puerto que no vale → -32602", async () => {
+  it("un terminal o un puerto que no vale → isError, con los que valen", async () => {
     const { s } = servidor();
     for (const args of [{}, { terminal: "vim" }, { terminal: "codex", port: 0 }, { terminal: "codex", port: 65536 }, { terminal: "codex", port: "8402" }]) {
-      expect((await llamar(s, "terminal_recipe", args)).r.error?.code, JSON.stringify(args)).toBe(ERROR_PARAMETROS);
+      expect(errorDeHerramienta((await llamar(s, "terminal_recipe", args)).r), JSON.stringify(args)).toMatch(/^terminal_recipe: /);
     }
+    // El modelo lee la lista entera y puede corregirse.
+    const texto = errorDeHerramienta((await llamar(s, "terminal_recipe", { terminal: "vim" })).r);
+    for (const id of IDS_DE_TERMINAL) expect(texto).toContain(id);
     expect(recetaDeTerminal("vim", 8402)).toBeUndefined();
     expect(() => recetaDeTerminal("codex", 0)).toThrow(RangeError);
   });
@@ -471,6 +751,17 @@ describe("5 · ninguna respuesta pasa de 20.000 caracteres", () => {
     expect(peor[1], peor[0]).toBeLessThan(TOPE_DE_RESPUESTA);
     const peorLinea = lineas.sort((a, b) => b[1] - a[1])[0]!;
     expect(peorLinea[1], peorLinea[0]).toBeLessThan(25_000);
+  });
+
+  it("y el tope se impone: con una ruta larguísima, un error que dice cómo verlo en vez de un plan sin límite", async () => {
+    const pkg = JSON.stringify({ name: "web", dependencies: { next: "15.1.0", ai: "^7.0.0" }, devDependencies: { typescript: "5.6.0" } });
+    const { s } = servidor({ envPuesta: () => false, node: "24.22.1", sonda: { leer: (r) => (r.includes("node_modules") ? undefined : pkg), existe: () => false } });
+    const dir = `/${"x".repeat(4090)}`;
+    const texto = errorDeHerramienta((await llamar(s, "install_plan", { dir, compaction: "measure" })).r);
+    expect(MAX_CARACTERES_DEL_PLAN).toBe(TOPE_DE_RESPUESTA);
+    expect(texto).toMatch(/^the plan is over 20000 characters.*npx -y @bivelio\/savings-layer@9\.9\.9 init --json --compaction measure$/);
+    // Cualquier respuesta, también un error que nombra la ruta, cabe.
+    expect((await llamar(s, "install_plan", { dir })).linea.length).toBeLessThan(25_000);
   });
 });
 
@@ -523,9 +814,22 @@ describe("6 · gobierno: solo lectura, esquemas cerrados, nada que mute", () => 
       expect((await llamar(s, n, { model: "x" })).r.error).toMatchObject({ code: ERROR_PARAMETROS, message: `${n} takes no arguments` });
     }
     const proto = (await s.manejar('{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"price_lookup","arguments":{"model":"gpt-4.1","__proto__":{"x":1}}}}'))!;
-    expect(JSON.parse(proto).error.code).toBe(ERROR_PARAMETROS);
+    expect(errorDeHerramienta(JSON.parse(proto) as Respuesta)).toMatch(/unknown argument "__proto__"; accepted: model, date, promptTokens/);
+    // Unos `arguments` que no son un objeto son una petición mal formada, no un valor.
     for (const args of [null, [], "gpt-4.1", 3]) {
       expect((JSON.parse((await s.manejar(rpc(2, "tools/call", { name: "price_lookup", arguments: args })))!) as Respuesta).error.code).toBe(ERROR_PARAMETROS);
+    }
+  });
+
+  it("un argumento que no vale es un error de HERRAMIENTA en las tres versiones del protocolo; la herramienta desconocida, -32602", async () => {
+    for (const protocolVersion of VERSIONES_MCP) {
+      const { s } = servidor();
+      const ini = JSON.parse((await s.manejar(rpc(1, "initialize", { protocolVersion })))!) as Respuesta;
+      expect(ini.result.protocolVersion).toBe(protocolVersion);
+      const { r } = await llamar(s, "price_lookup", { model: "gpt-4.1", date: "ayer" });
+      // La forma de un CallToolResult en las tres: `content` con texto e `isError`.
+      expect(r.result).toEqual({ content: [{ type: "text", text: expect.stringMatching(/^price_lookup: date must match/) }], isError: true });
+      expect((await llamar(s, "price_lookups", { model: "gpt-4.1" })).r.error).toMatchObject({ code: ERROR_PARAMETROS, message: "unknown tool: price_lookups" });
     }
   });
 

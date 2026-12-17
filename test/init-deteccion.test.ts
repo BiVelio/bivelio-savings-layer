@@ -5,6 +5,8 @@ import { describe, it, expect } from "vitest";
 import {
   conFicheros,
   detectar,
+  esRangoSemver,
+  esVersionSemver,
   escribirConPermiso,
   jsonDelPlan,
   leerArgumentosDeInit,
@@ -212,6 +214,33 @@ describe("el plan", () => {
     expect(plan.comandoDeInstalacion).toBeUndefined();
     expect(plan.avisos.join("\n")).toMatch(/0\.4\.24 has no framework adapters \(they arrived in 0\.4\.25\)/);
     expect(textoDelPlan(plan, "c", "x")).toMatch(/nothing to install/);
+  });
+
+  it("⛔ instalado desde una URL con credenciales: no salen ni en --json ni en la terminal", () => {
+    for (const fuente of ["git+https://yo:cl4ve77@github.com/o/r.git", "https://cl4ve77@registro.example/x-1.2.3.tgz", "github:yo:cl4ve77@o/r"]) {
+      const plan = planDe(sonda({ dependencies: { "@bivelio/savings-layer": fuente } }));
+      // Ya es dependencia: no se vuelve a instalar, aunque no se sepa la versión.
+      expect(plan.instalar).not.toContain("@bivelio/savings-layer");
+      const json = jsonDelPlan(plan, "9.9.9");
+      expect(JSON.parse(json).detected.installed).toBe("declared without a version range");
+      expect(json).not.toMatch(/cl4ve77|"4\.0\.0"/);
+      expect(textoDelPlan(plan, "c", "x")).toContain("installed:  @bivelio/savings-layer (declared without a version range)");
+      expect(textoDelPlan(plan, "c", "x")).not.toContain("cl4ve77");
+    }
+    // Lo que no puede llevar credenciales se sigue citando en la terminal.
+    expect(textoDelPlan(planDe(sonda({ dependencies: { "@bivelio/savings-layer": "workspace:*" } })), "c", "x")).toContain('(declared as "workspace:*")');
+  });
+
+  it("qué es una versión y qué es un rango semver", () => {
+    for (const v of ["7.0.0", "16.0.0-canary.3", "0.0.0-insiders.6f2a3a4b5c6d7e8f901234567890abcdef123456", "1.2.3+build.5"]) expect(esVersionSemver(v), v).toBe(true);
+    for (const v of ["", "7", "7.0", "^7.0.0", "latest", "7.0.0 x", "7.0.0\n", `7.0.0-${"a".repeat(64)}`, "7.0.0-ñ"]) expect(esVersionSemver(v), v).toBe(false);
+    for (const r of ["^7.0.0", "~1.2", "7", "7.x", "*", ">=1.68 <2", ">= 1.68 < 2", "6 || 7", "1.0 - 2.0", "=1.2.3", "v1.2.3", "^15.0.0-canary.1"]) expect(esRangoSemver(r), r).toBe(true);
+    for (const r of ["", "latest", "workspace:*", "file:../x", "git+https://u:p1@h/r", "1.2.3 hola", "- 1", "npm:x@1", "1.2.3/4", "1".repeat(200)]) expect(esRangoSemver(r), r).toBe(false);
+  });
+
+  it("un alias de npm da la versión del paquete de verdad, también con ámbito", () => {
+    const d = detectar(DIR, sonda({ dependencies: { next: "npm:next@^15.2.0", ai: "npm:@otro/ai@7.1.0" } }));
+    expect(d.ok && d.valor.deps).toMatchObject({ next: "15.2.0", ai: "7.1.0" });
   });
 
   it("⛔ Node < 20 no sigue: el paquete no arranca ahí", () => {

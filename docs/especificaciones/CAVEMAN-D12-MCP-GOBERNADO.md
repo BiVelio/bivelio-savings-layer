@@ -29,12 +29,31 @@ uso desde Claude Code, Codex, Cursor o VS Code ya sirva de algo. No llaman a
 
 | Herramienta | Argumentos | Lee | Devuelve |
 | --- | --- | --- | --- |
-| `price_lookup` | `model` (1-200 caracteres, obligatorio), `date` (`AAAA-MM-DD`, UTC, por defecto hoy), `promptTokens` (0-10.000.000) | el catálogo de precios **empaquetado** (`src/pricing/catalogo.ts`); nunca `BVSALA_PRICES_FILE` | `priced` con `catalogKey`, `day` y `usdPerMillionTokens`; `no_price_that_day` con `since`; o `not_in_catalog` con hasta 10 `similar`. Siempre `catalogVersion` y una nota: es un precio de lista, no la factura, y no suma primas |
-| `install_plan` | `dir` (absoluto; por defecto `CLAUDE_PROJECT_DIR` o el directorio de trabajo), `stack`, `provider`, `compaction` | lo mismo que `init --json`: `package.json` (el del proyecto y los de `node_modules/<paquete>`, de 1 MB como mucho) y la **existencia** de algunos ficheros; las claves, solo por existencia | el JSON de `init --json`, campo a campo, más `apply` con la línea `npx -y @bivelio/savings-layer@<versión> init --write`, que ejecuta el usuario. Va solo como texto: con `--compaction measure` pasa de 18.000 caracteres |
+| `price_lookup` | `model` (1-200 caracteres, obligatorio), `date` (`AAAA-MM-DD`, UTC, por defecto hoy), `promptTokens` (0-10.000.000) | el catálogo de precios **empaquetado** (`src/pricing/catalogo.ts`); nunca `BVSALA_PRICES_FILE` | `priced` o `announced` con `catalogKey`, `day`, `usdPerMillionTokens` e `inForce` (las fechas del tramo, si las tiene); `unknown_that_day`, sin precio para ese día y con los `recordedPrices` que tengan fecha; `no_price_that_day` con `since`; o `not_in_catalog` con hasta 10 `similar`. Siempre `catalogVersion` y una nota: es un precio de lista, no la factura, y no suma primas |
+| `install_plan` | `dir` (absoluto; por defecto `CLAUDE_PROJECT_DIR` o el directorio de trabajo), `stack`, `provider`, `compaction` | lo mismo que `init --json`: `package.json` (el del proyecto y los de `node_modules/<paquete>`, de 1 MB como mucho, y solo si el fichero real se llama así) y la **existencia** de algunos ficheros; las claves, solo por existencia en el entorno del servidor | el JSON de `init --json`, campo a campo, más `apply` con la línea `npx -y @bivelio/savings-layer@<versión> init --write`, que ejecuta el usuario. Va solo como texto: con `--compaction measure` pasa de 18.000 caracteres. Por encima de 20.000, un error que dice cómo verlo en la terminal |
 | `terminal_recipe` | `terminal` (uno de los 21 ids de `doctor`, obligatorio), `port` (1-65535, por defecto 8402) | nada: es la receta de `doctor` para ese terminal, función pura (`recetaDeTerminal`) | las líneas de la receta y la de comprobación, con las rutas como `~/…` |
 
-`install_plan` nunca escribe, instala, ejecuta ni abre un `.env`: su sonda del
-disco solo lee ficheros que se llaman `package.json`.
+**Cuándo da un precio `price_lookup`.** Sin `date`, la fila vigente. Con `date`, solo
+si constan los dos lados del día (`respaldoDelDia`):
+
+- que el precio ya regía: el tramo tiene `vigenteDesde`, o el día no es anterior a la versión del catálogo;
+- que seguía rigiendo: el tramo tiene `vigenteHasta`, o el día no pasa de hoy.
+
+Si no constan, `unknown_that_day`, sin precio para ese día. La mayoría de las filas
+no tienen fechas, y para ellas `precioDeLista` contesta la tarifa de hoy en cualquier
+día: sirve para valorar una petición que existió, no para decirle a un agente lo que
+costaba un modelo en 2020. Un día futuro de un tramo con fecha de inicio es
+`announced`. `gpt-4o-2024-05-13`, que tiene precio propio publicado, no hereda aquí el
+de `gpt-4o` (`INSTANTANEAS_CON_PRECIO_PROPIO`, hasta que lo resuelva el catálogo).
+
+**Qué puede salir de un `package.json` por `install_plan`.** Versiones y rangos
+semver (64 y 128 caracteres como mucho), y lo que se deduce de él (pila, gestor, si
+hay TypeScript). Nada más:
+
+- `install_plan` nunca escribe, instala, ejecuta ni abre un `.env`: su sonda resuelve los enlaces y solo lee un fichero que de verdad se llama `package.json`;
+- un JSON roto da un error fijo, sin el mensaje de `JSON.parse`, que cita un trozo del fichero;
+- un paquete declarado por URL, etiqueta, ruta o `workspace:` sale como «declared without a version range», porque la URL puede llevar credenciales;
+- una ruta de red (`\\servidor\recurso`, `//servidor/recurso`) se rechaza: abrirla sacaría tráfico de la máquina.
 
 Métodos que atiende:
 
@@ -50,7 +69,14 @@ Los errores siguen la spec:
 | JSON roto | −32700 |
 | No es una petición, o llega un lote | −32600 |
 | Método desconocido | −32601 |
-| Herramienta desconocida, argumentos (en las de gateway, cualquiera; en las sin gateway, los que no casan con su esquema) o cursor inválido | −32602 |
+| Herramienta desconocida, cursor inválido, `arguments` que no es un objeto, o cualquier argumento en las de gateway | −32602 |
+| Un argumento que no vale en las sin gateway (falta, sobra, otro tipo, fuera de rango, un día que no existe, una ruta relativa) | error de herramienta: `isError: true`, con lo que se admite |
+
+**Por qué `isError` y no −32602 (17-12-2026).** El modelo lee el resultado de una
+herramienta y puede corregirse; un error de protocolo, el cliente puede no
+enseñárselo. No rompe a nadie: las tres versiones que se negocian ponen «Invalid
+input data» entre los errores de herramienta, con la misma forma (`content` e
+`isError`), y la especificación vigente (2026-07-28) lo pide así.
 
 Las notificaciones no reciben respuesta.
 
@@ -78,7 +104,10 @@ sigue intacta.
 - **El gateway no compacta tool outputs.** `lossless-data` corre en el SDK, así que en el gateway `compaction_opportunities` sale casi siempre a cero, con una nota que lo explica, nunca como un ahorro.
 - **Una sola instancia.** La URL por defecto es la de `bvsala gateway` (8402). Un gateway arrancado como envoltorio (`bvsala claude`) usa un puerto efímero, y hay que pasarlo con `--port`.
 - **La «sesión» es la de Claude Code** (`x-claude-code-session-id`). Sin esa cabecera, las peticiones van a `sessionId: null`.
-- **`install_plan` lee el `package.json` de la ruta absoluta que pida el agente**, como `init --cwd`. Dice si cada clave existe (sí o no, nunca el valor) y devuelve la ruta del proyecto.
+- **`install_plan` lee el `package.json` de la ruta absoluta que pida el agente**, como `init --cwd`. Dice si cada clave existe en el entorno del servidor MCP (sí o no, nunca el valor; una clave que solo está en un `.env` sale como no puesta) y devuelve la ruta del proyecto.
+- **Un enlace duro** a otro fichero que se llame `package.json` no se distingue de uno de verdad: se lee, pero de él solo pueden salir versiones semver.
+- **La regla de las rutas de red mira la ruta que se pide**, no adónde llevan los enlaces ni las unidades montadas. No está probada en Windows.
+- **`price_lookup` no tiene historia de precios.** El catálogo guarda fechas de muy pocas filas, y de un precio que acabó no guarda desde cuándo regía.
 - **El directorio por defecto** de `install_plan` es `CLAUDE_PROJECT_DIR` o el de trabajo del proceso. En Codex, Cursor y VS Code el de trabajo no está comprobado: mejor pasar `dir`.
 
 ## Evidencia
@@ -95,12 +124,13 @@ sigue intacta.
 - que solo salgan GET a `status` y `summary`;
 - una prueba de punta a punta: un gateway de verdad delante de un Anthropic falso, una petición con informe, y el binario `bvsala mcp` leyéndola por stdio.
 
-`test/mcp-sin-gateway.test.ts`, las tres sin gateway, en siete grupos:
+`test/mcp-sin-gateway.test.ts`, las tres sin gateway, en ocho grupos:
 
 - sin red: un `fetch` espía (el inyectado y el global) no se llama nunca;
-- `price_lookup` frente a `listPrice`, fila a fila del catálogo, con instantáneas, otros días y el tramo por longitud; y un `BVSALA_PRICES_FILE` que `listPrice` usa y `price_lookup` no;
+- `price_lookup` frente a `listPrice`, fila a fila del catálogo, con instantáneas y el tramo por longitud; para toda clave y 17 días, del año 0 al 9999, un precio solo si las fechas lo respaldan; los nombres heredados de `Object`; y un `BVSALA_PRICES_FILE` que `listPrice` usa y `price_lookup` no;
 - `install_plan` campo a campo con `init --json`, con el canario `bvk_CANARIO_NO_SALE` en el entorno y en un `.env` sin salir, y la sonda leyendo solo `package.json`;
+- canarios en `install_plan`: `package.json` enlazado a un `.env` o a otro fichero, JSON roto, URL con credenciales y versiones que no lo son, sin que salgan ni seis caracteres seguidos;
 - `terminal_recipe` igual que `doctor()` para cada uno de los 21 ids y dos puertos;
-- el tamaño: el texto de cualquier respuesta, menos de 20.000 caracteres;
-- el gobierno: anotaciones, esquemas cerrados, enums desde el código, tres páginas, `__proto__`;
+- el tamaño: el texto de cualquier respuesta, menos de 20.000 caracteres, y el tope del plan impuesto;
+- el gobierno: anotaciones, esquemas cerrados, enums desde el código, tres páginas, `__proto__`, y el error de argumento como `isError` en las tres versiones del protocolo;
 - de punta a punta con `tsx gateway/bin.ts mcp` y el puerto del gateway cerrado.

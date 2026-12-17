@@ -19,10 +19,14 @@
  * 17-12-2026), para que el primer uso desde un cliente MCP ya sirva de algo:
  *
  *   · `price_lookup`    — el precio de lista de un modelo en el catálogo
- *                         EMPAQUETADO (nunca `BVSALA_PRICES_FILE`, nunca primas);
+ *                         EMPAQUETADO (nunca `BVSALA_PRICES_FILE`, nunca primas).
+ *                         Para otro día, solo si un tramo con fechas del catálogo
+ *                         lo respalda (ver {@link respaldoDelDia});
  *   · `install_plan`    — el plan de `init --json` para un proyecto: el mismo
- *                         `detectar` y `planear`; lee `package.json` y mira
- *                         existencias, y las claves solo por existencia;
+ *                         `detectar` y `planear`; lee solo `package.json` de
+ *                         verdad (ver {@link sondaDeSoloPackageJson}), no cita
+ *                         nada de ellos salvo versiones, mira existencias, y las
+ *                         claves solo por existencia;
  *   · `terminal_recipe` — la receta de `doctor` para UN terminal, sin detectar,
  *                         leer ni sondear nada.
  *
@@ -50,13 +54,31 @@
  *     antes de hacer nada. Ninguna muta nada ni sale de la máquina.
  */
 
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { closeSync, constants, existsSync, fstatSync, openSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { basename, isAbsolute } from "node:path";
 
-import { CATALOGO, PRECIOS_AL_DIA, claveDeCatalogo, diaUtc, precioDeLista, sinPrecioDeCatalogo, tramoPorLongitud } from "../src/pricing/catalogo.js";
+import {
+  CATALOGO,
+  PRECIOS_AL_DIA,
+  claveDeCatalogo,
+  diaUtc,
+  precioDeLista,
+  sinPrecioDeCatalogo,
+  tramoPorLongitud,
+  tramosDePrecio,
+  type TramoDePrecio,
+} from "../src/pricing/catalogo.js";
 import { IDS_DE_TERMINAL, recetaDeTerminal } from "./doctor.js";
 import { ESQUEMA_RESUMEN, type ResumenLocal } from "./informes-locales.js";
-import { conFicheros, detectar, jsonDelPlan, leerArgumentosDeInit, planear, type SondaDeProyecto } from "./init.js";
+import {
+  conFicheros,
+  detectar,
+  jsonDelPlan,
+  leerArgumentosDeInit,
+  planear,
+  type MotivoSinDeteccion,
+  type SondaDeProyecto,
+} from "./init.js";
 import { CAPAS, MODOS_DE_COMPACTACION, PROVEEDORES_DE } from "./init-fragmentos.js";
 
 /** Las versiones del protocolo MCP que este servidor habla, de la más nueva a la más vieja. */
@@ -113,6 +135,8 @@ export const MAX_CARACTERES_DE_MODELO = 200;
 export const MAX_TOKENS_DE_PROMPT = 10_000_000;
 /** Cuántos parecidos devuelve `price_lookup` cuando el id no está en el catálogo. */
 export const MAX_PARECIDOS = 10;
+/** Lo más largo que devuelve `install_plan` (caracteres del texto): por encima, un error que lo dice. */
+export const MAX_CARACTERES_DEL_PLAN = 20_000;
 
 export const HERRAMIENTAS: readonly Herramienta[] = [
   {
@@ -145,8 +169,9 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     title: "List price of a model",
     description:
       "List price of an AI model in USD per million tokens (input, output, and cached input where the provider publishes it), from the price catalog bundled with this package. Works with no gateway and no network. " +
-      "Pass the model id as the provider writes it (gpt-4.1, claude-sonnet-4-5, gemini-2.5-pro); dated snapshots and known aliases resolve to their row. " +
-      "Optional: date (YYYY-MM-DD, UTC, default today) for a past or announced price, and promptTokens for models billed by prompt length. A list price, not your invoice.",
+      "Pass the model id as the provider writes it (gpt-4.1, claude-sonnet-4-5, gemini-2.5-pro); a dated snapshot or a known alias gets the row of its model, named in `catalogKey`. Leave `date` out for the price in force today. " +
+      "With `date`, a price comes back only when the catalog has one with dates that cover that day, and few models have any: `announced` is a price the provider has already announced for that day, and `unknown_that_day` means the catalog cannot tell, so none is given. " +
+      "`promptTokens` only matters for models billed by prompt length. A list price, not your invoice.",
     inputSchema: {
       type: "object",
       properties: {
@@ -156,7 +181,11 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
           minLength: 1,
           maxLength: MAX_CARACTERES_DE_MODELO,
         },
-        date: { type: "string", description: "UTC day to price, YYYY-MM-DD. Default: today.", pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
+        date: {
+          type: "string",
+          description: "UTC day, YYYY-MM-DD. Leave it out for today. Most models have no price history in the catalog: another day is then unknown_that_day.",
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$",
+        },
         promptTokens: {
           type: "integer",
           description: "Prompt length in tokens (fresh input + cache reads + cache writes). Only changes the price of models billed by prompt length.",
@@ -173,14 +202,15 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     name: "install_plan",
     title: "Install plan for a project",
     description:
-      "What `npx @bivelio/savings-layer init` would set up in a JavaScript or TypeScript project, as JSON: the detected stack, the install line, the keys it needs (only whether each one is set, never its value), the files it would create with their content, and a free local check. Works with no gateway and no network. " +
-      "It reads package.json files and checks whether some files exist; it never opens a .env file and never writes, installs or runs anything. The command to apply the plan is in `apply`, for the user to run.",
+      "What `npx @bivelio/savings-layer init` would set up in a JavaScript or TypeScript project, as JSON: the detected stack, the install line, the keys it uses, the files it would create with their content, and a free local check. Works with no gateway and no network. " +
+      "It reads only package.json files (a link to a file with another name is not read) and quotes nothing from them but version numbers; of other files it only checks whether they exist. It never opens a .env file and never writes, installs or runs anything. " +
+      "In `keys`, `set` means present in this server's environment, never its value: a key kept only in a .env file shows as not set. The command to apply the plan is in `apply`, for the user to run.",
     inputSchema: {
       type: "object",
       properties: {
         dir: {
           type: "string",
-          description: "Absolute path of the project (the folder with its package.json). Default: the project this server was started in.",
+          description: "Absolute path of the project (the folder with its package.json), not a network path. Default: the project this server was started in.",
           minLength: 1,
           maxLength: 4096,
         },
@@ -309,7 +339,11 @@ export function notaDeCostes(
 // escribe y ninguna lee el entorno salvo lo que se inyecta (la EXISTENCIA de las
 // claves para `install_plan`). Los argumentos llegan ya validados contra su
 // esquema cerrado; lo que el esquema no puede decir (un día que no existe, una
-// ruta relativa) se comprueba aquí y vuelve como -32602, igual que un tipo malo.
+// ruta relativa) se comprueba aquí y vuelve igual que un tipo malo: como error de
+// la HERRAMIENTA (`isError: true`), que es lo que el modelo lee y puede corregir.
+// Las tres versiones del protocolo que se negocian lo admiten («Tool Execution
+// Errors … Invalid input data»); -32602 queda para la herramienta desconocida y la
+// petición mal formada.
 
 /** Los argumentos ya validados de una herramienta. */
 export type Argumentos = Readonly<Record<string, string | number>>;
@@ -348,7 +382,7 @@ export function validarArgumentos(esquema: EsquemaDeEntrada, args: unknown): { o
   return { ok: true, valor };
 }
 
-/** Lo que devuelve una herramienta sin gateway: datos, un error de herramienta, o un argumento que no vale (-32602). */
+/** Lo que devuelve una herramienta sin gateway: datos, un error de herramienta, o un argumento que no vale (también `isError`, con el nombre de la herramienta delante). */
 export type SalidaSinGateway =
   /**
    * `soloTexto`: el JSON va solo como texto, sin `structuredContent` (que el
@@ -385,16 +419,29 @@ export const MAX_BYTES_DE_PACKAGE_JSON = 1024 * 1024;
  * mucho {@link MAX_BYTES_DE_PACKAGE_JSON}; de todo lo demás, solo si existe.
  * `init` ya no lee nada más; esto lo garantiza también aquí, donde la ruta la
  * elige un agente.
+ *
+ * El nombre que cuenta es el del fichero REAL, con los enlaces resueltos: un
+ * repositorio puede traer un `package.json` que sea un enlace a un `.env`. Los de
+ * pnpm siguen valiendo: enlazan la carpeta del paquete, y dentro el fichero se
+ * llama igual. Se abre la ruta ya resuelta y sin seguir otro enlace, y el tipo y
+ * el tamaño se miran en lo abierto, no en la ruta.
  */
 export const sondaDeSoloPackageJson: SondaDeProyecto = {
   leer: (ruta) => {
     if (basename(ruta) !== "package.json") return undefined;
+    let fd: number | undefined;
     try {
-      const st = statSync(ruta);
+      const real = realpathSync(ruta);
+      if (basename(real) !== "package.json" || !statSync(real).isFile()) return undefined;
+      // En Windows estas dos banderas no existen: `undefined | x` es `x`.
+      fd = openSync(real, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
+      const st = fstatSync(fd);
       if (!st.isFile() || st.size > MAX_BYTES_DE_PACKAGE_JSON) return undefined;
-      return readFileSync(ruta, "utf8");
+      return readFileSync(fd, "utf8");
     } catch {
       return undefined;
+    } finally {
+      if (fd !== undefined) closeSync(fd);
     }
   },
   existe: (ruta) => existsSync(ruta),
@@ -407,7 +454,7 @@ function dirDelProceso(): string {
 }
 
 const NOTA_DE_PRECIO =
-  "List price from the catalog bundled with this package, in USD per million tokens. It is not your invoice: it leaves out " +
+  `List price from the catalog bundled with this package (version ${PRECIOS_AL_DIA}), in USD per million tokens. It is not your invoice: it leaves out ` +
   "negotiated discounts, batch and flex tiers, cache-write premiums and taxes. Prices you set by hand (BVSALA_PRICES_FILE) are not read here.";
 
 /** De USD por 1K (la unidad del catálogo) a USD por millón, sin ruido de coma flotante. */
@@ -451,16 +498,90 @@ export function modelosParecidos(model: string, n = MAX_PARECIDOS): string[] {
 
 const alcanceSinGateway = { readOnly: true, gateway: null, network: false } as const;
 
+/**
+ * Instantáneas que el proveedor ha publicado con un precio PROPIO, distinto del de
+ * la fila que les da el emparejador del catálogo: por clave, los dígitos de su
+ * fecha. Aquí no heredan. `gpt-4o-2024-05-13`: $5 / $15 por millón, no los $2.50 /
+ * $10 de gpt-4o (docs/investigacion/2026-09-27/batch-y-fuera-de-punta.md, H8). El
+ * arreglo de fondo es del catálogo (`SIN_FILA_PROPIA` o fila propia, con su versión
+ * y su huella); cuando llegue, esta tabla sobra.
+ */
+const INSTANTANEAS_CON_PRECIO_PROPIO: Readonly<Record<string, readonly string[]>> = {
+  "gpt-4o": ["20240513"],
+};
+
+/** El id sin el prefijo de quien lo sirve: `openai/gpt-4.1` → `gpt-4.1`. */
+const sinVendedor = (model: string) => model.slice(model.lastIndexOf("/") + 1);
+
+function tienePrecioPropioFueraDelCatalogo(model: string, clave: string): boolean {
+  const fechas = Object.hasOwn(INSTANTANEAS_CON_PRECIO_PROPIO, clave) ? INSTANTANEAS_CON_PRECIO_PROPIO[clave]! : [];
+  const digitos = sinVendedor(model).slice(clave.length).replace(/\D/g, "");
+  return fechas.some((f) => digitos.startsWith(f));
+}
+
+/** Qué sabe el catálogo del precio de una clave un día concreto. */
+export type Respaldo =
+  /** El catálogo sabe que ese precio regía (o rige) ese día. */
+  | { que: "en-vigor"; tramo: TramoDePrecio }
+  /** Un día futuro dentro de un tramo que el proveedor ya ha anunciado con su fecha. */
+  | { que: "anunciado"; tramo: TramoDePrecio }
+  /** Hay un precio cerca, pero nada dice que fuera el de ese día. */
+  | { que: "sin-datos"; tramo: TramoDePrecio; futuro: boolean }
+  /** El catálogo conoce el modelo y sabe que ese día no tiene precio (retirado, o el precio acabó). */
+  | { que: "sin-precio" };
+
+/**
+ * ¿Respalda el catálogo un precio para `dia`? Pura.
+ *
+ * `precioDeLista` contesta para cualquier día, porque valora peticiones que
+ * existieron: un tramo sin `vigenteDesde` rige «desde siempre» y uno sin
+ * `vigenteHasta`, «sin fin conocido». Aquí pregunta un agente por el día que
+ * quiera, y «no consta» no es «siempre»: claude-sonnet-5-5 leía la caché al doble
+ * hasta el 2026-10-06, y claude-haiku-5-5 no existía en 2020. Para afirmar un
+ * precio, los dos lados del día tienen que constar:
+ *
+ *   · que ya regía: el tramo tiene fecha de inicio, o el día no es anterior a la
+ *     versión del catálogo (sus filas son las que rigen ese día);
+ *   · que seguía rigiendo: el tramo tiene fecha de fin, o el día no pasa de hoy.
+ *
+ * Un día futuro de un tramo que todavía no ha empezado es lo ANUNCIADO, y se dice así.
+ */
+export function respaldoDelDia(clave: string, dia: string, hoy: string): Respaldo {
+  const tramo = tramosDePrecio(clave).find(
+    (t) => (t.vigenteDesde === undefined || dia >= t.vigenteDesde) && (t.vigenteHasta === undefined || dia < t.vigenteHasta),
+  );
+  if (tramo === undefined) return { que: "sin-precio" };
+  const [primero, ultimo] = hoy < PRECIOS_AL_DIA ? [hoy, PRECIOS_AL_DIA] : [PRECIOS_AL_DIA, hoy];
+  if (tramo.vigenteDesde !== undefined && tramo.vigenteDesde > ultimo) return { que: "anunciado", tramo };
+  if (tramo.vigenteDesde === undefined && dia < primero) return { que: "sin-datos", tramo, futuro: false };
+  if (tramo.vigenteHasta === undefined && dia > ultimo) return { que: "sin-datos", tramo, futuro: true };
+  return { que: "en-vigor", tramo };
+}
+
+/** Las fechas de un tramo como las lee un agente: el último día INCLUIDO, y `null` donde el catálogo no tiene fecha. */
+const fechasDelTramo = (t: TramoDePrecio) => ({
+  from: t.vigenteDesde ?? null,
+  lastDay: t.vigenteHasta === undefined ? null : diaUtc(Date.parse(`${t.vigenteHasta}T00:00:00Z`) - 86_400_000),
+});
+
+const usdPorMillon = (p: TramoDePrecio["precio"]) => ({
+  input: porMillon(p.inputPer1k),
+  output: porMillon(p.outputPer1k),
+  ...(p.cachedInputPer1k !== undefined ? { cachedInput: porMillon(p.cachedInputPer1k) } : {}),
+});
+
 /** `price_lookup`: el precio de lista del catálogo EMPAQUETADO. Pura salvo `ahora`. */
 export function buscarPrecio(a: Argumentos, ahora: number): SalidaSinGateway {
   const model = String(a.model).trim();
   if (model === "") return { tipo: "argumento", mensaje: "model must not be blank" };
   const fecha = a.date as string | undefined;
   if (fecha !== undefined && !esDiaReal(fecha)) return { tipo: "argumento", mensaje: `date is not a real day: ${fecha}` };
-  const dia = fecha ?? diaUtc(ahora);
+  const hoy = diaUtc(ahora);
+  const dia = fecha ?? hoy;
   const at = Date.parse(`${dia}T12:00:00Z`);
   const tokens = a.promptTokens as number | undefined;
   const comun = { scope: alcanceSinGateway, model, day: dia, catalogVersion: PRECIOS_AL_DIA };
+  const resultado = (datos: Record<string, unknown>): SalidaSinGateway => ({ tipo: "resultado", datos });
 
   // Sin clave, ni se pregunta el precio: `precioDeLista` miraría entonces el
   // fichero del usuario (BVSALA_PRICES_FILE), y esta herramienta solo enseña el
@@ -468,66 +589,119 @@ export function buscarPrecio(a: Argumentos, ahora: number): SalidaSinGateway {
   // esa clave y nunca llega al fichero.
   const clave = claveDeCatalogo(model);
   if (clave === undefined) {
-    return {
-      tipo: "resultado",
-      datos: {
-        status: "not_in_catalog",
-        ...comun,
-        similar: modelosParecidos(model),
-        note:
-          "No list price in the bundled catalog for this id, its dated snapshots or its aliases (ids are case-sensitive). " +
-          "Without one, the gateway forwards its requests and says they are not metered, unless you priced the id by hand in BVSALA_PRICES_FILE.",
-      },
-    };
+    return resultado({
+      status: "not_in_catalog",
+      ...comun,
+      similar: modelosParecidos(model),
+      note:
+        "No list price in the bundled catalog for this id, its dated snapshots or its aliases (ids are case-sensitive). " +
+        "Without one, the gateway forwards its requests and says they are not metered, unless you priced the id by hand in BVSALA_PRICES_FILE.",
+    });
   }
-  const precio = precioDeLista(model, at, tokens);
-  if (precio === undefined) {
+  if (tienePrecioPropioFueraDelCatalogo(model, clave)) {
+    return resultado({
+      status: "not_in_catalog",
+      ...comun,
+      similar: modelosParecidos(model),
+      note: `The catalog has no row for this snapshot. Its provider has published a price of its own for it, different from the price of ${clave}, so that one is not given here.`,
+    });
+  }
+  const respaldo = respaldoDelDia(clave, dia, hoy);
+  const precio = respaldo.que === "sin-precio" ? undefined : precioDeLista(model, at, tokens);
+  if (respaldo.que === "sin-precio" || precio === undefined) {
     const desde = sinPrecioDeCatalogo(model, at)?.desde;
-    return {
-      tipo: "resultado",
-      datos: {
-        status: "no_price_that_day",
-        ...comun,
-        catalogKey: clave,
-        ...(desde !== undefined ? { since: desde } : {}),
-        note:
-          "The catalog knows this model but has no list price in force on that day" +
-          (desde !== undefined ? ` (none since ${desde}: retired, or its price ended)` : "") +
-          ". Its requests are forwarded and reported as not metered, and a price set by hand does not cover it.",
-      },
-    };
-  }
-  const largo = tramoPorLongitud(clave);
-  return {
-    tipo: "resultado",
-    datos: {
-      status: "priced",
+    return resultado({
+      status: "no_price_that_day",
       ...comun,
       catalogKey: clave,
-      usdPerMillionTokens: {
-        input: porMillon(precio.inputPer1k),
-        output: porMillon(precio.outputPer1k),
-        ...(precio.cachedInputPer1k !== undefined ? { cachedInput: porMillon(precio.cachedInputPer1k) } : {}),
-      },
-      ...(largo !== undefined
-        ? {
-            promptLengthTier: {
-              overTokens: largo.masDeTokens,
-              promptTokens: tokens ?? null,
-              applied: tokens !== undefined && tokens > largo.masDeTokens,
-            },
-          }
+      ...(desde !== undefined ? { since: desde } : {}),
+      note:
+        "The catalog knows this model but has no list price in force on that day" +
+        (desde !== undefined ? ` (none since ${desde}: retired, or its price ended)` : "") +
+        ". Its requests are forwarded and reported as not metered, and a price set by hand does not cover it.",
+    });
+  }
+  if (respaldo.que === "sin-datos") {
+    const conFechas = tramosDePrecio(clave).filter((t) => t.vigenteDesde !== undefined || t.vigenteHasta !== undefined);
+    const hoyTiene = respaldoDelDia(clave, hoy, hoy).que === "en-vigor";
+    const { lastDay } = fechasDelTramo(respaldo.tramo);
+    return resultado({
+      status: "unknown_that_day",
+      ...comun,
+      catalogKey: clave,
+      ...(conFechas.length > 0
+        ? { recordedPrices: conFechas.map((t) => ({ ...fechasDelTramo(t), usdPerMillionTokens: usdPorMillon(t.precio) })) }
         : {}),
       note:
-        NOTA_DE_PRECIO +
-        (precio.cachedInputPer1k === undefined ? " This row has no cached-input rate: cached tokens are priced as input." : ""),
-    },
-  };
+        (respaldo.futuro
+          ? "The catalog has no price announced for that day, so none is given: the price in force today can change before then."
+          : lastDay !== null
+            ? `The catalog has a price whose last day is ${lastDay} but does not record when it started, so it cannot tell whether that price was in force on that day, or whether the model existed yet.`
+            : "The catalog does not record what this model cost on that day, so no price is given: it may have been different, or the model may not have existed yet.") +
+        (conFechas.length > 0 ? " recordedPrices has every price the catalog holds with a date; null means that date is not recorded." : "") +
+        (hoyTiene ? " For the price in force today, leave date out." : ""),
+    });
+  }
+  const largo = tramoPorLongitud(clave);
+  const fechas = fechasDelTramo(respaldo.tramo);
+  return resultado({
+    status: respaldo.que === "anunciado" ? "announced" : "priced",
+    ...comun,
+    catalogKey: clave,
+    usdPerMillionTokens: usdPorMillon(precio),
+    // Solo si la fila tiene alguna fecha; un `null` es «el catálogo no la tiene».
+    ...(fechas.from !== null || fechas.lastDay !== null ? { inForce: fechas } : {}),
+    ...(largo !== undefined
+      ? {
+          promptLengthTier: {
+            overTokens: largo.masDeTokens,
+            promptTokens: tokens ?? null,
+            applied: tokens !== undefined && tokens > largo.masDeTokens,
+          },
+        }
+      : {}),
+    note:
+      (respaldo.que === "anunciado"
+        ? `Not in force yet: announced from ${fechas.from}${fechas.lastDay === null ? ", with no end date, so it can change before or after that day" : ` to ${fechas.lastDay}`}. `
+        : "") +
+      NOTA_DE_PRECIO +
+      (sinVendedor(model) === clave ? "" : ` This id has no row of its own: this is the price of ${clave}, and the provider may bill a snapshot differently.`) +
+      (precio.cachedInputPer1k === undefined ? " This row has no cached-input rate: cached tokens are priced as input." : ""),
+  });
 }
+
+/**
+ * Un texto de `init` en los términos de esta herramienta: aquí no hay `--cwd`, ni
+ * `--stack`, ni `--provider`, sino los argumentos `dir`, `stack` y `provider`.
+ */
+const enTerminosDeMcp = (texto: string) =>
+  texto.replaceAll("(--cwd <path>)", "(pass its folder as `dir`)").replace(/--(?=(?:stack|provider|compaction)\b)/g, "");
+
+/**
+ * Por qué no hay plan, con las palabras de esta herramienta. Nunca el mensaje de
+ * `JSON.parse`: cita un trozo del fichero, y lo que se lee aquí no sale.
+ */
+function mensajeSinDeteccion(motivo: MotivoSinDeteccion, mensaje: string, dir: string): string {
+  if (motivo === "python") return mensaje;
+  if (motivo === "json-no-valido") return `the package.json in ${dir} is not valid JSON. Fix it and ask again.`;
+  if (motivo === "no-es-un-objeto") return `the package.json in ${dir} is not a JSON object. Fix it and ask again.`;
+  return (
+    `no package.json in ${dir}. Pass \`dir\`: the absolute path of the project, the folder with its package.json. ` +
+    "(A package.json that links to a file with another name, or is over 1 MB, is not read.)"
+  );
+}
+
+/**
+ * Una ruta de red de Windows (`\\servidor\recurso`, también con `//`): abrirla
+ * saca tráfico de la máquina, y esta herramienta promete que no. En los demás
+ * sistemas `//x` es `/x`, y se rechaza igual para no tener dos reglas.
+ */
+const esRutaDeRed = (ruta: string) => /^[\\/]{2}/.test(ruta);
 
 /** `install_plan`: el plan de `init --json` para un proyecto. No escribe, no instala, no ejecuta. */
 export function planDeInstalacion(a: Argumentos, e: EntornoSinGateway): SalidaSinGateway {
   const dir = (a.dir as string | undefined) ?? e.dirPorDefecto();
+  if (esRutaDeRed(dir)) return { tipo: "argumento", mensaje: "dir must be a path on this machine, not a network path (it starts with two slashes)" };
   if (!isAbsolute(dir)) return { tipo: "argumento", mensaje: `dir must be an absolute path, got ${JSON.stringify(dir.slice(0, 200))}` };
   const banderas: string[] = [];
   for (const [arg, bandera] of [
@@ -539,27 +713,35 @@ export function planDeInstalacion(a: Argumentos, e: EntornoSinGateway): SalidaSi
   }
   // El mismo lector de argumentos que `init`: también decide qué pila admite qué proveedor.
   const leido = leerArgumentosDeInit(["--json", "--cwd", dir, ...banderas], dir);
-  if (!leido.ok) return { tipo: "argumento", mensaje: leido.mensaje };
+  if (!leido.ok) return { tipo: "argumento", mensaje: enTerminosDeMcp(leido.mensaje) };
   const detectado = detectar(leido.valor.cwd, e.sonda);
-  if (!detectado.ok) return { tipo: "error", mensaje: detectado.mensaje };
+  if (!detectado.ok) return { tipo: "error", mensaje: mensajeSinDeteccion(detectado.motivo, detectado.mensaje, dir) };
   const planeado = planear(detectado.valor, leido.valor, { node: e.node, env: e.envPuesta });
-  if (!planeado.ok) return { tipo: "error", mensaje: planeado.mensaje };
-  const plan = JSON.parse(jsonDelPlan(conFicheros(planeado.valor, e.sonda), e.version)) as Record<string, unknown>;
-  return {
-    tipo: "resultado",
-    soloTexto: true,
-    datos: {
-      scope: alcanceSinGateway,
-      ...plan,
-      apply: {
-        command: `npx -y @bivelio/savings-layer@${e.version} init --write${banderas.length ? ` ${banderas.join(" ")}` : ""}`,
-        cwd: dir,
-        note:
-          "For the user to run in that folder. It prints this plan, asks before writing and only creates new files: an existing file is never overwritten. " +
-          "Without a terminal it needs --yes, which is the user's call. Nothing was written, installed or run to produce this plan.",
-      },
+  if (!planeado.ok) return { tipo: "error", mensaje: enTerminosDeMcp(planeado.mensaje) };
+  const conAvisos = { ...planeado.valor, avisos: planeado.valor.avisos.map(enTerminosDeMcp) };
+  const plan = JSON.parse(jsonDelPlan(conFicheros(conAvisos, e.sonda), e.version)) as Record<string, unknown>;
+  const npx = `npx -y @bivelio/savings-layer@${e.version} init`;
+  const opciones = banderas.length ? ` ${banderas.join(" ")}` : "";
+  const datos = {
+    scope: alcanceSinGateway,
+    ...plan,
+    apply: {
+      command: `${npx} --write${opciones}`,
+      cwd: dir,
+      note:
+        "For the user to run in that folder. It prints this plan, asks before writing and only creates new files: an existing file is never overwritten. " +
+        "Without a terminal it needs --yes, which is the user's call. Nothing was written, installed or run to produce this plan.",
     },
   };
+  // El plan ronda los 19.000 caracteres en el peor caso; lo que puede pasarlo del
+  // tope es una ruta larguísima. Se dice, en vez de que lo corte el cliente.
+  if (JSON.stringify(datos).length > MAX_CARACTERES_DEL_PLAN) {
+    return {
+      tipo: "error",
+      mensaje: `the plan is over ${MAX_CARACTERES_DEL_PLAN} characters, so it is not returned here. The user can print it from the project's folder: ${npx} --json${opciones}`,
+    };
+  }
+  return { tipo: "resultado", soloTexto: true, datos };
 }
 
 /** `terminal_recipe`: la receta de `doctor` para un terminal. Pura. */
@@ -787,8 +969,8 @@ export function crearServidorMcp(o: OpcionesDeMcp): { manejar(linea: string): Pr
           capabilities: { tools: { listChanged: false } },
           serverInfo: { name: "bvsala", title: "UnTwice by BiVelio (local, read-only)", version: o.version },
           instructions:
-            "UnTwice, local and read-only. With no gateway and no network: price_lookup (the list price of a model from the catalog in this package, not an invoice), " +
-            "install_plan (what `npx @bivelio/savings-layer init` would set up in a JavaScript or TypeScript project; it writes nothing and reads no secret's value) " +
+            "UnTwice, local and read-only. With no gateway and no network: price_lookup (the list price of a model today, from the catalog in this package, not an invoice; for another day, only when the catalog has a dated price for it), " +
+            "install_plan (what `npx @bivelio/savings-layer init` would set up in a JavaScript or TypeScript project; it writes nothing and says only whether each key is set) " +
             "and terminal_recipe (how to route a coding terminal through a local gateway). From a running local bvsala gateway: gateway_status, session_costs " +
             "and compaction_opportunities, metadata only. No prompt, answer or key value is ever returned, and nothing can be changed from here.",
         });
@@ -814,17 +996,22 @@ export function crearServidorMcp(o: OpcionesDeMcp): { manejar(linea: string): Pr
         }
         const args = params.arguments;
         if (SIN_GATEWAY.has(nombre)) {
+          // `arguments` que no es un objeto: la PETICIÓN está mal formada, no un valor.
+          if (args !== undefined && (args === null || typeof args !== "object" || Array.isArray(args))) {
+            return fallo(id, ERROR_PARAMETROS, `${nombre}: arguments must be an object`);
+          }
           const v = validarArgumentos(herramienta.inputSchema, args);
-          if (!v.ok) return fallo(id, ERROR_PARAMETROS, `${nombre}: ${v.mensaje}`);
+          if (!v.ok) return ok(id, errorDeHerramienta(`${nombre}: ${v.mensaje}`));
           let s: SalidaSinGateway;
           try {
             s = llamarSinGateway(nombre, v.valor);
           } catch (err) {
             // Un fallo inesperado es un error de la herramienta, nunca una excepción
             // que pare la cola de stdio (y con ella todas las respuestas siguientes).
-            s = { tipo: "error", mensaje: `${nombre} failed: ${(err instanceof Error ? err.message : String(err)).slice(0, 200)}` };
+            // Sin el mensaje de la excepción: puede citar lo que se estaba leyendo.
+            s = { tipo: "error", mensaje: `${nombre} failed unexpectedly (${err instanceof Error ? err.name : "unknown error"})` };
           }
-          if (s.tipo === "argumento") return fallo(id, ERROR_PARAMETROS, `${nombre}: ${s.mensaje}`);
+          if (s.tipo === "argumento") return ok(id, errorDeHerramienta(`${nombre}: ${s.mensaje}`));
           if (s.tipo === "error") return ok(id, errorDeHerramienta(s.mensaje));
           return ok(id, s.soloTexto ? { content: [{ type: "text", text: JSON.stringify(s.datos) }], isError: false } : resultado(s.datos));
         }
