@@ -1,9 +1,11 @@
 import { GUIAS_DE_TERMINAL } from "./datos.generado";
 import {
   CLAVES_RETIRADAS,
+  NOTA_DE_TARIFA,
   PRECIOS_AL_DIA,
   TRAMOS_POR_LONGITUD,
-  clavePropia,
+  claveConOtroPrecio,
+  filaPropia,
   hoyUtc,
   parecidas,
   porMillon,
@@ -16,9 +18,10 @@ import {
  *
  * Tres, de solo lectura, sin cuenta y solo con datos públicos:
  *
- *  - `price_lookup`: el precio de lista de HOY de un modelo en el catálogo de
- *    precios (el mismo que usa el paquete). Sin fecha a elegir y sin heredar el
- *    precio de un pariente: solo lo que el catálogo sabe (precios.ts);
+ *  - `price_lookup`: el último precio de lista publicado que el catálogo de
+ *    precios (el mismo que usa el paquete) guarda de un modelo, con la fecha del
+ *    catálogo. No promete que sea el de hoy ni que el modelo siga en servicio.
+ *    Sin fecha a elegir y sin heredar el precio de un pariente (precios.ts);
  *  - `terminal_guide`: la guía de un terminal o agente de código
  *    (docs/terminales/<id>.md del repositorio público);
  *  - `get_started`: los pasos para empezar, fijados a la versión publicada en npm.
@@ -73,7 +76,7 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     name: "price_lookup",
     title: "LLM list price lookup",
     description:
-      "Looks up today's public list price of an LLM model in the UnTwice price catalog: USD per million tokens for input, output and cached input, with the catalog key and the catalog version. Use it when the user asks what a model costs at list price today. If the model has no price today or is not in the catalog, it says so. Today's list prices only: no past or future prices, no invoice, and no discounts, batch, flex or regional rates.",
+      "Looks up the last published list price that the UnTwice price catalog holds for an LLM model: USD per million tokens for input, output and cached input, with the catalog key and the catalog date. Use it when the user asks what a model costs at list price. It may differ from the provider's price today, and the catalog does not track whether the provider still serves a model. If the model is not in the catalog, or the catalog records that its price ended, no price is returned. Not an invoice: no discounts, batch, flex or regional rates.",
     inputSchema: {
       type: "object",
       properties: {
@@ -82,13 +85,13 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
           minLength: 1,
           maxLength: TOPE_DEL_MODELO,
           description:
-            "Model id as sent to the provider, with or without a vendor prefix, for example claude-sonnet-5-5 or openai/gpt-4.1. It must be a catalog key or a dated snapshot of one; for any other id, such as a -preview or -latest alias that is not in the catalog, the answer lists similar catalog keys and no price.",
+            "Model id as sent to the provider, with or without a vendor prefix, for example claude-sonnet-5-5 or openai/gpt-6.2-sol. It must be a catalog key or a dated snapshot of one: a snapshot is priced as its key, without checking that the snapshot exists. For any other id, such as a -preview or -latest alias that is not in the catalog, the answer lists similar catalog keys and no price.",
         },
         promptTokens: {
           type: "integer",
           minimum: 0,
           maximum: TOPE_DE_TOKENS,
-          description: "Prompt length in tokens. It changes the price only for models whose long-prompt rate is in the catalog.",
+          description: "Prompt length in tokens. It changes the price only for models whose long-prompt rate is in the catalog; for the rest, the answer says that the rate is not in the catalog.",
         },
       },
       required: ["model"],
@@ -162,23 +165,43 @@ export function motivoDeArgumentosInvalidos(h: Herramienta, args: Record<string,
   return null;
 }
 
-const NOTA_DE_PRECIOS =
-  "Public list prices from the UnTwice catalog, in USD per million tokens. Not your invoice: discounts, batch, flex and regional rates, cache-write premiums and taxes are not included, nor a higher rate for long prompts unless longPromptPrice is shown.";
+export const NOTA_DE_PRECIOS =
+  "Last published list prices held in the UnTwice catalog, as of catalogVersion, in USD per million tokens. The catalog does not track whether the provider still serves a model: some entries are retired models with their last published price. Not your invoice: discounts, batch, flex and regional rates, cache-write premiums and taxes are not included, nor a higher rate for long prompts unless longPromptPrice is shown.";
+
+/** Con `promptTokens` y sin tramo largo en el catálogo: que nadie lea el precio corto como el de ese prompt. */
+export const SIN_TRAMO_LARGO = "not in this catalog: promptTokens did not change the price shown, and the provider may charge more for long prompts";
 
 /**
- * El precio de HOY (UTC), y de ningún otro día: el catálogo no guarda cuándo
- * salió cada modelo ni todos sus precios anteriores, así que de una fecha libre
- * saldrían cifras falsas dadas por ciertas (claude-opus-5-5 en 2015).
+ * El último precio de lista publicado que guarda el catálogo. El día de la
+ * consulta (UTC) solo elige entre los precios fechados de una clave, y no se
+ * puede pedir otro: el catálogo no guarda cuándo salió cada modelo ni todos sus
+ * precios anteriores, así que de una fecha libre saldrían cifras falsas dadas
+ * por ciertas (claude-opus-5-5 en 2015). En la respuesta se llama `lookupDay`, y
+ * no `day`, para que no se lea como el día en que el proveedor cobra ese precio.
  */
 function buscarPrecio(args: { model: string; promptTokens?: number }, ahora: number): ResultadoDeHerramienta {
   const dia = hoyUtc(ahora);
   const model = args.model.trim();
   if (!model) return texto(`"model" must not be empty.`, true);
-  const base = { model, day: dia, catalogVersion: PRECIOS_AL_DIA };
-  const clave = clavePropia(model);
-  if (clave === undefined) {
-    return texto(JSON.stringify({ ...base, status: "not_in_catalog", similar: parecidas(model), note: NOTA_DE_PRECIOS }, null, 2));
+  const base = { model, lookupDay: dia, catalogVersion: PRECIOS_AL_DIA };
+  const fila = filaPropia(model, dia);
+  if (fila === undefined) {
+    const otra = claveConOtroPrecio(model);
+    return texto(
+      JSON.stringify(
+        {
+          ...base,
+          status: "not_in_catalog",
+          ...(otra !== undefined ? { snapshot: `published at a different price than ${otra}; that price is not in this catalog` } : {}),
+          similar: parecidas(model),
+          note: NOTA_DE_PRECIOS,
+        },
+        null,
+        2,
+      ),
+    );
   }
+  const { clave, instantanea } = fila;
   const sin = sinPrecioPropio(model, dia);
   if (sin !== undefined) {
     return texto(
@@ -209,8 +232,11 @@ function buscarPrecio(args: { model: string; promptTokens?: number }, ahora: num
         ...base,
         status: "priced",
         catalogKey: clave,
+        ...(instantanea ? { snapshot: `priced as ${clave}; the snapshot itself is not verified` } : {}),
         ...(args.promptTokens !== undefined ? { promptTokens: args.promptTokens } : {}),
         usdPerMillionTokens: usd(precio),
+        ...(NOTA_DE_TARIFA[clave] !== undefined ? { rateNote: NOTA_DE_TARIFA[clave] } : {}),
+        ...(args.promptTokens !== undefined && !largo ? { longPromptRate: SIN_TRAMO_LARGO } : {}),
         ...(largo ? { longPromptPrice: { appliesOverPromptTokens: largo.masDeTokens, usdPerMillionTokens: usd(largo.precio) } } : {}),
         note: NOTA_DE_PRECIOS,
       },

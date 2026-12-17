@@ -1,3 +1,4 @@
+import { PRECIOS_AL_DIA } from "./datos.generado";
 import { HERRAMIENTAS, VERSION_DEL_PAQUETE_EN_NPM, llamarHerramienta } from "./herramientas";
 
 /**
@@ -57,7 +58,7 @@ export const TITULO_DEL_SERVIDOR = "UnTwice";
 export const VERSION_DEL_CONECTOR = "1.0.0";
 
 export const INSTRUCCIONES =
-  `Public, read-only reference data about UnTwice (npm package @bivelio/savings-layer, version ${VERSION_DEL_PAQUETE_EN_NPM} on npm): today's list prices from its LLM price catalog, setup guides per coding agent, and pinned setup steps. ` +
+  `Public, read-only reference data about UnTwice (npm package @bivelio/savings-layer, version ${VERSION_DEL_PAQUETE_EN_NPM} on npm): the last published list prices held in its LLM price catalog (dated ${PRECIOS_AL_DIA}), setup guides per coding agent, and pinned setup steps. ` +
   // Sin «stores nothing»: el código no guarda nada, pero la plataforma (Vercel)
   // registra metadatos de las peticiones; eso lo cuenta la política de privacidad.
   "It needs no account and reads nothing from the user's machine.";

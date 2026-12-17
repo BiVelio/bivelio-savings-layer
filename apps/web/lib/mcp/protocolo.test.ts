@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { PRECIOS_AL_DIA } from "./datos.generado";
 import { HERRAMIENTAS } from "./herramientas";
 import {
   ERROR_CABECERAS,
@@ -310,6 +311,13 @@ describe("valorDeCabecera (el centinela =?base64?…?=)", () => {
     expect(valorDeCabecera("get_started")).toBe("get_started");
     expect(valorDeCabecera(`=?base64?${btoa(String.fromCharCode(...new TextEncoder().encode("Hola, 世界")))}?=`)).toBe("Hola, 世界");
     expect(valorDeCabecera("=?base64?/w==?=")).toBeNull(); // 0xFF no es UTF-8
+  });
+});
+
+describe("las instrucciones del servidor", () => {
+  it("⛔ no prometen precios de hoy: los últimos publicados que guarda el catálogo, con su fecha", () => {
+    expect(INSTRUCCIONES).toContain(`the last published list prices held in its LLM price catalog (dated ${PRECIOS_AL_DIA})`);
+    expect(INSTRUCCIONES).not.toMatch(/today/i);
   });
 });
 

@@ -5,7 +5,13 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { GUIAS_DE_TERMINAL, SIN_FILA_PROPIA as SIN_FILA_WEB, TRAMOS } from "../apps/web/lib/mcp/datos.generado.js";
 import { VERSION_DEL_PAQUETE_EN_NPM, textoParaEmpezar } from "../apps/web/lib/mcp/herramientas.js";
-import { clavePropia as claveWeb, precioPropio as precioWeb, sinPrecioPropio as sinPrecioWeb } from "../apps/web/lib/mcp/precios.js";
+import {
+  INSTANTANEAS_CON_OTRO_PRECIO,
+  NOTA_DE_TARIFA,
+  filaPropia as filaWeb,
+  precioPropio as precioWeb,
+  sinPrecioPropio as sinPrecioWeb,
+} from "../apps/web/lib/mcp/precios.js";
 import { FRASE_DEPENDENCIA_GATEWAY } from "../gateway/textos-publicos.js";
 import { DESTINO, modulo } from "../scripts/mcp-remoto-datos.js";
 import {
@@ -29,7 +35,10 @@ import {
  *     scripts/mcp-remoto-datos.ts desde src/ y docs/;
  *  2. el emparejador da, id a id y día a día, lo mismo que `precioDeListaPropio`
  *     (la fila propia del modelo, nunca la de un pariente) y, en los ids con
- *     fila propia, lo mismo que `claveDeCatalogo` y `sinPrecioDeCatalogo`;
+ *     fila propia, lo mismo que `claveDeCatalogo` y `sinPrecioDeCatalogo`. Solo
+ *     es más estricto con las instantáneas: fecha del calendario, no futura, y
+ *     sin precio propio publicado distinto. Y la nota de tarifa (hora punta,
+ *     cambio desde yuanes) está en las mismas claves que en el catálogo;
  *  3. la versión de npm que nombra el conector existe (está en el CHANGELOG y
  *     no pasa de package.json), y ninguna guía nombra una más nueva;
  *  4. `get_started` cuenta la dependencia de arranque con las palabras del paquete.
@@ -66,6 +75,8 @@ describe("2 · el emparejador de la web dice lo mismo que el del paquete", () =>
     `vendor/sub/${k}`,
     `${k}-2026-01-01`,
     `${k}-20260101`,
+    `${k}-2026-02-30`,
+    `${k}-99999999`,
     `${k}-latest`,
     `${k}-chat-latest`,
     `${k}-preview`,
@@ -92,7 +103,21 @@ describe("2 · el emparejador de la web dice lo mismo que el del paquete", () =>
     }
   }
 
+  /** La fecha que lleva detrás un id de los de arriba (o un literal de INSTANTANEAS_CON_OTRO_PRECIO), `AAAA-MM-DD`. */
+  const fechaDe = (id: string) => {
+    const m = /-(\d{4})-?(\d{2})-?(\d{2})$/.exec(id);
+    return m ? `${m[1]}-${m[2]}-${m[3]}` : undefined;
+  };
+  /** Lo único en lo que la web es más estricta que el paquete: instantáneas imposibles, futuras o con otro precio publicado. */
+  const masEstricta = (id: string, dia: string) => {
+    const fecha = fechaDe(id);
+    if (fecha === undefined) return false;
+    return fecha === "2026-02-30" || fecha === "9999-99-99" || fecha > dia || INSTANTANEAS_CON_OTRO_PRECIO.includes(id);
+  };
+  ids.push(...INSTANTANEAS_CON_OTRO_PRECIO, "gpt-4o-2024-08-06");
+
   it("la clave de cada id: la del paquete, o ninguna si la heredaría de un pariente", () => {
+    const claveWeb = (id: string) => filaWeb(id, PRECIOS_AL_DIA)?.clave;
     let propias = 0;
     for (const id of ids) {
       const clave = claveWeb(id);
@@ -102,7 +127,13 @@ describe("2 · el emparejador de la web dice lo mismo que el del paquete", () =>
     }
     expect(propias).toBeGreaterThanOrEqual(5 * Object.keys(TRAMOS).length);
     for (const k of Object.keys(TRAMOS)) {
-      for (const id of [k, `openai/${k}`, `${k}-2026-01-01`, `${k}-20260101`]) expect(claveWeb(id), id).toBe(k);
+      for (const id of [k, `openai/${k}`]) expect(filaWeb(id, PRECIOS_AL_DIA), id).toEqual({ clave: k, instantanea: false });
+      for (const id of [`${k}-2026-01-01`, `${k}-20260101`]) {
+        expect(filaWeb(id, PRECIOS_AL_DIA), id).toEqual({ clave: k, instantanea: true });
+        expect(filaWeb(id, "2026-01-01"), id).toEqual({ clave: k, instantanea: true });
+        expect(filaWeb(id, "2025-12-31"), id).toBeUndefined();
+      }
+      for (const id of [`${k}-2026-02-30`, `${k}-99999999`]) expect(filaWeb(id, "9999-12-31"), id).toBeUndefined();
       // Salvo que el catálogo tenga esa clave tal cual (gemini-3-flash-preview).
       for (const id of [`${k}-latest`, `${k}-chat-latest`, `${k}-preview`, `${k}-preview-05-20`, `${k}-exp`]) expect(claveWeb(id), id).toBe(id in TRAMOS ? id : undefined);
     }
@@ -114,7 +145,7 @@ describe("2 · el emparejador de la web dice lo mismo que el del paquete", () =>
       for (const dia of dias) {
         const t = Date.parse(`${dia}T12:00:00Z`);
         for (const tokens of [undefined, 100_000, 100_001, 5_000_000]) {
-          expect(precioWeb(id, dia, tokens), `${id} ${dia} ${tokens}`).toEqual(precioDeListaPropio(id, t, tokens));
+          expect(precioWeb(id, dia, tokens), `${id} ${dia} ${tokens}`).toEqual(masEstricta(id, dia) ? undefined : precioDeListaPropio(id, t, tokens));
           comparados++;
         }
       }
@@ -125,10 +156,29 @@ describe("2 · el emparejador de la web dice lo mismo que el del paquete", () =>
   it("lo que el catálogo conoce sin precio ese día", () => {
     for (const id of ids) {
       for (const dia of dias) {
-        const esperado = claveWeb(id) === undefined ? undefined : sinPrecioDeCatalogo(id, Date.parse(`${dia}T12:00:00Z`));
+        const esperado = filaWeb(id, dia) === undefined ? undefined : sinPrecioDeCatalogo(id, Date.parse(`${dia}T12:00:00Z`));
         expect(sinPrecioWeb(id, dia), `${id} ${dia}`).toEqual(esperado);
       }
     }
+  });
+
+  it("cada instantánea con otro precio es de una clave del catálogo, y el paquete sí le daría el de la clave", () => {
+    for (const id of INSTANTANEAS_CON_OTRO_PRECIO) {
+      expect(fechaDe(id), id).toBeDefined();
+      expect(precioDeListaPropio(id, Date.parse(`${PRECIOS_AL_DIA}T12:00:00Z`)), id).toBeDefined();
+    }
+  });
+
+  it("la nota de tarifa va en las claves que el catálogo comenta como hora punta o convertidas desde yuanes, y en ninguna más", () => {
+    const fuente = readFileSync(join(RAIZ, "src", "pricing", "catalogo.ts"), "utf8");
+    const esperadas: Record<string, string> = {};
+    for (const m of fuente.matchAll(/^ {2}"([^"]+)":\s*\{[^}]*\}, \/\/ (.+)$/gm)) {
+      const cambio = /^¥.* a (\d+),(\d+) CNY\/USD$/.exec(m[2]!);
+      if (m[2] === "peak; off-peak half") esperadas[m[1]!] = "peak-hour rate; off-peak is half";
+      else if (cambio) esperadas[m[1]!] = `converted from CNY at ${cambio[1]}.${cambio[2]} CNY/USD`;
+    }
+    expect(Object.keys(esperadas).length).toBeGreaterThanOrEqual(4);
+    expect({ ...NOTA_DE_TARIFA }).toEqual(esperadas);
   });
 
   it("los tramos por longitud son los del paquete", () => {
