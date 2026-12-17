@@ -1,216 +1,226 @@
-import {
-  CLAVES_RETIRADAS,
-  PRECIOS_AL_DIA,
-  SIN_FILA_PROPIA,
-  TRAMOS,
-  TRAMOS_POR_LONGITUD,
-  type PrecioPor1k,
-} from "./datos.generado";
+import { PRECIOS_AL_DIA, SIN_FILA_PROPIA, TRAMOS, TRAMOS_POR_LONGITUD, type PrecioPor1k, type TramoDePrecio } from "./datos.generado";
 
 /**
  * EL PRECIO DE LISTA DE UN MODELO, PARA EL CONECTOR PÚBLICO (fase 5A).
  *
  * Qué es ese precio: el último de lista publicado que guarda el catálogo, con
  * la fecha del catálogo (`PRECIOS_AL_DIA`). No es una promesa de que sea el de
- * hoy ni de que el proveedor siga sirviendo el modelo: el catálogo solo anota
- * como retiradas unas pocas claves, y guarda el precio de otras ya apagadas.
+ * hoy ni de que el proveedor siga sirviendo el modelo: el catálogo guarda el
+ * precio de modelos ya apagados.
  *
- * Es la MISMA regla que `precioDeListaPropio` de src/pricing/catalogo.ts,
- * copiada aquí porque la web no importa de src/ al ejecutarse: la fila PROPIA
- * del modelo (la clave exacta, con o sin prefijo de proveedor, o una instantánea
- * suya con fecha), nunca la de un pariente.
+ * LA MISMA RESPUESTA QUE EL `price_lookup` DE `bvsala mcp` (gateway/mcp.ts): los
+ * mismos estados, campos, textos y parecidos para el mismo id el mismo día. La
+ * web no importa de src/ ni de gateway/ al ejecutarse, así que lleva su copia de
+ * las reglas y de los textos. Aquel añade `scope`, los días distintos de hoy
+ * (`date`) y lo que solo importa con un gateway al lado.
  *
- * No es `precioDeLista` (el `listPrice` del paquete), que deja que `-preview`,
+ * Un precio sale solo si el id es una clave del catálogo, con o sin prefijo de
+ * proveedor, o una instantánea suya con una fecha de calendario entera. No es
+ * `precioDeLista` (el `listPrice` del paquete), que deja que `-preview`,
  * `-latest` y `-exp` hereden la fila de su pariente: para tarifar un informe una
  * aproximación vale; para quien pregunta cuánto cuesta un modelo, sería dar por
- * cierto un precio que el catálogo no tiene. Esos ids salen como «no está», con
- * las claves parecidas.
+ * cierto un precio que el catálogo no tiene.
  *
- * Tampoco mira un fichero de precios del usuario (`BVSALA_PRICES_FILE`): un
- * servidor público solo enseña el catálogo. Y tres diferencias con src/, a
- * propósito:
- *
- *  - Las tablas son de prototipo nulo: un id como `constructor` o `__proto__`
- *    no encuentra nada heredado de `Object.prototype`.
- *  - La fecha de una instantánea tiene que existir en el calendario y no ser
- *    posterior a hoy (`gpt-4.1-9999-99-99` no es de nadie).
- *  - Una instantánea con precio propio publicado, distinto del de su clave, no
- *    recibe el de la clave (`INSTANTANEAS_CON_OTRO_PRECIO`).
- *
- * La verja (test/mcp-remoto-web.test.ts) compara, clave a clave y día a día,
- * lo que dice esto con lo que dice src/pricing/catalogo.ts: solo puede ser más
- * estricto, y solo en esas instantáneas.
+ * La verja (test/mcp-remoto-web.test.ts) compara, id a id y día a día, lo que
+ * dice esto con lo que dice src/pricing/catalogo.ts: solo puede ser más
+ * estricto, y solo en las instantáneas.
  */
 
+// Las tablas son de prototipo nulo: un id como `constructor` o `__proto__` no
+// encuentra nada heredado de `Object.prototype`.
 const nulo = <T>(entradas: [string, T][]): Readonly<Record<string, T>> => Object.assign(Object.create(null) as Record<string, T>, Object.fromEntries(entradas));
 
-/** Cada clave apuntando a sí misma, y las vetadas a `null` (como `CLAVES_IDENTIDAD`). */
-const TABLA: Readonly<Record<string, string | null>> = nulo<string | null>([
+/** Cada clave apuntando a sí misma, y las vetadas a `null` (como `CLAVES_IDENTIDAD` en src/pricing/catalogo.ts). */
+const CLAVES: Readonly<Record<string, string | null>> = nulo<string | null>([
   ...Object.keys(TRAMOS).map((k): [string, string] => [k, k]),
   ...SIN_FILA_PROPIA.map((k): [string, null] => [k, null]),
 ]);
 
 /** Las claves de más larga a más corta: gana la más específica. */
-const CLAVES_POR_LONGITUD: readonly string[] = Object.keys(TABLA).sort((a, b) => b.length - a.length);
+const CLAVES_POR_LONGITUD: readonly string[] = Object.keys(CLAVES).sort((a, b) => b.length - a.length);
 
-/** Lo único que puede seguir a la clave: la fecha de una instantánea, `2024-07-18` o `20250929` (como en src/pricing/catalogo.ts). */
-const FECHA_DE_INSTANTANEA = /^(\d{4})-?(\d{2})-?(\d{2})$/;
+/** Lo único de letra que puede seguir a la clave para que el id sea un alias suyo (como en src/pricing/catalogo.ts). */
+const ALIAS_DEL_MISMO_MODELO = /^(?:(?:chat-)?latest|(?:preview|exp)(?:[-_.]\d[\d-]*)?)$/;
+
+/** El id sin el prefijo de quien lo sirve: `openai/gpt-4.1` → `gpt-4.1`. */
+const sinVendedor = (model: string) => model.slice(model.lastIndexOf("/") + 1);
 
 /**
- * Instantáneas (`clave-AAAA-MM-DD`) con precio propio publicado y distinto del
- * de su clave. El catálogo no lo guarda, así que no reciben ninguno.
- *
- *  - gpt-4o-2024-05-13: $5 / $15, frente a $2.50 / $10 de gpt-4o (página de
- *    precios de OpenAI archivada el 2024-10-09:
- *    https://web.archive.org/web/20241009090753/https://openai.com/api/pricing/).
+ * La clave del catálogo de la que cuelga un id: `claveDeCatalogo` de
+ * src/pricing/catalogo.ts, copiada. También la de un alias, que no recibe su
+ * precio ({@link porQueNoHereda}): sirve para decir por qué.
  */
-export const INSTANTANEAS_CON_OTRO_PRECIO: readonly string[] = ["gpt-4o-2024-05-13"];
+export function claveDeCatalogo(model: string): string | undefined {
+  const id = sinVendedor(model);
+  const exacta = CLAVES[model] ?? CLAVES[id];
+  if (exacta) return exacta;
+  if (id.includes(":")) return undefined;
+  for (const clave of CLAVES_POR_LONGITUD) {
+    if (!id.startsWith(clave)) continue;
+    const siguiente = id.charAt(clave.length);
+    if (siguiente !== "-" && siguiente !== "." && siguiente !== "_") continue;
+    // La clave más larga que casa decide: si lo que sigue no es una fecha ni un
+    // alias, es otro modelo, y no se prueba con una clave más corta.
+    const resto = id.slice(clave.length + 1);
+    const suyo = /^\d/.test(resto) ? /^\d{4}/.test(resto) : ALIAS_DEL_MISMO_MODELO.test(resto);
+    return suyo ? (CLAVES[clave] ?? undefined) : undefined;
+  }
+  return undefined;
+}
+
+/** ¿Es `AAAA-MM-DD` un día que existe (no `2026-02-30`)? */
+function esDiaReal(dia: string): boolean {
+  const ms = Date.parse(`${dia}T00:00:00Z`);
+  return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === dia;
+}
 
 /**
- * Lo que el catálogo sabe de la tarifa de una clave y sus cifras no dicen. Sale
- * de los comentarios de sus filas en src/pricing/catalogo.ts («peak; off-peak
- * half» y «a 7,2 CNY/USD»); la verja exige que las claves sean las mismas.
+ * El día (`AAAA-MM-DD`) de lo que sigue a la clave en el id de una instantánea, si
+ * es una fecha de calendario entera: `2024-08-06` (OpenAI) o `20250929` (Anthropic).
+ * `2025-0929`, `9999-99-99`, `0613` o `latest` no lo son.
+ */
+function fechaDeInstantanea(sufijo: string): string | undefined {
+  const dia = /^\d{8}$/.test(sufijo) ? `${sufijo.slice(0, 4)}-${sufijo.slice(4, 6)}-${sufijo.slice(6)}` : sufijo;
+  return /^\d{4}-\d{2}-\d{2}$/.test(dia) && esDiaReal(dia) ? dia : undefined;
+}
+
+/**
+ * Instantáneas que el proveedor ha publicado con un precio PROPIO, distinto del de
+ * la clave de la que cuelgan (USD por millón, entrada / salida). El catálogo no lo
+ * guarda, así que no reciben ninguno y la respuesta dice por qué:
+ *
+ *  - gpt-4o-2024-05-13: $5 / $15, no los $2.50 / $10 de gpt-4o (página de precios de
+ *    OpenAI archivada el 2024-10-09:
+ *    https://web.archive.org/web/20241009090753/https://openai.com/api/pricing/).
+ *  - gpt-4-1106-vision-preview: $10 / $30, y gpt-3.5-turbo-0613: $1.50 / $2.00
+ *    («Historical price», https://developers.openai.com/api/docs/deprecations,
+ *    leída el 2026-12-17), no los $30 / $60 de gpt-4 ni los $0.50 / $1.50 de
+ *    gpt-3.5-turbo.
+ *  - gpt-4-0125-preview: $10 / $30, el de gpt-4-turbo-preview, que apunta a ella
+ *    (https://developers.openai.com/api/docs/models/gpt-4-turbo-preview, leída el
+ *    2026-12-17), no los $30 / $60 de gpt-4.
+ */
+export const INSTANTANEAS_CON_PRECIO_PROPIO: ReadonlySet<string> = new Set([
+  "gpt-4o-2024-05-13",
+  "gpt-4-1106-vision-preview",
+  "gpt-4-0125-preview",
+  "gpt-3.5-turbo-0613",
+]);
+
+/**
+ * Por qué un id que cuelga de `clave` NO recibe aquí su precio, o `undefined` si lo
+ * recibe: es la clave, o una instantánea suya con una fecha de calendario que no
+ * pasa de `limite`.
+ */
+export function porQueNoHereda(model: string, clave: string, limite: string): string | undefined {
+  const id = sinVendedor(model);
+  if (id === clave) return undefined;
+  const fecha = fechaDeInstantanea(id.slice(clave.length + 1));
+  if (INSTANTANEAS_CON_PRECIO_PROPIO.has(fecha === undefined ? id : `${clave}-${fecha}`)) {
+    return `The catalog has no row for this snapshot. Its provider has published a price of its own for it, different from the price of ${clave}, so that one is not given here.`;
+  }
+  if (fecha === undefined) {
+    return `This id is neither a row of the catalog nor a row followed by the full date of a snapshot (YYYY-MM-DD or YYYYMMDD), so no price is given: it may have a price of its own. The closest row is ${clave}.`;
+  }
+  if (fecha > limite) return `The date in this id is after ${limite}, so no price is given. The closest row is ${clave}.`;
+  return undefined;
+}
+
+/**
+ * Qué es la cifra de una fila cuando no es, sin más, la tarifa en USD que publica el
+ * proveedor. Sale de los comentarios de sus filas en src/pricing/catalogo.ts («peak;
+ * off-peak half» y «a 7,2 CNY/USD»); la verja exige que las claves sean las mismas.
  */
 const PUNTA = "peak-hour rate; off-peak is half";
 const DESDE_CNY = "converted from CNY at 7.2 CNY/USD";
-export const NOTA_DE_TARIFA: Readonly<Record<string, string>> = nulo<string>([
+export const BASE_DEL_PRECIO: Readonly<Record<string, string>> = nulo<string>([
   ["deepseek-flash", PUNTA],
   ["deepseek-v4-pro", PUNTA],
   ["glm-5.3", DESDE_CNY],
   ["glm-5.3-flash", DESDE_CNY],
 ]);
 
-const propia = (tabla: Readonly<Record<string, string | null>>, k: string): string | null | undefined =>
-  Object.prototype.hasOwnProperty.call(tabla, k) ? tabla[k] : undefined;
-
-/** `AAAA-MM-DD` si lo que sigue a la clave es una fecha que existe en el calendario, o `undefined`. */
-function fechaDeCalendario(resto: string): string | undefined {
-  const m = FECHA_DE_INSTANTANEA.exec(resto);
-  if (!m) return undefined;
-  const dia = `${m[1]}-${m[2]}-${m[3]}`;
-  const t = Date.parse(`${dia}T00:00:00Z`);
-  // El 30 de febrero, según el motor, o no se lee o se lee como otro día.
-  return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === dia ? dia : undefined;
-}
-
-/** La clave de la que cuelga un id y, si es una instantánea, su fecha (`AAAA-MM-DD`). */
-function partir(model: string): { clave: string; fecha?: string } | undefined {
-  if (!model) return undefined;
-  const exacto = propia(TABLA, model);
-  if (exacto) return { clave: exacto };
-  const barra = model.lastIndexOf("/");
-  const desnudo = barra >= 0 ? model.slice(barra + 1) : model;
-  const porNombre = propia(TABLA, desnudo);
-  if (porNombre) return { clave: porNombre };
-  if (desnudo.includes(":")) return undefined;
-  for (const candidata of CLAVES_POR_LONGITUD) {
-    if (!desnudo.startsWith(candidata)) continue;
-    const siguiente = desnudo.charAt(candidata.length);
-    if (siguiente !== "-" && siguiente !== "." && siguiente !== "_") continue;
-    // La clave más larga que casa decide: si lo que sigue no es una fecha, es
-    // otro modelo o un alias, y no se prueba con una clave más corta.
-    const fecha = fechaDeCalendario(desnudo.slice(candidata.length + 1));
-    const clave = propia(TABLA, candidata);
-    return fecha !== undefined && clave ? { clave, fecha } : undefined;
-  }
-  return undefined;
-}
-
 /**
- * La clave del catálogo que es la fila PROPIA de un id, o `undefined`.
- * `instantanea` dice que el id no es la clave, sino ella con una fecha detrás:
- * nadie ha comprobado que esa instantánea exista, y quien responda lo dice.
- * `hoy` (UTC, `AAAA-MM-DD`) descarta las de fecha futura.
+ * Los tramos (`clave desde`) cuya fecha de inicio el catálogo marca como INFERIDA,
+ * no citada, y de dónde sale. Va junto a la fecha, en `fromBasis`. La verja la
+ * compara con los comentarios de src/pricing/catalogo.ts.
  */
-export function filaPropia(model: string, hoy: string): { clave: string; instantanea: boolean } | undefined {
-  const p = partir(model);
-  if (p === undefined) return undefined;
-  if (p.fecha === undefined) return { clave: p.clave, instantanea: false };
-  if (p.fecha > hoy || INSTANTANEAS_CON_OTRO_PRECIO.includes(`${p.clave}-${p.fecha}`)) return undefined;
-  return { clave: p.clave, instantanea: true };
+export const INICIO_INFERIDO: Readonly<Record<string, string>> = nulo<string>([
+  ["gpt-5.6-sol 2026-12-01", "inferred: the day after the announced end of the promotional price; the provider does not state the date"],
+]);
+
+/** El tramo de una clave que rige el día `dia` (UTC, `AAAA-MM-DD`) y el que va detrás, si los hay. */
+export function tramosDelDia(clave: string, dia: string): { tramo?: TramoDePrecio; siguiente?: TramoDePrecio } {
+  const tramos = TRAMOS[clave] ?? [];
+  const i = tramos.findIndex((t) => (t.vigenteDesde === undefined || dia >= t.vigenteDesde) && (t.vigenteHasta === undefined || dia < t.vigenteHasta));
+  return i < 0 ? {} : { tramo: tramos[i], siguiente: tramos[i + 1] };
 }
 
-/** La clave de una instantánea con precio propio publicado y distinto (`INSTANTANEAS_CON_OTRO_PRECIO`), o `undefined`. */
-export function claveConOtroPrecio(model: string): string | undefined {
-  const p = partir(model);
-  return p?.fecha !== undefined && INSTANTANEAS_CON_OTRO_PRECIO.includes(`${p.clave}-${p.fecha}`) ? p.clave : undefined;
+/** El primer día sin precio de una clave que el día `dia` no tiene ninguno. */
+export function sinPrecioDesde(clave: string, dia: string): string | undefined {
+  return (TRAMOS[clave] ?? [])
+    .map((t) => t.vigenteHasta)
+    .filter((f): f is string => f !== undefined && f <= dia)
+    .sort()
+    .at(-1);
 }
 
-/** El precio de una clave el día `dia` (UTC, `AAAA-MM-DD`), o `undefined` si ningún tramo lo cubre. */
-function precioEnDia(clave: string, dia: string): PrecioPor1k | undefined {
-  const tramos = Object.prototype.hasOwnProperty.call(TRAMOS, clave) ? TRAMOS[clave]! : [];
-  for (const t of tramos) {
-    if (t.vigenteDesde !== undefined && dia < t.vigenteDesde) continue;
-    if (t.vigenteHasta !== undefined && dia >= t.vigenteHasta) continue;
-    return t.precio;
-  }
-  return undefined;
-}
-
-function tramoPorLongitud(clave: string): { masDeTokens: number; precio: PrecioPor1k } | undefined {
+/** El precio de una clave cuando el prompt pasa de `masDeTokens`, si el catálogo lo tiene. */
+export function tramoPorLongitud(clave: string): { readonly masDeTokens: number; readonly precio: PrecioPor1k } | undefined {
   return Object.prototype.hasOwnProperty.call(TRAMOS_POR_LONGITUD, clave) ? TRAMOS_POR_LONGITUD[clave] : undefined;
 }
 
-/**
- * `precioDeListaPropio`: el precio de la fila propia de `model` el día `dia`.
- *
- * El catálogo no sabe cuándo salió cada modelo: el primer tramo de una clave no
- * lleva fecha de inicio, porque para tarifar no hace falta. Por eso el conector
- * solo consulta con el día en que se le pregunta (herramientas.ts), que elige
- * entre los precios fechados del catálogo: de otro día saldría una cifra que
- * nadie ha comprobado.
- */
-export function precioPropio(model: string, dia: string, tokensDelPrompt?: number): PrecioPor1k | undefined {
-  const clave = filaPropia(model, dia)?.clave;
-  if (clave === undefined) return undefined;
-  const corto = precioEnDia(clave, dia);
-  if (corto === undefined) return undefined;
-  const largo = tramoPorLongitud(clave);
-  if (largo !== undefined && typeof tokensDelPrompt === "number" && tokensDelPrompt > largo.masDeTokens) return largo.precio;
-  return corto;
+/** De USD por 1K (la unidad del catálogo) a USD por millón, sin ruido de coma flotante. */
+const porMillon = (porMil: number) => Number((porMil * 1000).toPrecision(12));
+
+export const usdPorMillon = (p: PrecioPor1k) => ({
+  input: porMillon(p.inputPer1k),
+  output: porMillon(p.outputPer1k),
+  ...(p.cachedInputPer1k !== undefined ? { cachedInput: porMillon(p.cachedInputPer1k) } : {}),
+});
+
+/** Las fechas de un tramo como las lee un agente: el último día INCLUIDO, `null` donde el catálogo no tiene fecha, y `fromBasis` si la de inicio es inferida. */
+export function fechasDelTramo(clave: string, t: TramoDePrecio) {
+  const inferida = INICIO_INFERIDO[`${clave} ${t.vigenteDesde}`];
+  return {
+    from: t.vigenteDesde ?? null,
+    ...(inferida !== undefined ? { fromBasis: inferida } : {}),
+    lastDay: t.vigenteHasta === undefined ? null : hoyUtc(Date.parse(`${t.vigenteHasta}T00:00:00Z`) - 86_400_000),
+  };
 }
 
-/** Un id con fila propia que ese día no tiene precio (una clave retirada), y desde cuándo. */
-export function sinPrecioPropio(model: string, dia: string): { clave: string; desde?: string } | undefined {
-  const clave = filaPropia(model, dia)?.clave;
-  if (clave === undefined) return undefined;
-  if (precioEnDia(clave, dia) !== undefined) return undefined;
-  let desde: string | undefined;
-  for (const t of TRAMOS[clave] ?? []) {
-    if (t.vigenteHasta !== undefined && t.vigenteHasta <= dia && (desde === undefined || t.vigenteHasta > desde)) desde = t.vigenteHasta;
-  }
-  return desde !== undefined ? { clave, desde } : { clave };
-}
-
-/** USD por 1K → USD por 1M, sin el ruido de coma flotante (0.0015 × 1000 = 1.5, no 1.5000000000000002). */
-export function porMillon(per1k: number): number {
-  return Math.round(per1k * 1e9) / 1e6;
-}
-
-/** El día UTC de hoy, `AAAA-MM-DD`. */
+/** El día UTC de un instante, `AAAA-MM-DD`; sin instante, el de hoy. */
 export function hoyUtc(ahora: number = Date.now()): string {
   return new Date(ahora).toISOString().slice(0, 10);
 }
 
+/** Distancia de edición (Levenshtein) entre dos textos cortos. */
+function distancia(a: string, b: string): number {
+  let previa = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const fila = [i];
+    for (let j = 1; j <= b.length; j++) {
+      fila[j] = Math.min(previa[j]! + 1, fila[j - 1]! + 1, previa[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    previa = fila;
+  }
+  return previa[b.length]!;
+}
+
 /**
- * Claves parecidas a un id que no está en el catálogo: las que comparten más
- * prefijo, hasta `max`. Solo claves con tramos (las del catálogo y las
- * retiradas): una vetada (`SIN_FILA_PROPIA`) no tiene precio que enseñar.
+ * Hasta `n` claves del catálogo parecidas a un id que no tiene: primero las que lo
+ * contienen o están contenidas en él, después por distancia de edición. Solo una
+ * pista: nunca se tarifa con un parecido. Una vetada (`SIN_FILA_PROPIA`) no sale.
  */
-export function parecidas(model: string, max = 10): string[] {
-  const barra = model.lastIndexOf("/");
-  const buscado = (barra >= 0 ? model.slice(barra + 1) : model).toLowerCase();
-  const comun = (a: string, b: string) => {
-    let i = 0;
-    while (i < a.length && i < b.length && a[i] === b[i]) i++;
-    return i;
-  };
+export function modelosParecidos(model: string, n = 10): string[] {
+  const x = sinVendedor(model).toLowerCase();
+  if (x === "") return [];
   return Object.keys(TRAMOS)
-    .map((k) => ({ k, puntos: Math.max(comun(k, buscado), buscado.length >= 3 && k.includes(buscado) ? buscado.length : 0) }))
-    .filter((c) => c.puntos >= 3)
-    .sort((a, b) => b.puntos - a.puntos || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0))
-    .slice(0, max)
+    .map((k) => ({ k, contiene: k.includes(x) || x.includes(k), d: distancia(x, k) }))
+    .filter((c) => c.contiene || c.d <= Math.floor(Math.max(x.length, c.k.length) / 2))
+    .sort((a, b) => Number(b.contiene) - Number(a.contiene) || a.d - b.d || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0))
+    .slice(0, n)
     .map((c) => c.k);
 }
 
-export { CLAVES_RETIRADAS, PRECIOS_AL_DIA, TRAMOS_POR_LONGITUD };
+export { PRECIOS_AL_DIA };

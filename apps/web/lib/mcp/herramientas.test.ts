@@ -4,7 +4,6 @@ import { GUIAS_DE_TERMINAL } from "./datos.generado";
 import {
   HERRAMIENTAS,
   IDS_DE_TERMINAL,
-  NOTA_DE_PRECIOS,
   SIN_TRAMO_LARGO,
   TOPE_DE_TEXTO,
   VERSION_DEL_PAQUETE_EN_NPM,
@@ -12,7 +11,7 @@ import {
   textoParaEmpezar,
   type ResultadoDeHerramienta,
 } from "./herramientas";
-import { PRECIOS_AL_DIA, filaPropia, parecidas } from "./precios";
+import { PRECIOS_AL_DIA, claveDeCatalogo, modelosParecidos } from "./precios";
 
 /**
  * LAS TRES HERRAMIENTAS DEL CONECTOR PÚBLICO (fase 5A): lo que devuelven, sus
@@ -32,27 +31,71 @@ describe("price_lookup", () => {
     const j = jsonDe(r);
     expect(j).toMatchObject({ model: "claude-haiku-5-5", lookupDay: "2026-12-17", catalogVersion: PRECIOS_AL_DIA, status: "priced", catalogKey: "claude-haiku-5-5" });
     expect(j.usdPerMillionTokens).toEqual({ input: 0.1, output: 0.5, cachedInput: 0.01 });
-    // Con tramo por longitud: se dice, y con promptTokens por encima se aplica.
-    expect(j.longPromptPrice).toEqual({ appliesOverPromptTokens: 100000, usdPerMillionTokens: { input: 0.5, output: 2.5, cachedInput: 0.05 } });
-    const largo = jsonDe(llamar("price_lookup", { model: "claude-haiku-5-5", promptTokens: 150000 }));
-    expect(largo.usdPerMillionTokens).toEqual({ input: 0.5, output: 2.5, cachedInput: 0.05 });
-    // Su tramo largo está en el catálogo, y su id es la clave: ni un aviso de más.
-    for (const k of ["longPromptRate", "snapshot", "rateNote"]) expect(largo, k).not.toHaveProperty(k);
+    // Con tramo por longitud: el precio largo va siempre dentro, y `applied` dice si la cifra ya lo es.
+    const largo = { input: 0.5, output: 2.5, cachedInput: 0.05 };
+    expect(j.longPromptPrice).toEqual({ appliesOverPromptTokens: 100000, applied: false, usdPerMillionTokens: largo });
+    expect(j).not.toHaveProperty("promptTokens");
+    for (const [promptTokens, applied] of [[100000, false], [100001, true]] as const) {
+      const c = jsonDe(llamar("price_lookup", { model: "claude-haiku-5-5", promptTokens }));
+      expect(c).toMatchObject({ promptTokens, longPromptPrice: { applied, usdPerMillionTokens: largo } });
+      expect(c.usdPerMillionTokens).toEqual(applied ? largo : j.usdPerMillionTokens);
+      expect(c.note).toContain("its applied field says whether usdPerMillionTokens is already that rate");
+      expect(c.note).not.toContain("nor any higher rate");
+      // Su tramo largo está en el catálogo, y su id es la clave: ni un aviso de más.
+      for (const k of ["longPromptRate", "snapshot", "priceBasis", "inForce", "nextPrice"]) expect(c, k).not.toHaveProperty(k);
+    }
+  });
+
+  it("⛔ un precio con fecha de fin y el siguiente ya anunciado: los dos, con sus fechas (gemini-3.8-flash el 2027-01-01)", () => {
+    for (const model of ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-pro"]) {
+      const j = jsonDe(llamar("price_lookup", { model }));
+      expect(j, model).toMatchObject({
+        status: "priced",
+        usdPerMillionTokens: { input: 0.75, output: 3.75, cachedInput: 0.075 },
+        inForce: { from: model === "gemini-2.5-pro" ? "2026-12-01" : null, lastDay: "2026-12-31" },
+        nextPrice: { from: "2027-01-01", lastDay: null, usdPerMillionTokens: { input: 1.5, output: 7.5, cachedInput: 0.15 } },
+      });
+      expect(j.note, model).toContain("A null date is one the catalog does not record.");
+    }
+    // El 1 de enero cambia solo, y ya no hay otro detrás.
+    const enero = jsonDe(llamar("price_lookup", { model: "gemini-3.8-flash" }, Date.parse("2027-01-01T00:00:00Z")));
+    expect(enero).toMatchObject({ usdPerMillionTokens: { input: 1.5 }, inForce: { from: "2027-01-01", lastDay: null } });
+    expect(enero).not.toHaveProperty("nextPrice");
+    // Una fila sin ninguna fecha no lleva ni lo uno ni lo otro, ni la frase de los `null`.
+    const sinFechas = jsonDe(llamar("price_lookup", { model: "gpt-4.1" }));
+    for (const k of ["inForce", "nextPrice"]) expect(sinFechas, k).not.toHaveProperty(k);
+    expect(sinFechas.note).not.toContain("null date");
+  });
+
+  it("⛔ la fecha de inicio que el catálogo infiere se dice como inferida: gpt-5.6-sol", () => {
+    expect(jsonDe(llamar("price_lookup", { model: "gpt-5.6-sol" })).inForce).toEqual({
+      from: "2026-12-01",
+      fromBasis: "inferred: the day after the announced end of the promotional price; the provider does not state the date",
+      lastDay: null,
+    });
+    // Una fecha citada no lo lleva.
+    expect(jsonDe(llamar("price_lookup", { model: "gemini-4-carbon" })).inForce).toEqual({ from: "2026-12-01", lastDay: null });
   });
 
   it("⛔ el precio se presenta como el último publicado que guarda el catálogo, con su fecha: ni «de hoy» ni de un modelo en servicio", () => {
     const h = HERRAMIENTAS.find((x) => x.name === "price_lookup")!;
     expect(h.description).toContain("the last published list price that the UnTwice price catalog holds");
-    expect(h.description).toContain("with the catalog key and the catalog date");
+    expect(h.description).toContain("with the catalog key and date");
     expect(h.description).toContain("the catalog does not track whether the provider still serves a model");
-    expect(NOTA_DE_PRECIOS).toContain("as of catalogVersion");
-    expect(NOTA_DE_PRECIOS).toContain(
-      "The catalog does not track whether the provider still serves a model: some entries are retired models with their last published price.",
-    );
-    for (const t of [h.description, NOTA_DE_PRECIOS]) expect(t).not.toMatch(/today's|current price|in force/i);
+    expect(h.description).not.toMatch(/today's|current price|in force/i);
     // Modelos que su proveedor ya apagó y el catálogo conserva: con precio, y con la nota y la fecha del catálogo.
     for (const model of ["o3", "gpt-5", "gpt-4-turbo", "claude-3-opus"]) {
-      expect(jsonDe(llamar("price_lookup", { model })), model).toMatchObject({ status: "priced", catalogVersion: PRECIOS_AL_DIA, note: NOTA_DE_PRECIOS });
+      const j = jsonDe(llamar("price_lookup", { model }));
+      expect(j, model).toMatchObject({ status: "priced", catalogVersion: PRECIOS_AL_DIA });
+      expect(j.note, model).toMatch(/^Last published list price on record in the UnTwice price catalog \(catalogVersion is the day it last changed\)/);
+      expect(j.note, model).toContain("The catalog does not track whether the provider still serves a model: some entries are retired models with their last published price.");
+      expect(j.note, model).not.toMatch(/today's|current price|in force/i);
+    }
+    // Sin tarifa de caché en el catálogo, la nota lo dice.
+    for (const [model, sin] of [["gpt-4-turbo", true], ["gpt-5", false]] as const) {
+      const j = jsonDe(llamar("price_lookup", { model }));
+      expect("cachedInput" in (j.usdPerMillionTokens as object), model).toBe(!sin);
+      expect((j.note as string).includes("The catalog has no cached-input rate for this model"), model).toBe(sin);
     }
   });
 
@@ -77,18 +120,26 @@ describe("price_lookup", () => {
     for (const model of ["gpt-5.6-sol", "openai/gpt-5.6-sol"]) expect(jsonDe(llamar("price_lookup", { model })), model).not.toHaveProperty("snapshot");
   });
 
-  it("⛔ una fecha que no existe o futura no es una instantánea: not_in_catalog, con la clave entre las parecidas", () => {
-    for (const [model, clave] of [
-      ["gpt-4.1-9999-99-99", "gpt-4.1"],
-      ["claude-opus-5-5-00000000", "claude-opus-5-5"],
-      ["gpt-4.1-2026-02-30", "gpt-4.1"],
-      ["claude-opus-5-5-20261301", "claude-opus-5-5"],
-      ["gpt-4o-2099-01-01", "gpt-4o"],
-      ["gpt-4.1-2026-12-18", "gpt-4.1"],
+  it("⛔ una fecha que no existe, mal escrita o futura no es una instantánea: not_in_catalog, con el motivo y la clave entre las parecidas", () => {
+    const NO_ES_FECHA = "neither a row of the catalog nor a row followed by the full date of a snapshot (YYYY-MM-DD or YYYYMMDD)";
+    const FUTURA = "The date in this id is after 2026-12-17, so no price is given.";
+    for (const [model, clave, motivo] of [
+      ["gpt-4.1-9999-99-99", "gpt-4.1", NO_ES_FECHA],
+      ["claude-opus-5-5-00000000", "claude-opus-5-5", NO_ES_FECHA],
+      ["gpt-4.1-2026-02-30", "gpt-4.1", NO_ES_FECHA],
+      ["claude-opus-5-5-20261301", "claude-opus-5-5", NO_ES_FECHA],
+      // Solo AAAA-MM-DD o AAAAMMDD: ni formas mezcladas ni una fecha sin año.
+      ["claude-3-5-haiku-2025-0101", "claude-3-5-haiku", NO_ES_FECHA],
+      ["claude-3-5-haiku-202501-01", "claude-3-5-haiku", NO_ES_FECHA],
+      ["gpt-4-0613", "gpt-4", NO_ES_FECHA],
+      ["gpt-4o-2099-01-01", "gpt-4o", FUTURA],
+      ["gpt-4.1-2026-12-18", "gpt-4.1", FUTURA],
     ] as const) {
       const j = jsonDe(llamar("price_lookup", { model }));
       expect(j.status, model).toBe("not_in_catalog");
-      expect(j, model).not.toHaveProperty("usdPerMillionTokens");
+      expect(j.note, model).toContain(motivo);
+      expect(j.note, model).toContain(`The closest row is ${clave}.`);
+      for (const k of ["usdPerMillionTokens", "catalogKey", "snapshot"]) expect(j, `${model} ${k}`).not.toHaveProperty(k);
       expect(j.similar, model).toContain(clave);
     }
     // La de hoy (UTC) y el 29 de febrero de un bisiesto sí son fechas.
@@ -96,30 +147,39 @@ describe("price_lookup", () => {
   });
 
   it("⛔ una instantánea con precio propio publicado, distinto del de su clave, no recibe el de la clave", () => {
-    for (const model of ["gpt-4o-2024-05-13", "openai/gpt-4o-2024-05-13", "gpt-4o-20240513"]) {
+    for (const [model, clave] of [
+      ["gpt-4o-2024-05-13", "gpt-4o"],
+      ["openai/gpt-4o-2024-05-13", "gpt-4o"],
+      ["gpt-4o-20240513", "gpt-4o"],
+      ["gpt-4-1106-vision-preview", "gpt-4"],
+      ["gpt-4-0125-preview", "gpt-4"],
+      ["gpt-3.5-turbo-0613", "gpt-3.5-turbo"],
+    ] as const) {
       const j = jsonDe(llamar("price_lookup", { model }));
-      expect(j, model).toMatchObject({ status: "not_in_catalog", snapshot: "published at a different price than gpt-4o; that price is not in this catalog" });
+      expect(j.status, model).toBe("not_in_catalog");
+      expect(j.note, model).toContain(`published a price of its own for it, different from the price of ${clave}`);
       expect(j, model).not.toHaveProperty("usdPerMillionTokens");
     }
     expect(jsonDe(llamar("price_lookup", { model: "gpt-4o-2024-08-06" }))).toMatchObject({ status: "priced", catalogKey: "gpt-4o" });
   });
 
   it("lo que el catálogo sabe de la tarifa: DeepSeek es la de hora punta; GLM viene de yuanes", () => {
-    for (const [model, rateNote] of [
+    for (const [model, priceBasis] of [
       ["deepseek-flash", "peak-hour rate; off-peak is half"],
       ["deepseek-v4-pro", "peak-hour rate; off-peak is half"],
       ["glm-5.3", "converted from CNY at 7.2 CNY/USD"],
       ["glm-5.3-flash", "converted from CNY at 7.2 CNY/USD"],
     ] as const) {
-      expect(jsonDe(llamar("price_lookup", { model })), model).toMatchObject({ status: "priced", rateNote });
+      expect(jsonDe(llamar("price_lookup", { model })), model).toMatchObject({ status: "priced", priceBasis });
     }
-    expect(jsonDe(llamar("price_lookup", { model: "gpt-4.1" }))).not.toHaveProperty("rateNote");
+    expect(jsonDe(llamar("price_lookup", { model: "gpt-4.1" }))).not.toHaveProperty("priceBasis");
   });
 
   it("⛔ promptTokens en un modelo sin tramo largo en el catálogo: lo dice junto al precio", () => {
     const j = jsonDe(llamar("price_lookup", { model: "gpt-5.4", promptTokens: 500000 }));
     expect(j).toMatchObject({ promptTokens: 500000, usdPerMillionTokens: { input: 2.5, output: 15 }, longPromptRate: SIN_TRAMO_LARGO });
-    expect(SIN_TRAMO_LARGO).toMatch(/^not in this catalog: /);
+    expect(SIN_TRAMO_LARGO).toBe("not in this catalog: promptTokens did not change the price shown, and the provider may charge more for long prompts");
+    expect(j.note).toContain("nor any higher rate the provider may charge for long prompts.");
     expect(jsonDe(llamar("price_lookup", { model: "gpt-5.4" }))).not.toHaveProperty("longPromptRate");
   });
 
@@ -149,6 +209,8 @@ describe("price_lookup", () => {
       ["gpt-5-chat-latest", "gpt-5"],
       ["claude-sonnet-5-5-latest", "claude-sonnet-5-5"],
       ["gemini-2.5-pro-exp-03-25", "gemini-2.5-pro"],
+      // También el de un modelo cuyo precio acabó: de un alias no consta nada.
+      ["gemini-3.5-flash-latest", "gemini-3.5-flash"],
     ] as const) {
       const j = jsonDe(llamar("price_lookup", { model: id }));
       expect(j.status, id).toBe("not_in_catalog");
@@ -159,10 +221,18 @@ describe("price_lookup", () => {
     expect(jsonDe(llamar("price_lookup", { model: "gemini-3-flash-preview" }))).toMatchObject({ status: "priced", catalogKey: "gemini-3-flash-preview" });
   });
 
-  it("una clave retirada: no_price_today, desde cuándo, y retired", () => {
-    const j = jsonDe(llamar("price_lookup", { model: "gemini-3.5-flash" }));
-    expect(j).toMatchObject({ status: "no_price_today", catalogKey: "gemini-3.5-flash", since: "2026-10-08", retired: true });
-    expect(j.usdPerMillionTokens).toBeUndefined();
+  it("una clave cuyo precio acabó, o una instantánea suya: no_price_that_day y desde cuándo", () => {
+    for (const model of ["gemini-3.5-flash", "gemini-3.5-flash-20260601"]) {
+      expect(jsonDe(llamar("price_lookup", { model })), model).toEqual({
+        status: "no_price_that_day",
+        model,
+        lookupDay: "2026-12-17",
+        catalogVersion: PRECIOS_AL_DIA,
+        catalogKey: "gemini-3.5-flash",
+        since: "2026-10-08",
+        note: "The catalog knows this model but has no list price in force on that day (none since 2026-10-08: the provider replaced or retired the model, or that price ended).",
+      });
+    }
   });
 
   it("un modelo que no está: not_in_catalog con parecidos; un id vetado tampoco hereda", () => {
@@ -174,16 +244,16 @@ describe("price_lookup", () => {
     expect(jsonDe(llamar("price_lookup", { model: "gpt-5.5-pro" })).status).toBe("not_in_catalog");
     expect(jsonDe(llamar("price_lookup", { model: "gpt-4o-mini:free" })).status).toBe("not_in_catalog");
     // Los parecidos son claves con precio (o retiradas): nunca una vetada, que no lo tiene.
-    expect(parecidas("gpt-5.5-pro-max")).not.toContain("gpt-5.5-pro");
-    expect(parecidas("gpt-5.5-pro-max")).toContain("gpt-5.5");
+    expect(modelosParecidos("gpt-5.5-pro-max")).not.toContain("gpt-5.5-pro");
+    expect(modelosParecidos("gpt-5.5-pro-max")).toContain("gpt-5.5");
   });
 
   it("⛔ nombres de Object.prototype no encuentran nada", () => {
     for (const m of ["constructor", "__proto__", "toString", "hasOwnProperty", "x/constructor"]) {
-      expect(filaPropia(m, "2026-12-17"), m).toBeUndefined();
+      expect(claveDeCatalogo(m), m).toBeUndefined();
       expect(jsonDe(llamar("price_lookup", { model: m })).status, m).toBe("not_in_catalog");
     }
-    expect(parecidas("zz")).toEqual([]);
+    expect(modelosParecidos("zz")).toEqual([]);
   });
 
   it("⛔ argumentos fuera del esquema: isError con el motivo, sin lanzar", () => {

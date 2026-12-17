@@ -120,9 +120,6 @@ export const PRECIOS_AL_DIA = ${JSON.stringify(PRECIOS_AL_DIA)};
 /** Los tramos de precio de cada clave del catálogo, también de las retiradas. */
 export const TRAMOS: Readonly<Record<string, readonly TramoDePrecio[]>> = ${json(tramos())};
 
-/** Las claves retiradas: el catálogo las conoce, sin precio desde su último tramo. */
-export const CLAVES_RETIRADAS: readonly string[] = ${json([...clavesRetiradas()].sort())};
-
 /** Ids que NO heredan la fila de su pariente (otro precio publicado, o ninguno). */
 export const SIN_FILA_PROPIA: readonly string[] = ${json([...SIN_FILA_PROPIA])};
 
