@@ -129,16 +129,35 @@ does ask for one hour on an API key, the lever lowers the write to five minutes
 only where a large part of the prompt is being written anyway (session start,
 compaction); a chained turn travels untouched.
 
-## Cost per session, from inside Claude Code (optional MCP server)
+## Prices, install plan and cost per session, from inside Claude Code (optional MCP server)
 
-`bvsala mcp` is a read-only MCP server over the local gateway's metadata: its
-status, the cost per Claude Code session and the tool-output compaction decisions,
-and nothing else (no prompt, no answer, no request id). Register it once, pointed at
-the port of a gateway you run on a fixed port:
+`bvsala mcp` is a read-only MCP server on stdio. Register it once:
+
+```bash
+claude mcp add bvsala -- bvsala mcp --port 8402  # once
+```
+
+Three of its tools work **with no gateway and no network**:
+
+- `price_lookup`: the list price of a model in USD per million tokens, from the
+  price catalog bundled with the package (optionally for a given day, or a
+  prompt length for models billed by it). A list price, not your invoice; a
+  price you set by hand in `BVSALA_PRICES_FILE` is not read.
+- `install_plan`: what `npx @bivelio/savings-layer init` would set up in a
+  JavaScript or TypeScript project, as the JSON of `init --json`, plus the
+  command that applies it, for you to run. It reads `package.json` files and
+  checks whether some files exist; it says whether each key is set, never its
+  value, never opens a `.env` file, and writes, installs and runs nothing.
+- `terminal_recipe`: the configuration that routes one terminal through the
+  gateway on a given port, as `bvsala doctor` prints it, without detecting or
+  probing anything.
+
+The other three read the metadata of a gateway you run on a fixed port: its
+status, the cost per Claude Code session and the tool-output compaction
+decisions, and nothing else (no prompt, no answer, no request id):
 
 ```bash
 bvsala gateway                                   # window 1, fixed port 8402
-claude mcp add bvsala -- bvsala mcp --port 8402  # once
 ```
 
 Then ask Claude Code for "the cost per session from bvsala" (the tool is

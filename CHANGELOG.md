@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **`bvsala mcp` is useful before you run a gateway.** Three new read-only tools
+  answer with no gateway and no network, so the first call from Claude Code, Codex,
+  Cursor or VS Code already returns something:
+  - `price_lookup`: the list price of a model in USD per million tokens, from the
+    price catalog bundled with the package, for today or a given day (`date`), and
+    for a prompt length on models billed by it (`promptTokens`). An id the catalog
+    does not price comes back as `not_in_catalog` with up to ten similar ids, and a
+    retired one as `no_price_that_day` with the day its price ended. It never reads
+    `BVSALA_PRICES_FILE` and never adds premiums: a list price, not your invoice.
+  - `install_plan`: what `npx @bivelio/savings-layer init` would set up in a
+    JavaScript or TypeScript project (`dir`, and optionally `stack`, `provider` and
+    `compaction`), field for field the JSON of `init --json`, plus the command that
+    applies it, for you to run. It reads `package.json` files and checks whether some
+    files exist; it says whether each key is set, never its value, never opens a
+    `.env` file, and writes, installs and runs nothing.
+  - `terminal_recipe`: the configuration that routes one of the 21 terminals and SDKs
+    of `bvsala doctor` through a local gateway on a given port, exactly as `doctor`
+    prints it, with configuration paths as `~/…`. It detects, reads and probes
+    nothing.
+
+  The three tools that read a running gateway (`gateway_status`, `session_costs`,
+  `compaction_opportunities`) are unchanged and still take no arguments. The new ones
+  take arguments with a closed schema, checked before anything runs; an invalid
+  argument is answered with JSON-RPC error -32602. No tool changes anything.
+
 ## 1.2.11 — 2026-12-16 — the cache recognizes many more personal questions, and a warning when your Node lacks a security fix
 
 Upgrade if your server answers several users through the SDK, and pass

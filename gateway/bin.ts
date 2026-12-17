@@ -190,10 +190,12 @@ Commands:
                          leaves the project.
   mcp [--gateway URL | --port N]
                          A read-only MCP server on stdio for your MCP client (Claude Code, Codex,
-                         an IDE): the local gateway's status, cost per session and tool-output
-                         compaction decisions, read from its local routes (default
-                         http://127.0.0.1:8402). Metadata only: no request ids, no content, and
-                         no tool that changes anything.
+                         Cursor, VS Code). With no gateway and no network: a model's list price
+                         (price_lookup), what init would set up in a project (install_plan, which
+                         writes nothing) and the recipe for one terminal (terminal_recipe). From a
+                         running local gateway (default http://127.0.0.1:8402): its status, cost
+                         per session and tool-output compaction decisions. Metadata only: no
+                         request ids, no content, and no tool that changes anything.
   init [--write [--yes]] [--stack S] [--provider P] [--compaction M] [--cwd DIR] [--json]
                          Set up the SDK in a JavaScript/TypeScript project (also:
                          npx @bivelio/savings-layer@latest init). Detects Next.js, Express, the

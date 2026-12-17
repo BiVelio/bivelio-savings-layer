@@ -13,6 +13,7 @@ import {
   ERROR_PETICION,
   HERRAMIENTAS,
   MAX_BYTES_POR_MENSAJE,
+  SIN_GATEWAY,
   crearServidorMcp,
   servirPorStdio,
   urlDelGateway,
@@ -187,23 +188,35 @@ describe("el catálogo: bajo demanda, mínimo y de solo lectura", () => {
   const json = async (linea: string) => JSON.parse((await s.manejar(linea))!) as Record<string, any>;
 
   it("tools/list pagina con nextCursor y junta, entre páginas, el catálogo entero", async () => {
-    const p1 = await json(rpc(1, "tools/list"));
-    expect(p1.result.tools).toHaveLength(2);
-    expect(typeof p1.result.nextCursor).toBe("string");
-    const p2 = await json(rpc(2, "tools/list", { cursor: p1.result.nextCursor }));
-    expect(p2.result.nextCursor).toBeUndefined();
-    const nombres = [...p1.result.tools, ...p2.result.tools].map((t: { name: string }) => t.name);
-    expect(nombres).toEqual(["gateway_status", "session_costs", "compaction_opportunities"]);
+    // Se recorren páginas hasta que no quede nextCursor: 6 herramientas de 2 en 2
+    // son 3 páginas (fase 4: las tres sin gateway van detrás de las de siempre).
+    const paginas: Array<Array<{ name: string }>> = [];
+    let cursor: unknown;
+    do {
+      const p = await json(rpc(paginas.length + 1, "tools/list", cursor === undefined ? undefined : { cursor }));
+      expect(p.result.tools.length).toBeLessThanOrEqual(2);
+      paginas.push(p.result.tools);
+      cursor = p.result.nextCursor;
+      if (cursor !== undefined) expect(typeof cursor).toBe("string");
+    } while (cursor !== undefined && paginas.length < 10);
+    expect(paginas).toHaveLength(3);
+    const nombres = paginas.flat().map((t) => t.name);
+    expect(nombres).toEqual(["gateway_status", "session_costs", "compaction_opportunities", "price_lookup", "install_plan", "terminal_recipe"]);
     expect(await json(rpc(3, "tools/list", { cursor: "p999" }))).toMatchObject({ error: { code: ERROR_PARAMETROS } });
     expect(await json(rpc(4, "tools/list", { cursor: 1 }))).toMatchObject({ error: { code: ERROR_PARAMETROS } });
   });
 
-  it("⛔ ninguna herramienta muta: todas readOnly, no destructivas, cerradas al mundo y sin argumentos", () => {
+  it("⛔ ninguna herramienta muta: todas readOnly, no destructivas y cerradas al mundo; las de gateway, sin argumentos", () => {
     for (const h of HERRAMIENTAS) {
       expect(h.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
-      expect(h.inputSchema).toEqual({ type: "object", properties: {}, additionalProperties: false });
+      expect(h.inputSchema.additionalProperties).toBe(false);
       expect(h.name).not.toMatch(/set|enable|disable|start|stop|run|create|delete|update|write|propose|apply|experiment/i);
     }
+    // Las que leen el gateway no aceptan argumentos; las sin gateway (fase 4), con
+    // esquema cerrado, en test/mcp-sin-gateway.test.ts.
+    const deGateway = HERRAMIENTAS.filter((h) => !SIN_GATEWAY.has(h.name));
+    expect(deGateway.map((h) => h.name)).toEqual(["gateway_status", "session_costs", "compaction_opportunities"]);
+    for (const h of deGateway) expect(h.inputSchema).toEqual({ type: "object", properties: {}, additionalProperties: false });
   });
 
   it("herramienta desconocida o con argumentos → -32602", async () => {
