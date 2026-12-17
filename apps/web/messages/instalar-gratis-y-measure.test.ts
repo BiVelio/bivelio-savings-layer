@@ -538,8 +538,11 @@ describe("verificación final de la 1.2.4 (#614): lo que quedaba en la web", () 
   }
 
   it("en/es: el texto exacto del cierre de la FAQ de Measure", () => {
-    expect(cargar("en")["landing.faq.items.2.a"]).toMatch(/ Older versions of the package only observe with it; the pricing page says from which version it saves\.$/);
-    expect(cargar("es")["landing.faq.items.2.a"]).toMatch(/ Con versiones antiguas del paquete solo observa; la página de precios dice desde qué versión ahorra\.$/);
+    // 17-12-2026 · «con una clave de Measure»: la receta del panel para Measure ya no
+    // lleva clave de licencia. Lo que solo observa es una versión anterior a VERSION_MEDIR_AHORRA (1.2.5)
+    // CON esa clave; sin clave, desde la 1.0.0, corre en modo comunitario (CHANGELOG).
+    expect(cargar("en")["landing.faq.items.2.a"]).toMatch(/ Older versions of the package only observe with a Measure key; the pricing page says from which version it saves\.$/);
+    expect(cargar("es")["landing.faq.items.2.a"]).toMatch(/ Con versiones antiguas del paquete, una clave de Measure solo observa; la página de precios dice desde qué versión ahorra\.$/);
   });
 
   it("AuthForm pide el correo de ejemplo a los mensajes, no en inglés a mano", () => {

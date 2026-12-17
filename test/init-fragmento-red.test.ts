@@ -114,5 +114,9 @@ describe("A2-27 · el savings.js de `bvsala init`: cero red a BiVelio sin claves
     expect(pedidas).toContain("POST https://savings.bivelio.com/api/metering/usage");
     // Y nada fuera del proveedor y de BiVelio.
     expect(pedidas.filter((p) => !/https:\/\/(api\.openai\.com|savings\.bivelio\.com)\//.test(p))).toEqual([]);
+    // 17-12-2026 · la receta del plan gratis (solo la clave de servicio): ni lista de
+    // revocaciones ni recogida de licencia, que son lo que ata la capa a savings.bivelio.com
+    // (las 72 h). Solo el uso, que es best-effort.
+    expect(pedidas.filter((p) => /\/licenses\/revocations|\/api\/license\/current/.test(p))).toEqual([]);
   });
 });

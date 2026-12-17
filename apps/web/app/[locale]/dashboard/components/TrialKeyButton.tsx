@@ -32,6 +32,10 @@ export function TrialKeyButton({
   const [state, setState] = useState<State>("idle");
   const [token, setToken] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
+  // ¿La licencia vigente es la gratuita Measure? /api/license/current entrega la
+  // más nueva sin revocar, también la de Measure, y a esa NO se le dice que se
+  // pegue en `licenseKey` (ver WRAP_MEDIR en InstallLicensePanel.tsx).
+  const [esMeasure, setEsMeasure] = useState(false);
   const [msg, setMsg] = useState("");
 
   async function getKey() {
@@ -45,10 +49,11 @@ export function TrialKeyButton({
       // simplemente que aún no hay ninguna.
       const actual = await fetch("/api/license/current");
       if (actual.ok) {
-        const json = (await actual.json()) as { token?: string; expiresAt?: string };
+        const json = (await actual.json()) as { token?: string; expiresAt?: string; plan?: string };
         if (json.token) {
           setToken(json.token);
           setExpiresAt(json.expiresAt ?? "");
+          setEsMeasure(json.plan === "measure");
           setState("done");
           return;
         }
@@ -101,9 +106,11 @@ export function TrialKeyButton({
           <CopyButton text={token} />
         </div>
         <p className="ck-note keyreveal-n">
-          {t.rich("trialKeyButton.pasteHint", {
-            code: () => <code>createSavingsLayer({"{ licenseKey }"})</code>,
-          })}
+          {esMeasure
+            ? t("measurePlan.keyHint")
+            : t.rich("trialKeyButton.pasteHint", {
+                code: () => <code>createSavingsLayer({"{ licenseKey }"})</code>,
+              })}
         </p>
       </div>
     );

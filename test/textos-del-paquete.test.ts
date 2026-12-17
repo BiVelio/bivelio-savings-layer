@@ -511,7 +511,12 @@ describe("verificación final 1.2.4 · la clave trae una dependencia, y se dice"
 
   it("el cableado de `init` lo dice junto a las tres líneas de la receta", () => {
     const codigo = plano(cableado("sdk", "openai"));
-    expect(codigo).toContain("with a key the layer // needs savings.bivelio.com: 72 hours with no answer from it");
+    // 17-12-2026 · «con una clave de LICENCIA»: con solo la clave de servicio (la
+    // receta del plan gratis) no hay parada a las 72 h (test/clave-gratis-sin-parada.test.ts).
+    expect(codigo).toContain("with a license key the layer needs savings.bivelio.com: 72 hours with no answer from it");
+    expect(codigo).toContain("With only // BIVELIO_SERVICE_KEY, or no key, there is no such dependency.");
+    expect(codigo).toContain("on // the free Measure plan that is the only key you set.");
+    expect(codigo).not.toContain("set BIVELIO_LICENSE_KEY and BIVELIO_SERVICE_KEY");
   });
 
   it("la tarjeta de la nube ya no dice «a fixed fee per seat» sin más: Measure es gratis", () => {

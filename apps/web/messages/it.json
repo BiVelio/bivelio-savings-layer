@@ -845,6 +845,7 @@
       "agentsNote": "Ogni wrapper prepara il suo agente solo per quella sessione — non cambia nulla della sua configurazione — e all'uscita ti dice quanto ha speso a prezzo di listino, quanto ha risparmiato (o perché non ha risparmiato nulla), quante richieste ha misurato, quali non ha potuto misurare e perché. <code>bvsala copilot</code> richiede la tua chiave Anthropic (BYOK): i modelli ospitati da GitHub non passano mai da un URL di base, quindi non c'è nulla da misurare. Per Crush, Droid, Cline, Continue o Copilot in VS Code, <code>bvsala doctor</code> stampa la configurazione esatta. <b>Cursor (BYOK)</b>: funziona tramite l'override dell'URL base OpenAI con la tua chiave; i suoi modelli non raggiungono mai un gateway sulla tua macchina. <b>Gemini CLI</b>: avviala con <code>bvsala gemini</code>.",
       "pythonNote": "<b>Python?</b> Il client <code>bvsala</code> per Python fa passare gli SDK ufficiali di OpenAI e di Anthropic da questo stesso gateway (<code>npx @bivelio/savings-layer gateway</code>) e restituisce al tuo codice il report di ogni richiesta — le stesse cifre che riceve questo pannello. Richiede Python 3.10 o successivo. Si installa da PyPI con <code>pip install bivelio-savings-layer</code>; nel tuo codice, <code>import bvsala</code>.",
       "finalNote": "Tutto qui. Una chiave impostata ma non valida → <code>generate()</code> si rifiuta. Se il tuo piano viene annullato, l'SDK si ferma entro ~15 min tramite <code>licenseServerUrl</code>, senza riavvii. Se non riesce a raggiungerci continua a funzionare, ma dopo 72 ore senza risposta ogni chiamata fallisce con <code>LicenseError</code> finché non ne riceve una. Rimuovi le chiavi e il layer torna a funzionare in modalità Community.",
+      "finalNoteFree": "Tutto qui. Questo codice non contiene chiavi di licenza, quindi savings.bivelio.com non può fermarlo: se il layer non riesce a raggiungerci, le tue chiamate continuano ad andare al tuo provider; solo il report di utilizzo arriva in ritardo, ed è best-effort. Questo pannello accetta quell'utilizzo quando la tua organizzazione ha un piano, anche quello gratuito Measure. Rimuovi la chiave di servizio e il layer funziona in modalità Community, senza inviare nulla a BiVelio.",
       "terminal": "Terminale",
       "sdkEyebrow": "Applicazione",
       "sdkTitle": "Integrare un'applicazione (SDK)",
@@ -1320,7 +1321,7 @@
       "claim": "Ottieni la mia licenza Measure gratuita",
       "claiming": "Emissione…",
       "keyLabel": "La tua chiave di licenza Measure (gratuita: esattamente le stesse leve di senza chiave)",
-      "keyHint": "Usala come BIVELIO_LICENSE_KEY, esattamente come una chiave a pagamento. Se passi a un piano a pagamento, il livello recupera da solo la licenza a pagamento.",
+      "keyHint": "Questa organizzazione ora è su Measure. Non mettere questa chiave nel tuo codice: basta la chiave di servizio del passo 2 per inviare il tuo utilizzo a questo pannello, e senza chiave di licenza il layer non si ferma mai solo perché savings.bivelio.com non risponde. Se passi a un piano a pagamento, questa pagina ti dà la chiave a pagamento e come usarla.",
       "errEmailNotVerified": "Conferma prima il tuo indirizzo email, poi riprova.",
       "errDisposableEmail": "Gli indirizzi email usa e getta non possono ottenere la licenza Measure. Registrati con un indirizzo permanente (quello di lavoro, per esempio) e riprova.",
       "errOneOrgPerAccount": "Questo account ha già una licenza Measure per un'altra organizzazione: la licenza gratuita copre un'organizzazione per account.",
@@ -1936,7 +1937,7 @@
         },
         {
           "q": "Che differenza c’è tra Measure e Community?",
-          "a": "Community è il motore open source sulla tua infrastruttura: niente account, niente chiave BiVelio, nessuna telemetria di default e nessuna dipendenza dai server di BiVelio. Measure è il piano gratuito di UnTwice Cloud per team piccoli: richiede un account e una chiave, applica esattamente le stesse leve di Community e aggiunge la dashboard con il tuo risparmio reale; con quella chiave e licenseServerUrl impostato, come lo configura la dashboard, un layer che resta tre giorni senza risposta da savings.bivelio.com rifiuta ogni chiamata finché non la riceve o finché non rimuovi la chiave. Con versioni vecchie del pacchetto osserva soltanto; la pagina dei prezzi dice da quale versione risparmia."
+          "a": "Community è il motore open source sulla tua infrastruttura: niente account, niente chiave BiVelio, nessuna telemetria di default e nessuna dipendenza dai server di BiVelio. Measure è il piano gratuito di UnTwice Cloud per team piccoli: richiede un account e una chiave di servizio, applica esattamente le stesse leve di Community e aggiunge la dashboard con il tuo risparmio reale. La configurazione che la dashboard dà per Measure non contiene chiavi di licenza, quindi il layer continua a servire anche se savings.bivelio.com non risponde; con una chiave di licenza e licenseServerUrl impostato, un layer che resta tre giorni senza risposta da savings.bivelio.com rifiuta ogni chiamata finché non la riceve o finché non rimuovi la chiave. Con versioni vecchie del pacchetto una chiave Measure osserva soltanto; la pagina dei prezzi dice da quale versione risparmia."
         },
         {
           "q": "Serve per un abbonamento come ChatGPT Plus?",
@@ -2679,7 +2680,7 @@
       "cloud": {
         "tag": "Opzionale · con piani",
         "name": "UnTwice Cloud",
-        "body": "La dashboard, la misurazione condivisa, l’organizzazione e le licenze. Measure ne è il piano gratuito, per team piccoli; Pro si paga con un canone fisso per postazione e Team con un canone fisso con postazioni incluse, senza commissioni sul risparmio. Una chiave, anche quella gratuita di Measure, lega il layer a savings.bivelio.com: con licenseServerUrl impostato, come lo configura la dashboard, un layer che resta {horas} ore senza risposta rifiuta ogni chiamata (LicenseError) finché non la riceve o finché non rimuovi la chiave. Community non ha questa dipendenza."
+        "body": "La dashboard, la misurazione condivisa, l’organizzazione e le licenze. Measure ne è il piano gratuito, per team piccoli; Pro si paga con un canone fisso per postazione e Team con un canone fisso con postazioni incluse, senza commissioni sul risparmio. Una chiave di licenza lega il layer a savings.bivelio.com: con licenseServerUrl impostato, come lo configura la dashboard nei piani a pagamento, un layer che resta {horas} ore senza risposta rifiuta ogni chiamata (LicenseError) finché non la riceve o finché non rimuovi la chiave. Con Measure la dashboard configura solo la chiave di servizio, quindi questa dipendenza non c'è, e nemmeno Community ce l'ha."
       }
     },
     "cards": {

@@ -845,6 +845,7 @@
       "agentsNote": "Her sarmalayıcı, aracısını yalnızca o oturum için hazırlar — yapılandırmasında hiçbir şey değişmez — ve çıkışta liste fiyatıyla ne harcandığını, ne tasarruf edildiğini (ya da neden hiçbir şey tasarruf edilmediğini), kaç isteği ölçtüğünü, hangilerini ölçemediğini ve nedenini söyler. <code>bvsala copilot</code> kendi Anthropic anahtarınızı gerektirir (BYOK): GitHub'da barındırılan modeller asla bir taban URL'den geçmez, bu yüzden ölçülecek bir şey yoktur. VS Code'daki Crush, Droid, Cline, Continue veya Copilot için <code>bvsala doctor</code> tam yapılandırmayı yazdırır. <b>Cursor (BYOK)</b>: kendi anahtarınızla OpenAI taban URL geçersiz kılması üzerinden çalışır; kendi modelleri makinenizdeki bir ağ geçidine asla ulaşmaz. <b>Gemini CLI</b>: <code>bvsala gemini</code> ile başlatın.",
       "pythonNote": "<b>Python mı?</b> Python için <code>bvsala</code> istemcisi, resmi OpenAI ve Anthropic SDK'larını bu aynı ağ geçidinden geçirir (<code>npx @bivelio/savings-layer gateway</code>) ve her isteğin raporunu kodunuza geri verir — bu panelin aldığı rakamların aynısı. Python 3.10 veya üstü gerekir. PyPI'dan <code>pip install bivelio-savings-layer</code> ile kurulur; kodunuzda <code>import bvsala</code>.",
       "finalNote": "Hepsi bu. Ayarlı ama geçersiz bir anahtar → <code>generate()</code> reddeder. Planınız iptal edilirse SDK, <code>licenseServerUrl</code> aracılığıyla ~15 dakika içinde durur; yeniden başlatma gerekmez. Bize ulaşamazsa çalışmaya devam eder, ancak 72 saat yanıt alamazsa yanıt alana kadar her çağrı <code>LicenseError</code> ile başarısız olur. Anahtarları kaldırın; katman yeniden Community modunda çalışır.",
+      "finalNoteFree": "Hepsi bu. Bu kodda lisans anahtarı yok, bu yüzden savings.bivelio.com onu durduramaz: katman bize ulaşamazsa çağrılarınız sağlayıcınıza gitmeye devam eder; yalnızca kullanım raporu gecikir ve bu rapor best-effort'tur. Bu panel, kuruluşunuzun bir planı olduğunda (ücretsiz Measure dahil) bu kullanımı kabul eder. Servis anahtarını kaldırın; katman Community modunda çalışır ve BiVelio'ya hiçbir şey gönderilmez.",
       "terminal": "Terminal",
       "sdkEyebrow": "Uygulama",
       "sdkTitle": "Bir uygulamayı entegre et (SDK)",
@@ -1320,7 +1321,7 @@
       "claim": "Ücretsiz Measure lisansımı al",
       "claiming": "Düzenleniyor…",
       "keyLabel": "Measure lisans anahtarınız (ücretsiz: anahtarsız kullanımdakiyle tamamen aynı kollar)",
-      "keyHint": "Ücretli bir anahtar gibi BIVELIO_LICENSE_KEY olarak kullanın. Ücretli plana geçerseniz katman ücretli lisansı kendisi alır.",
+      "keyHint": "Bu kuruluş artık Measure kullanıyor. Bu anahtarı kodunuza koymayın: 2. adımdaki servis anahtarı tek başına kullanımınızı bu panele gönderir ve lisans anahtarı olmadan katman, yalnızca savings.bivelio.com yanıt vermiyor diye asla durmaz. Ücretli plana geçerseniz bu sayfa size ücretli anahtarı ve nasıl kullanılacağını verir.",
       "errEmailNotVerified": "Önce e-posta adresinizi doğrulayın, ardından tekrar deneyin.",
       "errDisposableEmail": "Tek kullanımlık e-posta adresleri Measure lisansını alamaz. Kalıcı bir adresle (örneğin iş adresinle) kaydol ve tekrar dene.",
       "errOneOrgPerAccount": "Bu hesabın başka bir kuruluş için zaten bir Measure lisansı var: ücretsiz lisans hesap başına bir kuruluşu kapsar.",
@@ -1936,7 +1937,7 @@
         },
         {
           "q": "Measure ile Community arasındaki fark nedir?",
-          "a": "Community, altyapınızdaki açık kaynak motordur: hesap yok, BiVelio anahtarı yok, varsayılan olarak telemetri yok ve BiVelio sunucularına bağımlılık yok. Measure, küçük ekipler için ücretsiz UnTwice Cloud planıdır: hesap ve anahtar gerektirir, Community ile birebir aynı kolları uygular ve gerçek tasarrufunuzu gösteren paneli ekler; bu anahtarla ve panelin kurduğu gibi licenseServerUrl ayarlıyken, savings.bivelio.com'dan üç gün yanıt alamayan bir katman, yanıt alana ya da anahtarı kaldırana kadar her çağrıyı reddeder. Paketin eski sürümleriyle yalnızca gözlemler; hangi sürümden itibaren tasarruf ettiği fiyatlandırma sayfasında yazar."
+          "a": "Community, altyapınızdaki açık kaynak motordur: hesap yok, BiVelio anahtarı yok, varsayılan olarak telemetri yok ve BiVelio sunucularına bağımlılık yok. Measure, küçük ekipler için ücretsiz UnTwice Cloud planıdır: hesap ve servis anahtarı gerektirir, Community ile birebir aynı kolları uygular ve gerçek tasarrufunuzu gösteren paneli ekler. Panelin Measure için verdiği yapılandırmada lisans anahtarı yoktur, bu yüzden savings.bivelio.com yanıt vermese de katman hizmet vermeye devam eder; lisans anahtarı ve licenseServerUrl ayarlıyken, savings.bivelio.com'dan üç gün yanıt alamayan bir katman, yanıt alana ya da anahtarı kaldırana kadar her çağrıyı reddeder. Paketin eski sürümlerinde Measure anahtarı yalnızca gözlemler; hangi sürümden itibaren tasarruf ettiği fiyatlandırma sayfasında yazar."
         },
         {
           "q": "ChatGPT Plus gibi bir abonelikte işe yarar mı?",
@@ -2679,7 +2680,7 @@
       "cloud": {
         "tag": "İsteğe bağlı · planlı",
         "name": "UnTwice Cloud",
-        "body": "Panel, ortak ölçüm, organizasyon ve lisanslar. Measure, küçük ekipler için ücretsiz planıdır; Pro koltuk başına sabit bir ücretle, Team ise koltukları dahil sabit bir ücretle, tasarruf üzerinden komisyon olmadan ödenir. Bir anahtar, ücretsiz Measure anahtarı da dahil, katmanı savings.bivelio.com'a bağlar: panelin kurduğu gibi licenseServerUrl ayarlıyken, {horas} saat yanıt alamayan bir katman, yanıt alana ya da anahtarı kaldırana kadar her çağrıyı reddeder (LicenseError). Community'de bu bağımlılık yoktur."
+        "body": "Panel, ortak ölçüm, organizasyon ve lisanslar. Measure, küçük ekipler için ücretsiz planıdır; Pro koltuk başına sabit bir ücretle, Team ise koltukları dahil sabit bir ücretle, tasarruf üzerinden komisyon olmadan ödenir. Bir lisans anahtarı katmanı savings.bivelio.com'a bağlar: panelin ücretli planlarda kurduğu gibi licenseServerUrl ayarlıyken, {horas} saat yanıt alamayan bir katman, yanıt alana ya da anahtarı kaldırana kadar her çağrıyı reddeder (LicenseError). Measure'da panel yalnızca servis anahtarını kurar, bu yüzden bu bağımlılık yoktur; Community'de de yoktur."
       }
     },
     "cards": {

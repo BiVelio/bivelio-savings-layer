@@ -845,6 +845,7 @@
       "agentsNote": "Mỗi wrapper chuẩn bị agent chỉ cho phiên đó — không có gì trong cấu hình thay đổi — và khi thoát sẽ cho biết đã chi bao nhiêu theo giá niêm yết, đã tiết kiệm bao nhiêu (hoặc vì sao không tiết kiệm được gì), đã đo bao nhiêu yêu cầu, yêu cầu nào không đo được và vì sao. <code>bvsala copilot</code> cần khóa Anthropic của riêng bạn (BYOK): các mô hình do GitHub lưu trữ không bao giờ đi qua URL cơ sở, nên không có gì để đo. Với Crush, Droid, Cline, Continue hoặc Copilot trong VS Code, <code>bvsala doctor</code> in cấu hình chính xác. <b>Cursor (BYOK)</b>: hoạt động qua ghi đè URL cơ sở OpenAI bằng khóa của riêng bạn; các mô hình của nó không bao giờ đến được gateway trên máy bạn. <b>Gemini CLI</b>: chạy nó bằng <code>bvsala gemini</code>.",
       "pythonNote": "<b>Python?</b> Client <code>bvsala</code> cho Python đưa các SDK chính thức của OpenAI và Anthropic đi qua chính gateway này (<code>npx @bivelio/savings-layer gateway</code>) và trả về cho mã của bạn báo cáo của từng yêu cầu — cùng những con số mà bảng điều khiển này nhận được. Client cần Python 3.10 trở lên. Cài từ PyPI bằng <code>pip install bivelio-savings-layer</code>; trong mã của bạn, <code>import bvsala</code>.",
       "finalNote": "Chỉ vậy thôi. Khóa được đặt nhưng không hợp lệ → <code>generate()</code> sẽ từ chối. Nếu gói của bạn bị hủy, SDK sẽ dừng trong khoảng 15 phút thông qua <code>licenseServerUrl</code>, không cần khởi động lại. Nếu không liên lạc được với chúng tôi, SDK vẫn tiếp tục chạy, nhưng sau 72 giờ không có phản hồi, mọi lệnh gọi đều thất bại với <code>LicenseError</code> cho đến khi nhận được phản hồi. Gỡ các khóa và lớp sẽ chạy lại ở chế độ Community.",
+      "finalNoteFree": "Chỉ vậy thôi. Đoạn mã này không có khóa giấy phép, nên savings.bivelio.com không thể làm nó dừng: nếu lớp không liên lạc được với chúng tôi, các lệnh gọi của bạn vẫn tiếp tục đến nhà cung cấp; chỉ báo cáo sử dụng bị chậm lại, và đó là best-effort. Bảng điều khiển này nhận mức sử dụng đó khi tổ chức của bạn có một gói, kể cả gói Measure miễn phí. Gỡ khóa dịch vụ và lớp sẽ chạy ở chế độ Community, không gửi gì đến BiVelio.",
       "terminal": "Terminal",
       "sdkEyebrow": "Ứng dụng",
       "sdkTitle": "Tích hợp một ứng dụng (SDK)",
@@ -1320,7 +1321,7 @@
       "claim": "Nhận giấy phép Measure miễn phí",
       "claiming": "Đang cấp…",
       "keyLabel": "Khóa giấy phép Measure của bạn (miễn phí: chính xác cùng các đòn bẩy như khi không có khóa)",
-      "keyHint": "Dùng làm BIVELIO_LICENSE_KEY, giống hệt một khóa trả phí. Nếu bạn nâng cấp, lớp tự nhận giấy phép trả phí.",
+      "keyHint": "Tổ chức này hiện đã dùng Measure. Đừng đặt khóa này vào mã của bạn: chỉ riêng khóa dịch vụ ở bước 2 đã gửi mức sử dụng của bạn đến bảng điều khiển này, và khi không có khóa giấy phép, lớp sẽ không bao giờ dừng chỉ vì savings.bivelio.com không phản hồi. Nếu bạn nâng cấp, trang này sẽ cung cấp khóa trả phí và cách dùng nó.",
       "errEmailNotVerified": "Hãy xác nhận địa chỉ email trước, rồi thử lại.",
       "errDisposableEmail": "Địa chỉ email dùng một lần không thể nhận giấy phép Measure. Hãy đăng ký bằng một địa chỉ cố định (ví dụ email công việc) rồi thử lại.",
       "errOneOrgPerAccount": "Tài khoản này đã có giấy phép Measure cho một tổ chức khác: giấy phép miễn phí áp dụng cho một tổ chức mỗi tài khoản.",
@@ -1936,7 +1937,7 @@
         },
         {
           "q": "Measure và Community khác nhau thế nào?",
-          "a": "Community là engine mã nguồn mở trên hạ tầng của bạn: không tài khoản, không khóa BiVelio, mặc định không telemetry và không phụ thuộc vào máy chủ của BiVelio. Measure là gói UnTwice Cloud miễn phí cho nhóm nhỏ: cần tài khoản và khóa, áp dụng các đòn bẩy y hệt như Community và thêm bảng điều khiển với khoản tiết kiệm thực của bạn; với khóa đó và khi đã đặt licenseServerUrl như bảng điều khiển thiết lập, một lớp không nhận được phản hồi từ savings.bivelio.com trong ba ngày sẽ từ chối mọi lệnh gọi cho đến khi nhận được phản hồi hoặc bạn gỡ khóa. Với các phiên bản cũ của gói, nó chỉ quan sát; trang bảng giá ghi rõ nó tiết kiệm từ phiên bản nào."
+          "a": "Community là engine mã nguồn mở trên hạ tầng của bạn: không tài khoản, không khóa BiVelio, mặc định không telemetry và không phụ thuộc vào máy chủ của BiVelio. Measure là gói UnTwice Cloud miễn phí cho nhóm nhỏ: cần tài khoản và khóa dịch vụ, áp dụng các đòn bẩy y hệt như Community và thêm bảng điều khiển với khoản tiết kiệm thực của bạn. Cấu hình mà bảng điều khiển đưa ra cho Measure không có khóa giấy phép, nên lớp vẫn tiếp tục phục vụ dù savings.bivelio.com không phản hồi; với khóa giấy phép và khi đã đặt licenseServerUrl, một lớp không nhận được phản hồi từ savings.bivelio.com trong ba ngày sẽ từ chối mọi lệnh gọi cho đến khi nhận được phản hồi hoặc bạn gỡ khóa. Với các phiên bản cũ của gói, khóa Measure chỉ quan sát; trang bảng giá ghi rõ nó tiết kiệm từ phiên bản nào."
         },
         {
           "q": "Có dùng được cho gói thuê bao như ChatGPT Plus không?",
@@ -2679,7 +2680,7 @@
       "cloud": {
         "tag": "Tùy chọn · có các gói",
         "name": "UnTwice Cloud",
-        "body": "Bảng điều khiển, đo lường dùng chung, tổ chức và giấy phép. Measure là gói miễn phí, cho nhóm nhỏ; Pro trả phí cố định theo chỗ và Team trả phí cố định đã gồm sẵn một số chỗ, không tính hoa hồng trên khoản tiết kiệm. Một khóa, kể cả khóa Measure miễn phí, gắn lớp với savings.bivelio.com: khi đã đặt licenseServerUrl như bảng điều khiển thiết lập, một lớp không nhận được phản hồi trong {horas} giờ sẽ từ chối mọi lệnh gọi (LicenseError) cho đến khi nhận được phản hồi hoặc bạn gỡ khóa. Community không có sự phụ thuộc đó."
+        "body": "Bảng điều khiển, đo lường dùng chung, tổ chức và giấy phép. Measure là gói miễn phí, cho nhóm nhỏ; Pro trả phí cố định theo chỗ và Team trả phí cố định đã gồm sẵn một số chỗ, không tính hoa hồng trên khoản tiết kiệm. Một khóa giấy phép gắn lớp với savings.bivelio.com: khi đã đặt licenseServerUrl như bảng điều khiển thiết lập cho các gói trả phí, một lớp không nhận được phản hồi trong {horas} giờ sẽ từ chối mọi lệnh gọi (LicenseError) cho đến khi nhận được phản hồi hoặc bạn gỡ khóa. Với Measure, bảng điều khiển chỉ thiết lập khóa dịch vụ, nên không có sự phụ thuộc đó, và Community cũng không có."
       }
     },
     "cards": {

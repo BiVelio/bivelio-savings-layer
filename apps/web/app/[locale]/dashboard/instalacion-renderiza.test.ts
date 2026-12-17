@@ -53,10 +53,10 @@ vi.mock("@/lib/stripe/pricing", async () => {
 
 const { InstallLicensePanel } = await import("./components/InstallLicensePanel");
 
-async function renderizar(loc: string): Promise<string> {
+async function renderizar(loc: string, ctx: Record<string, unknown> = { serviceAccount: null }): Promise<string> {
   estado.locale = loc;
   estado.messages = mensajesDe(loc) as Record<string, unknown>;
-  const arbol = await InstallLicensePanel({ ctx: { serviceAccount: null } as never });
+  const arbol = await InstallLicensePanel({ ctx: ctx as never });
   return renderToString(
     createElement(NextIntlClientProvider, {
       locale: loc,
@@ -94,6 +94,49 @@ describe("el panel de instalación renderiza en los 12 idiomas", () => {
       expect(html).not.toMatch(/&lt;\/?(b|code)&gt;/);
     });
   }
+});
+
+/**
+ * 17-12-2026 · LA RECETA DEL PLAN GRATIS NO LLEVA CLAVE DE LICENCIA. Con la de
+ * Measure en `licenseKey` y `licenseServerUrl`, 72 h sin respuesta de
+ * savings.bivelio.com paraban la capa; a quien no paga (Measure o sin plan) el
+ * panel le da el mismo cableado sin esa línea, y la nota final que le toca. Quien
+ * paga, o la organización cuyo plan no se pudo leer, ve el de siempre.
+ */
+describe("la receta según el plan: sin clave de licencia para quien no paga", () => {
+  for (const loc of LOCALES) {
+    it(`${loc}: Measure y sin plan → sin BIVELIO_LICENSE_KEY y con la nota sin 72 h`, async () => {
+      for (const medir of ["solo-medir", "sin-licencia"]) {
+        const html = await renderizar(loc, { serviceAccount: null, medir });
+        expect(html, medir).toContain("serviceAccountKey: process.env.BIVELIO_SERVICE_KEY");
+        expect(html, medir).toContain("https://savings.bivelio.com");
+        expect(html, medir).not.toContain("BIVELIO_LICENSE_KEY");
+        // La nota final del plan gratis: sin LicenseError ni las 72 h.
+        expect(html, medir).not.toContain("<code>LicenseError</code>");
+        expect(html, medir).not.toMatch(/\b72\b/);
+        expect(html, medir).toMatch(/Community|COMMUNITY/);
+        expect(html, medir).not.toMatch(/&lt;\/?(b|code)&gt;/);
+      }
+    });
+  }
+
+  it("de pago, sin dato del plan o con la lectura del plan fallida → la receta de siempre", async () => {
+    for (const ctx of [
+      { serviceAccount: null, medir: "de-pago" },
+      { serviceAccount: null },
+      { serviceAccount: null, medir: "sin-licencia", lecturaFallida: true },
+    ]) {
+      const html = await renderizar("en", ctx);
+      expect(html, JSON.stringify(ctx)).toContain("licenseKey: process.env.BIVELIO_LICENSE_KEY");
+      expect(html, JSON.stringify(ctx)).toContain("<code>LicenseError</code>");
+    }
+  });
+
+  it("en: la nota del plan gratis dice que savings.bivelio.com no puede pararla y que el uso es best-effort", async () => {
+    const html = await renderizar("en", { serviceAccount: null, medir: "solo-medir" });
+    expect(html).toContain("This code has no license key, so savings.bivelio.com cannot stop it");
+    expect(html).toContain("only the usage report is delayed, and it is best-effort");
+  });
 });
 
 /**

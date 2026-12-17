@@ -845,6 +845,7 @@
       "agentsNote": "Each wrapper sets its agent up for that session only — nothing in its configuration changes — and on exit tells you what it spent at list price, what it saved (or why nothing was saved), how many requests it metered, which ones it could not, and why. <code>bvsala copilot</code> needs your own Anthropic key (BYOK): GitHub-hosted models never go through a base URL, so there is nothing to meter. For Crush, Droid, Cline, Continue or Copilot in VS Code, <code>bvsala doctor</code> prints the exact configuration. <b>Cursor (BYOK)</b>: it works through the OpenAI API base-URL override with your own key; its own models never reach a gateway on your machine. <b>Gemini CLI</b>: launch it with <code>bvsala gemini</code>.",
       "pythonNote": "<b>Python?</b> The <code>bvsala</code> client for Python routes the official OpenAI and Anthropic SDKs through this same gateway (<code>npx @bivelio/savings-layer gateway</code>) and hands your code the report of each request — the same figures this dashboard receives. It needs Python 3.10 or newer. Install it from PyPI with <code>pip install bivelio-savings-layer</code>; in your code, <code>import bvsala</code>.",
       "finalNote": "That's it. A key that is set but invalid → <code>generate()</code> refuses. If your plan is cancelled the SDK stops within ~15 min via <code>licenseServerUrl</code>, with no restart. If it cannot reach us it keeps working, but after 72 hours without an answer every call fails with <code>LicenseError</code> until it gets one. Remove the keys and the layer runs again in COMMUNITY mode.",
+      "finalNoteFree": "That's it. This code has no license key, so savings.bivelio.com cannot stop it: if the layer cannot reach us, your calls keep going to your provider; only the usage report is delayed, and it is best-effort. This dashboard accepts that usage once your organization has a plan, the free Measure one included. Remove the service key and the layer runs in COMMUNITY mode, with nothing sent to BiVelio.",
       "terminal": "Terminal",
       "sdkEyebrow": "Application",
       "sdkTitle": "Integrate an application (SDK)",
@@ -1320,7 +1321,7 @@
       "claim": "Get my free Measure license",
       "claiming": "Issuing…",
       "keyLabel": "Your Measure license key (free: exactly the same levers as with no key)",
-      "keyHint": "Use it as BIVELIO_LICENSE_KEY, exactly like a paid key. If you upgrade, the layer picks up the paid license by itself.",
+      "keyHint": "This organization is on Measure now. Don't put this key in your code: the service key from step 2 alone sends your usage to this dashboard, and with no license key the layer never stops just because savings.bivelio.com does not answer. If you upgrade, this page gives you the paid key and how to use it.",
       "errEmailNotVerified": "Confirm your email address first, then try again.",
       "errDisposableEmail": "Disposable email addresses can't claim the Measure license. Sign up with a permanent address (your work email, for example) and try again.",
       "errOneOrgPerAccount": "This account already holds a Measure license for another organization: the free license covers one organization per account.",
@@ -1936,7 +1937,7 @@
         },
         {
           "q": "How are Measure and Community different?",
-          "a": "Community is the open-source engine on your infrastructure: no account, no BiVelio key, no telemetry by default and no dependency on BiVelio's servers. Measure is the free UnTwice Cloud plan for small teams: it needs an account and a key, applies exactly the same levers as Community and adds the dashboard with your real savings; with that key and licenseServerUrl set, as the dashboard sets it up, a layer that goes three days without an answer from savings.bivelio.com refuses every call until it gets one or you remove the key. Older versions of the package only observe with it; the pricing page says from which version it saves."
+          "a": "Community is the open-source engine on your infrastructure: no account, no BiVelio key, no telemetry by default and no dependency on BiVelio's servers. Measure is the free UnTwice Cloud plan for small teams: it needs an account and a service key, applies exactly the same levers as Community and adds the dashboard with your real savings. The setup the dashboard gives for Measure has no license key, so the layer keeps serving if savings.bivelio.com does not answer; with a license key and licenseServerUrl set, a layer that goes three days without an answer from savings.bivelio.com refuses every call until it gets one or you remove the key. Older versions of the package only observe with a Measure key; the pricing page says from which version it saves."
         },
         {
           "q": "Does it work with a subscription like ChatGPT Plus?",
@@ -2679,7 +2680,7 @@
       "cloud": {
         "tag": "Optional · with plans",
         "name": "UnTwice Cloud",
-        "body": "The dashboard, shared measurement, the organization and licences. Measure is its free plan, for small teams; Pro is paid as a flat fee per seat and Team as a flat fee with seats included, with no commission on what you save. A key, the free Measure key included, ties the layer to savings.bivelio.com: with licenseServerUrl set, as the dashboard sets it up, a layer that goes {horas} hours without an answer refuses every call (LicenseError) until it gets one or you remove the key. Community has no such dependency."
+        "body": "The dashboard, shared measurement, the organization and licences. Measure is its free plan, for small teams; Pro is paid as a flat fee per seat and Team as a flat fee with seats included, with no commission on what you save. A license key ties the layer to savings.bivelio.com: with licenseServerUrl set, as the dashboard sets it up on the paid plans, a layer that goes {horas} hours without an answer refuses every call (LicenseError) until it gets one or you remove the key. On Measure the dashboard sets up only the service key, so there is no such dependency, and Community has none either."
       }
     },
     "cards": {

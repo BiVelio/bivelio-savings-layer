@@ -845,6 +845,7 @@
       "agentsNote": "Setiap pembungkus menyiapkan agennya hanya untuk sesi itu — tidak ada yang berubah dalam konfigurasinya — dan saat keluar memberi tahu berapa yang dibelanjakan dengan harga daftar, berapa yang dihemat (atau mengapa tidak ada yang dihemat), berapa permintaan yang diukurnya, mana yang tidak bisa diukur, dan mengapa. <code>bvsala copilot</code> memerlukan kunci Anthropic Anda sendiri (BYOK): model yang dihosting GitHub tidak pernah lewat URL dasar, jadi tidak ada yang perlu diukur. Untuk Crush, Droid, Cline, Continue, atau Copilot di VS Code, <code>bvsala doctor</code> mencetak konfigurasi persisnya. <b>Cursor (BYOK)</b>: bekerja lewat penggantian URL dasar OpenAI dengan kunci Anda sendiri; modelnya sendiri tidak pernah mencapai gateway di mesin Anda. <b>Gemini CLI</b>: jalankan dengan <code>bvsala gemini</code>.",
       "pythonNote": "<b>Python?</b> Klien <code>bvsala</code> untuk Python mengarahkan SDK resmi OpenAI dan Anthropic melalui gateway yang sama ini (<code>npx @bivelio/savings-layer gateway</code>) dan mengembalikan laporan setiap permintaan ke kode Anda — angka yang sama dengan yang diterima panel ini. Klien ini memerlukan Python 3.10 atau lebih baru. Pasang dari PyPI dengan <code>pip install bivelio-savings-layer</code>; di kode Anda, <code>import bvsala</code>.",
       "finalNote": "Selesai. Kunci yang diatur tetapi tidak valid → <code>generate()</code> menolak. Jika paket Anda dibatalkan, SDK berhenti dalam ~15 mnt melalui <code>licenseServerUrl</code>, tanpa restart. Jika tidak dapat menghubungi kami, SDK tetap berjalan, tetapi setelah 72 jam tanpa jawaban setiap panggilan gagal dengan <code>LicenseError</code> sampai mendapat jawaban. Hapus kuncinya dan lapisan kembali berjalan dalam mode Community.",
+      "finalNoteFree": "Selesai. Kode ini tidak memakai kunci lisensi, jadi savings.bivelio.com tidak bisa menghentikannya: jika lapisan tidak dapat menghubungi kami, panggilan Anda tetap menuju penyedia Anda; hanya laporan penggunaan yang tertunda, dan sifatnya best-effort. Dasbor ini menerima penggunaan itu setelah organisasi Anda memiliki paket, termasuk paket Measure yang gratis. Hapus kunci layanan dan lapisan berjalan dalam mode Community, tanpa mengirim apa pun ke BiVelio.",
       "terminal": "Terminal",
       "sdkEyebrow": "Aplikasi",
       "sdkTitle": "Integrasikan aplikasi (SDK)",
@@ -1320,7 +1321,7 @@
       "claim": "Dapatkan lisensi Measure gratis saya",
       "claiming": "Menerbitkan…",
       "keyLabel": "Kunci lisensi Measure Anda (gratis: tuas yang persis sama seperti tanpa kunci)",
-      "keyHint": "Gunakan sebagai BIVELIO_LICENSE_KEY, sama seperti kunci berbayar. Jika Anda meningkatkan paket, lapisan mengambil lisensi berbayar dengan sendirinya.",
+      "keyHint": "Organisasi ini sekarang memakai Measure. Jangan masukkan kunci ini ke kode Anda: kunci layanan dari langkah 2 saja sudah mengirim penggunaan Anda ke dasbor ini, dan tanpa kunci lisensi lapisan tidak pernah berhenti hanya karena savings.bivelio.com tidak menjawab. Jika Anda meningkatkan paket, halaman ini memberi Anda kunci berbayar dan cara memakainya.",
       "errEmailNotVerified": "Konfirmasi alamat email Anda terlebih dahulu, lalu coba lagi.",
       "errDisposableEmail": "Alamat email sekali pakai tidak dapat mengklaim lisensi Measure. Daftar dengan alamat email tetap (misalnya email kantor) lalu coba lagi.",
       "errOneOrgPerAccount": "Akun ini sudah memiliki lisensi Measure untuk organisasi lain: lisensi gratis mencakup satu organisasi per akun.",
@@ -1936,7 +1937,7 @@
         },
         {
           "q": "Apa bedanya Measure dan Community?",
-          "a": "Community adalah mesin open source di infrastruktur Anda: tanpa akun, tanpa kunci BiVelio, tanpa telemetri secara bawaan, dan tanpa bergantung pada server BiVelio. Measure adalah paket gratis UnTwice Cloud untuk tim kecil: butuh akun dan kunci, menerapkan tuas yang persis sama seperti Community, dan menambahkan dasbor dengan penghematan nyata Anda; dengan kunci itu dan licenseServerUrl diatur, seperti yang disiapkan dasbor, lapisan yang tiga hari tidak mendapat jawaban dari savings.bivelio.com menolak setiap panggilan sampai mendapat jawaban atau Anda menghapus kuncinya. Dengan versi paket yang lama ia hanya mengamati; halaman harga menyebutkan sejak versi mana ia berhemat."
+          "a": "Community adalah mesin open source di infrastruktur Anda: tanpa akun, tanpa kunci BiVelio, tanpa telemetri secara bawaan, dan tanpa bergantung pada server BiVelio. Measure adalah paket gratis UnTwice Cloud untuk tim kecil: butuh akun dan kunci layanan, menerapkan tuas yang persis sama seperti Community, dan menambahkan dasbor dengan penghematan nyata Anda. Konfigurasi yang diberikan dasbor untuk Measure tidak memakai kunci lisensi, jadi lapisan tetap melayani meskipun savings.bivelio.com tidak menjawab; dengan kunci lisensi dan licenseServerUrl diatur, lapisan yang tiga hari tidak mendapat jawaban dari savings.bivelio.com menolak setiap panggilan sampai mendapat jawaban atau Anda menghapus kuncinya. Dengan versi paket yang lama, kunci Measure hanya mengamati; halaman harga menyebutkan sejak versi mana ia berhemat."
         },
         {
           "q": "Apakah berguna untuk langganan seperti ChatGPT Plus?",
@@ -2679,7 +2680,7 @@
       "cloud": {
         "tag": "Opsional · dengan paket",
         "name": "UnTwice Cloud",
-        "body": "Dasbor, pengukuran bersama, organisasi, dan lisensi. Measure adalah paket gratisnya, untuk tim kecil; Pro dibayar dengan tarif tetap per kursi dan Team dengan tarif tetap yang sudah mencakup sejumlah kursi, tanpa komisi atas penghematan. Sebuah kunci, termasuk kunci Measure yang gratis, mengikat lapisan ke savings.bivelio.com: dengan licenseServerUrl diatur, seperti yang disiapkan dasbor, lapisan yang {horas} jam tidak mendapat jawaban menolak setiap panggilan (LicenseError) sampai mendapat jawaban atau Anda menghapus kuncinya. Community tidak memiliki ketergantungan itu."
+        "body": "Dasbor, pengukuran bersama, organisasi, dan lisensi. Measure adalah paket gratisnya, untuk tim kecil; Pro dibayar dengan tarif tetap per kursi dan Team dengan tarif tetap yang sudah mencakup sejumlah kursi, tanpa komisi atas penghematan. Kunci lisensi mengikat lapisan ke savings.bivelio.com: dengan licenseServerUrl diatur, seperti yang disiapkan dasbor pada paket berbayar, lapisan yang {horas} jam tidak mendapat jawaban menolak setiap panggilan (LicenseError) sampai mendapat jawaban atau Anda menghapus kuncinya. Pada Measure, dasbor hanya menyiapkan kunci layanan, jadi ketergantungan itu tidak ada, dan Community juga tidak memilikinya."
       }
     },
     "cards": {

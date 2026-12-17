@@ -845,6 +845,7 @@
       "agentsNote": "Cada envoltorio prepara el seu agent només per a aquesta sessió — no canvia res de la seva configuració — i en sortir et diu quant ha gastat a preu de llista, quant ha estalviat (o per què no ha estalviat res), quantes peticions va mesurar, quines no va poder mesurar i per què. <code>bvsala copilot</code> necessita la teva pròpia clau d'Anthropic (BYOK): els models allotjats per GitHub no passen per un base URL, així que no hi ha res a mesurar. Per a Crush, Droid, Cline, Continue o Copilot al VS Code, <code>bvsala doctor</code> imprimeix la configuració exacta. <b>Cursor (BYOK)</b>: funciona amb l'override de base URL d'OpenAI i la teva pròpia clau; els seus models propis no arriben a un gateway a la teva màquina. <b>Gemini CLI</b>: llança-la amb <code>bvsala gemini</code>.",
       "pythonNote": "<b>Python?</b> El client <code>bvsala</code> per a Python fa passar els SDK oficials d'OpenAI i d'Anthropic per aquest mateix gateway (<code>npx @bivelio/savings-layer gateway</code>) i retorna al teu codi l'informe de cada petició — les mateixes xifres que rep aquest tauler. Necessita Python 3.10 o posterior. S'instal·la des de PyPI amb <code>pip install bivelio-savings-layer</code>; al teu codi, <code>import bvsala</code>.",
       "finalNote": "Això és tot. Una clau posada però invàlida → <code>generate()</code> es rebutja. Si cancel·les el teu pla, el SDK s'atura en uns 15 min mitjançant <code>licenseServerUrl</code>, sense reiniciar. Si no pot contactar amb nosaltres continua funcionant, però després de 72 hores sense resposta cada crida falla amb <code>LicenseError</code> fins que en rebi una. Treu les claus i la capa torna a funcionar en mode Community.",
+      "finalNoteFree": "Això és tot. Aquest codi no porta clau de llicència, així que savings.bivelio.com no el pot aturar: si la capa no contacta amb nosaltres, les teves crides continuen anant al teu proveïdor; només es retarda l'informe d'ús, que és best-effort. Aquest tauler accepta aquest ús quan la teva organització té un pla, també el gratuït Measure. Treu la clau de servei i la capa funciona en mode Community, sense enviar res a BiVelio.",
       "terminal": "Terminal",
       "sdkEyebrow": "Aplicació",
       "sdkTitle": "Integrar una aplicació (SDK)",
@@ -1320,7 +1321,7 @@
       "claim": "Obtenir la meva llicència Measure gratis",
       "claiming": "Emetent…",
       "keyLabel": "La teva clau de llicència Measure (gratis: exactament les mateixes palanques que sense clau)",
-      "keyHint": "Fes-la servir com a BIVELIO_LICENSE_KEY, igual que una clau de pagament. Si passes a pagament, la capa recull sola la llicència de pagament.",
+      "keyHint": "Aquesta organització ja és a Measure. No posis aquesta clau al teu codi: amb la clau de servei del pas 2 n'hi ha prou perquè el teu ús arribi a aquest tauler, i sense clau de llicència la capa no s'atura mai només perquè savings.bivelio.com no respongui. Si passes a pagament, aquesta pàgina et dona la clau de pagament i com fer-la servir.",
       "errEmailNotVerified": "Confirma primer la teva adreça de correu i torna-ho a provar.",
       "errDisposableEmail": "No acceptem adreces de correu d'un sol ús per a la llicència Measure. Registra't amb un correu permanent (el de la feina, per exemple) i torna-ho a provar.",
       "errOneOrgPerAccount": "Aquest compte ja té una llicència Measure per a una altra organització: la llicència gratuïta cobreix una organització per compte.",
@@ -1936,7 +1937,7 @@
         },
         {
           "q": "En què es diferencien Measure i Community?",
-          "a": "Community és el motor open source a la teva infraestructura: sense compte, sense clau de BiVelio, sense telemetria per defecte i sense dependre dels servidors de BiVelio. Measure és el pla gratuït d'UnTwice Cloud per a equips petits: necessita compte i clau, aplica exactament les mateixes palanques que Community i hi afegeix el tauler amb el teu estalvi real; amb aquesta clau i licenseServerUrl configurat, com el deixa el tauler, una capa que passa tres dies sense resposta de savings.bivelio.com rebutja totes les crides fins que la rep o treus la clau. Amb versions antigues del paquet només observa; la pàgina de preus diu des de quina versió estalvia."
+          "a": "Community és el motor open source a la teva infraestructura: sense compte, sense clau de BiVelio, sense telemetria per defecte i sense dependre dels servidors de BiVelio. Measure és el pla gratuït d'UnTwice Cloud per a equips petits: necessita compte i clau de servei, aplica exactament les mateixes palanques que Community i hi afegeix el tauler amb el teu estalvi real. La configuració que dona el tauler per a Measure no porta clau de llicència, així que la capa continua servint encara que savings.bivelio.com no respongui; amb una clau de llicència i licenseServerUrl configurat, una capa que passa tres dies sense resposta de savings.bivelio.com rebutja totes les crides fins que la rep o treus la clau. Amb versions antigues del paquet, una clau de Measure només observa; la pàgina de preus diu des de quina versió estalvia."
         },
         {
           "q": "Serveix per a una subscripció com ChatGPT Plus?",
@@ -2679,7 +2680,7 @@
       "cloud": {
         "tag": "Opcional · amb plans",
         "name": "UnTwice Cloud",
-        "body": "El tauler, el mesurament compartit, l’organització i les llicències. Measure n’és el pla gratuït, per a equips petits; Pro es paga amb una quota fixa per seient i Team amb una quota fixa amb seients inclosos, sense comissió sobre l’estalvi. Una clau, també la gratuïta de Measure, lliga la capa a savings.bivelio.com: amb licenseServerUrl configurat, com el deixa el tauler, una capa que passa {horas} hores sense resposta rebutja totes les crides (LicenseError) fins que la rep o treus la clau. Community no té aquesta dependència."
+        "body": "El tauler, el mesurament compartit, l’organització i les llicències. Measure n’és el pla gratuït, per a equips petits; Pro es paga amb una quota fixa per seient i Team amb una quota fixa amb seients inclosos, sense comissió sobre l’estalvi. Una clau de llicència lliga la capa a savings.bivelio.com: amb licenseServerUrl configurat, com el deixa el tauler als plans de pagament, una capa que passa {horas} hores sense resposta rebutja totes les crides (LicenseError) fins que la rep o treus la clau. Amb Measure el tauler només hi posa la clau de servei, així que no hi ha aquesta dependència, i Community tampoc no la té."
       }
     },
     "cards": {

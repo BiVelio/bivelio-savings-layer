@@ -845,6 +845,7 @@
       "agentsNote": "Cada wrapper prepara o seu agente apenas para essa sessão — nada na configuração muda — e ao sair diz-te quanto gastou a preço de tabela, quanto poupou (ou porque não poupou nada), quantos pedidos mediu, quais não conseguiu medir e porquê. <code>bvsala copilot</code> precisa da tua própria chave da Anthropic (BYOK): os modelos alojados pela GitHub nunca passam por um base URL, por isso não há nada a medir. Para o Crush, Droid, Cline, Continue ou Copilot no VS Code, o <code>bvsala doctor</code> imprime a configuração exata. <b>Cursor (BYOK)</b>: funciona através da substituição do URL base da OpenAI com a tua própria chave; os seus modelos nunca chegam a um gateway na tua máquina. <b>Gemini CLI</b>: lança-a com <code>bvsala gemini</code>.",
       "pythonNote": "<b>Python?</b> O cliente <code>bvsala</code> para Python faz passar os SDK oficiais da OpenAI e da Anthropic por este mesmo gateway (<code>npx @bivelio/savings-layer gateway</code>) e devolve ao teu código o relatório de cada pedido — os mesmos números que este painel recebe. Precisa de Python 3.10 ou posterior. Instala-se a partir do PyPI com <code>pip install bivelio-savings-layer</code>; no teu código, <code>import bvsala</code>.",
       "finalNote": "É tudo. Uma chave definida mas inválida → <code>generate()</code> recusa. Se o teu plano for cancelado, o SDK para em ~15 min através de <code>licenseServerUrl</code>, sem reiniciar. Se não nos conseguir contactar, continua a funcionar, mas após 72 horas sem resposta cada chamada falha com <code>LicenseError</code> até obter uma. Remove as chaves e a camada volta a correr em modo Community.",
+      "finalNoteFree": "É tudo. Este código não leva chave de licença, por isso savings.bivelio.com não o pode parar: se a camada não nos conseguir contactar, as tuas chamadas continuam a ir para o teu fornecedor; só o relatório de utilização se atrasa, e é best-effort. Este painel aceita essa utilização quando a tua organização tem um plano, incluindo o Measure gratuito. Remove a chave de serviço e a camada corre em modo Community, sem enviar nada à BiVelio.",
       "terminal": "Terminal",
       "sdkEyebrow": "Aplicação",
       "sdkTitle": "Integrar uma aplicação (SDK)",
@@ -1320,7 +1321,7 @@
       "claim": "Obter a minha licença Measure grátis",
       "claiming": "A emitir…",
       "keyLabel": "A sua chave de licença Measure (gratuita: exatamente as mesmas alavancas que sem chave)",
-      "keyHint": "Use-a como BIVELIO_LICENSE_KEY, tal como uma chave paga. Se passar a um plano pago, a camada recolhe sozinha a licença paga.",
+      "keyHint": "Esta organização já está no Measure. Não ponhas esta chave no teu código: a chave de serviço do passo 2 basta para que a tua utilização chegue a este painel e, sem chave de licença, a camada nunca para só porque savings.bivelio.com não responde. Se passares a um plano pago, esta página dá-te a chave paga e como usá-la.",
       "errEmailNotVerified": "Confirme primeiro o seu endereço de email e tente novamente.",
       "errDisposableEmail": "Endereços de e-mail descartáveis não podem obter a licença Measure. Registe-se com um endereço permanente (o do trabalho, por exemplo) e tente novamente.",
       "errOneOrgPerAccount": "Esta conta já tem uma licença Measure para outra organização: a licença gratuita cobre uma organização por conta.",
@@ -1936,7 +1937,7 @@
         },
         {
           "q": "Qual é a diferença entre o Measure e o Community?",
-          "a": "O Community é o motor open source na tua infraestrutura: sem conta, sem chave da BiVelio, sem telemetria por defeito e sem depender dos servidores da BiVelio. O Measure é o plano gratuito do UnTwice Cloud para equipas pequenas: precisa de conta e de chave, aplica exatamente as mesmas alavancas que o Community e acrescenta o painel com a tua poupança real; com essa chave e licenseServerUrl definido, como o painel o configura, uma camada que passa três dias sem resposta de savings.bivelio.com recusa todas as chamadas até a receber ou até removeres a chave. Com versões antigas do pacote só observa; a página de preços diz a partir de que versão poupa."
+          "a": "O Community é o motor open source na tua infraestrutura: sem conta, sem chave da BiVelio, sem telemetria por defeito e sem depender dos servidores da BiVelio. O Measure é o plano gratuito do UnTwice Cloud para equipas pequenas: precisa de conta e de chave de serviço, aplica exatamente as mesmas alavancas que o Community e acrescenta o painel com a tua poupança real. A configuração que o painel dá para o Measure não leva chave de licença, por isso a camada continua a servir mesmo que savings.bivelio.com não responda; com uma chave de licença e licenseServerUrl definido, uma camada que passa três dias sem resposta de savings.bivelio.com recusa todas as chamadas até a receber ou até removeres a chave. Com versões antigas do pacote, uma chave do Measure só observa; a página de preços diz a partir de que versão poupa."
         },
         {
           "q": "Serve para uma subscrição como o ChatGPT Plus?",
@@ -2679,7 +2680,7 @@
       "cloud": {
         "tag": "Opcional · com planos",
         "name": "UnTwice Cloud",
-        "body": "O painel, a medição partilhada, a organização e as licenças. O Measure é o seu plano gratuito, para equipas pequenas; o Pro paga-se com uma mensalidade fixa por lugar e o Team com uma mensalidade fixa com lugares incluídos, sem comissão sobre a poupança. Uma chave, incluindo a chave gratuita do Measure, liga a camada a savings.bivelio.com: com licenseServerUrl definido, como o painel o configura, uma camada que passa {horas} horas sem resposta recusa todas as chamadas (LicenseError) até a receber ou até removeres a chave. O Community não tem essa dependência."
+        "body": "O painel, a medição partilhada, a organização e as licenças. O Measure é o seu plano gratuito, para equipas pequenas; o Pro paga-se com uma mensalidade fixa por lugar e o Team com uma mensalidade fixa com lugares incluídos, sem comissão sobre a poupança. Uma chave de licença liga a camada a savings.bivelio.com: com licenseServerUrl definido, como o painel o configura nos planos pagos, uma camada que passa {horas} horas sem resposta recusa todas as chamadas (LicenseError) até a receber ou até removeres a chave. No Measure o painel só configura a chave de serviço, por isso não há essa dependência, e o Community também não a tem."
       }
     },
     "cards": {

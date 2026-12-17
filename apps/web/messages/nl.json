@@ -845,6 +845,7 @@
       "agentsNote": "Elke wrapper zet zijn agent alleen voor die sessie klaar — er verandert niets aan de configuratie — en vertelt je bij het afsluiten wat er tegen catalogusprijs is uitgegeven, wat er is bespaard (of waarom er niets is bespaard), hoeveel verzoeken hij heeft gemeten, welke hij niet kon meten en waarom. <code>bvsala copilot</code> heeft je eigen Anthropic-sleutel nodig (BYOK): door GitHub gehoste modellen gaan nooit via een basis-URL, dus valt er niets te meten. Voor Crush, Droid, Cline, Continue of Copilot in VS Code drukt <code>bvsala doctor</code> de exacte configuratie af. <b>Cursor (BYOK)</b>: werkt via de OpenAI-basis-URL-override met je eigen sleutel; zijn eigen modellen bereiken nooit een gateway op je machine. <b>Gemini CLI</b>: start hem met <code>bvsala gemini</code>.",
       "pythonNote": "<b>Python?</b> De Python-client <code>bvsala</code> leidt de officiële SDK's van OpenAI en Anthropic via deze zelfde gateway (<code>npx @bivelio/savings-layer gateway</code>) en geeft je code het rapport van elk verzoek terug — dezelfde cijfers die dit paneel ontvangt. Hij heeft Python 3.10 of nieuwer nodig. Je installeert hem vanaf PyPI met <code>pip install bivelio-savings-layer</code>; in je code: <code>import bvsala</code>.",
       "finalNote": "Dat is alles. Een ingestelde maar ongeldige sleutel → <code>generate()</code> weigert. Als je abonnement wordt opgezegd, stopt de SDK binnen ~15 min via <code>licenseServerUrl</code>, zonder herstart. Kan hij ons niet bereiken, dan blijft hij werken, maar na 72 uur zonder antwoord mislukt elke aanroep met <code>LicenseError</code> tot er weer een antwoord komt. Verwijder de sleutels en de laag draait weer in Community-modus.",
+      "finalNoteFree": "Dat is alles. Deze code bevat geen licentiesleutel, dus savings.bivelio.com kan hem niet stoppen: kan de laag ons niet bereiken, dan blijven je aanroepen naar je provider gaan; alleen het gebruiksrapport loopt vertraging op, en dat is best-effort. Dit dashboard accepteert dat gebruik zodra je organisatie een abonnement heeft, ook het gratis Measure. Verwijder de service-sleutel en de laag draait in Community-modus, zonder iets naar BiVelio te sturen.",
       "terminal": "Terminal",
       "sdkEyebrow": "Applicatie",
       "sdkTitle": "Een applicatie integreren (SDK)",
@@ -1320,7 +1321,7 @@
       "claim": "Mijn gratis Measure-licentie ophalen",
       "claiming": "Bezig met uitgeven…",
       "keyLabel": "Je Measure-licentiesleutel (gratis: precies dezelfde hefbomen als zonder sleutel)",
-      "keyHint": "Gebruik hem als BIVELIO_LICENSE_KEY, precies zoals een betaalde sleutel. Als je upgradet, haalt de laag de betaalde licentie zelf op.",
+      "keyHint": "Deze organisatie zit nu op Measure. Zet deze sleutel niet in je code: de service-sleutel uit stap 2 stuurt je gebruik in zijn eentje naar dit dashboard, en zonder licentiesleutel stopt de laag nooit alleen omdat savings.bivelio.com niet antwoordt. Als je upgradet, geeft deze pagina je de betaalde sleutel en hoe je die gebruikt.",
       "errEmailNotVerified": "Bevestig eerst je e-mailadres en probeer het dan opnieuw.",
       "errDisposableEmail": "Wegwerp-e-mailadressen kunnen de Measure-licentie niet aanvragen. Registreer je met een vast adres (bijvoorbeeld je werkadres) en probeer het opnieuw.",
       "errOneOrgPerAccount": "Dit account heeft al een Measure-licentie voor een andere organisatie: de gratis licentie geldt voor één organisatie per account.",
@@ -1936,7 +1937,7 @@
         },
         {
           "q": "Wat is het verschil tussen Measure en Community?",
-          "a": "Community is de open-source-engine op je eigen infrastructuur: geen account, geen BiVelio-sleutel, standaard geen telemetrie en geen afhankelijkheid van de servers van BiVelio. Measure is het gratis UnTwice Cloud-plan voor kleine teams: het vraagt een account en een sleutel, past precies dezelfde hendels toe als Community en voegt het dashboard toe met je echte besparing; met die sleutel en licenseServerUrl ingesteld, zoals het dashboard die instelt, weigert een laag die drie dagen geen antwoord van savings.bivelio.com krijgt elke aanroep, tot er een antwoord komt of je de sleutel verwijdert. Met oudere versies van het pakket kijkt het alleen mee; op de prijspagina staat vanaf welke versie het bespaart."
+          "a": "Community is de open-source-engine op je eigen infrastructuur: geen account, geen BiVelio-sleutel, standaard geen telemetrie en geen afhankelijkheid van de servers van BiVelio. Measure is het gratis UnTwice Cloud-plan voor kleine teams: het vraagt een account en een service-sleutel, past precies dezelfde hendels toe als Community en voegt het dashboard toe met je echte besparing. De configuratie die het dashboard voor Measure geeft, bevat geen licentiesleutel, dus de laag blijft werken ook als savings.bivelio.com niet antwoordt; met een licentiesleutel en licenseServerUrl ingesteld weigert een laag die drie dagen geen antwoord van savings.bivelio.com krijgt elke aanroep, tot er een antwoord komt of je de sleutel verwijdert. Met oudere versies van het pakket kijkt een Measure-sleutel alleen mee; op de prijspagina staat vanaf welke versie het bespaart."
         },
         {
           "q": "Werkt het met een abonnement zoals ChatGPT Plus?",
@@ -2679,7 +2680,7 @@
       "cloud": {
         "tag": "Optioneel · met abonnementen",
         "name": "UnTwice Cloud",
-        "body": "Het dashboard, gedeelde meting, de organisatie en de licenties. Measure is het gratis abonnement, voor kleine teams; voor Pro betaal je een vast tarief per seat en voor Team een vast tarief met inbegrepen seats, zonder commissie op de besparing. Een sleutel, ook de gratis sleutel van Measure, bindt de laag aan savings.bivelio.com: met licenseServerUrl ingesteld, zoals het dashboard die instelt, weigert een laag die {horas} uur geen antwoord krijgt elke aanroep (LicenseError), tot er een antwoord komt of je de sleutel verwijdert. Community heeft die afhankelijkheid niet."
+        "body": "Het dashboard, gedeelde meting, de organisatie en de licenties. Measure is het gratis abonnement, voor kleine teams; voor Pro betaal je een vast tarief per seat en voor Team een vast tarief met inbegrepen seats, zonder commissie op de besparing. Een licentiesleutel bindt de laag aan savings.bivelio.com: met licenseServerUrl ingesteld, zoals het dashboard die bij de betaalde abonnementen instelt, weigert een laag die {horas} uur geen antwoord krijgt elke aanroep (LicenseError), tot er een antwoord komt of je de sleutel verwijdert. Bij Measure stelt het dashboard alleen de service-sleutel in, dus die afhankelijkheid is er niet, en Community heeft hem ook niet."
       }
     },
     "cards": {
