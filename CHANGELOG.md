@@ -22,11 +22,15 @@
     - A dated snapshot with no row of its own is priced as its model, and `snapshot`
       says that the snapshot itself is not verified. Its date has to exist and not be in
       the future. Any other id, such as a `-latest` alias or a snapshot whose provider
-      published another price for it, comes back as `not_in_catalog` with up to ten
-      similar ids and no price.
+      published another price for it, comes back as `not_in_catalog` with the reason and
+      up to ten similar ids, and no price.
     - `priceBasis` says when the figure is a peak-hour rate (DeepSeek: off-peak is
-      half) or was converted from CNY (GLM). With `promptTokens`, the long-prompt rate
-      applies where the catalog has it; where it does not, `longPromptRate` says so.
+      half) or was converted from CNY (GLM). `longPromptPrice` shows the long-prompt
+      rate where the catalog has it, and whether `promptTokens` made it apply; where
+      the catalog does not have it, `longPromptRate` says so.
+    - `inForce` gives the dates the catalog holds for that price, and `nextPrice` the
+      price it already has for later, with its first day. A start date the catalog
+      inferred says so in `fromBasis`.
     - It never reads `BVSALA_PRICES_FILE` and never adds premiums: a list price, not
       your invoice.
   - `install_plan`: what `npx @bivelio/savings-layer init` would set up in a

@@ -137,12 +137,14 @@ compaction); a chained turn travels untouched.
 claude mcp add bvsala -- bvsala mcp --port 8402  # once
 ```
 
-Three of its tools work **with no gateway and no network**:
+Since 1.2.12, three of its tools work **with no gateway and no network** (an older
+`bvsala mcp` does not have them):
 
 - `price_lookup`: the last published list price of a model on record in the price
   catalog bundled with the package, in USD per million tokens, with the catalog's
   date. It may not be today's price, and some entries are retired models with their
-  last published price. For another day it gives a price only when the catalog can
+  last published price. A later price the catalog already has comes in `nextPrice`,
+  with its first day. For another day it gives a price only when the catalog can
   back it; most models have no price history there, and the answer is then
   `unknown_that_day`. A dated snapshot with no row of its own is priced as its
   model, and the answer says so. A list price, not your invoice; a price you set by

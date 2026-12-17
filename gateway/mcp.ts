@@ -23,7 +23,8 @@
  *                         `BVSALA_PRICES_FILE`, nunca primas). No promete que sea
  *                         el de hoy ni que el proveedor siga sirviendo el modelo.
  *                         Para otro día, solo si el catálogo lo respalda (ver
- *                         {@link respaldoDelDia});
+ *                         {@link respaldoDelDia}). Estados, campos y textos, los
+ *                         del conector público (apps/web/lib/mcp);
  *   · `install_plan`    — el plan de `init --json` para un proyecto: el mismo
  *                         `detectar` y `planear`; lee solo `package.json` de
  *                         verdad (ver {@link sondaDeSoloPackageJson}), no cita
@@ -65,6 +66,7 @@ import {
   CATALOGO,
   PRECIOS_AL_DIA,
   claveDeCatalogo,
+  clavesRetiradas,
   diaUtc,
   precioDeLista,
   sinPrecioDeCatalogo,
@@ -141,32 +143,22 @@ export const MAX_PARECIDOS = 10;
 /** Lo más largo que devuelve `install_plan` (caracteres del texto): por encima, un error que lo dice. */
 export const MAX_CARACTERES_DEL_PLAN = 20_000;
 
-/**
- * Lo que el catálogo NO sabe, dicho igual en la descripción y en cada respuesta con
- * un precio. El catálogo solo anota como retirados dos modelos de Gemini; los demás
- * que su proveedor ya ha apagado (o3, gpt-4-turbo, claude-sonnet-4-5…) siguen con su
- * último precio publicado, que hace falta para tarifar el tráfico que tuvieron.
- */
-const SIN_SEGUIMIENTO_DE_RETIRADAS =
-  "The catalog does not track whether the provider still serves a model: some entries are retired models with their last published price.";
-
 export const HERRAMIENTAS: readonly Herramienta[] = [
   // ── Sin gateway y sin red (fase 4): primero, que es lo que sirve recién instalado ──
   {
     name: "price_lookup",
     title: "List price of a model",
+    // El primer trozo es, palabra por palabra, la descripción del conector público.
     description:
-      "Last published list price of an AI model on record in the price catalog bundled with this package, with the catalog's date: USD per million tokens for input, output, and cached input where the provider publishes it. Works with no gateway and no network. " +
-      `It may not be today's price. ${SIN_SEGUIMIENTO_DE_RETIRADAS} ` +
-      "Pass the model id as the provider writes it (gpt-6.2-sol, claude-sonnet-5-5, gemini-3.8-flash). A dated snapshot with no row of its own is priced as its model, and `snapshot` says so; any other id, such as a -latest alias, gets no price, only similar ids. " +
-      "With `date`, a price comes back only when the catalog has one with dates that cover that day, or the day is between the catalog's version and today: `announced` is a price the provider has already announced for that day, and `unknown_that_day` means the catalog cannot tell, so none is given. " +
-      "A list price, not your invoice.",
+      "Looks up the last published list price that the UnTwice price catalog holds for an AI model: USD per million tokens for input, output and cached input, with the catalog key and date. Use it when the user asks what a model costs at list price. It may differ from the provider's price today, and the catalog does not track whether the provider still serves a model. If the catalog already has a later price, it is in nextPrice with its first day. If the model is not in the catalog, or its price there has ended, no price is returned. Not an invoice: no discounts, batch, flex or regional rates. " +
+      "The catalog is the one bundled with this package: it works with no gateway and no network. " +
+      "With `date`, a price comes back only when the catalog has one with dates that cover that day, or the day is between the catalog's version and today: `announced` is a price the provider has already announced for that day, and `unknown_that_day` means the catalog cannot tell, so none is given.",
     inputSchema: {
       type: "object",
       properties: {
         model: {
           type: "string",
-          description: "Model id as the provider writes it, with or without a vendor prefix (openai/gpt-6.2-sol).",
+          description: "Model id as sent to the provider, with or without a vendor prefix, for example claude-sonnet-5-5 or openai/gpt-6.2-sol. It must be a catalog key or a dated snapshot of one (the key followed by YYYY-MM-DD or YYYYMMDD): a snapshot is priced as its key, without checking that the snapshot exists. For any other id, such as a -preview or -latest alias that is not in the catalog, the answer says why there is no price and lists similar catalog keys.",
           minLength: 1,
           maxLength: MAX_CARACTERES_DE_MODELO,
         },
@@ -177,7 +169,7 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
         },
         promptTokens: {
           type: "integer",
-          description: "Prompt length in tokens (fresh input + cache reads + cache writes). It changes the price only for models whose long-prompt rate is in the catalog; for the rest, `longPromptRate` says it is unknown.",
+          description: "Prompt length in tokens (fresh input + cache reads + cache writes). It changes the price only for models whose long-prompt rate is in the catalog; for the rest, longPromptRate says that the rate is not in the catalog.",
           minimum: 0,
           maximum: MAX_TOKENS_DE_PROMPT,
         },
@@ -469,15 +461,24 @@ function dirDelProceso(): string {
   return d && isAbsolute(d) ? d : process.cwd();
 }
 
+/** Con `promptTokens` y sin tramo largo en el catálogo: que nadie lea el precio corto como el de ese prompt. */
+const SIN_TRAMO_LARGO = "not in this catalog: promptTokens did not change the price shown, and the provider may charge more for long prompts";
+
 /**
- * La nota de toda respuesta con un precio, detrás de la frase que dice cuál es. La
- * fecha es la del último CAMBIO del catálogo, no la de cada lectura, y así se dice.
+ * La nota de toda respuesta con un precio, detrás de lo que dice cuál es («Last
+ * published list price on record in »…). Palabra por palabra, la del conector
+ * público, y al final lo que solo vale aquí.
  */
-const NOTA_DE_PRECIO =
-  `the catalog bundled with this package (dated ${PRECIOS_AL_DIA}, the day it last changed), in USD per million tokens; the provider may have changed it since. ` +
-  `${SIN_SEGUIMIENTO_DE_RETIRADAS} ` +
-  "It is not your invoice: it leaves out negotiated discounts, batch, flex and regional rates, cache-write premiums, taxes and, unless promptLengthTier is shown, any higher rate for long prompts. " +
-  "Prices you set by hand (BVSALA_PRICES_FILE) are not read here.";
+const notaDePrecio = (q: { tramoLargo: boolean; fechaSinDato: boolean; sinCache: boolean }): string =>
+  "the UnTwice price catalog (catalogVersion is the day it last changed), in USD per million tokens; the provider may have changed it since. " +
+  "The catalog does not track whether the provider still serves a model: some entries are retired models with their last published price. " +
+  "Not an invoice: negotiated discounts, batch, flex and regional rates, cache-write premiums and taxes are not included" +
+  (q.tramoLargo
+    ? ". Prompts longer than longPromptPrice.appliesOverPromptTokens cost the rate in longPromptPrice; its applied field says whether usdPerMillionTokens is already that rate."
+    : ", nor any higher rate the provider may charge for long prompts.") +
+  (q.fechaSinDato ? " A null date is one the catalog does not record." : "") +
+  (q.sinCache ? " The catalog has no cached-input rate for this model: UnTwice prices its cached tokens as input." : "") +
+  " This is the catalog bundled with this package; prices you set by hand (BVSALA_PRICES_FILE) are not read here.";
 
 /**
  * Qué es la cifra de una fila cuando no es, sin más, la tarifa en USD que publica el
@@ -492,6 +493,15 @@ const BASE_DEL_PRECIO: Readonly<Record<string, string>> = {
   "deepseek-v4-pro": "peak-hour rate; off-peak is half",
   "glm-5.3": "converted from CNY at 7.2 CNY/USD",
   "glm-5.3-flash": "converted from CNY at 7.2 CNY/USD",
+};
+
+/**
+ * Los tramos (`clave desde`) cuya fecha de inicio el catálogo marca como INFERIDA,
+ * no citada, y de dónde sale. Va junto a la fecha, en `fromBasis`. El test la
+ * compara con los comentarios de src/pricing/catalogo.ts.
+ */
+const INICIO_INFERIDO: Readonly<Record<string, string>> = {
+  "gpt-5.6-sol 2026-12-01": "inferred: the day after the announced end of the promotional price; the provider does not state the date",
 };
 
 /** De USD por 1K (la unidad del catálogo) a USD por millón, sin ruido de coma flotante. */
@@ -517,17 +527,18 @@ function distancia(a: string, b: string): number {
 }
 
 /**
- * Hasta `n` filas del catálogo parecidas a un id que no tiene: primero las que lo
+ * Hasta `n` claves del catálogo parecidas a un id que no tiene: primero las que lo
  * contienen o están contenidas en él, después por distancia de edición. Solo una
- * pista para quien escribió mal el id: nunca se tarifa con un parecido.
+ * pista para quien escribió mal el id: nunca se tarifa con un parecido. También las
+ * retiradas: preguntar por ellas dice desde cuándo no tienen precio.
  */
 export function modelosParecidos(model: string, n = MAX_PARECIDOS): string[] {
   const barra = model.lastIndexOf("/");
   const x = (barra >= 0 ? model.slice(barra + 1) : model).toLowerCase();
   if (x === "") return [];
-  return Object.keys(CATALOGO)
+  return [...Object.keys(CATALOGO), ...clavesRetiradas()]
     .map((k) => ({ k, contiene: k.includes(x) || x.includes(k), d: distancia(x, k) }))
-    .filter((c) => c.contiene || c.d <= Math.max(2, Math.floor(Math.max(x.length, c.k.length) / 2)))
+    .filter((c) => c.contiene || c.d <= Math.floor(Math.max(x.length, c.k.length) / 2))
     .sort((a, b) => Number(b.contiene) - Number(a.contiene) || a.d - b.d || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0))
     .slice(0, n)
     .map((c) => c.k);
@@ -638,11 +649,15 @@ export function respaldoDelDia(clave: string, dia: string, hoy: string): Respald
   return { que: "en-vigor", tramo };
 }
 
-/** Las fechas de un tramo como las lee un agente: el último día INCLUIDO, y `null` donde el catálogo no tiene fecha. */
-const fechasDelTramo = (t: TramoDePrecio) => ({
-  from: t.vigenteDesde ?? null,
-  lastDay: t.vigenteHasta === undefined ? null : diaUtc(Date.parse(`${t.vigenteHasta}T00:00:00Z`) - 86_400_000),
-});
+/** Las fechas de un tramo como las lee un agente: el último día INCLUIDO, `null` donde el catálogo no tiene fecha, y `fromBasis` si la de inicio es inferida. */
+function fechasDelTramo(clave: string, t: TramoDePrecio) {
+  const inferida = INICIO_INFERIDO[`${clave} ${t.vigenteDesde}`];
+  return {
+    from: t.vigenteDesde ?? null,
+    ...(inferida !== undefined ? { fromBasis: inferida } : {}),
+    lastDay: t.vigenteHasta === undefined ? null : diaUtc(Date.parse(`${t.vigenteHasta}T00:00:00Z`) - 86_400_000),
+  };
+}
 
 const usdPorMillon = (p: TramoDePrecio["precio"]) => ({
   input: porMillon(p.inputPer1k),
@@ -660,7 +675,7 @@ export function buscarPrecio(a: Argumentos, ahora: number): SalidaSinGateway {
   const dia = fecha ?? hoy;
   const at = Date.parse(`${dia}T12:00:00Z`);
   const tokens = a.promptTokens as number | undefined;
-  const comun = { scope: alcanceSinGateway, model, day: dia, catalogVersion: PRECIOS_AL_DIA };
+  const comun = { scope: alcanceSinGateway, model, lookupDay: dia, catalogVersion: PRECIOS_AL_DIA };
   const resultado = (datos: Record<string, unknown>): SalidaSinGateway => ({ tipo: "resultado", datos });
 
   // Sin clave, ni se pregunta el precio: `precioDeLista` miraría entonces el
@@ -674,9 +689,15 @@ export function buscarPrecio(a: Argumentos, ahora: number): SalidaSinGateway {
       ...comun,
       similar: modelosParecidos(model),
       note:
-        "No list price in the bundled catalog for this id (ids are case-sensitive). " +
+        "No list price in the catalog for this id (ids are case-sensitive). " +
         "Without one, the gateway forwards its requests and says they are not metered, unless you priced the id by hand in BVSALA_PRICES_FILE.",
     });
+  }
+  // Antes que nada, si el id es el de esa clave: de un alias no consta nada, ni un
+  // precio ni que haya acabado.
+  const sinHerencia = porQueNoHereda(model, clave, dia < hoy ? dia : hoy);
+  if (sinHerencia !== undefined) {
+    return resultado({ status: "not_in_catalog", ...comun, similar: modelosParecidos(model), note: sinHerencia });
   }
   const respaldo = respaldoDelDia(clave, dia, hoy);
   const precio = respaldo.que === "sin-precio" ? undefined : precioDeLista(model, at, tokens);
@@ -689,14 +710,9 @@ export function buscarPrecio(a: Argumentos, ahora: number): SalidaSinGateway {
       ...(desde !== undefined ? { since: desde } : {}),
       note:
         "The catalog knows this model but has no list price in force on that day" +
-        (desde !== undefined ? ` (none since ${desde}: retired, or its price ended)` : "") +
-        ". Its requests are forwarded and reported as not metered, and a price set by hand does not cover it.",
+        (desde !== undefined ? ` (none since ${desde}: the provider replaced or retired the model, or that price ended)` : "") +
+        ". The gateway forwards its requests and reports them as not metered, and a price set by hand does not cover it.",
     });
-  }
-  // Desde aquí salen cifras: solo si son las de ESTE id.
-  const sinHerencia = porQueNoHereda(model, clave, dia < hoy ? dia : hoy);
-  if (sinHerencia !== undefined) {
-    return resultado({ status: "not_in_catalog", ...comun, similar: modelosParecidos(model), note: sinHerencia });
   }
   const queEs = {
     ...(sinVendedor(model) === clave ? {} : { snapshot: `priced as ${clave}; the snapshot itself is not verified` }),
@@ -705,13 +721,13 @@ export function buscarPrecio(a: Argumentos, ahora: number): SalidaSinGateway {
   const deHoy = respaldoDelDia(clave, hoy, hoy);
   if (respaldo.que === "sin-datos") {
     const conFechas = tramosDePrecio(clave).filter((t) => t.vigenteDesde !== undefined || t.vigenteHasta !== undefined);
-    const { lastDay } = fechasDelTramo(respaldo.tramo);
+    const { lastDay } = fechasDelTramo(clave, respaldo.tramo);
     return resultado({
       status: "unknown_that_day",
       ...comun,
       catalogKey: clave,
       ...(conFechas.length > 0
-        ? { ...queEs, recordedPrices: conFechas.map((t) => ({ ...fechasDelTramo(t), usdPerMillionTokens: usdPorMillon(t.precio) })) }
+        ? { ...queEs, recordedPrices: conFechas.map((t) => ({ ...fechasDelTramo(clave, t), usdPerMillionTokens: usdPorMillon(t.precio) })) }
         : {}),
       note:
         (respaldo.futuro
@@ -724,25 +740,31 @@ export function buscarPrecio(a: Argumentos, ahora: number): SalidaSinGateway {
     });
   }
   const largo = tramoPorLongitud(clave);
-  const fechas = fechasDelTramo(respaldo.tramo);
+  const fechas = fechasDelTramo(clave, respaldo.tramo);
+  const tramos = tramosDePrecio(clave);
+  const siguiente = tramos[tramos.indexOf(respaldo.tramo) + 1];
+  const despues = siguiente && { ...fechasDelTramo(clave, siguiente), usdPerMillionTokens: usdPorMillon(siguiente.precio) };
+  // Solo si la fila tiene alguna fecha; un `null` es «el catálogo no la tiene».
+  const conAlgunaFecha = fechas.from !== null || fechas.lastDay !== null;
   return resultado({
     status: respaldo.que === "anunciado" ? "announced" : "priced",
     ...comun,
     catalogKey: clave,
     ...queEs,
+    ...(tokens !== undefined ? { promptTokens: tokens } : {}),
     usdPerMillionTokens: usdPorMillon(precio),
-    // Solo si la fila tiene alguna fecha; un `null` es «el catálogo no la tiene».
-    ...(fechas.from !== null || fechas.lastDay !== null ? { inForce: fechas } : {}),
+    ...(conAlgunaFecha ? { inForce: fechas } : {}),
+    ...(despues ? { nextPrice: despues } : {}),
     ...(largo !== undefined
       ? {
-          promptLengthTier: {
-            overTokens: largo.masDeTokens,
-            promptTokens: tokens ?? null,
+          longPromptPrice: {
+            appliesOverPromptTokens: largo.masDeTokens,
             applied: tokens !== undefined && tokens > largo.masDeTokens,
+            usdPerMillionTokens: usdPorMillon(largo.precio),
           },
         }
       : tokens !== undefined
-        ? { longPromptRate: "unknown to this catalog: promptTokens did not change this price" }
+        ? { longPromptRate: SIN_TRAMO_LARGO }
         : {}),
     note:
       (respaldo.que === "anunciado"
@@ -750,8 +772,11 @@ export function buscarPrecio(a: Argumentos, ahora: number): SalidaSinGateway {
         : deHoy.que === "en-vigor" && deHoy.tramo === respaldo.tramo
           ? "Last published list price on record in "
           : "List price for that day, from ") +
-      NOTA_DE_PRECIO +
-      (precio.cachedInputPer1k === undefined ? " This row has no cached-input rate: cached tokens are priced as input." : ""),
+      notaDePrecio({
+        tramoLargo: largo !== undefined,
+        fechaSinDato: conAlgunaFecha && [fechas, despues].some((f) => f?.from === null || f?.lastDay === null),
+        sinCache: precio.cachedInputPer1k === undefined,
+      }),
   });
 }
 

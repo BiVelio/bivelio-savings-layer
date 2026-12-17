@@ -168,7 +168,7 @@ describe("2 · price_lookup: el último precio publicado del catálogo empaqueta
       const r = await precio({ model: k });
       expect(r.status, k).toBe("priced");
       expect(r.catalogKey, k).toBe(k);
-      expect(r.day).toBe(PRECIOS_AL_DIA);
+      expect(r.lookupDay).toBe(PRECIOS_AL_DIA);
       expect(r.catalogVersion).toBe(PRECIOS_AL_DIA);
       expect(r.usdPerMillionTokens, k).toEqual({
         input: porMillon(esperado.inputPer1k),
@@ -178,10 +178,11 @@ describe("2 · price_lookup: el último precio publicado del catálogo empaqueta
       expect(r.snapshot, k).toBeUndefined();
       // Lo que no se promete, en TODA respuesta con precio: ni que sea el de hoy, ni
       // que el proveedor siga sirviendo el modelo, ni que sea la factura.
-      expect(r.note, k).toContain(`Last published list price on record in the catalog bundled with this package (dated ${PRECIOS_AL_DIA}, the day it last changed)`);
+      expect(r.note, k).toContain("Last published list price on record in the UnTwice price catalog (catalogVersion is the day it last changed)");
       expect(r.note, k).toContain("the provider may have changed it since");
       expect(r.note, k).toContain(SIN_RETIRADAS);
-      expect(r.note, k).toMatch(/not your invoice/);
+      expect(r.note, k).toMatch(/Not an invoice/);
+      expect(/The catalog has no cached-input rate/.test(r.note), k).toBe(esperado.cachedInputPer1k === undefined);
     }
   });
 
@@ -194,18 +195,17 @@ describe("2 · price_lookup: el último precio publicado del catálogo empaqueta
       expect(r.note, model).not.toMatch(/in force today|today's price/);
     }
     const h = HERRAMIENTAS.find((x) => x.name === "price_lookup")!;
-    expect(h.description).toContain(SIN_RETIRADAS);
-    expect(h.description).toMatch(/^Last published list price/);
-    expect(h.description).toContain("It may not be today's price.");
+    expect(h.description).toContain("the catalog does not track whether the provider still serves a model");
+    expect(h.description).toMatch(/^Looks up the last published list price that the UnTwice price catalog holds/);
+    expect(h.description).toContain("It may differ from the provider's price today");
     expect(JSON.stringify(h)).not.toMatch(/in force today/);
   });
 
-  it("los ejemplos de las descripciones son filas con precio, y ninguno es un modelo retirado o con fecha de apagado", async () => {
+  it("los ejemplos de la descripción son filas con precio, y ninguno es un modelo retirado o con fecha de apagado", async () => {
     const h = HERRAMIENTAS.find((x) => x.name === "price_lookup")!;
-    const enTexto = /as the provider writes it \(([^)]+)\)/.exec(h.description)![1]!.split(", ");
-    const enModelo = /vendor prefix \(([^)]+)\)/.exec(h.inputSchema.properties.model!.description)![1]!;
-    expect(enTexto).toHaveLength(3);
-    for (const model of [...enTexto, enModelo]) {
+    const ejemplos = /for example (\S+) or (\S+)\. /.exec(h.inputSchema.properties.model!.description)!.slice(1);
+    expect(ejemplos).toEqual(["claude-sonnet-5-5", "openai/gpt-6.2-sol"]);
+    for (const model of ejemplos) {
       const r = await precio({ model });
       expect(r.status, model).toBe("priced");
       expect(r.snapshot, model).toBeUndefined();
@@ -266,6 +266,8 @@ describe("2 · price_lookup: el último precio publicado del catálogo empaqueta
     ["gpt-5-chat-latest", "gpt-5"],
     ["claude-3-5-sonnet-latest", "claude-3-5-sonnet"],
     ["gemini-2.5-pro-preview-05-20", "gemini-2.5-pro"],
+    // También el de un modelo cuyo precio acabó: de un alias no consta nada.
+    ["gemini-3.5-flash-latest", "gemini-3.5-flash"],
     ["gpt-4.1-2025-04-14-preview", "gpt-4.1"],
   ])("⛔ %s no es una instantánea con fecha de calendario: sin precio, y se nombra la fila de %s", async (model, clave) => {
     const r = await sinPrecio(model);
@@ -343,7 +345,7 @@ describe("2 · price_lookup: el último precio publicado del catálogo empaqueta
   ])("⛔ %s el %s: unknown_that_day, sin un precio para ese día", async (model, date, motivo) => {
     const r = await elDia(model, date);
     expect(r.status).toBe("unknown_that_day");
-    expect(r.day).toBe(date);
+    expect(r.lookupDay).toBe(date);
     expect(r.usdPerMillionTokens).toBeUndefined();
     expect(r.inForce).toBeUndefined();
     expect(r.note).toMatch(motivo);
@@ -353,10 +355,41 @@ describe("2 · price_lookup: el último precio publicado del catálogo empaqueta
     expect(r.note).not.toMatch(/in force today/);
   });
 
+  const INFERIDA = "inferred: the day after the announced end of the promotional price; the provider does not state the date";
+
+  it("⛔ `fromBasis`: las fechas de inicio que el catálogo comenta como INFERIDAS, y ninguna más", async () => {
+    // El comentario pegado encima de cada fila de VIGENCIA_DE_FILA.
+    const fuente = readFileSync(join(RAIZ, "src/pricing/catalogo.ts"), "utf8");
+    const vigencias = /const VIGENCIA_DE_FILA[^=]*= \{\n([\s\S]*?)\n\};/.exec(fuente)![1]!;
+    const inferidas = [...vigencias.matchAll(/((?: {2}\/\/.*\n)+) {2}"([^"]+)": \{ vigenteDesde: "([\d-]+)"/g)].filter((m) => m[1]!.includes("INFERID")).map((m) => `${m[2]} ${m[3]}`);
+    expect(inferidas).toEqual(["gpt-5.6-sol 2026-12-01"]);
+    const vistas: string[] = [];
+    for (const k of Object.keys(CATALOGO)) {
+      const r = await elDia(k);
+      for (const f of [r.inForce, r.nextPrice]) if (f?.fromBasis !== undefined) vistas.push(`${k} ${f.from}`);
+    }
+    expect(vistas).toEqual(inferidas);
+    expect((await elDia("gpt-5.6-sol", "2026-12-05")).inForce).toEqual({ from: "2026-12-01", fromBasis: INFERIDA, lastDay: null });
+  });
+
+  it("⛔ `nextPrice`: el precio que el catálogo ya tiene detrás, con su fecha (gemini-3.8-flash el 2027-01-01)", async () => {
+    const enero = { from: "2027-01-01", lastDay: null, usdPerMillionTokens: { input: 1.5, output: 7.5, cachedInput: 0.15 } };
+    for (const [model, date] of [["gemini-3.8-flash", undefined], ["gemini-3.6-flash", undefined], ["gemini-2.5-pro", "2026-12-03"]] as const) {
+      const r = await elDia(model, date);
+      expect(r, model).toMatchObject({ status: "priced", usdPerMillionTokens: { input: 0.75 }, nextPrice: enero });
+      expect(r.note, model).toContain("A null date is one the catalog does not record.");
+    }
+    // Lo anunciado no tiene otro detrás, y una fila sin fechas tampoco, ni la frase de los `null`.
+    expect((await elDia("gemini-3.8-flash", "2027-01-01")).nextPrice).toBeUndefined();
+    const sinFechas = await elDia("gpt-4.1");
+    expect([sinFechas.inForce, sinFechas.nextPrice]).toEqual([undefined, undefined]);
+    expect(sinFechas.note).not.toContain("null date");
+  });
+
   it("unknown_that_day enseña los precios que el catálogo SÍ tiene con fecha, y `null` donde no la tiene", async () => {
     expect((await elDia("gpt-5.6-sol", "2026-11-15")).recordedPrices).toEqual([
       { from: null, lastDay: "2026-11-30", usdPerMillionTokens: { input: 4, output: 20, cachedInput: 0.4 } },
-      { from: "2026-12-01", lastDay: null, usdPerMillionTokens: { input: 5, output: 30, cachedInput: 0.5 } },
+      { from: "2026-12-01", fromBasis: INFERIDA, lastDay: null, usdPerMillionTokens: { input: 5, output: 30, cachedInput: 0.5 } },
     ]);
     expect((await elDia("gpt-4.1", "2026-11-15")).recordedPrices).toBeUndefined();
   });
@@ -366,7 +399,7 @@ describe("2 · price_lookup: el último precio publicado del catálogo empaqueta
     ["gpt-4.1", HOY, "priced", 2, undefined],
     ["gpt-4.1", "2026-12-15", "priced", 2, undefined],
     // Un tramo con inicio: desde su primer día.
-    ["gpt-5.6-sol", "2026-12-01", "priced", 5, { from: "2026-12-01", lastDay: null }],
+    ["gpt-5.6-sol", "2026-12-01", "priced", 5, { from: "2026-12-01", fromBasis: expect.stringMatching(/^inferred: /), lastDay: null }],
     // Un tramo con fin: hasta su último día, también los que aún no han llegado.
     ["gemini-3.8-flash", "2026-12-31", "priced", 0.75, { from: null, lastDay: "2026-12-31" }],
     ["gemini-2.5-pro", "2026-12-03", "priced", 0.75, { from: "2026-12-01", lastDay: "2026-12-31" }],
@@ -380,16 +413,16 @@ describe("2 · price_lookup: el último precio publicado del catálogo empaqueta
     expect(r.usdPerMillionTokens.output).toBe(porMillon(listPrice(model, Date.parse(`${date}T12:00:00Z`))!.outputPer1k));
     expect(r.inForce).toEqual(inForce);
     if (status === "announced") expect(r.note).toMatch(/^Not in force yet: announced from 2027-01-01, with no end date, so it can change/);
-    else expect(r.note).toMatch(/^Last published list price on record in the catalog/);
+    else expect(r.note).toMatch(/^Last published list price on record in the UnTwice price catalog/);
   });
 
   it("pasado el 1 de enero, lo anunciado es el último precio; el de diciembre, el de aquel día", async () => {
     const enero = servidor({ ahora: () => Date.parse("2027-01-10T09:00:00Z") }).s;
     const antes = (await llamar(enero, "price_lookup", { model: "gemini-3.8-flash", date: "2026-12-20" })).r.result.structuredContent as Respuesta;
     expect(antes).toMatchObject({ status: "priced", usdPerMillionTokens: { input: 0.75 } });
-    expect(antes.note).toMatch(/^List price for that day, from the catalog/);
+    expect(antes.note).toMatch(/^List price for that day, from the UnTwice price catalog/);
     const r = (await llamar(enero, "price_lookup", { model: "gemini-3.8-flash" })).r.result.structuredContent as Respuesta;
-    expect(r).toMatchObject({ status: "priced", day: "2027-01-10", usdPerMillionTokens: { input: 1.5 }, inForce: { from: "2027-01-01", lastDay: null } });
+    expect(r).toMatchObject({ status: "priced", lookupDay: "2027-01-10", usdPerMillionTokens: { input: 1.5 }, inForce: { from: "2027-01-01", lastDay: null } });
   });
 
   it("⛔ para TODA clave y cualquier día: un precio solo si las fechas del catálogo lo respaldan por los dos lados", () => {
@@ -414,25 +447,39 @@ describe("2 · price_lookup: el último precio publicado del catálogo empaqueta
   it("el precio por longitud de prompt: el tramo largo solo por encima del umbral, como listPrice", async () => {
     const clave = Object.keys(CATALOGO).find((k) => tramoPorLongitud(k) !== undefined)!;
     const umbral = tramoPorLongitud(clave)!.masDeTokens;
-    for (const promptTokens of [0, umbral, umbral + 1, 10_000_000]) {
-      const r = await precio({ model: clave, promptTokens });
+    const largo = listPrice(clave, ahora, umbral + 1)!;
+    const usdLargo = { input: porMillon(largo.inputPer1k), output: porMillon(largo.outputPer1k), cachedInput: porMillon(largo.cachedInputPer1k!) };
+    for (const promptTokens of [undefined, 0, umbral, umbral + 1, 10_000_000]) {
+      const r = await precio({ model: clave, ...(promptTokens === undefined ? {} : { promptTokens }) });
       expect(r.usdPerMillionTokens.input, String(promptTokens)).toBe(porMillon(listPrice(clave, ahora, promptTokens)!.inputPer1k));
-      expect(r.promptLengthTier).toEqual({ overTokens: umbral, promptTokens, applied: promptTokens > umbral });
+      // El precio largo va siempre dentro, se haya aplicado o no.
+      expect(r.longPromptPrice).toEqual({ appliesOverPromptTokens: umbral, applied: (promptTokens ?? 0) > umbral, usdPerMillionTokens: usdLargo });
+      expect(r.promptTokens).toBe(promptTokens);
+      expect(r.note).toContain("its applied field says whether usdPerMillionTokens is already that rate");
+      expect(r.note).not.toContain("nor any higher rate");
     }
-    expect((await precio({ model: "gpt-4.1" })).promptLengthTier).toBeUndefined();
+    expect((await precio({ model: "gpt-4.1" })).longPromptPrice).toBeUndefined();
+  });
+
+  it("⛔ claude-haiku-5-5 sin promptTokens ya dice lo que cuesta por encima de 100.000 tokens", async () => {
+    expect(await precio({ model: "claude-haiku-5-5" })).toMatchObject({
+      usdPerMillionTokens: { input: 0.1, output: 0.5 },
+      longPromptPrice: { appliesOverPromptTokens: 100_000, applied: false, usdPerMillionTokens: { input: 0.5, output: 2.5 } },
+    });
   });
 
   it("⛔ promptTokens en un modelo sin tramo largo en el catálogo: el mismo precio, y `longPromptRate` lo dice", async () => {
     // gpt-5.4 cuesta más por encima de 272.000 tokens, y el catálogo no lo tiene.
     const con = await precio({ model: "gpt-5.4", promptTokens: 500_000 });
     const sin = await precio({ model: "gpt-5.4" });
-    expect(con.longPromptRate).toBe("unknown to this catalog: promptTokens did not change this price");
+    expect(con.longPromptRate).toBe("not in this catalog: promptTokens did not change the price shown, and the provider may charge more for long prompts");
+    expect(con.note).toContain("nor any higher rate the provider may charge for long prompts.");
     expect(con.usdPerMillionTokens).toEqual(sin.usdPerMillionTokens);
     expect(sin.longPromptRate).toBeUndefined();
     for (const k of Object.keys(CATALOGO)) {
       const r = await precio({ model: k, promptTokens: 1 });
       // Siempre uno de los dos, y nunca los dos: la pregunta tiene respuesta.
-      expect([r.longPromptRate !== undefined, r.promptLengthTier !== undefined], k).toEqual(tramoPorLongitud(k) === undefined ? [true, false] : [false, true]);
+      expect([r.longPromptRate !== undefined, r.longPromptPrice !== undefined], k).toEqual(tramoPorLongitud(k) === undefined ? [true, false] : [false, true]);
     }
   });
 
@@ -443,19 +490,21 @@ describe("2 · price_lookup: el último precio publicado del catálogo empaqueta
     expect(listPrice("gemini-3.5-flash", ahora)).toBeUndefined();
   });
 
-  it("un id que no está: not_in_catalog con hasta 10 parecidos, todos filas del catálogo", async () => {
+  it("un id que no está: not_in_catalog con hasta 10 parecidos, todos claves del catálogo", async () => {
     const r = await precio({ model: "gpt-4.7" });
     expect(r.status).toBe("not_in_catalog");
     expect(r.catalogKey).toBeUndefined();
     expect(r.similar.length).toBeGreaterThan(0);
     expect(r.similar.length).toBeLessThanOrEqual(MAX_PARECIDOS);
-    for (const k of r.similar) expect(Object.keys(CATALOGO)).toContain(k);
+    for (const k of r.similar) expect([...Object.keys(CATALOGO), ...clavesRetiradas()]).toContain(k);
     expect(r.similar).toContain("gpt-4.1");
     // Las mayúsculas cuentan (el gateway tampoco lo tarifaría), pero el parecido lo encuentra.
     const may = await precio({ model: "GPT-4.1" });
     expect(may.status).toBe("not_in_catalog");
     expect(may.similar[0]).toBe("gpt-4.1");
-    expect(modelosParecidos("zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz")).toEqual([]);
+    for (const x of ["zz", "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"]) expect(modelosParecidos(x), x).toEqual([]);
+    // Uno mal escrito de un modelo sin precio lleva a su clave, que dice desde cuándo no lo tiene.
+    expect(modelosParecidos("gemini-3.5-flsh")).toContain("gemini-3.5-flash");
   });
 
   it("⛔ nunca lee BVSALA_PRICES_FILE: el id que el fichero tarifa sigue fuera del catálogo", async () => {
