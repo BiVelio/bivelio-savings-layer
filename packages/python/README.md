@@ -71,7 +71,7 @@ The Python API, its examples and its requirements are in
 </p>
 
 <p align="center">
-  <em>Cut your AI bill — and see exactly why, measured on the same meter your provider bills you with.</em>
+  <em>Reuse the answers you already paid for, with a receipt for each call.</em>
 </p>
 
 <p align="center">
@@ -87,6 +87,34 @@ app, the TypeScript SDK serves repeated calls from its cache instead of paying f
 again; in front of a coding agent, the local gateway measures by default. Every saving is
 reported request by request, valued with your provider's own usage counter at
 versioned list prices.
+
+Try it with no key and no spend:
+
+```ts
+// demo.mjs: npm i @bivelio/savings-layer gpt-tokenizer && node demo.mjs
+import { createSavingsLayer, MockProvider } from "@bivelio/savings-layer";
+
+const provider = new MockProvider({ answer: "8" }); // a stand-in LLM: no key, no network
+const layer = createSavingsLayer({ provider });
+const ask = () =>
+  layer.generate({
+    model: "openai/gpt-4o-mini",
+    messages: [{ role: "user", content: "How many legs does a spider have?" }],
+  });
+
+await ask(); // call 1 reaches the provider
+const { text, report } = await ask(); // call 2, identical
+console.log(text); // 8
+console.log(report.calls.avoidedLlm); // 1: served from the cache, provider not called
+console.log(report.cost.basis); // "estimated": the mock's usage counter is simulated
+```
+
+UnTwice saves mainly on repeats: the TypeScript SDK answers an exact repeat from a cache in
+your own process (in memory, 24 h by default) without calling your provider. Some repeats
+skip that cache, for example: a `temperature` above 0.3 with no `seed`, freshness wording
+("today") with no `context.freshnessBucket`, personal wording ("my") with no
+`context.sessionId`, or a tool marked `risk: "write"` on offer. The local gateway and the
+Python client measure; they do not cache.
 
 ```shell
 npm i @bivelio/savings-layer         # the SDK, in your TypeScript/JavaScript app
@@ -148,9 +176,9 @@ local gateway measures by default: it has no cache, and it shares one answer bet
 identical requests in flight only if you switch on coalescing. The Python package measures
 through the gateway; it saves nothing by itself. A long, stable system prompt on Anthropic
 is billed at the cached rate.
-Requests that are all different, a high `temperature`, questions with freshness words
-("today", "price"), or personal wording ("my") without a `context.sessionId` are never
-answered from the cache: about 0 % by default (the Anthropic case above costs more).
+Requests that are all different, a `temperature` above 0.3 with no `seed`, freshness words
+("today", "price") with no `context.freshnessBucket`, or personal wording ("my") without a
+`context.sessionId` are never answered from the cache: about 0 % by default (the Anthropic case above costs more).
 The wording checks are word lists, and can miss some.
 
 Every saving is split into four ledgers

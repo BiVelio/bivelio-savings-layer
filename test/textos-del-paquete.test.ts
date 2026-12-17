@@ -118,7 +118,7 @@ describe("m17 · una sola frase sobre qué palancas van encendidas, igual en tod
         "is not streamed) and, on Anthropic, where your system prompt is long and stable; traffic that never repeats " +
         "saves about 0 % by default. One exception costs more:",
     );
-    expect(readme).toMatch(/a high `temperature`, questions with freshness words \("today", "price"\), or personal wording \("my"\) without a `context\.sessionId`/);
+    expect(readme).toMatch(/a `temperature` above 0\.3 with no `seed`, freshness words\s+\("today", "price"\) with no `context\.freshnessBucket`, or personal wording \("my"\) without a\s+`context\.sessionId`/);
   });
 });
 
