@@ -116,7 +116,10 @@ export const FRASE_CLAVE_DE_SERVICIO_Y_PALANCAS =
  *    panel): 72 h sin respuesta confirmada → `LicenseError` `stale` en cada
  *    llamada, hasta que vuelva a contestar o se quite la clave
  *    (src/pipeline/create.ts `DEFAULT_MAX_STALENESS_SECONDS`; el test compara
- *    la cifra con esa constante). Vale también para la clave gratuita Measure.
+ *    la cifra con esa constante). Vale también para la clave gratuita Measure
+ *    PUESTA como `licenseKey`; por eso dice «a license key» (17-12-2026): con
+ *    solo la clave de servicio, que es la receta del plan Measure, no hay parada
+ *    (test/clave-gratis-sin-parada.test.ts).
  *  · el gateway con `BIVELIO_SERVICE_KEY`: necesita el servidor para ARRANCAR
  *    (o un `BIVELIO_LICENSE_KEY` válido de respaldo); ya en marcha no tiene
  *    límite de 72 h (gateway/license.ts, SECURITY.md).
@@ -124,10 +127,10 @@ export const FRASE_CLAVE_DE_SERVICIO_Y_PALANCAS =
  * Sin clave no hay ninguna de las dos.
  */
 export const FRASE_DEPENDENCIA_SDK =
-  "One dependency comes with a key, the free Measure key included: with `licenseServerUrl` set (as in the recipe " +
-  "your dashboard and `init` print), a layer that goes 72 hours without an answer from savings.bivelio.com fails " +
-  "closed with `LicenseError` on every call until it gets one or you remove the key. With no key there is no such " +
-  "dependency.";
+  "One dependency comes with a license key, the free Measure key included: with `licenseServerUrl` set (as in the " +
+  "recipe your dashboard and `init` print), a layer that goes 72 hours without an answer from savings.bivelio.com " +
+  "fails closed with `LicenseError` on every call until it gets one or you remove the key. With no license key, as " +
+  "on the free Measure plan, there is no such dependency.";
 
 /** La del gateway (`bvsala`): el arranque, no las 72 h. */
 export const FRASE_DEPENDENCIA_GATEWAY =

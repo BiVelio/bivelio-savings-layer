@@ -314,6 +314,17 @@ describe("hallazgo 42 · una sola receta para conectar el SDK a la nube: la del 
     expect(crudo).not.toContain("//   // licenseKey");
     expect(crudo).not.toMatch(/^ {2}\/\/ {3}serviceAccountKey: process\.env\.BIVELIO_SERVICE_KEY,$/m);
     expect(readme).toContain("One recipe, the same one your dashboard and `npx @bivelio/savings-layer init` print");
+    // 17-12-2026 · lo que imprime el panel para Measure no lleva `licenseKey`: el
+    // comentario de las dos recetas lo dice, y el paso de Measure a pago ya no da por
+    // hecho que la capa arrancó con la Measure en `licenseKey`.
+    const comentario = "// UnTwice Cloud (optional) — the lines your dashboard and `init` print (the free Measure plan leaves out licenseKey):";
+    expect(crudo.split(comentario).length - 1).toBe(2);
+    expect(crudo).not.toContain("the same three lines your dashboard");
+    expect(readme).not.toContain("the two keys in the environment");
+    expect(readme).toContain(
+      "When you move from Measure to a paid plan, usage keeps reaching your dashboard through `serviceAccountKey`; add `licenseKey` with your paid license and it renews by itself, without a restart.",
+    );
+    expect(readme).not.toContain("picks up the new license");
   });
 });
 
@@ -488,7 +499,11 @@ describe("verificación final 1.2.4 · la clave trae una dependencia, y se dice"
     expect(FRASE_DEPENDENCIA_SDK).toContain("`licenseServerUrl`");
     expect(FRASE_DEPENDENCIA_SDK).toContain("`LicenseError`");
     expect(FRASE_DEPENDENCIA_SDK).toContain("the free Measure key included");
-    expect(FRASE_DEPENDENCIA_SDK).toContain("With no key there is no such dependency.");
+    // 17-12-2026 · «a LICENSE key»: con solo la clave de servicio (la receta del plan
+    // gratis) no hay parada a las 72 h (test/clave-gratis-sin-parada.test.ts), e
+    // `init` la imprime justo detrás de «Leave it unset on the free Measure plan».
+    expect(FRASE_DEPENDENCIA_SDK).toMatch(/^One dependency comes with a license key, /);
+    expect(FRASE_DEPENDENCIA_SDK).toContain("With no license key, as on the free Measure plan, there is no such dependency.");
     expect(FRASE_DEPENDENCIA_GATEWAY).toContain("With no key there is no such dependency.");
   });
 
@@ -687,8 +702,10 @@ describe("auditoría de lo gratis · los bloques que se pegan arrancan sin clave
 
   it("las líneas comentadas siguen ahí y dicen que son OPCIONALES", () => {
     const crudo = leer("README.md");
-    expect(crudo).toContain("# export BIVELIO_LICENSE_KEY=…   # OPTIONAL: a key that IS set but invalid still fails closed");
-    expect(crudo).toContain("# export BIVELIO_SERVICE_KEY=…   # OPTIONAL: usage to your dashboard + license auto-renewal");
+    // 17-12-2026 · el plan gratis (Measure) pone solo la clave de servicio: sin clave de
+    // licencia no hay parada a las 72 h (test/clave-gratis-sin-parada.test.ts).
+    expect(crudo).toContain("# export BIVELIO_LICENSE_KEY=…   # OPTIONAL, paid plans only: a key that IS set but invalid still fails closed");
+    expect(crudo).toContain("# export BIVELIO_SERVICE_KEY=…   # OPTIONAL: usage to your dashboard; on the free Measure plan, the only key you set");
     for (const g of ["README.md", "claude-code.md", "codex.md", "kilo.md", "qwen-code.md", "goose.md", "opencode.md"]) {
       expect(leer(`docs/terminales/${g}`), g).toMatch(/^# export BIVELIO_SERVICE_KEY=bvk_… +# OPTIONAL: only adds the cloud dashboard; uncomment it with your real key/m);
     }

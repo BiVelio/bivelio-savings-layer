@@ -5,6 +5,8 @@ import { useState } from "react";
 
 import { Spinner } from "@/vendor/affectui/spinner-clean";
 
+import type { EstadoMedir } from "../medir";
+import { pistaDeLaClave } from "../pista-de-la-clave";
 import { CopyButton } from "./CopyButton";
 
 type State = "idle" | "loading" | "done" | "error";
@@ -21,21 +23,23 @@ export function TrialKeyButton({
   monthly,
   yearly,
   oferta = null,
+  medir,
 }: {
   monthly: string;
   yearly: string;
   /** La oferta Black Friday en curso (Pro, ya formateada en el servidor); `null` fuera de plazo. */
   oferta?: { monthly: string; yearly: string; meses: number } | null;
+  /** El plan de la organización visto por el panel (`ctx.medir`): decide la pista con `pistaDeLaClave`. */
+  medir?: EstadoMedir;
 }) {
   const t = useTranslations("dashboard");
   const locale = useLocale();
   const [state, setState] = useState<State>("idle");
   const [token, setToken] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
-  // ¿La licencia vigente es la gratuita Measure? /api/license/current entrega la
-  // más nueva sin revocar, también la de Measure, y a esa NO se le dice que se
-  // pegue en `licenseKey` (ver WRAP_MEDIR en InstallLicensePanel.tsx).
-  const [esMeasure, setEsMeasure] = useState(false);
+  // El plan de la licencia entregada (`measure`, `pro`…): con `medir` decide la
+  // pista que va debajo (ver `pistaDeLaClave`).
+  const [planDeLaClave, setPlanDeLaClave] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
 
   async function getKey() {
@@ -53,7 +57,7 @@ export function TrialKeyButton({
         if (json.token) {
           setToken(json.token);
           setExpiresAt(json.expiresAt ?? "");
-          setEsMeasure(json.plan === "measure");
+          setPlanDeLaClave(json.plan ?? null);
           setState("done");
           return;
         }
@@ -106,7 +110,7 @@ export function TrialKeyButton({
           <CopyButton text={token} />
         </div>
         <p className="ck-note keyreveal-n">
-          {esMeasure
+          {pistaDeLaClave(planDeLaClave, medir) === "measure"
             ? t("measurePlan.keyHint")
             : t.rich("trialKeyButton.pasteHint", {
                 code: () => <code>createSavingsLayer({"{ licenseKey }"})</code>,

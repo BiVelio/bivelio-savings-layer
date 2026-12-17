@@ -162,8 +162,10 @@ describe("Measure con la 1.2.5: ahorra, y las versiones anteriores solo observan
       expect(es[k], k).not.toMatch(/sombra/i);
     }
     expect(en["pricingPage.cards.medir.unit"]).toBe("The free cloud plan, for small teams.");
+    // 17-12-2026 · «with a Measure key»: la receta del panel para Measure no lleva clave
+    // de licencia, y sin ella, desde la 1.0.0, la capa corre en modo comunitario y ahorra.
     expect(en["pricingPage.cards.medir.summary"]).toBe(
-      "The dashboard with what you really save, and exactly the same levers as with no key. Saves with @bivelio/savings-layer {saves} or later; older versions only observe.",
+      "The dashboard with what you really save, and exactly the same levers as with no key. Saves with @bivelio/savings-layer {saves} or later; older versions only observe with a Measure key.",
     );
     // Las condiciones sí nombran la sombra: es lo que hacen las versiones anteriores.
     expect(en["pricingPage.plans.medir.body"]).toContain("only observe with a Measure key: shadow mode");
@@ -217,8 +219,9 @@ describe("revisión de #610: el panel y «cómo funciona» dicen lo que hace Mea
   }
 
   it("en/es: el texto exacto del cierre en el panel", () => {
-    expect(cargar("en")["dashboard.measurePlan.body"]).toMatch(/ It saves with @bivelio\/savings-layer \{saves\} or later; older versions only observe\.$/);
-    expect(cargar("es")["dashboard.measurePlan.body"]).toMatch(/ Ahorra con @bivelio\/savings-layer \{saves\} o posterior; las versiones anteriores solo observan\.$/);
+    // 17-12-2026 · lo que solo observa es una versión anterior CON una clave de Measure.
+    expect(cargar("en")["dashboard.measurePlan.body"]).toMatch(/ It saves with @bivelio\/savings-layer \{saves\} or later; older versions only observe with a Measure key\.$/);
+    expect(cargar("es")["dashboard.measurePlan.body"]).toMatch(/ Ahorra con @bivelio\/savings-layer \{saves\} o posterior; las versiones anteriores solo observan con una clave de Measure\.$/);
   });
 
   it("/how-it-works: la tarjeta «antes de instalar», que nombra Measure, ya no lleva la insignia «modo sombra»", () => {

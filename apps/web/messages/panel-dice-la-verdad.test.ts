@@ -67,6 +67,7 @@ const TODAS_ENCENDIDAS: Record<(typeof LOCALES)[number], RegExp> = {
 const CLAVES = [
   "dashboard.accountPlanStrip.planBody",
   "dashboard.installLicensePanel.step1",
+  "dashboard.installLicensePanel.step1Free",
   "dashboard.installLicensePanel.modeLocalBody",
   "dashboard.measurePlan.keyLabel",
   "dashboard.measurePlan.card.empty",
@@ -97,14 +98,17 @@ describe("el panel no promete lo que no hay", () => {
     for (const p of ["{monthly}", "{yearly}", "{teamMonthly}", "{included}"]) {
       expect(t["dashboard.accountPlanStrip.planBody"], p).toContain(p);
     }
-    expect(t["dashboard.installLicensePanel.step1"]).toMatch(/^<b>1 · .+<\/b>/);
-    expect(t["dashboard.installLicensePanel.step1"]).toContain("<code>licenseKey</code>");
+    // El paso 1 de quien no paga (17-12-2026) es el mismo, con su propio cierre.
+    for (const k of ["dashboard.installLicensePanel.step1", "dashboard.installLicensePanel.step1Free"]) {
+      expect(t[k], k).toMatch(/^<b>1 · .+<\/b>/);
+      expect(t[k], k).toContain("<code>licenseKey</code>");
+    }
   });
 
   it("en · las frases honestas, tal cual", () => {
     const en = cargar("en");
     expect(en["dashboard.accountPlanStrip.planBody"]).toContain("team dashboard, shared measurement, seats and licences");
-    for (const k of ["dashboard.installLicensePanel.step1", "dashboard.installLicensePanel.modeLocalBody"]) {
+    for (const k of ["dashboard.installLicensePanel.step1", "dashboard.installLicensePanel.step1Free", "dashboard.installLicensePanel.modeLocalBody"]) {
       expect(en[k], k).toContain("every lever included and free");
       expect(en[k], k).toContain(
         // La lista entera, la del README de la 1.2.4: también la serialización compacta.

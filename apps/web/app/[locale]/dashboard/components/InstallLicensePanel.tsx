@@ -340,9 +340,11 @@ export async function InstallLicensePanel({ ctx }: { ctx: OrgContext }) {
           </Notice>
         )}
         <div className="ins-card">
-          {/* 1 · license key (unlocks the fail-closed SDK) */}
+          {/* 1 · license key (unlocks the fail-closed SDK). Sin plan de pago, la
+              variante que dice que su código no lleva clave de licencia: la de pago
+              acaba en «Passed as licenseKey», junto al botón de Measure. */}
           <p className="ck-note ins-step">
-            {t.rich("installLicensePanel.step1", {
+            {t.rich(sinLicencia ? "installLicensePanel.step1Free" : "installLicensePanel.step1", {
               b: (chunks) => <b>{chunks}</b>,
               code: (chunks) => <code>{chunks}</code>,
             })}
@@ -351,6 +353,7 @@ export async function InstallLicensePanel({ ctx }: { ctx: OrgContext }) {
             monthly={precioMensual}
             yearly={precioAnual}
             oferta={oferta ? { monthly: oferta.pro.mensual, yearly: oferta.pro.anual, meses: oferta.meses } : null}
+            medir={ctx.medir}
           />
 
           {/* La alternativa gratuita y sin tarjeta: la licencia Medir (ahorra igual que sin clave).
@@ -413,6 +416,15 @@ export async function InstallLicensePanel({ ctx }: { ctx: OrgContext }) {
         <p className="ck-note">
           {t.rich("installLicensePanel.initNote", { code: (chunks) => <code>{chunks}</code> })}
         </p>
+        {/* MIENTRAS NO SALGA VERSIÓN NUEVA (17-12-2026): el `init` publicado (1.2.11)
+            sigue diciendo «set BIVELIO_LICENSE_KEY and BIVELIO_SERVICE_KEY». Su
+            código lee las dos del entorno, así que quien no paga solo tiene que no
+            poner la de licencia: se le dice aquí, junto al comando. */}
+        {sinLicencia ? (
+          <p className="ck-note">
+            {t.rich("installLicensePanel.initNoteFree", { code: (chunks) => <code>{chunks}</code> })}
+          </p>
+        ) : null}
 
         {/* La alternativa: instalar (npm público, sin token) y cablear a mano. */}
         <p className="ck-note ins-step">
