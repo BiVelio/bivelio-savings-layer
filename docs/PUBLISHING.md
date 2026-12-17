@@ -29,7 +29,9 @@ there with `EOTP`, because the token required a second factor that CI cannot pro
 other two (v0.2.0) failed earlier, in Tests and Typecheck (`gh run list --workflow
 publish.yml`, checked 2026-09-27).
 
-To release: bump `version` in `package.json`, merge, and cut a GitHub Release `vX.Y.Z`
+To release: bump `version` in `package.json`, `BV_SALA_VERSION` in `src/version.ts`, the
+first numbered heading of `CHANGELOG.md` and both `version` fields of `server.json` (the
+tests fail if one is left behind), merge, and cut a GitHub Release `vX.Y.Z`
 **on the commit the live bench certified**. `publicar` only runs when the last complete
 live run of `banco-semanal.yml` on `main` is green, at most 8 days old and for that same
 commit (`docs/BANCO-SEMANAL.md`, "La puerta de publicación"); a Release cut before it leaves `verificar` green and
@@ -81,7 +83,8 @@ Every action in the three publishing workflows (`publish.yml`, `publish-pypi.yml
 `test/cadena-de-suministro.test.ts` fails if one goes back to a tag. They do not update
 themselves. To move one, take the commit of the new version with
 `gh api repos/<owner>/<action>/commits/<tag> --jq .sha` (it resolves annotated tags) and
-change the SHA and the comment together, in the three files.
+change the SHA and the comment together, in the three files. `publish-mcp.yml` uses the
+same `actions/checkout` commit as `publish.yml` (`test/registro-mcp.test.ts`).
 
 ### One-time setup on npmjs.com (owner) — required before the next Release
 
@@ -148,6 +151,61 @@ from CI instead:
    checks the tag exists, removes it, and fails unless the registry stops serving it.
 
 It needs npm >= 11.21.0 (or >= 12.2.0); the workflow installs 11.21.1.
+
+### The MCP registry entry (`publish-mcp.yml`, `estado-mcp.yml`)
+
+`server.json` is the entry of the local MCP server (`bvsala mcp`) in the official MCP
+registry, as `com.untwice.mcp/untwice`. `publish-mcp.yml` publishes it when a `publish`
+run started by a Release finishes green. Its first job needs no credential: it checks that
+`server.json` matches `package.json`, that npm already serves that version **with the same
+`mcpName`** (a version published without it can never have an entry) and that the entry is
+valid. Only then does the second job ask the owner for approval, log in and publish.
+Prereleases (`1.2.13-rc.1`) are skipped. To run it again on the current `main`:
+
+```bash
+gh workflow run publish-mcp.yml --repo BiVelio/bivelio-savings-layer --ref main
+```
+
+Running it twice is safe: an identical active entry is accepted as already published.
+
+A published version cannot be edited or removed, only marked. `estado-mcp.yml` marks one
+version as `deprecated` (still listed, with the message) or `deleted` (no longer listed;
+its data does not disappear completely), and `active` undoes it. The message is public:
+
+```bash
+gh workflow run estado-mcp.yml --repo BiVelio/bivelio-savings-layer --ref main \
+  -f version=X.Y.Z -f estado=deprecated -f mensaje="Use X.Y.W"
+```
+
+**One-time setup (owner)**, before the first run:
+
+1. Create an Ed25519 key pair on the owner's machine. The private key is never stored in
+   the repository.
+2. Add a TXT record at the root, `untwice.com` (name `@`), with the public key:
+   `v=MCPv1; k=ed25519; p=<public key in base64>`. It sits next to the `v=spf1 -all`
+   record, which stays as it is. It does not go at `mcp.untwice.com`: that name is for the
+   CNAME of the remote MCP server, and a CNAME cannot share its name with a TXT.
+3. Create the environment `mcp-registry`: the owner as required reviewer, and `main` as
+   the only deployment branch, with *Allow administrators to bypass configured protection
+   rules* off, and *Prevent self-review* off (the owner approves runs started by their own
+   Release). If the environment does not exist, GitHub creates it on the first run **with
+   no rules**.
+4. Store the private key (64 hexadecimal characters, not the PEM file) as the secret
+   `MCP_PRIVATE_KEY` **of that environment**, not of the repository.
+
+Whoever holds the private key can publish and mark entries under `com.untwice/*` and
+`com.untwice.*`, including a new version of ours that points to another npm package. If
+anyone else has seen it, delete the old TXT first, then look for entries that are not ours
+in https://registry.modelcontextprotocol.io/v0.1/servers?search=com.untwice, and then
+create the new pair, its TXT and the secret. `estado-mcp.yml` then retires any version of
+our entry, prereleases included; an entry under another `com.untwice` name is retired from
+the owner's machine with `mcp-publisher status --status deleted`. For a routine change, add the new TXT and
+update the secret before deleting the old TXT.
+
+`mcp-publisher` is pinned by version and SHA-256 in both files. To move it, take the
+digest of `mcp-publisher_linux_amd64.tar.gz` in the new release, and before trusting it
+verify the Sigstore bundle published next to it (`cosign verify-blob`, as in
+https://modelcontextprotocol.io/registry/github-actions, checked 2026-12-17).
 
 ### Versions npm 11 refuses without `--tag`
 
