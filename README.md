@@ -724,7 +724,7 @@ import { openai } from "@ai-sdk/openai";
 import { savingsMiddleware, getSavingsReport } from "@bivelio/savings-layer/ai-sdk";
 
 const savings = savingsMiddleware({
-  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: cloud)
+  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (paid plans only)
   licenseServerUrl: "https://savings.bivelio.com",
   serviceAccountKey: process.env.BIVELIO_SERVICE_KEY,
   readOnlyTools: ["get_weather"],
@@ -751,7 +751,7 @@ import { Agent } from "@mastra/core/agent";
 import { savingsProcessor } from "@bivelio/savings-layer/mastra";
 
 const bivelio = savingsProcessor({
-  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: cloud)
+  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (paid plans only)
   licenseServerUrl: "https://savings.bivelio.com",
   serviceAccountKey: process.env.BIVELIO_SERVICE_KEY,
   onReport: (r) => console.log(r.cost.basis),
@@ -783,7 +783,7 @@ import { createAgent } from "langchain";
 import { savingsAgentMiddleware, getSavingsReportFromMessage } from "@bivelio/savings-layer/langchain";
 
 const agentSavings = savingsAgentMiddleware({
-  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: cloud)
+  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (paid plans only)
   licenseServerUrl: "https://savings.bivelio.com",
   serviceAccountKey: process.env.BIVELIO_SERVICE_KEY,
 });
@@ -806,7 +806,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { anthropicSavings } from "@bivelio/savings-layer/anthropic-sdk";
 
 const claudeSavings = anthropicSavings({
-  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (optional: cloud)
+  // licenseKey: process.env.BIVELIO_LICENSE_KEY,   (paid plans only)
   licenseServerUrl: "https://savings.bivelio.com",
   serviceAccountKey: process.env.BIVELIO_SERVICE_KEY,
 });
