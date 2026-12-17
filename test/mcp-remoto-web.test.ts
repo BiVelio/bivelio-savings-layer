@@ -4,18 +4,15 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { GUIAS_DE_TERMINAL, SIN_FILA_PROPIA as SIN_FILA_WEB, TRAMOS } from "../apps/web/lib/mcp/datos.generado.js";
-import { VERSION_DEL_PAQUETE_EN_NPM } from "../apps/web/lib/mcp/herramientas.js";
-import {
-  claveDeCatalogo as claveWeb,
-  precioDeCatalogo as precioWeb,
-  sinPrecioDeCatalogo as sinPrecioWeb,
-} from "../apps/web/lib/mcp/precios.js";
+import { VERSION_DEL_PAQUETE_EN_NPM, textoParaEmpezar } from "../apps/web/lib/mcp/herramientas.js";
+import { clavePropia as claveWeb, precioPropio as precioWeb, sinPrecioPropio as sinPrecioWeb } from "../apps/web/lib/mcp/precios.js";
+import { FRASE_DEPENDENCIA_GATEWAY } from "../gateway/textos-publicos.js";
 import { DESTINO, modulo } from "../scripts/mcp-remoto-datos.js";
 import {
   PRECIOS_AL_DIA,
   SIN_FILA_PROPIA,
   claveDeCatalogo,
-  precioDeLista,
+  precioDeListaPropio,
   sinPrecioDeCatalogo,
   tramoPorLongitud,
 } from "../src/pricing/catalogo.js";
@@ -30,17 +27,18 @@ import {
  *
  *  1. el módulo generado es BYTE A BYTE lo que genera hoy
  *     scripts/mcp-remoto-datos.ts desde src/ y docs/;
- *  2. el emparejador da, id a id y día a día, lo mismo que `precioDeLista`
- *     (sin fichero del usuario), `claveDeCatalogo` y `sinPrecioDeCatalogo`;
+ *  2. el emparejador da, id a id y día a día, lo mismo que `precioDeListaPropio`
+ *     (la fila propia del modelo, nunca la de un pariente) y, en los ids con
+ *     fila propia, lo mismo que `claveDeCatalogo` y `sinPrecioDeCatalogo`;
  *  3. la versión de npm que nombra el conector existe (está en el CHANGELOG y
- *     no pasa de package.json), y ninguna guía nombra una más nueva.
+ *     no pasa de package.json), y ninguna guía nombra una más nueva;
+ *  4. `get_started` cuenta la dependencia de arranque con las palabras del paquete.
  */
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 
 beforeAll(() => {
-  // `precioDeLista` mira el fichero de precios del usuario si la variable está
-  // puesta; el conector nunca. Sin ella, los dos comparan solo el catálogo.
+  // Ni un fichero de precios del usuario: los dos lados comparan solo el catálogo.
   vi.stubEnv("BVSALA_PRICES_FILE", "");
 });
 afterAll(() => {
@@ -94,8 +92,20 @@ describe("2 · el emparejador de la web dice lo mismo que el del paquete", () =>
     }
   }
 
-  it("la clave de cada id", () => {
-    for (const id of ids) expect(claveWeb(id), id).toBe(claveDeCatalogo(id));
+  it("la clave de cada id: la del paquete, o ninguna si la heredaría de un pariente", () => {
+    let propias = 0;
+    for (const id of ids) {
+      const clave = claveWeb(id);
+      if (clave === undefined) continue;
+      propias++;
+      expect(clave, id).toBe(claveDeCatalogo(id));
+    }
+    expect(propias).toBeGreaterThanOrEqual(5 * Object.keys(TRAMOS).length);
+    for (const k of Object.keys(TRAMOS)) {
+      for (const id of [k, `openai/${k}`, `${k}-2026-01-01`, `${k}-20260101`]) expect(claveWeb(id), id).toBe(k);
+      // Salvo que el catálogo tenga esa clave tal cual (gemini-3-flash-preview).
+      for (const id of [`${k}-latest`, `${k}-chat-latest`, `${k}-preview`, `${k}-preview-05-20`, `${k}-exp`]) expect(claveWeb(id), id).toBe(id in TRAMOS ? id : undefined);
+    }
   });
 
   it("el precio de cada id en cada día, con y sin prompt largo", () => {
@@ -104,7 +114,7 @@ describe("2 · el emparejador de la web dice lo mismo que el del paquete", () =>
       for (const dia of dias) {
         const t = Date.parse(`${dia}T12:00:00Z`);
         for (const tokens of [undefined, 100_000, 100_001, 5_000_000]) {
-          expect(precioWeb(id, dia, tokens), `${id} ${dia} ${tokens}`).toEqual(precioDeLista(id, t, tokens));
+          expect(precioWeb(id, dia, tokens), `${id} ${dia} ${tokens}`).toEqual(precioDeListaPropio(id, t, tokens));
           comparados++;
         }
       }
@@ -114,7 +124,10 @@ describe("2 · el emparejador de la web dice lo mismo que el del paquete", () =>
 
   it("lo que el catálogo conoce sin precio ese día", () => {
     for (const id of ids) {
-      for (const dia of dias) expect(sinPrecioWeb(id, dia), `${id} ${dia}`).toEqual(sinPrecioDeCatalogo(id, Date.parse(`${dia}T12:00:00Z`)));
+      for (const dia of dias) {
+        const esperado = claveWeb(id) === undefined ? undefined : sinPrecioDeCatalogo(id, Date.parse(`${dia}T12:00:00Z`));
+        expect(sinPrecioWeb(id, dia), `${id} ${dia}`).toEqual(esperado);
+      }
     }
   });
 
@@ -146,5 +159,13 @@ describe("3 · la versión de npm que nombra el conector", () => {
         expect(mayor(m[1]!, VERSION_DEL_PAQUETE_EN_NPM), `${id}: ${m[0]}`).toBe(false);
       }
     }
+  });
+});
+
+describe("4 · lo que get_started dice de la dependencia de arranque", () => {
+  it("es, palabra por palabra, lo que dice el paquete (gateway/textos-publicos.ts)", () => {
+    const frase = "BIVELIO_SERVICE_KEY set, the gateway needs savings.bivelio.com to start (or a valid BIVELIO_LICENSE_KEY as a fallback); once running it keeps serving without it. With no key there is no such dependency.";
+    expect(FRASE_DEPENDENCIA_GATEWAY).toContain(frase);
+    expect(textoParaEmpezar()).toContain(frase);
   });
 });

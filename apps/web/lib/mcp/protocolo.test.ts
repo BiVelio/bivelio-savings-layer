@@ -9,6 +9,7 @@ import {
   ERROR_PETICION,
   ERROR_VERSION,
   INSTRUCCIONES,
+  TOPE_DEL_LOTE,
   TTL_MS,
   VERSION_MODERNA,
   atenderPost,
@@ -186,6 +187,74 @@ describe("la era de legado (initialize)", () => {
   });
 });
 
+describe("los lotes JSON-RPC: solo en 2025-03-26, y pequeños", () => {
+  const ping = (id: number) => ({ jsonrpc: "2.0", id, method: "ping" });
+  const V = { "mcp-protocol-version": "2025-03-26" };
+  const lista = (r: RespuestaMcp) => JSON.parse(r.cuerpo!) as { id?: unknown; result?: Record<string, unknown>; error?: { code: number } }[];
+
+  it("sin cabecera de versión o con 2025-03-26: una respuesta por petición, en orden; las notificaciones no se contestan", () => {
+    for (const cab of [{}, V]) {
+      const r = post(
+        [
+          ping(1),
+          { jsonrpc: "2.0", method: "notifications/initialized" },
+          { jsonrpc: "2.0", id: "dos", method: "tools/list" },
+          { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "price_lookup", arguments: { model: "gpt-4.1" } } },
+          { jsonrpc: "2.0", id: 4, method: "resources/list" },
+        ],
+        cab,
+      );
+      expect(r.estado).toBe(200);
+      expect(r.cabeceras["Content-Type"]).toBe("application/json");
+      expect(r.cabeceras["Cache-Control"]).toBe("no-store");
+      expect(r.mensajes).toBe(5);
+      const l = lista(r);
+      expect(l.map((m) => m.id)).toEqual([1, "dos", 3, 4]);
+      expect(l[0]!.result).toEqual({});
+      expect(l[1]!.result!.tools).toHaveLength(3);
+      expect(l[2]!.result!.isError).toBe(false);
+      expect(l[3]!.error!.code).toBe(ERROR_METODO);
+    }
+    // Con un solo mensaje, también una lista (JSON-RPC 2.0, «Batch»).
+    expect(lista(post([ping(1)]))).toEqual([{ jsonrpc: "2.0", id: 1, result: {} }]);
+  });
+
+  it("solo notificaciones: 202 sin cuerpo", () => {
+    const r = post([{ jsonrpc: "2.0", method: "notifications/initialized" }, { jsonrpc: "2.0", method: "notifications/cancelled" }], V);
+    expect(r.estado).toBe(202);
+    expect(r.cuerpo).toBeNull();
+    expect(r.mensajes).toBe(2);
+  });
+
+  it("⛔ en cualquier otra versión, o con un mensaje de la era moderna: 400", () => {
+    for (const v of ["2025-06-18", "2025-11-25", "2024-11-05", VERSION_MODERNA, "1999-01-01"]) {
+      const r = post([ping(1)], { "mcp-protocol-version": v, "mcp-method": "ping" });
+      expect(r.estado, v).toBe(400);
+      expect(cuerpo(r).error!.code, v).toBe(ERROR_PETICION);
+    }
+    expect(post([{ jsonrpc: "2.0", id: 1, method: "tools/list", params: { _meta: META } }]).estado).toBe(400);
+    expect(post([ping(1), { jsonrpc: "2.0", id: 2, method: "server/discover" }]).estado).toBe(400);
+  });
+
+  it("⛔ vacío, más largo que el tope, con initialize o con algo que no es una petición: 400 entero, con un solo error", () => {
+    const casos: [string, unknown[]][] = [
+      ["vacío", []],
+      ["largo", Array.from({ length: TOPE_DEL_LOTE + 1 }, (_, i) => ping(i))],
+      ["initialize", [{ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26" } }, ping(2)]],
+      ["una respuesta", [ping(1), { jsonrpc: "2.0", id: 2, result: {} }]],
+      ["un número", [ping(1), 7]],
+      ["otro lote dentro", [[ping(1)]]],
+      ["id nulo", [ping(1), { jsonrpc: "2.0", id: null, method: "ping" }]],
+    ];
+    for (const [caso, lote] of casos) {
+      const r = post(lote, V);
+      expect(r.estado, caso).toBe(400);
+      expect(cuerpo(r).error!.code, caso).toBe(ERROR_PETICION);
+    }
+    expect(post(Array.from({ length: TOPE_DEL_LOTE }, (_, i) => ping(i)), V).estado).toBe(200);
+  });
+});
+
 describe("lo que se rechaza antes de mirar la era", () => {
   it("⛔ un Origin de otra web: 403, con un error JSON-RPC sin id (también `null`)", () => {
     for (const origen of ["https://evil.example", "null", "https://mcp.untwice.com.evil.example"]) {
@@ -205,10 +274,9 @@ describe("lo que se rechaza antes de mirar la era", () => {
     expect(sinAccept.estado).toBe(200);
   });
 
-  it("⛔ JSON roto (-32700), un lote, un mensaje que no es JSON-RPC, una respuesta o un id nulo: 400", () => {
+  it("⛔ JSON roto (-32700), un mensaje que no es JSON-RPC, una respuesta o un id nulo: 400", () => {
     const casos: [string, string, number][] = [
       ["roto", "{", ERROR_PARSEO],
-      ["lote", JSON.stringify([{ jsonrpc: "2.0", id: 1, method: "ping" }]), ERROR_PETICION],
       ["sin jsonrpc", JSON.stringify({ id: 1, method: "ping" }), ERROR_PETICION],
       ["respuesta", JSON.stringify({ jsonrpc: "2.0", id: 1, result: {} }), ERROR_PETICION],
       ["id nulo", JSON.stringify({ jsonrpc: "2.0", id: null, method: "ping" }), ERROR_PETICION],

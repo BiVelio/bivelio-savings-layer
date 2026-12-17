@@ -32,12 +32,14 @@ import { RateLimiter, ipDe } from "@/lib/rate-limit";
 export const dynamic = "force-dynamic";
 
 /**
- * El límite. Ventana de un minuto: 120 peticiones por IP y 3.000 en total por
- * instancia. Las llamadas de Claude llegan desde las IP de Anthropic, que
- * comparten muchos usuarios: por eso el de IP no es más bajo (PROPUESTA, la
- * cifra la decide el CEO; ver el informe de la fase 5A).
+ * El límite. Ventana de un minuto: 600 peticiones por IP y 3.000 en total por
+ * instancia. Las llamadas de claude.ai llegan desde las IP de salida de
+ * Anthropic, que comparten todos sus usuarios, y cada conexión gasta al menos
+ * tres (initialize, initialized y tools/list): con 120 por IP bastaban unas 40
+ * conexiones por minuto para dejar fuera a los demás. El límite de verdad es
+ * una regla del Vercel Firewall; esto es el cinturón.
  */
-const LIMITE = new RateLimiter(60_000, 120, 3_000);
+const LIMITE = new RateLimiter(60_000, 600, 3_000);
 
 const { noPermitido, opciones } = soloAcepta("POST");
 
@@ -86,7 +88,8 @@ const errorSinId = (estado: number, message: string, extra: Record<string, strin
 
 export async function POST(req: Request): Promise<Response> {
   if (!conectorAdmitidoEn(req.headers.get("host"))) return noExiste();
-  const permiso = LIMITE.permitir(ipDe(req));
+  const ip = ipDe(req);
+  const permiso = LIMITE.permitir(ip);
   if (!permiso.ok) return errorSinId(429, "Too many requests. Try again in a minute.", { "Retry-After": "60" });
 
   const lectura = await leerAcotado(req, TOPE_DEL_CUERPO);
@@ -94,6 +97,9 @@ export async function POST(req: Request): Promise<Response> {
   if (!lectura.ok) return NextResponse.json({ jsonrpc: "2.0", error: { code: -32700, message: "Parse error: the body is not valid UTF-8." } }, { status: 400, headers: CABECERAS_COMUNES });
 
   const r = atenderPost({ cabeceras: req.headers, cuerpo: lectura.texto, origenesPropios: origenesPropios(req) });
+  // Un lote cuenta por sus mensajes, no como una sola petición: el primero ya
+  // está contado arriba. El que cruza el límite se responde; el siguiente, no.
+  for (let i = 1; i < (r.mensajes ?? 1); i++) LIMITE.permitir(ip);
   return new Response(r.cuerpo, { status: r.estado, headers: r.cabeceras });
 }
 

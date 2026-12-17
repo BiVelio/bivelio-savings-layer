@@ -10,12 +10,21 @@ import {
 /**
  * EL PRECIO DE LISTA DE UN MODELO, PARA EL CONECTOR PÚBLICO (fase 5A).
  *
- * Es el MISMO emparejador que `precioDeLista` de src/pricing/catalogo.ts (el
- * `listPrice` público del paquete), copiado aquí porque la web no importa de
- * src/ al ejecutarse. Dos diferencias, a propósito:
+ * Es la MISMA regla que `precioDeListaPropio` de src/pricing/catalogo.ts,
+ * copiada aquí porque la web no importa de src/ al ejecutarse: la fila PROPIA
+ * del modelo (la clave exacta, con o sin prefijo de proveedor, o una instantánea
+ * suya con fecha), nunca la de un pariente.
  *
- *  - NUNCA mira un fichero de precios del usuario (`BVSALA_PRICES_FILE`): un
- *    servidor público solo enseña el catálogo.
+ * No es `precioDeLista` (el `listPrice` del paquete), que deja que `-preview`,
+ * `-latest` y `-exp` hereden la fila de su pariente: para tarifar un informe una
+ * aproximación vale; para quien pregunta cuánto cuesta un modelo, sería dar por
+ * cierto un precio que el catálogo no tiene. Esos ids salen como «no está», con
+ * las claves parecidas.
+ *
+ * Tampoco mira un fichero de precios del usuario (`BVSALA_PRICES_FILE`): un
+ * servidor público solo enseña el catálogo. Y una diferencia con src/, a
+ * propósito:
+ *
  *  - Las tablas son de prototipo nulo: un id como `constructor` o `__proto__`
  *    no encuentra nada heredado de `Object.prototype`.
  *
@@ -34,14 +43,14 @@ const TABLA: Readonly<Record<string, string | null>> = nulo<string | null>([
 /** Las claves de más larga a más corta: gana la más específica. */
 const CLAVES_POR_LONGITUD: readonly string[] = Object.keys(TABLA).sort((a, b) => b.length - a.length);
 
-/** Lo único de letra que puede seguir a la clave para que el id sea el MISMO modelo. */
-const ALIAS_DEL_MISMO_MODELO = /^(?:(?:chat-)?latest|(?:preview|exp)(?:[-_.]\d[\d-]*)?)$/;
+/** Lo único que puede seguir a la clave: la fecha de una instantánea, `2024-07-18` o `20250929` (como en src/pricing/catalogo.ts). */
+const FECHA_DE_INSTANTANEA = /^\d{4}-?\d{2}-?\d{2}$/;
 
 const propia = (tabla: Readonly<Record<string, string | null>>, k: string): string | null | undefined =>
   Object.prototype.hasOwnProperty.call(tabla, k) ? tabla[k] : undefined;
 
-/** `buscarPorModelo` de src/pricing/catalogo.ts sobre la tabla de identidad. */
-export function claveDeCatalogo(model: string): string | undefined {
+/** La clave del catálogo que es la fila PROPIA de un id, o `undefined`. */
+export function clavePropia(model: string): string | undefined {
   if (!model) return undefined;
   const exacto = propia(TABLA, model);
   if (exacto) return exacto;
@@ -54,9 +63,9 @@ export function claveDeCatalogo(model: string): string | undefined {
     if (!desnudo.startsWith(clave)) continue;
     const siguiente = desnudo.charAt(clave.length);
     if (siguiente !== "-" && siguiente !== "." && siguiente !== "_") continue;
-    const resto = desnudo.slice(clave.length + 1);
-    if (/^\d/.test(resto)) return /^\d{4}/.test(resto) ? (propia(TABLA, clave) ?? undefined) : undefined;
-    return ALIAS_DEL_MISMO_MODELO.test(resto) ? (propia(TABLA, clave) ?? undefined) : undefined;
+    // La clave más larga que casa decide: si lo que sigue no es una fecha, es
+    // otro modelo o un alias, y no se prueba con una clave más corta.
+    return FECHA_DE_INSTANTANEA.test(desnudo.slice(clave.length + 1)) ? (propia(TABLA, clave) ?? undefined) : undefined;
   }
   return undefined;
 }
@@ -76,9 +85,16 @@ function tramoPorLongitud(clave: string): { masDeTokens: number; precio: PrecioP
   return Object.prototype.hasOwnProperty.call(TRAMOS_POR_LONGITUD, clave) ? TRAMOS_POR_LONGITUD[clave] : undefined;
 }
 
-/** `precioDeLista` sin el fichero del usuario. */
-export function precioDeCatalogo(model: string, dia: string, tokensDelPrompt?: number): PrecioPor1k | undefined {
-  const clave = claveDeCatalogo(model);
+/**
+ * `precioDeListaPropio`: el precio de la fila propia de `model` el día `dia`.
+ *
+ * El catálogo no sabe cuándo salió cada modelo: el primer tramo de una clave no
+ * lleva fecha de inicio, porque para tarifar no hace falta. Por eso el conector
+ * solo pregunta por HOY (herramientas.ts): de un día pasado o futuro esto daría
+ * una cifra que nadie ha comprobado.
+ */
+export function precioPropio(model: string, dia: string, tokensDelPrompt?: number): PrecioPor1k | undefined {
+  const clave = clavePropia(model);
   if (clave === undefined) return undefined;
   const corto = precioEnDia(clave, dia);
   if (corto === undefined) return undefined;
@@ -87,9 +103,9 @@ export function precioDeCatalogo(model: string, dia: string, tokensDelPrompt?: n
   return corto;
 }
 
-/** `sinPrecioDeCatalogo`: un id que el catálogo conoce pero que ese día no tiene precio. */
-export function sinPrecioDeCatalogo(model: string, dia: string): { clave: string; desde?: string } | undefined {
-  const clave = claveDeCatalogo(model);
+/** Un id con fila propia que ese día no tiene precio (una clave retirada), y desde cuándo. */
+export function sinPrecioPropio(model: string, dia: string): { clave: string; desde?: string } | undefined {
+  const clave = clavePropia(model);
   if (clave === undefined) return undefined;
   if (precioEnDia(clave, dia) !== undefined) return undefined;
   let desde: string | undefined;
@@ -107,13 +123,6 @@ export function porMillon(per1k: number): number {
 /** El día UTC de hoy, `AAAA-MM-DD`. */
 export function hoyUtc(ahora: number = Date.now()): string {
   return new Date(ahora).toISOString().slice(0, 10);
-}
-
-/** ¿Es `dia` una fecha real `AAAA-MM-DD` (no `2026-02-30`)? */
-export function esDiaValido(dia: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return false;
-  const t = Date.parse(`${dia}T00:00:00Z`);
-  return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === dia;
 }
 
 /**

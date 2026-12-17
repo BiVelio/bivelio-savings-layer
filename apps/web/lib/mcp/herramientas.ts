@@ -3,13 +3,12 @@ import {
   CLAVES_RETIRADAS,
   PRECIOS_AL_DIA,
   TRAMOS_POR_LONGITUD,
-  claveDeCatalogo,
-  esDiaValido,
+  clavePropia,
   hoyUtc,
   parecidas,
   porMillon,
-  precioDeCatalogo,
-  sinPrecioDeCatalogo,
+  precioPropio,
+  sinPrecioPropio,
 } from "./precios";
 
 /**
@@ -17,8 +16,9 @@ import {
  *
  * Tres, de solo lectura, sin cuenta y solo con datos públicos:
  *
- *  - `price_lookup`: el precio de lista de un modelo en el catálogo de precios
- *    (el mismo que usa el paquete), para un día;
+ *  - `price_lookup`: el precio de lista de HOY de un modelo en el catálogo de
+ *    precios (el mismo que usa el paquete). Sin fecha a elegir y sin heredar el
+ *    precio de un pariente: solo lo que el catálogo sabe (precios.ts);
  *  - `terminal_guide`: la guía de un terminal o agente de código
  *    (docs/terminales/<id>.md del repositorio público);
  *  - `get_started`: los pasos para empezar, fijados a la versión publicada en npm.
@@ -29,16 +29,20 @@ import {
  * `destructiveHint: false`, `idempotentHint: true` y `openWorldHint: false`.
  *
  * Los textos están en inglés: los lee el modelo, como los del CLI. Las
- * descripciones dicen lo que hace cada una y nada más (sin pedir al modelo que
- * llame a otras herramientas ni promocionar nada): la política del directorio
- * de Claude rechaza las dos cosas.
+ * descripciones dicen lo que hace cada una y cuándo usarla, y nada más (sin
+ * pedir al modelo que llame a otras herramientas ni promocionar nada): es lo que
+ * pide la lista previa del directorio de Claude.
  */
 
 /** La versión de `@bivelio/savings-layer` que es `latest` en npm. Se sube A MANO cuando la nueva llega a npm, no antes. */
 export const VERSION_DEL_PAQUETE_EN_NPM = "1.2.11";
 
-/** El tope de caracteres del texto de un resultado (Claude Code avisa a partir de unos 10.000 tokens). */
-export const TOPE_DE_TEXTO = 20_000;
+/**
+ * El tope de caracteres del texto de un resultado. 40.000 caracteres quedan por
+ * debajo de los 25.000 tokens que admite Claude Code y dejan sitio para que
+ * crezcan las guías (la más larga, claude-code, ronda los 20.000).
+ */
+export const TOPE_DE_TEXTO = 40_000;
 
 /** Lo más largo que se acepta como id de modelo. */
 export const TOPE_DEL_MODELO = 200;
@@ -47,7 +51,7 @@ export const TOPE_DEL_MODELO = 200;
 export const TOPE_DE_TOKENS = 10_000_000;
 
 type Propiedad =
-  | { type: "string"; description: string; minLength?: number; maxLength?: number; pattern?: string; enum?: readonly string[] }
+  | { type: "string"; description: string; minLength?: number; maxLength?: number; enum?: readonly string[] }
   | { type: "integer"; description: string; minimum: number; maximum: number };
 
 export interface Herramienta {
@@ -69,7 +73,7 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     name: "price_lookup",
     title: "LLM list price lookup",
     description:
-      "Looks up the public list price of an LLM model in the UnTwice price catalog for one UTC day: USD per million tokens for input, output and cached input, with the catalog key and the catalog version. If the model has no price that day or is not in the catalog, it says so and lists similar catalog keys. List prices only: not an invoice, and no discounts, batch, flex or regional rates.",
+      "Looks up today's public list price of an LLM model in the UnTwice price catalog: USD per million tokens for input, output and cached input, with the catalog key and the catalog version. Use it when the user asks what a model costs at list price today. If the model has no price today or is not in the catalog, it says so. Today's list prices only: no past or future prices, no invoice, and no discounts, batch, flex or regional rates.",
     inputSchema: {
       type: "object",
       properties: {
@@ -77,18 +81,14 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
           type: "string",
           minLength: 1,
           maxLength: TOPE_DEL_MODELO,
-          description: "Model id as sent to the provider, with or without a vendor prefix, for example claude-sonnet-5-5 or openai/gpt-4.1.",
-        },
-        date: {
-          type: "string",
-          pattern: "^\\d{4}-\\d{2}-\\d{2}$",
-          description: "UTC day, YYYY-MM-DD. Defaults to today.",
+          description:
+            "Model id as sent to the provider, with or without a vendor prefix, for example claude-sonnet-5-5 or openai/gpt-4.1. It must be a catalog key or a dated snapshot of one; for any other id, such as a -preview or -latest alias that is not in the catalog, the answer lists similar catalog keys and no price.",
         },
         promptTokens: {
           type: "integer",
           minimum: 0,
           maximum: TOPE_DE_TOKENS,
-          description: "Prompt length in tokens. It only changes the price of models billed by prompt length.",
+          description: "Prompt length in tokens. It changes the price only for models whose long-prompt rate is in the catalog.",
         },
       },
       required: ["model"],
@@ -100,7 +100,7 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     name: "terminal_guide",
     title: "Setup guide for a coding agent",
     description:
-      "Returns the UnTwice guide for one coding agent or terminal, in Markdown, from the docs/terminales folder of the public repository: how to route its model requests through the local UnTwice gateway (bvsala) to meter them, what gets metered and the known limits. Public documentation only.",
+      "Returns the UnTwice guide for one coding agent or terminal, in Markdown, from the docs/terminales folder of the public repository: how to route its model requests through the local UnTwice gateway (bvsala) to meter them, what gets metered and the known limits. Use it when the user asks how to set up or meter one of these agents with UnTwice, or what is metered in it. Public documentation only.",
     inputSchema: {
       type: "object",
       properties: {
@@ -118,7 +118,7 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
   {
     name: "get_started",
     title: "Get started with UnTwice",
-    description: `Returns the steps to set up UnTwice (npm package @bivelio/savings-layer) for a coding agent, pinned to version ${VERSION_DEL_PAQUETE_EN_NPM} on npm: check what is installed, the optional savings-mode skill, and how to meter the next session. Public documentation: it runs nothing and reads nothing from the user's machine.`,
+    description: `Returns the steps to set up UnTwice (npm package @bivelio/savings-layer) for a coding agent, pinned to version ${VERSION_DEL_PAQUETE_EN_NPM} on npm: check what is installed, the optional savings-mode skill, and how to meter the next session. Use it when the user asks how to install, set up or start using UnTwice. Public documentation: it runs nothing and reads nothing from the user's machine.`,
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: anotar("Get started with UnTwice"),
   },
@@ -151,7 +151,6 @@ export function motivoDeArgumentosInvalidos(h: Herramienta, args: Record<string,
       if (typeof v !== "string") return `"${k}" must be a string.`;
       if (p.minLength !== undefined && v.length < p.minLength) return `"${k}" must not be empty.`;
       if (p.maxLength !== undefined && v.length > p.maxLength) return `"${k}" must be at most ${p.maxLength} characters.`;
-      if (p.pattern !== undefined && !new RegExp(p.pattern).test(v)) return `"${k}" has the wrong format.`;
       if (p.enum !== undefined && !p.enum.includes(v)) return `"${k}" must be one of: ${p.enum.join(", ")}.`;
       // Nada de caracteres de control: un id de modelo nunca los lleva.
       if (/[\u0000-\u001f\u007f]/.test(v)) return `"${k}" must not contain control characters.`;
@@ -164,25 +163,29 @@ export function motivoDeArgumentosInvalidos(h: Herramienta, args: Record<string,
 }
 
 const NOTA_DE_PRECIOS =
-  "Public list prices from the UnTwice catalog, in USD per million tokens. Not your invoice: discounts, batch, flex and regional rates, cache-write premiums and taxes are not included.";
+  "Public list prices from the UnTwice catalog, in USD per million tokens. Not your invoice: discounts, batch, flex and regional rates, cache-write premiums and taxes are not included, nor a higher rate for long prompts unless longPromptPrice is shown.";
 
-function buscarPrecio(args: { model: string; date?: string; promptTokens?: number }, ahora: number): ResultadoDeHerramienta {
-  const dia = args.date ?? hoyUtc(ahora);
-  if (!esDiaValido(dia)) return texto(`"date" is not a real day: ${dia}. Use YYYY-MM-DD.`, true);
+/**
+ * El precio de HOY (UTC), y de ningún otro día: el catálogo no guarda cuándo
+ * salió cada modelo ni todos sus precios anteriores, así que de una fecha libre
+ * saldrían cifras falsas dadas por ciertas (claude-opus-5-5 en 2015).
+ */
+function buscarPrecio(args: { model: string; promptTokens?: number }, ahora: number): ResultadoDeHerramienta {
+  const dia = hoyUtc(ahora);
   const model = args.model.trim();
   if (!model) return texto(`"model" must not be empty.`, true);
   const base = { model, day: dia, catalogVersion: PRECIOS_AL_DIA };
-  const clave = claveDeCatalogo(model);
+  const clave = clavePropia(model);
   if (clave === undefined) {
     return texto(JSON.stringify({ ...base, status: "not_in_catalog", similar: parecidas(model), note: NOTA_DE_PRECIOS }, null, 2));
   }
-  const sin = sinPrecioDeCatalogo(model, dia);
+  const sin = sinPrecioPropio(model, dia);
   if (sin !== undefined) {
     return texto(
       JSON.stringify(
         {
           ...base,
-          status: "no_price_that_day",
+          status: "no_price_today",
           catalogKey: sin.clave,
           ...(sin.desde ? { since: sin.desde } : {}),
           retired: CLAVES_RETIRADAS.includes(sin.clave),
@@ -193,7 +196,7 @@ function buscarPrecio(args: { model: string; date?: string; promptTokens?: numbe
       ),
     );
   }
-  const precio = precioDeCatalogo(model, dia, args.promptTokens)!;
+  const precio = precioPropio(model, dia, args.promptTokens)!;
   const largo = Object.prototype.hasOwnProperty.call(TRAMOS_POR_LONGITUD, clave) ? TRAMOS_POR_LONGITUD[clave] : undefined;
   const usd = (p: { inputPer1k: number; outputPer1k: number; cachedInputPer1k?: number }) => ({
     input: porMillon(p.inputPer1k),
@@ -248,7 +251,12 @@ export function textoParaEmpezar(v: string = VERSION_DEL_PAQUETE_EN_NPM): string
     "",
     `1. Check what is installed: \`${npx} doctor\` detects the coding agents on the machine and prints the exact setup for each. It only prints.`,
     `2. Optional, the savings-mode skill: one Markdown file of instructions, with no program and no network. \`${npx} skill\` writes ~/.claude/skills/savings-mode/SKILL.md for Claude Code (with --project, .claude/skills in the current directory). For Codex, \`${npx} skill --codex\` adds a marked block to ~/.codex/AGENTS.md (with --project, ./AGENTS.md), always on. Source: https://github.com/BiVelio/bivelio-savings-layer/blob/main/skills/savings-mode/SKILL.md`,
-    `3. Meter the next session: the user starts it with \`${npx} claude\` (also codex, gemini, qwen, aider, goose, opencode, kilo, copilot). Without a BiVelio key it runs in COMMUNITY mode and sends nothing to BiVelio; with BIVELIO_SERVICE_KEY set, it also sends usage to the user's BiVelio dashboard. With BVSALA_GATEWAY_OBSERVE_ONLY=1 every request is forwarded byte for byte. A session that is already running is not metered.`,
+    `3. Meter the next session: the user starts it with \`${npx} claude\` (also codex, gemini, qwen, aider, goose, opencode, kilo, copilot). Without a BiVelio key it runs in COMMUNITY mode and sends nothing to BiVelio; with BIVELIO_SERVICE_KEY set, it also sends usage to the user's BiVelio dashboard. A session that is already running is not metered.`,
+    "",
+    "## What it can change, and what it needs",
+    "",
+    "- One lever is on by default, cache TTL tuning. It only acts on Anthropic API-key traffic that asks for the 1-hour cache, where it can lower the cache lifetime a request asks for from one hour to five minutes; it never changes the content the model reads. With BVSALA_GATEWAY_OBSERVE_ONLY=1 no lever is applied and every request is forwarded byte for byte.",
+    "- With BIVELIO_SERVICE_KEY set, the gateway needs savings.bivelio.com to start (or a valid BIVELIO_LICENSE_KEY as a fallback); once running it keeps serving without it. With no key there is no such dependency.",
     "",
     "Website: https://untwice.com · Source code: https://github.com/BiVelio/bivelio-savings-layer · Package: https://www.npmjs.com/package/@bivelio/savings-layer",
     "",
@@ -266,7 +274,7 @@ export function llamarHerramienta(nombre: string, args: Record<string, unknown>,
   const motivo = motivoDeArgumentosInvalidos(h, args);
   if (motivo) return texto(motivo, true);
   let r: ResultadoDeHerramienta;
-  if (h.name === "price_lookup") r = buscarPrecio(args as { model: string; date?: string; promptTokens?: number }, ahora);
+  if (h.name === "price_lookup") r = buscarPrecio(args as { model: string; promptTokens?: number }, ahora);
   else if (h.name === "terminal_guide") r = guia(args.terminal as string);
   else r = texto(textoParaEmpezar());
   // El tope, también en ejecución: los tests lo garantizan para todo lo embebido,

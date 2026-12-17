@@ -10,7 +10,7 @@ import {
   textoParaEmpezar,
   type ResultadoDeHerramienta,
 } from "./herramientas";
-import { PRECIOS_AL_DIA, claveDeCatalogo, parecidas } from "./precios";
+import { PRECIOS_AL_DIA, clavePropia, parecidas } from "./precios";
 
 /**
  * LAS TRES HERRAMIENTAS DEL CONECTOR PÚBLICO (fase 5A): lo que devuelven, sus
@@ -19,39 +19,69 @@ import { PRECIOS_AL_DIA, claveDeCatalogo, parecidas } from "./precios";
  */
 
 const AHORA = Date.parse("2026-12-17T12:00:00Z");
-const llamar = (nombre: string, args: Record<string, unknown> = {}) => llamarHerramienta(nombre, args, AHORA)!;
+const llamar = (nombre: string, args: Record<string, unknown> = {}, ahora = AHORA) => llamarHerramienta(nombre, args, ahora)!;
 const textoDe = (r: ResultadoDeHerramienta) => r.content.map((c) => c.text).join("");
 const jsonDe = (r: ResultadoDeHerramienta) => JSON.parse(textoDe(r)) as Record<string, unknown>;
 
 describe("price_lookup", () => {
   it("un modelo con precio: USD por millón, clave, día y versión del catálogo", () => {
-    const r = llamar("price_lookup", { model: "claude-haiku-5-5", date: "2026-12-17" });
+    const r = llamar("price_lookup", { model: "claude-haiku-5-5" });
     expect(r.isError).toBe(false);
     const j = jsonDe(r);
     expect(j).toMatchObject({ model: "claude-haiku-5-5", day: "2026-12-17", catalogVersion: PRECIOS_AL_DIA, status: "priced", catalogKey: "claude-haiku-5-5" });
     expect(j.usdPerMillionTokens).toEqual({ input: 0.1, output: 0.5, cachedInput: 0.01 });
     // Con tramo por longitud: se dice, y con promptTokens por encima se aplica.
     expect(j.longPromptPrice).toEqual({ appliesOverPromptTokens: 100000, usdPerMillionTokens: { input: 0.5, output: 2.5, cachedInput: 0.05 } });
-    const largo = jsonDe(llamar("price_lookup", { model: "claude-haiku-5-5", date: "2026-12-17", promptTokens: 150000 }));
+    const largo = jsonDe(llamar("price_lookup", { model: "claude-haiku-5-5", promptTokens: 150000 }));
     expect(largo.usdPerMillionTokens).toEqual({ input: 0.5, output: 2.5, cachedInput: 0.05 });
   });
 
-  it("con prefijo de proveedor e instantánea con fecha, la misma clave; el día por defecto es hoy (UTC)", () => {
+  it("con prefijo de proveedor e instantánea con fecha, la misma clave; el día es hoy (UTC)", () => {
     const j = jsonDe(llamar("price_lookup", { model: "openai/gpt-5.6-sol-2026-11-01" }));
     expect(j.catalogKey).toBe("gpt-5.6-sol");
     expect(j.day).toBe("2026-12-17");
   });
 
-  it("el precio cambia con el día: gpt-5.6-sol en noviembre (promoción) y en diciembre", () => {
-    const nov = jsonDe(llamar("price_lookup", { model: "gpt-5.6-sol", date: "2026-11-15" }));
-    const dic = jsonDe(llamar("price_lookup", { model: "gpt-5.6-sol", date: "2026-12-15" }));
-    expect(nov.usdPerMillionTokens).toEqual({ input: 4, output: 20, cachedInput: 0.4 });
-    expect(dic.usdPerMillionTokens).toEqual({ input: 5, output: 30, cachedInput: 0.5 });
+  it("el precio es el del día en que se pregunta: gpt-5.6-sol en noviembre (promoción) y en diciembre", () => {
+    const nov = jsonDe(llamar("price_lookup", { model: "gpt-5.6-sol" }, Date.parse("2026-11-15T12:00:00Z")));
+    const dic = jsonDe(llamar("price_lookup", { model: "gpt-5.6-sol" }, Date.parse("2026-12-15T12:00:00Z")));
+    expect(nov).toMatchObject({ day: "2026-11-15", usdPerMillionTokens: { input: 4, output: 20, cachedInput: 0.4 } });
+    expect(dic).toMatchObject({ day: "2026-12-15", usdPerMillionTokens: { input: 5, output: 30, cachedInput: 0.5 } });
   });
 
-  it("una clave retirada: no_price_that_day, desde cuándo, y retired", () => {
-    const j = jsonDe(llamar("price_lookup", { model: "gemini-3.5-flash", date: "2026-12-17" }));
-    expect(j).toMatchObject({ status: "no_price_that_day", catalogKey: "gemini-3.5-flash", since: "2026-10-08", retired: true });
+  it("⛔ no hay precio de otro día: con `date`, un error que no da ninguna cifra", () => {
+    // Antes daba por ciertos precios que el catálogo no sabe: estos tres.
+    for (const [model, date] of [["claude-opus-5-5", "2015-01-01"], ["o3", "2025-05-01"], ["gpt-4.1", "2099-01-01"]]) {
+      const r = llamar("price_lookup", { model, date });
+      expect(r.isError, model).toBe(true);
+      expect(textoDe(r), model).toBe('Unknown argument "date". Allowed: model, promptTokens.');
+    }
+    const h = HERRAMIENTAS.find((x) => x.name === "price_lookup")!;
+    expect(Object.keys(h.inputSchema.properties)).toEqual(["model", "promptTokens"]);
+    expect(h.description).toContain("no past or future prices");
+  });
+
+  it("⛔ un alias (-preview, -latest, -exp) no hereda el precio de su pariente: not_in_catalog, con el pariente entre los parecidos", () => {
+    for (const [id, pariente] of [
+      ["gemini-2.5-flash-preview-05-20", "gemini-2.5-flash"],
+      ["google/gemini-2.5-flash-preview", "gemini-2.5-flash"],
+      ["gpt-5-preview", "gpt-5"],
+      ["gpt-5-chat-latest", "gpt-5"],
+      ["claude-sonnet-5-5-latest", "claude-sonnet-5-5"],
+      ["gemini-2.5-pro-exp-03-25", "gemini-2.5-pro"],
+    ] as const) {
+      const j = jsonDe(llamar("price_lookup", { model: id }));
+      expect(j.status, id).toBe("not_in_catalog");
+      expect(j.usdPerMillionTokens, id).toBeUndefined();
+      expect(j.similar, id).toContain(pariente);
+    }
+    // Una clave del catálogo que YA lleva -preview en el nombre sí tiene su precio.
+    expect(jsonDe(llamar("price_lookup", { model: "gemini-3-flash-preview" }))).toMatchObject({ status: "priced", catalogKey: "gemini-3-flash-preview" });
+  });
+
+  it("una clave retirada: no_price_today, desde cuándo, y retired", () => {
+    const j = jsonDe(llamar("price_lookup", { model: "gemini-3.5-flash" }));
+    expect(j).toMatchObject({ status: "no_price_today", catalogKey: "gemini-3.5-flash", since: "2026-10-08", retired: true });
     expect(j.usdPerMillionTokens).toBeUndefined();
   });
 
@@ -70,7 +100,7 @@ describe("price_lookup", () => {
 
   it("⛔ nombres de Object.prototype no encuentran nada", () => {
     for (const m of ["constructor", "__proto__", "toString", "hasOwnProperty", "x/constructor"]) {
-      expect(claveDeCatalogo(m), m).toBeUndefined();
+      expect(clavePropia(m), m).toBeUndefined();
       expect(jsonDe(llamar("price_lookup", { model: m })).status, m).toBe("not_in_catalog");
     }
     expect(parecidas("zz")).toEqual([]);
@@ -82,8 +112,7 @@ describe("price_lookup", () => {
       { model: "" },
       { model: "x".repeat(201) },
       { model: 42 },
-      { model: "gpt-4.1", date: "2026-02-30" },
-      { model: "gpt-4.1", date: "17/12/2026" },
+      { model: "gpt-4.1", date: "2026-12-17" },
       { model: "gpt-4.1", promptTokens: -1 },
       { model: "gpt-4.1", promptTokens: 1.5 },
       { model: "gpt-4.1", promptTokens: 10_000_001 },
@@ -149,6 +178,13 @@ describe("get_started", () => {
     expect(t).toContain("@bivelio/savings-layer@9.8.7 doctor");
   });
 
+  it("dice qué palanca viene encendida, cómo apagarla y de qué depende el arranque con clave", () => {
+    const t = textoParaEmpezar();
+    expect(t).toContain("One lever is on by default, cache TTL tuning.");
+    expect(t).toContain("With BVSALA_GATEWAY_OBSERVE_ONLY=1 no lever is applied and every request is forwarded byte for byte.");
+    expect(t).toContain("With BIVELIO_SERVICE_KEY set, the gateway needs savings.bivelio.com to start");
+  });
+
   it("⛔ no acepta argumentos", () => {
     expect(llamar("get_started", { agent: "claude" }).isError).toBe(true);
   });
@@ -165,6 +201,10 @@ describe("lo que nunca sale de ninguna herramienta", () => {
       expect(s).not.toMatch(/bvk_[A-Za-z0-9]{8,}|sk-[A-Za-z0-9]{16,}|sk-ant-|BEGIN [A-Z ]*PRIVATE KEY/);
       expect(s).not.toMatch(/\/Users\/[a-z]|\/home\/[a-z]+\//);
     }
+  });
+
+  it("cada descripción dice cuándo usar la herramienta (lista previa del directorio de Claude)", () => {
+    for (const h of HERRAMIENTAS) expect(h.description, h.name).toMatch(/ Use it when the user asks [^.]+\. /);
   });
 
   it("las descripciones no piden llamar a otras herramientas ni promocionan nada", () => {

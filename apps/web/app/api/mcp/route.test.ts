@@ -91,15 +91,31 @@ describe("los topes", () => {
     expect(((await r.json()) as { error: { code: number } }).error.code).toBe(-32700);
   });
 
-  it("⛔ más de 120 por minuto desde una IP: 429 con Retry-After; otra IP sigue pasando", async () => {
+  it("⛔ más de 600 por minuto desde una IP: 429 con Retry-After; otra IP sigue pasando", async () => {
     const estados: number[] = [];
-    for (let i = 0; i < 130; i++) estados.push((await post({ jsonrpc: "2.0", id: i, method: "ping" })).status);
-    expect(estados.filter((s) => s === 200)).toHaveLength(120);
-    expect(estados.slice(120).every((s) => s === 429)).toBe(true);
+    for (let i = 0; i < 610; i++) estados.push((await post({ jsonrpc: "2.0", id: i, method: "ping" })).status);
+    expect(estados.filter((s) => s === 200)).toHaveLength(600);
+    expect(estados.slice(600).every((s) => s === 429)).toBe(true);
     const r = await post({ jsonrpc: "2.0", id: 1, method: "ping" });
     expect(r.headers.get("retry-after")).toBe("60");
     expect((await post({ jsonrpc: "2.0", id: 1, method: "ping" }, { "x-forwarded-for": "198.51.100.9" })).status).toBe(200);
-  });
+  }, 120_000);
+
+  it("⛔ un lote cuenta por sus mensajes, no como una petición", async () => {
+    const lote = Array.from({ length: 10 }, (_, i) => ({ jsonrpc: "2.0", id: i, method: "ping" }));
+    const estados: number[] = [];
+    for (let i = 0; i < 62; i++) estados.push((await post(lote)).status);
+    expect(estados.filter((s) => s === 200)).toHaveLength(60);
+    expect(estados.slice(60)).toEqual([429, 429]);
+  }, 120_000);
+
+  it("⛔ el tope global de la instancia: 3.000 por minuto entre todas las IP", async () => {
+    const lote = Array.from({ length: 10 }, (_, i) => ({ jsonrpc: "2.0", id: i, method: "ping" }));
+    for (let ip = 1; ip <= 5; ip++) {
+      for (let i = 0; i < 60; i++) expect((await post(lote, { "x-forwarded-for": `198.51.100.${ip}` })).status).toBe(200);
+    }
+    expect((await post({ jsonrpc: "2.0", id: 1, method: "ping" }, { "x-forwarded-for": "198.51.100.6" })).status).toBe(429);
+  }, 120_000);
 });
 
 describe("de punta a punta", () => {

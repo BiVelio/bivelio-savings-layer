@@ -23,7 +23,9 @@ import { HERRAMIENTAS, VERSION_DEL_PAQUETE_EN_NPM, llamarHerramienta } from "./h
  *  - LEGADO (2025-11-25, 2025-06-18, 2025-03-26 y, por compatibilidad,
  *    2024-11-05 en `initialize`): `initialize` negocia la versión; el servidor
  *    no asigna `Mcp-Session-Id` (es opcional en esas versiones) y cada petición
- *    se atiende sola.
+ *    se atiende sola. 2025-03-26 es la única versión con lotes JSON-RPC («MUST
+ *    support receiving JSON-RPC batches»): se aceptan en ella, hasta
+ *    `TOPE_DEL_LOTE` mensajes, y en ninguna otra.
  *
  * Lo decide la propia petición: con `_meta` moderno (o `server/discover`), la
  * moderna; con `initialize` o sin `_meta`, la de legado.
@@ -37,11 +39,15 @@ import { HERRAMIENTAS, VERSION_DEL_PAQUETE_EN_NPM, llamarHerramienta } from "./h
 export const VERSION_MODERNA = "2026-07-28";
 /** Las versiones que se atienden con `_meta` en cada petición. */
 export const VERSIONES_MODERNAS: readonly string[] = [VERSION_MODERNA];
+/** La única versión con lotes JSON-RPC, y la que se supone cuando falta la cabecera de versión. */
+const VERSION_CON_LOTES = "2025-03-26";
 /** Las versiones de legado que se negocian con `initialize`, de la más nueva a la más vieja. */
-export const VERSIONES_DE_LEGADO: readonly string[] = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+export const VERSIONES_DE_LEGADO: readonly string[] = ["2025-11-25", "2025-06-18", VERSION_CON_LOTES, "2024-11-05"];
 
 /** Lo más que se lee del cuerpo de una petición (la ruta lo corta antes de leerlo entero). */
 export const TOPE_DEL_CUERPO = 32 * 1024;
+/** Lo más que se atiende en un lote JSON-RPC (solo en 2025-03-26). */
+export const TOPE_DEL_LOTE = 10;
 /** Cuánto puede un cliente dar por buena la lista de herramientas y el descubrimiento: una hora. */
 export const TTL_MS = 3_600_000;
 
@@ -51,7 +57,7 @@ export const TITULO_DEL_SERVIDOR = "UnTwice";
 export const VERSION_DEL_CONECTOR = "1.0.0";
 
 export const INSTRUCCIONES =
-  `Public, read-only reference data about UnTwice (npm package @bivelio/savings-layer, version ${VERSION_DEL_PAQUETE_EN_NPM} on npm): list prices from its LLM price catalog, setup guides per coding agent, and pinned setup steps. ` +
+  `Public, read-only reference data about UnTwice (npm package @bivelio/savings-layer, version ${VERSION_DEL_PAQUETE_EN_NPM} on npm): today's list prices from its LLM price catalog, setup guides per coding agent, and pinned setup steps. ` +
   // Sin «stores nothing»: el código no guarda nada, pero la plataforma (Vercel)
   // registra metadatos de las peticiones; eso lo cuenta la política de privacidad.
   "It needs no account and reads nothing from the user's machine.";
@@ -86,6 +92,8 @@ export interface RespuestaMcp {
   cabeceras: Record<string, string>;
   /** `null` = sin cuerpo (202). */
   cuerpo: string | null;
+  /** Cuántos mensajes traía el lote, si lo era: la ruta los cuenta todos en el límite de peticiones. */
+  mensajes?: number;
 }
 
 /** Las cabeceras de toda respuesta del conector. */
@@ -155,40 +163,86 @@ export function atenderPost(p: PeticionMcp): RespuestaMcp {
   if (tipo !== "application/json") return error(415, null, ERROR_PETICION, "Content-Type must be application/json.");
   if (!aceptaJson(p.cabeceras.get("accept"))) return error(406, null, ERROR_PETICION, "This server only answers with application/json.");
 
-  // 3. El mensaje: un solo objeto JSON-RPC.
+  // 3. El mensaje: un objeto JSON-RPC o, en 2025-03-26, un lote pequeño.
   let mensaje: unknown;
   try {
     mensaje = JSON.parse(p.cuerpo);
   } catch {
     return error(400, null, ERROR_PARSEO, "Parse error: the body is not valid JSON.");
   }
-  if (Array.isArray(mensaje)) return error(400, null, ERROR_PETICION, "Batch requests are not supported: send one JSON-RPC message per POST.");
-  if (!esObjeto(mensaje) || mensaje.jsonrpc !== "2.0" || typeof mensaje.method !== "string") {
-    return error(400, null, ERROR_PETICION, "Invalid request: expected a JSON-RPC 2.0 request or notification.");
+  if (Array.isArray(mensaje)) return atenderLote(mensaje, p);
+  if (!esMensaje(mensaje)) return error(400, null, ERROR_PETICION, "Invalid request: expected a JSON-RPC 2.0 request or notification.");
+  return atenderMensaje(mensaje, p);
+}
+
+type Mensaje = Record<string, unknown> & { method: string };
+
+/** ¿Es una petición o una notificación JSON-RPC 2.0? (Una respuesta no: este servidor no pregunta nada.) */
+const esMensaje = (v: unknown): v is Mensaje => esObjeto(v) && v.jsonrpc === "2.0" && typeof v.method === "string";
+
+const esId = (v: unknown): v is Id => typeof v === "string" || (typeof v === "number" && Number.isFinite(v));
+
+/** Lo mismo, dentro de un lote: ahí un `id` que no vale no se puede contestar por separado. */
+const esMensajeDeLote = (v: unknown): v is Mensaje => esMensaje(v) && (!("id" in v) || esId(v.id));
+
+/**
+ * ¿Es de la era moderna? `initialize` es siempre de legado; `server/discover` y
+ * todo lo que lleve la versión en `_meta`, de la moderna. Una petición sin
+ * `_meta` que dice en la cabecera una versión moderna también va a la moderna,
+ * que la rechaza por falta de `_meta` (400), como pide la especificación.
+ */
+function esModerna(metodo: string, meta: Record<string, unknown> | undefined, cabeceraDeVersion: string | null): boolean {
+  return (
+    metodo !== "initialize" &&
+    (metodo === "server/discover" || (meta !== undefined && META_VERSION in meta) || (cabeceraDeVersion !== null && VERSIONES_MODERNAS.includes(cabeceraDeVersion)))
+  );
+}
+
+const metaDe = (params: unknown): Record<string, unknown> | undefined => (esObjeto(params) && esObjeto(params._meta) ? params._meta : undefined);
+
+/**
+ * Un lote JSON-RPC, solo en 2025-03-26. Los lotes se quitaron en 2025-06-18, la
+ * misma versión que trajo la cabecera `MCP-Protocol-Version`: sin cabecera se
+ * supone 2025-03-26 y se aceptan; con otra versión, no. Un lote vacío,
+ * demasiado largo, con algo que no es una petición o una notificación, con
+ * `initialize` o con un mensaje de la era moderna se rechaza ENTERO. Lo demás:
+ * una lista con una respuesta por petición, en orden, o 202 si solo había
+ * notificaciones.
+ */
+function atenderLote(lote: unknown[], p: PeticionMcp): RespuestaMcp {
+  const version = p.cabeceras.get("mcp-protocol-version");
+  if (version !== null && version !== VERSION_CON_LOTES) {
+    return error(400, null, ERROR_PETICION, `Batch requests are only supported in protocol version ${VERSION_CON_LOTES}: send one JSON-RPC message per POST.`);
   }
+  if (lote.length === 0) return error(400, null, ERROR_PETICION, "Invalid request: the batch is empty.");
+  if (lote.length > TOPE_DEL_LOTE) return error(400, null, ERROR_PETICION, `Batch too large: at most ${TOPE_DEL_LOTE} messages per POST.`);
+  if (!lote.every(esMensajeDeLote)) return error(400, null, ERROR_PETICION, "Invalid request: every message in a batch must be a JSON-RPC 2.0 request or notification.");
+  if (lote.some((m) => esModerna(m.method, metaDe(m.params), null))) {
+    return error(400, null, ERROR_PETICION, `Batch requests are only supported in protocol version ${VERSION_CON_LOTES}: send one JSON-RPC message per POST.`);
+  }
+  // «The initialize request MUST NOT be part of a JSON-RPC batch» (2025-03-26, lifecycle).
+  if (lote.some((m) => m.method === "initialize")) return error(400, null, ERROR_PETICION, "Invalid request: initialize must not be part of a batch.");
+  const cuerpos = lote.map((m) => atenderMensaje(m, p).cuerpo).filter((c): c is string => c !== null);
+  if (cuerpos.length === 0) return { estado: 202, cabeceras: { ...CABECERAS_COMUNES }, cuerpo: null, mensajes: lote.length };
+  return { estado: 200, cabeceras: { ...CABECERAS_COMUNES, "Content-Type": "application/json" }, cuerpo: `[${cuerpos.join(",")}]`, mensajes: lote.length };
+}
+
+/** Un mensaje suelto, o uno de un lote. */
+function atenderMensaje(mensaje: Mensaje, p: PeticionMcp): RespuestaMcp {
   const metodo = mensaje.method;
   // Una notificación (sin `id`): se acepta y no se contesta. Este servidor no
   // tiene nada que hacer con ninguna (`notifications/initialized` incluida).
   if (!("id" in mensaje)) return { estado: 202, cabeceras: { ...CABECERAS_COMUNES }, cuerpo: null };
   const id = mensaje.id;
-  if (!(typeof id === "string" || (typeof id === "number" && Number.isFinite(id)))) {
-    return error(400, null, ERROR_PETICION, "Invalid request: the id must be a string or a number.");
-  }
+  if (!esId(id)) return error(400, null, ERROR_PETICION, "Invalid request: the id must be a string or a number.");
   if (mensaje.params !== undefined && !esObjeto(mensaje.params)) {
     return error(400, id, ERROR_PARAMETROS, "Invalid params: params must be an object.");
   }
   const params = (mensaje.params ?? {}) as Record<string, unknown>;
 
-  // 4. La era: `initialize` es siempre de legado; `server/discover` y todo lo
-  //    que lleve la versión en `_meta`, de la moderna. Una petición sin `_meta`
-  //    que dice en la cabecera una versión moderna también va a la moderna, que
-  //    la rechaza por falta de `_meta` (400), como pide la especificación.
-  const meta = esObjeto(params._meta) ? params._meta : undefined;
+  const meta = metaDe(params);
   const cabeceraDeVersion = p.cabeceras.get("mcp-protocol-version");
-  const moderna =
-    metodo !== "initialize" &&
-    (metodo === "server/discover" || (meta !== undefined && META_VERSION in meta) || (cabeceraDeVersion !== null && VERSIONES_MODERNAS.includes(cabeceraDeVersion)));
-  return moderna
+  return esModerna(metodo, meta, cabeceraDeVersion)
     ? atenderModerna(id, metodo, params, meta, p.cabeceras, p.ahora)
     : atenderDeLegado(id, metodo, params, cabeceraDeVersion, p.ahora);
 }
