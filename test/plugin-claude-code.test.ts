@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, sep } from "node:path";
 import { describe, it, expect } from "vitest";
 
 /**
@@ -12,12 +12,15 @@ import { describe, it, expect } from "vitest";
  * - la copia del skill y la licencia no derivan de las canónicas de la raíz
  *   (copia byte a byte, nunca un enlace simbólico: el directorio de Anthropic
  *   no los admite y en Windows fallan);
- * - el plugin es SOLO instrucciones: ni `.mcp.json`, ni hooks, ni binarios;
+ * - el plugin es SOLO instrucciones, como promete su README: la lista de
+ *   ficheros es CERRADA (FICHEROS_DEL_PLUGIN), y también los campos de los dos
+ *   manifiestos y del frontmatter del skill, que pueden declarar componentes
+ *   que ejecutan (hooks, servidores MCP o LSP, monitores, comandos…);
  * - lo que exige el directorio (README de 40 palabras o más, icono PNG
  *   cuadrado, ficheros pequeños y pocos);
  * - la versión: con `version` explícita en plugin.json, un cambio de
  *   contenido sin subirla NO llega a quien ya lo tiene instalado. La tabla
- *   VERSIONES lo impide.
+ *   VERSIONES lo impide: su huella cubre todos los ficheros de la lista.
  *
  * Si un día cambia `skills/savings-mode/SKILL.md`, se actualizan a la vez la
  * copia de `plugins/untwice/skills/savings-mode/SKILL.md`,
@@ -33,13 +36,25 @@ const ICONO = join(PLUGIN, ".claude-plugin", "icon.png");
 const LINEA_DE_INSTALACION = "claude plugin install untwice --marketplace BiVelio/bivelio-savings-layer";
 
 /**
+ * TODO lo que lleva el plugin. Un fichero nuevo no entra sin pasar por aquí, y
+ * al entrar cambia la huella: hace falta subir la versión.
+ */
+const FICHEROS_DEL_PLUGIN = [
+  ".claude-plugin/icon.png",
+  ".claude-plugin/plugin.json",
+  "LICENSE",
+  "README.md",
+  "skills/savings-mode/SKILL.md",
+] as const;
+
+/**
  * Huella del contenido publicado por versión de plugin.json. Si cambia
- * cualquiera de los ficheros de `huella()`, hay que subir `version` en
- * plugin.json y añadir aquí la versión nueva con su huella: las anteriores se
- * quedan, porque ya están publicadas.
+ * cualquiera de FICHEROS_DEL_PLUGIN, hay que subir `version` en plugin.json y
+ * añadir aquí la versión nueva con su huella: las anteriores se quedan, porque
+ * ya están publicadas.
  */
 const VERSIONES: Record<string, string> = {
-  "1.0.0": "55e1648279384b1b3c76b863558855f67e88e707a399b7fb851c4d3497ffe943",
+  "1.0.0": "a6aa5ea1798271438db8f77c926b75ac0f5921e8b1393fa4a4be7aa57a5937b3",
 };
 
 interface Manifiesto {
@@ -67,10 +82,14 @@ interface Marketplace {
 const manifiesto = JSON.parse(readFileSync(MANIFIESTO, "utf8")) as Manifiesto;
 const marketplace = JSON.parse(readFileSync(MARKETPLACE, "utf8")) as Marketplace;
 
-/** Todas las entradas bajo `dir` (ficheros, carpetas y enlaces), sin seguir enlaces. */
+/**
+ * Todas las entradas bajo `dir` (ficheros, carpetas y enlaces), sin seguir
+ * enlaces. `.DS_Store` no cuenta: lo crea el Finder y .gitignore lo deja fuera.
+ */
 function recorrer(dir: string): string[] {
   const salida: string[] = [];
   for (const nombre of readdirSync(dir)) {
+    if (nombre === ".DS_Store") continue;
     const ruta = join(dir, nombre);
     salida.push(ruta);
     const st = lstatSync(ruta);
@@ -79,8 +98,15 @@ function recorrer(dir: string): string[] {
   return salida;
 }
 
+/** Las rutas de los ficheros y enlaces de `dir`, relativas a él, con «/» y en orden. */
+const ficherosDe = (dir: string): string[] =>
+  recorrer(dir)
+    .filter((ruta) => !lstatSync(ruta).isDirectory())
+    .map((ruta) => relative(dir, ruta).split(sep).join("/"))
+    .sort();
+
 /**
- * sha256 de lo que el usuario recibe: SKILL.md, README.md, icon.png, LICENSE y
+ * sha256 de lo que el usuario recibe: todos los FICHEROS_DEL_PLUGIN, con
  * plugin.json SIN `version` (la versión no forma parte del contenido: es lo que
  * se sube cuando el contenido cambia). Cada parte va con su nombre y su
  * longitud delante, para que mover bytes de un fichero a otro no dé la misma
@@ -88,15 +114,12 @@ function recorrer(dir: string): string[] {
  */
 function huella(): string {
   const { version: _version, ...sinVersion } = manifiesto;
-  const partes: Array<[string, Buffer]> = [
-    ["skills/savings-mode/SKILL.md", readFileSync(join(PLUGIN, "skills", "savings-mode", "SKILL.md"))],
-    ["README.md", readFileSync(join(PLUGIN, "README.md"))],
-    [".claude-plugin/icon.png", readFileSync(ICONO)],
-    ["LICENSE", readFileSync(join(PLUGIN, "LICENSE"))],
-    [".claude-plugin/plugin.json (sin version)", Buffer.from(JSON.stringify(sinVersion), "utf8")],
-  ];
   const h = createHash("sha256");
-  for (const [nombre, bytes] of partes) {
+  for (const nombre of FICHEROS_DEL_PLUGIN) {
+    const bytes =
+      nombre === ".claude-plugin/plugin.json"
+        ? Buffer.from(JSON.stringify(sinVersion), "utf8")
+        : readFileSync(join(PLUGIN, nombre));
     h.update(`${nombre}\n${bytes.length}\n`);
     h.update(bytes);
   }
@@ -148,13 +171,41 @@ describe("el plugin es solo instrucciones", () => {
     expect(existsSync(join(RAIZ, ".mcp.json"))).toBe(false);
   });
 
-  it("no lleva .mcp.json, hooks/ ni bin/", () => {
-    expect(existsSync(join(PLUGIN, ".mcp.json"))).toBe(false);
-    expect(existsSync(join(PLUGIN, "hooks"))).toBe(false);
-    expect(existsSync(join(PLUGIN, "bin"))).toBe(false);
-    for (const campo of ["mcpServers", "hooks", "lspServers"]) {
-      expect(manifiesto, `plugin.json no declara ${campo}`).not.toHaveProperty(campo);
-    }
+  it("⛔ lleva EXACTAMENTE los ficheros de la lista: ni hooks, ni .mcp.json, ni monitores, ni scripts, ni otro skill", () => {
+    expect(ficherosDe(PLUGIN)).toEqual([...FICHEROS_DEL_PLUGIN].sort());
+  });
+
+  it("en plugins/ y .claude-plugin/ no hay nada más: son las dos carpetas de --sparse", () => {
+    expect(readdirSync(join(RAIZ, "plugins")).filter((n) => n !== ".DS_Store")).toEqual(["untwice"]);
+    expect(ficherosDe(join(RAIZ, ".claude-plugin"))).toEqual(["marketplace.json"]);
+  });
+
+  it("⛔ plugin.json solo lleva campos descriptivos: ninguno que declare un componente", () => {
+    // Lista cerrada y no de prohibidos: Claude Code añade tipos de componente
+    // (hooks, mcpServers, lspServers, monitors, commands, agents, workflows,
+    // channels, experimental…) y una lista de prohibidos se queda vieja.
+    const descriptivos = ["name", "displayName", "version", "description", "author", "homepage", "repository", "license", "keywords"];
+    expect(Object.keys(manifiesto).filter((campo) => !descriptivos.includes(campo))).toEqual([]);
+  });
+
+  it("⛔ la entrada del marketplace tampoco declara componentes (también puede)", () => {
+    expect(Object.keys(marketplace).sort()).toEqual(["description", "name", "owner", "plugins"]);
+    expect(Object.keys(marketplace.plugins[0]!).sort()).toEqual(["category", "description", "name", "source"]);
+  });
+
+  it("⛔ SKILL.md no ejecuta nada al cargarse: frontmatter con name y description, y ni un !`comando`", () => {
+    // El frontmatter de un skill admite hooks y allowed-tools, y Claude Code
+    // ejecuta !`comando` y los bloques ```! del cuerpo antes de leerlo.
+    const skill = readFileSync(join(PLUGIN, "skills", "savings-mode", "SKILL.md"), "utf8");
+    const fm = skill.match(/^---\n([\s\S]*?)\n---\n/);
+    expect(fm, "frontmatter YAML").toBeTruthy();
+    expect(fm![1]!.split("\n").map((linea) => linea.slice(0, linea.indexOf(":")))).toEqual(["name", "description"]);
+    expect(skill).not.toMatch(/!`|```!/);
+  });
+
+  it("ningún fichero tiene permiso de ejecución", () => {
+    if (process.platform === "win32") return;
+    for (const f of FICHEROS_DEL_PLUGIN) expect(lstatSync(join(PLUGIN, f)).mode & 0o111, f).toBe(0);
   });
 
   it("no hay ningún enlace simbólico dentro de plugins/untwice (lstat, sin seguirlos)", () => {
@@ -184,6 +235,11 @@ describe("lo que pide el directorio de Anthropic", () => {
     expect(palabras.length).toBeGreaterThanOrEqual(40);
     expect(readme).toContain(LINEA_DE_INSTALACION);
     expect(readme).toContain(`/plugin install untwice --marketplace BiVelio/bivelio-savings-layer`);
+    // La alternativa que no deja en disco todos los ficheros del repositorio.
+    // La descarga es la misma: Claude Code 2.1.348 clona con --depth 1 y sin
+    // --filter, y --sparse solo limita lo que extrae (comprobado el 17-12-2026).
+    expect(readme).toContain("claude plugin marketplace add BiVelio/bivelio-savings-layer --sparse .claude-plugin plugins");
+    expect(readme).toContain(`claude plugin install ${manifiesto.name}@${marketplace.name}`);
   });
 
   it("icon.png es un PNG cuadrado de entre 512 y 2.048 px y pesa menos de 2 MB", () => {

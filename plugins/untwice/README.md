@@ -20,6 +20,11 @@ Or inside a session (2.1.275 or later):
 
     /plugin install untwice --marketplace BiVelio/bivelio-savings-layer
 
-## Source and licence
+Claude Code installs the plugin from a clone of the whole source repository. To keep most of those files off your disk, run these two commands in your shell instead (the download is the same size):
 
-The same skill is in the npm package `@bivelio/savings-layer`. Source: https://github.com/BiVelio/bivelio-savings-layer. Licence: Apache-2.0 (see LICENSE). UnTwice is software owned by BiVelio Inc.
+    claude plugin marketplace add BiVelio/bivelio-savings-layer --sparse .claude-plugin plugins
+    claude plugin install untwice@untwice
+
+## Source and license
+
+The same skill is in the npm package `@bivelio/savings-layer`. Source: https://github.com/BiVelio/bivelio-savings-layer. License: Apache-2.0 (see LICENSE). UnTwice is software owned by BiVelio Inc.
