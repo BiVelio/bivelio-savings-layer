@@ -493,6 +493,10 @@ const BASE_DEL_PRECIO: Readonly<Record<string, string>> = {
   "deepseek-v4-pro": "peak-hour rate; off-peak is half",
   "glm-5.3": "converted from CNY at 7.2 CNY/USD",
   "glm-5.3-flash": "converted from CNY at 7.2 CNY/USD",
+  // Alibaba Cloud Model Studio publica qwen-plus por región; la fila del catálogo es la
+  // de China continental y «Global», primer tramo (hasta 128K de entrada): $0.115 / $0.287.
+  // La internacional (Singapur) es $0.4 / $1.2 (alibabacloud.com/help/en/model-studio/model-pricing, leído el 17-12-2026).
+  "qwen-plus": "Chinese mainland and Global deployment rate, for prompts up to 128K tokens; the International (Singapore) rate is higher",
 };
 
 /**

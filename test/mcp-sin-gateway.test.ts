@@ -298,11 +298,12 @@ describe("2 · price_lookup: el último precio publicado del catálogo empaqueta
       expect(comentario.has(k), k).toBe(true);
       const c = comentario.get(k)!;
       const yuanes = /a (\d+),(\d+) CNY\/USD/.exec(c);
-      const esperado = /peak; off-peak half/.test(c) ? "peak-hour rate; off-peak is half" : yuanes ? `converted from CNY at ${yuanes[1]}.${yuanes[2]} CNY/USD` : undefined;
+      const region = k === "qwen-plus" ? "Chinese mainland and Global deployment rate, for prompts up to 128K tokens; the International (Singapore) rate is higher" : undefined; // la región no está en el catálogo: Alibaba, 17-12-2026
+      const esperado = region ?? (/peak; off-peak half/.test(c) ? "peak-hour rate; off-peak is half" : yuanes ? `converted from CNY at ${yuanes[1]}.${yuanes[2]} CNY/USD` : undefined);
       expect((await precio({ model: k })).priceBasis, k).toBe(esperado);
       if (esperado !== undefined) vistas.push(k);
     }
-    expect(vistas.sort()).toEqual(["deepseek-flash", "deepseek-v4-pro", "glm-5.3", "glm-5.3-flash"]);
+    expect(vistas.sort()).toEqual(["deepseek-flash", "deepseek-v4-pro", "glm-5.3", "glm-5.3-flash", "qwen-plus"]);
     // «Half» vale para las tres cifras, también la caché: lo dice la misma página que cita el catálogo.
     expect(fuente).toContain("Off-peak rates are half of the peak rates");
     // Una instantánea lleva lo mismo que su clave.
