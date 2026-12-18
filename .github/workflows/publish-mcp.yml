@@ -1,0 +1,209 @@
+name: publish-mcp
+
+# Publica server.json (la ficha del MCP local, `bvsala mcp`) en el registro
+# oficial de MCP, registry.modelcontextprotocol.io, cuando la versión de npm a la
+# que apunta ya está publicada. No construye ni publica ningún paquete.
+#
+# CUÁNDO CORRE: al acabar en verde una ejecución de `publish` (npm) lanzada por
+# una Release, o a mano desde main (docs/PUBLISHING.md, «The MCP registry entry»).
+# Las Release py-v*, pg-v* y paper-v* dejan `publish` saltada, no en verde.
+#
+# QUIÉN SE IDENTIFICA: el dominio untwice.com. El registro lee los TXT de ese
+# nombre exacto, busca entre ellos la clave PÚBLICA Ed25519 y comprueba con ella la
+# firma de `mcp-publisher login dns`
+# (https://modelcontextprotocol.io/registry/authentication, consultado 2026-12-17).
+# Da permiso sobre com.untwice/* y com.untwice.*, y la ficha es com.untwice.mcp/untwice.
+# No se entra con mcp.untwice.com, que daría menos permiso: ese nombre lleva el CNAME
+# del MCP remoto, y un CNAME no puede convivir con un TXT.
+# La clave PRIVADA la crea y la guarda el dueño; aquí solo existe como secreto
+# MCP_PRIVATE_KEY del ENTORNO `mcp-registry`, que no se entrega a ningún trabajo
+# hasta que el dueño aprueba la ejecución. No se usa OIDC de GitHub: daría permiso
+# sobre io.github.BiVelio/*, que es otro nombre.
+#
+# DOS TRABAJOS:
+#   preparar (contents: read)  lo que no necesita la clave: ¿toca publicar?, ¿casan
+#                              los ficheros?, ¿está en npm, con su mcpName?, ¿es
+#                              válido server.json? Si algo falla, al dueño no le
+#                              llega ninguna aprobación que no serviría de nada.
+#   publicar (contents: read)  espera la aprobación, entra con la clave y publica.
+#                              No instala nada: una acción de GitHub y mcp-publisher,
+#                              con su versión y su sha256 fijados.
+# test/registro-mcp.test.ts comprueba lo de arriba en cada PR.
+on:
+  workflow_run:
+    workflows: [publish]
+    types: [completed]
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  # El sha256 es el de mcp-publisher_linux_amd64.tar.gz de ESA versión. Al subirla
+  # se cambian los dos, aquí y en estado-mcp.yml: los pasos, en docs/PUBLISHING.md.
+  MCP_PUBLISHER_VERSION: v1.8.34
+  MCP_PUBLISHER_SHA256: 30151c42b54148b753b35822aad96b3c408455adbd253a88a41acf94b00a8692
+
+jobs:
+  preparar:
+    # `event == 'release'` no sobra: workflow_run se dispara por el NOMBRE del
+    # workflow, y un PR de un fork puede traer un `publish` que corra en
+    # pull_request. Solo quien puede cortar una Release aquí produce `release`.
+    if: >-
+      ${{ (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+      || (github.event_name == 'workflow_run'
+      && github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event == 'release'
+      && github.event.workflow_run.head_repository.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      publicar: ${{ steps.version.outputs.publicar }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      # El commit de la Release, no el último de main: main puede haber seguido.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /package.json
+            /server.json
+          sparse-checkout-cone-mode: false
+
+      # Una candidata (`1.2.13-rc.1`) sale en npm con la etiqueta `next`. En el
+      # registro sería una versión más, a la vista de todos: no se publica.
+      - name: La versión, y si toca publicarla
+        id: version
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./package.json').version")"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          case "$VERSION" in
+            *-*)
+              echo "publicar=no" >> "$GITHUB_OUTPUT"
+              echo "::notice::$VERSION es una prerelease: no va al registro de MCP."
+              ;;
+            *)
+              echo "publicar=si" >> "$GITHUB_OUTPUT"
+              echo "versión $VERSION"
+              ;;
+          esac
+
+      - name: server.json y package.json dicen lo mismo
+        if: ${{ steps.version.outputs.publicar == 'si' }}
+        run: |
+          set -euo pipefail
+          node -e '
+            const p = require("./package.json"), s = require("./server.json");
+            const malas = [];
+            const igual = (que, a, b) => { if (a === undefined || a !== b) malas.push(que + ": " + a + " y " + b); };
+            igual("mcpName y name", p.mcpName, s.name);
+            igual("la versión", p.version, s.version);
+            igual("el número de paquetes", s.packages.length, 1);
+            igual("la versión del paquete", p.version, s.packages[0].version);
+            igual("el paquete", p.name, s.packages[0].identifier);
+            if (malas.length) { for (const m of malas) console.log("::error::package.json y server.json no casan en " + m); process.exit(1); }
+            console.log(s.name + " " + s.version);
+          '
+
+      - name: mcp-publisher, con la versión y el sha256 fijados
+        if: ${{ steps.version.outputs.publicar == 'si' }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error --proto '=https' --retry 3 --output mcp-publisher.tar.gz \
+            "https://github.com/modelcontextprotocol/registry/releases/download/$MCP_PUBLISHER_VERSION/mcp-publisher_linux_amd64.tar.gz"
+          echo "$MCP_PUBLISHER_SHA256  mcp-publisher.tar.gz" | shasum -a 256 --check --strict
+          tar xzf mcp-publisher.tar.gz mcp-publisher
+          rm mcp-publisher.tar.gz
+
+      - name: server.json es válido para el registro
+        if: ${{ steps.version.outputs.publicar == 'si' }}
+        run: ./mcp-publisher validate server.json
+
+      # El registro rechaza una versión de npm que no lleve el mcpName, y eso no se
+      # arregla sin publicar otra versión: se dice aquí, antes de pedir la aprobación.
+      - name: La versión está en npm, con su mcpName
+        if: ${{ steps.version.outputs.publicar == 'si' }}
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          ./mcp-publisher wait-for-npm --timeout 15m server.json
+          curl --fail --silent --show-error --proto '=https' --retry 3 --output npm.json \
+            "https://registry.npmjs.org/@bivelio%2Fsavings-layer/$VERSION"
+          node -e '
+            const n = JSON.parse(require("fs").readFileSync("npm.json", "utf8")), s = require("./server.json");
+            if (n.mcpName !== s.name) { console.log("::error::npm sirve " + n.name + "@" + n.version + " con mcpName " + n.mcpName + ", y la ficha se llama " + s.name + ". Hace falta publicar otra versión de npm."); process.exit(1); }
+            console.log("npm sirve " + n.name + "@" + n.version + " con mcpName " + n.mcpName);
+          '
+
+  publicar:
+    needs: preparar
+    if: ${{ needs.preparar.outputs.publicar == 'si' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # El entorno lo crea el DUEÑO antes de la primera ejecución, con él de revisor
+    # y solo para main. Si no existe, GitHub lo crea solo y SIN reglas; tampoco
+    # tendría el secreto, así que el paso de la clave fallaría.
+    environment: mcp-registry
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: /server.json
+          sparse-checkout-cone-mode: false
+
+      - name: mcp-publisher, con la versión y el sha256 fijados
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error --proto '=https' --retry 3 --output mcp-publisher.tar.gz \
+            "https://github.com/modelcontextprotocol/registry/releases/download/$MCP_PUBLISHER_VERSION/mcp-publisher_linux_amd64.tar.gz"
+          echo "$MCP_PUBLISHER_SHA256  mcp-publisher.tar.gz" | shasum -a 256 --check --strict
+          tar xzf mcp-publisher.tar.gz mcp-publisher
+          rm mcp-publisher.tar.gz
+
+      # La clave viaja por el entorno y solo en este paso: en la línea de órdenes
+      # la vería cualquier proceso. El permiso que da el registro dura 5 minutos,
+      # por eso se publica justo después.
+      - name: Entrar en el registro con la clave de untwice.com
+        env:
+          MCP_PRIVATE_KEY: ${{ secrets.MCP_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$MCP_PRIVATE_KEY" ]; then
+            echo "::error::El entorno mcp-registry no tiene el secreto MCP_PRIVATE_KEY (docs/PUBLISHING.md)."
+            exit 1
+          fi
+          ./mcp-publisher login dns --domain untwice.com
+
+      # --skip-existing: relanzar con la misma ficha ya publicada no es un error.
+      - name: Publicar la ficha
+        run: ./mcp-publisher publish --skip-existing server.json
+
+      # Se lee como ANÓNIMO: lo que ve quien busca el servidor. Hasta 5 minutos.
+      - name: El registro sirve la ficha, activa
+        env:
+          VERSION: ${{ needs.preparar.outputs.version }}
+        run: |
+          set -euo pipefail
+          NOMBRE="$(node -p "encodeURIComponent(require('./server.json').name)")"
+          for _ in $(seq 1 30); do
+            if curl --fail --silent --proto '=https' --output ficha.json \
+              "https://registry.modelcontextprotocol.io/v0.1/servers/$NOMBRE/versions/$VERSION" \
+              && node -e '
+                const f = JSON.parse(require("fs").readFileSync("ficha.json", "utf8"));
+                const estado = f._meta?.["io.modelcontextprotocol.registry/official"]?.status;
+                process.exit(f.server?.version === process.argv[1] && estado === "active" ? 0 : 1);
+              ' "$VERSION"; then
+              echo "el registro sirve la ficha $VERSION, activa"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::El registro no sirve la ficha $VERSION como activa tras 5 minutos. Compruébalo antes de relanzar: --skip-existing hace que relanzar sea seguro."
+          exit 1

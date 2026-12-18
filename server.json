@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.untwice.mcp/untwice",
+  "title": "UnTwice (local, read-only)",
+  "description": "Read-only: model list prices, setup steps and terminal recipes; cost per session via gateway.",
+  "websiteUrl": "https://untwice.com",
+  "repository": {
+    "url": "https://github.com/BiVelio/bivelio-savings-layer",
+    "source": "github"
+  },
+  "icons": [
+    { "src": "https://untwice.com/favicon-512.png", "mimeType": "image/png", "sizes": ["512x512"] }
+  ],
+  "version": "1.2.11",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@bivelio/savings-layer",
+      "version": "1.2.11",
+      "transport": { "type": "stdio" },
+      "packageArguments": [{ "type": "positional", "value": "mcp" }]
+    }
+  ]
+}
