@@ -1,11 +1,11 @@
 ---
 name: savings-mode
-description: Stretch Claude subscription usage limits (5-hour and weekly caps): terse output, surgical tool calls, lean context — never at the cost of correctness. Use when limits, quota or saving tokens come up.
+description: "Stretch Claude subscription usage limits (5-hour and weekly caps): terse output, surgical tool calls, lean context — never at the cost of correctness. Use when limits, quota or saving tokens come up."
 ---
 
 # Savings Mode — by BiVelio
 
-Measured on real Claude Code traffic (provider meters, not estimates): model output is ~12% of the money-weighted budget despite being under 1% of tokens, and tool results are the single biggest context burner — each one is cache-written at a premium and re-read on every later turn. This mode cuts exactly those two masses and touches nothing else.
+This mode targets the two things that burn a subscription cap and touches nothing else: model output, a small share of the tokens at the highest price per token, and tool results, each one cache-written at a premium and re-read on every later turn.
 
 ## Output
 - Lead with the answer. No preamble, no recap of what the user just saw.
