@@ -177,11 +177,13 @@ describe("banco semanal · la cuota diaria de peticiones (runs 36786990486 y 367
     expect(validarPlan(plan)).toEqual([]);
   });
 
-  it("la jornada rota cada semana; --jornada la elige (desde 1) y rechaza lo que no existe", () => {
+  it("la jornada rota cada mes; --jornada la elige (desde 1) y rechaza lo que no existe", () => {
     const cuota = CUOTA_DIARIA[pro.id]!;
     const lunes = new Date("2026-10-05T04:17:00Z");
-    const otroLunes = new Date("2026-10-12T04:17:00Z");
-    expect(jornadaPorDefecto(cuota, lunes)).not.toBe(jornadaPorDefecto(cuota, otroLunes));
+    // Banco mensual (18-12-2026): la jornada rota cada mes, y dos días 1 seguidos nunca caen en la misma.
+    const dias1 = ["2027-01-01", "2027-02-01", "2027-03-01", "2027-04-01", "2027-05-01"].map((d) => new Date(`${d}T04:17:00Z`));
+    for (let i = 1; i < dias1.length; i++) expect(jornadaPorDefecto(cuota, dias1[i]!)).not.toBe(jornadaPorDefecto(cuota, dias1[i - 1]!));
+    expect(jornadaPorDefecto(cuota, new Date("2027-01-01T04:17:00Z"))).toBe(jornadaPorDefecto(cuota, new Date("2027-01-31T23:59:00Z")));
     expect(jornadaDelBanco(undefined, lunes)).toBe(jornadaPorDefecto(cuota, lunes));
     expect(jornadaDelBanco("", lunes)).toBe(jornadaPorDefecto(cuota, lunes));
     expect(jornadaDelBanco("2", lunes)).toBe(1);
@@ -984,7 +986,8 @@ describe("banco semanal · la puerta de publish.yml", () => {
     url: `https://github.com/x/y/actions/runs/${dias}`,
   });
 
-  it("pasa con el último banco en vivo en verde de hace ≤ 8 días", () => {
+  it("pasa con el último banco en vivo en verde de hace ≤ 35 días (banco mensual desde el 01-01-2027)", () => {
+    expect(MAX_DIAS).toBe(35);
     expect(evaluarPuerta([run(1, "success")], ahora)).toMatchObject({ ok: true, nivel: "notice" });
     expect(evaluarPuerta([run(MAX_DIAS, "success")], ahora).ok).toBe(true);
   });
@@ -1001,7 +1004,7 @@ describe("banco semanal · la puerta de publish.yml", () => {
   it("no pasa si el último falló, se canceló o es viejo — aunque antes hubiera uno verde", () => {
     expect(evaluarPuerta([run(1, "failure"), run(3, "success")], ahora)).toMatchObject({ ok: false, nivel: "error" });
     expect(evaluarPuerta([run(1, "cancelled")], ahora).ok).toBe(false);
-    expect(evaluarPuerta([run(8.5, "success")], ahora).mensaje).toMatch(/8\.5 días; el máximo es 8/);
+    expect(evaluarPuerta([run(35.5, "success")], ahora).mensaje).toMatch(/35\.5 días; el máximo es 35/);
   });
 
   it("un run en seco o en curso no cuenta: se mira el último en vivo completado", () => {
@@ -1067,8 +1070,9 @@ describe("banco semanal · banco-semanal.yml", () => {
     expect(primerNivel).toEqual(["name", "run-name", "on", "permissions", "concurrency", "jobs"]);
   });
 
-  it("semanal por cron y a mano, con el modo en el título (la puerta solo cuenta los «(vivo)»)", () => {
-    expect(banco).toMatch(/^ {2}schedule:\n {4}- cron: "17 4 \* \* 1"$/m);
+  it("mensual por cron y a mano, con el modo en el título (la puerta solo cuenta los «(vivo)»)", () => {
+    // Mensual, el día 1 (decisión del dueño, 18-12-2026).
+    expect(banco).toMatch(/^ {2}schedule:\n(?: {4}#.*\n)* {4}- cron: "17 4 1 \* \*"$/m);
     expect(banco).toMatch(/^ {2}workflow_dispatch:$/m);
     expect(banco).toMatch(/options: \[vivo, seco\]/);
     const runName = /^run-name: "(.*)"$/m.exec(banco)![1]!;
@@ -1164,9 +1168,10 @@ describe("banco semanal · la puerta en publish.yml", () => {
     expect(puerta).toMatch(/BANCO_SEMANAL_EMERGENCIA: \$\{\{ vars\.BANCO_SEMANAL_EMERGENCIA \}\}/);
   });
 
-  it("las dos publicaciones exigen que el banco verde sea del commit de la Release", () => {
+  it("con el banco mensual, ninguna publicación exige que el banco verde sea del commit de la Release", () => {
     for (const workflow of [publish, sinComentarios(leer("../.github/workflows/publish-postgres.yml"))]) {
-      expect(trabajo(workflow, "banco-semanal")).toMatch(/BANCO_SEMANAL_SHA: \$\{\{ github\.sha \}\}/);
+      expect(trabajo(workflow, "banco-semanal")).not.toMatch(/BANCO_SEMANAL_SHA/);
+      expect(trabajo(workflow, "banco-semanal")).toMatch(/El último banco en vivo está en verde y tiene 35 días o menos/);
     }
   });
 

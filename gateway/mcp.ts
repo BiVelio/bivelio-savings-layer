@@ -889,6 +889,16 @@ interface Respuesta {
   error?: { code: number; message: string; data?: unknown };
 }
 
+/** The port of a gateway URL, for the hint to start it on that same port; the default one if it cannot be read. */
+function puertoDe(url: string): number {
+  try {
+    const u = new URL(url);
+    return u.port ? Number(u.port) : PUERTO_POR_DEFECTO;
+  } catch {
+    return PUERTO_POR_DEFECTO;
+  }
+}
+
 const ok = (id: Id, result: unknown): Respuesta => ({ jsonrpc: "2.0", id, result });
 const fallo = (id: Id, code: number, message: string): Respuesta => ({ jsonrpc: "2.0", id, error: { code, message } });
 
@@ -982,7 +992,7 @@ export function crearServidorMcp(o: OpcionesDeMcp): { manejar(linea: string): Pr
     } catch {
       return {
         ok: false,
-        mensaje: `the local gateway at ${o.gateway} is not answering. Start it (bvsala gateway --upstream anthropic) or pass --gateway/--port.`,
+        mensaje: `the local gateway at ${o.gateway} is not answering. Start it (bvsala gateway --upstream anthropic --port ${puertoDe(o.gateway)}) or pass --gateway/--port.`,
       };
     }
     let json: unknown;

@@ -22,7 +22,7 @@ name: banco-semanal
 # pudo medir). Un workflow programado que falla manda un correo al dueño.
 #
 # LA PUERTA: publish.yml no publica si el último run EN VIVO de este workflow en
-# main falló o tiene más de 8 días (benchmarks/banco-semanal/puerta.ts). Por eso
+# main falló o tiene más de 35 días (benchmarks/banco-semanal/puerta.ts). Por eso
 # el `run-name` lleva el modo: la puerta solo cuenta los «(vivo)». Un banco
 # PARCIAL (a mano, con `modelos` o `baterias`) se titula «(vivo parcial: …)»: no
 # certifica la release —no midió todo— y ni la puerta ni la tirada siguiente lo
@@ -51,9 +51,10 @@ run-name: "banco semanal (${{ inputs.modo || 'vivo' }}${{ (inputs.modelos || inp
 
 on:
   schedule:
-    # Los lunes a las 04:17 UTC. Con la puerta de 8 días, un lunes perdido todavía
-    # deja un día para relanzarlo a mano antes de que bloquee una release.
-    - cron: "17 4 * * 1"
+    # El día 1 de cada mes a las 04:17 UTC. Decisión del dueño (18-12-2026): de
+    # semanal a mensual desde el 01-01-2027. Con la puerta de 35 días, un día 1
+    # perdido deja unos días para relanzarlo a mano antes de que bloquee una release.
+    - cron: "17 4 1 * *"
   workflow_dispatch:
     inputs:
       modo:
