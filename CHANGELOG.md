@@ -1,5 +1,51 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **`bvsala skill --codex` installs the savings-mode skill where Codex reads skills.**
+  Codex reads skills from the open Agent Skills locations, so `--codex` now writes the
+  same SKILL.md, byte for byte, to `~/.agents/skills/savings-mode/SKILL.md` (with
+  `--project`, `.agents/skills` in the current directory). Use it with `$savings-mode`
+  or pick it in `/skills`; restart Codex if it does not show. It does not overwrite a
+  different copy without `--force`, and with `--project` it does not write through a
+  symbolic link that leaves the project, as for Claude Code.
+- **The AGENTS.md block is now `--codex --agents-md`.** Until 1.2.11, `--codex` added a
+  marked block to `~/.codex/AGENTS.md` (with `--project`, `./AGENTS.md`). That block is
+  still available, always on, with `bvsala skill --codex --agents-md`. Its text changed
+  (the first paragraph, and the last line, which now names that command), so a block
+  written by 1.2.11 or earlier counts as different content:
+  `bvsala skill --codex --agents-md --force` updates it, and nothing outside its marks
+  changes. `--agents-md` without `--codex` is an error and changes nothing.
+- **The installer says when Codex has both the skill and the block.** The block is always
+  in Codex's prompt, so whenever the skill is used, Codex gets the same instructions
+  twice. If it finds both (`~/.agents/skills` or `./.agents/skills`, and
+  `~/.codex/AGENTS.md` or `./AGENTS.md`), the installer says so and names the one to
+  delete. It deletes nothing itself.
+- **The skill no longer quotes figures.** Its first paragraph gave the share of spend and
+  of tokens that model output takes in our own traffic, from a report that is not
+  published. It now says where a subscription cap goes without figures.
+- **The help and the docs now say that Codex reads skills**, and how
+  `--codex` and `--codex --agents-md` differ.
+- After `bvsala skill` installs into your home folder for Claude Code, it also prints
+  how to use the same skill as a Claude Code plugin that updates with
+  `claude plugin update untwice@untwice`.
+
+### Fixed
+
+- **The skill's frontmatter is valid YAML.** Its `description` contained `caps): terse`
+  without quotes, which strict YAML parsers reject. Claude Code accepted it, but Codex
+  (checked with 0.134.0) rejected the file as invalid YAML, said so at startup and did
+  not load the skill. The description is now in double quotes; its text does not change.
+  The skill zip that app.untwice.com serves for claude.ai carries the same file.
+- **If you installed the skill with 1.2.11 or earlier, update it with `--force`.** The
+  SKILL.md changed, so your copy counts as different content and `bvsala skill` does not
+  overwrite it (it says so and exits with code 1). `bvsala skill --force` updates the one
+  in `~/.claude/skills`, and `bvsala skill --project --force` the one in a project's
+  `.claude/skills`; both replace any edits you made. The old copy keeps working in Claude
+  Code.
+
 ## 1.2.11 — 2026-12-16 — the cache recognizes many more personal questions, and a warning when your Node lacks a security fix
 
 Upgrade if your server answers several users through the SDK, and pass

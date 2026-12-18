@@ -12,8 +12,10 @@ import {
 } from "../gateway/skill.js";
 
 /**
- * La puerta Codex del skill: la disciplina viaja como BLOQUE MARCADO dentro
- * del AGENTS.md (Codex no tiene skills, y AGENTS.md va siempre activo). Los
+ * La opción --agents-md del skill en Codex: la disciplina viaja como BLOQUE
+ * MARCADO dentro del AGENTS.md. Codex también lee skills (estándar Agent
+ * Skills; test/skill-codex-nativo.test.ts); este bloque es la opción
+ * --agents-md, siempre activa. Los
  * invariantes que importan: una sola fuente (el bloque se genera del propio
  * SKILL.md), y NI UN BYTE del AGENTS.md del usuario fuera de las marcas se
  * toca jamás — ni al añadir, ni al actualizar, ni con --force.
@@ -35,6 +37,11 @@ describe("bloqueAgentsMd — generado del SKILL.md, una sola fuente", () => {
     expect(bloque.startsWith(MARCA_INICIO)).toBe(true);
     expect(bloque.endsWith(MARCA_FIN)).toBe(true);
     expect(bloque).toContain("Always on");
+  });
+
+  it("dice cómo restaurarlo con el comando que de verdad escribe el bloque (--codex solo instala el skill nativo)", () => {
+    expect(bloque).toContain("`bvsala skill --codex --agents-md --force` restores it");
+    expect(bloque).not.toMatch(/`bvsala skill --codex --force`/);
   });
 });
 

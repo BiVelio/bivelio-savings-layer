@@ -1603,7 +1603,7 @@
       "mSalidaDesc": "Bagian kecil dari token, dengan harga per token tertinggi; skill menyerangnya langsung.",
       "anatomiaNota": "Ke mana biaya sesi Claude Code pergi, dengan urutan ini: pembacaan cache, penulisan cache satu jam, dan keluaran model — diukur dengan meteran kami pada lalu lintas kami sendiri, terhadap penghitung penyedia. Laporan itu tidak diterbitkan, jadi kami tidak menampilkan angkanya. Efek skill itu sendiri akan diterbitkan setelah diukur dengan A/B — tidak pernah sebelumnya.",
       "ccNota": "Satu perintah: terpasang di ~/.claude/skills dan aktif sendiri saat percakapan menyinggung batas atau menghemat token.",
-      "cxNota": "Codex tidak punya skill: disiplin yang sama dikirim sebagai blok bertanda di AGENTS.md Anda (~/.codex) — selalu aktif; hapus bloknya untuk mematikan. AGENTS.md Anda di luar tanda tidak pernah disentuh. Bekerja dengan akun ChatGPT maupun API key, dan di bawah bvsala codex (mode Community) efeknya diukur.",
+      "cxNota": "Codex juga membaca skill (standar terbuka Agent Skills): perintah ini memasang skill yang sama di ~/.agents/skills (dengan --project, .agents/skills di sini). Gunakan dengan $savings-mode. Lebih suka blok yang selalu aktif di AGENTS.md? Tambahkan --agents-md.",
       "aiDescargar": "Unduh savings-mode.zip",
       "aiCuenta": "Unduhan meminta akun UnTwice Cloud (gratis) Anda: dengan begitu adopsi menjadi metrik nyata, dengan identitas — skill itu sendiri tidak membawa telemetri apa pun.",
       "aiPaso1": "Di claude.ai aktifkan “Code execution and file creation” (Settings → Capabilities).",

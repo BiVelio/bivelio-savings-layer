@@ -1603,7 +1603,7 @@
       "mSalidaDesc": "Một phần nhỏ số token, với giá mỗi token cao nhất; skill tấn công trực tiếp vào đó.",
       "anatomiaNota": "Chi phí của một phiên Claude Code đi về đâu, theo thứ tự: đọc bộ nhớ đệm, ghi bộ nhớ đệm một giờ và đầu ra của mô hình — đo bằng đồng hồ của chúng tôi trên lưu lượng của chính chúng tôi, đối chiếu với bộ đếm của nhà cung cấp. Báo cáo đó chưa được công bố, nên chúng tôi không hiển thị các con số của nó. Hiệu quả của chính skill sẽ được công bố khi đã đo bằng A/B — không bao giờ trước đó.",
       "ccNota": "Một lệnh duy nhất: cài vào ~/.claude/skills và tự kích hoạt khi cuộc trò chuyện nói về giới hạn hoặc tiết kiệm token.",
-      "cxNota": "Codex không có skill: cùng kỷ luật đó đi dưới dạng khối được đánh dấu trong AGENTS.md của bạn (~/.codex) — luôn bật; xóa khối để tắt. AGENTS.md của bạn ngoài các dấu không bao giờ bị đụng tới. Hoạt động với tài khoản ChatGPT và API key, và dưới bvsala codex (chế độ Community) hiệu quả của nó được đo.",
+      "cxNota": "Codex cũng đọc skill (chuẩn mở Agent Skills): lệnh này cài cùng skill đó vào ~/.agents/skills (với --project, .agents/skills ở đây). Dùng nó với $savings-mode. Bạn muốn một khối luôn bật trong AGENTS.md? Thêm --agents-md.",
       "aiDescargar": "Tải savings-mode.zip",
       "aiCuenta": "Việc tải xuống yêu cầu tài khoản UnTwice Cloud (miễn phí) của bạn: nhờ đó mức độ sử dụng là một chỉ số thật, có danh tính — bản thân skill không chứa bất kỳ telemetry nào.",
       "aiPaso1": "Trên claude.ai, bật “Code execution and file creation” (Settings → Capabilities).",

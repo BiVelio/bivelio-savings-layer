@@ -1603,7 +1603,7 @@
       "mSalidaDesc": "Ein kleiner Teil der Tokens, zum höchsten Preis pro Token; der Skill greift sie direkt an.",
       "anatomiaNota": "Wohin die Ausgaben einer Claude-Code-Sitzung gehen, in dieser Reihenfolge: Cache-Lesevorgänge, einstündige Cache-Schreibvorgänge und Modellausgabe — gemessen mit unserem Zähler auf unserem eigenen Traffic, gegen die Zähler des Anbieters. Dieser Bericht ist nicht veröffentlicht, deshalb zeigen wir seine Zahlen nicht. Die Wirkung des Skills selbst wird veröffentlicht, sobald sie per A/B gemessen ist — nie vorher.",
       "ccNota": "Ein Befehl: installiert nach ~/.claude/skills und aktiviert sich von selbst, wenn es um Limits oder Token-Sparen geht.",
-      "cxNota": "Codex hat keine Skills: dieselbe Disziplin reist als markierter Block in deiner AGENTS.md (~/.codex) — immer aktiv; lösche den Block zum Abschalten. Deine AGENTS.md außerhalb der Marken wird nie angerührt. Funktioniert mit ChatGPT-Konto und API-Key, und unter bvsala codex (Community-Modus) wird die Wirkung gemessen.",
+      "cxNota": "Codex liest auch Skills (offener Standard Agent Skills): Dieser Befehl installiert denselben Skill in ~/.agents/skills (mit --project, .agents/skills hier). Nutze ihn mit $savings-mode. Lieber einen immer aktiven Block in AGENTS.md? Füge --agents-md hinzu.",
       "aiDescargar": "savings-mode.zip herunterladen",
       "aiCuenta": "Der Download verlangt dein (kostenloses) UnTwice-Cloud-Konto: so wird Adoption eine echte Metrik, mit Identität — der Skill selbst enthält keinerlei Telemetrie.",
       "aiPaso1": "Auf claude.ai „Code execution and file creation“ aktivieren (Settings → Capabilities).",
