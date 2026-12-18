@@ -345,6 +345,7 @@ describe("get_started", () => {
     // de publicar en npm; la frase de Codex está escrita a mano. En la 1.2.12,
     // `skill --codex` instala el skill nativo y el bloque pasa a --agents-md:
     // subir la constante sin cambiar la frase haría decir algo falso al conector.
+    expect(VERSION_DEL_PAQUETE_EN_NPM).toMatch(/^\d+\.\d+\.\d+$/);
     const [a, b, c] = VERSION_DEL_PAQUETE_EN_NPM.split(".").map(Number);
     const nativo = a > 1 || (a === 1 && (b > 2 || (b === 2 && c >= 12)));
     const t = textoParaEmpezar();
