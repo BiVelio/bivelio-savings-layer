@@ -1024,13 +1024,15 @@ export function buscarPorModelo<T>(
   model: string,
 ): T | undefined {
   if (!model) return undefined;
-  const exacto = catalogo[model];
+  // `Object.hasOwn`: el id lo escribe cualquiera, y `constructor`, `toString` o
+  // `__proto__` son propiedades heredadas de todo objeto, no modelos.
+  const exacto = Object.hasOwn(catalogo, model) ? catalogo[model] : undefined;
   if (exacto) return exacto;
 
   // "openai/gpt-4o-mini" -> "gpt-4o-mini"
   const barra = model.lastIndexOf("/");
   const desnudo = barra >= 0 ? model.slice(barra + 1) : model;
-  const porNombre = catalogo[desnudo];
+  const porNombre = Object.hasOwn(catalogo, desnudo) ? catalogo[desnudo] : undefined;
   if (porNombre) return porNombre;
 
   // Dated snapshots: `gpt-4o-2024-08-06`, `claude-sonnet-4-5-20250929`. DOS

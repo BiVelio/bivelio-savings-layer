@@ -575,8 +575,9 @@ const TERMINALES: readonly Terminal[] = [
     receta: ({ base }) => [
       "mechanism: Claude Desktop → Settings → Developer → Edit Config (claude_desktop_config.json), add this mcpServers entry:",
       `"mcpServers": { "bvsala": { "command": "bvsala", "args": ["mcp", "--gateway", "${base}"] } }`,
-      "The MCP server is read-only: gateway status, cost per session and tool-output compaction",
-      "decisions, read from the local routes. Metadata only: no request ids, no content.",
+      "The MCP server is read-only. With no gateway and no network: list prices, the init plan of a project and",
+      "these recipes. From the gateway's local routes: its status, cost per session and tool-output compaction",
+      "decisions. Metadata only: no request ids, no content.",
     ],
   },
   // Los SDK oficiales, en cualquier lenguaje: no hay binario ni config que
@@ -613,6 +614,41 @@ const TERMINALES: readonly Terminal[] = [
     ],
   },
 ];
+
+/** Los ids de terminal del informe, en su orden: el enum de `terminal_recipe` (gateway/mcp.ts). */
+export const IDS_DE_TERMINAL: readonly string[] = TERMINALES.map((t) => t.id);
+
+/** La receta de UN terminal, tal cual la imprime `doctor` debajo de su título. */
+export interface RecetaDeTerminal {
+  id: string;
+  nombre: string;
+  /** Las líneas del bloque, sin la sangría del informe. */
+  lineas: string[];
+  /** La línea `check:`, o `null` donde no hay petición de inferencia que buscar (Claude Desktop). */
+  comprobar: string | null;
+}
+
+/**
+ * La receta de un terminal para un puerto, SIN detectar nada: no mira el PATH, ni
+ * el home, ni el entorno, ni sondea ningún puerto. Pura. Las rutas de configuración
+ * salen relativas al home (`~/.codex/auth.json`), nunca resueltas: así no viaja el
+ * home de nadie. Son las mismas líneas que `doctor()` con `home: "~"` (un test las
+ * compara terminal a terminal). `undefined` si el id no es de {@link IDS_DE_TERMINAL}.
+ */
+export function recetaDeTerminal(id: string, puerto: number): RecetaDeTerminal | undefined {
+  if (!Number.isInteger(puerto) || puerto < 1 || puerto > 65535) {
+    throw new RangeError(`[bvsala doctor] invalid port: ${String(puerto)}`);
+  }
+  const t = TERMINALES.find((x) => x.id === id);
+  if (t === undefined) return undefined;
+  const base = `http://127.0.0.1:${puerto}`;
+  return {
+    id: t.id,
+    nombre: t.nombre,
+    lineas: t.receta({ base, baseV1: `${base}/v1`, puerto, rutas: t.configs.map((c) => join("~", c)) }),
+    comprobar: t.comprobar === null ? null : (t.comprobar ?? COMPROBAR),
+  };
+}
 
 /** Recorre el PATH directorio a directorio con `existe`; nunca lanza procesos. */
 function buscadorEnPath(path: string, existe: (ruta: string) => boolean): (bin: string) => boolean {

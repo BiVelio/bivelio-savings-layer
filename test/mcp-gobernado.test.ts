@@ -13,6 +13,7 @@ import {
   ERROR_PETICION,
   HERRAMIENTAS,
   MAX_BYTES_POR_MENSAJE,
+  SIN_GATEWAY,
   crearServidorMcp,
   servirPorStdio,
   urlDelGateway,
@@ -186,24 +187,27 @@ describe("el catálogo: bajo demanda, mínimo y de solo lectura", () => {
   const s = crearServidorMcp({ gateway: "http://127.0.0.1:1", version: "0.0.0" });
   const json = async (linea: string) => JSON.parse((await s.manejar(linea))!) as Record<string, any>;
 
-  it("tools/list pagina con nextCursor y junta, entre páginas, el catálogo entero", async () => {
-    const p1 = await json(rpc(1, "tools/list"));
-    expect(p1.result.tools).toHaveLength(2);
-    expect(typeof p1.result.nextCursor).toBe("string");
-    const p2 = await json(rpc(2, "tools/list", { cursor: p1.result.nextCursor }));
-    expect(p2.result.nextCursor).toBeUndefined();
-    const nombres = [...p1.result.tools, ...p2.result.tools].map((t: { name: string }) => t.name);
-    expect(nombres).toEqual(["gateway_status", "session_costs", "compaction_opportunities"]);
-    expect(await json(rpc(3, "tools/list", { cursor: "p999" }))).toMatchObject({ error: { code: ERROR_PARAMETROS } });
-    expect(await json(rpc(4, "tools/list", { cursor: 1 }))).toMatchObject({ error: { code: ERROR_PARAMETROS } });
+  it("tools/list da el catálogo entero en una página, sin nextCursor, y ningún cursor vale", async () => {
+    // Hasta el 17-12-2026 iba de 2 en 2: quien no siguiera `nextCursor` no veía las demás.
+    const p = await json(rpc(1, "tools/list"));
+    expect(p.result.nextCursor).toBeUndefined();
+    expect((p.result.tools as Array<{ name: string }>).map((t) => t.name)).toEqual(["price_lookup", "install_plan", "terminal_recipe", "gateway_status", "session_costs", "compaction_opportunities"]);
+    for (const cursor of ["p2", "p999", "", 1]) {
+      expect(await json(rpc(2, "tools/list", { cursor })), String(cursor)).toMatchObject({ error: { code: ERROR_PARAMETROS } });
+    }
   });
 
-  it("⛔ ninguna herramienta muta: todas readOnly, no destructivas, cerradas al mundo y sin argumentos", () => {
+  it("⛔ ninguna herramienta muta: todas readOnly, no destructivas y cerradas al mundo; las de gateway, sin argumentos", () => {
     for (const h of HERRAMIENTAS) {
       expect(h.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
-      expect(h.inputSchema).toEqual({ type: "object", properties: {}, additionalProperties: false });
+      expect(h.inputSchema.additionalProperties).toBe(false);
       expect(h.name).not.toMatch(/set|enable|disable|start|stop|run|create|delete|update|write|propose|apply|experiment/i);
     }
+    // Las que leen el gateway no aceptan argumentos; las sin gateway (fase 4), con
+    // esquema cerrado, en test/mcp-sin-gateway.test.ts.
+    const deGateway = HERRAMIENTAS.filter((h) => !SIN_GATEWAY.has(h.name));
+    expect(deGateway.map((h) => h.name)).toEqual(["gateway_status", "session_costs", "compaction_opportunities"]);
+    for (const h of deGateway) expect(h.inputSchema).toEqual({ type: "object", properties: {}, additionalProperties: false });
   });
 
   it("herramienta desconocida o con argumentos → -32602", async () => {

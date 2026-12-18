@@ -129,16 +129,44 @@ does ask for one hour on an API key, the lever lowers the write to five minutes
 only where a large part of the prompt is being written anyway (session start,
 compaction); a chained turn travels untouched.
 
-## Cost per session, from inside Claude Code (optional MCP server)
+## Prices, install plan and cost per session, from inside Claude Code (optional MCP server)
 
-`bvsala mcp` is a read-only MCP server over the local gateway's metadata: its
-status, the cost per Claude Code session and the tool-output compaction decisions,
-and nothing else (no prompt, no answer, no request id). Register it once, pointed at
-the port of a gateway you run on a fixed port:
+`bvsala mcp` is a read-only MCP server on stdio. Register it once:
+
+```bash
+claude mcp add bvsala -- bvsala mcp --port 8402  # once
+```
+
+Since 1.2.12, three of its tools work **with no gateway and no network** (an older
+`bvsala mcp` does not have them):
+
+- `price_lookup`: the last published list price of a model on record in the price
+  catalog bundled with the package, in USD per million tokens, with the catalog's
+  date. It may not be today's price, and some entries are retired models with their
+  last published price. A later price the catalog already has comes in `nextPrice`,
+  with its first day. For another day it gives a price only when the catalog can
+  back it; most models have no price history there, and the answer is then
+  `unknown_that_day`. A dated snapshot with no row of its own is priced as its
+  model, and the answer says so. A list price, not your invoice; a price you set by
+  hand in `BVSALA_PRICES_FILE` is not read.
+- `install_plan`: what `npx @bivelio/savings-layer init` would set up in a
+  JavaScript or TypeScript project: the same JSON as `init --json`, with warnings
+  worded for this tool, plus the command that applies it, for you to run. It reads
+  only `package.json` files (not a link to a file with another name), quotes
+  nothing from them but version numbers, and checks whether some other files exist.
+  It says whether each key is set in the MCP server's environment, never its value:
+  a key you keep only in a `.env` file shows as not set, because it never opens
+  one. It writes, installs and runs nothing.
+- `terminal_recipe`: the configuration that routes one terminal through the
+  gateway on a given port, as `bvsala doctor` prints it, without detecting or
+  probing anything.
+
+The other three read the metadata of a gateway you run on a fixed port: its
+status, the cost per Claude Code session and the tool-output compaction
+decisions, and nothing else (no prompt, no answer, no request id):
 
 ```bash
 bvsala gateway                                   # window 1, fixed port 8402
-claude mcp add bvsala -- bvsala mcp --port 8402  # once
 ```
 
 Then ask Claude Code for "the cost per session from bvsala" (the tool is
