@@ -2,7 +2,7 @@
 
 ## 1.2.12 — 2026-12-21 — `bvsala mcp` answers with no gateway, Codex loads the savings-mode skill natively, and a Claude Code plugin
 
-The Python client has no changes and is not published again: it stays at 1.2.11 on PyPI.
+The Python client has no code changes. It is published as 1.2.12 with the rest, so npm and PyPI carry the same number.
 
 ### Added
 
