@@ -3,10 +3,9 @@
  *
  * Por qué existe: los usuarios de SUSCRIPCIÓN no tienen factura que medir,
  * pero tienen topes (ventana de 5 h + tope semanal). En el corpus real del
- * medidor, la salida del modelo es ~12 % del presupuesto ponderado por dinero
- * siendo <1 % de los tokens, y los tool_results son el mayor quemador del
- * contexto. Un skill (instrucciones, cero proxy, cero ToS) ataca exactamente
- * esas dos masas. El efecto NO se anuncia con cifra hasta medirlo con el
+ * medidor, la salida del modelo pesa mucho más en el gasto que en los tokens,
+ * y los tool_results son el mayor quemador del contexto. Un skill
+ * (instrucciones, cero proxy, cero ToS) ataca exactamente esas dos masas. El efecto NO se anuncia con cifra hasta medirlo con el
  * gateway (doctrina: medido o nada).
  *
  * Diseño: función pura sobre un FS inyectado — el binario solo la llama.
