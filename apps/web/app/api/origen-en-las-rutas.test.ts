@@ -51,6 +51,7 @@ const SIN_SESION: Record<string, string> = {
   "app/api/billing/reconcile/route.ts": "un secreto en la cabecera",
   "app/api/contacto/route.ts": "formulario público, sin cuenta",
   "app/api/license/revoke/route.ts": "un secreto en la cabecera",
+  "app/api/mcp/route.ts": "conector MCP público, sin cuenta ni cookie (valida `Origin` él mismo: lib/mcp/protocolo.ts)",
   "app/api/metering/usage/route.ts": "la clave bvk_",
   "app/api/metering/verification/route.ts": "la clave bvk_",
   "app/api/org/invitations/preview/route.ts": "el token de la invitación",
