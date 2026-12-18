@@ -1,6 +1,6 @@
 # Aider through the gateway
 
-**Source:** `docs/investigacion/2026-09-27/agentes-de-codigo.md`: code of
+**Source:** code of
 `Aider-AI/aider` (branch `main` at 2026-05-22; the latest published release is
 v0.86, from August 2025) and of `BerriAI/litellm` 1.82.3, the version aider's
 `main` pins. Aider calls the models through litellm, so the variables that count

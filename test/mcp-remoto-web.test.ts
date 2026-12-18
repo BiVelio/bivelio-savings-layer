@@ -45,7 +45,8 @@ import {
  *     propio publicado distinto. Y lo que el catálogo solo dice en comentarios
  *     (hora punta, cambio desde yuanes, fecha inferida) está en las mismas claves;
  *  3. la versión de npm que nombra el conector existe (está en el CHANGELOG y
- *     no pasa de package.json), y ninguna guía nombra una más nueva;
+ *     no pasa de package.json), get_started la fija en sus comandos y ninguna
+ *     guía nombra una más nueva;
  *  4. `get_started` cuenta la dependencia de arranque con las palabras del paquete.
  */
 
@@ -225,6 +226,12 @@ describe("3 · la versión de npm que nombra el conector", () => {
     const pkg = JSON.parse(readFileSync(join(RAIZ, "package.json"), "utf8")) as { version: string };
     expect(mayor(VERSION_DEL_PAQUETE_EN_NPM, pkg.version), `${VERSION_DEL_PAQUETE_EN_NPM} > ${pkg.version}`).toBe(false);
     expect(readFileSync(join(RAIZ, "CHANGELOG.md"), "utf8")).toMatch(new RegExp(`^## ${VERSION_DEL_PAQUETE_EN_NPM.replace(/\./g, "\\.")} — `, "m"));
+  });
+
+  it("⛔ get_started fija esa versión en sus comandos, y solo esa", () => {
+    const versiones = [...textoParaEmpezar().matchAll(/@bivelio\/savings-layer@([\w.-]*\w)/g)].map((m) => m[1]);
+    expect(versiones.length).toBeGreaterThan(0);
+    expect(new Set(versiones)).toEqual(new Set([VERSION_DEL_PAQUETE_EN_NPM]));
   });
 
   it("⛔ ninguna guía embebida nombra una versión del paquete más nueva que esa", () => {

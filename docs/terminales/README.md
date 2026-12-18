@@ -389,9 +389,8 @@ with pip, which leaves an `aider.exe`.
 ### 4 · The BYOK rule, without exception
 
 Every ring-2 recipe (Goose, Qwen Code, opencode, Kilo, Copilot, Aider, Crush,
-Droid, Cline, Continue) is **API key only**. Anthropic forbids using the Claude
-Pro/Max OAuth in third-party harnesses (opencode documents it; Crush removed its
-OAuth in January 2026). The gateway would forward a subscription Bearer without
+Droid, Cline, Continue) is **API key only**. These recipes do not cover a
+Claude Pro/Max sign-in. The gateway would forward a subscription Bearer without
 blinking — and that is neither promoted nor documented as a recipe.
 
 ### 5 · Honest wording

@@ -13,7 +13,7 @@ construction, with a test.
   default the gateway **measures** there: its TTL reduction only saves if Claude
   Code asks for the one-hour cache, and on an API key it asks for the
   five-minute one unless you set `promptCacheTtl` to `1h` in its configuration.
-  With a claude.ai login the routing works too — the official docs sanction it:
+  With a claude.ai login the routing works too — the official docs describe it:
   the login is still the active credential and "its usage limits and billing
   apply" [V] — but there is no per-token invoice there: the gateway meters it at
   list-price equivalent and never credits it any saving.
@@ -86,8 +86,7 @@ a gateway unless `ENABLE_TOOL_SEARCH` was `true`, `auto`, or `auto:N`"
 read on 2026-12-14). On an older version it is worth setting: with a base URL
 that is not the official one, those versions put ALL the tool definitions (the
 ones from your MCP servers included) in the cached prefix of every request.
-Measured on 2026-09-09, on the Claude Code of that date, on a setup with 226 MCP
-tools: 450 KB per request, 66 % of the bytes and 25 % of the day's bill. The
+On a setup with many MCP tools, this makes every request much larger. The
 gateway forwards the beta header, the `defer_loading` fields and the
 `tool_reference` blocks intact, so the search works through it on any version.
 `bvsala claude` sets `ENABLE_TOOL_SEARCH=true` by itself, which is harmless on a
@@ -338,8 +337,7 @@ The measurement promise is "all the **inference** traffic", not "all the
 traffic": **fast mode and WebFetch's safety check go straight to
 api.anthropic.com by the client's design** [V]. That spend does not appear on
 your dashboard and cannot be computed from the gateway. The contract is an open
-list that grows with every Claude Code release; BV-SALA repeats the `bvsala
-claude` smoke test against each new version.
+list that grows with every Claude Code release.
 
 The `x-claude-code-session-id` / `agent-id` / `parent-agent-id` headers arrive
 in real traffic and are forwarded to the provider untouched. In addition, the
@@ -353,7 +351,7 @@ LICENSE-CLOUD.md §5.
 
 ## BYOK note and wording
 
-BV-SALA mode is a **supported configuration of the unmodified binary**, never
+Routing Claude Code through the gateway is a **supported configuration of the unmodified binary**, never
 "approved by Anthropic" ("Anthropic doesn't endorse, maintain, or audit
 third-party gateway products" [V]). Savings are credited only on API-key usage;
 the gateway persists no credential, whatever it is.

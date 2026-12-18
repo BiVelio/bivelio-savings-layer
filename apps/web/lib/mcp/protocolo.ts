@@ -1,5 +1,5 @@
 import { PRECIOS_AL_DIA } from "./datos.generado";
-import { HERRAMIENTAS, VERSION_DEL_PAQUETE_EN_NPM, llamarHerramienta } from "./herramientas";
+import { HERRAMIENTAS, llamarHerramienta } from "./herramientas";
 
 /**
  * EL PROTOCOLO DEL CONECTOR MCP PÚBLICO (fase 5A): Streamable HTTP, sin
@@ -57,8 +57,10 @@ export const TITULO_DEL_SERVIDOR = "UnTwice";
 /** La versión del conector (no la del paquete de npm). */
 export const VERSION_DEL_CONECTOR = "1.0.0";
 
+// Sin la versión de npm (como la descripción de get_started): cambiaría con cada
+// versión publicada; la lleva solo el resultado de get_started.
 export const INSTRUCCIONES =
-  `Public, read-only reference data about UnTwice (npm package @bivelio/savings-layer, version ${VERSION_DEL_PAQUETE_EN_NPM} on npm): the last published list prices held in its LLM price catalog (dated ${PRECIOS_AL_DIA}), setup guides per coding agent, and pinned setup steps. ` +
+  `Public, read-only reference data about UnTwice (npm package @bivelio/savings-layer): the last published list prices held in its LLM price catalog (dated ${PRECIOS_AL_DIA}), setup guides per coding agent, and pinned setup steps. ` +
   // Sin «stores nothing»: el código no guarda nada, pero la plataforma (Vercel)
   // registra metadatos de las peticiones; eso lo cuenta la política de privacidad.
   "It needs no account and reads nothing from the user's machine.";

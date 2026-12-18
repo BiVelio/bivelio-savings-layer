@@ -1,6 +1,6 @@
 # Continue (`cn` CLI and extensions) through the gateway
 
-**Source:** `docs/investigacion/2026-09-27/agentes-de-codigo.md`: code of
+**Source:** code of
 `continuedev/continue` (extension v2.1.0, June 2026) and its `cn` docs. Continue
 is configured through a **file** (`~/.continue/config.yaml`, the same one for
 the CLI and for the VS Code and JetBrains extensions) [V]: there is no wrapper,

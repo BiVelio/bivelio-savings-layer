@@ -1,6 +1,6 @@
 # Crush through the gateway
 
-**Source:** `docs/PASARELA-S3-TERMINALES.md` §3 [V]. Crush (Charm) configures
+Crush (Charm) configures
 providers through **`~/.config/crush/crushrc`** (a Bash script); `crush.json` is
 **deprecated** (verified 2026-08-30). Its Go SDK resolves paths relatively, and
 that dictates the shape of the URL: **with `/v1`, no trailing slash**.

@@ -1,8 +1,7 @@
 # What the gateway does not meter today, and why
 
-**Source:** `docs/investigacion/2026-09-27/agentes-de-codigo.md`. Saying no is
-part of the recipe: a terminal pointed at the gateway that cannot be metered
-would mean paying for an empty proxy.
+Saying no is part of the recipe: a terminal pointed at the gateway that cannot
+be metered would mean paying for an empty proxy.
 
 > Update 2026-11 (open core): Gemini CLI **is now metered**
 > ([gemini.md](gemini.md)) and Cursor **now has a recipe** for its BYOK base URL

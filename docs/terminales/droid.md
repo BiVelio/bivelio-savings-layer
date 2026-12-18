@@ -1,6 +1,6 @@
 # Droid (Factory) through the gateway
 
-**Source:** `docs/PASARELA-S3-TERMINALES.md` §3 and Factory's BYOK docs
+**Source:** Factory's BYOK docs
 (<https://docs.factory.com/cli/byok/overview>, read on 2026-11-22). Droid is
 **closed source**; the routing mechanism is in its official docs [V]
 (`~/.factory/settings.json` → `customModels[]` with `provider: "anthropic"`), and
@@ -59,5 +59,5 @@ the conservative JSON merge with a `.bak` copy; it does not exist yet, and today
 
 ## BYOK note
 
-**API key only.** Droid is BYOK; Anthropic forbids the Claude Pro/Max OAuth in
-third-party harnesses, and this recipe does not cover it.
+**API key only.** Droid is BYOK. This recipe does not cover a Claude Pro/Max
+sign-in.

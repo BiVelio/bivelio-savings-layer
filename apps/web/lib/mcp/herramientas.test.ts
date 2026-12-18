@@ -363,8 +363,11 @@ describe("get_started", () => {
     const t = textoDe(llamar("get_started"));
     expect(t).toBe(textoParaEmpezar());
     const versiones = [...t.matchAll(/@bivelio\/savings-layer@([\w.-]*\w)/g)].map((m) => m[1]);
-    expect(versiones.length).toBeGreaterThanOrEqual(5);
+    // El título, la regla de fijar la versión y los dos comandos (doctor y claude).
+    expect(versiones.length).toBeGreaterThanOrEqual(4);
     expect(new Set(versiones)).toEqual(new Set([VERSION_DEL_PAQUETE_EN_NPM]));
+    expect(t).toContain(`npx -y @bivelio/savings-layer@${VERSION_DEL_PAQUETE_EN_NPM} doctor`);
+    expect(t).toContain(`npx -y @bivelio/savings-layer@${VERSION_DEL_PAQUETE_EN_NPM} claude`);
     // «never @latest» sí sale, como regla; lo que no sale es un comando con @latest.
     expect(t).not.toMatch(/savings-layer@latest/);
     expect(t.length).toBeLessThanOrEqual(TOPE_DE_TEXTO);
@@ -388,17 +391,36 @@ describe("get_started", () => {
     expect(llamar("get_started", { agent: "claude" }).isError).toBe(true);
   });
 
-  it("⛔ la frase de Codex casa con la versión que nombra: hasta la 1.2.11, el bloque de AGENTS.md; desde la 1.2.12, el skill en ~/.agents/skills", () => {
-    // La versión sale de VERSION_DEL_PAQUETE_EN_NPM, que se sube a mano después
-    // de publicar en npm; la frase de Codex está escrita a mano. En la 1.2.12,
-    // `skill --codex` instala el skill nativo y el bloque pasa a --agents-md:
-    // subir la constante sin cambiar la frase haría decir algo falso al conector.
+  it("⛔ no ofrece el skill savings-mode, ni en el resultado ni en la descripción (decisión del 18-12-2026)", () => {
+    // El skill sigue en el README, en la CLI (`bvsala skill`) y en la web; el
+    // conector público no lo propone. Sin él, ningún texto del conector depende
+    // de qué hace `skill --codex` en cada versión.
+    const h = HERRAMIENTAS.find((x) => x.name === "get_started")!;
+    for (const [que, t] of [
+      ["resultado", textoParaEmpezar()],
+      ["resultado con otra versión", textoParaEmpezar("9.8.7")],
+      ["descripción", h.description],
+    ] as const) {
+      expect(t, que).not.toMatch(/savings-mode|\bskills?\b|SKILL\.md|AGENTS\.md|~\/\.agents|~\/\.claude/i);
+    }
+    // Los pasos van seguidos: 1 y 2, sin hueco.
+    expect([...textoParaEmpezar().matchAll(/^(\d+)\. /gm)].map((m) => m[1])).toEqual(["1", "2"]);
+  });
+
+  it("⛔ la descripción no lleva número de versión (cambiaría con cada versión publicada); el resultado sí la fija", () => {
+    // Cambiar una descripción después de publicar en el directorio de Claude
+    // obliga a avisar; la versión va solo en el resultado.
+    const h = HERRAMIENTAS.find((x) => x.name === "get_started")!;
+    expect(h.description).toBe(
+      "Returns the steps to set up UnTwice (npm package @bivelio/savings-layer) for a coding agent, pinned to the version published on npm: check what is installed and how to meter the next session. Use it when the user asks how to install, set up or start using UnTwice. Public documentation: it runs nothing and reads nothing from the user's machine.",
+    );
+    for (const x of HERRAMIENTAS) {
+      expect(x.description, x.name).not.toMatch(/\d+\.\d+\.\d+/);
+      expect(x.description, x.name).not.toContain(VERSION_DEL_PAQUETE_EN_NPM);
+    }
     expect(VERSION_DEL_PAQUETE_EN_NPM).toMatch(/^\d+\.\d+\.\d+$/);
-    const [a, b, c] = VERSION_DEL_PAQUETE_EN_NPM.split(".").map(Number);
-    const nativo = a > 1 || (a === 1 && (b > 2 || (b === 2 && c >= 12)));
-    const t = textoParaEmpezar();
-    expect(t.includes("adds a marked block to ~/.codex/AGENTS.md"), "sube la constante y la frase de Codex a la vez").toBe(!nativo);
-    expect(t.includes("~/.agents/skills"), "sube la constante y la frase de Codex a la vez").toBe(nativo);
+    expect(textoParaEmpezar()).toContain(`# Set up UnTwice for a coding agent (@bivelio/savings-layer@${VERSION_DEL_PAQUETE_EN_NPM})`);
+    expect(textoParaEmpezar()).toContain(`Pin the package version: @bivelio/savings-layer@${VERSION_DEL_PAQUETE_EN_NPM}, never @latest.`);
   });
 });
 
