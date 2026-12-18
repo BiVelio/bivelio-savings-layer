@@ -1,0 +1,93 @@
+name: estado-mcp
+
+# Cambia el estado de UNA versión de la ficha en el registro oficial de MCP. Es la
+# marcha atrás de publish-mcp.yml: el registro no deja borrar ni corregir una
+# versión publicada, solo marcarla.
+#   deprecated  sigue a la vista, con el aviso
+#   deleted     deja de salir en las búsquedas (sus datos no desaparecen del todo)
+#   active      deshace lo anterior
+# Solo a mano, y con la misma aprobación del dueño que publicar: el entorno
+# `mcp-registry` guarda la clave. No toca npm: para eso está deprecate.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión de la ficha (p. ej. 1.2.13)"
+        required: true
+        type: string
+      estado:
+        description: "Estado nuevo"
+        required: true
+        type: choice
+        options: [deprecated, deleted, active]
+      mensaje:
+        description: "Motivo, en inglés: es público. Obligatorio salvo con active, que no lo admite."
+        required: false
+        type: string
+        default: ""
+
+permissions: {}
+
+env:
+  # Los mismos que publish-mcp.yml (test/registro-mcp.test.ts lo comprueba).
+  MCP_PUBLISHER_VERSION: v1.8.34
+  MCP_PUBLISHER_SHA256: 30151c42b54148b753b35822aad96b3c408455adbd253a88a41acf94b00a8692
+
+jobs:
+  estado:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: mcp-registry
+    permissions: {}
+    steps:
+      # Las entradas son texto libre: se validan antes de usarlas y viajan por
+      # variables de entorno, nunca interpoladas en un script.
+      - name: Las entradas valen
+        env:
+          VERSION: ${{ inputs.version }}
+          ESTADO: ${{ inputs.estado }}
+          MENSAJE: ${{ inputs.mensaje }}
+        run: |
+          set -euo pipefail
+          # También prereleases: si alguien publicara a nuestro nombre una 9.9.9-x, hay que poder retirarla.
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$ ]]; then
+            echo "::error::La versión tiene que ser N.N.N o N.N.N-etiqueta."; exit 1
+          fi
+          case "$ESTADO" in
+            active)
+              if [ -n "$MENSAJE" ]; then echo "::error::El registro no admite mensaje con active."; exit 1; fi ;;
+            deprecated | deleted)
+              if [ -z "$MENSAJE" ]; then echo "::error::Falta el motivo: es lo que lee quien ya usa esa versión."; exit 1; fi
+              if [ "${#MENSAJE}" -gt 500 ]; then echo "::error::El registro admite 500 caracteres de mensaje."; exit 1; fi ;;
+            *) echo "::error::Estado no válido."; exit 1 ;;
+          esac
+
+      - name: mcp-publisher, con la versión y el sha256 fijados
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error --proto '=https' --retry 3 --output mcp-publisher.tar.gz \
+            "https://github.com/modelcontextprotocol/registry/releases/download/$MCP_PUBLISHER_VERSION/mcp-publisher_linux_amd64.tar.gz"
+          echo "$MCP_PUBLISHER_SHA256  mcp-publisher.tar.gz" | shasum -a 256 --check --strict
+          tar xzf mcp-publisher.tar.gz mcp-publisher
+          rm mcp-publisher.tar.gz
+
+      - name: Entrar en el registro con la clave de untwice.com
+        env:
+          MCP_PRIVATE_KEY: ${{ secrets.MCP_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$MCP_PRIVATE_KEY" ]; then
+            echo "::error::El entorno mcp-registry no tiene el secreto MCP_PRIVATE_KEY (docs/PUBLISHING.md)."
+            exit 1
+          fi
+          ./mcp-publisher login dns --domain untwice.com
+
+      - name: Cambiar el estado
+        env:
+          VERSION: ${{ inputs.version }}
+          ESTADO: ${{ inputs.estado }}
+          MENSAJE: ${{ inputs.mensaje }}
+        run: |
+          set -euo pipefail
+          ./mcp-publisher status --status "$ESTADO" ${MENSAJE:+--message "$MENSAJE"} com.untwice.mcp/untwice "$VERSION"
