@@ -204,10 +204,14 @@ export function peticionesMaximas(bateria: Bateria, modelo: ModeloDelBanco): num
   }
 }
 
-/** La jornada por defecto (índice desde 0): rota cada semana UTC, así cada batería se mide al menos cada `jornadas` semanas. */
+/**
+ * La jornada por defecto (índice desde 0): rota cada mes UTC, así cada batería se mide al menos cada `jornadas` meses.
+ * Desde el 18-12-2026 el banco es mensual (el día 1): con la rotación semanal de antes, dos días 1 seguidos caían
+ * muchas veces en la misma jornada y la otra pareja de baterías se quedaba meses sin medir.
+ */
 export function jornadaPorDefecto(cuota: CuotaDiaria, fecha: Date): number {
-  const semana = Math.floor(fecha.getTime() / (7 * 86_400_000));
-  return semana % cuota.jornadas.length;
+  const mes = fecha.getUTCFullYear() * 12 + fecha.getUTCMonth();
+  return mes % cuota.jornadas.length;
 }
 
 /** Si la celda toca en la jornada `jornada` (índice desde 0); siempre, para un modelo sin cuota. */

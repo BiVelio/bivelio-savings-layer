@@ -214,8 +214,9 @@ baterías en **jornadas**, y cada banco mide **una**:
   Gateway, con otra cuota). `validarPlan` rompe si una jornada pasa del **80 %**
   de la cuota (200 de 250). El 20 % restante es para los reintentos de red y
   para el uso ajeno de la clave.
-- **Cuál toca.** Sin `--jornada`, la de la semana: rota cada semana UTC, así que
-  cada batería se mide al menos cada dos semanas. Lo que no toca sale
+- **Cuál toca.** Sin `--jornada`, la del mes: rota cada mes UTC (desde el
+  18-12-2026, con el banco mensual), así que cada batería se mide al menos cada dos
+  meses. Lo que no toca sale
   **«aplazada (cuota diaria)»** en la tabla y en los avisos, con la jornada que
   le corresponde. No hace fallar y no cuenta como intentada: una batería cuyas
   celdas no se pudieron medir sigue cayendo en `bateria-sin-medir`. En SECO no
