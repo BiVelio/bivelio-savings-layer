@@ -2,8 +2,10 @@ import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { routing } from "./i18n/routing";
+import { noExiste } from "./lib/api/respuestas";
 import { conDestino } from "./lib/auth/destino";
 import { CADUCIDAD_DE_LA_MUDANZA, FICHEROS_CON_GEMELA, HOST_APP, clasificar, decidir, hayCookieDeSesion } from "./lib/hosts/reglas";
+import { RUTA_INTERNA_DEL_CONECTOR, decidirEnElHostDelConector, esElHostDelConector } from "./lib/mcp/host";
 import { COOKIE_DE_SESION } from "./lib/supabase/env";
 
 // next-intl locale negotiation + bare→/<idioma> redirects (respaldo: /en). This middleware imports NO
@@ -59,6 +61,17 @@ function conIdiomasAcotados(peticion: NextRequest): NextRequest {
 // (`DIRECCIONES_VIEJAS`).
 export default function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  // mcp.untwice.com (fase 5A) sirve SOLO el conector MCP público: `/mcp` se
+  // reescribe a /api/mcp, `/` lleva a untwice.com y lo demás es el 404 de la
+  // API (lib/mcp/host.ts). Va lo primero: en ese host no hay idiomas, cuentas
+  // ni páginas. El segundo `matcher` de abajo hace que el middleware vea ahí
+  // TODA ruta, también /api/, /auth/ y /licenses/.
+  if (esElHostDelConector(request.headers.get("host"))) {
+    const delConector = decidirEnElHostDelConector(pathname);
+    if (delConector.tipo === "conector") return NextResponse.rewrite(new URL(RUTA_INTERNA_DEL_CONECTOR, request.url));
+    if (delConector.tipo === "portada") return NextResponse.redirect(delConector.destino, 307);
+    return noExiste();
+  }
   const conSesion = hayCookieDeSesion(
     request.cookies.getAll().map((c) => c.name),
     COOKIE_DE_SESION,
@@ -144,7 +157,15 @@ export const config = {
   // el icono de Apple de UnTwice (public/brand/untwice-apple-touch-icon.png,
   // los mismos bytes: app/iconos-untwice.test.ts), servidos tal cual en los
   // tres hosts.
+  //
+  // EL SEGUNDO, SOLO EN mcp.untwice.com (fase 5A, lib/mcp/host.ts): ahí el
+  // middleware ve TODA ruta, también las que el primero deja fuera, para que
+  // ese host no sirva nada más que el conector (ni la API de licencias, ni
+  // /auth/, ni los ficheros). Next compara `has` de tipo host como expresión
+  // regular anclada, sin puerto y en minúsculas. En los demás hosts no cambia
+  // nada: el primero sigue siendo el único que casa.
   matcher: [
     "/((?!(?:api|auth|licenses|benchmarks/data|_next|_vercel|brand|correo|data|fonts|measure|papers|vendor|videos)/|(?:robots\\.txt|sitemap\\.xml|favicon\\.ico|apple-touch-icon\\.png|apple-touch-icon-precomposed\\.png|logo-bivelio\\.png|nvidia-inception-program\\.svg)$).*)",
+    { source: "/:path*", has: [{ type: "host", value: "mcp\\.untwice\\.com" }] },
   ],
 };

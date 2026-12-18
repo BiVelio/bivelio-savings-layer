@@ -1,0 +1,13 @@
+{
+  "name": "untwice",
+  "description": "UnTwice by BiVelio: the savings-mode skill for Claude Code",
+  "owner": { "name": "BiVelio Inc.", "url": "https://untwice.com" },
+  "plugins": [
+    {
+      "name": "untwice",
+      "source": "./plugins/untwice",
+      "description": "The savings-mode skill: terse answers and narrow tool calls. Instructions only.",
+      "category": "productivity"
+    }
+  ]
+}
