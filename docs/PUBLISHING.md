@@ -30,8 +30,9 @@ other two (v0.2.0) failed earlier, in Tests and Typecheck (`gh run list --workfl
 publish.yml`, checked 2026-09-27).
 
 To release: bump `version` in `package.json`, `BV_SALA_VERSION` in `src/version.ts`, the
-first numbered heading of `CHANGELOG.md` and both `version` fields of `server.json` (the
-tests fail if one is left behind), merge, and cut a GitHub Release `vX.Y.Z`.
+first numbered heading of `CHANGELOG.md`, both `version` fields of `server.json` and the two
+`npx -y @bivelio/savings-layer@X.Y.Z mcp` commands of `README.md` (the tests fail if one is
+left behind), merge, and cut a GitHub Release `vX.Y.Z`.
 `publicar` only runs when the last complete live run of `banco-semanal.yml` on `main` is
 green and at most 35 days old (the bench is monthly, on day 1, since 2027-01-01, and since
 2026-12-18 it no longer has to be for the released commit; `docs/BANCO-SEMANAL.md`, "La

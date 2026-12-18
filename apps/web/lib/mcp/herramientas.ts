@@ -24,7 +24,8 @@ import {
  *    Sin fecha a elegir y sin heredar el precio de un pariente (precios.ts). Los
  *    estados, campos y textos son los del `price_lookup` de `bvsala mcp`;
  *  - `terminal_guide`: la guía de un terminal o agente de código
- *    (docs/terminales/<id>.md del repositorio público);
+ *    (docs/terminales/<id>.md del repositorio público), con la versión
+ *    publicada en sus comandos (ver `cabeceraDeGuia`);
  *  - `get_started`: los pasos para empezar, fijados a la versión publicada en npm.
  *
  * Ninguna lee nada del usuario, ninguna escribe, ninguna llama a otro servicio
@@ -252,12 +253,39 @@ function buscarPrecio(args: { model: string; promptTokens?: number }, ahora: num
 
 const ORIGEN_DE_LAS_GUIAS = "https://github.com/BiVelio/bivelio-savings-layer/blob/main/docs/terminales/";
 
+/**
+ * LAS GUÍAS, EJECUTABLES PARA QUIEN VIENE DE `get_started`. Las guías de
+ * docs/terminales dan por hecho un `bvsala` instalado y nombran el paquete sin
+ * versión (en GitHub y en el tarball de npm, como el README); `get_started` solo
+ * enseña `npx -y @bivelio/savings-layer@<versión>`. Al servirlas:
+ *
+ *  - la cabecera dice que `bvsala` es el comando del paquete, cómo instalarlo
+ *    con la versión fijada y qué escribir en su lugar sin instalarlo;
+ *  - cada mención del paquete sin versión (`npm i -g …`, `npx … init`) sale con
+ *    la versión publicada, la misma regla que `get_started` («never @latest»).
+ *
+ * Lo que no se toca: una URL (…/package/@bivelio/savings-layer), un subpath
+ * (@bivelio/savings-layer/ai-sdk) y una mención que ya lleva versión.
+ */
+export function cabeceraDeGuia(fichero: string, v: string = VERSION_DEL_PAQUETE_EN_NPM): string {
+  const npx = `npx -y @bivelio/savings-layer@${v}`;
+  return (
+    `Source: ${ORIGEN_DE_LAS_GUIAS}${fichero}.md (commands below refer to @bivelio/savings-layer; the version on npm is ${v}).\n\n` +
+    `Where a command below runs \`bvsala\`, that is the command of this package, installed with \`npm i -g @bivelio/savings-layer@${v}\`. ` +
+    `With no global install, run \`${npx}\` in its place: for example \`${npx} doctor\` instead of \`bvsala doctor\`.\n\n`
+  );
+}
+
+/** Pone la versión `v` a cada mención del paquete que no la lleva (ni en una URL ni en un subpath). */
+export function conVersionFijada(md: string, v: string = VERSION_DEL_PAQUETE_EN_NPM): string {
+  return md.replace(/(?<![\w/.-])@bivelio\/savings-layer(?![\w@/"'-])/g, `@bivelio/savings-layer@${v}`);
+}
+
 function guia(id: string): ResultadoDeHerramienta {
   const md = Object.prototype.hasOwnProperty.call(GUIAS_DE_TERMINAL, id) ? GUIAS_DE_TERMINAL[id] : undefined;
   if (md === undefined) return texto(`Unknown terminal "${id.slice(0, 64)}". Use one of: ${IDS_DE_TERMINAL.join(", ")}.`, true);
   const fichero = id === "not-supported" ? "no-soportados" : id;
-  const cabecera = `Source: ${ORIGEN_DE_LAS_GUIAS}${fichero}.md (commands below refer to @bivelio/savings-layer; the version on npm is ${VERSION_DEL_PAQUETE_EN_NPM}).\n\n`;
-  return texto(cabecera + md);
+  return texto(cabeceraDeGuia(fichero) + conVersionFijada(md));
 }
 
 /** El texto de `get_started`. Sale de la sección «For coding agents» de la fase 0. */
