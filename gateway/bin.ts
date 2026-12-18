@@ -186,8 +186,8 @@ Commands:
                          for Codex in ~/.agents/skills (with --project, .agents/skills here),
                          the open Agent Skills location Codex reads. With --codex --agents-md,
                          the same discipline as a marked block in AGENTS.md instead (~/.codex;
-                         with --project, ./AGENTS.md), always active. Its effect is measured
-                         by the gateway, not promised. --project does not write through a
+                         with --project, ./AGENTS.md), always active. Measure its effect
+                         with the gateway; no figure is promised. --project does not write through a
                          symbolic link that leaves the project.
   mcp [--gateway URL | --port N]
                          A read-only MCP server on stdio for your MCP client (Claude Code, Codex,

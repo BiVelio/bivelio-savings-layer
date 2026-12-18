@@ -27,9 +27,10 @@ The Python client has no code changes. It is published as 1.2.12 with the rest, 
       published another price for it, comes back as `not_in_catalog` with the reason and
       up to ten similar ids, and no price.
     - `priceBasis` says when the figure is a peak-hour rate (DeepSeek: off-peak is
-      half) or was converted from CNY (GLM). `longPromptPrice` shows the long-prompt
-      rate where the catalog has it, and whether `promptTokens` made it apply; where
-      the catalog does not have it, `longPromptRate` says so.
+      half), was converted from CNY (GLM) or is one region's rate (qwen-plus).
+      `longPromptPrice` shows the long-prompt rate where the catalog has it, and whether
+      `promptTokens` made it apply; where the catalog does not have it and you pass
+      `promptTokens`, `longPromptRate` says so.
     - `inForce` gives the dates the catalog holds for that price, and `nextPrice` the
       price it already has for later, with its first day. A start date the catalog
       inferred says so in `fromBasis`.
