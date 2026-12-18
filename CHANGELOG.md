@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.2.12 — 2026-12-21 — `bvsala mcp` answers with no gateway, Codex loads the savings-mode skill natively, and a Claude Code plugin
+
+The Python client has no changes and is not published again: it stays at 1.2.11 on PyPI.
 
 ### Added
 
@@ -55,8 +57,22 @@
   error (`isError: true`) that says what is accepted, so the model can read it and
   correct itself. No tool changes anything.
 
+- **A Claude Code plugin with the same skill.** `claude plugin install untwice --marketplace
+  BiVelio/bivelio-savings-layer` installs `untwice`, which carries only the savings-mode
+  skill: no program, hook, MCP server or binary. It lives in this repository
+  (`plugins/untwice`, with `.claude-plugin/marketplace.json`) and is not part of the npm
+  package: it adds nothing to it.
+- **An entry for the official MCP registry.** `package.json` carries
+  `mcpName: com.untwice.mcp/untwice` and `server.json` describes `bvsala mcp` (stdio, from
+  npm) as "UnTwice (local, read-only)", so this version can be listed in the registry.
+
 ### Changed
 
+- **`bvsala init` says that the free Measure plan sets only `BIVELIO_SERVICE_KEY`.** Its
+  comments and its list of keys now say that `BIVELIO_LICENSE_KEY` is for paid plans: with
+  a license key and `licenseServerUrl`, a layer that goes 72 hours without an answer from
+  savings.bivelio.com fails every call with `LicenseError`, while the service key alone
+  sends usage with no such dependency. The code it writes does not change.
 - **`bvsala skill --codex` installs the savings-mode skill where Codex reads skills.**
   Codex reads skills from the open Agent Skills locations, so `--codex` now writes the
   same SKILL.md, byte for byte, to `~/.agents/skills/savings-mode/SKILL.md` (with
