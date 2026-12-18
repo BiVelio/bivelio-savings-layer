@@ -54,7 +54,7 @@ const FICHEROS_DEL_PLUGIN = [
  * ya están publicadas.
  */
 const VERSIONES: Record<string, string> = {
-  "1.0.0": "a6aa5ea1798271438db8f77c926b75ac0f5921e8b1393fa4a4be7aa57a5937b3",
+  "1.0.0": "bb788e5fce1b0f5437a4ba4d232ba1ea2fd795af19aad9a5cf2bc8709850e118",
 };
 
 interface Manifiesto {
@@ -236,8 +236,9 @@ describe("lo que pide el directorio de Anthropic", () => {
     expect(readme).toContain(LINEA_DE_INSTALACION);
     expect(readme).toContain(`/plugin install untwice --marketplace BiVelio/bivelio-savings-layer`);
     // La alternativa que no deja en disco todos los ficheros del repositorio.
-    // La descarga es la misma: Claude Code 2.1.348 clona con --depth 1 y sin
-    // --filter, y --sparse solo limita lo que extrae (comprobado el 17-12-2026).
+    // Con --sparse, Claude Code 2.1.348 clona además con --filter=blob:none:
+    // 248 KiB en lugar de 19 MiB (comprobado el 18-12-2026). El README no
+    // promete tamaños: solo que deja fuera del disco casi todo el repositorio.
     expect(readme).toContain("claude plugin marketplace add BiVelio/bivelio-savings-layer --sparse .claude-plugin plugins");
     expect(readme).toContain(`claude plugin install ${manifiesto.name}@${marketplace.name}`);
   });
