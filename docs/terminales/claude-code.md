@@ -135,6 +135,7 @@ compaction); a chained turn travels untouched.
 
 ```bash
 claude mcp add bvsala -- bvsala mcp --port 8402  # once
+# with no global install: claude mcp add bvsala -- npx -y @bivelio/savings-layer mcp --port 8402
 ```
 
 Since 1.2.12, three of its tools work **with no gateway and no network** (an older

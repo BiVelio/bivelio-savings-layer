@@ -7,6 +7,8 @@ import {
   SIN_TRAMO_LARGO,
   TOPE_DE_TEXTO,
   VERSION_DEL_PAQUETE_EN_NPM,
+  cabeceraDeGuia,
+  conVersionFijada,
   llamarHerramienta,
   textoParaEmpezar,
   type ResultadoDeHerramienta,
@@ -294,8 +296,54 @@ describe("terminal_guide", () => {
       const t = textoDe(r);
       expect(t.length, id).toBeLessThanOrEqual(TOPE_DE_TEXTO);
       expect(t, id).toContain("https://github.com/BiVelio/bivelio-savings-layer/blob/main/docs/terminales/");
-      expect(t, id).toContain(GUIAS_DE_TERMINAL[id]);
+      // La guía entera, con la versión publicada en cada mención del paquete y nada más cambiado.
+      expect(t, id).toBe(cabeceraDeGuia(id === "not-supported" ? "no-soportados" : id) + conVersionFijada(GUIAS_DE_TERMINAL[id]!));
     }
+  });
+
+  it("⛔ quien viene de get_started puede ejecutar cada comando: qué es `bvsala` y su sustituto con npx, con la versión publicada", () => {
+    const v = VERSION_DEL_PAQUETE_EN_NPM;
+    for (const id of IDS_DE_TERMINAL) {
+      const t = textoDe(llamar("terminal_guide", { terminal: id }));
+      const cabecera = cabeceraDeGuia(id === "not-supported" ? "no-soportados" : id);
+      expect(t.startsWith(cabecera), id).toBe(true);
+      expect(cabecera, id).toContain(`installed with \`npm i -g @bivelio/savings-layer@${v}\``);
+      expect(cabecera, id).toContain(`With no global install, run \`npx -y @bivelio/savings-layer@${v}\` in its place`);
+      // En la guía, cada mención del paquete fuera de una URL lleva la versión publicada, y ninguna @latest.
+      const cuerpo = t.slice(cabecera.length);
+      for (const m of cuerpo.matchAll(/(?<![\w/.-])@bivelio\/savings-layer(?![/"']|-\w)(@[\w.-]*\w)?/g)) {
+        expect(m[1], `${id}: ${cuerpo.slice(Math.max(0, m.index! - 40), m.index! + 40)}`).toBe(`@${v}`);
+      }
+      expect(t, id).not.toMatch(/savings-layer@latest/);
+    }
+    // Las tres que se encontraron sin versión o con un `bvsala` que no tiene quien solo usó npx.
+    expect(textoDe(llamar("terminal_guide", { terminal: "gemini" }))).toContain(`(\`npm i -g @bivelio/savings-layer@${v}\`)`);
+    const claude = textoDe(llamar("terminal_guide", { terminal: "claude-code" }));
+    expect(claude).toContain(`claude mcp add bvsala -- npx -y @bivelio/savings-layer@${v} mcp --port 8402`);
+    expect(claude).toContain(`\`npx @bivelio/savings-layer@${v} init\``);
+  });
+
+  it("conVersionFijada no toca una URL, un subpath, un import, una clave de JSON ni una mención que ya lleva versión", () => {
+    const md = [
+      "npm i -g @bivelio/savings-layer",
+      "`npx @bivelio/savings-layer init`",
+      "https://www.npmjs.com/package/@bivelio/savings-layer",
+      'import x from "@bivelio/savings-layer/ai-sdk"',
+      "npm i @bivelio/savings-layer@0.4",
+      "@bivelio/savings-layer-otro",
+      'import x from "@bivelio/savings-layer"',
+      '"@bivelio/savings-layer": "^1"',
+    ].join("\n");
+    expect(conVersionFijada(md, "9.8.7").split("\n")).toEqual([
+      "npm i -g @bivelio/savings-layer@9.8.7",
+      "`npx @bivelio/savings-layer@9.8.7 init`",
+      "https://www.npmjs.com/package/@bivelio/savings-layer",
+      'import x from "@bivelio/savings-layer/ai-sdk"',
+      "npm i @bivelio/savings-layer@0.4",
+      "@bivelio/savings-layer-otro",
+      'import x from "@bivelio/savings-layer"',
+      '"@bivelio/savings-layer": "^1"',
+    ]);
   });
 
   it("⛔ ningún enlace relativo a otra guía (no llevaría a ninguna parte fuera del repositorio)", () => {

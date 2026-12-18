@@ -274,6 +274,20 @@ installed coding agent. The published benchmark, run by run, is at
 **[untwice.com/en/benchmarks](https://untwice.com/en/benchmarks/)**, with the raw JSON
 reports in `docs/benchmarks` on GitHub.
 
+### Connect an MCP client
+
+Two read-only MCP servers, with no account and no key:
+
+- **Remote:** `https://mcp.untwice.com/mcp` (Streamable HTTP). Its tools,
+  `price_lookup` (a model's last published list price in the UnTwice catalog), `terminal_guide`
+  (one coding agent's guide) and `get_started` (setup steps pinned to the version on npm), only
+  return text: they run nothing on your machine and read nothing from it. Claude Code:
+  `claude mcp add --transport http untwice https://mcp.untwice.com/mcp`; any other client: give it that address.
+- **Local, over stdio:** `npx -y @bivelio/savings-layer@1.2.12 mcp`. `price_lookup`, `install_plan` and
+  `terminal_recipe` need no gateway or network; `gateway_status`, `session_costs` and
+  `compaction_opportunities` read a gateway running on this machine, set with `--port <port>`
+  (default 8402) or `--gateway http://127.0.0.1:<port>`. Claude Code: `claude mcp add bvsala -- npx -y @bivelio/savings-layer@1.2.12 mcp`.
+
 ### Community vs Cloud
 
 | | Community (default, no keys) | Cloud (optional `BIVELIO_*` keys) |
@@ -282,7 +296,7 @@ reports in `docs/benchmarks` on GitHub.
 | Model cascade, sibling routing, prompt-cache placement | ✅ | ✅ |
 | Opt-in tool-output compaction, output contracts, four savings ledgers | ✅ | ✅ |
 | One cache for several machines, in a store you run (for example Redis) | ✅ | ✅ |
-| Gateway + `bvsala` CLI + MCP server | ✅ | ✅ |
+| Gateway + `bvsala` CLI + [MCP server](#connect-an-mcp-client) | ✅ | ✅ |
 | Team dashboard, shared measurement, seats and license management | — | ✅ |
 | Anything sent to BiVelio | **Nothing** | Per-request usage only (counts, cost, model id, opaque ids — [LICENSE-CLOUD.md](https://github.com/BiVelio/bivelio-savings-layer/blob/main/LICENSE-CLOUD.md) §5), never prompts or keys |
 

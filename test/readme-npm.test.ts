@@ -30,10 +30,12 @@ const readme = leer("README.md");
 const REPO = "https://github.com/BiVelio/bivelio-savings-layer/blob/main/";
 /** Lo que el registro de npm conserva del README. */
 const CORTE_DE_NPM = 65_536;
-// 64 000 bytes leaves room for the UnTwice presentation block (08-12-2026), the patched-Node
-// recommendation (15-12-2026) and the no-key first example at the top (17-12-2026), and stays under
-// npm's 65 536-character cut, which is what this ceiling protects. The next addition goes to docs/guias.
-const TECHO = 64_000;
+// 65 000 bytes leaves room for the UnTwice presentation block (08-12-2026), the patched-Node
+// recommendation (15-12-2026), the no-key first example at the top (17-12-2026) and «Connect an MCP
+// client», for people who arrive from the MCP registry (18-12-2026), and stays under npm's
+// 65 536-character cut, which is what this ceiling protects (a character is at least one byte).
+// The next addition goes to docs/guias.
+const TECHO = 65_000;
 
 /** Ancla de un título, como la genera GitHub: minúsculas, sin puntuación, espacios a guiones. */
 function ancla(titulo: string): string {
@@ -475,5 +477,16 @@ describe("1.2.7 · las imágenes del README no dependen de savings.bivelio.com",
     const propias = fuentes.filter((f) => f.startsWith(RAW));
     expect(propias.some((f) => f.endsWith("docs/brand/untwice-banner.jpg"))).toBe(true);
     for (const f of propias) expect(existsSync(join(RAIZ, f.slice(RAW.length))), f).toBe(true);
+  });
+});
+
+describe("los comandos del MCP local del README fijan la versión de package.json", () => {
+  // Un `npx -y @bivelio/savings-layer mcp` sin versión puede servir una copia vieja (global o del proyecto) que
+  // no tiene price_lookup, install_plan ni terminal_recipe (son de la 1.2.12): la frase de al lado sería falsa.
+  it("los dos llevan @<versión de package.json>", () => {
+    const v = JSON.parse(leer("package.json")).version;
+    const cmds = [...readme.matchAll(/npx -y @bivelio\/savings-layer(@[\w.-]+)? mcp/g)];
+    expect(cmds.length).toBe(2);
+    for (const m of cmds) expect(m[1], m[0]).toBe(`@${v}`);
   });
 });
