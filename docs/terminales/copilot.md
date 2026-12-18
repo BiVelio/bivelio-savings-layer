@@ -1,6 +1,6 @@
 # GitHub Copilot (CLI and VS Code) through the gateway — only with your own key
 
-**Source:** `docs/investigacion/2026-09-27/agentes-de-codigo.md`: GitHub's
+**Source:** GitHub's
 official docs "Using your own LLM models in GitHub Copilot CLI" (source in
 `github/docs`, consulted on 2026-09-27) and VS Code's "AI language models in
 VS Code" (dated 2026-09-16).
@@ -113,6 +113,5 @@ model: if you want to meter them, point them at a Custom Endpoint model too.
 
 ## BYOK note
 
-Your key, your invoice: this is exactly the case the gateway meters. Never route
-the OAuth of a Claude Pro/Max subscription through here: Anthropic forbids it in
-third-party harnesses.
+Your key, your invoice: this is exactly the case the gateway meters. API key
+only. This recipe does not cover a Claude Pro/Max sign-in.

@@ -1,8 +1,6 @@
 # opencode through the gateway
 
-**Source:** `docs/PASARELA-S3-TERMINALES.md` §3 [V] and
-`docs/investigacion/2026-09-27/agentes-de-codigo.md` (code of
-`anomalyco/opencode` v1.18.32, 2026-09-27). opencode routes through
+**Source:** code of `anomalyco/opencode` v1.18.32 (2026-09-27). opencode routes through
 **configuration**, and its protocol layer appends `/messages` to
 `https://api.anthropic.com/v1` by default: that is why the URL carries `/v1`
 here [V].
@@ -92,5 +90,4 @@ opencode
 
 ## BYOK note
 
-**API key only.** opencode expressly documents that the Claude Pro/Max OAuth
-cannot be used in third-party harnesses; this recipe respects that.
+**API key only.** This recipe does not cover a Claude Pro/Max sign-in.

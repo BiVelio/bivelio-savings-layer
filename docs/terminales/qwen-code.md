@@ -1,6 +1,6 @@
 # Qwen Code through the gateway
 
-**Source:** `docs/PASARELA-S3-TERMINALES.md` §3 [V]. Qwen Code with the
+Qwen Code with the
 Anthropic provider speaks the pure Anthropic dialect (the official TS SDK), so
 the current meter understands it without changes. qwen models travel another
 way (further down).
@@ -85,5 +85,5 @@ slash.
 
 ## BYOK note
 
-**API key only.** Anthropic forbids the Claude Pro/Max OAuth in third-party
-harnesses; Qwen Code has been BYOK since April 2026 and so is this recipe.
+**API key only.** This recipe does not cover a Claude Pro/Max sign-in. Qwen
+Code has been BYOK since April 2026 and so is this recipe.

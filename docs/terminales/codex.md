@@ -1,10 +1,9 @@
 # Codex CLI through the gateway
 
-**Source:** `docs/PASARELA-S3-TERMINALES.md` §2 (code of `openai/codex`,
-`openai-node` and OpenAI's docs, 2026-08-30). **Status: wrapper in the package
-and validated by hand on 30 Aug** (a real Codex v0.134 session with ChatGPT
-auth: 426 → HTTP fallback, stream intact, a `measured` record in ingestion).
-Read "What it meters" and the pending validations before announcing figures.
+**Source:** code of `openai/codex`, `openai-node` and OpenAI's docs
+(2026-08-30). **Status: wrapper in the package and validated by hand on 30
+Aug** (a real Codex v0.134 session with ChatGPT auth: 426 → HTTP fallback,
+stream intact, a `measured` record in ingestion).
 
 ## What you need
 
@@ -103,20 +102,15 @@ Validated by hand on 30 Aug (prefix `/backend-api/codex`, upstream
 `response.completed` and a `measured` record in ingestion. **But a subscriber
 does not pay per token**: the figure they see is the list-price equivalent for
 an API key, not an invoice; that is why this traffic is **credited no saving** —
-the same as the subscription OAuth in Claude Code (`docs/PASARELA-F0.md`). (The
-commission on measured savings was an earlier plan and is closed: today the
-gateway is free and the only thing paid for is UnTwice Cloud, which is
-optional.) OpenAI neither blesses nor forbids proxying a subscription (silence
-from its staff, unlike Anthropic, which documents it). The stance is identical
-to Claude Code's: zero persistence of `Authorization` / `ChatGPT-Account-ID`, an
-unmodified binary, and it is not promoted as a saving mode.
+the same as the subscription OAuth in Claude Code. The stance is identical to Claude Code's:
+zero persistence of `Authorization` / `ChatGPT-Account-ID`, an unmodified
+binary, and it is not promoted as a saving mode.
 
 **Zero saving by design:** the gateway classifies as subscription the traffic
 of `/backend-api/…` or with a chatgpt.com upstream (and Claude Code's with
 `anthropic-beta: oauth-*`) and credits it no saving: `baseline == actual`. The
 gap that remains: the record carries no label of its own on the wire, so the
-dashboard does not tell a subscription from an API key (it needs a migration;
-outside this front).
+dashboard does not tell a subscription from an API key.
 
 ## Validations by hand
 
@@ -129,7 +123,7 @@ outside this front).
   The gateway already clamps to the side that under-measures if it does not add
   up.
 - ⏳ Compare the gateway's figure with the provider's console on a long session
-  (Codex prints its own "tokens used"; BV-SALA's source is the provider's
+  (Codex prints its own "tokens used"; the gateway's source is the provider's
   `usage`, not that counter).
 
 ## BYOK note

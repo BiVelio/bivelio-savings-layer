@@ -1,6 +1,6 @@
 # Goose through the gateway
 
-**Source:** `docs/PASARELA-S3-TERMINALES.md` §3 [V]. Goose speaks the pure
+Goose speaks the pure
 Anthropic dialect and authenticates with `x-api-key` + `anthropic-version`,
 which the forwarding passes intact: **nothing to change in the gateway**, it is
 all in the shape of the URL.
@@ -50,6 +50,6 @@ need to touch any file. No `/v1`, no trailing slash: Goose appends
 
 ## BYOK note
 
-**API key only.** Anthropic forbids using the Claude Pro/Max OAuth in
-third-party harnesses; Goose is BYOK and so is this recipe. The gateway would
-forward any credential without blinking — that is not a recipe.
+**API key only.** This recipe does not cover a Claude Pro/Max sign-in. Goose is
+BYOK and so is this recipe. The gateway would forward any credential without
+blinking — that is not a recipe.

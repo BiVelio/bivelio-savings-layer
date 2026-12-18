@@ -1,7 +1,6 @@
 # Kilo Code through the gateway
 
-**Source:** `docs/investigacion/2026-09-27/agentes-de-codigo.md` (code of
-`Kilo-Org/kilocode` v7.8.1, 2026-09-25). Since the 7 series, Kilo is a fork of
+**Source:** code of `Kilo-Org/kilocode` v7.8.1 (2026-09-25). Since the 7 series, Kilo is a fork of
 opencode (`.opencode-version`: v1.18.26): the CLI (`kilo`), the VS Code
 extension and the JetBrains one read the same configuration, `kilo.json`, and
 the `anthropic` provider is pointed with `provider.anthropic.options.baseURL`.
@@ -72,5 +71,5 @@ separately with `bvsala gateway`.
 
 ## BYOK note
 
-**API key only.** Anthropic forbids using the Claude Pro/Max OAuth in
-third-party harnesses; this recipe is the `anthropic` provider with an API key.
+**API key only.** This recipe does not cover a Claude Pro/Max sign-in: it is
+the `anthropic` provider with an API key.

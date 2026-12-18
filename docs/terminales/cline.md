@@ -1,6 +1,6 @@
 # Cline through the gateway
 
-**Source:** `docs/PASARELA-S3-TERMINALES.md` §3 [V]. Cline configures the
+Cline configures the
 provider through its **UI** (a VS Code extension), so there is no file and no
 wrapper here: only steps and the exact shape of the URL, which is **with
 `/v1`**.
@@ -49,6 +49,5 @@ Send a trivial message from Cline and look at the gateway window:
 
 ## BYOK note
 
-**API key only.** Anthropic forbids using the Claude Pro/Max OAuth in
-third-party harnesses (Cline was in the first wave of the January 2026 block).
-This recipe is the Anthropic provider with an API key; nothing else.
+**API key only.** This recipe does not cover a Claude Pro/Max sign-in. It is
+the Anthropic provider with an API key; nothing else.

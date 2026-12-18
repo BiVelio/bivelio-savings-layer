@@ -2,7 +2,8 @@
 
 This policy covers `@bivelio/savings-layer` on npm (the SDK and the `bvsala`
 gateway it ships) and the control plane: the license and metering API at
-savings.bivelio.com, and accounts and the dashboard at app.untwice.com.
+savings.bivelio.com, and accounts and the dashboard at app.untwice.com. It also
+covers the public MCP server at mcp.untwice.com.
 
 <!--
   Interno: cada plazo y cada cifra de «Availability» sale del código y lo

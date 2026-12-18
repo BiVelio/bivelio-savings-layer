@@ -123,7 +123,11 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
   {
     name: "get_started",
     title: "Get started with UnTwice",
-    description: `Returns the steps to set up UnTwice (npm package @bivelio/savings-layer) for a coding agent, pinned to version ${VERSION_DEL_PAQUETE_EN_NPM} on npm: check what is installed, the optional savings-mode skill, and how to meter the next session. Use it when the user asks how to install, set up or start using UnTwice. Public documentation: it runs nothing and reads nothing from the user's machine.`,
+    // Sin número de versión: la descripción es lo que el directorio de Claude lee
+    // al revisar, y cambiarla después de publicar obliga a avisar. La versión va
+    // solo en el resultado (textoParaEmpezar).
+    description:
+      "Returns the steps to set up UnTwice (npm package @bivelio/savings-layer) for a coding agent, pinned to the version published on npm: check what is installed and how to meter the next session. Use it when the user asks how to install, set up or start using UnTwice. Public documentation: it runs nothing and reads nothing from the user's machine.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: anotar("Get started with UnTwice"),
   },
@@ -288,7 +292,11 @@ function guia(id: string): ResultadoDeHerramienta {
   return texto(cabeceraDeGuia(fichero) + conVersionFijada(md));
 }
 
-/** El texto de `get_started`. Sale de la sección «For coding agents» de la fase 0. */
+/**
+ * El texto de `get_started`. Sale de la sección «For coding agents» de la fase 0.
+ * Sin el skill savings-mode (decisión del CEO, 18-12-2026): el conector público
+ * no lo ofrece; sigue en el README, en la CLI (`bvsala skill`) y en la web.
+ */
 export function textoParaEmpezar(v: string = VERSION_DEL_PAQUETE_EN_NPM): string {
   const npx = `npx -y @bivelio/savings-layer@${v}`;
   return [
@@ -308,8 +316,7 @@ export function textoParaEmpezar(v: string = VERSION_DEL_PAQUETE_EN_NPM): string
     "## Steps",
     "",
     `1. Check what is installed: \`${npx} doctor\` detects the coding agents on the machine and prints the exact setup for each. It only prints.`,
-    `2. Optional, the savings-mode skill: one Markdown file of instructions, with no program and no network. \`${npx} skill\` writes ~/.claude/skills/savings-mode/SKILL.md for Claude Code (with --project, .claude/skills in the current directory). For Codex, \`${npx} skill --codex\` writes the same file to ~/.agents/skills/savings-mode/SKILL.md (with --project, .agents/skills in the current directory), where Codex reads skills: use it with $savings-mode. For a marked block in ~/.codex/AGENTS.md instead (with --project, ./AGENTS.md), always on, add --agents-md. Source: https://github.com/BiVelio/bivelio-savings-layer/blob/main/skills/savings-mode/SKILL.md`,
-    `3. Meter the next session: the user starts it with \`${npx} claude\` (also codex, gemini, qwen, aider, goose, opencode, kilo, copilot). Without a BiVelio key it runs in COMMUNITY mode and sends nothing to BiVelio; with BIVELIO_SERVICE_KEY set, it also sends usage to the user's BiVelio dashboard. A session that is already running is not metered.`,
+    `2. Meter the next session: the user starts it with \`${npx} claude\` (also codex, gemini, qwen, aider, goose, opencode, kilo, copilot). Without a BiVelio key it runs in COMMUNITY mode and sends nothing to BiVelio; with BIVELIO_SERVICE_KEY set, it also sends usage to the user's BiVelio dashboard. A session that is already running is not metered.`,
     "",
     "## What it can change, and what it needs",
     "",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { PRECIOS_AL_DIA } from "./datos.generado";
-import { HERRAMIENTAS } from "./herramientas";
+import { HERRAMIENTAS, VERSION_DEL_PAQUETE_EN_NPM } from "./herramientas";
 import {
   ERROR_CABECERAS,
   ERROR_METODO,
@@ -318,6 +318,12 @@ describe("las instrucciones del servidor", () => {
   it("⛔ no prometen precios de hoy: los últimos publicados que guarda el catálogo, con su fecha", () => {
     expect(INSTRUCCIONES).toContain(`the last published list prices held in its LLM price catalog (dated ${PRECIOS_AL_DIA})`);
     expect(INSTRUCCIONES).not.toMatch(/today/i);
+  });
+
+  it("⛔ no llevan la versión de npm ni el skill: la versión va solo en el resultado de get_started", () => {
+    expect(INSTRUCCIONES).toContain("(npm package @bivelio/savings-layer)");
+    expect(INSTRUCCIONES).not.toContain(VERSION_DEL_PAQUETE_EN_NPM);
+    expect(INSTRUCCIONES).not.toMatch(/\d+\.\d+\.\d+|savings-mode|\bskills?\b/i);
   });
 });
 
