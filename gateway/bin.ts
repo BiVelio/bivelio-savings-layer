@@ -81,7 +81,7 @@ function puertoEscucha(puerto: number, msTope = 300): Promise<boolean> {
 }
 import { doctor } from "./doctor.js";
 import { conFicheros, detectar, escribirConPermiso, jsonDelPlan, leerArgumentosDeInit, planear, textoDelPlan } from "./init.js";
-import { destinoReal, instalarAgentsMd, instalarSkill } from "./skill.js";
+import { destinoReal, instalarSegunFlags } from "./skill.js";
 import { soportaZstd } from "./medidor.js";
 import { BV_SALA_VERSION } from "../src/index.js";
 import { EMBEDDED_PUBLIC_KEY } from "../src/license/index.js";
@@ -179,15 +179,16 @@ Commands:
                          they cost at list price, what the levers saved (or why nothing was
                          saved), and which requests it forwarded without metering, and why.
   doctor [--port N]      Detect installed terminals and print the exact configuration for each.
-  skill [--codex] [--project] [--force]
-                         Install the "savings-mode" skill for Claude Code (~/.claude/skills;
-                         with --project, .claude/skills in the current directory): terse
-                         output plus surgical tool use to stretch subscription limits.
-                         With --codex, the same discipline as a marked block in AGENTS.md
-                         (~/.codex; with --project, ./AGENTS.md) — Codex has no skills and
-                         AGENTS.md is always active. Its effect is measured by the gateway,
-                         not promised. --project does not write through a symbolic link that
-                         leaves the project.
+  skill [--codex [--agents-md]] [--project] [--force]
+                         Install the "savings-mode" skill (instructions only): terse output
+                         plus surgical tool use to stretch subscription limits. Claude Code:
+                         ~/.claude/skills (with --project, .claude/skills here). With --codex,
+                         for Codex in ~/.agents/skills (with --project, .agents/skills here),
+                         the open Agent Skills location Codex reads. With --codex --agents-md,
+                         the same discipline as a marked block in AGENTS.md instead (~/.codex;
+                         with --project, ./AGENTS.md), always active. Its effect is measured
+                         by the gateway, not promised. --project does not write through a
+                         symbolic link that leaves the project.
   mcp [--gateway URL | --port N]
                          A read-only MCP server on stdio for your MCP client (Claude Code, Codex,
                          an IDE): the local gateway's status, cost per session and tool-output
@@ -510,9 +511,11 @@ if (comando === "skill") {
       real: destinoReal,
     },
   };
-  // --codex: la misma disciplina como bloque marcado de AGENTS.md (Codex no
-  // tiene skills); sin él, el skill de Claude Code de siempre.
-  const r = resto.includes("--codex") ? instalarAgentsMd(opciones) : instalarSkill(opciones);
+  // Sin --codex, el skill de Claude Code de siempre. Codex lee skills
+  // (~/.agents/skills, .agents/skills; learn.chatgpt.com/docs/build-skills,
+  // leída el 17-12-2026): --codex instala ahí el mismo SKILL.md; con
+  // --agents-md, el bloque de AGENTS.md, siempre activo.
+  const r = instalarSegunFlags(resto, opciones);
   console.log(r.mensaje);
   process.exit(r.ok ? 0 : 1);
 }
