@@ -339,6 +339,18 @@ describe("get_started", () => {
   it("⛔ no acepta argumentos", () => {
     expect(llamar("get_started", { agent: "claude" }).isError).toBe(true);
   });
+
+  it("⛔ la frase de Codex casa con la versión que nombra: hasta la 1.2.11, el bloque de AGENTS.md; desde la 1.2.12, el skill en ~/.agents/skills", () => {
+    // La versión sale de VERSION_DEL_PAQUETE_EN_NPM, que se sube a mano después
+    // de publicar en npm; la frase de Codex está escrita a mano. En la 1.2.12,
+    // `skill --codex` instala el skill nativo y el bloque pasa a --agents-md:
+    // subir la constante sin cambiar la frase haría decir algo falso al conector.
+    const [a, b, c] = VERSION_DEL_PAQUETE_EN_NPM.split(".").map(Number);
+    const nativo = a > 1 || (a === 1 && (b > 2 || (b === 2 && c >= 12)));
+    const t = textoParaEmpezar();
+    expect(t.includes("adds a marked block to ~/.codex/AGENTS.md"), "sube la constante y la frase de Codex a la vez").toBe(!nativo);
+    expect(t.includes("~/.agents/skills"), "sube la constante y la frase de Codex a la vez").toBe(nativo);
+  });
 });
 
 describe("lo que nunca sale de ninguna herramienta", () => {
