@@ -1,6 +1,7 @@
 # El banco semanal
 
-Cada lunes a las 04:17 UTC, `.github/workflows/banco-semanal.yml` corre las cuatro
+**Desde el 01-01-2027, una vez al mes:** el día 1 a las 04:17 UTC (decisión del
+dueño, 18-12-2026; hasta entonces corría cada lunes). `.github/workflows/banco-semanal.yml` corre las cuatro
 baterías publicadas (GSM8K, BFCL, XSTest y MT-Bench) contra el **fuente de `main`**.
 Usa diez modelos y gasta **50 $ como máximo**. Si algo ha empeorado, el trabajo
 falla, GitHub manda un correo al dueño, y `publish.yml` no publica en npm hasta
@@ -580,9 +581,10 @@ El Markdown de cada arnés es el mismo informe que se publica en
 instala nada: Node 24 ejecuta `benchmarks/banco-semanal/puerta.ts` tal cual.
 El trabajo lee los runs de `banco-semanal.yml` en `main` y toma el último
 **completado** cuyo título lleva «(vivo)». La puerta cierra si ese run no
-terminó en `success`, si tiene **más de 8 días** o si su `headSha` no es el
-commit de la Release (`BANCO_SEMANAL_SHA=${{ github.sha }}` en el workflow).
-Un banco verde de otro commit no certifica esta Release. Los runs en seco o en
+terminó en `success` o si tiene **más de 35 días**. Desde el 18-12-2026 el banco
+es mensual, así que ya no se exige que sea del commit de la Release (antes:
+`BANCO_SEMANAL_SHA=${{ github.sha }}` y 8 días): una Release puede llevar código
+que el último banco no midió. Los runs en seco o en
 curso no cuentan. Un run cancelado sí cuenta, y como fallo.
 
 **Solo `publicar` depende de la puerta.** `verificar` no: el tarball verificado

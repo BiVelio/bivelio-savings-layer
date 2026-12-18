@@ -984,7 +984,8 @@ describe("banco semanal · la puerta de publish.yml", () => {
     url: `https://github.com/x/y/actions/runs/${dias}`,
   });
 
-  it("pasa con el último banco en vivo en verde de hace ≤ 8 días", () => {
+  it("pasa con el último banco en vivo en verde de hace ≤ 35 días (banco mensual desde el 01-01-2027)", () => {
+    expect(MAX_DIAS).toBe(35);
     expect(evaluarPuerta([run(1, "success")], ahora)).toMatchObject({ ok: true, nivel: "notice" });
     expect(evaluarPuerta([run(MAX_DIAS, "success")], ahora).ok).toBe(true);
   });
@@ -1001,7 +1002,7 @@ describe("banco semanal · la puerta de publish.yml", () => {
   it("no pasa si el último falló, se canceló o es viejo — aunque antes hubiera uno verde", () => {
     expect(evaluarPuerta([run(1, "failure"), run(3, "success")], ahora)).toMatchObject({ ok: false, nivel: "error" });
     expect(evaluarPuerta([run(1, "cancelled")], ahora).ok).toBe(false);
-    expect(evaluarPuerta([run(8.5, "success")], ahora).mensaje).toMatch(/8\.5 días; el máximo es 8/);
+    expect(evaluarPuerta([run(35.5, "success")], ahora).mensaje).toMatch(/35\.5 días; el máximo es 35/);
   });
 
   it("un run en seco o en curso no cuenta: se mira el último en vivo completado", () => {
@@ -1068,7 +1069,8 @@ describe("banco semanal · banco-semanal.yml", () => {
   });
 
   it("semanal por cron y a mano, con el modo en el título (la puerta solo cuenta los «(vivo)»)", () => {
-    expect(banco).toMatch(/^ {2}schedule:\n {4}- cron: "17 4 \* \* 1"$/m);
+    // Mensual, el día 1 (decisión del dueño, 18-12-2026).
+    expect(banco).toMatch(/^ {2}schedule:\n(?: {4}#.*\n)* {4}- cron: "17 4 1 \* \*"$/m);
     expect(banco).toMatch(/^ {2}workflow_dispatch:$/m);
     expect(banco).toMatch(/options: \[vivo, seco\]/);
     const runName = /^run-name: "(.*)"$/m.exec(banco)![1]!;
@@ -1164,9 +1166,10 @@ describe("banco semanal · la puerta en publish.yml", () => {
     expect(puerta).toMatch(/BANCO_SEMANAL_EMERGENCIA: \$\{\{ vars\.BANCO_SEMANAL_EMERGENCIA \}\}/);
   });
 
-  it("las dos publicaciones exigen que el banco verde sea del commit de la Release", () => {
+  it("con el banco mensual, ninguna publicación exige que el banco verde sea del commit de la Release", () => {
     for (const workflow of [publish, sinComentarios(leer("../.github/workflows/publish-postgres.yml"))]) {
-      expect(trabajo(workflow, "banco-semanal")).toMatch(/BANCO_SEMANAL_SHA: \$\{\{ github\.sha \}\}/);
+      expect(trabajo(workflow, "banco-semanal")).not.toMatch(/BANCO_SEMANAL_SHA/);
+      expect(trabajo(workflow, "banco-semanal")).toMatch(/El último banco en vivo está en verde y tiene 35 días o menos/);
     }
   });
 
