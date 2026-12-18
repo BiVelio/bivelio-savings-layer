@@ -1,6 +1,8 @@
 /**
- * LA PUERTA DE PUBLICACIÓN: no se publica en npm si el último banco semanal en
- * vivo falló, tiene más de 8 días o no certifica el SHA de la Release.
+ * LA PUERTA DE PUBLICACIÓN: no se publica en npm si el último banco en vivo
+ * completo falló o tiene más de 35 días. Desde el 18-12-2026 el banco es mensual
+ * (decisión del dueño), así que los workflows ya no le piden el SHA de la
+ * Release: `shaRequerido` se queda para quien quiera exigirlo a mano.
  * ---------------------------------------------------------------------------
  * La corre el trabajo `banco-semanal` de .github/workflows/publish.yml, del que
  * depende `publicar` (NO `verificar`: el tarball verificado se sigue
@@ -32,7 +34,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const MAX_DIAS = 8;
+export const MAX_DIAS = 35;
 
 export interface RunDelBanco {
   databaseId?: number;

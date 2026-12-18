@@ -31,10 +31,11 @@ publish.yml`, checked 2026-09-27).
 
 To release: bump `version` in `package.json`, `BV_SALA_VERSION` in `src/version.ts`, the
 first numbered heading of `CHANGELOG.md` and both `version` fields of `server.json` (the
-tests fail if one is left behind), merge, and cut a GitHub Release `vX.Y.Z`
-**on the commit the live bench certified**. `publicar` only runs when the last complete
-live run of `banco-semanal.yml` on `main` is green, at most 8 days old and for that same
-commit (`docs/BANCO-SEMANAL.md`, "La puerta de publicación"); a Release cut before it leaves `verificar` green and
+tests fail if one is left behind), merge, and cut a GitHub Release `vX.Y.Z`.
+`publicar` only runs when the last complete live run of `banco-semanal.yml` on `main` is
+green and at most 35 days old (the bench is monthly, on day 1, since 2027-01-01, and since
+2026-12-18 it no longer has to be for the released commit; `docs/BANCO-SEMANAL.md`, "La
+puerta de publicación"); a Release cut while the gate is closed leaves `verificar` green and
 `publicar` failed (that is what happened with 1.2.9). So, after merging:
 
 ```bash
@@ -230,9 +231,9 @@ the version has a suffix, so cut a candidate with
 
 The bench gate (`banco-semanal`) is the same for both: the last complete live run of
 `banco-semanal.yml` on `main` (title «banco semanal (vivo)»; partial runs titled
-«vivo parcial» do not count) must be green, at most 8 days old, and have the same
-`headSha` as the commit being released. A green run for another commit does not
-certify the release.
+«vivo parcial» do not count) must be green and at most 35 days old. Since 2026-12-18
+it no longer needs the same `headSha` as the commit being released, so a release can
+carry code that no bench has measured.
 
 A fix on an older line (a version lower than the highest one published) still fails at
 `npm publish`: it needs a `--tag` of its own (e.g. `0.4-lts`), which the workflow does

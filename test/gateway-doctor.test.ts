@@ -77,7 +77,7 @@ describe("bvsala doctor — detección por existencia", () => {
     expect(detectados).toEqual(["codex"]);
     const s = seccion(texto, "codex");
     expect(s).toContain(`config present: ${rutaAuth}`);
-    expect(s).toContain(`${rutaAuth}: only checked for existence; never read.`);
+    expect(s).toContain(`${rutaAuth}: bvsala doctor only checks whether it exists; nothing ever reads it.`);
   });
 
   it("el buscador por defecto recorre el PATH con `existe`, directorio a directorio, sin spawn", async () => {

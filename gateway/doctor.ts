@@ -288,7 +288,7 @@ const TERMINALES: readonly Terminal[] = [
       `  API key: bvsala gateway --upstream openai --port ${puerto}, then codex -c openai_base_url=${base}/v1`,
       `  ChatGPT: bvsala gateway --upstream https://chatgpt.com --port ${puerto}, then codex -c openai_base_url=${base}/backend-api/codex`,
       "  (one gateway per upstream: if another terminal already uses this port, pick another one for Codex and change both)",
-      `${rutas[1]}: only checked for existence; never read.`,
+      `${rutas[1]}: bvsala doctor only checks whether it exists; nothing ever reads it.`,
     ],
   },
   {
