@@ -119,8 +119,8 @@ Lo que se puede decir, y lo que no:
   (`pnpm salida:anatomia`, artefacto en benchmarks/salida/resultados/) reparte
   el dinero de salida en thinking 35 %, JSON de tool_use 45 % (Bash 42 %, Write
   31 %, Edit 20 % de esa masa) y prosa 19 %. Un estilo de salida solo toca la
-  prosa: un −16 % de prosa son ≈ −3 % del dinero de salida y ≈ −0,3 % de la
-  factura. La palanca gorda de salida es el thinking (35 %), que se gobierna
+  prosa: un −16 % de prosa son ≈ −3 % del dinero de salida, una fracción
+  mucho menor de la factura. La palanca gorda de salida es el thinking (35 %), que se gobierna
   con `effort`/`budget_tokens`, no con prosa.
 - No hay cifra en tráfico real de Claude Code todavía: el A/B bajo `bvsala claude`
   sigue pendiente, y la landing no se toca hasta tenerla.

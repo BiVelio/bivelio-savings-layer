@@ -3,8 +3,8 @@
  *
  * Por qué existe: toda la semana se midió la ENTRADA (elisión, caché, diales).
  * La salida es una parte mínima de los tokens del corpus del dueño pero pesa
- * mucho más en el dinero (se paga ×5 y jamás viene de caché); en el banco A/B propio llegó a
- * ser el 63,7 % de la factura. Aquí se compara lo único que reduce la salida
+ * mucho más en el dinero (se paga ×5 y jamás viene de caché); en el banco A/B
+ * propio llegó a ser el 63,7 % de la factura. Aquí se compara lo único que reduce la salida
  * sin tocar el algoritmo: el ESTILO que se le pide al modelo.
  *
  * Tres estilos, mismo corpus (las 15 tareas agénticas deterministas del

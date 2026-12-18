@@ -2,8 +2,7 @@
  * SALIDA · ANATOMÍA — NÚCLEO PURO. Antes de tocar el dinero de SALIDA hay que
  * saber DÓNDE está: en el corpus real del dueño la salida es una parte mínima
  * de los tokens pero pesa mucho más en el dinero (se paga ×5 y jamás viene de
- * caché). Un
- * skill de «salida tersa» solo puede acortar el TEXTO para el humano; no
+ * caché). Un skill de «salida tersa» solo puede acortar el TEXTO para el humano; no
  * acorta el JSON de un tool_use (una escritura de fichero pesa lo que pesa el
  * fichero) ni el thinking. Este módulo reparte cada respuesta en esas masas y
  * mide dos cosas que ningún contador del proveedor da: cuánto se TRUNCA
