@@ -39,7 +39,7 @@ import {
  */
 
 /** La versión de `@bivelio/savings-layer` que es `latest` en npm. Se sube A MANO cuando la nueva llega a npm, no antes. */
-export const VERSION_DEL_PAQUETE_EN_NPM = "1.2.11";
+export const VERSION_DEL_PAQUETE_EN_NPM = "1.2.12";
 
 /**
  * El tope de caracteres del texto de un resultado. 40.000 caracteres quedan por
@@ -280,7 +280,7 @@ export function textoParaEmpezar(v: string = VERSION_DEL_PAQUETE_EN_NPM): string
     "## Steps",
     "",
     `1. Check what is installed: \`${npx} doctor\` detects the coding agents on the machine and prints the exact setup for each. It only prints.`,
-    `2. Optional, the savings-mode skill: one Markdown file of instructions, with no program and no network. \`${npx} skill\` writes ~/.claude/skills/savings-mode/SKILL.md for Claude Code (with --project, .claude/skills in the current directory). For Codex, \`${npx} skill --codex\` adds a marked block to ~/.codex/AGENTS.md (with --project, ./AGENTS.md), always on. Source: https://github.com/BiVelio/bivelio-savings-layer/blob/main/skills/savings-mode/SKILL.md`,
+    `2. Optional, the savings-mode skill: one Markdown file of instructions, with no program and no network. \`${npx} skill\` writes ~/.claude/skills/savings-mode/SKILL.md for Claude Code (with --project, .claude/skills in the current directory). For Codex, \`${npx} skill --codex\` writes the same file to ~/.agents/skills/savings-mode/SKILL.md (with --project, .agents/skills in the current directory), where Codex reads skills: use it with $savings-mode. For a marked block in ~/.codex/AGENTS.md instead (with --project, ./AGENTS.md), always on, add --agents-md. Source: https://github.com/BiVelio/bivelio-savings-layer/blob/main/skills/savings-mode/SKILL.md`,
     `3. Meter the next session: the user starts it with \`${npx} claude\` (also codex, gemini, qwen, aider, goose, opencode, kilo, copilot). Without a BiVelio key it runs in COMMUNITY mode and sends nothing to BiVelio; with BIVELIO_SERVICE_KEY set, it also sends usage to the user's BiVelio dashboard. A session that is already running is not metered.`,
     "",
     "## What it can change, and what it needs",
