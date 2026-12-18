@@ -7,13 +7,14 @@ dolor de límites está en máximos.
 
 **Qué es**: un skill de Claude Code (instrucciones puras — cero proxy, cero
 reescritura de tráfico, cero fricción de ToS) que reduce el gasto de tope por
-las dos masas que de verdad pesan, medidas en el corpus real del medidor
-(959 peticiones, ~$94 de tráfico Sonnet-clase, contadores del proveedor):
+las dos masas que de verdad pesan, vistas en el tráfico real del medidor
+(contadores del proveedor). Ese informe no está publicado, así que aquí no van
+sus cifras:
 
-| Masa | % de los tokens | % del dinero/tope | Qué hace el skill |
-|---|---|---|---|
-| Salida del modelo | 0.3 % | **11.6 %** | salida tersa: respuesta primero, sin ceremonias ni repeticiones |
-| Tool results (dentro de escritura+lectura de caché) | ~12 % de la entrada | escritura 1h 19.6 % + relecturas | herramientas quirúrgicas: leer el tramo, no el fichero; filtrar en origen; no releer |
+| Masa | Por qué pesa | Qué hace el skill |
+|---|---|---|
+| Salida del modelo | poca en tokens, mucha en dinero: se paga a la tarifa más alta y nunca sale de caché | salida tersa: respuesta primero, sin ceremonias ni repeticiones |
+| Tool results (dentro de escritura+lectura de caché) | cada uno se escribe en caché con recargo y se relee en cada turno siguiente | herramientas quirúrgicas: leer el tramo, no el fichero; filtrar en origen; no releer |
 
 El propio skill es MAGRO (<2.600 caracteres, con verja en test): un skill que
 ahorra tokens no puede costar mil por turno, que es lo que hacen otros.
@@ -73,8 +74,8 @@ con lo que ya tenemos:
 3. Publicar SOLO la cifra medida, con su método — la landing no se toca hasta
    entonces (misma regla que el banco A/B: suelo del intervalo, nunca el punto).
 
-Techo honesto esperable por composición de masas: un dígito alto
-(~5–12 % del tope) — si la medición da menos, se publica menos o no se publica.
+Sin techo prometido: se publica lo que dé la medición, y si da poco, se
+publica poco o nada.
 
 ## Encaje comercial
 

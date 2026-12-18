@@ -7,14 +7,12 @@ import { describe, it, expect } from "vitest";
 
 import { SKILL_MD } from "../apps/web/lib/skill/contenido.js";
 import { zipDeUnFichero, crc32 } from "../apps/web/lib/skill/zip.js";
-import { ANATOMIA_MEDIDA } from "../apps/web/lib/skill/anatomia.js";
 
 /**
  * La superficie web del skill: el SKILL.md embebido que sirve la ruta
- * autenticada, el zip que fabrica, y las cifras medidas que la landing
- * publica. Las tres cosas con verja porque las tres pueden derivar en
- * silencio: el embebido respecto al fichero canónico, el zip respecto al
- * formato que claude.ai acepta, y la anatomía respecto a la aritmética.
+ * autenticada y el zip que fabrica. Las dos cosas con verja porque pueden
+ * derivar en silencio: el embebido respecto al fichero canónico y el zip
+ * respecto al formato que claude.ai acepta.
  */
 
 const RAIZ = join(new URL(".", import.meta.url).pathname, "..");
@@ -53,19 +51,5 @@ describe("el zip almacenado que sirve /api/skill/descargar", () => {
   it("crc32 contra un vector conocido", () => {
     // CRC-32 de "123456789" = 0xCBF43926 (vector estándar).
     expect(crc32(new TextEncoder().encode("123456789"))).toBe(0xcbf43926);
-  });
-});
-
-describe("la anatomía medida que publica la landing", () => {
-  it("las tres partidas publicadas cubren casi todo el gasto y no suman más de uno", () => {
-    const suma = ANATOMIA_MEDIDA.lecturaCache + ANATOMIA_MEDIDA.escritura1h + ANATOMIA_MEDIDA.salida;
-    expect(suma).toBeGreaterThan(0.95); // lo no publicado (entrada suelta, 5m) es residual
-    expect(suma).toBeLessThanOrEqual(1.0);
-  });
-  it("cada fracción es una PROPORCIÓN en (0,1) — el mismo tipo de verja que netSavings", () => {
-    for (const v of [ANATOMIA_MEDIDA.lecturaCache, ANATOMIA_MEDIDA.escritura1h, ANATOMIA_MEDIDA.salida]) {
-      expect(v).toBeGreaterThan(0);
-      expect(v).toBeLessThan(1);
-    }
   });
 });

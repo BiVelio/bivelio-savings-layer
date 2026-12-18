@@ -24,7 +24,7 @@ import { BANCO_EN_VIVO, GEMINI_EN_EL_SEMANAL, VERSION_GEMINI_NATIVO } from "./ba
  *      Equipo no llevan comisión (la modalidad con comisión está cerrada).
  *   3. «Compatible with … Gemini»: sugería medido lo que no lo está.
  *   4. Medir (gratis) sin sus límites ni la versión mínima del paquete.
- *   5. Las cifras del skill (68,2 / 19,6 / 11,6 %) sin informe publicado.
+ *   5. Las cifras de un informe del skill que no está publicado.
  * Esta verja impide que vuelvan, en cualquier idioma.
  */
 
