@@ -51,7 +51,7 @@ The Python API, its examples and its requirements are in
 ## Python client reference
 
 > **BV-SALA cuts your LLM bill — and proves it on your provider's own meter.**
-> Recomputed pooled reductions 31.50 % / 75.08 % on a public workload built from GSM8K questions, 30 % of them exact repeats (about 41 points of the 75.08 % are Anthropic's cache pricing), with bootstrap intervals · exploratory live A/B (20 requests per arm) measured with 1.2.0 on 15 Nov 2026, TypeScript SDK with the opt-in `savings.cachePrefix: true` against the layer itself without that option: 0 % → 95 % hit-rate, −82.76 % per request · paper v2.3-r1, DOI [10.5281/zenodo.24278852](https://doi.org/10.5281/zenodo.24278852).
+> Recomputed pooled reductions 31.50 % / 75.08 % on a public workload built from GSM8K questions, 30 % of them exact repeats (about 41 points of the 75.08 % are Anthropic's cache pricing), with bootstrap intervals · exploratory live A/B (20 requests per arm) measured with 1.2.0 on 15 Nov 2026, TypeScript SDK with the opt-in `savings.cachePrefix: true` against the layer itself without that option: 0 % → 95 % hit-rate, −82.76 % per request · paper [arXiv:2612.39856](https://arxiv.org/abs/2612.39856) [cs.AI] (v1, the official version; same text as v2.3-r1 on Zenodo, DOI [10.5281/zenodo.24278852](https://doi.org/10.5281/zenodo.24278852)).
 
 - **The gateway does the work.** It ships in the npm package
   [`@bivelio/savings-layer`](https://www.npmjs.com/package/@bivelio/savings-layer)

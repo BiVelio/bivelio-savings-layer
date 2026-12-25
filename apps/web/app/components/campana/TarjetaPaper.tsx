@@ -11,11 +11,12 @@ import { MosaicoDeLlamadas } from "./MosaicoDeLlamadas";
 /**
  * LA TARJETA DEL ARTÍCULO DE INVESTIGACIÓN, con la firma de la campaña: un
  * antetítulo en versalitas, el título en negrita con su segunda línea en serif
- * cursiva y marcador cian, una fila de datos (páginas, licencia y DOI en mono),
+ * cursiva y marcador cian, una fila de datos (páginas, licencia, arXiv y DOI en mono),
  * una frase, las acciones y el mosaico de llamadas al pie.
  *
  * La pinta /benchmarks tras «Cómo leer esta página». Ni un dato escrito aquí:
- *  · versión, fecha, páginas, PDF, DOI y licencia → `lib/paper/edicion.ts`;
+ *  · versión, fecha, páginas, PDF, arXiv, DOI y licencia → `lib/paper/edicion.ts`
+ *    (la versión oficial es la de arXiv; Zenodo es el registro del mismo texto);
  *  · título, subtítulo, colección y autor → `CABECERA` (generada de docs/PAPER.md);
  *  · el repositorio → `URL_DEL_CODIGO`.
  * El título está en inglés en los doce idiomas (como el artículo) y va marcado
@@ -58,6 +59,12 @@ export async function TarjetaPaper({ locale }: { locale: string }) {
           <li>{E.licenciaEtiqueta}</li>
           <li>
             <span className="pildora-precio paperc-doi">
+              <span className="paperc-doi-k">arXiv</span>
+              {E.arxivId} [{E.arxivCategoria}]
+            </span>
+          </li>
+          <li>
+            <span className="pildora-precio paperc-doi">
               <span className="paperc-doi-k">DOI</span>
               {E.doi}
             </span>
@@ -66,6 +73,11 @@ export async function TarjetaPaper({ locale }: { locale: string }) {
         <nav className="paperc-acciones" aria-label={t("linksAria")}>
           <a className="btn btn-primary" href={E.pdf} target="_blank" rel="noopener noreferrer">
             {t("pdf", { version: E.version })}
+            {nuevaPestana}
+          </a>
+          <a className="btn btn-ghost" href={E.urlArxiv} target="_blank" rel="noopener noreferrer">
+            {t("arxiv")}
+            <Fuera />
             {nuevaPestana}
           </a>
           <a className="btn btn-ghost" href={E.urlDoi} target="_blank" rel="noopener noreferrer">

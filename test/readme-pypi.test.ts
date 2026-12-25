@@ -148,7 +148,11 @@ describe("la página de PyPI es el README de GitHub y npm, más el cliente de Py
     }
     expect(referencia.match(/^```python$/gm)).toHaveLength(3);
     for (const e of ["GatewayUnavailable", "LicenseInactive", "GatewayMismatch", "ReportNotFound"]) expect(referencia).toContain(`| \`${e}\` |`);
+    // La versión oficial del paper es la de arXiv; Zenodo es el registro del mismo texto, con su DOI.
+    expect(referencia).toContain("paper [arXiv:2612.39856](https://arxiv.org/abs/2612.39856) [cs.AI] (v1, the official version; same text as v2.3-r1 on Zenodo,");
     expect(referencia).toContain("DOI [10.5281/zenodo.24278852](https://doi.org/10.5281/zenodo.24278852)");
+    // El DOI de arXiv aún no está registrado: no se cita.
+    expect(pypi).not.toContain("10.48550");
   });
 });
 

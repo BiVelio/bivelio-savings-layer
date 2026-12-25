@@ -22,7 +22,7 @@ describe("las etiquetas citation_* del artículo", () => {
   it("lleva las cuatro que Google Scholar exige: título, autor, fecha y PDF", () => {
     expect(meta.citation_title).toBe(CABECERA.titulo);
     expect(meta.citation_author).toBe(CABECERA.autor);
-    // Scholar quiere la fecha con barras: «2026/11/15», no «2026-11-15».
+    // Scholar quiere la fecha con barras: «2026/11/16», no «2026-11-16».
     expect(meta.citation_publication_date).toMatch(/^\d{4}\/\d{2}\/\d{2}$/);
     expect(meta.citation_publication_date).toBe(EDICION_PAPER.fecha.replaceAll("-", "/"));
     expect(meta.citation_pdf_url).toMatch(/^https:\/\//);
@@ -31,11 +31,16 @@ describe("las etiquetas citation_* del artículo", () => {
 
   it("el PDF que anuncia existe en public/ y es el de la edición vigente", () => {
     expect(existsSync(`${PUBLIC}${EDICION_PAPER.pdf}`)).toBe(true);
-    expect(meta.citation_pdf_url).toContain(EDICION_PAPER.version);
+    // La edición vigente es la de arXiv: el fichero lleva su identificador y su versión.
+    expect(meta.citation_pdf_url).toContain(`arxiv-${EDICION_PAPER.arxivId}${EDICION_PAPER.arxivVersion}.pdf`);
   });
 
-  it("el DOI y la página del resumen son los de la edición indexable", () => {
+  it("el identificador de arXiv, el DOI y la página del resumen son los de la edición indexable", () => {
+    expect(meta.citation_arxiv_id).toBe("2612.39856");
+    expect(meta.citation_arxiv_id).toBe(EDICION_PAPER.arxivId);
+    // El DOI es el de Zenodo: el de arXiv (10.48550/…) aún no está registrado.
     expect(meta.citation_doi).toBe(EDICION_PAPER.doi);
+    expect(meta.citation_doi).toMatch(/^10\.5281\/zenodo\./);
     expect(meta.citation_abstract_html_url).toBe(URL_DEL_ARTICULO);
     // La de /en/paper, donde vive (fase 4): desde el 11-12-2026 (UnTwice #17), su gemela de untwice.com.
     expect(URL_DEL_ARTICULO).toBe(dondeVive(absolute("/en/paper")));
@@ -57,11 +62,17 @@ describe("el JSON-LD ScholarlyArticle", () => {
     expect(datos.description).toBe("Descripción de prueba");
   });
 
-  it("apunta a la página canónica, al DOI y al PDF", () => {
+  it("apunta a la página canónica, a arXiv, al DOI y al PDF", () => {
     expect(datos.url).toBe(URL_DEL_ARTICULO);
     expect(datos.mainEntityOfPage["@id"]).toBe(URL_DEL_ARTICULO);
-    expect(datos.identifier).toEqual({ "@type": "PropertyValue", propertyID: "DOI", value: EDICION_PAPER.doi });
+    expect(datos.identifier).toEqual([
+      { "@type": "PropertyValue", propertyID: "arXiv", value: EDICION_PAPER.arxivId },
+      { "@type": "PropertyValue", propertyID: "DOI", value: EDICION_PAPER.doi },
+    ]);
+    expect(datos.sameAs[0]).toBe("https://arxiv.org/abs/2612.39856");
     expect(datos.sameAs).toContain(EDICION_PAPER.urlDoi);
+    // El DOI de arXiv no se enlaza mientras no esté registrado.
+    expect(JSON.stringify(datos)).not.toContain("10.48550");
     expect(datos.encoding.contentUrl).toBe(metaDeCitacion().citation_pdf_url);
     expect(datos.license).toBe(`https://spdx.org/licenses/${EDICION_PAPER.licencia}.html`);
   });

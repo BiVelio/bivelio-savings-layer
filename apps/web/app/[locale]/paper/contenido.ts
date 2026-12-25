@@ -647,7 +647,11 @@ export const BLOQUES: Bloque[] = [
   },
   {
     "tipo": "p",
-    "texto": "Zenodo record (this version): **https://doi.org/10.5281/zenodo.24278852** — the compiled PDF and the LaTeX source, open access under CC-BY-4.0."
+    "texto": "arXiv (official version): **https://arxiv.org/abs/2612.39856** — arXiv:2612.39856v1 [cs.AI], 16 November 2026, open access under CC-BY-4.0."
+  },
+  {
+    "tipo": "p",
+    "texto": "Zenodo record (the same text, v2.3-r1): **https://doi.org/10.5281/zenodo.24278852** — the compiled PDF and the LaTeX source, open access under CC-BY-4.0."
   },
   {
     "tipo": "p",
@@ -864,5 +868,5 @@ export const CABECERA = {
   "afiliacion": "Founder, BiVelio Inc",
   "email": "jmfisa@bivelio.com",
   "fecha": "November 2026",
-  "version": "Preprint v2.3-r1 · open-core release 1.2.0"
+  "version": "Preprint · arXiv:2612.39856v1 [cs.AI] · open-core release 1.2.0"
 } as const;

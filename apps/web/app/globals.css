@@ -4463,7 +4463,7 @@ a.card:active, button.card:active, .card-link:active { transform: translateY(0);
   font: 600 11.5px/1.5 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
-/* La versión se escribe como la cita el artículo («v2.3-r1»), sin versalitas. */
+/* La versión se escribe como se cita («arXiv:2612.39856v1»), sin versalitas. */
 .paperc-eyebrow .paperc-version { text-transform: none; letter-spacing: .12em; }
 .paperc-eyebrow > * + *::before { content: "·"; margin-right: 10px; color: var(--line-strong); }
 .lp .paperc .paperc-titulo {

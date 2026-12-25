@@ -50,9 +50,10 @@ import "katex/dist/katex.min.css";
 const URL_MARKDOWN = "https://github.com/BiVelio/bivelio-savings-layer/blob/main/docs/PAPER.md";
 const URL_LATEX = "https://github.com/BiVelio/bivelio-savings-layer/blob/main/docs/paper/main.tex";
 /**
- * El PDF y el DOI son los de la MISMA edición que pinta esta página
- * (`lib/paper/edicion.ts`; su test exige que versión y DOI cuadren con
- * `contenido.ts`). El botón del PDF dice la versión.
+ * El PDF, el enlace a arXiv y el DOI son los de la MISMA edición que pinta
+ * esta página (`lib/paper/edicion.ts`; su test exige que versión, arXiv y DOI
+ * cuadren con `contenido.ts`). La versión oficial es la de arXiv: el PDF es el
+ * suyo y el botón dice su versión. Zenodo queda como registro del mismo texto.
  */
 const E = EDICION_PAPER;
 
@@ -229,6 +230,9 @@ export default async function PaperPage({ params }: { params: Promise<{ locale: 
             <BotonImprimir className="btn btn-primary">{t("paper.print")}</BotonImprimir>
             <a className="btn btn-ghost" href={E.pdf} target="_blank" rel="noopener">
               {t("paper.pdf", { version: E.version })}
+            </a>
+            <a className="btn btn-ghost" href={E.urlArxiv} target="_blank" rel="noopener noreferrer">
+              {t("paper.arxiv")}
             </a>
             <a className="btn btn-ghost" href={E.urlDoi} target="_blank" rel="noopener noreferrer">
               {t("paper.zenodo")}

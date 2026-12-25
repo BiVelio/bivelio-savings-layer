@@ -25,7 +25,9 @@ export const URL_DEL_ARTICULO = dondeVive(absolute("/en/paper"));
 
 /**
  * Las etiquetas `citation_*` (Highwire Press) de Google Scholar: título, autor,
- * fecha (Scholar la quiere como «AAAA/MM/DD»), el PDF y el DOI.
+ * fecha (Scholar la quiere como «AAAA/MM/DD»), el PDF, el identificador de
+ * arXiv y el DOI. El DOI sigue siendo el de Zenodo: el de arXiv
+ * (10.48550/arXiv.…) aún no está registrado.
  */
 export function metaDeCitacion(): Record<string, string> {
   return {
@@ -34,6 +36,7 @@ export function metaDeCitacion(): Record<string, string> {
     citation_publication_date: EDICION_PAPER.fecha.replaceAll("-", "/"),
     citation_pdf_url: absolute(EDICION_PAPER.pdf),
     citation_abstract_html_url: URL_DEL_ARTICULO,
+    citation_arxiv_id: EDICION_PAPER.arxivId,
     citation_doi: EDICION_PAPER.doi,
     citation_language: "en",
   };
@@ -57,8 +60,11 @@ export function articuloAcademico(descripcion: string) {
     inLanguage: "en",
     url: URL_DEL_ARTICULO,
     mainEntityOfPage: { "@type": "WebPage", "@id": URL_DEL_ARTICULO },
-    identifier: { "@type": "PropertyValue", propertyID: "DOI", value: EDICION_PAPER.doi },
-    sameAs: [EDICION_PAPER.urlDoi, EDICION_PAPER.urlZenodo],
+    identifier: [
+      { "@type": "PropertyValue", propertyID: "arXiv", value: EDICION_PAPER.arxivId },
+      { "@type": "PropertyValue", propertyID: "DOI", value: EDICION_PAPER.doi },
+    ],
+    sameAs: [EDICION_PAPER.urlArxiv, EDICION_PAPER.urlDoi, EDICION_PAPER.urlZenodo],
     license: `https://spdx.org/licenses/${EDICION_PAPER.licencia}.html`,
     isAccessibleForFree: true,
     image: absolute(IMAGEN_AL_COMPARTIR.ruta),
