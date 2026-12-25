@@ -1077,7 +1077,7 @@ describe("FASE 4 (plan §3.4): página a página, las públicas de savings.bivel
     // §2 E · carpetas y ficheros sueltos (una muestra real de cada carpeta).
     "/benchmarks/data/2026-10-01/banco-semanal-5bec174.json", "/brand/og-image-2026-12.jpg", "/brand/og-image.png", "/correo/untwice-logo.png",
     "/correo/logo-savings.png", "/data/ab-live.json", "/fonts/geist-latin-wght-normal.woff2", "/measure/reproduce.mjs",
-    "/papers/bv-sala-savings-layer-v2.3-r1.pdf", "/vendor/bv-sala.js", "/videos/explica-1.mp4", "/favicon.ico", "/logo-bivelio.png",
+    "/papers/bv-sala-savings-layer-arxiv-2612.39856v1.pdf", "/papers/bv-sala-savings-layer-v2.3-r1.pdf", "/vendor/bv-sala.js", "/videos/explica-1.mp4", "/favicon.ico", "/logo-bivelio.png",
     "/nvidia-inception-program.svg",
     // El favicon de UnTwice (11-12-2026, app/iconos-untwice.test.ts): lo pide el <head> de cada página, en los tres hosts.
     "/brand/untwice-favicon.svg", "/brand/untwice-favicon-32.png", "/brand/untwice-favicon-192.png", "/brand/untwice-apple-touch-icon.png",

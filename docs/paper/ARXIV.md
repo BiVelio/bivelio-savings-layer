@@ -1,5 +1,17 @@
 # Subir el paper a arXiv — guía paso a paso
 
+> **Estado: en arXiv.** El paper está en arXiv como
+> **[arXiv:2612.39856](https://arxiv.org/abs/2612.39856)** — versión v1, enviada el
+> 16 de noviembre de 2026, categoría principal `cs.AI` (sin listados cruzados),
+> licencia CC BY 4.0. Es la **versión oficial**; `main.tex` es su fuente LaTeX y no
+> se cambia sin enviar una versión nueva a arXiv. El registro de Zenodo v2.3-r1
+> (DOI [10.5281/zenodo.24278852](https://doi.org/10.5281/zenodo.24278852)) es el
+> mismo texto y queda como registro de archivo de esa versión.
+>
+> Lo que sigue es la guía que se usó para el envío (la categoría que se proponía
+> aquí era `cs.SE`; arXiv lo publicó en `cs.AI`). Sirve tal cual para enviar una
+> versión nueva (v2) desde «Replace» en la página del artículo.
+
 El fuente (`main.tex`) es **arXiv-ready**: un solo fichero, solo paquetes estándar
 de TeX Live, sin imágenes ni `.bib` (la bibliografía va con `thebibliography`).
 El PDF compilado es `main.pdf` (15 páginas; portada con título, autores, abstract

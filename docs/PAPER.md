@@ -2,7 +2,11 @@
 
 Joan-Marc Fisa · Founder, BiVelio Inc · jmfisa@bivelio.com · https://untwice.com
 
-**Preprint · 15 November 2026 (v2.3-r1, open-core release 1.2.0) · Technical report · DOI: [10.5281/zenodo.24278852](https://doi.org/10.5281/zenodo.24278852)**
+**Preprint · [arXiv:2612.39856v1](https://arxiv.org/abs/2612.39856) [cs.AI] · 16 November 2026 · Technical report (open-core release 1.2.0)**
+
+The official version is the one on arXiv. It is the same text as the Zenodo record v2.3-r1
+(15 November 2026), which stays as the archive record of this version:
+DOI [10.5281/zenodo.24278852](https://doi.org/10.5281/zenodo.24278852).
 
 Revised after an external pre-publication review. This revision corrects the mathematical
 description and qualifies the evidence in v2.3. Offline recomputation is distinguished from
@@ -10,7 +14,7 @@ new provider experiments. The review snapshot is commit `239c84b99fe8320f7efaa9d
 
 This document is the single source of the preprint; the web page at
 [untwice.com/en/paper/](https://untwice.com/en/paper/) is generated from it, and the
-arXiv-ready LaTeX source ships in `docs/paper/main.tex` of the repository.
+LaTeX source of the arXiv version ships in `docs/paper/main.tex` of the repository.
 
 ---
 
@@ -602,8 +606,11 @@ itself evidence of a fully specified preregistration.
 Public repository: https://github.com/BiVelio/bivelio-savings-layer. Review snapshot:
 `239c84b99fe8320f7efaa9da9e63def08d62aed6`.
 
-Zenodo record (this version): **https://doi.org/10.5281/zenodo.24278852** — the compiled
-PDF and the LaTeX source, open access under CC-BY-4.0.
+arXiv (official version): **https://arxiv.org/abs/2612.39856** — arXiv:2612.39856v1 [cs.AI],
+16 November 2026, open access under CC-BY-4.0.
+
+Zenodo record (the same text, v2.3-r1): **https://doi.org/10.5281/zenodo.24278852** — the
+compiled PDF and the LaTeX source, open access under CC-BY-4.0.
 
 Historical primary artifacts are `docs/benchmarks/2026-09-28/gsm8k-0431.json` and
 `docs/benchmarks/2026-09-28/gsm8k-0431-claude.json`, with the corresponding CSVs. The estimator

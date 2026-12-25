@@ -19,7 +19,7 @@ cacheable (−82,76 % por petición), el factorial dedup × cache_control
 coste, sin telemetría.
 
 - **Producto**: [github.com/BiVelio/bivelio-savings-layer](https://github.com/BiVelio/bivelio-savings-layer) (open-core, Apache-2.0)
-- **Paper v2.3-r1**: [untwice.com/es/paper](https://untwice.com/es/paper/) · DOI [10.5281/zenodo.24278852](https://doi.org/10.5281/zenodo.24278852)
+- **Paper**: [arXiv:2612.39856](https://arxiv.org/abs/2612.39856) [cs.AI] (versión oficial, v1) · [untwice.com/es/paper](https://untwice.com/es/paper/) · mismo texto en Zenodo (v2.3-r1), DOI [10.5281/zenodo.24278852](https://doi.org/10.5281/zenodo.24278852)
 - **Artefactos**: `benchmarks/evidencia/*.json` del repositorio
 
 Cada cifra está medida con el contador del proveedor a precios de lista; los

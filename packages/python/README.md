@@ -146,9 +146,8 @@ before 22.23.4, 24.22.1 and 26.12.1, can accept a false certificate and let some
   have two exceptions: trimming of superseded tool results in the SDK, and the
   gateway, which works as in 1.2.3), and a license key ties the SDK
   to savings.bivelio.com (see [Community vs Cloud](#community-vs-cloud)). Prices below.
-- **The evidence is public.** [The paper](https://untwice.com/en/paper/) (v2.3-r1,
-  revised after an external pre-publication review) gives the method, the results and
-  every limitation; the artifacts are in
+- **The evidence is public.** [The paper](https://arxiv.org/abs/2612.39856) (arXiv:2612.39856)
+  gives the method, the results and every limitation; the artifacts are in
   [`benchmarks/evidencia`](https://github.com/BiVelio/bivelio-savings-layer/tree/main/benchmarks/evidencia).
 
 ### How it saves
@@ -205,12 +204,13 @@ cloud key sends are in [LICENSE-CLOUD.md](https://github.com/BiVelio/bivelio-sav
   15 Nov 2026; the arm without the option gives the same result in 1.2.4).
 
 📄 **The paper:** [Verifiable Measurement of Cost Savings in LLM Applications
-(open-core edition, v2.3-r1)](https://github.com/BiVelio/bivelio-savings-layer/blob/main/docs/PAPER.md) — revised after an external
+(open-core edition)](https://arxiv.org/abs/2612.39856) — revised after an external
 pre-publication review: pooled reductions of **31.50 %** and **75.08 %** on a workload
 with 30 % exact repeats, with percentile cluster-bootstrap intervals, four ledgers, and
 every limitation stated.
-Also at **[untwice.com/en/paper](https://untwice.com/en/paper/)**, with the
-arXiv-ready LaTeX in [`docs/paper/main.tex`](https://github.com/BiVelio/bivelio-savings-layer/blob/main/docs/paper/main.tex).
+Official version: arXiv:2612.39856 [cs.AI] (v1; same text as
+[Zenodo v2.3-r1](https://doi.org/10.5281/zenodo.24278852)). Also at
+[untwice.com/en/paper](https://untwice.com/en/paper/) and in [`docs/PAPER.md`](https://github.com/BiVelio/bivelio-savings-layer/blob/main/docs/PAPER.md).
 
 ### Install anywhere, in 60 seconds
 
@@ -1066,7 +1066,7 @@ export BVSALA_SEAT_ID=worker-03   # stable per replica; [A-Za-z0-9._:/-], max 12
 ## Python client reference
 
 > **BV-SALA cuts your LLM bill — and proves it on your provider's own meter.**
-> Recomputed pooled reductions 31.50 % / 75.08 % on a public workload built from GSM8K questions, 30 % of them exact repeats (about 41 points of the 75.08 % are Anthropic's cache pricing), with bootstrap intervals · exploratory live A/B (20 requests per arm) measured with 1.2.0 on 15 Nov 2026, TypeScript SDK with the opt-in `savings.cachePrefix: true` against the layer itself without that option: 0 % → 95 % hit-rate, −82.76 % per request · paper v2.3-r1, DOI [10.5281/zenodo.24278852](https://doi.org/10.5281/zenodo.24278852).
+> Recomputed pooled reductions 31.50 % / 75.08 % on a public workload built from GSM8K questions, 30 % of them exact repeats (about 41 points of the 75.08 % are Anthropic's cache pricing), with bootstrap intervals · exploratory live A/B (20 requests per arm) measured with 1.2.0 on 15 Nov 2026, TypeScript SDK with the opt-in `savings.cachePrefix: true` against the layer itself without that option: 0 % → 95 % hit-rate, −82.76 % per request · paper [arXiv:2612.39856](https://arxiv.org/abs/2612.39856) [cs.AI] (v1, the official version; same text as v2.3-r1 on Zenodo, DOI [10.5281/zenodo.24278852](https://doi.org/10.5281/zenodo.24278852)).
 
 - **The gateway does the work.** It ships in the npm package
   [`@bivelio/savings-layer`](https://www.npmjs.com/package/@bivelio/savings-layer)

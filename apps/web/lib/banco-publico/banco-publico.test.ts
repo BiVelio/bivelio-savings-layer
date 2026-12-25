@@ -732,7 +732,7 @@ describe("banco público: los enlaces del componente son solo informes, artícul
       expect(html).not.toMatch(/pnpm bench|benchmarks\/publicados|\.env\.bench/);
       // Todo enlace es interno (informes o paper servidos) o el correo de contacto.
       for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
-        expect(href!, href).toMatch(/^(?:\/benchmarks\/data\/|\/papers\/bv-sala-savings-layer-v2\.3-r1\.pdf|mailto:)/);
+        expect(href!, href).toMatch(/^(?:\/benchmarks\/data\/|\/papers\/bv-sala-savings-layer-arxiv-2612\.39856v1\.pdf|mailto:)/);
       }
     });
 
