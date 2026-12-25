@@ -235,10 +235,10 @@ Two read-only MCP servers, with no account and no key:
   (one coding agent's guide) and `get_started` (setup steps pinned to the version on npm), only
   return text: they run nothing on your machine and read nothing from it. Claude Code:
   `claude mcp add --transport http untwice https://mcp.untwice.com/mcp`; any other client: give it that address.
-- **Local, over stdio:** `npx -y @bivelio/savings-layer@1.2.12 mcp`. `price_lookup`, `install_plan` and
+- **Local, over stdio:** `npx -y @bivelio/savings-layer@1.2.13 mcp`. `price_lookup`, `install_plan` and
   `terminal_recipe` need no gateway or network; `gateway_status`, `session_costs` and
   `compaction_opportunities` read a gateway running on this machine, set with `--port <port>`
-  (default 8402) or `--gateway http://127.0.0.1:<port>`. Claude Code: `claude mcp add bvsala -- npx -y @bivelio/savings-layer@1.2.12 mcp`.
+  (default 8402) or `--gateway http://127.0.0.1:<port>`. Claude Code: `claude mcp add bvsala -- npx -y @bivelio/savings-layer@1.2.13 mcp`.
 
 ### Community vs Cloud
 
