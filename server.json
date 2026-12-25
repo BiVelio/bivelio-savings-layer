@@ -11,13 +11,13 @@
   "icons": [
     { "src": "https://untwice.com/favicon-512.png", "mimeType": "image/png", "sizes": ["512x512"] }
   ],
-  "version": "1.2.12",
+  "version": "1.2.13",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@bivelio/savings-layer",
-      "version": "1.2.12",
+      "version": "1.2.13",
       "transport": { "type": "stdio" },
       "packageArguments": [{ "type": "positional", "value": "mcp" }]
     }
