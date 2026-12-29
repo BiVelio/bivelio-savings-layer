@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { rechazoEnPausa } from "@/lib/api/pausa";
 import { aprobar, rechazar } from "@/lib/startups/acciones";
 import { cuerpoDe, fallo, idDe, json, noExiste, peticionDeLaConsola, siFallaLaBase } from "@/lib/startups/rutas";
 import { contextoDeVerdad, emisorDeLaPeticion, origenDeLosEnlaces } from "@/lib/startups/servidor";
@@ -26,6 +27,8 @@ export async function POST(req: Request): Promise<NextResponse> {
   if (!peticionDeLaConsola(req)) return noExiste();
   const emisor = await emisorDeLaPeticion();
   if (!emisor) return noExiste();
+  const pausa = rechazoEnPausa();
+  if (pausa) return pausa;
   const c = await cuerpoDe(req);
   if (!c) return fallo("cuerpo");
   const id = idDe(c.id);

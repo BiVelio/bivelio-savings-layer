@@ -1,5 +1,7 @@
 import createNextIntlPlugin from "next-intl/plugin";
 
+import { conexionDe, fallosDeProduccion, origenDe } from "./lib/supabase/base.mjs";
+
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 /** @type {import('next').NextConfig} */
@@ -11,7 +13,8 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 // (public/landing.html), que ya no existe. Sigue haciendo falta por el runtime de
 // Next, pero conviene revisar si puede estrecharse — no en este cambio.
 //
-// `connect-src` SE DERIVA de NEXT_PUBLIC_SUPABASE_URL, no se escribe a mano.
+// `connect-src` SE DERIVA de la dirección de la base elegida (NEXT_PUBLIC_SUPABASE_URL
+// o, con BVSALA_BASE=nueva, la suya: lib/supabase/base.mjs), no se escribe a mano.
 // Antes listaba dos hosts fijos (el proyecto canónico y el dominio propio
 // auth.bivelio.com) mientras el código leía el host de una variable de entorno:
 // dos fuentes de verdad para el mismo dato. Cambiar la variable a un tercer host
@@ -24,22 +27,23 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 // import diferido es la razón de que un escaneo de los chunks de la portada no
 // vea ninguna llamada a Supabase: el chunk que la contiene no se pide hasta que
 // alguien envía el formulario. Quitar el host de connect-src rompería el acceso.
-const supabaseOrigin = (() => {
-  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!raw) return null;
-  try {
-    return new URL(raw).origin;
-  } catch {
-    throw new Error(`NEXT_PUBLIC_SUPABASE_URL no es una URL válida: ${raw}`);
-  }
-})();
+const { url: urlDeLaBase } = conexionDe(process.env);
+const supabaseOrigin = urlDeLaBase ? origenDe(urlDeLaBase) : null;
+// Sin el valor en el mensaje: si alguien pega ahí una clave, no acaba en el registro.
+if (urlDeLaBase && !supabaseOrigin) throw new Error("La dirección de Supabase configurada no es una URL válida");
 
-// Sin la variable (desarrollo local, o un build de solo-marketing) se permiten
-// los dos hosts conocidos de la identidad de BiVelio, que es lo que hacía antes.
-// Con la variable puesta, la CSP se estrecha sola al host que de verdad se usa.
-const authOrigins = supabaseOrigin
-  ? [supabaseOrigin]
-  : ["https://rsxebsvguppssbociwiu.supabase.co", "https://auth.bivelio.com"];
+// EN PRODUCCIÓN, SIN BASE NO SE CONSTRUYE. Un despliegue con la dirección, una
+// clave o el interruptor mal puestos no llega a existir. Solo en Producción de
+// Vercel: GitHub y las vistas previas no tienen estas variables y tienen que
+// poder construir, con el acceso desactivado (lib/supabase/base.mjs).
+if (process.env.VERCEL_ENV === "production") {
+  const fallos = fallosDeProduccion(process.env);
+  if (fallos.length > 0) throw new Error(`Configuración de la base incompleta en Producción: ${fallos.join("; ")}`);
+}
+
+// Sin dirección (desarrollo local, GitHub, vistas previas) no se permite NINGÚN
+// host de Supabase: el acceso está desactivado y no hay a quién llamar.
+const authOrigins = supabaseOrigin ? [supabaseOrigin] : [];
 
 // La etiqueta de Google Ads (gtag, pedida por el dueño el 02-09 para el
 // seguimiento de conversiones) necesita sus hosts en la CSP o se bloquea en
@@ -114,7 +118,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: ${gtagPing.join(" ")} ${productHuntImg.join(" ")} ${peerlistImg.join(" ")} ${untwiceImg.join(" ")}`,
   "font-src 'self'",
-  `connect-src 'self' ${authOrigins.join(" ")} ${gtagPing.join(" ")}`,
+  `connect-src ${["'self'", ...authOrigins, ...gtagPing].join(" ")}`,
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
@@ -154,7 +158,15 @@ const nextConfig = {
   // las páginas estáticas y el código del navegador. Así los enlaces de cuenta
   // (i18n/Enlace.tsx) y las redirecciones del middleware no pueden discrepar
   // dentro de un despliegue. No es un secreto: vale «1» o nada.
-  env: { BVSALA_CUENTAS_EN_APP_UNTWICE: process.env.BVSALA_CUENTAS_EN_APP_UNTWICE ?? "" },
+  //
+  // LA BASE Y LA PAUSA, IGUAL (lib/supabase/base.mjs y lib/mudanza/pausa.ts): el
+  // formulario del navegador, las páginas estáticas y la API de un despliegue
+  // tienen que hablar de la misma base y cerrar a la vez.
+  env: {
+    BVSALA_CUENTAS_EN_APP_UNTWICE: process.env.BVSALA_CUENTAS_EN_APP_UNTWICE ?? "",
+    BVSALA_BASE: process.env.BVSALA_BASE ?? "",
+    BVSALA_SOLO_LECTURA: process.env.BVSALA_SOLO_LECTURA ?? "",
+  },
   // apps/web is a standalone project (its own lockfile); trace from here, not the
   // SDK repo root — silences the multi-lockfile warning and keeps traces tight.
   outputFileTracingRoot: import.meta.dirname,

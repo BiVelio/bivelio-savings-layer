@@ -3220,5 +3220,12 @@
       "limite": "Çok fazla başvuru. Daha sonra tekrar deneyin.",
       "generic": "Bir şeyler ters gitti. Tekrar deneyin."
     }
+  },
+  "mantenimiento": {
+    "panel": "Kısa bir bakım yapıyoruz: verilerinizi görüntüleyebilirsiniz ancak değişiklikler şu anda kaydedilmiyor. Birkaç dakika sonra geri gelin ve sayfayı yenileyin.",
+    "acceso": "Kısa bir bakım yapıyoruz: şu anda hesap oluşturulamıyor ve şifre değiştirilemiyor. Birkaç dakika sonra geri gelin ve sayfayı yenileyin.",
+    "guardar": "Kısa bir bakım yapıyoruz: bunu şu anda kaydedemiyoruz. Bağlantınız hâlâ geçerli: birkaç dakika sonra geri gelin ve sayfayı yenileyin.",
+    "enlace": "Kısa bir bakım yaptığımız için bağlantınızı kullanmadık. Birkaç dakika sonra e-postanızdan yeniden açın. O zaman artık çalışmazsa yenisini isteyin.",
+    "cuenta": "Hesabınızı tanımazsak aynı e-posta adresiyle yeniden oluşturun."
   }
 }

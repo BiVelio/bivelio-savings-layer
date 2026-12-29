@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { rechazoEnPausa } from "@/lib/api/pausa";
 import { programaAprovisionado } from "@/lib/billing/startups";
 import { resumenDelFallo } from "@/lib/billing/startups-historial";
 import { enviarCorreoDeStartups } from "@/lib/correo/startups";
@@ -83,6 +84,8 @@ export async function GET(req: Request): Promise<NextResponse> {
     return noExiste();
   }
   if (!cronAutorizado(req.headers.get("authorization"))) return noExiste();
+  const pausa = rechazoEnPausa();
+  if (pausa) return pausa;
 
   const seco = new URL(req.url).searchParams.get("seco") === "1";
   if (!billingConfigured || (!seco && !process.env.RESEND_API_KEY)) {

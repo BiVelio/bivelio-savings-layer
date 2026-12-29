@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { locales } from "@/i18n/config";
+import { enPausa } from "@/lib/mudanza/pausa";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resolverOrgSiExiste } from "@/lib/org/resolver";
@@ -51,14 +52,17 @@ export async function GET(req: NextRequest) {
   }
 
   // Best-effort, jamás bloqueante: la descarga vale más que su contabilidad.
+  // Con las escrituras en pausa (lib/mudanza/pausa.ts) se descarga sin apuntarla.
   try {
-    const admin = createAdminClient();
-    const org = await resolverOrgSiExiste(admin, user.id);
-    await admin.schema("bvsala").from("skill_downloads").insert({
-      user_id: user.id,
-      org_id: org?.orgId ?? null,
-      skill: "savings-mode",
-    });
+    if (!enPausa()) {
+      const admin = createAdminClient();
+      const org = await resolverOrgSiExiste(admin, user.id);
+      await admin.schema("bvsala").from("skill_downloads").insert({
+        user_id: user.id,
+        org_id: org?.orgId ?? null,
+        skill: "savings-mode",
+      });
+    }
   } catch {
     // Sin tabla (deploy antes que migración) o sin permisos: se descarga igual.
   }

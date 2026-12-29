@@ -5,7 +5,8 @@ import { useTranslations, useLocale } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { authConfigured } from "@/lib/supabase/env";
+import { BASE, authConfigured } from "@/lib/supabase/env";
+import { enPausa } from "@/lib/mudanza/pausa";
 import { corporateUrl } from "@/lib/corporate";
 import { safeNextPath } from "@/app/auth/safe-next";
 import { textoDeErrorDeAuth } from "@/lib/auth/error-de-auth";
@@ -80,6 +81,7 @@ export default function AuthForm({
 }) {
   const t = useTranslations("auth");
   const tn = useTranslations("nav");
+  const tm = useTranslations("mantenimiento");
   const locale = useLocale();
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -163,8 +165,19 @@ export default function AuthForm({
     return pedido ? safeNextPath(pedido) : null;
   }
 
+  // ESCRITURAS EN PAUSA (lib/mudanza/pausa.ts). El alta y la recuperación van del
+  // navegador a Supabase, sin pasar por la API: hay que cerrarlas aquí. Entrar
+  // con la contraseña sigue abierto.
+  const pausa = enPausa();
+  const cerrado = pausa && (mode === "signup" || view === "reset");
+  // CON LA BASE NUEVA, quien no se copió no tiene cuenta y nadie se lo diría: el
+  // acceso responde «correo o contraseña incorrectos» y la recuperación, que el
+  // correo está enviado. En pausa no se dice: no la podría crear.
+  const cuentaMudada = mode === "login" && BASE === "nueva" && !pausa;
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (cerrado) return; // el aviso ya está a la vista
     const destino = destinoPedido();
     if (!authConfigured) {
       setMsg({ type: "error", text: t("notWired") });
@@ -344,6 +357,8 @@ export default function AuthForm({
         nota={enviado === "recuperacion" ? t("resetNoAccountHint") : undefined}
         acciones={
           <>
+            {/* Tras cambiar de base, también aquí: es donde alguien espera un correo que no llegará. */}
+            {enviado === "recuperacion" && cuentaMudada ? <MensajeDeAcceso tipo="info">{tm("cuenta")}</MensajeDeAcceso> : null}
             {enviado === "existente" ? (
               <>
                 {/* Lo que pasó con el enlace PEDIDO: salió, o falló. El límite
@@ -407,6 +422,8 @@ export default function AuthForm({
         intro
       )}
       {enReset ? null : avisos}
+      {pausa ? <MensajeDeAcceso tipo="info">{tm("acceso")}</MensajeDeAcceso> : null}
+      {cuentaMudada ? <MensajeDeAcceso tipo="info">{tm("cuenta")}</MensajeDeAcceso> : null}
       <form ref={formulario} onSubmit={onSubmit} noValidate aria-busy={loading || undefined} data-vista={view}>
         {msg.type !== "idle" ? (
           <MensajeDeAcceso tipo={msg.type} id="auth-aviso">
@@ -464,7 +481,7 @@ export default function AuthForm({
         {/* El Button de affectUI: mientras se espera al servidor no admite otro
             envío (`aria-disabled` + clic anulado) y una banda de luz recorre el
             rótulo. Es el único movimiento de la pantalla, y solo en ese rato. */}
-        <Button className="acc-enviar" type="submit" variant="primary" size="xl" block loading={loading}>
+        <Button className="acc-enviar" type="submit" variant="primary" size="xl" block loading={loading} disabled={cerrado}>
           {loading ? t("working") : enReset ? t("sendResetLink") : mode === "signup" ? t("createAccountCta") : t("signInCta")}
         </Button>
         {/* Bajo el botón de alta, qué se acepta al crear la cuenta: las

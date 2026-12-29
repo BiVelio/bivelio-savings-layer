@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 
+import { rechazoEnPausa } from "@/lib/api/pausa";
 import { decidirDunning } from "@/lib/billing/dunning";
 import { diasDeGracia } from "@/lib/billing/gracia";
 import { hasValidLicense, type LicenseRow } from "@/lib/metering/entitlement";
@@ -62,6 +63,8 @@ export async function GET(req: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Cron isn't configured (CRON_SECRET unset)." }, { status: 501 });
   }
   if (!autorizado(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const pausa = rechazoEnPausa();
+  if (pausa) return pausa;
 
   let admin;
   try {

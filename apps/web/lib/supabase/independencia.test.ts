@@ -73,9 +73,8 @@ describe("cookie de sesión — apagado (hoy)", () => {
     expect(Object.keys(opcionesDeCookie(undefined))).toEqual([]);
   });
 
-  it("el proyecto y su respaldo no cambian", () => {
-    // El respaldo de siempre: con las variables de siempre, el mismo proyecto.
-    expect(SUPABASE_URL).toBe(process.env.NEXT_PUBLIC_SUPABASE_URL ?? `https://${REF}.supabase.co`);
+  it("el proyecto es el de la variable, y sin ella no hay ninguno de respaldo (base.test.ts)", () => {
+    expect(SUPABASE_URL).toBe(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "");
   });
 
   it("la librería, sin nombre propio, lee la cookie `sb-<ref>-auth-token` (también la que escribe Privacy en .bivelio.com)", async () => {

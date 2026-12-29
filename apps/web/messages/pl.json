@@ -3220,5 +3220,12 @@
       "limite": "Za dużo wniosków. Spróbuj później.",
       "generic": "Coś poszło nie tak. Spróbuj ponownie."
     }
+  },
+  "mantenimiento": {
+    "panel": "Krótka przerwa techniczna: możesz przeglądać swoje dane, ale zmiany nie są teraz zapisywane. Wróć za kilka minut i odśwież stronę.",
+    "acceso": "Krótka przerwa techniczna: nie można teraz zakładać kont ani zmieniać haseł. Wróć za kilka minut i odśwież stronę.",
+    "guardar": "Krótka przerwa techniczna: nie możemy teraz tego zapisać. Twój link jest nadal ważny: wróć za kilka minut i odśwież stronę.",
+    "enlace": "Twój link nie został wykorzystany, ponieważ trwa krótka przerwa techniczna. Za kilka minut otwórz go ponownie z e-maila. Jeśli wtedy już nie zadziała, poproś o nowy.",
+    "cuenta": "Jeśli nie rozpoznajemy Twojego konta, załóż je ponownie na ten sam adres e-mail."
   }
 }

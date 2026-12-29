@@ -29,11 +29,13 @@ import { AppSidebar } from "@/app/components/app/AppSidebar";
 import { AppTopbar } from "@/app/components/app/AppTopbar";
 import { EscenaDelCastillo } from "@/app/components/EscenaDelCastillo";
 import { SoloEnApp } from "@/app/components/SoloEnApp";
+import { Notice } from "@/app/components/ui";
 import { ID_DEL_CONTENIDO, SkipLink } from "@/app/components/SkipLink";
 import { MensajesCliente } from "@/i18n/MensajesCliente";
 import { destinoDeLaPeticion } from "@/lib/auth/destino";
 import { HostDelServidor } from "@/lib/hosts/HostDelServidor";
 import { hostDe } from "@/lib/hosts/reglas";
+import { enPausa } from "@/lib/mudanza/pausa";
 import { preciosSinComision } from "@/lib/stripe/env";
 import { startupsEnElRail } from "@/lib/startups/consola";
 import { authConfigured } from "@/lib/supabase/env";
@@ -136,7 +138,16 @@ export default async function DashboardLayout({
               <div className="utp-escena" aria-hidden>
                 <EscenaDelCastillo lado />
               </div>
-              <div className="app-inner">{children}</div>
+              <div className="app-inner">
+                {/* Escrituras en pausa (lib/mudanza/pausa.ts): el panel se lee,
+                    pero ningún botón guarda. Se dice una vez, arriba. */}
+                {enPausa() ? (
+                  <Notice tono="info" role="status">
+                    <p>{(await getTranslations({ locale, namespace: "mantenimiento" }))("panel")}</p>
+                  </Notice>
+                ) : null}
+                {children}
+              </div>
               {/* «Ajustes de cookies» al pie, solo en app.untwice.com (auditoría
                   del 10-12, ADS-M1): allí la elección de cookies es de ese host y
                   el pie de las páginas públicas, con el suyo, vive en otro. Es lo

@@ -3220,5 +3220,12 @@
       "limite": "Te veel aanvragen. Probeer het later opnieuw.",
       "generic": "Er ging iets mis. Probeer het opnieuw."
     }
+  },
+  "mantenimiento": {
+    "panel": "Kort onderhoud: je kunt je gegevens bekijken, maar wijzigingen worden nu niet opgeslagen. Kom over een paar minuten terug en laad de pagina opnieuw.",
+    "acceso": "Kort onderhoud: er kunnen nu geen accounts worden aangemaakt en geen wachtwoorden worden gewijzigd. Kom over een paar minuten terug en laad de pagina opnieuw.",
+    "guardar": "Kort onderhoud: we kunnen dit nu niet opslaan. Je link blijft geldig: kom over een paar minuten terug en laad de pagina opnieuw.",
+    "enlace": "We hebben je link niet gebruikt, omdat er kort onderhoud bezig is. Open hem over een paar minuten opnieuw vanuit je e-mail. Werkt hij dan niet meer, vraag dan een nieuwe aan.",
+    "cuenta": "Als we je account niet herkennen, maak het dan opnieuw aan met hetzelfde e-mailadres."
   }
 }

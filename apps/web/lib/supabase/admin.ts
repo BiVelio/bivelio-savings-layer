@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
-import { SUPABASE_URL } from "./env";
+import { VARIABLES_DE_LA_BASE, claveDeServicioDe } from "./base.mjs";
+import { BASE, SUPABASE_URL } from "./env";
 
 /**
  * LA LLAVE DE SERVICIO: la propia de Savings si está puesta, si no la de siempre.
@@ -17,12 +18,19 @@ import { SUPABASE_URL } from "./env";
  * prefijo de Savings a propósito: un nombre genérico como `SUPABASE_SECRET_KEY`
  * lo puede crear por su cuenta una integración de Vercel, y cambiaría la llave
  * sin que nadie lo decidiera.
+ *
+ * Las dos son de la base VIEJA. Con `BVSALA_BASE=nueva` se usa solo la suya,
+ * `UNTWICE_SUPABASE_SECRET_KEY`, y si falta no se cae en ninguna de estas
+ * (base.mjs).
  */
 export const VAR_CLAVE_PROPIA = "BVSALA_SUPABASE_SECRET_KEY";
 
-export function claveDeServicio(env: Readonly<Record<string, string | undefined>> = process.env): string | undefined {
-  const propia = env[VAR_CLAVE_PROPIA]?.trim();
-  return propia || env.SUPABASE_SERVICE_ROLE_KEY;
+export function claveDeServicio(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+  // La misma constante que decide la dirección (env.ts): no pueden discrepar.
+  base = BASE,
+): string | undefined {
+  return claveDeServicioDe(base, env);
 }
 
 /**
@@ -31,11 +39,14 @@ export function claveDeServicio(env: Readonly<Record<string, string | undefined>
  *
  * NEVER import this from client components. The service-role key must never reach
  * the browser; it is read from `BVSALA_SUPABASE_SECRET_KEY` or
- * `SUPABASE_SERVICE_ROLE_KEY` (Node runtime only).
+ * `SUPABASE_SERVICE_ROLE_KEY` (or, with `BVSALA_BASE=nueva`, from
+ * `UNTWICE_SUPABASE_SECRET_KEY`), Node runtime only.
  */
 export function createAdminClient() {
   const key = claveDeServicio();
-  if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set");
+  if (!key) throw new Error(`${BASE ? VARIABLES_DE_LA_BASE[BASE].servicio.at(-1) : "BVSALA_BASE"} is not set`);
+  // Sin dirección de reserva: una clave sola no dice a qué base va.
+  if (!SUPABASE_URL) throw new Error(`${BASE ? VARIABLES_DE_LA_BASE[BASE].url : "BVSALA_BASE"} is not set`);
   return createClient(SUPABASE_URL, key, {
     auth: { persistSession: false, autoRefreshToken: false },
     // BV-SALA control-plane lives in its own schema (the project's `public` schema

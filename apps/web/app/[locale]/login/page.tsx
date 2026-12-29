@@ -8,6 +8,7 @@ import { cookiesDelAcceso } from "@/app/components/acceso/cookies-del-acceso";
 import { EnlaceConDestino } from "@/app/components/acceso/EnlaceConDestino";
 import { IntroDeAcceso } from "@/app/components/acceso/PersonajeDeAcceso";
 import { pagoDelDestino } from "@/lib/auth/destino";
+import { EN_PAUSA } from "@/lib/mudanza/pausa";
 
 // Las dos hojas de las páginas de acceso (el marco, la tarjeta, los campos y
 // sus piezas de affectUI): la portada no las carga. Ver la cabecera de
@@ -46,6 +47,7 @@ export default async function LoginPage({
   const pago = pagoDelDestino(next);
   setRequestLocale(locale);
   const t = await getTranslations("auth");
+  const tm = await getTranslations("mantenimiento");
   return (
     <AccesoShell
       personaje="guardian"
@@ -79,7 +81,11 @@ export default async function LoginPage({
                 lo mandaba el alta sola). Aquí tampoco hay dónde pedir otro: se
                 entra con la contraseña o se recupera con «¿La olvidaste?». Los tres
                 textos son fijos; el valor del query solo se compara. */}
-            {error ? (
+            {error === EN_PAUSA ? (
+              // El enlace del correo se abrió con las escrituras en pausa y NO se ha
+              // gastado (/auth/callback): no es un error, es «ábrelo otra vez luego».
+              <MensajeDeAcceso tipo="info">{tm("enlace")}</MensajeDeAcceso>
+            ) : error ? (
               <MensajeDeAcceso tipo="error">{error === "enlace_usado" ? t("signupLinkUsed") : error === "enlace_acceso_usado" ? t("loginLinkUsed") : t("callbackFailed")}</MensajeDeAcceso>
             ) : null}
           </>

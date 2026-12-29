@@ -46,10 +46,11 @@ export const RAMAS_DEL_CLIENTE = {
   /** /how-it-works: el verificador de formato. */
   verificador: ["landing.verify", "nav.newTab"],
   /** /login, /signup, /reset-password: los formularios de acceso. */
-  acceso: ["auth", "nav.newTab"],
+  acceso: ["auth", "mantenimiento", "nav.newTab"],
   /** /invitacion/[token]: aceptar la invitación (y crear la clave). */
   invitacion: [
     "invitacion",
+    "mantenimiento.guardar",
     "auth.showPassword",
     "auth.hidePassword",
     // El marco de acceso (AccesoShell), que aquí pinta un componente de
@@ -68,7 +69,7 @@ export const RAMAS_DEL_CLIENTE = {
    * /startups/solicitar/[token]: el formulario público de UnTwice for Startups,
    * en el marco de acceso (cabecera, escena y línea de propiedad).
    */
-  solicitud: ["startupsSolicitud", "auth.cabecera", "auth.escena", "auth.footerOwner", "nav.newTab"],
+  solicitud: ["startupsSolicitud", "mantenimiento.guardar", "auth.cabecera", "auth.escena", "auth.footerOwner", "nav.newTab"],
   /**
    * /dashboard/* y las galerías de desarrollo que pintan sus piezas: la
    * cáscara (selector de idioma, tour), el panel y la verificación.

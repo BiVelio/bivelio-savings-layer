@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 
 import { rechazoSiEsDeOtraWeb } from "@/lib/api/origen";
+import { rechazoEnPausa } from "@/lib/api/pausa";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resolverOrgSiExiste, resolverOrgDelUsuario } from "@/lib/org/resolver";
@@ -21,6 +22,8 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request): Promise<NextResponse> {
   const ajena = rechazoSiEsDeOtraWeb(req);
   if (ajena) return ajena;
+  const pausa = rechazoEnPausa();
+  if (pausa) return pausa;
 
   const supabase = await createClient();
   const {
@@ -132,6 +135,8 @@ export async function GET(): Promise<NextResponse> {
 export async function DELETE(req: Request): Promise<NextResponse> {
   const ajena = rechazoSiEsDeOtraWeb(req);
   if (ajena) return ajena;
+  const pausa = rechazoEnPausa();
+  if (pausa) return pausa;
 
   const supabase = await createClient();
   const {

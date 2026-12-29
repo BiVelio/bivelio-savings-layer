@@ -56,7 +56,7 @@ runbook eso quiere decir:
 | Claves de firma de licencias | **No** | Verificado: la pública de Savings (`keys/license.pub.pem`, sha256 `128dabf1…`) y la de Privacy (`src/bivelio_privacy_gateway/licensing/_bvlic_public.pem` de su `main`) son distintas. La privada de Savings es `LICENSE_PRIVATE_KEY_B64` (`apps/web/lib/license/sign.ts:11-16`). | Nada que hacer |
 | Servicio de licencias, revocaciones y medición | **No** | Verificado: viven en esta web (`/api/license/*`, `/licenses/revocations`, `/api/metering/*`) sobre el esquema `bvsala`. `git grep` de `licensing.bivelio.com`, `128.140.76.8`, `BVCP_` y `fernando` en todo el repo: 0 resultados. `services/licensing` y `services/metering` son un esqueleto en memoria (ver `services/README.md`). | Nada que hacer |
 | Paquetes | **No** | Verificado: ningún `package.json` del repo depende de un paquete de Privacy; no hay submódulos. Hay código copiado de Privacy (`safe-next.ts`, `nav-hash.ts`, partes de `globals.css`), pero eso no crea dependencia en ejecución. | Nada que hacer |
-| Base de cuentas (`auth.users` del proyecto `rsxebsvguppssbociwiu`) | **Sí** | Verificado en el código de Savings: `apps/web/lib/supabase/env.ts` cae en ese proyecto si falta la variable, y `db/README.md` dice que solo se comparte `auth.users`. El comentario de `apps/web/lib/supabase/env.ts` de Privacy dice que su producción corre en ese mismo proyecto. Cuántas cuentas son de cada uno: **no verificable** sin acceso a la base (para eso está el paso A0). | Se va Privacy; Savings se queda (sección 3) |
+| Base de cuentas (`auth.users` del proyecto `rsxebsvguppssbociwiu`) | **Sí** | Verificado en el código de Savings: `apps/web/lib/supabase/env.ts` caía en ese proyecto si faltaba la variable (desde el 29-12 no hay dirección de reserva), y `db/README.md` dice que solo se comparte `auth.users`. El comentario de `apps/web/lib/supabase/env.ts` de Privacy dice que su producción corre en ese mismo proyecto. Cuántas cuentas son de cada uno: **no verificable** sin acceso a la base (para eso está el paso A0). | Se va Privacy; Savings se queda (sección 3) |
 | Llave de servicio (`service_role`) | **Sí** (inferido) | La usa `apps/web/lib/supabase/admin.ts`. Que Privacy tenga la misma lo dice el inventario previo; no lo he comprobado. | `BVSALA_SUPABASE_SECRET_KEY` (A1) |
 | Cookie de sesión | **Sí**, por el nombre | Verificado: sin nombre propio, `@supabase/ssr` 0.12.3 la llama `sb-<ref>-auth-token` (el test `lib/supabase/independencia.test.ts` lo demuestra con la librería real). Verificado en el código de Privacy: escribe esa cookie en el dominio de `NEXT_PUBLIC_COOKIE_DOMAIN`, y en su host si está vacía (`apps/web/lib/supabase/env.ts:60-64` de su `main`). Que en producción ese valor sea `.bivelio.com`: lo dice el inventario previo, no lo he comprobado. Consecuencia: Savings lee la sesión que escribe Privacy. | `NEXT_PUBLIC_BVSALA_COOKIE_SESION` (A3) |
 | Correos de auth (Send Email Hook) | **Sí**: Savings manda los de Privacy | Verificado en el código: `app/api/auth/correo/route.ts` y `lib/correo/auth-hook.ts` reconocen privacy.bivelio.com y shield.bivelio.com. Verificado en el `main` de Privacy: su web no tiene ruta propia para ese hook (`git grep` de `email_action_type`, `webhook-signature` o `SEND_EMAIL_HOOK` en `apps/web`: 0). Que el hook esté encendido en Supabase apuntando aquí: **no verificable** (la configuración de Auth lleva secretos). | `BVSALA_CORREO_SIN_PRIVACY` (A4, cuando Privacy tenga los suyos) |
@@ -106,7 +106,7 @@ Lo corre una persona con el token de la Management API en un fichero (regla 0c:
 el token nunca se imprime ni se pega en un chat):
 
 ```bash
-TOKEN_FICHERO=<fichero con SOLO el token sbp_…> bash scripts/produccion/clasificar-usuarios.sh
+REF=<proyecto> TOKEN_FICHERO=<fichero con SOLO el token sbp_…> bash scripts/produccion/clasificar-usuarios.sh
 ```
 
 Imprime **solo números**: cuántas cuentas son solo de Savings, de Savings y
@@ -256,7 +256,7 @@ las altas de Savings sin actividad que también tienen filas de Privacy (ver A0,
 Con la decisión tomada:
 
 1. Respaldo completo de `rsxeb` antes (PITR o `pg_dump`), y anotar la hora.
-2. `QUE=sql-borrables PRIVACY_FUERA_DESDE=AAAA-MM-DD bash scripts/produccion/clasificar-usuarios.sh`
+2. `REF=<proyecto> QUE=sql-borrables PRIVACY_FUERA_DESDE=AAAA-MM-DD bash scripts/produccion/clasificar-usuarios.sh`
    imprime (sin ejecutarla) la consulta de los ids **solo de Privacy** que no han
    entrado desde esa fecha: ni Savings, ni otros esquemas, ni «sin nadie». Esos
    son los únicos candidatos. Sin la fecha, el script se niega.

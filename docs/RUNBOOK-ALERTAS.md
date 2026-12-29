@@ -404,6 +404,12 @@ los registros de Vercel con la marca `[bv-sala:ALERTA]` y «(retenida …)».
   30 y 7 días antes. Decidir si se encienden; mientras tanto, el vigilante
   también estará en rojo (abajo).
 
+**La sonda `/api/health/base`** dice con qué base se construyó ese despliegue
+(`vieja` o `nueva`) y si las escrituras están en pausa. Un 503 es que falta la
+dirección o una clave de la base elegida. Con `pausa: true` el consumo, las altas
+y los pagos responden 503 a propósito: si nadie está cambiando de base, quitar
+`BVSALA_SOLO_LECTURA` y redesplegar.
+
 **La sonda `/api/health/config`** (solo booleanos, las horas desde la última
 pasada y un motivo; sin secretos) dice si los avisos de la renovación van a
 salir: `avisos_apagados_con_el_programa`, `avisos_sin_registro` (no hay

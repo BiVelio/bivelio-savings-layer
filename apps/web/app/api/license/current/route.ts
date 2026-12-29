@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 
+import { enPausa } from "@/lib/mudanza/pausa";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
 import { resolverOrgSiExiste } from "@/lib/org/resolver";
@@ -121,8 +122,9 @@ async function entregarAServiceAccount(clave: string): Promise<NextResponse> {
   // exactamente la que no se puede perder de vista— figuraba como "nunca usada"
   // después de meses funcionando. Y esa etiqueta es justo la que el cliente mira
   // para decidir cuál revocar: le estábamos señalando la buena.
+  // Con las escrituras en pausa la licencia sale igual y el sello se salta.
   const saId = (sa as { id?: string }).id;
-  if (saId) {
+  if (saId && !enPausa()) {
     const { error: stampErr } = await admin
       .from("service_accounts")
       .update({ last_used_at: new Date().toISOString() })

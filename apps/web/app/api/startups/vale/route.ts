@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { rechazoEnPausa } from "@/lib/api/pausa";
 import { locales } from "@/i18n/config";
 import { procedenciaDe } from "@/lib/api/origen";
 import {
@@ -64,6 +65,9 @@ export async function POST(req: Request): Promise<NextResponse> {
   if (!user || !esEmisorDeStartups(user.email) || !(user as { email_confirmed_at?: string | null }).email_confirmed_at) {
     return NO_EXISTE();
   }
+  // No escribe en la base, pero el enlace no se podría usar: el pago está en pausa.
+  const pausa = rechazoEnPausa();
+  if (pausa) return pausa;
 
   const secreto = secretoDeStartups();
   if (!secreto) return json({ code: "startups_no_configurado", error: "BVSALA_STARTUPS_SECRETO is missing or too short." }, 501);

@@ -3220,5 +3220,12 @@
       "limite": "Zu viele Anfragen. Versuch es später noch einmal.",
       "generic": "Etwas ist schiefgelaufen. Versuch es noch einmal."
     }
+  },
+  "mantenimiento": {
+    "panel": "Kurze Wartung: Du kannst deine Daten ansehen, aber Änderungen werden gerade nicht gespeichert. Komm in ein paar Minuten wieder und lade die Seite neu.",
+    "acceso": "Kurze Wartung: Gerade können keine Konten erstellt und keine Passwörter geändert werden. Komm in ein paar Minuten wieder und lade die Seite neu.",
+    "guardar": "Kurze Wartung: Das können wir gerade nicht speichern. Dein Link bleibt gültig: Komm in ein paar Minuten wieder und lade die Seite neu.",
+    "enlace": "Wir haben deinen Link nicht verwendet, weil gerade eine kurze Wartung läuft. Öffne ihn in ein paar Minuten noch einmal aus der E-Mail. Wenn er dann nicht mehr funktioniert, fordere einen neuen an.",
+    "cuenta": "Wenn wir dein Konto nicht erkennen, erstelle es mit derselben E-Mail-Adresse neu."
   }
 }

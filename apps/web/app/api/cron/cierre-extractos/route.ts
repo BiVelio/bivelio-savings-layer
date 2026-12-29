@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 
+import { rechazoEnPausa } from "@/lib/api/pausa";
 import { cerrarPeriodo, periodoAnterior, resumenDelCierre, type UsoDeOrg } from "@/lib/billing/cierre";
 import type { FilaDiaria } from "@/lib/billing/extracto";
 import { obtenerFxCierre, type Fx } from "@/lib/billing/fx";
@@ -92,6 +93,8 @@ export async function GET(req: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Cron isn't configured (CRON_SECRET unset)." }, { status: 501 });
   }
   if (!autorizado(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const pausa = rechazoEnPausa();
+  if (pausa) return pausa;
 
   const supabase = createAdminClient();
   // `?periodo=YYYY-MM` permite cerrar un mes concreto a mano; por defecto, el anterior.
