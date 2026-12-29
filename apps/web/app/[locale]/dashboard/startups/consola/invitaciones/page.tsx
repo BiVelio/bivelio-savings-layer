@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { Notice } from "@/app/components/ui/Notice";
 import { formatearPrecio } from "@/lib/format/precio";
+import { enPausa } from "@/lib/mudanza/pausa";
 import { anotarActivaciones } from "@/lib/startups/acciones";
 import { CONSOLA, antesDeLaApertura, dominiosDePrueba, envioAtascado, estadoVisible, puedeReenviar, puedeRevocar } from "@/lib/startups/consola";
 import { FalloDeBase, type Comunidad, type Invitacion } from "@/lib/startups/datos";
@@ -86,7 +87,8 @@ export default async function InvitacionesPage({ params }: { params: Promise<{ l
       stripeSinLeer = true;
     }
   }
-  if (programa && invitaciones.some((i) => i.estado === "enviada")) {
+  // Con las escrituras en pausa no se anotan: se quedan «enviada» y se anotarán al abrir la página después.
+  if (programa && !enPausa() && invitaciones.some((i) => i.estado === "enviada")) {
     try {
       invitaciones = await anotarActivaciones({ ...contextoDeVerdad(await origenDeLaPagina()), repo }, invitaciones, programa.activaciones);
     } catch (err) {

@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 
+import { rechazoEnPausa } from "@/lib/api/pausa";
 import {
   claveIdempotencia,
   decidirCargo,
@@ -133,6 +134,8 @@ export async function GET(req: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Cron isn't configured (CRON_SECRET unset)." }, { status: 501 });
   }
   if (!autorizado(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const pausa = rechazoEnPausa();
+  if (pausa) return pausa;
   if (!billingConfigured) {
     // FALLO CERRADO, PERO NO MUDO (15-12-2026): con el Bearer bueno y sin Stripe,
     // los extractos del mes NO se facturan. Solo pasa en un despliegue mal

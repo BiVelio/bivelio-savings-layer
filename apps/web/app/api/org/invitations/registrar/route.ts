@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { rechazoEnPausa } from "@/lib/api/pausa";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hashDeToken, sePuedeAceptar, normalizarCorreo, type Invitacion } from "@/lib/org/invitaciones";
 import { unirseAOrganizacion } from "@/lib/org/unirse";
@@ -32,6 +33,9 @@ export const dynamic = "force-dynamic";
 const MINIMO = 8;
 
 export async function POST(req: Request): Promise<NextResponse> {
+  const pausa = rechazoEnPausa();
+  if (pausa) return pausa;
+
   let body: { token?: string; password?: string } = {};
   try {
     body = (await req.json()) as typeof body;

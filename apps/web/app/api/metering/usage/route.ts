@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { after, NextResponse } from "next/server";
 
+import { rechazoEnPausa } from "@/lib/api/pausa";
 import { soloAcepta } from "@/lib/api/respuestas";
 import {
   degradarReferencias,
@@ -46,6 +47,11 @@ function bearer(authorization: string | null): string | null {
 }
 
 export async function POST(req: Request): Promise<NextResponse> {
+  // EN PAUSA, 503 A TODOS, también sin clave: el SDK guarda el lote y lo reintenta.
+  // Un 401, 402, 403 o 404 se lo haría tirar.
+  const pausa = rechazoEnPausa();
+  if (pausa) return pausa;
+
   const token = bearer(req.headers.get("authorization"));
   if (!token) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const keyHash = createHash("sha256").update(token).digest("hex");

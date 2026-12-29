@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 
 import {
-  verificarFirma,
+  quienFirma,
+  motivoParaNoMandar,
   elegirProducto,
   elegirMarca,
   idiomaDe,
   construirEnlace,
   enviosDe,
   sirveProducto,
+  VAR_SECRETO_BASE_NUEVA,
   VAR_SIN_PRIVACY,
   type CargaHook,
   type EnvioAuth,
@@ -15,7 +17,9 @@ import {
 } from "@/lib/correo/auth-hook";
 import { componerCorreoAuth } from "@/lib/correo/auth-plantillas";
 import { remitenteDe, responderA } from "@/lib/correo/remitente";
+import { enPausa } from "@/lib/mudanza/pausa";
 import { alertar } from "@/lib/observabilidad/alerta";
+import { BASE } from "@/lib/supabase/env";
 
 /**
  * EL DESTINO DEL «SEND EMAIL HOOK» DE SUPABASE. Cuando el hook está activado en
@@ -45,8 +49,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request): Promise<NextResponse> {
-  const secreto = process.env.SUPABASE_SEND_EMAIL_HOOK_SECRET;
-  if (!secreto) {
+  if (!process.env.SUPABASE_SEND_EMAIL_HOOK_SECRET && !process.env[VAR_SECRETO_BASE_NUEVA]?.trim()) {
     // Sin secreto configurado el hook no debe estar activado; si lo está, mejor
     // un 501 ruidoso que un 401 que parezca un ataque.
     return NextResponse.json({ error: "Hook not configured." }, { status: 501 });
@@ -58,14 +61,10 @@ export async function POST(req: Request): Promise<NextResponse> {
     timestamp: req.headers.get("webhook-timestamp"),
     signature: req.headers.get("webhook-signature"),
   };
-  // VARIOS SECRETOS separados por espacios: para cambiar el secreto del hook
-  // con el viejo y el nuevo puestos a la vez un rato (o, si algún día hiciera
-  // falta, para que dos proyectos de Supabase llamen a esta ruta a la vez).
-  // Con UNO (hoy) se usa tal cual, exactamente como antes. Ver
-  // docs/RUNBOOK-INDEPENDENCIA-DE-PRIVACY.md.
-  const partes = secreto.split(/\s+/).filter(Boolean);
-  const secretos = partes.length > 1 ? partes : [secreto];
-  if (!secretos.some((s) => verificarFirma(cuerpo, cabeceras, s).ok)) {
+  // Con el secreto de la base vieja (el de siempre) o con el de la nueva, que va
+  // en su propia variable (lib/correo/auth-hook.ts, `quienFirma`).
+  const firmante = quienFirma(cuerpo, cabeceras);
+  if (!firmante) {
     return NextResponse.json({ error: "Invalid signature." }, { status: 401 });
   }
 
@@ -89,7 +88,9 @@ export async function POST(req: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Invalid payload." }, { status: 400 });
   }
 
-  const producto = elegirProducto(datos.redirect_to || datos.site_url);
+  // La base nueva es solo de UnTwice: lo que firme nunca es de otro producto,
+  // aunque su enlace no se reconozca (que en la vieja quiere decir GPOS).
+  const producto = firmante === "nueva" ? "savings" : elegirProducto(datos.redirect_to || datos.site_url);
   if (!sirveProducto(producto)) {
     // Con el interruptor encendido, Privacy ya debería mandar sus propios
     // correos. Si llega uno aquí, alguien de Privacy se queda sin su correo: se
@@ -102,6 +103,30 @@ export async function POST(req: Request): Promise<NextResponse> {
       detalle: { accion, producto },
     });
     return NextResponse.json({ error: "This hook no longer sends email for this product." }, { status: 422 });
+  }
+  const motivo = motivoParaNoMandar(producto, firmante, { base: BASE, pausa: enPausa() });
+  if (motivo) {
+    // Un aviso y no una crítica: durante la mudanza es lo esperado, y la persona
+    // ve un error y puede repetirlo. El registro sale siempre: es como se cuentan
+    // las altas que alguien intentó en la base que no toca (una pestaña abierta
+    // antes del cambio). Sin destinatario ni token.
+    await alertar({
+      nivel: "aviso",
+      asunto: `auth/correo: correo de UnTwice sin enviar (${motivo === "pausa" ? "escrituras en pausa" : "lo firma la base que no toca"})`,
+      detalle: { accion, firmante, base: BASE, motivo },
+      limite: { clave: `auth-correo:mudanza:${motivo}` },
+    });
+    // 422 y no 503: GoTrue reintenta por su cuenta un 503 y un 429.
+    return NextResponse.json(
+      {
+        error:
+          motivo === "pausa"
+            ? "Brief maintenance: please try again in a few minutes."
+            : "UnTwice accounts have moved. Reload the page and try again.",
+        code: motivo === "pausa" ? "en_pausa" : "otra_base",
+      },
+      { status: 422 },
+    );
   }
   // Privacy o BiVelio Shield: el nombre del dominio al que lleva el enlace.
   const marca = elegirMarca(producto, datos.redirect_to);

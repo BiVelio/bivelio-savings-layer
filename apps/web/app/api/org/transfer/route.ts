@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { rechazoSiEsDeOtraWeb } from "@/lib/api/origen";
+import { rechazoEnPausa } from "@/lib/api/pausa";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { contextoDeLaOrg } from "@/lib/org/guardia";
@@ -28,6 +29,8 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request): Promise<NextResponse> {
   const ajena = rechazoSiEsDeOtraWeb(req);
   if (ajena) return ajena;
+  const pausa = rechazoEnPausa();
+  if (pausa) return pausa;
 
   const supabase = await createClient();
   const {

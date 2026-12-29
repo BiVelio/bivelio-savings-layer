@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 
+import { rechazoEnPausa } from "@/lib/api/pausa";
 import { periodoAnterior } from "@/lib/billing/cierre";
 import {
   claveIdempotenciaAsientos,
@@ -166,6 +167,8 @@ export async function GET(req: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Cron isn't configured (CRON_SECRET unset)." }, { status: 501 });
   }
   if (!autorizado(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const pausa = rechazoEnPausa();
+  if (pausa) return pausa;
 
   const params = new URL(req.url).searchParams;
   const pedido = params.get("periodo");

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { rechazoSiEsDeOtraWeb } from "@/lib/api/origen";
+import { rechazoEnPausa } from "@/lib/api/pausa";
 import { soloAcepta } from "@/lib/api/respuestas";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, type AdminClient } from "@/lib/supabase/admin";
@@ -87,6 +88,8 @@ function entrega(l: { token: string; expiresAt: number }) {
 export async function POST(req: Request): Promise<NextResponse> {
   const ajena = rechazoSiEsDeOtraWeb(req);
   if (ajena) return ajena;
+  const pausa = rechazoEnPausa();
+  if (pausa) return pausa;
 
   const supabase = await createClient();
   const {

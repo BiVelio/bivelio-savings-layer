@@ -3220,5 +3220,12 @@
       "limite": "Too many requests. Try again later.",
       "generic": "Something went wrong. Try again."
     }
+  },
+  "mantenimiento": {
+    "panel": "Brief maintenance: you can look at your data, but changes aren't being saved right now. Come back in a few minutes and reload the page.",
+    "acceso": "Brief maintenance: accounts can't be created and passwords can't be changed right now. Come back in a few minutes and reload the page.",
+    "guardar": "Brief maintenance: we can't save this right now. Your link still works: come back in a few minutes and reload the page.",
+    "enlace": "We haven't used your link because we're doing brief maintenance. In a few minutes, open it again from your email. If it no longer works then, request a new one.",
+    "cuenta": "If we don't recognize your account, create it again with the same email."
   }
 }

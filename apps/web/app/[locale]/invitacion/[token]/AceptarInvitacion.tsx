@@ -10,6 +10,7 @@ import { Icono } from "@/app/components/acceso/iconos";
 import { IntroDeAcceso } from "@/app/components/acceso/PersonajeDeAcceso";
 import { Skeleton, SkeletonGroup } from "@/app/components/ui/Skeleton";
 import { Badge } from "@/vendor/affectui/badge-clean";
+import { EN_PAUSA } from "@/lib/mudanza/pausa";
 import { Button } from "@/vendor/affectui/button-clean";
 import { Spinner } from "@/vendor/affectui/spinner-clean";
 import { TextField } from "@/vendor/affectui/text-field-clean";
@@ -52,6 +53,7 @@ export function AceptarInvitacion({ token, cookies }: { token: string; cookies?:
   // nombres de perfil del panel de Equipo y el «ver/ocultar» de las contraseñas.
   const tp = useTranslations("dashboard");
   const ta = useTranslations("auth");
+  const tm = useTranslations("mantenimiento");
   const locale = useLocale();
   const [estado, setEstado] = useState<Estado>("comprobando");
   const [motivo, setMotivo] = useState<string>("");
@@ -133,7 +135,7 @@ export function AceptarInvitacion({ token, cookies }: { token: string; cookies?:
         // «Ya tienes cuenta» no es un error del que entra: es alguien registrado
         // que tiene que usar su contraseña. Se le manda al login CON la vuelta
         // puesta, para que no tenga que buscar el correo otra vez.
-        setErrorForm(json.code === "ya_registrado" ? t("yaRegistrado") : t("errorCrear"));
+        setErrorForm(json.code === "ya_registrado" ? t("yaRegistrado") : json.code === EN_PAUSA ? tm("guardar") : t("errorCrear"));
         return;
       }
 
@@ -321,7 +323,13 @@ export function AceptarInvitacion({ token, cookies }: { token: string; cookies?:
 
       {estado === "error" ? (
         <>
-          <MensajeDeAcceso tipo="error">{textoError}</MensajeDeAcceso>
+          {/* Con las escrituras en pausa la invitación sigue valiendo: no es un
+              error suyo, es «vuelve en unos minutos» (lib/mudanza/pausa.ts). */}
+          {motivo === EN_PAUSA ? (
+            <MensajeDeAcceso tipo="info">{tm("guardar")}</MensajeDeAcceso>
+          ) : (
+            <MensajeDeAcceso tipo="error">{textoError}</MensajeDeAcceso>
+          )}
           {/* CON QUÉ CUENTA ESTÁ. Sin esto, el mensaje «es para otra dirección»
               parece arbitrario: no hay forma de saber por qué le rechaza. */}
           {sesion ? (

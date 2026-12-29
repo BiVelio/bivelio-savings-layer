@@ -3220,5 +3220,12 @@
       "limite": "Terlalu banyak permintaan. Coba lagi nanti.",
       "generic": "Terjadi kesalahan. Coba lagi."
     }
+  },
+  "mantenimiento": {
+    "panel": "Pemeliharaan singkat: Anda dapat melihat data Anda, tetapi perubahan tidak disimpan saat ini. Kembali beberapa menit lagi dan muat ulang halaman.",
+    "acceso": "Pemeliharaan singkat: saat ini akun tidak dapat dibuat dan kata sandi tidak dapat diubah. Kembali beberapa menit lagi dan muat ulang halaman.",
+    "guardar": "Pemeliharaan singkat: saat ini kami tidak dapat menyimpan ini. Tautan Anda tetap berlaku: kembali beberapa menit lagi dan muat ulang halaman.",
+    "enlace": "Kami belum memakai tautan Anda karena sedang ada pemeliharaan singkat. Beberapa menit lagi, buka kembali dari email Anda. Jika saat itu sudah tidak berfungsi, minta yang baru.",
+    "cuenta": "Jika kami tidak mengenali akun Anda, buat lagi dengan email yang sama."
   }
 }

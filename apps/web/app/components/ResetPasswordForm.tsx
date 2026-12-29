@@ -6,6 +6,7 @@ import { useRouter } from "@/i18n/navigation";
 import { useState, type ReactNode } from "react";
 
 import { authConfigured } from "@/lib/supabase/env";
+import { enPausa } from "@/lib/mudanza/pausa";
 import { textoDeErrorDeAuth } from "@/lib/auth/error-de-auth";
 
 import { Button } from "@/vendor/affectui/button-clean";
@@ -27,6 +28,7 @@ type Msg = { type: "error" | "info" | "idle"; text: string };
  */
 export default function ResetPasswordForm({ intro, pie }: { intro: ReactNode; pie?: ReactNode }) {
   const t = useTranslations("auth");
+  const tm = useTranslations("mantenimiento");
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -34,8 +36,13 @@ export default function ResetPasswordForm({ intro, pie }: { intro: ReactNode; pi
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
 
+  // Escrituras en pausa (lib/mudanza/pausa.ts): la contraseña se cambia del
+  // navegador a Supabase, sin pasar por la API. Se cierra aquí.
+  const cerrado = enPausa();
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (cerrado) return; // el aviso ya está a la vista
     if (!authConfigured) {
       setMsg({ type: "error", text: t("notWired") });
       return;
@@ -88,6 +95,7 @@ export default function ResetPasswordForm({ intro, pie }: { intro: ReactNode; pi
   return (
     <>
       {intro}
+      {cerrado ? <MensajeDeAcceso tipo="info">{tm("acceso")}</MensajeDeAcceso> : null}
       <form onSubmit={onSubmit} noValidate aria-busy={loading || undefined}>
         {msg.type !== "idle" ? (
           <MensajeDeAcceso tipo={msg.type} id="reset-aviso">
@@ -125,7 +133,7 @@ export default function ResetPasswordForm({ intro, pie }: { intro: ReactNode; pi
           mostrar={t("showPassword")}
           ocultar={t("hidePassword")}
         />
-        <Button className="acc-enviar" type="submit" variant="primary" size="xl" block loading={loading} disabled={done}>
+        <Button className="acc-enviar" type="submit" variant="primary" size="xl" block loading={loading} disabled={done || cerrado}>
           {loading ? t("working") : t("updatePassword")}
         </Button>
       </form>

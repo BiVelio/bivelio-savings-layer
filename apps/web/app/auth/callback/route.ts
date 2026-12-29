@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { idsDeClicDe, ponerIdsDeClic } from "@/lib/medicion/ids-de-clic";
+import { EN_PAUSA, enPausa } from "@/lib/mudanza/pausa";
 import { createClient } from "@/lib/supabase/server";
 
 import { localeDelNext, safeNextPath } from "../safe-next";
@@ -25,7 +26,7 @@ const VALID_OTP: ReadonlySet<string> = new Set<EmailOtpType>([
 // Dos mecanismos, y NO son intercambiables:
 //  - Enlaces de correo (recuperación, confirmación, magic link) → `token_hash` +
 //    `type` → verifyOtp. Es el formato que emite la plantilla de correo del
-//    proyecto de Supabase compartido (rsxebsvguppssbociwiu, ver lib/supabase/env.ts).
+//    proyecto de Supabase (ver lib/supabase/env.ts).
 //    Sin esta rama, todo enlace de correo acababa en `?error=auth_callback`.
 //  - OAuth iniciado por la app → `code` + code_verifier (cookie) → exchangeCodeForSession.
 /**
@@ -76,13 +77,20 @@ export async function GET(request: Request) {
   //    sirve de destino, y la recuperación no lo lleva (abajo).
   const nextIntacto = nextPedido !== null && nextPedido !== "" && !(next === "/dashboard" && nextPedido !== "/dashboard");
   const nextParaElAcceso = nextIntacto && !vaAlCambioDeClave(next) ? next : null;
-  const acceso = (error: "auth_callback" | "enlace_usado" | "enlace_acceso_usado", idioma: string | null, conDestino: boolean) => {
+  const acceso = (error: "auth_callback" | "enlace_usado" | "enlace_acceso_usado" | typeof EN_PAUSA, idioma: string | null, conDestino: boolean) => {
     const entrada = new URL(`${idioma ? `/${idioma}` : ""}/login`, origin);
     entrada.searchParams.set("error", error);
     if (conDestino && nextParaElAcceso) entrada.searchParams.set("next", nextParaElAcceso);
     return NextResponse.redirect(entrada);
   };
   const accesoConError = () => acceso("auth_callback", idiomaDelNext, false);
+
+  // ESCRITURAS EN PAUSA (lib/mudanza/pausa.ts): el enlace NO SE GASTA. Canjearlo
+  // confirmaría la cuenta en la base que se está dejando y enseñaría la página de
+  // éxito de una cuenta que luego no existiría. El login dice que el enlace sigue
+  // sin usar y que vuelva a abrirlo en unos minutos. Lo mismo si lo abre antes el
+  // filtro del correo.
+  if (enPausa() && (tokenHash || code)) return acceso(EN_PAUSA, idiomaDelNext, true);
 
   if (tokenHash && type && VALID_OTP.has(type)) {
     const supabase = await createClient();

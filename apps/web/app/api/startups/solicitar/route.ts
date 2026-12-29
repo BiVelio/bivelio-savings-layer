@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { rechazoEnPausa } from "@/lib/api/pausa";
 import { RateLimiter, ipDe } from "@/lib/rate-limit";
 import { solicitar } from "@/lib/startups/acciones";
 import { consolaEncendida } from "@/lib/startups/consola";
@@ -43,6 +44,8 @@ export { GET as PUT, GET as PATCH, GET as DELETE, GET as OPTIONS, GET as HEAD };
 
 export async function POST(req: Request): Promise<NextResponse> {
   if (!consolaEncendida()) return noExiste();
+  const pausa = rechazoEnPausa();
+  if (pausa) return pausa;
   if (!POR_IP.permitir(ipDe(req)).ok) return json({ code: "limite" }, 429);
   const c = await cuerpoDe(req);
   if (!c) return json({ code: "cuerpo" }, 400);

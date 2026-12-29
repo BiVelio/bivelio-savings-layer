@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Diagnósticos de SOLO LECTURA contra producción, por la Management API (runbook, regla 3).
-# Uso:  TOKEN_FICHERO=<fichero que contiene SOLO el token sbp_…> bash scripts/produccion/diagnosticos.sh
+# Uso:  REF=<proyecto> TOKEN_FICHERO=<fichero que contiene SOLO el token sbp_…> bash scripts/produccion/diagnosticos.sh
 # El token se usa inline y jamás se imprime (regla 0c). Nada de esto escribe en la base.
 set -euo pipefail
 : "${TOKEN_FICHERO:?pon TOKEN_FICHERO=<ruta del fichero con el token de la Management API>}"
 [ -r "$TOKEN_FICHERO" ] || { echo "no puedo leer $TOKEN_FICHERO"; exit 1; }
-REF=rsxebsvguppssbociwiu
+# El proyecto se pasa SIEMPRE a mano: sin uno por defecto, nadie apunta a la base
+# que no es sin darse cuenta.
+: "${REF:?pon REF=<referencia del proyecto de Supabase, 20 letras>}"
+[[ $REF =~ ^[a-z]{20}$ ]] || { echo "REF no parece la referencia de un proyecto"; exit 1; }
 
 consulta() {
   jq -Rs '{query:.}' | curl -sf -X POST "https://api.supabase.com/v1/projects/$REF/database/query" \

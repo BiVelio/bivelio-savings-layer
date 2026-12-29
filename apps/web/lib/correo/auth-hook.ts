@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { HOST_APP } from "@/lib/hosts/reglas";
+import type { Base } from "@/lib/supabase/base.mjs";
 
 /**
  * EL «SEND EMAIL HOOK» DE SUPABASE — la mitad de fontanería.
@@ -84,6 +85,70 @@ export function verificarFirma(
     }
   }
   return { ok: false, motivo: "firma" };
+}
+
+/**
+ * EL SECRETO DEL HOOK DE LA BASE NUEVA, EN SU PROPIA VARIABLE. Con el proyecto
+ * propio de UnTwice, dos proyectos de Supabase llaman a esta ruta, cada uno con
+ * su secreto. El de siempre (`SUPABASE_SEND_EMAIL_HOOK_SECRET`) no se toca: en
+ * Vercel no se puede leer, así que añadirle otro obligaría a reescribirlo, y un
+ * error dejaría sin correos de acceso a todos los productos. Vacía (hoy) = solo
+ * vale el de siempre.
+ */
+export const VAR_SECRETO_BASE_NUEVA = "UNTWICE_SEND_EMAIL_HOOK_SECRET";
+
+/**
+ * Qué base firmó el correo. `ambas` es una mala configuración (el mismo secreto
+ * en las dos variables): no se puede saber cuál fue y no se rechaza nada por ello.
+ */
+export type Firmante = Base | "ambas";
+
+/** Quién firma esta petición, o `null` si la firma no vale con ningún secreto. */
+export function quienFirma(cuerpo: string, cab: CabecerasFirma, env: Entorno = process.env): Firmante | null {
+  // VARIOS SECRETOS separados por espacios en la variable de siempre: para
+  // cambiarlo con el viejo y el nuevo puestos a la vez un rato. Con UNO (hoy) se
+  // usa tal cual. Todos son de la base vieja. Ver
+  // docs/RUNBOOK-INDEPENDENCIA-DE-PRIVACY.md.
+  const viejo = env.SUPABASE_SEND_EMAIL_HOOK_SECRET ?? "";
+  const partes = viejo.split(/\s+/).filter(Boolean);
+  const vieja = (partes.length > 1 ? partes : viejo ? [viejo] : []).some((s) => verificarFirma(cuerpo, cab, s).ok);
+  const nuevo = env[VAR_SECRETO_BASE_NUEVA]?.trim();
+  const nueva = Boolean(nuevo) && verificarFirma(cuerpo, cab, nuevo!).ok;
+  if (vieja && nueva) return "ambas";
+  return vieja ? "vieja" : nueva ? "nueva" : null;
+}
+
+/**
+ * EL PERMISO DEL ENSAYO, apagado por defecto. Con `BVSALA_CORREO_ENSAYO_BASE_NUEVA=1`,
+ * mientras esta app sigue en la base vieja, SÍ salen los correos de UnTwice que
+ * firma la nueva: hace falta para probar allí altas y recuperaciones antes del
+ * cambio. Se quita al acabar el ensayo. Sin él, tras una vuelta atrás los
+ * correos que aún firme la base nueva se rechazan solos.
+ */
+export const VAR_ENSAYO_BASE_NUEVA = "BVSALA_CORREO_ENSAYO_BASE_NUEVA";
+
+/**
+ * ¿POR QUÉ NO DEBE SALIR ESTE CORREO DE UNTWICE? `null` = sale, como siempre.
+ *
+ * El enlace de un correo solo vale en la base que lo firmó. Si esta app usa la
+ * otra, llevaría a un error, y con la pausa de escrituras el enlace no se canjea
+ * (/auth/callback) y la cuenta podría no llegar a la copia. Mejor un error ahora
+ * que un enlace muerto.
+ *
+ * SOLO UNTWICE. Privacy, Shield y GPOS siguen en la base vieja y sus correos
+ * salen SIEMPRE, con pausa o sin ella y con cualquiera de las dos bases.
+ */
+export function motivoParaNoMandar(
+  producto: Producto,
+  firmante: Firmante,
+  estado: { base: Base | null; pausa: boolean },
+  env: Entorno = process.env,
+): "pausa" | "otra_base" | null {
+  if (producto !== "savings") return null;
+  if (estado.pausa) return "pausa";
+  if (firmante === "ambas" || firmante === estado.base) return null;
+  if (firmante === "nueva" && estado.base === "vieja" && env[VAR_ENSAYO_BASE_NUEVA]?.trim() === "1") return null;
+  return "otra_base";
 }
 
 /**

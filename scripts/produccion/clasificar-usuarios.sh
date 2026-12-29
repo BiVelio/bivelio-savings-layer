@@ -8,7 +8,7 @@
 # se dice cuáles se podrían borrar.
 #
 # Uso (producción, lo corre una PERSONA):
-#   TOKEN_FICHERO=<fichero con SOLO el token sbp_…> bash scripts/produccion/clasificar-usuarios.sh
+#   REF=<proyecto> TOKEN_FICHERO=<fichero con SOLO el token sbp_…> bash scripts/produccion/clasificar-usuarios.sh
 # Uso (ensayo contra un Postgres local de pruebas):
 #   PSQL_URL=postgres://… bash scripts/produccion/clasificar-usuarios.sh
 #
@@ -44,7 +44,6 @@
 #
 # El token se usa inline y jamás se imprime (regla 0c). Todas las consultas son SELECT.
 set -euo pipefail
-REF=${REF:-rsxebsvguppssbociwiu}
 QUE=${QUE:-cuentas}
 FUERA=${PRIVACY_FUERA_DESDE:-}
 
@@ -71,6 +70,10 @@ if [ -n "${PSQL_URL:-}" ]; then
       -c "select coalesce(json_agg(q), '[]'::json) from ($sql) q"
   }
 else
+  # El proyecto se pasa SIEMPRE a mano: sin uno por defecto, nadie apunta a la base
+  # que no es sin darse cuenta.
+  : "${REF:?pon REF=<referencia del proyecto de Supabase, 20 letras>}"
+  [[ $REF =~ ^[a-z]{20}$ ]] || { echo "REF no parece la referencia de un proyecto"; exit 1; }
   : "${TOKEN_FICHERO:?pon TOKEN_FICHERO=<ruta del fichero con el token de la Management API> (o PSQL_URL para un ensayo local)}"
   [ -r "$TOKEN_FICHERO" ] || { echo "no puedo leer $TOKEN_FICHERO"; exit 1; }
   consulta() {

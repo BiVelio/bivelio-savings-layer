@@ -7,6 +7,7 @@ import { AccesoEnviado, MensajeDeAcceso } from "@/app/components/acceso/AccesoEs
 import { AccesoShell, type CookiesDelAcceso } from "@/app/components/acceso/AccesoShell";
 import { Icono } from "@/app/components/acceso/iconos";
 import { IntroDeAcceso } from "@/app/components/acceso/PersonajeDeAcceso";
+import { EN_PAUSA } from "@/lib/mudanza/pausa";
 import { Button } from "@/vendor/affectui/button-clean";
 import { TextField } from "@/vendor/affectui/text-field-clean";
 
@@ -42,6 +43,7 @@ export function FormularioDeSolicitud({
   cookies?: CookiesDelAcceso;
 }) {
   const t = useTranslations("startupsSolicitud");
+  const tm = useTranslations("mantenimiento");
   const locale = useLocale();
   const [empresa, setEmpresa] = useState("");
   const [web, setWeb] = useState("");
@@ -65,6 +67,10 @@ export function FormularioDeSolicitud({
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; code?: string };
       if (res.ok && json.ok) {
         setHecha(email.trim());
+        return;
+      }
+      if (json.code === EN_PAUSA) {
+        setError(tm("guardar"));
         return;
       }
       setError(t(json.code && ERRORES.has(json.code) ? `errors.${json.code}` : "errors.generic"));

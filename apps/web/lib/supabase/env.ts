@@ -1,14 +1,26 @@
-// Public Supabase config. Hoy está atada al proyecto COMPARTIDO de BiVelio
-// (rsxebsvguppssbociwiu): ahí viven también las cuentas de Privacy, y por eso un
-// cliente entra con la misma cuenta en los dos productos. Para separar Savings
-// basta con cambiar las variables de entorno (ver
-// docs/RUNBOOK-INDEPENDENCIA-DE-PRIVACY.md): el código no necesita saber cuál es.
-// El valor de respaldo de la URL se deja como estaba a propósito, para que con
-// las variables de siempre todo se comporte igual que antes. The anon key is a
-// publishable key (safe in the browser; access is governed by RLS) and is read
-// from the environment.
-export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://rsxebsvguppssbociwiu.supabase.co";
-export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+import { conexionDe } from "./base.mjs";
+
+// La base de este despliegue (dirección y clave pública), elegida entera por
+// `BVSALA_BASE`: ver base.mjs. Sin la variable, la de siempre, que es el proyecto
+// COMPARTIDO de BiVelio: ahí viven también las cuentas de Privacy, y por eso un
+// cliente entra con la misma cuenta en los dos productos. Sin dirección NO hay
+// ninguna de reserva: el acceso queda desactivado. La clave pública es segura en
+// el navegador (el acceso lo gobierna RLS).
+//
+// Cada nombre va escrito literal: Next solo incrusta en el JavaScript del
+// navegador `process.env.NOMBRE` tal cual, no `process.env[nombre]`.
+const conexion = conexionDe({
+  BVSALA_BASE: process.env.BVSALA_BASE,
+  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  NEXT_PUBLIC_UNTWICE_SUPABASE_URL: process.env.NEXT_PUBLIC_UNTWICE_SUPABASE_URL,
+  NEXT_PUBLIC_UNTWICE_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_UNTWICE_SUPABASE_PUBLISHABLE_KEY,
+});
+
+/** «vieja», «nueva», o `null` si `BVSALA_BASE` no se entiende. */
+export const BASE = conexion.base;
+export const SUPABASE_URL = conexion.url;
+export const SUPABASE_ANON_KEY = conexion.clavePublica;
 
 /** True when auth is configured; lets the marketing site run without Supabase env. */
 export const authConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);

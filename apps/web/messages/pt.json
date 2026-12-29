@@ -3220,5 +3220,12 @@
       "limite": "Demasiados pedidos. Tenta mais tarde.",
       "generic": "Algo correu mal. Tenta outra vez."
     }
+  },
+  "mantenimiento": {
+    "panel": "Manutenção breve: podes consultar os teus dados, mas agora as alterações não são guardadas. Volta dentro de alguns minutos e recarrega a página.",
+    "acceso": "Manutenção breve: agora não é possível criar contas nem mudar palavras-passe. Volta dentro de alguns minutos e recarrega a página.",
+    "guardar": "Manutenção breve: agora não conseguimos guardar isto. O teu link continua válido: volta dentro de alguns minutos e recarrega a página.",
+    "enlace": "Não usámos o teu link porque estamos a fazer uma manutenção breve. Dentro de alguns minutos, abre-o outra vez a partir do e-mail. Se nessa altura já não funcionar, pede um novo.",
+    "cuenta": "Se não reconhecermos a tua conta, cria-a de novo com o mesmo e-mail."
   }
 }

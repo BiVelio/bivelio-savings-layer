@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 
+import { rechazoEnPausa } from "@/lib/api/pausa";
+import { enPausa } from "@/lib/mudanza/pausa";
 import { selloDeImpago } from "@/lib/billing/dunning";
 import { esFacturaDeComision, decisionDeComision } from "@/lib/billing/facturacion";
 import { ESTADOS_CON_PLAN } from "@/lib/billing/plan-de-la-org";
@@ -1465,6 +1467,17 @@ export async function POST(req: Request): Promise<NextResponse> {
       limite: { clave: "stripe-webhook:firma", ventanaMs: 6 * 3_600_000 },
     });
     return NextResponse.json({ error: "invalid signature" }, { status: 400 });
+  }
+
+  // ESCRITURAS EN PAUSA (lib/mudanza/pausa.ts): 503 sin abrir la base, y Stripe
+  // reenvía el evento después (reintenta ~3 días). LO DE OTRO PRODUCTO SIGUE CON
+  // SU 200: la verja de abajo no necesita la base, así que aquí va delante. Lo que
+  // no se puede atribuir puede ser nuestro: 503 también, y se decide al reenviarlo.
+  if (enPausa()) {
+    if ((await atribuirEvento(stripe, event)) === "ajeno") {
+      return NextResponse.json({ received: true, ignored: "otro producto" });
+    }
+    return rechazoEnPausa()!;
   }
 
   // Idempotency (at-least-once): skip an event we've already fully recorded, so a

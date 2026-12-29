@@ -3220,5 +3220,12 @@
       "limite": "Quá nhiều yêu cầu. Hãy thử lại sau.",
       "generic": "Đã xảy ra lỗi. Hãy thử lại."
     }
+  },
+  "mantenimiento": {
+    "panel": "Bảo trì ngắn: bạn vẫn xem được dữ liệu của mình, nhưng hiện tại các thay đổi không được lưu. Hãy quay lại sau vài phút và tải lại trang.",
+    "acceso": "Bảo trì ngắn: hiện tại không thể tạo tài khoản hoặc đổi mật khẩu. Hãy quay lại sau vài phút và tải lại trang.",
+    "guardar": "Bảo trì ngắn: hiện tại chúng tôi không thể lưu nội dung này. Liên kết của bạn vẫn còn hiệu lực: hãy quay lại sau vài phút và tải lại trang.",
+    "enlace": "Chúng tôi chưa dùng liên kết của bạn vì đang bảo trì ngắn. Sau vài phút, hãy mở lại liên kết từ email. Nếu lúc đó liên kết không còn hoạt động, hãy yêu cầu liên kết mới.",
+    "cuenta": "Nếu chúng tôi không nhận ra tài khoản của bạn, hãy tạo lại bằng cùng email đó."
   }
 }

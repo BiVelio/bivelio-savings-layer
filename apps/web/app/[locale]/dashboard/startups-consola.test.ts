@@ -503,6 +503,26 @@ describe("las cuatro páginas", () => {
     expect(despues.slice(0, despues.length - eventosAntes).map((e) => e.accion)).toEqual(["activada"]);
   });
 
+  it("⛔ con las escrituras en pausa: abrir invitaciones no anota la activación ni un evento, la lista se pinta igual, y al quitarla se anota", async () => {
+    const { repo, beta } = await tresEnviadas();
+    estado.subs = [suscripcionDePega({ id: "sub_beta", metadata: { programa: "startups", dominio: "beta.io", vale_id: beta.vale_id } })];
+    const antes = { invitaciones: await repo.invitaciones(10), eventos: await repo.eventos(1000) };
+    const { ListaDeInvitaciones } = await import("./startups/consola/_consola/ListaDeInvitaciones");
+    const listaDe = async () =>
+      elementos(await abrir("invitaciones"), ListaDeInvitaciones)[0] as { filas: { email: string; estado: string }[]; stripeSinLeer: boolean; activacionesSinGuardar: boolean };
+
+    vi.stubEnv("BVSALA_SOLO_LECTURA", "1");
+    const enPausa = await listaDe();
+    expect({ invitaciones: await repo.invitaciones(10), eventos: await repo.eventos(1000) }).toEqual(antes);
+    expect(enPausa.filas.map((f) => f.estado)).toEqual(["enviada", "enviada", "enviada"]);
+    expect(enPausa).toMatchObject({ stripeSinLeer: false, activacionesSinGuardar: false });
+
+    // El control: la misma invitación, sin pausa, sí se anota.
+    vi.stubEnv("BVSALA_SOLO_LECTURA", "");
+    expect((await listaDe()).filas.find((f) => f.email === "ana@beta.io")!.estado).toBe("activada");
+    expect((await repo.eventos(1000)).length).toBe(antes.eventos.length + 1);
+  });
+
   it("⛔ si Stripe no contesta: la lista se pinta igual, cada activada lo dice con una nota discreta y no hay resumen", async () => {
     estado.locale = "es";
     const { repo, acme } = await tresEnviadas();

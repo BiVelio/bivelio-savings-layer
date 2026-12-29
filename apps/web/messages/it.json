@@ -3220,5 +3220,12 @@
       "limite": "Troppe richieste. Riprova più tardi.",
       "generic": "Qualcosa è andato storto. Riprova."
     }
+  },
+  "mantenimiento": {
+    "panel": "Breve manutenzione: puoi consultare i tuoi dati, ma in questo momento le modifiche non vengono salvate. Torna tra qualche minuto e ricarica la pagina.",
+    "acceso": "Breve manutenzione: in questo momento non è possibile creare account né cambiare password. Torna tra qualche minuto e ricarica la pagina.",
+    "guardar": "Breve manutenzione: in questo momento non possiamo salvare. Il tuo link resta valido: torna tra qualche minuto e ricarica la pagina.",
+    "enlace": "Non abbiamo usato il tuo link perché è in corso una breve manutenzione. Tra qualche minuto aprilo di nuovo dall'email. Se a quel punto non funziona più, richiedine uno nuovo.",
+    "cuenta": "Se non riconosciamo il tuo account, crealo di nuovo con la stessa email."
   }
 }

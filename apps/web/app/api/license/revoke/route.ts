@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 
+import { rechazoEnPausa } from "@/lib/api/pausa";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { orgIdDeLaLicencia, revokeLicense } from "@/lib/license/issue";
 
@@ -37,6 +38,9 @@ export async function POST(req: Request): Promise<NextResponse> {
   if (!ok) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
+  // Si urge revocar durante la pausa, hay que levantarla: aquí no hay atajo.
+  const pausa = rechazoEnPausa();
+  if (pausa) return pausa;
 
   let body: { jti?: string; reason?: string };
   try {

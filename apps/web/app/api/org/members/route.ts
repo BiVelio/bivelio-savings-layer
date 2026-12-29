@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { rechazoSiEsDeOtraWeb } from "@/lib/api/origen";
+import { rechazoEnPausa } from "@/lib/api/pausa";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { contextoDeLaOrg } from "@/lib/org/guardia";
@@ -81,6 +82,8 @@ export async function GET(): Promise<NextResponse> {
 export async function PATCH(req: Request): Promise<NextResponse> {
   const ajena = rechazoSiEsDeOtraWeb(req);
   if (ajena) return ajena;
+  const pausa = rechazoEnPausa();
+  if (pausa) return pausa;
 
   const user = await sesion();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
@@ -149,6 +152,8 @@ export async function PATCH(req: Request): Promise<NextResponse> {
 export async function DELETE(req: Request): Promise<NextResponse> {
   const ajena = rechazoSiEsDeOtraWeb(req);
   if (ajena) return ajena;
+  const pausa = rechazoEnPausa();
+  if (pausa) return pausa;
 
   const user = await sesion();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });

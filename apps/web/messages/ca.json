@@ -3220,5 +3220,12 @@
       "limite": "Massa sol·licituds. Torna-ho a provar més tard.",
       "generic": "Alguna cosa ha fallat. Torna-ho a provar."
     }
+  },
+  "mantenimiento": {
+    "panel": "Manteniment breu: pots consultar les teves dades, però ara no es desen canvis. Torna d'aquí a uns minuts i recarrega la pàgina.",
+    "acceso": "Manteniment breu: ara no es poden crear comptes ni canviar contrasenyes. Torna d'aquí a uns minuts i recarrega la pàgina.",
+    "guardar": "Manteniment breu: ara no ho podem desar. El teu enllaç encara val: torna d'aquí a uns minuts i recarrega la pàgina.",
+    "enlace": "No hem fet servir el teu enllaç perquè estem fent un manteniment breu. D'aquí a uns minuts, obre'l una altra vegada des del correu. Si aleshores ja no funciona, demana'n un de nou.",
+    "cuenta": "Si no reconeixem el teu compte, crea'l de nou amb el mateix correu."
   }
 }

@@ -3220,5 +3220,12 @@
       "limite": "Trop de demandes. Réessayez plus tard.",
       "generic": "Une erreur s’est produite. Réessayez."
     }
+  },
+  "mantenimiento": {
+    "panel": "Brève maintenance : vous pouvez consulter vos données, mais aucune modification n'est enregistrée pour le moment. Revenez dans quelques minutes et rechargez la page.",
+    "acceso": "Brève maintenance : il n'est pas possible de créer un compte ni de changer de mot de passe pour le moment. Revenez dans quelques minutes et rechargez la page.",
+    "guardar": "Brève maintenance : nous ne pouvons pas enregistrer ceci pour le moment. Votre lien reste valable : revenez dans quelques minutes et rechargez la page.",
+    "enlace": "Nous n'avons pas utilisé votre lien, car une brève maintenance est en cours. Dans quelques minutes, ouvrez-le de nouveau depuis votre e-mail. S'il ne fonctionne plus à ce moment-là, demandez-en un nouveau.",
+    "cuenta": "Si nous ne reconnaissons pas votre compte, créez-le de nouveau avec la même adresse e-mail."
   }
 }
