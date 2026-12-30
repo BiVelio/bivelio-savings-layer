@@ -41,7 +41,7 @@ export const TAM_PAGINA_REFERENCIAS = 1000;
 
 /**
  * Filas máximas de UNA descarga. Con el índice de 0029 una página de 1000
- * filas cuesta decenas de milisegundos desde fra1 (junto a la base), así que
+ * filas cuesta decenas de milisegundos desde la región de la base, así que
  * 1 M de filas (1000 páginas, ≈ 150 MB de CSV) cabe con holgura en
  * PRESUPUESTO_DESCARGA_MS. Por encima, la descarga va por días.
  */
