@@ -7,8 +7,8 @@
  *
  * LO QUE ESTA PANTALLA DICE, Y LO QUE NO. La tarjeta «Revisa tu bandeja» es la
  * MISMA para cualquier dirección: esta pantalla no dice si la dirección tiene
- * cuenta (la cuenta es la de BiVelio, compartida con otros productos). Eso NO
- * quiere decir que el producto lo oculte del todo, y no hay que venderlo así:
+ * cuenta. Eso NO quiere decir que el producto lo oculte del todo, y no hay que
+ * venderlo así:
  *  · el alta lo dice a quien escriba cualquier dirección y cualquier contraseña
  *    («Ya tienes una cuenta» frente a «Confirma tu correo», AuthForm);
  *  · y una segunda petición de recuperación dentro del plazo de reenvío puede

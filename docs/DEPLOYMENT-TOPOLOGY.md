@@ -2,13 +2,13 @@
 
 > PROPRIETARY AND CONFIDENTIAL — © 2026 BiVelio Inc. All Rights Reserved.
 
-> **⚠️ Lo que hay de verdad hoy (2026-11-28).** Este documento es el plan de
+> **⚠️ Lo que hay de verdad hoy (2026-12-30).** Este documento es el plan de
 > julio y se queda como historia. Partes de él nunca se construyeron:
 >
-> - **No hay Keycloak ni `id.`**: el acceso es Supabase Auth, en el proyecto
->   compartido con Privacy (`apps/web/lib/supabase/env.ts`). El «inicio de sesión
->   único» de hoy no es un SSO: es que Privacy escribe su cookie en `.bivelio.com`
->   con el mismo nombre que la de Savings.
+> - **No hay Keycloak ni `id.`**: el acceso es Supabase Auth
+>   (`apps/web/lib/supabase/env.ts`). Desde el 30-12-2026 UnTwice tiene su propia
+>   base de cuentas: no comparte cuenta, contraseña ni inicio de sesión con los
+>   demás productos de BiVelio. El «inicio de sesión único» del plan no existe.
 > - **No hay `api.savings.bivelio.com` ni nada en Hetzner**: licencias,
 >   revocaciones y medición son rutas de esta web en Vercel (`/api/license/*`,
 >   `/licenses/revocations`, `/api/metering/*`) sobre el esquema `bvsala`.
@@ -23,7 +23,7 @@
 >   construye y despliega aparte. Qué host sirve qué lo decide
 >   `apps/web/lib/hosts/reglas.ts`.
 >
-> Qué comparte todavía con Privacy, y cómo separarlo paso a paso:
+> Cómo se planteó la separación de Privacy (histórico, anterior al 30-12-2026):
 > [RUNBOOK-INDEPENDENCIA-DE-PRIVACY.md](./RUNBOOK-INDEPENDENCIA-DE-PRIVACY.md).
 
 ## Launch decision (2026-07-18): Vercel-first

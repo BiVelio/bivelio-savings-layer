@@ -18,7 +18,7 @@ describe("partirTitular", () => {
   };
 
   it("marca la última palabra", () => {
-    expect(marca("Tu cuenta de BiVelio")).toBe("BiVelio");
+    expect(marca("Tu cuenta de UnTwice")).toBe("UnTwice");
     expect(marca("Tu medidor")).toBe("medidor");
   });
 

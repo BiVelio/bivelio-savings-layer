@@ -2,7 +2,7 @@
   "name": "@bivelio/savings-web",
   "version": "0.1.0",
   "private": true,
-  "description": "BV-SALA product web — savings.bivelio.com (Vercel). Static landing + Supabase auth (shared BiVelio identity at auth.bivelio.com).",
+  "description": "BV-SALA product web — savings.bivelio.com (Vercel). Static landing + Supabase auth (UnTwice's own accounts at app.untwice.com).",
   "type": "module",
   "scripts": {
     "dev": "next dev",
