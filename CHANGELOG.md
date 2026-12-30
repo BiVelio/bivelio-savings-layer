@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.2.13 — 2026-12-25 — the paper's official version is on arXiv, and the README says how to connect both MCP servers
+
+No code changes: the SDK, the `bvsala` gateway and the Python client behave as in
+1.2.12. Only the text of the package pages and of the guides shipped in the package
+changes. Upgrading from 1.2.12, there is nothing to change in your code.
+
+### Documentation
+
+- **The paper's official version is arXiv:2612.39856 [cs.AI].** The README's links
+  to the paper now go to [arxiv.org/abs/2612.39856](https://arxiv.org/abs/2612.39856).
+  It is a preprint. [Zenodo v2.3-r1](https://doi.org/10.5281/zenodo.24278852)
+  (DOI 10.5281/zenodo.24278852) keeps the same text.
+- **New README section, "Connect an MCP client".** It gives the two read-only MCP
+  servers, which need no account and no key: the remote one at
+  `https://mcp.untwice.com/mcp`, and the local one over stdio,
+  `npx -y @bivelio/savings-layer@1.2.13 mcp`, with the tools of each and the command
+  that adds each to Claude Code.
+- **Revised guides under `docs/terminales/`.** 14 files of the per-terminal guides
+  that ship in the npm package are revised.
+
+The Python client is also 1.2.13, only so that npm and PyPI carry the same number.
+Its code is the same as in 1.2.12; its version changes, and its PyPI page gets the
+same README.
+
 ## 1.2.12 — 2026-12-18 — `bvsala mcp` answers with no gateway, Codex loads the savings-mode skill natively, and a Claude Code plugin
 
 The Python client has no code changes. It is published as 1.2.12 with the rest, so npm and PyPI carry the same number.
